@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use orchestral_core::agent_connector::AgentSessionActionInvocation;
-use orchestral_core::agent_protocol::spi::AgentRunCatalogEntry;
+use orchestral_core::agent_protocol::spi::{AgentRunCatalogEntry, StoredAgentRun};
 use orchestral_core::agent_protocol::wire::{
     AgentCommandEnvelope, AgentJournalRecord, AgentRunView, AgentSessionId, CommandAck, CommandId,
     Content, Extensions, ResourceBinding, RunId,
@@ -161,6 +161,14 @@ impl AgentApi {
 
     pub async fn can_control_run(&self, run_id: &RunId) -> Result<bool, AgentSdkError> {
         Ok(self.controller.can_control_run(run_id).await?)
+    }
+
+    /// Returns verified, read-only records from a previous Provider contract.
+    pub async fn archived_run(
+        &self,
+        run_id: &RunId,
+    ) -> Result<Option<StoredAgentRun>, AgentSdkError> {
+        Ok(self.controller.archived_run(run_id).await?)
     }
 
     pub async fn has_run(&self, run_id: &RunId) -> Result<bool, AgentSdkError> {

@@ -50,7 +50,10 @@ pub struct FileAgentJournalStore {
     root: Arc<PathBuf>,
     writer_gate: Arc<Mutex<()>>,
     read_only: bool,
-    _writer_lease: Option<Arc<File>>,
+    writer_lease: Option<Arc<File>>,
+    // Only the process holding the exclusive lease sees every atomic rename.
+    // Other access modes must rediscover changes from disk on each call.
+    catalog: Arc<Mutex<Option<Vec<AgentRunCatalogEntry>>>>,
 }
 
 impl FileAgentJournalStore {
@@ -108,7 +111,8 @@ impl FileAgentJournalStore {
             root: Arc::new(root),
             writer_gate: Arc::new(Mutex::new(())),
             read_only: access == JournalAccess::ReadOnly,
-            _writer_lease: writer_lease,
+            writer_lease,
+            catalog: Arc::default(),
         })
     }
 
@@ -166,6 +170,22 @@ impl FileAgentJournalStore {
     }
 
     fn catalog_runs_sync(&self) -> Result<Vec<AgentRunCatalogEntry>, AgentJournalStoreError> {
+        if self.writer_lease.is_none() {
+            return self.scan_runs();
+        }
+        let mut catalog = self
+            .catalog
+            .lock()
+            .map_err(|_| AgentJournalStoreError::Unavailable("Run catalog lock poisoned".into()))?;
+        if let Some(entries) = catalog.as_ref() {
+            return Ok(entries.clone());
+        }
+        let entries = self.scan_runs()?;
+        *catalog = Some(entries.clone());
+        Ok(entries)
+    }
+
+    fn scan_runs(&self) -> Result<Vec<AgentRunCatalogEntry>, AgentJournalStoreError> {
         let mut entries = Vec::new();
         for directory_entry in fs::read_dir(self.root.as_path()).map_err(unavailable)? {
             let directory_entry = directory_entry.map_err(unavailable)?;
@@ -181,25 +201,29 @@ impl FileAgentJournalStore {
             let bytes = fs::read(&path).map_err(unavailable)?;
             let run = decode_agent_run(&bytes, &path)?;
             let metadata = directory_entry.metadata().map_err(unavailable)?;
-            let updated_at_unix_ms = metadata
-                .modified()
-                .ok()
-                .and_then(system_time_unix_ms)
-                .unwrap_or_default();
-            let created_at_unix_ms = metadata
-                .created()
-                .ok()
-                .and_then(system_time_unix_ms)
-                .unwrap_or(updated_at_unix_ms);
-            entries.push(AgentRunCatalogEntry {
-                run_id: run.registration.run_id().clone(),
-                session_id: run.registration.request.run.spec.session_id.clone(),
-                created_at_unix_ms,
-                updated_at_unix_ms,
-            });
+            entries.push(Self::catalog_entry(&run, &metadata));
         }
         entries.sort_by(|left, right| left.run_id.cmp(&right.run_id));
         Ok(entries)
+    }
+
+    fn catalog_entry(run: &StoredAgentRun, metadata: &fs::Metadata) -> AgentRunCatalogEntry {
+        let updated_at_unix_ms = metadata
+            .modified()
+            .ok()
+            .and_then(system_time_unix_ms)
+            .unwrap_or_default();
+        let created_at_unix_ms = metadata
+            .created()
+            .ok()
+            .and_then(system_time_unix_ms)
+            .unwrap_or(updated_at_unix_ms);
+        AgentRunCatalogEntry {
+            run_id: run.registration.run_id().clone(),
+            session_id: run.registration.request.run.spec.session_id.clone(),
+            created_at_unix_ms,
+            updated_at_unix_ms,
+        }
     }
 
     fn write_sync(&self, run: &StoredAgentRun) -> Result<(), AgentJournalStoreError> {
@@ -224,9 +248,26 @@ impl FileAgentJournalStore {
                 .open(&temporary)?;
             file.write_all(&bytes)?;
             file.sync_all()?;
+            // Serialize publication with the first scan. Invalidate on any
+            // post-rename error, including a failed directory sync.
+            let mut catalog = self
+                .catalog
+                .lock()
+                .map_err(|_| std::io::Error::other("Run catalog lock poisoned"))?;
             fs::rename(&temporary, &destination)?;
+            let previous = catalog.take();
             #[cfg(unix)]
             File::open(self.root.as_path())?.sync_all()?;
+            if let Some(mut entries) = previous {
+                if let Ok(metadata) = file.metadata() {
+                    let entry = Self::catalog_entry(run, &metadata);
+                    match entries.binary_search_by(|item| item.run_id.cmp(&entry.run_id)) {
+                        Ok(index) => entries[index] = entry,
+                        Err(index) => entries.insert(index, entry),
+                    }
+                    *catalog = Some(entries);
+                }
+            }
             Ok::<(), std::io::Error>(())
         })();
         if let Err(error) = write_result {

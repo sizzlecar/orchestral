@@ -727,6 +727,8 @@ async fn get_agent_session(
     Query(query): Query<AgentSessionQuery>,
     headers: HeaderMap,
 ) -> Result<Response, ApiError> {
+    let started = Instant::now();
+    let earlier_page = query.cursor.is_some();
     let connector_id = AgentConnectorId::new(query.connector_id);
     let session_id = AgentSessionId::new(query.session_id);
     // Establish the Host-owned native subscription before reading the
@@ -750,6 +752,7 @@ async fn get_agent_session(
             None
         }
     };
+    let attached = Instant::now();
     let detail = state
         .agent_directory
         .read_session_page(
@@ -761,7 +764,9 @@ async fn get_agent_session(
             },
         )
         .await?;
+    let read = Instant::now();
     let controlled_runs = controlled_session_runs(&state, &connector_id, &session_id).await?;
+    let projected = Instant::now();
     let mut payload = serde_json::to_value(RemoteAgentSessionDetail {
         detail,
         controlled_runs,
@@ -775,6 +780,17 @@ async fn get_agent_session(
         "\"{}\"",
         orchestral_core::agent_protocol::wire::Digest::sha256(&body)
     );
+    if started.elapsed() >= Duration::from_secs(1) {
+        tracing::info!(
+            connector_id = %connector_id.as_str(),
+            earlier_page,
+            attach_ms = (attached - started).as_millis(),
+            history_ms = (read - attached).as_millis(),
+            controlled_runs_ms = (projected - read).as_millis(),
+            response_ms = projected.elapsed().as_millis(),
+            "slow Agent session snapshot"
+        );
+    }
     let mut response = if request_etag_matches(&headers, &etag) {
         StatusCode::NOT_MODIFIED.into_response()
     } else {
@@ -2320,6 +2336,23 @@ async fn inspect_run(
     Query(query): Query<RunTargetQuery>,
 ) -> Result<Json<RemoteRunView>, ApiError> {
     let connector_id = query.connector_id.as_deref().map(AgentConnectorId::new);
+    if connector_id.is_none() {
+        if let Some(stored) = state.agent.archived_run(&RunId::new(&run_id)).await? {
+            let view = stored
+                .historical_view()
+                .map_err(|error| ApiError::internal("invalid_archived_run", error.to_string()))?;
+            return Ok(Json(RemoteRunView {
+                recovery: (!view.state.is_terminal()).then(|| RemoteRunRecoveryView {
+                    mode: "manual",
+                    can_start_new_run: false,
+                    reason: Some("此任务使用旧版模型配置，仅可查看历史。请在新会话中继续。".into()),
+                }),
+                view,
+                input: stored.registration.request.run.spec.input,
+                supervision: None,
+            }));
+        }
+    }
     let (agent, run_id) = require_run(
         &state,
         connector_id.as_ref().map(AgentConnectorId::as_str),
@@ -2453,8 +2486,21 @@ async fn run_events(
     Path(run_id): Path<String>,
     Query(query): Query<EventsQuery>,
 ) -> Result<Json<EventsResponse>, ApiError> {
-    let (agent, run_id) = require_run(&state, query.connector_id.as_deref(), run_id).await?;
-    let records = agent.events(&run_id, query.after).await?;
+    let archived = if query.connector_id.is_none() {
+        state.agent.archived_run(&RunId::new(&run_id)).await?
+    } else {
+        None
+    };
+    let records = if let Some(stored) = archived {
+        stored
+            .records
+            .into_iter()
+            .filter(|record| record.event.run_seq > query.after)
+            .collect()
+    } else {
+        let (agent, run_id) = require_run(&state, query.connector_id.as_deref(), run_id).await?;
+        agent.events(&run_id, query.after).await?
+    };
     let next = records
         .last()
         .map_or(query.after, |record| record.event.run_seq);
@@ -2935,6 +2981,12 @@ async fn require_run(
     if !agent.has_run(&run_id).await? {
         tracing::warn!(%run_id, connector_id, "requested Agent Run was not found");
         return Err(ApiError::not_found("run_not_found", "run was not found"));
+    }
+    if !agent.can_control_run(&run_id).await? {
+        return Err(ApiError::conflict(
+            "run_contract_changed",
+            "此任务使用旧版模型配置，仅可查看历史。请在新会话中继续。",
+        ));
     }
     spawn_run_supervisor(
         state.clone(),
@@ -3842,6 +3894,17 @@ mod tests {
             .expect("upgraded controller binds"),
         );
         let agent = AgentApi::new(upgraded);
+        let archived = agent
+            .archived_run(&execution.run_id)
+            .await
+            .unwrap()
+            .unwrap();
+        let view = archived.historical_view().unwrap();
+        assert!(view.state.is_terminal());
+        assert_eq!(view.execution, execution);
+        assert!(view.pending_requests.is_empty());
+        assert_eq!(view.last_run_seq, Some(archived.last_run_seq()));
+        assert!(!agent.can_control_run(&execution.run_id).await.unwrap());
 
         assert!(
             latest_session_run(&agent, &scenario.start_request.run.spec.session_id)

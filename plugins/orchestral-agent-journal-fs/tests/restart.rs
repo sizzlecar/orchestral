@@ -324,6 +324,38 @@ fn generic_private_wal_rehydrates_from_a_new_store_instance() {
 }
 
 #[tokio::test]
+async fn leased_catalog_tracks_new_runs_and_updates_across_clones() {
+    let root = std::env::temp_dir().join(format!("orchestral-catalog-{}", uuid::Uuid::new_v4()));
+    let factory = ScriptedStatelessFactory::conformant().unwrap();
+    let scenario = ProviderScenario::standard(&factory.descriptor()).unwrap();
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
+    let reader = FileAgentJournalStore::open_read_only(&root).unwrap();
+    assert!(store.catalog_runs().await.unwrap().is_empty());
+    assert!(reader.catalog_runs().await.unwrap().is_empty());
+    let controller = Arc::new(
+        AgentController::with_journal_store(
+            factory.create(scenario.clone(), TestProbes::default()),
+            ProviderBindingRef::new("catalog-binding"),
+            Arc::new(store.clone()),
+        )
+        .unwrap(),
+    );
+    let execution = controller.start(scenario.start_request.run).await.unwrap();
+    controller
+        .wait_for_terminal(&execution.run_id)
+        .await
+        .unwrap();
+    let cached = store.catalog_runs().await.unwrap();
+    assert_eq!(cached.len(), 1);
+    assert_eq!(cached[0].run_id, execution.run_id);
+    assert_eq!(cached, reader.catalog_runs().await.unwrap());
+    assert_eq!(cached, store.catalog_runs().await.unwrap());
+    drop(controller);
+    drop(store);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
 async fn terminal_run_rehydrates_from_a_new_store_and_controller_instance() {
     let root = std::env::temp_dir().join(format!(
         "orchestral-agent-journal-test-{}",

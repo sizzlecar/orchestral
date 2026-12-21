@@ -4,6 +4,7 @@ use std::future::Future;
 use dioxus::dioxus_core::Task;
 use dioxus::html::FileData;
 use dioxus::prelude::{ReadableExt, Signal, WritableExt};
+use futures_util::future::{abortable, AbortHandle};
 use futures_util::{stream, StreamExt};
 use gloo_timers::future::TimeoutFuture;
 use serde_json::{json, Value};
@@ -157,6 +158,7 @@ pub struct AppController {
     pub agent_session_stream_abort: Signal<Option<web_sys::AbortController>>,
     pub agent_session_stream_generation: Signal<u64>,
     agent_session_reconcile: Signal<AgentSessionReconcileCoordinator>,
+    session_load: Signal<Option<AbortHandle>>,
     session_snapshot_etag: Signal<Option<(String, String)>>,
     pub install_event: Signal<Option<JsValue>>,
     api: ApiClient,
@@ -187,6 +189,7 @@ impl AppController {
             agent_session_stream_abort: streams.agent_session_abort,
             agent_session_stream_generation: streams.agent_session_generation,
             agent_session_reconcile: streams.agent_session_reconcile,
+            session_load: Signal::new(None),
             session_snapshot_etag: Signal::new(None),
             install_event,
             api: ApiClient,
@@ -209,6 +212,7 @@ impl AppController {
             agent_session_stream_abort: streams.agent_session_abort,
             agent_session_stream_generation: streams.agent_session_generation,
             agent_session_reconcile: streams.agent_session_reconcile,
+            session_load: Signal::new(None),
             session_snapshot_etag: Signal::new(None),
             ..self
         }
@@ -222,6 +226,7 @@ impl AppController {
         {
             return;
         }
+        self.cancel_session_load();
         self.stop_stream_and_set_idle();
         platform::end_timeline_session(self.timeline_scope);
         let mut state = self.state.write();
@@ -998,13 +1003,28 @@ impl AppController {
         }
     }
 
+    pub(crate) fn cancel_session_load(mut self) {
+        if let Some(load) = self.session_load.take() {
+            load.abort();
+        }
+    }
+
     pub async fn load_session(mut self, session_key: String) {
+        // A -> B -> A can have identical session keys and stream cursors.
+        // Cancel the entire prior visit, including Run reads and its cleanup,
+        // without interrupting the other pane or a pending submission.
+        self.cancel_session_load();
+        let (visit, handle) = abortable(self.load_session_inner(session_key.clone()));
+        self.session_load.set(Some(handle));
         {
             let mut state = self.state.write();
             state.ui.loading_session = Some(session_key.clone());
             state.ui.timeline_scrolled_away = false;
         }
-        self.load_session_inner(session_key.clone()).await;
+        if visit.await.is_err() {
+            return;
+        }
+        self.session_load.set(None);
         {
             let mut state = self.state.write();
             if state.ui.loading_session.as_deref() == Some(session_key.as_str()) {
@@ -1433,6 +1453,7 @@ impl AppController {
             Ok(summary) => {
                 let session = summary.into_session();
                 let session_key = session.key();
+                self.cancel_session_load();
                 self.stop_stream();
                 platform::begin_timeline_session(self.timeline_scope, &session_key);
                 self.upsert_session(session.clone(), false);
