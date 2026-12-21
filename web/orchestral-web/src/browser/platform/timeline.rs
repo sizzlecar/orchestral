@@ -270,12 +270,16 @@ impl TimelineViewport {
         let end = (element.scroll_height() - element.client_height()).max(0);
         let top = element.scroll_top().clamp(0, end);
         let previous = self.last_top.get();
-        if !self.anchor_pending.get() && self.anchor.borrow().is_none() {
-            if top < previous.saturating_sub(1) && !near_end(&element) {
-                self.following.set(false);
-            } else if top > previous && near_end(&element) && !self.following.replace(true) {
+        if !self.anchor_pending.get() {
+            // Momentum scrolling and accessibility navigation can reach the
+            // bottom without another touchstart after a prepend. Layout writes
+            // already updated last_top, so only a subsequent movement wins.
+            if top > previous && near_end(&element) && !self.following.replace(true) {
+                self.anchor.borrow_mut().take();
                 self.navigation.set(self.navigation.get().wrapping_add(1));
                 self.schedule();
+            } else if top < previous.saturating_sub(1) && !near_end(&element) {
+                self.following.set(false);
             }
         }
         self.last_top.set(top);

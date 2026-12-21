@@ -716,9 +716,20 @@ impl ApiClient {
     ) -> Result<T, ApiError> {
         let controller = web_sys::AbortController::new()
             .map_err(|error| ApiError::transport(js_message(&error)))?;
+        // Dropping the Rust future alone leaves the browser's fetch running.
+        // Cancel abandoned reads so fast navigation frees the connection.
+        struct PendingRead<'a>(Option<&'a web_sys::AbortController>);
+        impl Drop for PendingRead<'_> {
+            fn drop(&mut self) {
+                if let Some(controller) = self.0 {
+                    controller.abort();
+                }
+            }
+        }
+        let mut pending = PendingRead(Some(&controller));
         let request =
             Request::get(&format!("{API_BASE}{path}")).abort_signal(Some(&controller.signal()));
-        request_with_deadline(&controller, async {
+        let result = request_with_deadline(&controller, async {
             let response = self
                 .authenticated(request, credential)
                 .send()
@@ -726,7 +737,9 @@ impl ApiClient {
                 .map_err(ApiError::transport)?;
             decode(response).await
         })
-        .await
+        .await;
+        pending.0 = None;
+        result
     }
 
     async fn post<T: DeserializeOwned, B: Serialize + ?Sized>(

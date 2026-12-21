@@ -96,6 +96,7 @@ impl SplitWorkspace {
         if cached.is_none() {
             // Commit the selection synchronously. An older async load cannot
             // redirect a later tap, even across connectors.
+            target.cancel_session_load();
             target.state.write().sessions.selected_id = Some(session.key());
             target.spawn(async move {
                 if target.state.peek().sessions.selected_id.as_ref() == Some(&key) {

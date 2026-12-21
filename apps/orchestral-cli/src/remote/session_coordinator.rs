@@ -41,9 +41,10 @@ impl AgentSessionCoordinator {
         session_id: &AgentSessionId,
     ) -> Result<Arc<AgentSessionChangeHub>, AgentDirectoryError> {
         let mut slot = self.hub.lock().await;
-        if let Some(hub) = slot.as_ref() {
+        if let Some(hub) = slot.as_ref().filter(|hub| !hub.retired()) {
             return Ok(hub.clone());
         }
+        *slot = None;
 
         // This lock is scoped to one native session. Concurrent tabs opening
         // different sessions do not block each other, while the same session
@@ -91,6 +92,7 @@ impl AgentSessionCoordinatorRegistry {
 }
 
 struct AgentSessionChangeHubState {
+    sender: Option<broadcast::Sender<AgentSessionChange>>,
     latest_sequence: u64,
     replay: VecDeque<AgentSessionChange>,
 }
@@ -100,7 +102,6 @@ struct AgentSessionChangeHubState {
 pub(super) struct AgentSessionChangeHub {
     connector_id: AgentConnectorId,
     session_id: AgentSessionId,
-    sender: broadcast::Sender<AgentSessionChange>,
     state: Mutex<AgentSessionChangeHubState>,
 }
 
@@ -120,14 +121,48 @@ impl AgentSessionChangeHub {
         let hub = Arc::new(Self {
             connector_id,
             session_id,
-            sender,
             state: Mutex::new(AgentSessionChangeHubState {
+                sender: Some(sender),
                 latest_sequence: 0,
                 replay: VecDeque::with_capacity(SESSION_REPLAY_CAPACITY),
             }),
         });
         tokio::spawn(Self::forward_source(hub.clone(), directory, source));
         hub
+    }
+
+    fn retired(&self) -> bool {
+        self.state
+            .lock()
+            .expect("Agent session Hub state lock poisoned")
+            .sender
+            .is_none()
+    }
+
+    // Keep healthy sources warm for replay. When a source is gone, close
+    // existing SSE streams and let the next read establish a fresh Hub.
+    fn retire_if_unavailable(&self, error: &AgentDirectoryError, failures: u32) -> bool {
+        let permanent = matches!(error, AgentDirectoryError::Connector(e) if !e.retryable)
+            || matches!(
+                error,
+                AgentDirectoryError::ConnectorNotFound(_)
+                    | AgentDirectoryError::DescriptorChanged(_)
+            );
+        let mut state = self
+            .state
+            .lock()
+            .expect("Agent session Hub state lock poisoned");
+        if permanent
+            || (failures >= 3
+                && state
+                    .sender
+                    .as_ref()
+                    .is_none_or(|s| s.receiver_count() == 0))
+        {
+            state.sender.take();
+            return true;
+        }
+        false
     }
 
     pub(super) fn cursor(&self) -> u64 {
@@ -146,7 +181,12 @@ impl AgentSessionChangeHub {
             .state
             .lock()
             .expect("Agent session Hub state lock poisoned");
-        let live = self.sender.subscribe();
+        // Retirement may have raced ensure_hub. Return a closed receiver so
+        // this subscriber reconnects too, instead of waiting on a dead feed.
+        let live = state
+            .sender
+            .as_ref()
+            .map_or_else(|| broadcast::channel(1).1, broadcast::Sender::subscribe);
         let latest = state.latest_sequence;
         let replay = if after > latest {
             vec![self.refresh_change(0, "host_sequence_reset")]
@@ -175,7 +215,7 @@ impl AgentSessionChangeHub {
             after,
             latest,
             replayed = replay.len(),
-            subscribers = self.sender.receiver_count(),
+            subscribers = state.sender.as_ref().map_or(0, broadcast::Sender::receiver_count),
             "subscribed client to shared Agent session Hub"
         );
         AgentSessionChangeSubscription { replay, live }
@@ -200,7 +240,9 @@ impl AgentSessionChangeHub {
         // A Hub may legitimately have no browser subscribers. Retaining the
         // canonical replay is sufficient; absence of receivers is not a reason
         // to tear down the native Agent subscription.
-        let _ = self.sender.send(change);
+        if let Some(sender) = &state.sender {
+            let _ = sender.send(change);
+        }
     }
 
     fn refresh_change(&self, sequence: u64, reason: &str) -> AgentSessionChange {
@@ -273,6 +315,15 @@ impl AgentSessionChangeHub {
                             break;
                         }
                         Err(error) => {
+                            if hub.retire_if_unavailable(&error, reconnect_failures) {
+                                tracing::info!(
+                                    connector_id = %hub.connector_id.as_str(),
+                                    session_id = %hub.session_id.as_str(),
+                                    reconnect_failures, %error,
+                                    "retired disconnected Agent session source"
+                                );
+                                return;
+                            }
                             tracing::warn!(
                                 connector_id = %hub.connector_id.as_str(),
                                 session_id = %hub.session_id.as_str(),
@@ -315,12 +366,45 @@ mod tests {
         AgentSessionChangeHub {
             connector_id: AgentConnectorId::new("fixture/local"),
             session_id: AgentSessionId::new("fixture-session"),
-            sender,
             state: Mutex::new(AgentSessionChangeHubState {
+                sender: Some(sender),
                 latest_sequence: 0,
                 replay: VecDeque::new(),
             }),
         }
+    }
+
+    #[test]
+    fn missing_source_closes_current_and_racing_subscribers() {
+        let hub = hub();
+        let mut live = hub.subscribe(0).live;
+        let missing = AgentDirectoryError::ConnectorNotFound(hub.connector_id.clone());
+        assert!(hub.retire_if_unavailable(&missing, 1));
+        assert!(hub.retired());
+        assert!(matches!(
+            live.try_recv(),
+            Err(broadcast::error::TryRecvError::Closed)
+        ));
+        assert!(matches!(
+            hub.subscribe(0).live.try_recv(),
+            Err(broadcast::error::TryRecvError::Closed)
+        ));
+    }
+
+    #[test]
+    fn transient_failure_retries_for_live_clients_but_not_forever_when_idle() {
+        use orchestral_core::agent_connector::{AgentConnectorError, AgentConnectorErrorCode};
+        let hub = hub();
+        let temporary = AgentDirectoryError::Connector(AgentConnectorError::new(
+            AgentConnectorErrorCode::Unavailable,
+            "offline",
+            true,
+        ));
+        assert!(!hub.retire_if_unavailable(&temporary, 1));
+        let live = hub.subscribe(0);
+        assert!(!hub.retire_if_unavailable(&temporary, 10));
+        drop(live);
+        assert!(hub.retire_if_unavailable(&temporary, 11));
     }
 
     #[test]

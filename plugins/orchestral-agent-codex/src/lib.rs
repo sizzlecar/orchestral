@@ -1809,6 +1809,11 @@ fn connector_transport_error(error: CodexTransportError) -> AgentConnectorError 
         | CodexTransportError::Io(_)
         | CodexTransportError::SharedDaemonConnect { .. }
         | CodexTransportError::WebSocket(_) => (AgentConnectorErrorCode::Unavailable, true),
+        CodexTransportError::Rpc(ref message)
+            if message.starts_with("no rollout found for thread id ") =>
+        {
+            (AgentConnectorErrorCode::NotFound, false)
+        }
         CodexTransportError::Rpc(_) => (AgentConnectorErrorCode::Protocol, false),
         CodexTransportError::InvalidJson(_)
         | CodexTransportError::FrameTooLarge { .. }
@@ -2109,6 +2114,15 @@ mod tests {
     use tokio::io::{duplex, AsyncBufReadExt, AsyncWriteExt, BufReader};
 
     use super::*;
+
+    #[test]
+    fn missing_rollout_is_not_a_transient_transport_failure() {
+        let error = connector_transport_error(CodexTransportError::Rpc(
+            "no rollout found for thread id unavailable".to_owned(),
+        ));
+        assert_eq!(error.code, AgentConnectorErrorCode::NotFound);
+        assert!(!error.retryable);
+    }
 
     #[test]
     fn native_file_descriptor_exhaustion_is_temporarily_unavailable() {

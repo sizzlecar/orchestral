@@ -10,8 +10,8 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
 use super::types::{
-    AgentAdmission, AgentExecutionRef, AgentJournalRecord, AgentRunEnvelope, AgentSessionId,
-    AgentStartRequest, RunId,
+    AgentAdmission, AgentEvent, AgentExecutionRef, AgentJournalRecord, AgentRunEnvelope,
+    AgentRunState, AgentRunView, AgentSessionId, AgentStartRequest, AgentTerminalState, RunId,
 };
 
 /// Immutable data needed to reconstruct an Agent Run reducer after restart.
@@ -75,6 +75,55 @@ pub struct AgentRunCatalogEntry {
 }
 
 impl StoredAgentRun {
+    /// A read-only projection for a retired Provider contract. Only a durable
+    /// terminal event can establish an outcome. Never recreate pending actions
+    /// or claim continuity without the original descriptor and a live reducer.
+    pub fn historical_view(&self) -> Result<AgentRunView, AgentJournalStoreError> {
+        self.validate_shape()?;
+        let last = self.records.last();
+        let mut view = AgentRunView {
+            execution: self.registration.execution.clone(),
+            admission: self.registration.admission.clone(),
+            last_run_seq: last.map(|r| r.event.run_seq),
+            state: AgentRunState::Unknown {
+                last_confirmed_seq: self.last_run_seq(),
+                reason: "original Provider contract is unavailable".into(),
+            },
+            pending_requests: Vec::new(),
+            delivery: None,
+            partial_delivery: None,
+        };
+        let terminal = match last.map(|r| &r.event.payload) {
+            Some(AgentEvent::DeliveryCommitted { delivery }) => {
+                view.delivery = Some(delivery.clone());
+                Some(AgentTerminalState::Delivered {
+                    delivery_id: delivery.delivery_id.clone(),
+                })
+            }
+            Some(AgentEvent::RunIncomplete {
+                reason,
+                partial_delivery,
+            }) => {
+                view.partial_delivery.clone_from(partial_delivery);
+                Some(AgentTerminalState::Incomplete {
+                    reason: reason.clone(),
+                })
+            }
+            Some(AgentEvent::RunFailed { failure }) => Some(AgentTerminalState::Failed {
+                failure: failure.clone(),
+            }),
+            Some(AgentEvent::RunCancelled { reason }) => Some(AgentTerminalState::Cancelled {
+                reason: reason.clone(),
+            }),
+            _ => None,
+        };
+        if let Some(terminal) = terminal {
+            view.state = AgentRunState::Terminal { terminal };
+        }
+        view.validate_integrity().map_err(invalid_data)?;
+        Ok(view)
+    }
+
     pub fn validate_shape(&self) -> Result<(), AgentJournalStoreError> {
         self.registration.validate_shape()?;
         validate_record_sequence(self.registration.run_id(), &self.records)

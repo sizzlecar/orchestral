@@ -371,6 +371,29 @@ impl AgentController {
         ))
     }
 
+    /// Read verified history only for registrations this controller cannot
+    /// execute. This path never creates a Run slot or appends continuity loss.
+    pub async fn archived_run(
+        &self,
+        run_id: &RunId,
+    ) -> Result<Option<StoredAgentRun>, AgentControlError> {
+        if self.runs.read().await.contains_key(run_id) {
+            return Ok(None);
+        }
+        let Some(stored) = self.journal_store.load_run(run_id).await? else {
+            return Ok(None);
+        };
+        stored.validate_shape()?;
+        let registration = &stored.registration;
+        if registration.run_id() != run_id {
+            return Err(AgentControlError::RunNotFound(run_id.clone()));
+        }
+        Ok(
+            (!self.registration_matches_current(&registration.request, &registration.execution))
+                .then_some(stored),
+        )
+    }
+
     pub async fn has_run(&self, run_id: &RunId) -> Result<bool, AgentControlError> {
         if self.runs.read().await.contains_key(run_id) {
             return Ok(true);

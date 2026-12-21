@@ -14,6 +14,8 @@ const baseTime = Date.now(),
   submissions = [],
   approvals = [];
 let releaseHistory;
+let releaseFirstVisit;
+let visits = 0;
 const updates = [];
 function publishReply() {
   const sequence = updates.length + 1;
@@ -168,18 +170,20 @@ const server = http.createServer(async (req, res) => {
     if (route === "/agent-session") {
       const session = sessions.find((s) => s.session_id === url.searchParams.get("session_id"));
       if (url.searchParams.has("cursor")) {
+        const oldest = url.searchParams.get("cursor") === "oldest";
         await new Promise((resolve) => {
           releaseHistory = resolve;
         });
         return reply({
           summary: session,
+          next_cursor: oldest ? null : "oldest",
           turns: [
             {
-              turn_id: "past",
+              turn_id: oldest ? "past-2" : "past",
               status: "completed",
               activities: [
                 {
-                  activity_id: "older",
+                  activity_id: oldest ? "oldest" : "older",
                   kind: "agent_message",
                   status: "completed",
                   content: content("更早的回复。".repeat(200)),
@@ -190,6 +194,20 @@ const server = http.createServer(async (req, res) => {
         });
       }
       const snapshot = detail(session);
+      if (session.session_id === "c") {
+        // Persisted history can change without an SSE sequence increment.
+        // Hold the original response until the same pane has reopened C.
+        if (++visits === 1) {
+          await new Promise((resolve) => { releaseFirstVisit = resolve; });
+        } else {
+          snapshot.turns[0].activities.push({
+            activity_id: "recent",
+            kind: "agent_message",
+            status: "completed",
+            content: content("重新打开后收到的消息"),
+          });
+        }
+      }
       if (session.session_id === "b" && updates.length) {
         snapshot.stream_cursor = updates.length;
         snapshot.turns[0].activities[1] = updates.at(-1).change.activity;
@@ -398,6 +416,25 @@ const server = http.createServer(async (req, res) => {
     await settle();
     assert((await distance()) <= 3, "manual scroll to bottom must follow streaming bursts");
     assert.equal(await log.locator('[data-message-id="older"]').count(), 1);
+    // A momentum scroll may finish after the page was prepended without
+    // another touchstart. The old reading anchor must release at the bottom.
+    await log.evaluate((el) => {
+      el.scrollTop = 0;
+      el.dispatchEvent(new Event("scroll"));
+    });
+    releaseHistory = undefined;
+    await click("加载更早的会话记录");
+    for (let i = 0; !releaseHistory && i < 50; i++) await page.waitForTimeout(20);
+    assert.ok(releaseHistory);
+    releaseHistory();
+    await log.locator('[data-message-id="oldest"]').waitFor({ state: "attached" });
+    await settle();
+    await log.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+      el.dispatchEvent(new Event("scroll"));
+    });
+    await grow();
+    assert((await distance()) <= 3, "a history anchor stole the live edge after scrolling down");
     const sent = page.waitForResponse((res) => new URL(res.url()).pathname === "/api/v1/agent-session/actions");
     await click("发送消息");
     await sent;
@@ -408,9 +445,21 @@ const server = http.createServer(async (req, res) => {
     await quick();
     await click("会话选项");
     await click("固定到快捷切换");
-    await click("全部会话");
-    await active.locator(".focus-row").filter({ hasText: "整理更新说明" }).tap();
-    await title("整理更新说明");
+    const openThread = async (name) => {
+      await click("全部会话");
+      await active.locator(".focus-row").filter({ hasText: name }).tap();
+      await title(name);
+    };
+    await openThread("整理更新说明");
+    for (let i = 0; !releaseFirstVisit && i < 50; i++) await page.waitForTimeout(20);
+    assert.ok(releaseFirstVisit);
+    await openThread("移动端回归");
+    await openThread("整理更新说明");
+    const latest = active.getByText("重新打开后收到的消息", { exact: true });
+    await latest.waitFor();
+    releaseFirstVisit();
+    await page.waitForTimeout(300);
+    assert.equal(await latest.count(), 1, "a late response from a prior visit replaced new history");
     await quick();
     await title("修复消息重复");
     await page.reload();

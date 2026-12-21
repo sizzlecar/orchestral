@@ -166,6 +166,30 @@ async fn released_binary_serves_embedded_pwa_and_authenticated_host_api() {
     assert_eq!(historical["execution_profile"]["model"], "historical-model");
     assert_eq!(historical["execution_profile"]["reasoning_effort"], "high");
     for snapshot in snapshots {
+        let path = format!("/api/v1/runs/{}", snapshot.registration.run_id().as_str());
+        let authorization = format!("Bearer {}", claim.token);
+        let get = |suffix: &str| {
+            request(
+                address,
+                "GET",
+                &format!("{path}{suffix}"),
+                &[("Authorization", &authorization)],
+                "",
+            )
+        };
+        let history = get("");
+        assert_eq!(history.status, 200, "{}", history.body);
+        let body: serde_json::Value = serde_json::from_str(&history.body).unwrap();
+        assert_eq!(body["last_run_seq"], snapshot.last_run_seq());
+        assert_eq!(
+            body["input"],
+            serde_json::json!(snapshot.registration.request.run.spec.input)
+        );
+        let events = get("/events?after=1");
+        assert_eq!(events.status, 200, "{}", events.body);
+        let body: serde_json::Value = serde_json::from_str(&events.body).unwrap();
+        assert_eq!(body["records"], serde_json::json!(&snapshot.records[1..]));
+        assert_eq!(get("/stream").status, 409);
         assert_eq!(
             journal
                 .load_run(snapshot.registration.run_id())
@@ -243,6 +267,9 @@ async fn gateway_model_controls_are_session_scoped_and_recover_from_run_provenan
                 }
                 Err(error) => panic!("{error}"),
             };
+            // BSD sockets can inherit O_NONBLOCK from the listening socket.
+            // Only accept is polled. Read each request with the timeout below.
+            stream.set_nonblocking(false).unwrap();
             stream
                 .set_read_timeout(Some(Duration::from_secs(5)))
                 .unwrap();

@@ -361,7 +361,10 @@ impl NativeModelControls {
                 if let Some(snapshot) = models.runs.get(run.as_str()) {
                     return Ok(snapshot.api.clone());
                 }
-                if !models.base.api.has_run(run).await? {
+                // Inspecting an obsolete registration would attempt to
+                // rehydrate it against the currently selected descriptor.
+                // Recovery and command routing check the returned binding.
+                if !models.base.api.can_control_run(run).await? {
                     return Ok(models.base.api.clone());
                 }
                 if models.base.api.inspect(run).await?.state.is_terminal() {
