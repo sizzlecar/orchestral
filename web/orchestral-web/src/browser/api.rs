@@ -215,8 +215,9 @@ impl ApiClient {
         limit: u32,
     ) -> Result<AgentSessionDetail, ApiError> {
         let path = agent_session_path(connector_id, session_id, cursor, limit);
-        self.read_json(session_request(&path, credential), credential)
-            .await
+        let kind = if cursor.is_some() { "page" } else { "initial" };
+        let request = session_request(&path, credential).header("X-Orchestral-Snapshot", kind);
+        self.read_json(request, credential).await
     }
 
     /// Fetches an Agent session snapshot that can be interrupted when the
@@ -231,7 +232,16 @@ impl ApiClient {
         etag: Option<&str>,
     ) -> Result<AgentSessionObservation, ApiError> {
         let path = agent_session_path(connector_id, session_id, None, limit);
-        let mut request = session_request(&path, credential).abort_signal(Some(signal));
+        // Report our intent separately so the Host can distinguish a cold
+        // refresh from a conditional header lost on the way to the origin.
+        let kind = match etag {
+            None => "none",
+            Some(tag) if tag.starts_with("W/") => "weak",
+            Some(_) => "strong",
+        };
+        let mut request = session_request(&path, credential)
+            .header("X-Orchestral-Snapshot", kind)
+            .abort_signal(Some(signal));
         if let Some(etag) = etag {
             request = request.header("If-None-Match", etag);
         }

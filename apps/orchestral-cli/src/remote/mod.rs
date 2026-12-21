@@ -6,6 +6,7 @@ pub(crate) mod local_hosts;
 pub(crate) mod model_controls;
 mod server;
 mod session_coordinator;
+mod session_etag;
 mod state;
 
 pub use api::{router, RemoteApiState};

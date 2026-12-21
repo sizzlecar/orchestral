@@ -17,7 +17,13 @@ async function checkPower({ page, primary, secondary, sessions, requests, publis
   const headers = page.locator(".conversation-header");
   assert.equal(await headers.evaluateAll(elements => elements.flatMap(element => element.getAnimations({ subtree: true })).filter(animation => animation.playState === "running").length), 0,
     "idle status badges must not keep repainting the page");
-  await wait(() => requests.some(request => request.notModified));
+  for (const [session, kind] of [["codex-1", "strong"], ["codex-2", "weak"]]) {
+    await wait(() => requests.some(r => r.session === session && r.notModified));
+    const reads = requests.filter(r => r.session === session && r.route === "/agent-session");
+    assert.equal(reads[0].snapshot, "initial");
+    assert.ok(reads.some(r => r.snapshot === "none"), "first observation has no cached validator");
+    assert.equal(reads.find(r => r.notModified).snapshot, kind, "browser reports the validator it sent");
+  }
   const conditionalReads = requests.filter(request => request.notModified).length;
   assert(conditionalReads > 0, "unchanged heartbeat snapshots must use conditional requests");
   // CDP exposes style and CPU counters only in Chromium. Exercise lifecycle

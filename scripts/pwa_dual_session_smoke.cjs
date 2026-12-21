@@ -63,7 +63,9 @@ const server = http.createServer(async (req, res) => {
       requests.push({ route, session: session.id });
       if (route === "/agent-session") {
         if (powerSmoke) {
-          const etag = `"${session.id}-${session.changes.length}"`;
+          const weak = session.id.endsWith("-2");
+          const etag = `${weak ? "W/" : ""}"${session.id}-${session.changes.length}"`;
+          requests.at(-1).snapshot = req.headers["x-orchestral-snapshot"];
           res.setHeader("ETag", etag);
           if (req.headers["if-none-match"] === etag) {
             requests.at(-1).notModified = true;

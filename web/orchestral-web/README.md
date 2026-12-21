@@ -56,6 +56,24 @@ streams pause. Host-owned execution continues. Returning to the page refreshes
 native history and resumes observation without clearing drafts or loaded history.
 Idle status badges are static, and unchanged heartbeat snapshots use HTTP ETags.
 
+### Diagnosing session refreshes
+
+For `GET /api/v1/agent-session`, group the Host's `HTTP request completed` records
+by `session_fp`. The PWA sends an optional `X-Orchestral-Snapshot` hint, logged
+as `client_snapshot`. An `initial` read or a history `page` uses a full response.
+A refresh sends `none` before it has a validator, then `strong` or `weak` when
+it sends `If-None-Match`. A dash means the client hint was absent.
+
+Compare the hint with `if_none_match_kind` on the Host. A strong or weak hint
+with a missing header points to header loss between request construction and
+the Host. Repeated `none` hints mean the PWA had no validator to send.
+Compare `if_none_match_fp` with `etag_fp` for a single tag. For multiple tags
+the Host reports the matching candidate or the first candidate on a miss.
+The fingerprints omit the weak prefix and are for log correlation only.
+The Host compares the full opaque tags and returns 304 on a match.
+`snapshot_bytes` counts the encoded snapshot before the conditional response,
+so a 304 can have a nonzero size here while sending an empty body.
+
 ## Boundaries
 
 - `state.rs` is the deterministic reducer and timeline projection.

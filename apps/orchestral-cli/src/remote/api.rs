@@ -39,6 +39,7 @@ use tracing::Instrument;
 use super::artifact_access::{preview_budget, PreviewCache};
 use super::auth::{GatewayAuthenticator, GatewayPrincipal};
 use super::session_coordinator::AgentSessionCoordinatorRegistry;
+use super::session_etag::SnapshotValidation;
 use super::state::{
     DevicePrincipal, DeviceView, NativeSessionDefaults, PairingClaim, RemoteRegistry, SessionView,
 };
@@ -807,7 +808,14 @@ async fn get_agent_session(
             "slow Agent session snapshot"
         );
     }
-    let mut response = if request_etag_matches(&headers, &etag) {
+    let snapshot = SnapshotValidation::new(
+        &headers,
+        connector_id.as_str(),
+        session_id.as_str(),
+        &etag,
+        body.len(),
+    );
+    let mut response = if snapshot.matched {
         StatusCode::NOT_MODIFIED.into_response()
     } else {
         (
@@ -817,6 +825,7 @@ async fn get_agent_session(
         )
             .into_response()
     };
+    response.extensions_mut().insert(snapshot);
     response.headers_mut().insert(
         header::ETAG,
         header::HeaderValue::from_str(&etag).expect("SHA-256 ETag is a valid header value"),
@@ -1059,18 +1068,6 @@ async fn agent_session_change_event(
         .event("session_changed")
         .id(change.sequence.to_string())
         .json_data(payload)
-}
-
-fn request_etag_matches(headers: &HeaderMap, etag: &str) -> bool {
-    headers
-        .get(header::IF_NONE_MATCH)
-        .and_then(|value| value.to_str().ok())
-        .is_some_and(|values| {
-            values
-                .split(',')
-                .map(str::trim)
-                .any(|candidate| candidate == "*" || candidate == etag)
-        })
 }
 
 #[derive(Debug, Deserialize)]
@@ -3241,6 +3238,19 @@ async fn log_request(
                 error_code,
                 "HTTP request completed"
             );
+        } else if let Some(snapshot) = response.extensions().get::<SnapshotValidation>() {
+            tracing::info!(
+                status = status.as_u16(),
+                response_ready_ms,
+                session_fp = %snapshot.session_fp,
+                client_snapshot = snapshot.client,
+                if_none_match_kind = snapshot.if_none_match_kind,
+                if_none_match_fp = snapshot.if_none_match_fp.as_deref().unwrap_or("-"),
+                etag_fp = %snapshot.etag_fp,
+                etag_match = snapshot.matched,
+                snapshot_bytes = snapshot.snapshot_bytes,
+                "HTTP request completed"
+            );
         } else {
             tracing::info!(
                 status = status.as_u16(),
@@ -4990,6 +5000,45 @@ mod tests {
             })
             .count();
         assert_eq!(command_count, 1, "network retry must not steer twice");
+    }
+
+    #[tokio::test]
+    async fn session_response_carries_validator_diagnostics_for_hits_and_misses() {
+        let (app, token) = test_app().await;
+        let request = || {
+            authorized(
+                "GET",
+                "/agent-session?connector_id=fixture%2Flocal&session_id=fixture-session&limit=100",
+                &token,
+                Value::Null,
+            )
+        };
+        let first = app.clone().oneshot(request()).await.unwrap();
+        let initial = first.extensions().get::<SnapshotValidation>().unwrap();
+        assert_eq!(initial.if_none_match_kind, "missing");
+        assert!(!initial.matched);
+        let etag = first.headers()[header::ETAG].to_str().unwrap().to_owned();
+        for (condition, expected) in [
+            (format!("W/{etag}"), StatusCode::NOT_MODIFIED),
+            ("W/\"private-previous-tag\"".to_owned(), StatusCode::OK),
+        ] {
+            let mut read = request();
+            read.headers_mut()
+                .insert("x-orchestral-snapshot", "weak".parse().unwrap());
+            read.headers_mut()
+                .insert(header::IF_NONE_MATCH, condition.parse().unwrap());
+            let response = app.clone().oneshot(read).await.unwrap();
+            assert_eq!(response.status(), expected);
+            assert_eq!(response.headers()[header::ETAG], etag);
+            let check = response.extensions().get::<SnapshotValidation>().unwrap();
+            assert_eq!(check.client, "weak");
+            assert_eq!(check.if_none_match_kind, "weak");
+            assert_eq!(check.matched, expected == StatusCode::NOT_MODIFIED);
+            assert_eq!(check.etag_fp, initial.etag_fp);
+            assert_eq!(check.snapshot_bytes, initial.snapshot_bytes);
+            let bytes = response.into_body().collect().await.unwrap().to_bytes();
+            assert_eq!(bytes.is_empty(), expected == StatusCode::NOT_MODIFIED);
+        }
     }
 
     #[tokio::test]
