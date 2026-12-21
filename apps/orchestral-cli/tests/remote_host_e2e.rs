@@ -267,6 +267,9 @@ async fn gateway_model_controls_are_session_scoped_and_recover_from_run_provenan
                 }
                 Err(error) => panic!("{error}"),
             };
+            // BSD sockets can inherit O_NONBLOCK from the listening socket.
+            // Only accept is polled. Read each request with the timeout below.
+            stream.set_nonblocking(false).unwrap();
             stream
                 .set_read_timeout(Some(Duration::from_secs(5)))
                 .unwrap();
