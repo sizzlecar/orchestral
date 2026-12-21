@@ -20,14 +20,23 @@ async function checkPower({ page, primary, secondary, sessions, requests, publis
   await wait(() => requests.some(request => request.notModified));
   const conditionalReads = requests.filter(request => request.notModified).length;
   assert(conditionalReads > 0, "unchanged heartbeat snapshots must use conditional requests");
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Performance.enable");
-  const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(metric => [metric.name, metric.value]));
-  const before = await metrics();
-  await page.waitForTimeout(3000);
-  const after = await metrics();
-  const idleStyles = after.RecalcStyleCount - before.RecalcStyleCount;
-  assert(idleStyles < 30, `idle page must settle instead of restyling every animation frame: ${idleStyles}`);
+  // CDP exposes style and CPU counters only in Chromium. Exercise lifecycle
+  // behavior and real connection teardown in WebKit as well.
+  const engine = page.context().browser().browserType().name();
+  let idleStyles = null, idleTaskSeconds = null;
+  if (engine === "chromium") {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Performance.enable");
+    const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(metric => [metric.name, metric.value]));
+    const before = await metrics();
+    await page.waitForTimeout(3000);
+    const after = await metrics();
+    idleStyles = after.RecalcStyleCount - before.RecalcStyleCount;
+    idleTaskSeconds = after.TaskDuration - before.TaskDuration;
+    assert(idleStyles < 30, `idle page must settle instead of restyling every animation frame: ${idleStyles}`);
+  } else {
+    await page.waitForTimeout(3000);
+  }
 
   const input = primary.getByRole("textbox", { name: "消息草稿" });
   await input.fill("后台保留的草稿"); await input.blur();
@@ -55,7 +64,7 @@ async function checkPower({ page, primary, secondary, sessions, requests, publis
   await wait(() => !sessions.get("codex-1").streams.size && !sessions.get("codex-2").streams.size);
   await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
   await wait(() => requests.filter(request => request.route === "/agent-session/stream").length >= streamsBefore + 2);
-  console.log(JSON.stringify({ mobilePower: true, idleSeconds: 3, idleStyleRecalculations: idleStyles, idleTaskSeconds: after.TaskDuration - before.TaskDuration,
+  console.log(JSON.stringify({ mobilePower: true, engine, idleSeconds: 3, idleStyleRecalculations: idleStyles, idleTaskSeconds,
     conditionalReads, backgroundRequests: hiddenRequestCount, hiddenStreamsPaused: true, foregroundHistoryRestored: true, draftsPreserved: true, pageLifecycle: true, paidModelRequests: 0 }));
 }
 

@@ -27,6 +27,18 @@ Orch sessions initially load their latest 20 Runs, newest first, while displayin
 them chronologically. Earlier Runs are loaded on demand with the reading position
 preserved. Run event streams remain complete for correct protocol reduction.
 
+When opening external sessions, the browser replays the event journal even
+when the snapshot includes a finished Run. A matching terminal view and event
+cursor save a second request for the Run. Active or changed Runs are refreshed.
+
+For gateway sessions, the PWA sends `X-Orchestral-Attachment-Fallback: same-origin`
+on snapshot and session stream reads. The Host waits up to 250 ms for direct
+links per snapshot or event. The authenticated attachment Worker must serve
+`/api/v1/attachments/{id}` for previews and downloads while links are pending.
+The Host shares successful lookups across reads for up to ten minutes, subject
+to link expiry. Device-token clients retain the full five-second lookup window.
+Submission checks always use the configured resolver directly.
+
 In split mode, each pane's **模型** button opens its model and reasoning settings.
 Orch lists the current service's models and configured profiles, and accepts a
 custom model ID. External Agents expose their own supported options through
@@ -92,8 +104,10 @@ PWA_SMOKE_ENGINE=chromium PWA_SMOKE_WIDTH=320 node scripts/pwa_focus_smoke.cjs
 node scripts/pwa_browser_smoke.cjs
 node scripts/pwa_local_host_smoke.cjs
 node scripts/pwa_dual_session_smoke.cjs
+PWA_SMOKE_ENGINE=webkit node scripts/pwa_dual_session_smoke.cjs
 node scripts/pwa_history_sync_smoke.cjs
 node scripts/pwa_power_smoke.cjs
+PWA_SMOKE_ENGINE=webkit node scripts/pwa_power_smoke.cjs
 node scripts/pwa_model_controls_smoke.cjs
 node scripts/pwa_discovery_failure_smoke.cjs
 node scripts/pwa_draft_smoke.cjs
@@ -128,9 +142,9 @@ event, while the SSE connection continues receiving heartbeats. It checks that
 bounded snapshot reconciliation restores intermediate and final replies, retries
 a failed read, preserves loaded older pages, and backfills after reconnection.
 
-The power smoke checks that an idle mobile layout stops continuous style
-recalculation, unchanged snapshots return 304, hidden panes detach their streams
-and stop polling, and foreground restoration preserves history and drafts.
+The power smoke checks that unchanged snapshots return 304, hidden panes
+detach their streams and stop polling, and foreground restoration preserves
+history and drafts. Chromium also reports idle style and CPU counters via CDP.
 
 The image-message smoke uploads real image bytes and reconciles the local
 preview, HTTP acknowledgement, durable input event, refreshed signed attachment

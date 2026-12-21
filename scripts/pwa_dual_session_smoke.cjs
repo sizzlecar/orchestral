@@ -213,6 +213,9 @@ const server = http.createServer(async (req, res) => {
     await primary.getByText("claude-1 历史 24。", { exact: false }).waitFor();
     await secondary.getByText("claude-2 历史 24。", { exact: false }).waitFor();
     await wait(() => sessions.get("claude-1").streams.size && sessions.get("claude-2").streams.size);
+    // Orphaned SSE connections exhaust WebKit's per-origin connection pool.
+    // Check the server side while the old POST is still deliberately pending.
+    await wait(() => [...sessions.values()].filter(s => s.product === "codex").every(s => s.streams.size === 0));
     publish(sessions.get("claude-1"), "Claude 上屏流");
     publish(sessions.get("claude-2"), "Claude 下屏流");
     await primary.getByText("Claude 上屏流", { exact: true }).waitFor();

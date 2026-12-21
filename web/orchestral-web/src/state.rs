@@ -326,6 +326,18 @@ impl RunState {
                 .is_some_and(|recovery| recovery.can_start_new_run)
     }
 
+    /// An immutable controlled Run may be replayed from a session snapshot
+    /// only while the stored view still belongs to this source and cursor.
+    pub fn session_snapshot_view(&self, connector: &str, session: &str) -> Option<&Value> {
+        let view = self.view.as_ref()?;
+        (self.connector_id.as_deref() == Some(connector)
+            && self.session_id.as_deref() == Some(session)
+            && controlled_run_id(view).as_deref() == Some(self.id.as_str())
+            && is_terminal(&status_from_view(view))
+            && view.get("last_run_seq").and_then(Value::as_u64) == Some(self.server_cursor))
+        .then_some(view)
+    }
+
     pub fn apply_view(&mut self, view: Value, now: f64) {
         if let Some(created_at) = view
             .get("created_at_unix_ms")
@@ -3893,6 +3905,26 @@ mod tests {
         assert!(
             matches!(&timeline[1], TimelineItem::Message(value) if value.role == "assistant" && value.text == "done")
         );
+    }
+
+    #[test]
+    fn session_snapshots_reuse_only_matching_terminal_run_views() {
+        let mut run = RunState::new("run", None);
+        run.connector_id = Some("source".into());
+        let mut view = serde_json::json!({
+            "execution": {"session_id": "session", "run_id": "run"},
+            "state": {"state": "running"},
+            "last_run_seq": 2
+        });
+        run.apply_view(view.clone(), 1.0);
+        assert!(run.session_snapshot_view("source", "session").is_none());
+        view["state"] = serde_json::json!({"state":"terminal", "terminal":{"type":"delivered"}});
+        run.apply_view(view.clone(), 2.0);
+        assert_eq!(run.session_snapshot_view("source", "session"), Some(&view));
+        assert!(run.session_snapshot_view("other", "session").is_none());
+        assert!(run.session_snapshot_view("source", "other").is_none());
+        run.server_cursor += 1;
+        assert!(run.session_snapshot_view("source", "session").is_none());
     }
 
     #[test]

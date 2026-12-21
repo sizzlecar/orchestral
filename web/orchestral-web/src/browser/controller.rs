@@ -1148,8 +1148,18 @@ impl AppController {
                     if controller.state.read().sessions.selected_id.as_deref()
                         == Some(selected_key.as_str())
                     {
+                        let terminal_view = connector_id.as_deref().and_then(|connector| {
+                            let state = controller.state.read();
+                            let run = state.runs.get(&run_id)?;
+                            run.session_snapshot_view(connector, &session_id).cloned()
+                        });
                         controller
-                            .load_run_snapshot(&run_id, &session_id, connector_id.as_deref())
+                            .load_run_snapshot(
+                                &run_id,
+                                &session_id,
+                                connector_id.as_deref(),
+                                terminal_view,
+                            )
                             .await;
                     }
                 }
@@ -1260,7 +1270,7 @@ impl AppController {
                 let session_id = session.id.clone();
                 async move {
                     controller
-                        .load_run_snapshot(&run_id, &session_id, None)
+                        .load_run_snapshot(&run_id, &session_id, None, None)
                         .await
                 }
             })
@@ -1304,6 +1314,7 @@ impl AppController {
         run_id: &str,
         session_id: &str,
         connector_id: Option<&str>,
+        terminal_view: Option<Value>,
     ) -> bool {
         let Some(token) = self.token.read().clone() else {
             return false;
@@ -1318,10 +1329,22 @@ impl AppController {
                 )
                 .cursor
         };
-        let (events, view) = futures_util::join!(
-            self.api.events(&token, run_id, cursor, connector_id),
-            self.api.get_run(&token, run_id, connector_id)
-        );
+        // A controlled terminal view is already in the session response.
+        // Always replay the journal for intermediate messages and commands.
+        let events = self.api.events(&token, run_id, cursor, connector_id);
+        let (events, view) = if let Some(view) = terminal_view {
+            let events = events.await;
+            let view = if events.as_ref().is_ok_and(|page| {
+                view.get("last_run_seq").and_then(Value::as_u64) == Some(page.next)
+            }) {
+                Ok(view)
+            } else {
+                self.api.get_run(&token, run_id, connector_id).await
+            };
+            (events, view)
+        } else {
+            futures_util::join!(events, self.api.get_run(&token, run_id, connector_id))
+        };
         let events_loaded = events.is_ok();
         if let Ok(page) = events {
             let now = platform::now();
@@ -1391,7 +1414,7 @@ impl AppController {
                 )
             })
             .unwrap_or_default();
-        self.load_run_snapshot(run_id, &session_id, connector_id.as_deref())
+        self.load_run_snapshot(run_id, &session_id, connector_id.as_deref(), None)
             .await;
     }
 
@@ -2448,7 +2471,8 @@ impl AppController {
                             if !current() {
                                 return;
                             }
-                            self.load_run_snapshot(&run_id, &session_id, None).await;
+                            self.load_run_snapshot(&run_id, &session_id, None, None)
+                                .await;
                         }
                         if !current() {
                             return;

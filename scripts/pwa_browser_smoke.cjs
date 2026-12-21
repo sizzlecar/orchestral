@@ -17,7 +17,8 @@ let sessionActionCompleted = false;
 let lifecycleSnapshotReads = 0;
 const recoveryChanges = [];
 let recoveryPhase = "cancelled";
-let recoveryEventReads = 0;
+let recoveryEventReads = 0, recoveryViewReads = 0;
+const attachmentFallbacks = new Map();
 const recoveryFailure = { code: "provider_unavailable", message: "当前回合连接失败" };
 const content = (text) => [{ body: { kind: "inline", value: text } }];
 const approval = {
@@ -209,6 +210,9 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://127.0.0.1");
   if (url.pathname.startsWith("/api/v1/")) {
     const route = url.pathname.slice("/api/v1".length);
+    if (route === "/agent-session" || route === "/agent-session/stream") {
+      attachmentFallbacks.set(route, req.headers["x-orchestral-attachment-fallback"]);
+    }
     let raw = "";
     for await (const chunk of req) raw += chunk;
     const body = raw ? JSON.parse(raw) : {};
@@ -265,7 +269,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, history(url.searchParams.get("session_id")));
     }
     if (route === "/runs/owner") return json(res, view());
-    if (route === "/runs/recovery-old") return json(res, cancelledRun());
+    if (route === "/runs/recovery-old") { recoveryViewReads++; return json(res, cancelledRun()); }
     if (route === "/runs/recovery-old/events") {
       recoveryEventReads++;
       const after = Number(url.searchParams.get("after") || 0);
@@ -495,6 +499,10 @@ const server = http.createServer(async (req, res) => {
     await pane.locator(".thread-button").filter({ hasText: "运行恢复验证" }).click();
     const oldFailure = pane.locator(".run-failure").filter({ hasText: "cancelled" });
     await oldFailure.filter({ hasText: "旧回合被 watchdog 安全停止" }).waitFor();
+    assert.equal(recoveryEventReads, 1, "terminal history still loads intermediate events");
+    assert.equal(recoveryViewReads, 0, "the controlled terminal view is already in the snapshot");
+    assert.equal(attachmentFallbacks.get("/agent-session"), "same-origin");
+    assert.equal(attachmentFallbacks.get("/agent-session/stream"), "same-origin");
     const recoveryDocumentLoads = documentLoads;
     recoveryPhase = "running";
     publishRecoveryChange({ type: "refresh_required", reason: "new_controlled_run" });
