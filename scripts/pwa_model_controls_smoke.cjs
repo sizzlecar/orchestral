@@ -67,7 +67,7 @@ const server = http.createServer(async (req, res) => {
   const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: width < 600, hasTouch: true, serviceWorkers: 'block' });
   const page = await context.newPage(); const errors = []; page.on('pageerror', error => errors.push(error.message)); page.setDefaultTimeout(15000);
   try {
-    await page.goto(`http://127.0.0.1:${server.address().port}`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/?layout=split`);
     const primary = page.locator('.session-pane[data-pane="primary"]'); const secondary = page.locator('.session-pane[data-pane="secondary"]');
     const open = async pane => { await pane.getByRole('button', { name: '切换模型与推理强度' }).click(); const panel = pane.getByRole('dialog', { name: '模型与推理强度' }); await panel.getByLabel('选择模型', { exact: true }).waitFor(); return panel; };
     let panel = await open(primary);

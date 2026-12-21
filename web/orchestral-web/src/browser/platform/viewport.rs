@@ -223,6 +223,14 @@ pub fn install_visual_viewport_sync() -> Result<ViewportSync, String> {
     })
 }
 
+pub fn composer_focused() -> bool {
+    window()
+        .ok()
+        .and_then(|window| window.document())
+        .and_then(|document| document.active_element())
+        .is_some_and(|element| element.matches(".message-input").unwrap_or(false))
+}
+
 pub fn workspace_keyboard_open() -> bool {
     window()
         .ok()

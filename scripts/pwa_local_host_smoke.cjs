@@ -194,7 +194,7 @@ async function verifyLongHistory(page, wait) {
   page.setDefaultTimeout(15000);
   const wait = async predicate => { const deadline = Date.now() + 15000; while (!predicate()) { assert(Date.now() < deadline, "local host observer timed out"); await new Promise(resolve => setTimeout(resolve, 50)); } };
   try {
-    await page.goto(`http://127.0.0.1:${server.address().port}`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/?layout=split`);
     await page.getByRole("tab", { name: "Orch", exact: true }).click();
     await wait(() => polls > 0);
     const first = start("terminal-1", "终端发来的第一条消息");

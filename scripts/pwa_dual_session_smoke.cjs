@@ -129,7 +129,7 @@ const server = http.createServer(async (req, res) => {
   const wait = async predicate => { const deadline = Date.now() + 15000; while (!predicate()) { assert(Date.now() < deadline, "dual-session fixture timed out"); await new Promise(resolve => setTimeout(resolve, 50)); } };
   const atBottom = pane => pane.locator(".message-list").evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop <= 3);
   try {
-    await page.goto(`http://127.0.0.1:${server.address().port}`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/?layout=split`);
     const tabs = page.getByRole("tablist", { name: "会话来源" });
     await tabs.getByRole("tab", { name: "Codex", exact: true }).waitFor();
     assert.deepEqual(await tabs.getByRole("tab").allTextContents(), ["Codex", "Claude Code", "Orch"]);

@@ -9,10 +9,12 @@ mod timeline;
 mod viewport;
 pub use timeline::{
     begin_timeline_session, end_timeline_session, restore_timeline_scroll_anchor,
-    scroll_timeline_to_end, set_timeline_follow, timeline_is_near_end, timeline_scroll_anchor,
-    timeline_should_follow,
+    scroll_timeline_to_end, set_timeline_follow, timeline_is_near_end, timeline_navigation,
+    timeline_scroll_anchor, timeline_should_follow,
 };
-pub use viewport::{focus_composer, install_visual_viewport_sync, workspace_keyboard_open};
+pub use viewport::{
+    composer_focused, focus_composer, install_visual_viewport_sync, workspace_keyboard_open,
+};
 
 pub fn window() -> Result<web_sys::Window, String> {
     web_sys::window().ok_or_else(|| "Browser window is unavailable".to_owned())
@@ -299,3 +301,24 @@ pub fn js_error(value: JsValue) -> String {
 
 #[allow(dead_code)]
 fn _keep_imports_typed(_: (Array, Uint8Array)) {}
+
+/// Select a layout at launch. Rotation and software keyboards must not
+/// reassign either of the live sessions in the middle of editing.
+pub fn focus_layout() -> bool {
+    let Ok(window) = window() else { return false };
+    let layout = window
+        .location()
+        .search()
+        .ok()
+        .and_then(|query| web_sys::UrlSearchParams::new_with_str(&query).ok())
+        .and_then(|params| params.get("layout"));
+    match layout.as_deref() {
+        Some("split") => false,
+        Some("focus") => true,
+        _ => window
+            .match_media("(max-width: 859px), (pointer: coarse) and (max-height: 500px)")
+            .ok()
+            .flatten()
+            .is_some_and(|query| query.matches()),
+    }
+}

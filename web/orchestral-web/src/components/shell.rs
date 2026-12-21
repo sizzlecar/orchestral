@@ -1,3 +1,5 @@
+pub(crate) mod mobile;
+
 use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
@@ -115,9 +117,10 @@ pub fn Workspace() -> Element {
         || split.draft_save_error.read().is_some()
         || controller.has_pending_submissions();
     rsx! {
-        a { class: "skip-link", href: "#main-content-primary", "跳到对话" }
-        div { class: "app-shell split-workspace", "data-state": "ready", "data-active-pane": active_pane,
+        a { class: "skip-link", href: "#main-content-{active_pane}", "跳到对话" }
+        div { class: if split.focus { "app-shell split-workspace focus-workspace" } else { "app-shell split-workspace" }, "data-state": "ready", "data-active-pane": active_pane,
             header { class: "workspace-topbar",
+                if !split.focus {
                 a { class: "workspace-brand", href: "./", aria_label: "Orchestral 首页",
                     img { src: "/icons/favicon.svg", alt: "", width: "26", height: "26" }
                 }
@@ -162,11 +165,12 @@ pub fn Workspace() -> Element {
                         }
                     }
                 }
+                }
                 if update_available {
                     div { class: "update-notice workspace-update", role: "status",
                         span {
                             if update_blocked { "请先完成发送、上传或草稿保存" }
-                            else { "新版本已就绪，两屏草稿会保留" }
+                            else { "新版本已就绪，草稿会保留" }
                         }
                         button { r#type: "button", disabled: update_blocked || !online,
                             onclick: move |_| {
@@ -203,6 +207,9 @@ fn SessionPane(pane: &'static str) -> Element {
             split.secondary
         }
     });
+    if split.focus {
+        return rsx! { mobile::FocusPane { pane } };
+    }
     let other = if pane == "primary" {
         split.secondary
     } else {
@@ -468,10 +475,19 @@ fn SessionPane(pane: &'static str) -> Element {
                 }
                 Composer {}
             }
+            PaneDialogs {}
+        }
+    }
+}
+
+#[component]
+fn PaneDialogs() -> Element {
+    let mut controller = consume_context::<AppController>();
+    rsx! {
             NewSessionPanel {}
             SessionActionsPanel {}
             ModelSettingsPanel {}
-            if let Some(notice) = state.ui.notice {
+            if let Some(notice) = controller.state.read().ui.notice.clone() {
                 div { class: "toast-region", aria_live: "polite",
                     div { class: "toast toast--{notice.tone}",
                         span { class: "toast__message", "{notice.message}" }
@@ -481,7 +497,6 @@ fn SessionPane(pane: &'static str) -> Element {
                     }
                 }
             }
-        }
     }
 }
 
@@ -585,17 +600,25 @@ fn Composer() -> Element {
             .map(|draft| draft.1.clone())
             .unwrap_or_default()
     });
-    let mut uploads_in_flight = use_signal(|| 0_usize);
-    let mut upload_error = use_signal(|| None::<String>);
-    let draft_save_error = workspace.draft_save_error;
-    use_effect(move || {
-        let _ = draft_session();
-        upload_error.set(None);
+    let uploads_in_flight = use_memo(move || {
+        workspace
+            .uploads
+            .read()
+            .get(&draft_session())
+            .map_or(0, |u| u.in_flight)
     });
+    let upload_error = use_memo(move || {
+        workspace
+            .uploads
+            .read()
+            .get(&draft_session())
+            .and_then(|u| u.error.clone())
+    });
+    let draft_save_error = workspace.draft_save_error;
     use_effect(move || {
         let blocked = controller.state.read().ui.composer_busy
             || controller.outbox_is_flushing()
-            || uploads_in_flight() > 0
+            || workspace.uploads.read().values().any(|u| u.in_flight > 0)
             || draft_save_error().is_some();
         let was_blocked = workspace
             .update_blockers
@@ -629,7 +652,13 @@ fn Composer() -> Element {
     };
     let target_title = state
         .selected_session()
-        .map(|session| session_title(&state, session))
+        .map(|session| {
+            if workspace.focus {
+                mobile::label(&state, session)
+            } else {
+                session_title(&state, session)
+            }
+        })
         .unwrap_or_default();
     let other = if controller.timeline_scope == "primary" {
         workspace.secondary
@@ -637,6 +666,10 @@ fn Composer() -> Element {
         workspace.primary
     };
     let other_available = other.state.read().selected_session().is_some();
+    let text_only = state
+        .selected_session()
+        .is_some_and(|s| s.input_action.is_some());
+    let composing = (workspace.composing)();
     let sending = state.ui.composer_busy;
     let confirming = controller.outbox_is_flushing();
     let has_session = state.selected_session().is_some();
@@ -682,6 +715,16 @@ fn Composer() -> Element {
     } else {
         "输入消息…"
     };
+    let placeholder = if workspace.focus
+        && online
+        && !recoverable
+        && !supervision_blocked
+        && manual_recovery.is_none()
+    {
+        format!("回复「{target_title}」")
+    } else {
+        placeholder.to_owned()
+    };
     let hint = if sending {
         "正在发送，请稍候…".to_owned()
     } else if !online {
@@ -704,8 +747,8 @@ fn Composer() -> Element {
         "Enter 发送 · Shift + Enter 换行".to_owned()
     };
 
-    let mut send_draft = move || {
-        if action_disabled {
+    let send_draft = move || {
+        if action_disabled || *workspace.composing.peek() {
             return;
         }
         let text = draft();
@@ -714,7 +757,7 @@ fn Composer() -> Element {
         if text.trim().is_empty() && selected.is_empty() {
             return;
         }
-        upload_error.set(None);
+        workspace.update_upload(&draft_session(), |u| u.error = None);
         // Commit the composer locally before the Host resolves R2
         // content and starts the Agent. That remote acknowledgement
         // can take seconds and must not make the UI look frozen.
@@ -723,7 +766,9 @@ fn Composer() -> Element {
             draft.1.clear();
         });
         spawn(async move {
-            if !controller.submit(text.clone(), selected.clone()).await {
+            if controller.state.peek().sessions.selected_id.as_ref() != Some(&submission_session)
+                || !controller.submit(text.clone(), selected.clone()).await
+            {
                 // Restore only fields without newer edits. This also updates
                 // any other pane that now displays the original session.
                 workspace.update_draft(&submission_session, |draft| {
@@ -740,7 +785,7 @@ fn Composer() -> Element {
 
     rsx! {
         div { class: "composer-dock", hidden: !has_session,
-            div { class: "composer-target",
+            if !workspace.focus { div { class: "composer-target",
                 span { class: "composer-target__label", "发送到 {pane_label} · {target_title}" }
                 button { r#type: "button", disabled: !other_available,
                     aria_label: "切换发送会话",
@@ -750,6 +795,7 @@ fn Composer() -> Element {
                     },
                     "切换"
                 }
+            }
             }
             if let Some(error) = draft_save_error() {
                 p { class: "composer-upload-error", role: "alert", "{error}" }
@@ -794,6 +840,7 @@ fn Composer() -> Element {
                     event.prevent_default();
                     send_draft();
                 },
+                if !workspace.focus || !text_only {
                 input {
                     id: "composer-file-input-{controller.timeline_scope}",
                     class: "composer-file-input",
@@ -803,14 +850,14 @@ fn Composer() -> Element {
                     onchange: move |event| {
                         let files = event.files();
                         if files.is_empty() { return; }
-                        upload_error.set(None);
+                        workspace.update_upload(&draft_session(), |u| u.error = None);
                         let available = 10_usize.saturating_sub(attachments.read().len());
                         if files.len() > available {
-                            upload_error.set(Some("每条消息最多 10 个附件".to_owned()));
+                            workspace.update_upload(&draft_session(), |u| u.error = Some("每条消息最多 10 个附件".to_owned()));
                         }
                         for file in files.into_iter().take(available) {
                             let upload_session = draft_session();
-                            uploads_in_flight += 1;
+                            workspace.update_upload(&upload_session, |u| u.in_flight += 1);
                             spawn(async move {
                                 match controller.upload_artifact(file).await {
                                     Ok(artifact) => {
@@ -820,9 +867,9 @@ fn Composer() -> Element {
                                             }
                                         });
                                     }
-                                    Err(error) => upload_error.set(Some(error)),
+                                    Err(error) => workspace.update_upload(&upload_session, |u| u.error = Some(error)),
                                 }
-                                uploads_in_flight -= 1;
+                                workspace.update_upload(&upload_session, |u| u.in_flight -= 1);
                             });
                         }
                     }
@@ -833,6 +880,7 @@ fn Composer() -> Element {
                     title: "添加文件",
                     aria_label: "添加文件",
                     "＋"
+                }
                 }
                 textarea {
                     class: "message-input",
@@ -845,17 +893,20 @@ fn Composer() -> Element {
                     autocomplete: "off",
                     autocapitalize: "sentences",
                     inputmode: "text",
-                    enterkeyhint: "send",
+                    enterkeyhint: if workspace.focus { "enter" } else { "send" },
+                    oncompositionstart: move |_| {if workspace.focus {workspace.composing.set(true)}},
+                    oncompositionend: move |_| {if workspace.focus {workspace.composing.set(false)}},
+                    onblur:move |_|{if workspace.focus&&*workspace.composing.peek(){workspace.composing.set(false)}},
                     oninput: move |event| workspace.update_draft(&draft_session(), |draft| draft.0 = event.value()),
                     onkeydown: move |event| {
-                        if event.key() == Key::Enter && !event.modifiers().shift() && !event.is_composing() {
+                        if event.key() == Key::Enter && (!workspace.focus || event.modifiers().meta()) && !event.modifiers().shift() && !event.is_composing() {
                             event.prevent_default();
                             send_draft();
                         }
                     }
                 }
                 div { class: "composer-form__actions",
-                    if active && !stopping {
+                    if !workspace.focus && active && !stopping {
                         button {
                             class: "cancel-button",
                             r#type: "button",
@@ -866,14 +917,17 @@ fn Composer() -> Element {
                             "停止"
                         }
                     }
-                    button { class: "send-button", r#type: "submit", disabled: action_disabled || (draft.read().trim().is_empty() && attachments.read().is_empty()),
+                    button { class: "send-button", r#type: "submit", disabled: composing || action_disabled || (draft.read().trim().is_empty() && attachments.read().is_empty()),
                         aria_label: if sending { "正在发送" } else { "发送消息" },
-                        span { if sending { "发送中" } else { "发送" } }
+                        if workspace.focus {
+                            svg {view_box:"0 0 24 24","aria-hidden":"true",path{d:"M12 19V5m-6 6 6-6 6 6"}}
+                        } else {span { if sending { "发送中" } else { "发送" } }}
                     }
                 }
             }
-            p { class: if !online || sending || confirming || pending_count > 0 || recoverable || supervision_blocked { "composer-hint is-important" } else { "composer-hint" }, "{hint}" }
+            p { class: if !online || sending || confirming || (!workspace.focus && pending_count > 0) || recoverable || supervision_blocked { "composer-hint is-important" } else { "composer-hint" }, "{hint}" }
         }
+        if workspace.focus { mobile::Shortcuts {} }
     }
 }
 

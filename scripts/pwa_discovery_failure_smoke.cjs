@@ -57,7 +57,9 @@ const server = http.createServer(async (req, res) => {
     await page.locator('.session-pane[data-pane="primary"]').getByRole('heading', { name: 'created', exact: true }).waitFor();
     // Losing the directory later preserves the last confirmed capabilities.
     catalogUnavailable = true;
-    await page.getByRole('button', { name: '刷新会话', exact: true }).click();
+    await page.getByRole('button', { name: '全部会话', exact: true }).click();
+    await page.getByRole('button', { name: '刷新会话列表', exact: true }).click();
+    await page.getByRole('button', { name: '关闭全部会话', exact: true }).click();
     await page.getByRole('button', { name: '新建会话', exact: true }).click();
     await panel.getByText('外部 Agent 暂不可用：能力目录暂不可用', { exact: true }).waitFor();
     assert.equal(await panel.getByRole('button', { name: '创建会话', exact: true }).count(), 1);

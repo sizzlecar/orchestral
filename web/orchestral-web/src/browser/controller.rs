@@ -1159,7 +1159,7 @@ impl AppController {
             self.load_earlier_builtin_history(session).await;
             return;
         }
-        let Some((session_key, connector_id, session_id, run_id, cursor)) = ({
+        let Some((session_key, connector_id, session_id, run_id, cursor, filling_gap)) = ({
             let state = self.state.read();
             state.selected_session().and_then(|session| {
                 let connector_id = session.connector_id.clone()?;
@@ -1173,13 +1173,18 @@ impl AppController {
                     connector_id,
                     session.id.clone(),
                     run_id,
-                    run.history_next_cursor.clone()?,
+                    run.history_gaps
+                        .last()
+                        .map(|gap| gap.cursor.clone())
+                        .or_else(|| run.history_next_cursor.clone())?,
+                    !run.history_gaps.is_empty(),
                 ))
             })
         }) else {
             return;
         };
 
+        let navigation = platform::timeline_navigation(self.timeline_scope);
         if let Some(run) = self.state.write().runs.get_mut(&run_id) {
             run.history_loading_earlier = true;
             run.history_pagination_started = true;
@@ -1199,12 +1204,14 @@ impl AppController {
                 let still_selected =
                     self.state.read().sessions.selected_id.as_deref() == Some(session_key.as_str());
                 let anchor = still_selected
-                    .then(|| platform::timeline_scroll_anchor(self.timeline_scope))
+                    .then(|| platform::timeline_scroll_anchor(self.timeline_scope, navigation))
                     .flatten();
                 if anchor.is_some() {
                     self.state.write().ui.timeline_scrolled_away = true;
                 }
-                self.state.write().prepend_agent_session_history(detail);
+                self.state
+                    .write()
+                    .merge_agent_history_page(detail, filling_gap.then_some(cursor.as_str()));
                 if let Some(anchor) = anchor {
                     platform::restore_timeline_scroll_anchor(self.timeline_scope, anchor);
                 }
@@ -1226,6 +1233,7 @@ impl AppController {
         else {
             return;
         };
+        let navigation = platform::timeline_navigation(self.timeline_scope);
         let loaded = stream::iter(run_ids)
             .map(|run_id| {
                 let controller = self;
@@ -1253,7 +1261,7 @@ impl AppController {
                     && history.loading_before.as_deref() == Some(first.as_str())
             });
         let anchor = (still_selected && pending && success)
-            .then(|| platform::timeline_scroll_anchor(self.timeline_scope))
+            .then(|| platform::timeline_scroll_anchor(self.timeline_scope, navigation))
             .flatten();
         {
             let mut state = self.state.write();
@@ -3388,7 +3396,7 @@ impl AppController {
         if !self.state.read().ui.timeline_scrolled_away
             && platform::timeline_should_follow(self.timeline_scope)
         {
-            platform::scroll_timeline_to_end(self.timeline_scope);
+            platform::set_timeline_follow(self.timeline_scope, true);
         }
     }
 

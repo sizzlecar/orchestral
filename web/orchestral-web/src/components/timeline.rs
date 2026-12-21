@@ -16,6 +16,14 @@ use crate::state::{
 pub fn ConversationTimeline() -> Element {
     let controller = consume_context::<AppController>();
     use_drop(move || platform::end_timeline_session(controller.timeline_scope));
+    let sender = use_memo(move || {
+        let state = controller.state.read();
+        state
+            .selected_session()
+            .map(|s| super::shell::mobile::source(&state, s))
+            .unwrap_or_default()
+    });
+    use_context_provider(|| sender);
     let state = controller.state.read();
     let session_key = state
         .selected_session()
@@ -37,14 +45,26 @@ pub fn ConversationTimeline() -> Element {
         })
         .unwrap_or_default();
     let empty = blocks.is_empty();
+    let gap = state
+        .selected_session()
+        .and_then(|s| s.history_run_id())
+        .and_then(|id| {
+            state
+                .runs
+                .get(&id)?
+                .history_gaps
+                .last()
+                .map(|gap| (id, gap.before.clone()))
+        });
     let history_pagination = state.selected_session().and_then(|session| {
         if let Some(loading) = state.builtin_history_pagination(session) {
             return Some((loading, state.connection.online));
         }
         let run_id = session.history_run_id()?;
         let run = state.runs.get(&run_id)?;
-        run.history_next_cursor
-            .as_ref()
+        gap.as_ref()
+            .map(|(_, key)| key)
+            .or(run.history_next_cursor.as_ref())
             .map(|_| (run.history_loading_earlier, state.connection.online))
     });
     drop(state);
@@ -60,7 +80,7 @@ pub fn ConversationTimeline() -> Element {
                 aria_live: "polite",
                 onscroll: move |_| controller.update_timeline_scroll_state(),
                 div { class: "timeline-content", "data-timeline-content": "true",
-                if let Some((loading, online)) = history_pagination {
+                if let Some((loading, online)) = history_pagination.filter(|_| gap.is_none()) {
                     div { class: "history-pagination",
                         button {
                             class: "history-pagination__button",
@@ -94,6 +114,9 @@ pub fn ConversationTimeline() -> Element {
                     for (key, entry) in blocks {
                         TimelineBlockView {
                             key: "{key}",
+                            gap: history_pagination.filter(|_| gap.as_ref().is_some_and(|(run, id)| {
+                                run == &entry.run_id && entry.block.contains_native_activity(id)
+                            })),
                             run_id: entry.run_id,
                             block: entry.block
                         }
@@ -128,10 +151,22 @@ pub fn ConversationTimeline() -> Element {
 }
 
 #[component]
-fn TimelineBlockView(run_id: String, block: TimelineBlock) -> Element {
-    match block {
+fn TimelineBlockView(run_id: String, block: TimelineBlock, gap: Option<(bool, bool)>) -> Element {
+    let controller = consume_context::<AppController>();
+    let entry = match block {
         TimelineBlock::Entry(item) => rsx! { TimelineEntry { run_id, item } },
         TimelineBlock::ActivityGroup(items) => rsx! { ActivityGroupView { items } },
+    };
+    rsx! {
+        if let Some((loading, online)) = gap {
+            div { class: "history-pagination",
+                button { class: "history-pagination__button", r#type: "button", disabled: loading || !online,
+                    onclick: move |_| {controller.spawn(async move {controller.load_earlier_agent_history().await;});},
+                    if loading { "正在补齐记录…" } else { "补齐中间的消息" }
+                }
+            }
+        }
+        {entry}
     }
 }
 
@@ -225,16 +260,65 @@ fn ActivityGroupView(items: Vec<TimelineItem>) -> Element {
         .filter(|value| !value.is_empty())
         .unwrap_or_else(|| "Agent 操作".to_owned());
     let count = items.len();
-    let mut expanded = use_signal(|| running > 0);
+    let mobile = consume_context::<crate::app::SplitWorkspace>().focus;
+    let mut expanded = use_signal(|| !mobile && running > 0);
 
     use_effect(use_reactive(
         (&failures, &running),
         move |(failures, running)| {
+            if mobile {
+                return;
+            }
             if let Some(next) = activity_group_expansion_for_status(failures, running) {
                 expanded.set(next);
             }
         },
     ));
+
+    if mobile {
+        if let [TimelineItem::Activity(activity)] = items.as_slice() {
+            if let [file] = activity.evidence.as_slice() {
+                if matches!(
+                    activity.state.as_str(),
+                    "succeeded" | "completed" | "success"
+                ) && file["type"] == "file"
+                    && file["diff"]
+                        .as_array()
+                        .is_some_and(|lines| !lines.is_empty())
+                {
+                    return rsx! { FileChange { file: file.clone() } };
+                }
+            }
+        }
+        let summary = if failures > 0 {
+            format!("{count} 项操作 · {failures} 项失败")
+        } else if running > 0 {
+            format!("进行中 · {latest}")
+        } else {
+            activity_summary(&items)
+        };
+        return rsx! {
+            section {class: "run-activity", aria_label: "运行活动",
+                div {class: "activity-group", "data-state": state,
+                    button {class: "focus-activity", r#type: "button", aria_expanded: expanded(),
+                        onclick: move |_| expanded.toggle(),
+                        if failures > 0 { span { "!" } }
+                        else if running > 0 { span { class: "activity-state activity-state--running" } }
+                        else { svg { view_box: "0 0 24 24", "aria-hidden": "true", path { d:"m5 12 5 5 9-10" } } }
+                        strong { "{summary}" }
+                        span {class: if expanded() {"activity-group__chevron is-open"} else {"activity-group__chevron"}}
+                    }
+                    if expanded() {
+                        div { class: "activity-group__body",
+                            for (index, item) in items.into_iter().enumerate() {
+                                ActivityGroupEntry { key: "{index}", item }
+                            }
+                        }
+                    }
+                }
+            }
+        };
+    }
 
     rsx! {
         section { class: "run-activity", aria_label: "运行活动",
@@ -264,6 +348,74 @@ fn ActivityGroupView(items: Vec<TimelineItem>) -> Element {
                 }
             }
         }
+    }
+}
+
+#[component]
+fn FileChange(file: Value) -> Element {
+    let mut expanded = use_signal(|| false);
+    let path = string_field(&file, "path");
+    let name = path.rsplit(['/', '\\']).next().unwrap_or(&path);
+    let lines = file["diff"].as_array().map_or(&[][..], Vec::as_slice);
+    let added = lines
+        .iter()
+        .filter(|line| line["kind"] == "addition")
+        .count();
+    let removed = lines
+        .iter()
+        .filter(|line| line["kind"] == "deletion")
+        .count();
+    let omitted = file["diff_omitted"].as_u64().unwrap_or_default();
+    rsx! {
+        section { class: "run-activity focus-file",
+            button { class: "focus-activity", r#type: "button", aria_expanded: expanded(),
+                onclick: move |_| expanded.toggle(),
+                svg { view_box: "0 0 24 24", "aria-hidden": "true",
+                    path { d: "M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 0v6h6M8 12h7m-7 4h4" }
+                }
+                strong { "{name}" }
+                if omitted > 0 { "部分变更" } else {
+                    span { class: "focus-added", "+{added}" }
+                    span { class: "focus-removed", "−{removed}" }
+                }
+                span { class: if expanded() {"activity-group__chevron is-open"} else {"activity-group__chevron"} }
+            }
+            if expanded() {
+                EvidenceView { evidence: file }
+                if omitted > 0 { p { class: "focus-note", "另有 {omitted} 行未展示" } }
+            }
+        }
+    }
+}
+
+/// Derive file counts only from typed Host evidence, never command text.
+fn activity_summary(items: &[TimelineItem]) -> String {
+    let mut paths = std::collections::BTreeSet::new();
+    let all_reads = items.iter().all(|item| {
+        let TimelineItem::Activity(activity) = item else {
+            return false;
+        };
+        matches!(
+            activity.state.as_str(),
+            "succeeded" | "success" | "completed"
+        ) && !activity.evidence.is_empty()
+            && activity.evidence.iter().all(|value| {
+                if value["type"] != "file" || value["operation"] != "read" {
+                    return false;
+                }
+                let Some(path) = value["path"].as_str() else {
+                    return false;
+                };
+                paths.insert(path);
+                true
+            })
+    });
+    if all_reads && !paths.is_empty() {
+        format!("已读取 {} 个文件", paths.len())
+    } else if items.len() == 1 {
+        operation_name(&items[0])
+    } else {
+        format!("{} 项操作", items.len())
     }
 }
 
@@ -314,12 +466,19 @@ fn MessageView(
             }
         };
     }
+    let sender = if role == "user" {
+        "你".to_owned()
+    } else if consume_context::<crate::app::SplitWorkspace>().focus {
+        consume_context::<Memo<String>>()()
+    } else {
+        "Orchestral".to_owned()
+    };
     let copy = text.clone();
     let rendered = (role == "assistant" || text.contains("](/api/v1/attachments/"))
         .then(|| markdown::render(&text));
     rsx! {
         article { class, "data-message-id": id,
-            span { class: "message__role", if role == "user" { "你" } else { "Orchestral" } }
+            span { class: "message__role", "{sender}" }
             if let Some(rendered) = rendered {
                 div { class: "message__content", dangerous_inner_html: rendered }
             } else {

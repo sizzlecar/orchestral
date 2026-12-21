@@ -8,6 +8,7 @@ use crate::state::{content_text, RunState};
 pub fn PendingPanel() -> Element {
     let controller = consume_context::<AppController>();
     let mut collapsed = use_signal(|| false);
+    let workspace = consume_context::<crate::app::SplitWorkspace>();
     let requests = {
         let state = controller.state.read();
         state
@@ -31,6 +32,64 @@ pub fn PendingPanel() -> Element {
         return rsx! {};
     }
     let count = requests.len();
+    if workspace.focus {
+        let state = controller.state.read();
+        let name = state
+            .selected_session()
+            .map(|session| super::shell::mobile::label(&state, session))
+            .unwrap_or_default();
+        let approvals = requests
+            .iter()
+            .filter(|(_, r, _)| {
+                r.pointer("/payload/type").and_then(Value::as_str) == Some("approval")
+            })
+            .count();
+        let label = if count == 1 && approvals == 1 {
+            let scopes = requests[0]
+                .1
+                .pointer("/payload/requested_scope")
+                .and_then(Value::as_array);
+            match scopes.map(Vec::as_slice) {
+                Some([scope]) => {
+                    let effect = scope
+                        .as_str()
+                        .unwrap_or_default()
+                        .split(':')
+                        .next()
+                        .unwrap_or_default();
+                    let label = approval_scope_label(effect);
+                    if label == effect {
+                        "有 1 项操作待审批".to_owned()
+                    } else {
+                        format!("等待批准{label}")
+                    }
+                }
+                _ => "有 1 项操作待审批".to_owned(),
+            }
+        } else if approvals == count {
+            format!("{count} 项操作等待批准")
+        } else if approvals > 0 {
+            format!("{count} 项待处理 · {approvals} 项审批")
+        } else if count == 1
+            && requests[0]
+                .1
+                .pointer("/payload/type")
+                .and_then(Value::as_str)
+                == Some("input")
+        {
+            "需要补充信息".to_owned()
+        } else {
+            format!("{count} 项待处理")
+        };
+        let session = state.sessions.selected_id.clone().unwrap_or_default();
+        return rsx! {
+            MobilePending {key:"{session}", label, name,
+                for (run,request,can_resolve) in requests {
+                    PendingCard { key: "{run.id}:{request_id(&request)}",run,request,can_resolve }
+                }
+            }
+        };
+    }
     rsx! {
         section { class: "pending-panel", aria_label: "待处理请求", aria_live: "polite",
             div { class: "pending-panel__header",
@@ -51,10 +110,34 @@ pub fn PendingPanel() -> Element {
     }
 }
 
+#[derive(Clone, Copy)]
+struct PendingVisibility(Signal<bool>);
+
+#[component]
+fn MobilePending(label: String, name: String, children: Element) -> Element {
+    let mut open = use_signal(|| false);
+    use_context_provider(|| PendingVisibility(open));
+    rsx! {
+        button {class:"focus-pending", r#type:"button",aria_expanded:open(),
+            onclick:move |_| open.set(true),
+            svg {view_box:"0 0 24 24","aria-hidden":"true",path{d:"m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM12 8v4m0 4v-.2"}}
+            strong {"{label}"} span{"查看"}
+            svg {view_box:"0 0 24 24","aria-hidden":"true",path{d:"m9 6 6 6-6 6"}}
+        }
+        div { hidden:!open(), class:"focus-requests",
+            super::shell::mobile::Sheet { title:"待处理请求",onclose:move |_| open.set(false),
+                p {class:"focus-note","{name}"}
+                {children}
+            }
+        }
+    }
+}
+
 #[component]
 fn PendingCard(run: RunState, request: Value, can_resolve: bool) -> Element {
     let controller = consume_context::<AppController>();
     let mut response = use_signal(String::new);
+    let mobile = consume_context::<crate::app::SplitWorkspace>().focus;
     let payload = request.get("payload").cloned().unwrap_or(Value::Null);
     let kind = payload
         .get("type")
@@ -153,7 +236,7 @@ fn PendingCard(run: RunState, request: Value, can_resolve: bool) -> Element {
                             }
                         }
                     }
-                    details { class: "pending-card__details",
+                    details { class: "pending-card__details", open: mobile,
                         summary { class: "pending-card__details-summary",
                             span { class: "pending-card__details-label", "操作详情" }
                             span { class: "pending-card__details-preview", "{operation}" }
@@ -219,12 +302,22 @@ fn ApprovalButton(
         .read()
         .ui
         .request_is_resolving(&run_id, &request_id);
+    let mut confirming = use_signal(|| false);
+    let panel = try_consume_context::<PendingVisibility>();
+    let session_grant = panel.is_some() && decision == "allow_session";
+    use_effect(move || {
+        if panel.is_some_and(|panel| !(panel.0)()) && *confirming.peek() {
+            confirming.set(false);
+        }
+    });
     rsx! {
         button {
             class,
             r#type: "button",
-            disabled: resolving,
+            disabled: resolving || !controller.state.read().connection.online,
             onclick: move |_| {
+                if session_grant && !confirming() {confirming.set(true);return}
+                confirming.set(false);
                 let run_id = run_id.clone();
                 let request_id = request_id.clone();
                 controller.spawn(async move {
@@ -233,7 +326,7 @@ fn ApprovalButton(
                         .await;
                 });
             },
-            "{label}"
+            if confirming() {"确认本会话允许"} else {"{label}"}
         }
     }
 }

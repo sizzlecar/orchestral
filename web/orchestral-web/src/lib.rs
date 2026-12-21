@@ -6,6 +6,7 @@
 
 #[cfg(any(feature = "web", test))]
 pub(crate) mod catalog;
+pub mod focus;
 pub mod markdown;
 pub mod model;
 pub mod model_controls;
