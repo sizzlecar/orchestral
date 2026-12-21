@@ -228,6 +228,7 @@ impl AppController {
         }
         self.cancel_session_load();
         self.stop_stream_and_set_idle();
+        self.session_snapshot_etag.set(None);
         platform::end_timeline_session(self.timeline_scope);
         let mut state = self.state.write();
         state.sessions.selected_id = None;
@@ -379,6 +380,7 @@ impl AppController {
 
     pub async fn clear_auth(mut self, message: Option<String>) {
         self.stop_stream();
+        self.session_snapshot_etag.set(None);
         self.set_busy(false);
         self.token.set(None);
         let _ = storage::clear_token().await;
@@ -1035,6 +1037,8 @@ impl AppController {
 
     async fn load_session_inner(mut self, session_key: String) {
         self.stop_stream();
+        // A new visit must establish its own view before a 304 is useful.
+        self.session_snapshot_etag.set(None);
         let Some(session) = self
             .state
             .read()
@@ -1081,8 +1085,9 @@ impl AppController {
                 return;
             }
             match result {
-                Ok(detail) => {
+                Ok((detail, etag)) => {
                     self.state.write().project_agent_session(detail);
+                    self.remember_session_etag(&session_key, etag);
                 }
                 Err(error) if error.status == 401 => {
                     self.clear_auth(Some(error.message)).await;
@@ -1230,7 +1235,7 @@ impl AppController {
             )
             .await
         {
-            Ok(detail) => {
+            Ok((detail, _)) => {
                 let still_selected =
                     self.state.read().sessions.selected_id.as_deref() == Some(session_key.as_str());
                 let anchor = still_selected
@@ -2130,7 +2135,7 @@ impl AppController {
         // reconnect. Resolve ownership against a fresh authoritative snapshot,
         // not the projection that happened to render this card. A failed read
         // must leave the action retryable instead of guessing a Host route.
-        let detail = self
+        let (detail, _) = self
             .api
             .agent_session(token, connector_id, &session_id, None, 1)
             .await?;
@@ -2821,6 +2826,21 @@ impl AppController {
         });
     }
 
+    // Scope validators to the latest full-sized page in this pane. History
+    // pages and the one-item request-routing probe have different bodies.
+    fn session_etag(self, session_key: &str) -> Option<String> {
+        self.session_snapshot_etag
+            .peek()
+            .as_ref()
+            .filter(|(key, _)| key == session_key)
+            .map(|(_, etag)| etag.clone())
+    }
+
+    fn remember_session_etag(mut self, session_key: &str, etag: Option<String>) {
+        self.session_snapshot_etag
+            .set(etag.map(|tag| (session_key.to_owned(), tag)));
+    }
+
     async fn refresh_agent_session_observation(
         mut self,
         target: AgentSessionObservationTarget,
@@ -2836,12 +2856,7 @@ impl AppController {
         let Some(token) = self.token.read().clone() else {
             return Ok(());
         };
-        let etag = self
-            .session_snapshot_etag
-            .peek()
-            .as_ref()
-            .filter(|(key, _)| key == &target.session_key)
-            .map(|(_, etag)| etag.clone());
+        let etag = self.session_etag(&target.session_key);
         let observation = self
             .api
             .observe_agent_session(
@@ -2864,8 +2879,7 @@ impl AppController {
             AgentSessionObservation::NotModified { etag } => (None, etag),
             AgentSessionObservation::Modified { detail, etag } => (Some(detail), etag),
         };
-        self.session_snapshot_etag
-            .set(etag.map(|etag| (target.session_key, etag)));
+        self.remember_session_etag(&target.session_key, etag);
         let Some(detail) = detail else {
             let state = self.state.peek();
             let needs_update = state.connection.stream != "live"
@@ -2899,7 +2913,6 @@ impl AppController {
         initial_errors: u32,
     ) {
         let mut consecutive_errors = initial_errors;
-        let mut etag = None;
         loop {
             if controller.signal().aborted()
                 || *self.agent_session_stream_generation.read() != generation
@@ -2922,6 +2935,7 @@ impl AppController {
             let Some(token) = self.token.read().clone() else {
                 return;
             };
+            let etag = self.session_etag(&target.session_key);
             let result = self
                 .api
                 .observe_agent_session(
@@ -2941,7 +2955,6 @@ impl AppController {
 
             match result {
                 Ok(AgentSessionObservation::NotModified { etag: next_etag }) => {
-                    etag = next_etag;
                     let healthy = {
                         let state = self.state.read();
                         if !agent_observation_is_current(&state, &target) {
@@ -2951,6 +2964,7 @@ impl AppController {
                             && state.connection.attempt == 0
                             && state.connection.error.is_none()
                     };
+                    self.remember_session_etag(&target.session_key, next_etag);
                     if !healthy {
                         let mut state = self.state.write();
                         mark_observation_healthy(&mut state, "observing");
@@ -2964,11 +2978,11 @@ impl AppController {
                     detail,
                     etag: next_etag,
                 }) => {
-                    etag = next_etag;
                     let next_session_state = detail.summary.state.clone();
                     if !agent_observation_is_current(&self.state.read(), &target) {
                         return;
                     }
+                    self.remember_session_etag(&target.session_key, next_etag);
                     let (follow_timeline, timeline_changed) = {
                         let mut state = self.state.write();
                         let follow = !state.ui.timeline_scrolled_away;

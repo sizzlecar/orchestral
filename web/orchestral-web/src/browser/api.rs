@@ -213,11 +213,11 @@ impl ApiClient {
         session_id: &str,
         cursor: Option<&str>,
         limit: u32,
-    ) -> Result<AgentSessionDetail, ApiError> {
+    ) -> Result<(AgentSessionDetail, Option<String>), ApiError> {
         let path = agent_session_path(connector_id, session_id, cursor, limit);
         let kind = if cursor.is_some() { "page" } else { "initial" };
         let request = session_request(&path, credential).header("X-Orchestral-Snapshot", kind);
-        self.read_json(request, credential).await
+        self.read_json_with_etag(request, credential).await
     }
 
     /// Fetches an Agent session snapshot that can be interrupted when the
@@ -700,15 +700,16 @@ impl ApiClient {
         path: &str,
         credential: &ApiCredential,
     ) -> Result<T, ApiError> {
-        self.read_json(Request::get(&format!("{API_BASE}{path}")), credential)
+        self.read_json_with_etag(Request::get(&format!("{API_BASE}{path}")), credential)
             .await
+            .map(|(data, _)| data)
     }
 
-    async fn read_json<T: DeserializeOwned>(
+    async fn read_json_with_etag<T: DeserializeOwned>(
         &self,
         request: RequestBuilder,
         credential: &ApiCredential,
-    ) -> Result<T, ApiError> {
+    ) -> Result<(T, Option<String>), ApiError> {
         let controller = web_sys::AbortController::new()
             .map_err(|error| ApiError::transport(js_message(&error)))?;
         // Dropping the Rust future alone leaves the browser's fetch running.
@@ -729,7 +730,8 @@ impl ApiClient {
                 .send()
                 .await
                 .map_err(ApiError::transport)?;
-            decode(response).await
+            let etag = response.headers().get("ETag");
+            Ok((decode(response).await?, etag))
         })
         .await;
         pending.0 = None;

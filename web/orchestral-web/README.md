@@ -61,8 +61,11 @@ Idle status badges are static, and unchanged heartbeat snapshots use HTTP ETags.
 For `GET /api/v1/agent-session`, group the Host's `HTTP request completed` records
 by `session_fp`. The PWA sends an optional `X-Orchestral-Snapshot` hint, logged
 as `client_snapshot`. An `initial` read or a history `page` uses a full response.
-A refresh sends `none` before it has a validator, then `strong` or `weak` when
-it sends `If-None-Match`. A dash means the client hint was absent.
+Each pane keeps the initial snapshot's ETag for the first heartbeat or fallback
+poll. A refresh sends `strong` or `weak` when it sends `If-None-Match`, or `none`
+when the latest successful snapshot lacked a validator. Loading older pages and
+checking a pending request leave the latest page's ETag intact. A dash means
+the client hint was absent.
 
 Compare the hint with `if_none_match_kind` on the Host. A strong or weak hint
 with a missing header points to header loss between request construction and

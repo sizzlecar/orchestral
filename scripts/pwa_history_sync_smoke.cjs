@@ -11,7 +11,7 @@ const summary = { connector_id: "fixture/editor", session_id: "native-history", 
 let gap = false;
 let activities = [message("question", "检查任务进度", "user_message"), message("progress", "初始进度")];
 let failNextRead = false, reads = 0, failedReads = 0, cursorReads = 0;
-const streams = new Set(), errors = [];
+const streams = new Set(), errors = [], validators = [];
 const detail = (items, next = "older") => ({ summary, turns: [{ turn_id: "turn", status: "active", activities: items }], next_cursor: next, controlled_runs: [], pending_requests: [], stream_cursor: 0 });
 const json = (res, value, status = 200) => { res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" }); res.end(JSON.stringify(value)); };
 const server = http.createServer((req, res) => {
@@ -23,12 +23,15 @@ const server = http.createServer((req, res) => {
     if (route === "/agent-sessions") return json(res, { sessions: [summary] });
     if (route === "/agent-session") {
       reads++;
+      validators.push(req.headers["if-none-match"]);
+      if (url.searchParams.has("cursor")) res.setHeader("ETag", '"older-page"');
       if (url.searchParams.get("cursor") === "bridge") {
         cursorReads++;
         return json(res, detail([message("reconnected", "断线期间写入的回复"), message("bridge", "两页之间的消息")], "older"));
       }
       if (url.searchParams.has("cursor")) { cursorReads++; return json(res, detail([message("older", "已加载的更早消息")], null)); }
       if (failNextRead) { failNextRead = false; failedReads++; return json(res, { code: "provider_unavailable", message: "本地快照读取暂时失败" }, 503); }
+      res.setHeader("ETag", `"latest-${activities.length}"`);
       return json(res, detail(activities, gap ? "bridge" : "older"));
     }
     if (route === "/agent-session/stream") {
@@ -63,15 +66,20 @@ const server = http.createServer((req, res) => {
     failNextRead = true;
     await pane.getByText("原生最终回复", { exact: true }).waitFor({ state: "attached" });
     assert.equal(failedReads, 1, "a failed reconciliation must be retried while SSE remains open");
+    assert.equal(validators[1], undefined, "pagination must not send the latest page's ETag");
+    assert.deepEqual(validators.slice(before, before + 2), ['"latest-2"', '"latest-2"'],
+      "loading earlier history and a failed refresh must preserve the initial validator");
     assert.equal(streams.size, 1, "repair must retain the existing SSE subscription");
     assert.equal(await pane.getByText("原生后续进度", { exact: true }).count(), 1);
     assert.equal(await pane.getByText("已加载的更早消息", { exact: true }).count(), 1);
     assert.ok(reads - before <= 4, "frequent heartbeats must not cause a snapshot request for each frame");
 
+    const beforeReconnect = reads;
     activities = [...activities, message("reconnected", "断线期间写入的回复")];
     for (const stream of [...streams]) stream.end();
     await pane.getByText("断线期间写入的回复", { exact: true }).waitFor({ state: "attached", timeout: 4000 });
     for (const text of ["初始进度", "原生后续进度", "原生最终回复", "已加载的更早消息", "断线期间写入的回复"]) assert.equal(await pane.getByText(text, { exact: true }).count(), 1);
+    assert.equal(validators[beforeReconnect], '"latest-4"', "reconnect must use the latest accepted snapshot");
     assert.equal(cursorReads, 1, "reconciliation must preserve the older history cursor");
     gap = true;
     activities = [message("after", "长时间离开后的消息")];

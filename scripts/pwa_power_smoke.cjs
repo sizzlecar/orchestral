@@ -21,8 +21,8 @@ async function checkPower({ page, primary, secondary, sessions, requests, publis
     await wait(() => requests.some(r => r.session === session && r.notModified));
     const reads = requests.filter(r => r.session === session && r.route === "/agent-session");
     assert.equal(reads[0].snapshot, "initial");
-    assert.ok(reads.some(r => r.snapshot === "none"), "first observation has no cached validator");
-    assert.equal(reads.find(r => r.notModified).snapshot, kind, "browser reports the validator it sent");
+    assert.equal(reads[1].snapshot, kind, "first refresh must reuse the initial snapshot validator");
+    assert.equal(reads[1].notModified, true, "unchanged first refresh must return 304 for its own pane");
   }
   const conditionalReads = requests.filter(request => request.notModified).length;
   assert(conditionalReads > 0, "unchanged heartbeat snapshots must use conditional requests");
