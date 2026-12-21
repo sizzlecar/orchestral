@@ -8,7 +8,7 @@ use std::rc::Rc;
 use wasm_bindgen::{closure::Closure, JsCast};
 use web_sys::{Element, Event, HtmlElement, MutationObserver, ResizeObserver};
 
-const FOLLOW_EDGE_PX: i32 = 8;
+const FOLLOW_EDGE_PX: i32 = 24;
 
 thread_local! {
     static VIEWPORTS: RefCell<BTreeMap<String, Rc<TimelineViewport>>> = const { RefCell::new(BTreeMap::new()) };
@@ -30,7 +30,7 @@ struct TimelineViewport {
     element: RefCell<Option<HtmlElement>>,
     content: RefCell<Option<Element>>,
     following: Cell<bool>,
-    user_input: Cell<bool>,
+    navigation: Cell<u64>,
     last_top: Cell<i32>,
     anchor_pending: Cell<bool>,
     anchor: RefCell<Option<TimelineScrollAnchor>>,
@@ -86,7 +86,6 @@ impl TimelineViewport {
             let input_weak = weak.clone();
             let input_callback = Closure::new(move |event: Event| {
                 if let Some(viewport) = input_weak.upgrade() {
-                    viewport.user_input.set(true);
                     viewport.anchor_pending.set(false);
                     viewport.anchor.borrow_mut().take();
                     // Stop before the next animation frame can override an
@@ -120,7 +119,7 @@ impl TimelineViewport {
                 element: RefCell::new(None),
                 content: RefCell::new(None),
                 following: Cell::new(true),
-                user_input: Cell::new(false),
+                navigation: Cell::new(0),
                 last_top: Cell::new(0),
                 anchor_pending: Cell::new(false),
                 anchor: RefCell::new(None),
@@ -228,6 +227,9 @@ impl TimelineViewport {
             *self.element.borrow_mut() = Some(element.clone());
             *self.content.borrow_mut() = content;
         }
+        if element.client_height() == 0 {
+            return;
+        }
         if let Some(anchor) = self.anchor.borrow().as_ref() {
             let top = match anchor
                 .element
@@ -245,28 +247,35 @@ impl TimelineViewport {
             };
             element.set_scroll_top(top);
         } else if self.following.get() && !self.anchor_pending.get() {
-            element.set_scroll_top(element.scroll_height());
+            let end = element
+                .scroll_height()
+                .saturating_sub(element.client_height());
+            if element.scroll_top() < end {
+                element.set_scroll_top(end);
+            }
         }
-        self.last_top.set(element.scroll_top());
-        self.user_input.set(false);
+        let end = (element.scroll_height() - element.client_height()).max(0);
+        self.last_top.set(element.scroll_top().clamp(0, end));
     }
 
     fn observe_scroll(&self) {
         let Some(element) = self.current_element() else {
             return;
         };
-        let top = element.scroll_top();
-        let user_input = self.user_input.replace(false);
-        let moved_up = top < self.last_top.get().saturating_sub(1);
+        if element.client_height() == 0 {
+            return;
+        }
+        // iOS reports overscroll past both edges. Its rebound, a tap on
+        // the transcript, and growth below the reader are not scroll-up.
+        let end = (element.scroll_height() - element.client_height()).max(0);
+        let top = element.scroll_top().clamp(0, end);
+        let previous = self.last_top.get();
         if !self.anchor_pending.get() && self.anchor.borrow().is_none() {
-            // Our own scroll writes update last_top synchronously, before
-            // their queued scroll events. An upward move can therefore stop
-            // following even while another DOM/layout commit is pending.
-            // Browser clamping after content shrinks remains near the end.
-            if user_input || moved_up {
-                self.following.set(near_end(&element));
-            } else if !self.following.get() && near_end(&element) {
-                self.following.set(true);
+            if top < previous.saturating_sub(1) && !near_end(&element) {
+                self.following.set(false);
+            } else if top > previous && near_end(&element) && !self.following.replace(true) {
+                self.navigation.set(self.navigation.get().wrapping_add(1));
+                self.schedule();
             }
         }
         self.last_top.set(top);
@@ -320,7 +329,6 @@ pub fn set_timeline_follow(scope: &str, follow: bool) {
             if follow {
                 viewport.anchor_pending.set(false);
                 viewport.anchor.borrow_mut().take();
-                viewport.user_input.set(false);
                 viewport.schedule();
             }
         }
@@ -329,7 +337,25 @@ pub fn set_timeline_follow(scope: &str, follow: bool) {
 
 /// Explicit latest-message navigation also follows subsequent layout growth.
 pub fn scroll_timeline_to_end(scope: &str) {
+    VIEWPORTS.with(|slots| {
+        if let Some(viewport) = slots.borrow().get(scope) {
+            viewport
+                .navigation
+                .set(viewport.navigation.get().wrapping_add(1));
+        }
+    });
     set_timeline_follow(scope, true);
+}
+
+/// A slow history response may change content but must never undo a later
+/// jump to the live edge, or restore a position into a reopened session.
+pub fn timeline_navigation(scope: &str) -> Option<(u64, u64)> {
+    VIEWPORTS.with(|slots| {
+        slots
+            .borrow()
+            .get(scope)
+            .map(|viewport| (viewport.generation, viewport.navigation.get()))
+    })
 }
 
 pub fn timeline_is_near_end(scope: &str) -> bool {
@@ -352,7 +378,13 @@ pub fn timeline_should_follow(scope: &str) -> bool {
     })
 }
 
-pub fn timeline_scroll_anchor(scope: &str) -> Option<TimelineScrollAnchor> {
+pub fn timeline_scroll_anchor(
+    scope: &str,
+    navigation: Option<(u64, u64)>,
+) -> Option<TimelineScrollAnchor> {
+    if navigation.is_none() || timeline_navigation(scope) != navigation {
+        return None;
+    }
     VIEWPORTS.with(|slots| {
         let slots = slots.borrow();
         let viewport = slots.get(scope)?;
@@ -372,7 +404,6 @@ pub fn timeline_scroll_anchor(scope: &str) -> Option<TimelineScrollAnchor> {
             child.get_bounding_client_rect().top() - rect.top()
         });
         viewport.following.set(false);
-        viewport.user_input.set(false);
         viewport.anchor_pending.set(true);
         viewport.anchor.borrow_mut().take();
         Some(TimelineScrollAnchor {

@@ -8,6 +8,7 @@ const dist = process.env.PWA_SMOKE_DIST || path.join(process.cwd(), "web/orchest
 const content = text => [{ body: { kind: "inline", value: text } }];
 const message = (id, text, kind = "agent_message") => ({ activity_id: id, kind, status: "completed", content: content(text) });
 const summary = { connector_id: "fixture/editor", session_id: "native-history", title: "历史同步回归", state: "active", updated_at_unix_ms: Date.now() };
+let gap = false;
 let activities = [message("question", "检查任务进度", "user_message"), message("progress", "初始进度")];
 let failNextRead = false, reads = 0, failedReads = 0, cursorReads = 0;
 const streams = new Set(), errors = [];
@@ -22,9 +23,13 @@ const server = http.createServer((req, res) => {
     if (route === "/agent-sessions") return json(res, { sessions: [summary] });
     if (route === "/agent-session") {
       reads++;
+      if (url.searchParams.get("cursor") === "bridge") {
+        cursorReads++;
+        return json(res, detail([message("reconnected", "断线期间写入的回复"), message("bridge", "两页之间的消息")], "older"));
+      }
       if (url.searchParams.has("cursor")) { cursorReads++; return json(res, detail([message("older", "已加载的更早消息")], null)); }
       if (failNextRead) { failNextRead = false; failedReads++; return json(res, { code: "provider_unavailable", message: "本地快照读取暂时失败" }, 503); }
-      return json(res, detail(activities));
+      return json(res, detail(activities, gap ? "bridge" : "older"));
     }
     if (route === "/agent-session/stream") {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" });
@@ -68,7 +73,19 @@ const server = http.createServer((req, res) => {
     await pane.getByText("断线期间写入的回复", { exact: true }).waitFor({ state: "attached", timeout: 4000 });
     for (const text of ["初始进度", "原生后续进度", "原生最终回复", "已加载的更早消息", "断线期间写入的回复"]) assert.equal(await pane.getByText(text, { exact: true }).count(), 1);
     assert.equal(cursorReads, 1, "reconciliation must preserve the older history cursor");
+    gap = true;
+    activities = [message("after", "长时间离开后的消息")];
+    for (const stream of [...streams]) stream.end();
+    await pane.getByRole("button", { name: "补齐中间的消息" }).click();
+    await pane.getByText("两页之间的消息", { exact: true }).waitFor();
+    const texts = await pane.locator(".message__content").allTextContents();
+    assert.deepEqual(texts.map(text => text.trim()), [
+      "已加载的更早消息", "检查任务进度", "初始进度", "原生后续进度", "原生最终回复",
+      "断线期间写入的回复", "两页之间的消息", "长时间离开后的消息"
+    ]);
+    assert.equal(cursorReads, 2);
+    assert.equal(await pane.locator(".history-pagination").count(), 0);
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ checks: ["idle SSE history reconciliation", "failed snapshot retry", "reconnect backfill", "loaded history preservation", "message uniqueness"], reads, failedReads, cursorReads }));
+    console.log(JSON.stringify({ checks: ["idle SSE history reconciliation", "failed snapshot retry", "reconnect backfill", "loaded history preservation", "message uniqueness", "disconnected page backfill"], reads, failedReads, cursorReads }));
   } finally { await browser.close(); server.closeAllConnections(); server.close(); }
 })().catch(error => { console.error(error); server.closeAllConnections(); server.close(); process.exitCode = 1; });

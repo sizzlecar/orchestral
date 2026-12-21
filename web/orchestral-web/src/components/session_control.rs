@@ -17,7 +17,7 @@ const HOST_CWD_SHORTCUTS: [(&str, &str); 4] = [
 #[component]
 pub fn NewSessionPanel() -> Element {
     let mut controller = consume_context::<AppController>();
-    let workspace = consume_context::<crate::app::SplitWorkspace>();
+    let mut workspace = consume_context::<crate::app::SplitWorkspace>();
     let source = (workspace.source)();
     let state = controller.state.read().clone();
     if !state.ui.new_session_open {
@@ -60,6 +60,14 @@ pub fn NewSessionPanel() -> Element {
                 }
             }
             div { class: "settings-content session-source-list",
+                if workspace.focus {
+                    div { class:"focus-sources", role:"group", aria_label:"会话来源",
+                        for item in crate::workspace::WorkspaceSource::ALL {
+                            button {r#type:"button",aria_pressed:source==item,disabled,
+                                onclick:move |_|workspace.source.set(item),"{item.label()}"}
+                        }
+                    }
+                }
                 if source == crate::workspace::WorkspaceSource::Orchestral { button {
                     class: "session-source-card",
                     r#type: "button",

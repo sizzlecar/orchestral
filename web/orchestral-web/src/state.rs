@@ -190,6 +190,14 @@ pub struct RunSupervisionState {
     pub detected_at_unix_ms: i64,
 }
 
+/// After a long disconnect the new live page may not overlap the cache.
+/// Its older cursor belongs at this boundary, not at the top of the log.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HistoryGap {
+    pub before: String,
+    pub cursor: String,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct RunState {
     pub id: String,
@@ -213,6 +221,7 @@ pub struct RunState {
     pub pending: Vec<Value>,
     /// Opaque cursor for the next, older page of an external Agent transcript.
     pub history_next_cursor: Option<String>,
+    pub history_gaps: Vec<HistoryGap>,
     pub history_loading_earlier: bool,
     /// Once pagination starts, live-edge snapshots must not rewind the older
     /// history cursor or unlock a request that is already in flight.
@@ -274,6 +283,7 @@ impl RunState {
             commands: Vec::new(),
             pending: Vec::new(),
             history_next_cursor: None,
+            history_gaps: Vec::new(),
             history_loading_earlier: false,
             history_pagination_started: false,
             history_live_turn_starts: Vec::new(),
@@ -1719,7 +1729,7 @@ impl AppState {
         run.error = None;
         run.commands.clear();
         run.streamed_outputs.clear();
-        project_latest_agent_history(run, detail.turns);
+        project_latest_agent_history(run, detail.turns, detail.next_cursor.as_deref());
         run.pending = detail.pending_requests;
         if !run.history_pagination_started {
             run.history_next_cursor = detail.next_cursor;
@@ -2014,14 +2024,32 @@ impl AppState {
     /// page that is already visible. Boundary overlap is deduplicated by the
     /// connector-provided activity id.
     pub fn prepend_agent_session_history(&mut self, detail: AgentSessionDetail) {
+        self.merge_agent_history_page(detail, None);
+    }
+
+    pub fn merge_agent_history_page(
+        &mut self,
+        detail: AgentSessionDetail,
+        gap_cursor: Option<&str>,
+    ) {
         let connector_id = detail.summary.connector_id.clone();
         let session_id = detail.summary.session_id.clone();
         let run_id = format!("agent-history:{connector_id}:{session_id}");
         let run = self.ensure_run_source(&run_id, Some(session_id), Some(connector_id));
-        append_agent_history(run, detail.turns, true);
-        run.history_pagination_started = true;
-        run.history_next_cursor = detail.next_cursor;
         run.history_loading_earlier = false;
+        run.history_pagination_started = true;
+        let boundary = match gap_cursor {
+            Some(cursor) => {
+                let Some(index) = run.history_gaps.iter().position(|gap| gap.cursor == cursor)
+                else {
+                    // A newer snapshot already closed this gap.
+                    return;
+                };
+                Some(run.history_gaps.remove(index).before)
+            }
+            None => None,
+        };
+        insert_agent_history_page(run, detail.turns, boundary, detail.next_cursor);
     }
 
     pub fn current_run(&self) -> Option<&RunState> {
@@ -2230,7 +2258,11 @@ impl AgentHistoryItem {
     }
 }
 
-fn project_latest_agent_history(run: &mut RunState, turns: Vec<crate::model::AgentSessionTurn>) {
+fn project_latest_agent_history(
+    run: &mut RunState,
+    turns: Vec<crate::model::AgentSessionTurn>,
+    older_cursor: Option<&str>,
+) {
     run.history_live_turn_ids = turns
         .iter()
         .filter_map(|turn| {
@@ -2279,27 +2311,11 @@ fn project_latest_agent_history(run: &mut RunState, turns: Vec<crate::model::Age
         .collect::<Vec<_>>();
     incoming.extend(local_inputs.into_iter().map(AgentHistoryItem::Message));
 
-    if !run.history_pagination_started {
-        // Before the user asks for older pages, the server snapshot is the
-        // complete bounded live window. Rebuild it deterministically instead
-        // of retaining items that slid out and assigning every overlapping id
-        // a larger order on each refresh. The latter made an unchanged Codex
-        // session mutate forever and caused the mobile viewport to jump.
-        run.messages.clear();
-        run.activities.clear();
-        run.presentation_cursor = 0;
-        for item in &mut incoming {
-            item.set_order(run.next_order());
-        }
-        for item in incoming {
-            match item {
-                AgentHistoryItem::Message(message) => run.messages.push(message),
-                AgentHistoryItem::Activity(activity) => run.activities.push(activity),
-            }
-        }
-        return;
-    }
-
+    // A bounded page can slide forward on every refresh, even before
+    // the reader explicitly loads history. Preserve a contiguous prefix
+    // and its original cursor when the live page still overlaps it.
+    // A full snapshot remains authoritative before explicit pagination.
+    let preserve_prefix = run.history_pagination_started || older_cursor.is_some();
     // The incoming page owns the order of its complete suffix. Preserve the
     // cached prefix before its first overlap, then rebuild the suffix. Merely
     // assigning new items the next order placed missing middle items after
@@ -2309,22 +2325,50 @@ fn project_latest_agent_history(run: &mut RunState, turns: Vec<crate::model::Age
         .drain(..)
         .map(AgentHistoryItem::Message)
         .chain(run.activities.drain(..).map(AgentHistoryItem::Activity))
+        .filter(|item| !item.id().starts_with("session-input:"))
         .collect::<Vec<_>>();
     existing.sort_by_key(|item| match item {
         AgentHistoryItem::Message(message) => message.order,
         AgentHistoryItem::Activity(activity) => activity.order,
     });
-    let overlap = existing
-        .iter()
-        .position(|item| {
-            incoming_ids.contains(item.id())
-                || item
-                    .client_id()
-                    .is_some_and(|id| incoming_client_ids.contains(id))
-        })
-        .unwrap_or(existing.len());
-    existing.truncate(overlap);
+    let overlap = existing.iter().position(|item| {
+        incoming_ids.contains(item.id())
+            || item
+                .client_id()
+                .is_some_and(|id| incoming_client_ids.contains(id))
+    });
+    let retained = if preserve_prefix {
+        overlap.unwrap_or(existing.len())
+    } else {
+        0
+    };
+    if retained > 0 {
+        run.history_pagination_started = true;
+    }
+    // A snapshot spanning an old boundary fills that gap. Keep one whose
+    // first item is still the oldest item on the new page.
+    run.history_gaps.retain(|gap| {
+        existing[..retained]
+            .iter()
+            .any(|item| item.id() == gap.before)
+            || incoming.first().is_some_and(|item| item.id() == gap.before)
+    });
+    if !existing.is_empty() && overlap.is_none() {
+        if let (Some(cursor), Some(first)) = (older_cursor, incoming.first()) {
+            if incoming_ids.contains(first.id()) {
+                run.history_gaps.push(HistoryGap {
+                    before: first.id().to_owned(),
+                    cursor: cursor.to_owned(),
+                });
+            }
+        }
+    }
+    existing.truncate(retained);
     existing.extend(incoming);
+    replace_agent_history(run, existing);
+}
+
+fn replace_agent_history(run: &mut RunState, existing: Vec<AgentHistoryItem>) {
     run.presentation_cursor = 0;
     for mut item in existing {
         item.set_order(run.next_order());
@@ -2356,60 +2400,65 @@ fn waiting_state_for_requests(requests: &[Value]) -> Option<&'static str> {
         .min_by_key(|state| usize::from(*state != "waiting_approval"))
 }
 
-fn append_agent_history(
+fn insert_agent_history_page(
     run: &mut RunState,
     turns: Vec<crate::model::AgentSessionTurn>,
-    prepend: bool,
+    before: Option<String>,
+    next: Option<String>,
 ) {
-    let mut seen_ids = run
+    let mut existing = run
         .messages
+        .drain(..)
+        .map(AgentHistoryItem::Message)
+        .chain(run.activities.drain(..).map(AgentHistoryItem::Activity))
+        .collect::<Vec<_>>();
+    existing.sort_by_key(|item| match item {
+        AgentHistoryItem::Message(message) => message.order,
+        AgentHistoryItem::Activity(activity) => activity.order,
+    });
+    let index = before
+        .as_ref()
+        .and_then(|id| existing.iter().position(|item| item.id() == id))
+        .unwrap_or(0);
+    let mut ids = existing
         .iter()
-        .map(|message| message.id.clone())
-        .chain(run.activities.iter().map(|activity| activity.id.clone()))
+        .map(|item| item.id().to_owned())
         .collect::<BTreeSet<_>>();
-    let mut seen_client_ids = run
-        .messages
+    let mut clients = existing
         .iter()
-        .filter_map(|message| message.client_id.clone())
+        .filter_map(|item| item.client_id().map(str::to_owned))
         .collect::<BTreeSet<_>>();
-    let mut items = turns
+    let mut joined = false;
+    let items = turns
         .into_iter()
         .flat_map(|turn| turn.activities)
         .filter_map(agent_history_item)
         .filter(|item| {
-            seen_ids.insert(item.id().to_owned())
-                && match item {
-                    AgentHistoryItem::Message(message) => message
-                        .client_id
-                        .as_ref()
-                        .is_none_or(|client_id| seen_client_ids.insert(client_id.clone())),
-                    AgentHistoryItem::Activity(_) => true,
-                }
+            let new = ids.insert(item.id().to_owned())
+                && item
+                    .client_id()
+                    .is_none_or(|id| clients.insert(id.to_owned()));
+            if !new && index > 0 {
+                joined |= existing[..index].iter().any(|cached| {
+                    cached.id() == item.id()
+                        || item
+                            .client_id()
+                            .is_some_and(|id| cached.client_id() == Some(id))
+                });
+            }
+            new
         })
         .collect::<Vec<_>>();
-
-    if prepend {
-        let offset = items.len() as u64;
-        if offset == 0 {
-            return;
+    if let Some(before) = before {
+        if let Some(cursor) = next.filter(|_| !joined) {
+            let before = items.first().map_or(before, |item| item.id().to_owned());
+            run.history_gaps.push(HistoryGap { before, cursor });
         }
-        shift_timeline_orders(run, offset);
-        for (index, item) in items.iter_mut().enumerate() {
-            item.set_order(index as u64 + 1);
-        }
-        run.presentation_cursor = run.presentation_cursor.saturating_add(offset);
     } else {
-        for item in &mut items {
-            item.set_order(run.next_order());
-        }
+        run.history_next_cursor = next;
     }
-
-    for item in items {
-        match item {
-            AgentHistoryItem::Message(message) => run.messages.push(message),
-            AgentHistoryItem::Activity(activity) => run.activities.push(activity),
-        }
-    }
+    existing.splice(index..index, items);
+    replace_agent_history(run, existing);
 }
 
 fn agent_history_item(activity: crate::model::AgentSessionActivity) -> Option<AgentHistoryItem> {
@@ -2467,24 +2516,6 @@ fn agent_history_item(activity: crate::model::AgentSessionActivity) -> Option<Ag
     }
 }
 
-fn shift_timeline_orders(run: &mut RunState, offset: u64) {
-    for message in &mut run.messages {
-        message.order = message.order.saturating_add(offset);
-    }
-    for output in run.streamed_outputs.values_mut() {
-        output.order = output.order.saturating_add(offset);
-    }
-    for activity in &mut run.activities {
-        activity.order = activity.order.saturating_add(offset);
-    }
-    for command in &mut run.commands {
-        command.order = command.order.saturating_add(offset);
-    }
-    if let Some(progress) = &mut run.progress {
-        progress.order = progress.order.saturating_add(offset);
-    }
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub enum TimelineItem {
     Message(Message),
@@ -2504,6 +2535,17 @@ pub enum TimelineBlock {
 pub struct SessionTimelineBlock {
     pub run_id: String,
     pub block: TimelineBlock,
+}
+
+impl TimelineBlock {
+    pub fn contains_native_activity(&self, id: &str) -> bool {
+        match self {
+            Self::Entry(item) => timeline_item_native_id(item) == Some(id),
+            Self::ActivityGroup(items) => items
+                .iter()
+                .any(|item| timeline_item_native_id(item) == Some(id)),
+        }
+    }
 }
 
 impl SessionTimelineBlock {
@@ -5267,6 +5309,72 @@ mod tests {
         assert_eq!(
             messages,
             vec!["triggering question", "controlled answer", "newer answer"]
+        );
+    }
+
+    #[test]
+    fn sliding_bounded_snapshot_preserves_read_messages_and_oldest_cursor() {
+        let mut state = AppState::new(true);
+        let mut first = agent_detail_at(1, "a", "first");
+        let mut next = agent_detail_at(2, "b", "second");
+        first.turns[0]
+            .activities
+            .push(next.turns[0].activities[0].clone());
+        first.next_cursor = Some("before-a".into());
+        next.turns[0]
+            .activities
+            .push(agent_detail_at(2, "c", "third").turns[0].activities[0].clone());
+        next.next_cursor = Some("before-b".into());
+        state.project_agent_session(first);
+        state.project_agent_session(next.clone());
+        assert!(!state.project_agent_session(next));
+        let run = &state.runs["agent-history:fixture/local:thread-1"];
+        assert_eq!(run.history_next_cursor.as_deref(), Some("before-a"));
+        assert_eq!(
+            run.messages
+                .iter()
+                .map(|m| m.id.as_str())
+                .collect::<Vec<_>>(),
+            ["a", "b", "c"]
+        );
+        state.prepend_agent_session_history(agent_detail_at(0, "past", "earlier"));
+        let run = &state.runs["agent-history:fixture/local:thread-1"];
+        assert_eq!(run.messages.len(), 4);
+        assert!(run.history_next_cursor.is_none());
+    }
+
+    #[test]
+    fn disconnected_pages_can_fill_a_gap_without_rewinding_the_older_cursor() {
+        let mut state = AppState::new(true);
+        let mut first = agent_detail_at(1, "a", "first");
+        first.next_cursor = Some("earlier".into());
+        state.project_agent_session(first);
+        let mut live = agent_detail_at(4, "d", "fourth");
+        live.next_cursor = Some("before-d".into());
+        state.project_agent_session(live.clone());
+        state.project_agent_session(live);
+        let key = "agent-history:fixture/local:thread-1";
+        assert_eq!(state.runs[key].history_gaps.len(), 1);
+        let mut middle = agent_detail_at(3, "c", "third");
+        middle.next_cursor = Some("before-c".into());
+        state.merge_agent_history_page(middle, Some("before-d"));
+        assert_eq!(state.runs[key].history_gaps[0].before, "c");
+        let mut bridge = agent_detail_at(2, "b", "second");
+        bridge.turns[0].activities.insert(
+            0,
+            agent_detail_at(1, "a", "first").turns[0].activities[0].clone(),
+        );
+        bridge.next_cursor = Some("earlier".into());
+        state.merge_agent_history_page(bridge, Some("before-c"));
+        let run = &state.runs[key];
+        assert_eq!(run.history_next_cursor.as_deref(), Some("earlier"));
+        assert!(run.history_gaps.is_empty());
+        assert_eq!(
+            run.messages
+                .iter()
+                .map(|m| m.id.as_str())
+                .collect::<Vec<_>>(),
+            ["a", "b", "c", "d"]
         );
     }
 

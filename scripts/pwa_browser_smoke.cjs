@@ -471,7 +471,7 @@ const server = http.createServer(async (req, res) => {
     await pane.locator(".message-input").waitFor();
   };
   try {
-    await page.goto("http://127.0.0.1:" + server.address().port);
+    await page.goto("http://127.0.0.1:" + server.address().port + "/?layout=split");
     await page.getByRole("button", { name: "新建会话", exact: true }).click();
     await page.locator(".session-create-card").filter({ hasText: "Test Agent" })
       .getByRole("button", { name: "创建会话", exact: true }).click();

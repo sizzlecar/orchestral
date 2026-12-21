@@ -214,3 +214,22 @@ pub fn save_preferences(preferences: &Preferences) {
         let _ = storage.set_item(PREFERENCES_KEY, &value);
     }
 }
+
+const READING_KEY: &str = "orchestral.reading.v1";
+
+pub fn load_reading_history() -> crate::focus::ReadingHistory {
+    web_sys::window()
+        .and_then(|window| window.session_storage().ok().flatten())
+        .and_then(|store| store.get_item(READING_KEY).ok().flatten())
+        .and_then(|value| serde_json::from_str(&value).ok())
+        .unwrap_or_default()
+}
+
+pub fn save_reading_history(history: &crate::focus::ReadingHistory) {
+    if let (Some(store), Ok(value)) = (
+        web_sys::window().and_then(|window| window.session_storage().ok().flatten()),
+        serde_json::to_string(history),
+    ) {
+        let _ = store.set_item(READING_KEY, &value);
+    }
+}

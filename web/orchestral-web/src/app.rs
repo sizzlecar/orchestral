@@ -1,5 +1,5 @@
 use std::cell::RefCell;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 use dioxus::prelude::*;
@@ -9,14 +9,27 @@ use crate::browser::controller::{AppController, LiveTransportControls};
 use crate::browser::{platform, storage};
 use crate::catalog::{CatalogCoordinator, CatalogSnapshot};
 use crate::components::{AuthScreen, Workspace};
+use crate::focus::ReadingHistory;
 use crate::state::{AgentSessionReconcileCoordinator, AppState, AuthStatus, LoadStatus};
 use crate::tasks::AppTaskScope;
 use crate::workspace::{assign_sessions, WorkspaceSource};
 
 const CSS: Asset = asset!("/assets/styles.css");
+const FOCUS_CSS: Asset = asset!("/assets/focus.css");
+
+#[derive(Default)]
+pub(crate) struct UploadState {
+    pub in_flight: usize,
+    pub error: Option<String>,
+}
 
 #[derive(Clone, Copy)]
 pub struct SplitWorkspace {
+    pub focus: bool,
+    pub reading: Signal<ReadingHistory>,
+    pub missing_session: Signal<bool>,
+    pub composing: Signal<bool>,
+    pub(crate) uploads: Signal<BTreeMap<String, UploadState>>,
     pub primary: AppController,
     pub secondary: AppController,
     pub source: Signal<WorkspaceSource>,
@@ -27,6 +40,86 @@ pub struct SplitWorkspace {
 }
 
 impl SplitWorkspace {
+    pub fn other(self, pane: &str) -> AppController {
+        if pane == "primary" {
+            self.secondary
+        } else {
+            self.primary
+        }
+    }
+
+    pub fn active(self) -> AppController {
+        if *self.active_pane.peek() == "primary" {
+            self.primary
+        } else {
+            self.secondary
+        }
+    }
+
+    /// Keep the last reader live, unless the other slot is reserved for a pin.
+    pub fn destination(self) -> AppController {
+        let active = self.active();
+        let other = self.other(active.timeline_scope);
+        if active.state.peek().selected_session().is_none()
+            || self
+                .reading
+                .peek()
+                .replace_active(other.state.peek().sessions.selected_id.as_deref())
+        {
+            active
+        } else {
+            other
+        }
+    }
+
+    pub fn open(mut self, key: String) {
+        if *self.composing.peek() {
+            return;
+        }
+        let mut current = self.active();
+        let Some(session) = current
+            .state
+            .peek()
+            .sessions
+            .items
+            .iter()
+            .find(|s| s.key() == key)
+            .cloned()
+        else {
+            current.notice("会话已不存在，请刷新列表", "warning");
+            return;
+        };
+        let cached = [self.primary, self.secondary]
+            .into_iter()
+            .find(|pane| pane.state.peek().sessions.selected_id.as_ref() == Some(&key));
+        let mut target = cached.unwrap_or_else(|| self.destination());
+        if cached.is_none() {
+            // Commit the selection synchronously. An older async load cannot
+            // redirect a later tap, even across connectors.
+            target.state.write().sessions.selected_id = Some(session.key());
+            target.spawn(async move {
+                if target.state.peek().sessions.selected_id.as_ref() == Some(&key) {
+                    target.load_session(key).await;
+                }
+            });
+        }
+        current.state.write().ui.drawer_open = false;
+        self.missing_session.set(false);
+        self.active_pane.set(target.timeline_scope);
+        if platform::workspace_keyboard_open() || platform::composer_focused() {
+            platform::focus_composer(target.timeline_scope);
+        }
+    }
+
+    pub(crate) fn update_upload(mut self, key: &str, update: impl FnOnce(&mut UploadState)) {
+        let mut uploads = self.uploads.write();
+        let state = uploads.entry(key.to_owned()).or_default();
+        update(state);
+        if state.in_flight == 0 && state.error.is_none() {
+            uploads.remove(key);
+        }
+    }
+
     /// The shared in-memory draft is authoritative. Persistence failure must
     /// never discard edits or leave another pane with a stale attachment list.
     pub(crate) fn update_draft(
@@ -102,11 +195,21 @@ pub fn App() -> Element {
         )
     });
     let source = use_signal(WorkspaceSource::default);
-    let active_pane = use_signal(|| "primary");
+    let mut active_pane = use_signal(|| "primary");
+    let focus = use_hook(platform::focus_layout);
+    let mut reading = use_signal(storage::load_reading_history);
+    let mut missing_session = use_signal(|| false);
+    let composing = use_signal(|| false);
+    let uploads = use_signal(BTreeMap::new);
     let update_blockers = use_signal(BTreeSet::new);
     let drafts = use_signal(storage::load_drafts);
     let draft_save_error = use_signal(|| None::<String>);
     use_context_provider(|| SplitWorkspace {
+        focus,
+        reading,
+        missing_session,
+        composing,
+        uploads,
         primary: controller,
         secondary,
         source,
@@ -155,9 +258,46 @@ pub fn App() -> Element {
         if catalog.sessions.status != LoadStatus::Ready {
             return;
         }
+        let first = assigned_source.peek().is_none();
         let reset = *assigned_source.peek() != Some(selected_source);
         let current = [primary_selection, secondary_selection];
-        let desired = assign_sessions(&selected_source.sessions(&catalog), current.clone(), reset);
+        let desired = if focus {
+            if first && current.iter().all(Option::is_none) {
+                reading.peek().restore(&catalog.sessions.items)
+            } else {
+                reading.peek().reconcile(
+                    &catalog.sessions.items,
+                    current.clone(),
+                    usize::from(active_pane() == "secondary"),
+                )
+            }
+        } else {
+            assign_sessions(&selected_source.sessions(&catalog), current.clone(), reset)
+        };
+        if focus {
+            let mut index = usize::from(active_pane() == "secondary");
+            if desired[index].is_none() && desired[1 - index].is_some() {
+                index = 1 - index;
+                active_pane.set(["primary", "secondary"][index]);
+            }
+            let mut history = reading();
+            if history.current.as_ref().is_some_and(|key| {
+                !catalog
+                    .sessions
+                    .items
+                    .iter()
+                    .any(|session| session.key() == *key)
+            }) && !catalog.sessions.items.is_empty()
+            {
+                missing_session.set(true);
+            }
+            history.current = desired[index].clone();
+            history.previous = desired[1 - index].clone();
+            if history != *reading.peek() {
+                storage::save_reading_history(&history);
+                reading.set(history);
+            }
+        }
         if reset {
             assigned_source.set(Some(selected_source));
         }
@@ -199,6 +339,7 @@ pub fn App() -> Element {
     let status = state.read().auth.status.clone();
     rsx! {
         document::Stylesheet { href: CSS }
+        document::Stylesheet { href: FOCUS_CSS }
         match status {
             AuthStatus::Authenticated => rsx! { Workspace {} },
             _ => rsx! { AuthScreen {} },

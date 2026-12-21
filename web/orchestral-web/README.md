@@ -4,25 +4,30 @@ The mobile control surface is a Dioxus 0.7 WebAssembly application. It consumes
 the existing `/api/v1` Host API; browser rendering is not coupled to runtime or
 model-provider code.
 
-The workspace starts on Codex. The Codex, Claude Code, and Orch tabs open the
-two most recently updated sessions in vertically stacked panes. Each pane owns
-its selection, transcript, controls, draft, and live connection. Background
-refresh preserves manually selected sessions. Open the arrow beside a pane's title to choose
-an older session; a session already shown in the other pane is excluded.
+Phones open one full-height conversation. The bottom shortcut swaps the
+two live sessions in place. **全部** lists all sources, and **···** contains
+pinning, model controls, session actions, and settings. Pinning reserves one
+of the two live slots. The last pair, pin, and drafts use tab session storage.
+Return inserts a newline. Tap the arrow or press Command+Return to send.
+Requests open in a separate sheet with the owning conversation's name.
 
-On phones, compact single-line headers leave the conversation visible and both
-panes share one bottom composer. Tap a header to choose its sending target;
-the composer names that target and retains each session's own draft. Directory
-metadata is available in the session drawer. A software keyboard temporarily
-expands the editing pane, with a switch beside the target label; closing the
-keyboard restores both panes without restarting either live stream.
+The layout is chosen on initial load so rotating a phone or opening a keyboard
+does not recreate either session. Widths below 860 CSS pixels and short touch
+screens use the phone layout. Wide screens use two stacked panes with source
+tabs. Open `?layout=split` or `?layout=focus` to override this choice.
+
+Scrolling up pauses following. Scrolling to the bottom or tapping **最新消息**
+resumes it. A history response cannot restore an anchor from before a later
+jump. Overlapping native snapshots retain the already loaded prefix. If a
+bounded snapshot does not overlap after reconnecting, **补齐中间的消息** loads
+the missing page at the gap while preserving the oldest pagination cursor.
 
 Opening a conversation follows the latest message after layout commits. Built-in
 Orch sessions initially load their latest 20 Runs, newest first, while displaying
 them chronologically. Earlier Runs are loaded on demand with the reading position
 preserved. Run event streams remain complete for correct protocol reduction.
 
-Each pane's **模型** button opens model and reasoning settings for that session.
+In split mode, each pane's **模型** button opens its model and reasoning settings.
 Orch lists the current service's models and configured profiles, and accepts a
 custom model ID. External Agents expose their own supported options through
 session actions. Applying a change preserves conversation history and affects
@@ -74,7 +79,7 @@ After rebuilding, install the pinned browser test dependencies with Node.js 22+:
 
 ```sh
 npm ci --prefix scripts --ignore-scripts
-(cd scripts && npx playwright install chromium)
+(cd scripts && npx playwright install chromium webkit)
 export NODE_PATH="$PWD/scripts/node_modules"
 export PWA_SMOKE_CHANNEL=chromium
 ```
@@ -82,6 +87,8 @@ export PWA_SMOKE_CHANNEL=chromium
 Run from the repository root:
 
 ```sh
+node scripts/pwa_focus_smoke.cjs
+PWA_SMOKE_ENGINE=chromium PWA_SMOKE_WIDTH=320 node scripts/pwa_focus_smoke.cjs
 node scripts/pwa_browser_smoke.cjs
 node scripts/pwa_local_host_smoke.cjs
 node scripts/pwa_dual_session_smoke.cjs
@@ -105,9 +112,14 @@ port. It checks ambiguous submission retry, stable identity, message ordering,
 approval visibility and retry, per-session drafts, IME Enter, offline editing,
 and mobile layout. Screenshots are written to `target/pwa-smoke/`.
 
+The focus smoke checks the default phone layout in WebKit with a simulated
+visual viewport, including cross-source switching, IME, selection, draft
+isolation, file diffs, approval routing, delayed pagination, and stream bursts.
+The original two-pane tests use the split layout override on narrow screens.
+
 The draft smoke verifies that storage failures preserve in-memory drafts and
 that uploads completing after a session moves between panes remain visible.
-The mobile layout fixture checks measured reading space, one shared composer,
+The split layout fixture checks measured reading space, one shared composer,
 keyboard viewport resize/scroll, sending-target transfer, and rotation in
 Chromium and WebKit. It simulates viewport events rather than a physical keyboard.
 

@@ -53,7 +53,7 @@ async function checkDrafts(browser, scenario) {
     await pane.getByText(`会话 ${id.toUpperCase()} 历史`, { exact: true }).waitFor();
   };
   try {
-    await page.goto(`http://127.0.0.1:${server.address().port}`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/?layout=split`);
     await upper.getByText("会话 A 历史", { exact: true }).waitFor();
     await lower.getByText("会话 B 历史", { exact: true }).waitFor();
     if (scenario === "storage-failure") {
