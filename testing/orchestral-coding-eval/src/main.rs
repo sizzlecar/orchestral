@@ -341,22 +341,8 @@ fn run_attempt(
         }
     }
     candidate.save_patch(&directory.join("changes.patch"), &task.paths())?;
-    let journal = candidate.root.join(".orchestral/agent-journal");
-    attempt.model_usage = report::usage(&journal);
-    if journal.is_dir() {
-        fs::create_dir(directory.join("session-journals"))?;
-        for entry in fs::read_dir(&journal)? {
-            let entry = entry?;
-            if entry.file_type()?.is_file()
-                && entry.file_name().to_string_lossy().starts_with("session-")
-            {
-                fs::copy(
-                    entry.path(),
-                    directory.join("session-journals").join(entry.file_name()),
-                )?;
-            }
-        }
-    }
+    attempt.model_usage =
+        report::collect_journals(&candidate.root, &directory.join("session-journals"))?;
     if !attempt.violations.is_empty() {
         attempt.status = "constraint_failed".into();
         return Ok(());
