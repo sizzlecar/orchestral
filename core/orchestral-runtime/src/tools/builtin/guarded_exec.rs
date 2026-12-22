@@ -958,7 +958,7 @@ fn build_exec_command_descriptor(
             "tty": { "type": "boolean" },
             "stdin_open": { "type": "boolean", "description": "Keep non-TTY stdin open for later input. Default closed." },
             "wait_mode": wait_mode_schema(),
-            "yield_time_ms": { "type": "integer", "minimum": 1 },
+            "yield_time_ms": yield_time_schema(),
             "max_output_tokens": { "type": "integer", "minimum": 1 },
             "sandbox_permissions": {
                 "type": "string",
@@ -1002,7 +1002,7 @@ fn build_exec_command_descriptor(
                 },
                 concat!(
                     "Defaults: wait for exit (60s), or output for tty/controlled input (10s). ",
-                    "Keep the default wait for validation commands. ",
+                    "Omit yield_time_ms for builds and tests. ",
                     "Poll session_id with write_stdin until exit. stdout/stderr share a budget, ",
                     "keeping both ends. Avoid output filters that mask failures."
                 )
@@ -1040,7 +1040,7 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
             description: concat!(
                 "Send chars to tty/stdin_open or omit for a poll. Returns new output and final status on exit. ",
                 "Non-TTY polls wait for completion (60s), TTY/input for output. ",
-                "Use long polls for slow commands. Input may be undelivered if already exited."
+                "Omit yield_time_ms to wait for exit. Input may be undelivered if already exited."
             )
             .to_owned(),
             input_schema: json!({
@@ -1050,7 +1050,7 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
                     "session_id": { "type": "integer", "minimum": 1 },
                     "chars": { "type": "string" },
                     "wait_mode": wait_mode_schema(),
-                    "yield_time_ms": { "type": "integer", "minimum": 1 },
+                    "yield_time_ms": yield_time_schema(),
                     "max_output_tokens": { "type": "integer", "minimum": 1 }
                 },
                 "additionalProperties": false
@@ -1659,6 +1659,14 @@ fn shell_arguments(shell: &Path, cmd: &str, policy: ShellPipelineExitStatus) -> 
         ],
         _ => posix_shell_arguments(shell, cmd, policy),
     }
+}
+
+fn yield_time_schema() -> Value {
+    json!({
+        "type": "integer",
+        "minimum": 1,
+        "description": "Optional early return for interaction or parallel work. Omit to wait."
+    })
 }
 
 fn wait_mode_schema() -> Value {

@@ -9,8 +9,8 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "text-search" => 3,
-        "file-read" | "exec" => 2,
+        "text-search" | "exec" => 3,
+        "file-read" => 2,
         _ => 1,
     };
     json!({ "contract": format!("orchestral.builtin-{kind}-model-output/v{version}") })
@@ -153,7 +153,11 @@ fn valid_exec(output: &Value) -> bool {
         && output["truncated"].as_bool() == Some(output["dropped_bytes"].as_u64().unwrap() > 0)
 }
 
-const POLL: &str = "Poll write_stdin with this session_id and no input for exit status.";
+fn wait_hint(session: &Value) -> String {
+    format!(
+        r#"For exit use write_stdin({{"session_id":{session},"wait_mode":"completion"}}), omit yield_time_ms (up to 60s)."#
+    )
+}
 
 // A diagnostic about visible libtest output only. A command can run multiple
 // suites (including empty doc tests). Never turn stream text into a verdict.
@@ -183,8 +187,9 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
     }
     let mut summary = if output["alive"] == true {
         format!(
-            "session_id={} running. {POLL} This artifact is a snapshot.",
-            output["session_id"]
+            "session_id={} running. {} This artifact is a snapshot.",
+            output["session_id"],
+            wait_hint(&output["session_id"])
         )
     } else {
         format!("exit_code={}.", output["exit_code"].as_i64()?)
@@ -228,7 +233,7 @@ pub(super) fn exec(output: &Value) -> Value {
     let alive = output["alive"] == true;
     let mut view = select(output, &["stdout", "stderr", "exit_code"]);
     if alive {
-        view.insert("next".to_owned(), json!(POLL));
+        view.insert("next".to_owned(), wait_hint(&output["session_id"]).into());
     }
     if let Some(notice) = test_notice(output) {
         view.insert("test_notice".to_owned(), json!(notice));

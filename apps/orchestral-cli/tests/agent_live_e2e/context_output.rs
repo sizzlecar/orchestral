@@ -1,5 +1,87 @@
 use super::*;
 
+#[test]
+#[ignore = "runtime evaluation requires ripgrep in PATH"]
+fn search_without_explicit_paths_reads_the_workspace_without_polling() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("search-stdin");
+    fs::write(workspace.path("notes.txt"), "search-probe\n").unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            openai_tool_response(
+                "search",
+                "exec_command",
+                json!({"cmd":"rg --no-config -F search-probe", "yield_time_ms":2000}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let result = &results[0]["result"];
+            assert_eq!(result["exit_code"], 0, "{result}");
+            assert!(result["stdout"]
+                .as_str()
+                .unwrap()
+                .contains("notes.txt:search-probe"));
+            openai_text_response("Done")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "search-stdin", "Inspect", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 2);
+}
+
+#[test]
+#[ignore = "runtime evaluation takes 34 seconds"]
+fn long_command_completes_on_one_default_poll_without_restarting() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("long-command");
+    let (endpoint, server) = spawn_fixture_http_server_with_timeout(
+        vec![
+            Box::new(|_| {
+                openai_tool_response(
+                    "start",
+                    "exec_command",
+                    json!({"cmd":"echo started >> starts; sleep 34; printf complete; exit 7", "yield_time_ms":250}),
+                )
+            }),
+            Box::new(|request| {
+                let results = model_tool_result_envelopes(&request.body);
+                let result = &results[0]["result"];
+                assert_eq!(result["alive"], true, "{result}");
+                openai_tool_response(
+                    "wait",
+                    "write_stdin",
+                    json!({"session_id":result["session_id"],"chars":""}),
+                )
+            }),
+            Box::new(|request| {
+                let results = model_tool_result_envelopes(&request.body);
+                let result = &results.last().unwrap()["result"];
+                assert_eq!(result["exit_code"], 7, "{result}");
+                assert_eq!(result["stdout"], "complete");
+                openai_text_response("Observed failure")
+            }),
+        ],
+        None,
+        Duration::from_secs(65),
+    );
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "long-wait", "Observe the command", true, true),
+        Duration::from_secs(60),
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 3);
+    assert_eq!(
+        fs::read_to_string(workspace.path("starts")).unwrap(),
+        "started\n"
+    );
+}
+
 #[derive(Default)]
 struct OutputObservation {
     artifact: Option<(Value, Vec<u8>)>,
@@ -197,7 +279,7 @@ fn default_file_pages_fit_inline_and_reassemble_without_authorizing_a_rewrite() 
             let mut reply = openai_tool_response(
                 &format!("page-{next}"),
                 "file_read",
-                json!({"path":"source.txt","offset":next}),
+                json!({"path":"source.txt","offset":next,"limit":250}),
             );
             reply.repeat_handler = true;
             reply
@@ -207,6 +289,23 @@ fn default_file_pages_fit_inline_and_reassemble_without_authorizing_a_rewrite() 
             let failed = results.last().unwrap();
             assert_eq!(failed["is_error"], true);
             assert_eq!(failed["result"]["code"], "file_write_precondition_missing");
+            openai_tool_response(
+                "range",
+                "file_read",
+                json!({"path":"source.txt","limit":100}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let range = &results.last().unwrap()["result"];
+            assert_eq!(range["start_line"], 1);
+            assert!(range["end_line"].as_u64().unwrap() < 100);
+            assert_eq!(range["eof"], false);
+            assert!(range["truncation_reasons"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("byte_limit")));
+            // An explicit complete read still supports fetching the entire artifact.
             openai_tool_response(
                 "explicit",
                 "file_read",
