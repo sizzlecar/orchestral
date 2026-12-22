@@ -520,7 +520,15 @@ fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
 #[test]
 fn truncated_followup_reuses_prior_evidence_without_repeating_the_action() {
     let _guard = local_e2e_guard();
-    for (kind, expected_success) in [("read", true), ("write", true), ("second-cut", false)] {
+    for (kind, silent) in [
+        ("read", true),
+        ("write", true),
+        ("second-cut", true),
+        ("read", false),
+        ("write", false),
+        ("second-cut", false),
+    ] {
+        let expected_success = kind != "second-cut";
         let workspace = TestWorkspace::new("followup-redraft");
         workspace.disable_exec();
         fs::write(workspace.path("source.txt"), "captured-value").unwrap();
@@ -538,17 +546,23 @@ fn truncated_followup_reuses_prior_evidence_without_repeating_the_action() {
                 reply(action, true)
             }),
             Box::new(|_| reply(text("first-finish", "INITIAL_RESULT"), true)),
-            Box::new(|request| {
+            Box::new(move |request| {
                 let body = request.body.to_string();
                 assert!(body.contains("Explain the result"));
                 assert!(body.contains("INITIAL_RESULT"));
                 assert!(body.contains("function_call_output"));
-                incomplete_reply(text("partial-followup", "UNDONE_FOLLOWUP"))
+                if silent {
+                    incomplete_reply(vec![reasoning("partial-followup")])
+                } else {
+                    incomplete_reply(text("partial-followup", "UNDONE_FOLLOWUP"))
+                }
             }),
             Box::new(move |request| {
                 let body = request.body.to_string();
                 assert_eq!(request.body["tool_choice"], "none");
                 assert!(body.contains("Explain the result"));
+                assert!(body.contains("captured-value"));
+                assert!(body.contains("function_call_output"));
                 assert!(!body.contains("UNDONE_FOLLOWUP"));
                 assert!(!body.contains("opaque-partial-followup"));
                 if kind == "second-cut" {
@@ -571,7 +585,7 @@ fn truncated_followup_reuses_prior_evidence_without_repeating_the_action() {
         assert_eq!(
             second.status.success(),
             expected_success,
-            "{kind} {}",
+            "{kind} silent={silent} {}",
             second.stderr_text()
         );
         if expected_success {
@@ -584,6 +598,9 @@ fn truncated_followup_reuses_prior_evidence_without_repeating_the_action() {
         assert_eq!(tool_exchanges(&records).len(), 1);
         assert!(!serde_json::to_string(&records)
             .unwrap()
+            .contains("opaque-partial-followup"));
+        assert!(!serde_json::to_string(&records)
+            .unwrap()
             .contains("UNDONE_FOLLOWUP"));
         if kind != "read" {
             assert_eq!(
@@ -592,4 +609,32 @@ fn truncated_followup_reuses_prior_evidence_without_repeating_the_action() {
             );
         }
     }
+}
+
+#[test]
+fn truncated_followup_without_tool_evidence_stops_at_the_provider_limit() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("followup-no-evidence");
+    workspace.disable_exec();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| reply(text("greeting", "HELLO"), true)),
+        Box::new(|_| incomplete_reply(vec![reasoning("cut")])),
+    ]);
+    workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
+    let turn = |prompt| {
+        run_to_completion(
+            local_default_agent_command(&workspace, "no-evidence", prompt, true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        )
+    };
+    assert!(turn("Say hello.").status.success());
+    let second = turn("Find the build instructions.");
+    assert!(!second.status.success());
+    assert!(
+        second.stderr_text().contains("OutputTokens"),
+        "{}",
+        second.stderr_text()
+    );
+    assert_eq!(server.join().unwrap().len(), 2);
+    assert!(tool_exchanges(&session_records(&workspace)).is_empty());
 }
