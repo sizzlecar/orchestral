@@ -67,6 +67,45 @@ def turn_delivered(client, turn, rows, logs, limit):
     )
 
 
+def wait_trace(records):
+    """Count successful empty completion waits per exchange on the same process."""
+    longest = waits = 0
+    live = {}
+    for record in records:
+        payload = record["payload"]
+        if payload["type"] != "tool_exchange_committed":
+            continue
+        outcomes = {x["call_id"]: x for x in payload["tool"]["content"]}
+        following = {}
+        for call in payload["assistant"]["content"]:
+            if call.get("name") != "write_stdin":
+                continue
+            args = call["arguments"]
+            result = outcomes[call["call_id"]]
+            if (
+                result["is_error"]
+                or args.get("wait_mode") != "completion"
+                or args.get("chars")
+            ):
+                continue
+            waits += 1
+            delay = args.get("yield_time_ms")
+            if type(delay) is not int or not 0 <= delay <= 1000:
+                continue
+            sid = args["session_id"]
+            key = (record["run_id"], sid)
+            span = live.get(key, 0) + 1
+            longest = max(longest, span)
+            response = result["result"]
+            if response.get("alive") and response["session_id"] == sid:
+                following[key] = span
+        live = following
+    return {
+        "completed_wait_calls": waits,
+        "longest_consecutive_one_second_or_less": longest,
+    }
+
+
 def collect(root, registered, ledger):
     plan = read(registered)
     jobs = root / "jobs"
@@ -152,6 +191,7 @@ def collect(root, registered, ledger):
         seen.add(manifest["session"])
         expected = 1 + int(tasks[task].get("inspect_first", False))
         turns = attempt["turns"]
+        hit_cap = False
         complete = len(turns) == expected
         if not 1 <= len(turns) <= expected:
             raise ValueError("invalid turn count")
@@ -185,18 +225,26 @@ def collect(root, registered, ledger):
                 and (not attempt["violations"] or len(turns) > 1)
             ):
                 raise ValueError("continued after inspection write")
+            hit_cap |= any(r.get("rejected") == "request cap" for r in calls)
             paid.extend(paid_turn)
             complete &= turn_delivered(client, turn, calls, log, 165)
         patch = attempt["verification"]
         verified = bool(
             patch and validate_checks(tasks[task], patch, folder / "verification")
         )
+        waits = None
+        if client == "orch":
+            logs = list((folder / "session-journals").rglob("session-*.json"))
+            if len(logs) == 1:
+                waits = wait_trace(read(logs[0]))
         observations.append(
             {
                 "task": task,
                 "repetition": rep,
                 "arm": arm,
                 "delivered": complete,
+                "request_cap_denial": hit_cap,
+                "orch_waits": waits,
                 "verified": verified,
                 "eligible_for_review": bool(
                     complete

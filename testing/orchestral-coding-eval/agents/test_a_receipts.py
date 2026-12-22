@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from a_receipts import turn_delivered, validate_checks
+from a_receipts import turn_delivered, validate_checks, wait_trace
 
 
 class RepairEvidenceTest(unittest.TestCase):
@@ -71,3 +71,51 @@ class RepairEvidenceTest(unittest.TestCase):
         )
         self.stdout.write_text(" ")
         self.assertFalse(turn_delivered("orch", self.process, calls, self.folder, 165))
+
+    def test_short_wait_streak_stops_at_process_exit_or_a_new_run(self):
+        def step(run="run", delay=1000, live=True, chars=""):
+            return {
+                "run_id": run,
+                "payload": {
+                    "type": "tool_exchange_committed",
+                    "assistant": {
+                        "content": [
+                            {
+                                "call_id": "id",
+                                "name": "write_stdin",
+                                "arguments": {
+                                    "session_id": 3,
+                                    "yield_time_ms": delay,
+                                    "wait_mode": "completion",
+                                    "chars": chars,
+                                },
+                            }
+                        ]
+                    },
+                    "tool": {
+                        "content": [
+                            {
+                                "call_id": "id",
+                                "is_error": False,
+                                "result": {"session_id": 3, "alive": live},
+                            }
+                        ]
+                    },
+                },
+            }
+
+        records = [
+            step(),
+            step(live=False),
+            step(),
+            step(run="other"),
+            step(),
+            step(delay=60000),
+            step(),
+            step(chars="y"),
+            step(),
+        ]
+        self.assertEqual(
+            wait_trace(records),
+            {"completed_wait_calls": 8, "longest_consecutive_one_second_or_less": 2},
+        )
