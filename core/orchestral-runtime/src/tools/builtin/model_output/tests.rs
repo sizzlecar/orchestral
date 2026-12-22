@@ -125,7 +125,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v4"
+        "orchestral.builtin-exec-model-output/v5"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -172,8 +172,9 @@ fn builtin_model_exec_keeps_streams_exit_and_polling_facts() {
     }
     assert!(view.get("exit_code").is_none());
     let next = view["next"].as_str().unwrap();
-    assert!(next.contains(r#"write_stdin({"session_id":17,"wait_mode":"completion"})"#));
-    assert!(next.contains("omit yield_time_ms"));
+    assert!(next.contains(
+        r#"write_stdin({"session_id":17,"wait_mode":"completion","yield_time_ms":60000})"#
+    ));
     let summary = exec_summary(&running, 256).unwrap();
     assert!(summary.starts_with("session_id=17 running."));
     assert!(summary.contains(next));
@@ -440,4 +441,29 @@ fn plain_text_matches_share_columns_without_losing_order_or_positions() {
     assert!(clipped.get("match_columns").is_none());
     assert_eq!(clipped["matches"][2]["preview_truncated"], true);
     assert_eq!(clipped["matches"][2]["context_before"], json!(["before"]));
+}
+
+#[test]
+fn exit_hint_supplies_a_complete_long_wait_after_short_polls() {
+    for (id, backend, stdout) in [
+        (1, "macos_seatbelt", "starting"),
+        (8123, "existing_session", ""),
+        (32000, "existing_session", "still working"),
+    ] {
+        let output = json!({
+            "stdout": stdout, "stderr":"", "alive":true, "session_id":id,
+            "wall_time_seconds":1.0, "truncated":false, "dropped_bytes":0, "sandbox_backend":backend,
+        });
+        let view = exec(&output);
+        let hint = view["next"].as_str().unwrap();
+        let (_, call) = hint.split_once("write_stdin(").unwrap();
+        let (args, _) = call.split_once(')').unwrap();
+        let proposal: Value = serde_json::from_str(args).unwrap();
+        assert_eq!(
+            proposal,
+            json!({"session_id":id,"wait_mode":"completion","yield_time_ms":60_000})
+        );
+        assert!(exec_summary(&output, 256).unwrap().contains(hint));
+        assert!(output.get("next").is_none());
+    }
 }
