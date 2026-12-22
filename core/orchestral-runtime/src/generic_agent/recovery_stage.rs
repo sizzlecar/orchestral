@@ -55,6 +55,12 @@ pub(super) fn stage_observed_recovery(
             "observed model recovery requires complete Tool calls",
         ).with_details(serde_json::json!({"boundary":"model_attempt_observed","round":round,"request_id":request_id})));
     }
+    if redraft_pending(&stored, round) {
+        return Err(AgentProtocolError::new(
+            AgentProtocolErrorCode::Unsupported,
+            "a text-only redraft cannot authorize a recovered Tool call",
+        ));
+    }
     // A crash after observing the model can precede live preflight. A
     // denial in this very batch is recovered with its own request below.
     // A prior denial must keep a new effect out of the dispatch path.

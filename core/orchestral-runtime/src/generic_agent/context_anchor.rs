@@ -35,6 +35,28 @@ pub(super) fn observed_prefix_for_run(
         .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))
 }
 
+/// A text-only length stop followed by another model round is a request
+/// to finish from existing evidence. Preserve this constraint across restart
+/// and context recovery. No partial answer goes into Session history.
+pub(super) fn redraft_pending(stored: &StoredGenericAgentRun, round: u64) -> bool {
+    stored
+        .records
+        .iter()
+        .rev()
+        .find_map(|record| match &record.payload {
+            GenericCheckpointEvent::ModelAttemptObserved {
+                round: prior,
+                observation,
+                ..
+            } if *prior < round => Some(
+                observation.finish_reason == ModelFinishReason::Length
+                    && observation.tool_calls.is_empty(),
+            ),
+            _ => None,
+        })
+        .unwrap_or(false)
+}
+
 /// Reproduce one Started boundary directly, without recursively projecting
 /// prior requests or publishing a new summary. Its anchor is the old input to
 /// planning; the observation of this request is only for its successor.
@@ -98,6 +120,8 @@ pub(super) async fn replay_started_context(
         }
         _ => {}
     }
+    let redraft = redraft_pending(&stored, round);
+    let tools = if redraft { &[] } else { tools };
     let projection = project_model_context(
         inner,
         request,
@@ -106,6 +130,7 @@ pub(super) async fn replay_started_context(
         None,
         Some(trace.through_session_seq),
         ModelContextBudget {
+            redraft,
             remaining_input_tokens: Some(trace.input_budget_tokens),
             input_capacity_tokens: None,
             input_compaction_target_tokens: None,
