@@ -5,7 +5,7 @@ import unittest
 if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("use the Harbor virtualenv for the study driver")
 
-from delivery_probe import with_prior
+from delivery_probe import position, with_prior
 
 
 def exchange(key):
@@ -16,6 +16,16 @@ def exchange(key):
 
 
 class DeliveryTests(unittest.TestCase):
+    def test_position_does_not_change_evidence_or_role(self):
+        messages = [{"role": "user", "content": "request"}, *exchange("a")]
+        front = position(messages, "note", True)
+        back = position(messages, "note", False)
+        self.assertEqual(front[0], {"role": "system", "content": "note"})
+        self.assertEqual(front[0], back[-1])
+        self.assertEqual(front[1:], back[:-1])
+        self.assertEqual(front[1:], messages)
+        self.assertEqual(len(messages), 3)
+
     def test_keeps_contiguous_complete_pairs_before_the_prior_answer(self):
         current = ["first", "answer", "second", "observations"]
         a, b, c = (exchange(key) for key in ("a", "b", "c"))

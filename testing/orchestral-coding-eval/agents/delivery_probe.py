@@ -125,14 +125,16 @@ def evidence(folder, name, prior=False):
     return with_prior(messages, earlier) if prior else messages, users, sha(archive)
 
 
-def invoke(dest, ledger, messages, users, instruction):
+def position(messages, instruction, leading):
+    note = {"role": "system", "content": instruction}
+    return [note, *messages] if leading else [*messages, note]
+
+
+def invoke(dest, ledger, messages, users, instruction, *, leading=False):
     body = {
         "model": "gpt-6-luna",
         "stream": False,
-        "input": [
-            *messages,
-            {"role": "system", "content": instruction},
-        ],
+        "input": position(messages, instruction, leading),
     }
     with Meter(
         0,
@@ -196,10 +198,16 @@ def main():
     parser.add_argument("study", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--live", action="store_true")
-    parser.add_argument(
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument(
         "--history",
         action="store_true",
         help="vary only the presence of first-turn tool results",
+    )
+    variants.add_argument(
+        "--position",
+        action="store_true",
+        help="vary only recovery instruction placement on the same tool history",
     )
     args = parser.parse_args()
     os.umask(0o077)
@@ -211,9 +219,11 @@ def main():
     fixtures = []
     for i, key in enumerate(ORDER):
         folder = args.study / (key + "-orch")
-        messages, users, source = evidence(folder, key.split("-")[0])
+        messages, users, source = evidence(
+            folder, key.split("-")[0], prior=args.position
+        )
         encoded = json.dumps(messages, ensure_ascii=False).encode()
-        if len(encoded) > 256000:
+        if len(encoded) > (256000 + 128 * 1024 if args.position else 256000):
             raise ValueError("excessive evidence")
         fixtures.append(
             {
@@ -246,17 +256,30 @@ def main():
         plan["scope"] = (
             "Synthetic 4096-token stop. Compare the same text-only request with and without up to 128 KiB of first-turn tool results. No native continuation or grading."
         )
+    if args.position:
+        plan["scope"] = (
+            "Compare the same text-only recovery instruction before or after the fixed history, including up to 128 KiB of prior tool observations. Synthetic stop, no native continuation, tool schemas or grading."
+        )
+        plan["instruction_sha256"] = hashlib.sha256(CONTROL.encode()).hexdigest()
     save(args.out / "plan.json", plan)
     if not args.live:
         return
     for i, key in enumerate(ORDER):
         folder = args.study / (key + "-orch")
-        messages, users, source = evidence(folder, key.split("-")[0])
-        if source != fixtures[i]["source"]:
+        messages, users, source = evidence(
+            folder, key.split("-")[0], prior=args.position
+        )
+        encoded = json.dumps(messages, ensure_ascii=False).encode()
+        if (
+            source != fixtures[i]["source"]
+            or hashlib.sha256(encoded).hexdigest() != fixtures[i]["stimulus"]
+        ):
             raise ValueError("changed stimulus")
         arms = {"control": CONTROL, "budget": REMINDER + CONTROL}
         if args.history:
             arms = {"control": CONTROL, "history": CONTROL}
+        if args.position:
+            arms = {"leading": CONTROL, "trailing": CONTROL}
         for arm in list(arms) if i in (0, 3) else list(reversed(arms)):
             dest = args.out / f"{key}-{arm}"
             dest.mkdir()
@@ -266,7 +289,9 @@ def main():
                 encoded = json.dumps(stimulus, ensure_ascii=False).encode()
                 if hashlib.sha256(encoded).hexdigest() != fixtures[i]["history_sha256"]:
                     raise ValueError("changed historical evidence")
-            receipt = invoke(dest, ledger, stimulus, users, arms[arm])
+            receipt = invoke(
+                dest, ledger, stimulus, users, arms[arm], leading=arm == "leading"
+            )
             (request,) = read_lines(dest / "requests.jsonl")
             (start,) = read_lines(dest / "requests.starts")
             if start["id"] != request["id"]:
