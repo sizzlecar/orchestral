@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 from harbor.models.agent.context import AgentContext
+
 from orchestral_harbor import Orchestral
 from orchestral_harbor.process import ContainerProcess
 
@@ -95,6 +96,35 @@ class ContainerProcessTests(unittest.IsolatedAsyncioTestCase):
         ))
         self.assertEqual(result.return_code, 130)
         self.assertFalse(self.heartbeat.exists())
+
+    async def test_parent_exit_does_not_leave_a_detached_tool_writing(self):
+        # The CLI honors SIGINT but its tool uses a separate process group.
+        # Bound the writer independently even when testing the old launcher.
+        writer = (
+            "import pathlib,sys,time\n"
+            "f=pathlib.Path(sys.argv[1])\n"
+            "for i in range(150):\n"
+            " f.write_text(str(i))\n"
+            " time.sleep(0.02)\n"
+        )
+        parent = (
+            "import signal,subprocess,sys,time\n"
+            "signal.signal(signal.SIGINT,lambda *_: sys.exit(0))\n"
+            "subprocess.Popen([sys.executable,'-c',*sys.argv[1:]],"
+            "start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)\n"
+            "time.sleep(5)\n"
+        )
+        launch = asyncio.create_task(self.environment.exec(self.process.launch(
+            ['python3', '-c', parent, writer, str(self.heartbeat)]
+        )))
+        async with asyncio.timeout(2):
+            while not self.heartbeat.exists():
+                await asyncio.sleep(0.01)
+            await self.process.cancel(self.environment)
+            await launch
+        after = self.heartbeat.read_text()
+        await asyncio.sleep(0.12)
+        self.assertEqual(after, self.heartbeat.read_text())
 
     async def test_stale_pid_identity_does_not_signal_an_unrelated_process(self):
         launch = await self.start()

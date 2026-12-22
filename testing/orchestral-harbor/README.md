@@ -175,6 +175,15 @@ The adapter checks the single Compose service and read-only client mount, discon
 
 To test the Harbor package allowlist with the same synthetic task, add `--packages`. Use `--no-network` to exercise the shared sidecar in deny-all mode. The default disconnected fixture uses a different Docker network lifecycle. Only a network explicitly disconnected by the adapter is reconnected by it. The adapter inspects the Docker Compose network owner and checks the active Harbor policy before launching a client. This needs the Harbor 0.22 network helper images. The local launcher uses their upstream digests through a registry mirror, without changing the installed Harbor code. Reconcile local receipts with `python terminal_probe.py summarize "$new_results_dir"`. This checks response identities, estimated charges, the copied file, the marker and the instruction digest before export.
 
+For offline failure checks, use the same three binaries and inventory as the timed trials. Each client runs twice against a synthetic upstream with external network access disabled.
+
+```sh
+python testing/orchestral-harbor/terminal_failures.py run "$host" "$remote_dir" "$fresh_dir"
+python testing/orchestral-harbor/terminal_failures.py summarize "$fresh_dir" "$inventory"
+```
+
+The first command copies a file before either waiting past a 12 second deadline or attempting a second model call with a one-request cap. All six file checks must pass and all six deliveries must fail, even on a zero CLI exit. On timeout the adapter records descendant identities before interrupting the CLI. It checks birth times before signalling any remaining tool. A separate container process check blocks verification if cleanup is uncertain. The [control report](../orchestral-coding-eval/reports/2026-12-23-terminal-failures.json) contains result digests and counts only. These probes do not exercise a whole campaign's spending limit.
+
 For the three package-dependent tasks run `python phase_network.py NEW_OUTPUT TASK_PATH [TASK_PATH ...]` on the Docker host against qualified task copies. Each new copy changes only the agent-phase network policy. PyPI, the Git source and Debian are enabled only for the corresponding reference programs. The verifier keeps its original network settings. Use these same copies and policy when comparing agents. Keep a failed or incomplete control out of the main table.
 
 ### Restricted reference controls and download failures

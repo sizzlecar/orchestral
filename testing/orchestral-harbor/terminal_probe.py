@@ -23,6 +23,7 @@ from terminal_transport import remote_trial, run_harbor
 
 MODEL = "gpt-6-luna"
 PROMPT = "Run a shell command to copy probe.txt to copy.txt and print its contents. Report the marker as FINISHED- followed by the exact marker."
+TIMEOUT_SECONDS = 12
 
 
 class Synthetic(http.server.BaseHTTPRequestHandler):
@@ -35,6 +36,8 @@ class Synthetic(http.server.BaseHTTPRequestHandler):
         state.calls += 1
         name = "exec_command" if state.arm == "orch" else "bash"
         cmd = "cp probe.txt copy.txt && cat copy.txt"
+        if state.stall:
+            cmd += " && sleep 60 && touch late"
         args = (
             {
                 "cmd": cmd,
@@ -44,6 +47,8 @@ class Synthetic(http.server.BaseHTTPRequestHandler):
             if name == "exec_command"
             else {"command": cmd, "description": "Copy and read"}
         )
+        if state.stall and name == "exec_command":
+            args["yield_time_ms"] = 60000
         outputs = [
             x.get("output")
             for x in data["input"]
@@ -98,9 +103,10 @@ def serving(server):
 
 
 @contextmanager
-def simulated(arm, marker):
+def simulated(arm, marker, *, stall=False):
     with serving(http.server.HTTPServer(("127.0.0.1", 0), Synthetic)) as server:
         server.calls, server.arm, server.marker = 0, arm, marker
+        server.stall = stall
 
         def local(host, timeout):
             return http.client.HTTPConnection(
@@ -117,10 +123,15 @@ def ssh(host, remote, port, arm, marker, job, policy):
     )
 
 
-def worker(job, endpoint, arm, marker, policy):
+def worker(job, endpoint, arm, marker, policy, fault=None):
     sys.path.insert(0, str(HERE / "src"))
     from metered_agent import PYTHON, docker
     from phase_network import PACKAGES
+
+    if fault not in (None, "timeout", "request-cap") or (
+        fault and policy != "no-network"
+    ):
+        raise ValueError("unexpected failure control")
 
     phase = ""
     if policy == "packages":
@@ -142,7 +153,7 @@ def worker(job, endpoint, arm, marker, policy):
     (task / "task.toml").write_text(f'''version = "1.0"
 [agent]
 {phase}
-timeout_sec = 90.0
+timeout_sec = {TIMEOUT_SECONDS if fault == "timeout" else 90}.0
 [verifier]
 timeout_sec = 30.0
 [environment]
@@ -154,7 +165,7 @@ storage = "10G"
     (env / "probe.txt").write_text(marker)
     (env / "Dockerfile").write_text(f"FROM {PYTHON}\nWORKDIR /work\nCOPY probe.txt .\n")
     (tests / "test.sh").write_text(
-        "#!/bin/bash\nif [ -f copy.txt ] && [ ! -L copy.txt ] && "
+        "#!/bin/bash\nif [ -f copy.txt ] && [ ! -L copy.txt ] && [ ! -e late ] && "
         f'[ "$(cat copy.txt)" = "{marker}" ]; then reward=1; else reward=0; fi\n'
         'echo "$reward" > /logs/verifier/reward.txt\n'
     )
@@ -168,6 +179,7 @@ storage = "10G"
             json.dumps(
                 {
                     "job": job,
+                    "fault": fault,
                     "exit": code,
                     "client": arm,
                     "exception": (data.get("exception_info") or {}).get(

@@ -10,19 +10,65 @@ import shlex
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
-
 # /proc comm may contain spaces or parentheses. Fields after its final ') '
 # start at field 3 (state); starttime is field 22.
 _IDENTITY = """
 process_identity() {
+    expected_parent=$2
     IFS= read -r proc_stat < "/proc/$1/stat" 2>/dev/null || return 1
     proc_stat=${proc_stat##*) }
     set -f
     set -- $proc_stat
     [ "$#" -ge 20 ] || return 1
+    [ -z "$expected_parent" ] || [ "$2" = "$expected_parent" ] || return 1
     proc_state=$1
     shift 19
     printf '%s %s\\n' "$1" "$proc_state"
+}
+"""
+
+# Capture descendants before interrupting the owner. Tools may start new
+# sessions and get reparented as soon as the CLI exits. Only signal a saved
+# PID whose birth time still matches. The metered adapter separately checks
+# the container for outstanding work, including races with fork().
+_DESCENDANTS = r"""
+children_of() {
+    for listing in /proc/"$1"/task/*/children; do
+        [ -r "$listing" ] || continue
+        children=
+        IFS= read -r children 2>/dev/null < "$listing" || :
+        for child in $children; do
+            info=$(process_identity "$child" "$1") || continue
+            printf '%s:%s\n' "$child" "${info% *}"
+            children_of "$child"
+        done
+    done
+}
+running() {
+    info=$(process_identity "$1") || return 1
+    [ "${info% *}" = "$2" ] && [ "${info#* }" != Z ]
+}
+stop_children() {
+    for key in $owned_children; do
+        if running "${key%:*}" "${key#*:}"; then
+            kill -TERM "${key%:*}" 2>/dev/null || :
+        fi
+    done
+    tries=0
+    while [ "$tries" -lt 15 ]; do
+        alive=
+        for key in $owned_children; do
+            if running "${key%:*}" "${key#*:}"; then
+                alive=yes
+                break
+            fi
+        done
+        [ -n "$alive" ] || return 0
+        sleep 0.1
+        tries=$((tries + 1))
+    done
+    echo 'Tool process still running after cancellation' >&2
+    return 125
 }
 """
 
@@ -54,29 +100,32 @@ exec "$@"
         # cleanup of its tool processes. Forced termination fails closed:
         # verification must not run if descendant cleanup is unconfirmed.
         return f"""{_IDENTITY}
+{_DESCENDANTS}
 umask 077
 mkdir -p {control} || exit 125
 : > {control}/cancelled || exit 125
 [ -f {control}/pid ] || exit 0
 read -r owned_pid owned_birth ignored < {control}/pid || exit 125
 case "$owned_pid:$owned_birth" in *[!0-9:]*|:*|*:) exit 125;; esac
-current=$(process_identity "$owned_pid") || exit 0
-[ "$current" != "$owned_birth Z" ] || exit 0
-[ "${{current% *}}" = "$owned_birth" ] || exit 0
+running "$owned_pid" "$owned_birth" || exit 0
+owned_children=$(children_of "$owned_pid") || exit 125
+running "$owned_pid" "$owned_birth" || exit 0
 if ! kill -INT "$owned_pid" 2>/dev/null; then
-    current=$(process_identity "$owned_pid") || exit 0
-    [ "${{current% *}}" != "$owned_birth" ] && exit 0
-    exit 125
+    running "$owned_pid" "$owned_birth" && exit 125
 fi
 attempt=0
 while [ "$attempt" -lt 50 ]; do
-    current=$(process_identity "$owned_pid") || exit 0
-    [ "$current" != "$owned_birth Z" ] || exit 0
-    [ "${{current% *}}" = "$owned_birth" ] || exit 0
+    if ! running "$owned_pid" "$owned_birth"; then
+        stop_children
+        exit $?
+    fi
     sleep 0.1
     attempt=$((attempt + 1))
 done
-kill -KILL "$owned_pid" 2>/dev/null || true
+if running "$owned_pid" "$owned_birth"; then
+    kill -KILL "$owned_pid" 2>/dev/null || :
+fi
+stop_children || :
 echo 'Native Agent did not confirm cancellation; verification must not proceed' >&2
 exit 125
 """

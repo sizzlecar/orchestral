@@ -327,7 +327,10 @@ class Metered(Orchestral):
             if remaining and not (
                 service and code == 0 and self.network.startswith("container:")
             ):
-                raise RuntimeError("unconfirmed descendant cleanup, abort verification")
+                raise RuntimeError(
+                    f"unconfirmed descendant cleanup ({len(remaining)} new processes), "
+                    "abort verification"
+                )
             # A shared Harbor sidecar can have an empty allowlist. Only
             # reconnect a network that install() disconnected ourselves.
             if not self.network.startswith("container:"):
