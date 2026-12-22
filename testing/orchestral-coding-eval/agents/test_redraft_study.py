@@ -1,8 +1,12 @@
 import collections
+import importlib.util
 import json
 import tempfile
 import unittest
 from pathlib import Path
+
+if not importlib.util.find_spec("yaml"):
+    raise unittest.SkipTest("use the Harbor virtualenv for the live study driver")
 
 from redraft_study import CASES, ROSTER, manifest, schedule
 
