@@ -843,6 +843,13 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         )
                         .await
                         {
+                            Err(failure) if failure.code == "run_restricted" => {
+                                batch_policy::rejected_batch(
+                                    &parsed_calls,
+                                    &failure,
+                                    tool_call_count,
+                                )
+                            }
                             Err(failure)
                                 if failure.code == "tool_not_found" && !corrected_unknown_tool =>
                             {

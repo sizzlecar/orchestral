@@ -249,6 +249,7 @@ pub(super) fn generic_config_digest(
         "agent_id": config.agent_id,
         "system_prompt": config.system_prompt,
         "project_instructions": config.project_instructions,
+        "approval_denial_contract": "observation-only-until-next-run/v1",
         "context_projection_contract": "source-positioned-summary/v6",
         "context_pressure_contract": "capacity-aware-preserved-tail/v4",
         "observed_prefix_planning_contract": "completed-input-prefix/v2",

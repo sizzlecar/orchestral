@@ -1,5 +1,54 @@
 use super::*;
 
+pub(super) fn denied_outcome() -> ToolOutcome {
+    ToolOutcome::Rejected {
+        code: "approval_denied".into(),
+        message: "Host denied this operation. Do not retry it by other means. Only read-only inspection tools remain available for this Run. Report the limitation.".into(),
+    }
+}
+
+// An approval belongs to a single invocation, but an alternative spelling of
+// the same effect can look routine to the planner. After denial, use only the
+// Host's declared observation tools until the user starts another Run.
+// Derive authority from durable resolutions, never model-visible result text.
+pub(super) fn approval_denied(events: &[AgentEventDraft]) -> bool {
+    events.iter().rev().any(|event| {
+        matches!(
+            event.payload,
+            AgentEvent::RequestResolved {
+                resolution: RequestResolution::Approval {
+                    decision: ApprovalDecision::Deny,
+                    ..
+                },
+                ..
+            }
+        )
+    })
+}
+
+pub(super) fn restricted_batch<'a>(
+    inner: &GenericInner,
+    names: impl Iterator<Item = &'a str>,
+) -> Option<AgentFailure> {
+    for name in names {
+        match name {
+            REQUEST_INPUT_TOOL_NAME | SKILL_READ_TOOL_NAME => continue,
+            WORKFLOW_TOOL_NAME => (),
+            _ if inner
+                .tools
+                .as_ref()
+                .is_some_and(|tools| tools.runtime.observation_only(name)) =>
+            {
+                continue
+            }
+            _ => (),
+        }
+        return Some(agent_failure("run_restricted",
+            "After Host denial, only read-only inspection is permitted in this Run. Report the limitation without attempting the denied operation again", false));
+    }
+    None
+}
+
 pub(super) async fn preflight_calls(
     inner: &GenericInner,
     unresolved: &effect_guard::UnresolvedEffects,
@@ -7,6 +56,20 @@ pub(super) async fn preflight_calls(
     calls: &[(PendingModelToolCall, serde_json::Value)],
     skills_available: bool,
 ) -> Result<bool, AgentFailure> {
+    let restricted = inner
+        .state
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .runs
+        .get(run_id)
+        .is_none_or(|run| approval_denied(&run.durable_events));
+    if restricted {
+        if let Some(failure) =
+            restricted_batch(inner, calls.iter().map(|(call, _)| call.name.as_str()))
+        {
+            return Err(failure);
+        }
+    }
     let mut needs_observations = false;
     for (call, arguments) in calls {
         match call.name.as_str() {
