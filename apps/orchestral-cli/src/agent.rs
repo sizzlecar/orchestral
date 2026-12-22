@@ -1299,7 +1299,8 @@ fn build_cli_tool_runtime(
                     &workspaces.primary,
                     &workspaces.additional,
                 )
-                .context("open file_read workspace capability")?,
+                .context("open file_read workspace capability")?
+                .with_default_page_budget(artifact_store.inline_output_limit()),
             ),
         )
         .context("register guarded file_read Tool")?;

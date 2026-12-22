@@ -8,10 +8,10 @@ use serde_json::{json, Map, Value};
 type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
-    let version = if matches!(kind, "file-read" | "exec" | "text-search") {
-        2
-    } else {
-        1
+    let version = match kind {
+        "text-search" => 3,
+        "file-read" | "exec" => 2,
+        _ => 1,
     };
     json!({ "contract": format!("orchestral.builtin-{kind}-model-output/v{version}") })
 }
@@ -106,6 +106,10 @@ pub(super) fn file_read(_invocation: &ToolInvocation, output: &Value) -> Value {
     if complete && output["file_size_bytes"].as_u64() != Some(content.len() as u64) {
         return output.clone();
     }
+    file_read_fields(output)
+}
+
+pub(super) fn file_read_fields(output: &Value) -> Value {
     // These are continuation facts, including for a complete or empty file.
     // Keep the workspace and revision so later reads and compaction do not
     // combine the same relative path from different workspaces or revisions.
@@ -303,6 +307,55 @@ pub(super) fn mutation(invocation: &ToolInvocation, output: &Value) -> Value {
     Value::Object(view)
 }
 
+// Combine adjacent hits only, preserving result order even for repeated
+// paths. Keep clipped previews in the named form with their warning.
+fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
+    if hits.len() < 2 || hits.iter().any(|hit| hit["preview_truncated"] == true) {
+        let mut projected = hits.to_vec();
+        for item in &mut projected {
+            let fields = item.as_object_mut().unwrap();
+            for name in ["context_before", "context_after"] {
+                if fields[name].as_array().is_some_and(Vec::is_empty) {
+                    fields.remove(name);
+                }
+            }
+            if fields["preview_truncated"] == false {
+                fields.remove("preview_truncated");
+            }
+        }
+        view.insert("matches".into(), Value::Array(projected));
+        return;
+    }
+    let mut columns = vec![
+        "line_number",
+        "column",
+        "match_start_byte",
+        "match_end_byte",
+        "preview",
+    ];
+    for name in ["context_before", "context_after"] {
+        if hits
+            .iter()
+            .any(|hit| !hit[name].as_array().unwrap().is_empty())
+        {
+            columns.push(name);
+        }
+    }
+    let mut groups = Vec::new();
+    for group in hits.chunk_by(|a, b| a["path"] == b["path"]) {
+        let rows = group
+            .iter()
+            .map(|hit| Value::Array(columns.iter().map(|key| hit[*key].clone()).collect()))
+            .collect();
+        let mut file = Map::new();
+        file.insert("path".into(), group[0]["path"].clone());
+        file.insert("rows".into(), Value::Array(rows));
+        groups.push(Value::Object(file));
+    }
+    view.insert("match_columns".into(), json!(columns));
+    view.insert("matches".into(), Value::Array(groups));
+}
+
 pub(super) fn search(invocation: &ToolInvocation, output: &Value, text_matches: bool) -> Value {
     if !shape(
         output,
@@ -364,21 +417,11 @@ pub(super) fn search(invocation: &ToolInvocation, output: &Value, text_matches: 
     }) {
         return output.clone();
     }
-    let mut view = select(output, &["root", "matches", "completeness"]);
-    // Omit only known defaults repeated for every hit. Keep all coordinates,
-    // truncation warnings, and any nonempty context unmodified.
+    let mut view = select(output, &["root", "completeness"]);
     if text_matches {
-        for item in view["matches"].as_array_mut().unwrap() {
-            let fields = item.as_object_mut().unwrap();
-            for name in ["context_before", "context_after"] {
-                if fields[name].as_array().is_some_and(Vec::is_empty) {
-                    fields.remove(name);
-                }
-            }
-            if fields["preview_truncated"] == false {
-                fields.remove("preview_truncated");
-            }
-        }
+        project_text_hits(output["matches"].as_array().unwrap(), &mut view);
+    } else {
+        view.insert("matches".into(), output["matches"].clone());
     }
     workspace(invocation, output, &mut view);
     for name in ["partial_reasons", "warnings"] {

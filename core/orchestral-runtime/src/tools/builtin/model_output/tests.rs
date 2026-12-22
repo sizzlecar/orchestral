@@ -129,7 +129,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("text-search")["contract"],
-        "orchestral.builtin-text-search-model-output/v2"
+        "orchestral.builtin-text-search-model-output/v3"
     );
     assert_eq!(
         contract("file-search")["contract"],
@@ -337,4 +337,64 @@ fn builtin_model_unknown_and_error_shapes_are_identity() {
         assert_eq!(mutation(&invocation, &output), output);
         assert_eq!(search(&invocation, &output, true), output);
     }
+}
+
+#[test]
+fn plain_text_matches_share_columns_without_losing_order_or_positions() {
+    let invocation = invocation("orchestral/text_search/v1");
+    let paths = ["a.rs", "a.rs", "b.rs", "a.rs"];
+    let matches = paths.into_iter().enumerate().map(|(i,path)|json!({
+        "path":path,"line_number":i+1,"column":2,"match_start_byte":3,"match_end_byte":6,
+        "preview":"文集\t\r\n", "preview_truncated":false, "context_before":[],"context_after":[],
+    })).collect::<Vec<_>>();
+    let mut output = json!({
+        "workspace":"/root","root":".","matches":matches,"count":4,
+        "completeness":"partial","partial_reasons":["result_limit"],
+        "warnings":["warning"],"refinement":"narrow search",
+        "stats":{"scanned_entries":3,"considered_files":3,"searched_files":2,
+            "scanned_bytes":68,"skipped_binary_files":0,"skipped_unreadable_files":1}
+    });
+    let view = search(&invocation, &output, true);
+    assert_eq!(
+        view["match_columns"],
+        json!([
+            "line_number",
+            "column",
+            "match_start_byte",
+            "match_end_byte",
+            "preview"
+        ])
+    );
+    let groups = view["matches"].as_array().unwrap();
+    assert_eq!(groups.len(), 3);
+    let mut position = 0;
+    for group in groups {
+        for row in group["rows"].as_array().unwrap() {
+            let source = &output["matches"][position];
+            assert_eq!(group["path"], source["path"]);
+            assert_eq!(row.as_array().unwrap().len(), 5);
+            for (index, key) in view["match_columns"].as_array().unwrap().iter().enumerate() {
+                assert_eq!(row[index], source[key.as_str().unwrap()]);
+            }
+            position += 1;
+        }
+    }
+    assert_eq!(position, paths.len());
+    for key in ["completeness", "partial_reasons", "warnings", "refinement"] {
+        assert_eq!(view[key], output[key]);
+    }
+    assert_eq!(view["stats"]["skipped_unreadable_files"], 1);
+    output["matches"][2]["context_before"] = json!(["before"]);
+    output["matches"][1]["context_after"] = json!(["after"]);
+    let rich = search(&invocation, &output, true);
+    assert_eq!(rich["match_columns"][5], "context_before");
+    assert_eq!(rich["match_columns"][6], "context_after");
+    assert_eq!(rich["matches"][1]["rows"][0][5], json!(["before"]));
+    assert_eq!(rich["matches"][0]["rows"][1][6], json!(["after"]));
+    assert_eq!(rich["matches"][0]["rows"][0][6], json!([]));
+    output["matches"][2]["preview_truncated"] = json!(true);
+    let clipped = search(&invocation, &output, true);
+    assert!(clipped.get("match_columns").is_none());
+    assert_eq!(clipped["matches"][2]["preview_truncated"], true);
+    assert_eq!(clipped["matches"][2]["context_before"], json!(["before"]));
 }
