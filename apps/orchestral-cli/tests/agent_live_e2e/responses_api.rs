@@ -516,3 +516,80 @@ fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
         }
     }
 }
+
+#[test]
+fn truncated_followup_reuses_prior_evidence_without_repeating_the_action() {
+    let _guard = local_e2e_guard();
+    for (kind, expected_success) in [("read", true), ("write", true), ("second-cut", false)] {
+        let workspace = TestWorkspace::new("followup-redraft");
+        workspace.disable_exec();
+        fs::write(workspace.path("source.txt"), "captured-value").unwrap();
+        let (endpoint, server) = spawn_fixture_http_server(vec![
+            Box::new(move |_| {
+                let action = if kind == "read" {
+                    call("first", "file_read", json!({"path":"source.txt"}))
+                } else {
+                    call(
+                        "first",
+                        "file_write",
+                        json!({"path":"saved.txt","mode":"create","content":"captured-value"}),
+                    )
+                };
+                reply(action, true)
+            }),
+            Box::new(|_| reply(text("first-finish", "INITIAL_RESULT"), true)),
+            Box::new(|request| {
+                let body = request.body.to_string();
+                assert!(body.contains("Explain the result"));
+                assert!(body.contains("INITIAL_RESULT"));
+                assert!(body.contains("function_call_output"));
+                incomplete_reply(text("partial-followup", "UNDONE_FOLLOWUP"))
+            }),
+            Box::new(move |request| {
+                let body = request.body.to_string();
+                assert_eq!(request.body["tool_choice"], "none");
+                assert!(body.contains("Explain the result"));
+                assert!(!body.contains("UNDONE_FOLLOWUP"));
+                assert!(!body.contains("opaque-partial-followup"));
+                if kind == "second-cut" {
+                    incomplete_reply(text("again", "REPEATED_CUT"))
+                } else {
+                    reply(text("finished", "FINISHED_FOLLOWUP"), true)
+                }
+            }),
+        ]);
+        workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
+        let turn = |prompt| {
+            run_to_completion(
+                local_default_agent_command(&workspace, "followup", prompt, true, true),
+                LOCAL_PROCESS_TIMEOUT,
+            )
+        };
+        let first = turn("Process the supplied file.");
+        assert!(first.status.success(), "{}", first.stderr_text());
+        let second = turn("Explain the result using only the existing evidence.");
+        assert_eq!(
+            second.status.success(),
+            expected_success,
+            "{kind} {}",
+            second.stderr_text()
+        );
+        if expected_success {
+            assert_eq!(second.stdout_text().trim(), "FINISHED_FOLLOWUP");
+        } else {
+            assert!(second.stderr_text().contains("OutputTokens"));
+        }
+        assert_eq!(server.join().unwrap().len(), 4);
+        let records = session_records(&workspace);
+        assert_eq!(tool_exchanges(&records).len(), 1);
+        assert!(!serde_json::to_string(&records)
+            .unwrap()
+            .contains("UNDONE_FOLLOWUP"));
+        if kind != "read" {
+            assert_eq!(
+                fs::read_to_string(workspace.path("saved.txt")).unwrap(),
+                "captured-value"
+            );
+        }
+    }
+}
