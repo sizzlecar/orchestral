@@ -125,7 +125,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v3"
+        "orchestral.builtin-exec-model-output/v4"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -222,6 +222,46 @@ fn zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture() {
     assert!(!exec_summary(&truncated, 256)
         .unwrap()
         .contains("zero tests"));
+}
+
+#[test]
+fn failed_process_preview_quotes_repeated_output_without_losing_status_or_tails() {
+    let line = "设备 \"archive\" unavailable";
+    let mut output = completed_command(&format!(
+        "{}{}\nend of tasks\n",
+        format!("{line}\n").repeat(9),
+        "x".repeat(2000)
+    ));
+    output["stderr"] = json!(format!(
+        "{}{}\nretry details",
+        "another warning\n".repeat(4),
+        "y".repeat(800)
+    ));
+    assert!(!exec_summary(&output, 512).unwrap().contains("occurrences"));
+    output["exit_code"] = json!(23);
+    let preview = exec_summary(&output, 512).unwrap();
+    assert!(preview.starts_with("exit_code=23."));
+    assert!(preview.contains(r#"stdout line (9 occurrences): "设备 \"archive\" unavailable""#));
+    assert!(preview.contains("end of tasks") && preview.contains("retry details"));
+    assert!(preview.chars().count() <= 512);
+    assert_eq!(exec(&output), output);
+    assert!(!exec_summary(&output, 128).unwrap().contains("occurrences"));
+    output["truncated"] = json!(true);
+    output["dropped_bytes"] = json!(123);
+    assert!(!exec_summary(&output, 512).unwrap().contains("occurrences"));
+}
+
+#[test]
+fn repeated_line_counts_do_not_mix_streams_or_report_partial_scans() {
+    let lines = "connection refused\n".repeat(2);
+    assert_eq!(
+        repeated_line(&[("stdout", &lines), ("stderr", &lines)], 128),
+        None
+    );
+    let many = lines.repeat(3000);
+    assert_eq!(repeated_line(&[("stderr", &many)], 128), None);
+    let escaped = format!("{}\n", "\u{0003}unavailable ".repeat(8)).repeat(3);
+    assert_eq!(repeated_line(&[("stderr", &escaped)], 128), None);
 }
 
 #[test]

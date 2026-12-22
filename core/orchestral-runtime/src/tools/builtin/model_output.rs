@@ -9,7 +9,8 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "text-search" | "exec" => 3,
+        "exec" => 4,
+        "text-search" => 3,
         "file-read" => 2,
         _ => 1,
     };
@@ -179,6 +180,44 @@ fn test_notice(output: &Value) -> Option<&'static str> {
     )
 }
 
+// When many operations fail together the shared diagnostic can be far from
+// either tail. Quote a repeated line as output, without inferring a cause.
+fn repeated_line(streams: &[(&str, &str)], budget: usize) -> Option<String> {
+    const MAX_LINES: usize = 4096;
+    const MAX_BYTES: usize = 1024 * 1024;
+    if budget < 64 || streams.iter().any(|(_, text)| text.len() > MAX_BYTES) {
+        return None;
+    }
+    let mut best = None;
+    let mut highest = 2;
+    for &(name, text) in streams {
+        let mut counts = std::collections::HashMap::new();
+        for (index, line) in text.lines().enumerate() {
+            if index == MAX_LINES {
+                return None;
+            }
+            if line.len() < 12
+                || line.len() > budget.saturating_mul(4)
+                || !line.chars().any(char::is_alphabetic)
+            {
+                continue;
+            }
+            let count = counts.entry(line).or_insert(0);
+            *count += 1;
+            if *count > highest {
+                highest = *count;
+                best = Some((name, line));
+            }
+        }
+    }
+    let (name, line) = best?;
+    let quoted = format!(
+        " {name} line ({highest} occurrences): \"{}\"",
+        line.escape_debug()
+    );
+    (quoted.chars().count() <= budget).then_some(quoted)
+}
+
 /// Put process metadata first so even a short preview can distinguish a live
 /// session from a finished command. The stored bytes remain the original JSON.
 pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
@@ -204,6 +243,13 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
     // Keep the end of each stream, where compilers and test runners typically
     // report the result. Bound work before escaping large or non-ASCII logs.
     let streams = ["stdout", "stderr"].map(|name| (name, output[name].as_str().unwrap()));
+    if output["exit_code"].as_i64().is_some_and(|code| code != 0) && output["truncated"] == false {
+        // Reserve at least two thirds for status and both tails. The complete
+        // artifact remains addressable by its original digest.
+        if let Some(line) = repeated_line(&streams, max_chars / 3) {
+            summary.push_str(&line);
+        }
+    }
     let count = streams.iter().filter(|(_, text)| !text.is_empty()).count();
     let budget = max_chars.saturating_sub(summary.chars().count()) / count.max(1);
     for (name, text) in streams.into_iter().filter(|(_, text)| !text.is_empty()) {
