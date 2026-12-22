@@ -16,6 +16,7 @@ from pathlib import Path
 
 from native import CLIENTS
 from score import tally
+from workspace_trace import events
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "practice"))
@@ -280,6 +281,10 @@ def attempt(task, folder, output, settings, client, config, launch=run_client):
                 i == 1 and task.get("mode") in {"long", "change"}
             )
             violations, notes = capture(root, baseline, head, logs, readonly)
+            if launch is run_client:
+                changes = events(output / "meter", i)
+                if readonly and changes:
+                    violations.append("workspace mutation during inspection")
             turn.update(violations=violations, review=notes)
             result["turns"].append(turn)
             if violations:

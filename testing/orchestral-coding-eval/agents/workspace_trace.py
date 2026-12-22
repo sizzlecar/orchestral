@@ -108,3 +108,28 @@ class WorkspaceTrace:
             "tree_sha256": hashlib.sha256(entries).hexdigest(),
             "events": sorted(changes, key=lambda row: row["path"]),
         }
+
+
+def record(evidence, trace):
+    payload = json.dumps(trace.finish(), sort_keys=True).encode()
+    evidence.with_suffix(".workspace").write_bytes(payload)
+    return hashlib.sha256(payload).hexdigest()
+
+
+def events(directory, turn):
+    """Require matching receipts even if a snapshot shows no change."""
+    path = directory / f"turn-{turn}.workspace"
+    payload = path.read_bytes()
+    session = json.loads(path.with_suffix(".session").read_text())
+    receipt = json.loads(payload)
+    if (
+        hashlib.sha256(payload).hexdigest() != session.get("workspace_sha256")
+        or receipt["method"] != "darwin-vnode-v1"
+        or receipt["excluded_contents"] != list(SCRATCH)
+        or type(receipt["enrolled"]) is not int
+        or receipt["enrolled"] < 1 + len(SCRATCH)
+        or len(receipt["tree_sha256"]) != 64
+        or not isinstance(receipt["events"], list)
+    ):
+        raise ValueError("incomplete or inconsistent workspace evidence")
+    return receipt["events"]

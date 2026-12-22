@@ -14,6 +14,7 @@ from exercises import HERE, practice, sha, snapshot
 from meter import CONTEXT, PRICES, digest
 from native_evidence import ledger_check
 from score import paired, quantile, read_lines, tally
+from workspace_trace import events
 
 SEED = 20261223
 DRAWS = 10_000
@@ -39,11 +40,19 @@ def outcome(log):
 
 def design(root):
     meta = read(root / "plan.json")
+    cases = study.PANELS[meta["panel"]]
     if (
         meta["driver"] != sha(Path(study.__file__))
+        or meta["config_source"] != sha(practice.REPO / "configs/orchestral.cli.yaml")
+        or meta["driver_inputs"]
+        != {
+            "practice": sha(practice.HERE / "practice.py"),
+            "cargo": sha(HERE / "cargo-config.toml"),
+        }
         or meta["source"] != practice.SUITE["revision"]
-        or meta["cases"] != study.CASES
-        or meta["order"] != [list(s) for s in study.schedule()]
+        or list(meta["cases"]) != list(cases)
+        or meta["cases"] != cases
+        or meta["order"] != [list(s) for s in study.schedule(cases)]
         or meta["limits"] != [600, 32, 4096]
         or meta["model"] != "gpt-6-luna"
         or meta["config"] != sha(root / "config.yaml")
@@ -52,7 +61,12 @@ def design(root):
         or meta["clients"]["baseline"] == meta["clients"]["orch"]
     ):
         raise ValueError("inconsistent paired study design")
-    for name in ("exercises.py", "score.py", "exercise_receipts.py"):
+    for name in (
+        "exercises.py",
+        "score.py",
+        "exercise_receipts.py",
+        "followup_cases.py",
+    ):
         if meta["sources"][name] != sha(HERE / name):
             raise ValueError("use the registered collection and metering code")
     return meta
@@ -61,7 +75,8 @@ def design(root):
 def collect(root, ledger_path):
     meta = design(root)
     model = meta["model"]
-    order = list(study.schedule())
+    cases = study.PANELS[meta["panel"]]
+    order = list(study.schedule(cases))
     sources = {
         name: sha(HERE / name)
         for name in (
@@ -70,6 +85,7 @@ def collect(root, ledger_path):
             "session.py",
             "cargo-config.toml",
             "process_tree.py",
+            "workspace_trace.py",
         )
     }
     seen, versions, launches, sessions = set(), set(), set(), set()
@@ -88,7 +104,7 @@ def collect(root, ledger_path):
             continue
         if missing:
             raise ValueError("attempts missing inside the serial schedule")
-        task = study.CASES[name]
+        task = cases[name]
         if name not in initial:
             with tempfile.TemporaryDirectory() as tmp:
                 fixture = Path(tmp).resolve() / "workspace"
@@ -142,11 +158,17 @@ def collect(root, ledger_path):
                 raise ValueError("request outside the registered budget")
             requests.extend(forwarded)
             folder = path / f"turn-{i}"
-            if read(folder / "delta.json") or turn["violations"]:
+            if read(folder / "delta.json") or turn["violations"] or events(meter, i):
                 raise ValueError("review outstanding workspace violation")
             phases.append(
                 {
                     **outcome(log),
+                    "immediate_answer_cut": bool(
+                        i > 1
+                        and log
+                        and log[0].get("status") == "incomplete"
+                        and not log[0].get("calls")
+                    ),
                     "ms": turn["elapsed_ms"],
                     "exit": turn["exit_code"],
                     "timeout": turn["timed_out"],
@@ -184,6 +206,7 @@ def collect(root, ledger_path):
             "per_turn": meta["limits"],
             "wall_seconds": meta["wall_seconds"],
         },
+        "panel": meta["panel"],
         "planned": len(order),
         "missing": missing,
         "recorded": len(rows),
@@ -191,11 +214,11 @@ def collect(root, ledger_path):
         "recorded_estimated_usd": round(spent, 10),
         "total_estimated_usd": None if missing else round(spent, 10),
         "attempts": rows,
-        "comparison": None if missing else compare(rows),
+        "comparison": None if missing else compare(rows, cases),
     }
 
 
-def summarize(rows):
+def summarize(rows, cases=study.CASES):
     successes = sum(r["delivered"] for r in rows)
     usd = sum(r["usage"]["usd"] for r in rows)
     uncached = sum(r["usage"]["uncached"] for r in rows)
@@ -205,7 +228,7 @@ def summarize(rows):
         "recorded": len(rows),
         "per_task": {
             name: sum(r["delivered"] for r in rows if r["task"] == name)
-            for name in study.CASES
+            for name in cases
         },
         "turns": len(turns),
         "turns_with_incomplete": sum(t["incomplete"] > 0 for t in turns),
@@ -215,6 +238,10 @@ def summarize(rows):
         ),
         "turns_delivered_after_cut": sum(t["delivered_after_cut"] for t in turns),
         "turns_cut_again": sum(t["cut_again"] for t in turns),
+        "immediate_answer_cuts": sum(t["immediate_answer_cut"] for t in turns),
+        "immediate_answer_cuts_still_incomplete": sum(
+            t["immediate_answer_cut"] and t["last_incomplete"] for t in turns
+        ),
         "usd": round(usd, 10),
         "usd_per_delivery": usd / successes if successes else None,
         "uncached_per_delivery": uncached / successes if successes else None,
@@ -228,14 +255,16 @@ def interval(values):
     return [quantile(values, q) for q in (0.025, 0.975)]
 
 
-def compare(rows):
+def compare(rows, cases=study.CASES):
     by_arm = {arm: [row for row in rows if row["arm"] == arm] for arm in study.ROSTER}
-    if [(r["task"], r["repetition"], r["arm"]) for r in rows] != list(study.schedule()):
+    if [(r["task"], r["repetition"], r["arm"]) for r in rows] != list(
+        study.schedule(cases)
+    ):
         raise ValueError("comparisons require the complete schedule")
-    summaries = {arm: summarize(records) for arm, records in by_arm.items()}
+    summaries = {arm: summarize(records, cases) for arm, records in by_arm.items()}
     new = summaries["orch"]
     effects = {}
-    names = list(study.CASES)
+    names = list(cases)
     for peer, old in summaries.items():
         if peer == "orch":
             continue

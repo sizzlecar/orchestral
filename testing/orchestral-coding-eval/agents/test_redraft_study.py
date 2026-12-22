@@ -8,7 +8,7 @@ from pathlib import Path
 if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("use the Harbor virtualenv for the live study driver")
 
-from redraft_study import CASES, ROSTER, manifest, schedule
+from redraft_study import CASES, PANELS, ROSTER, manifest, schedule
 
 
 class StudyTests(unittest.TestCase):
@@ -54,3 +54,21 @@ class StudyTests(unittest.TestCase):
             new.write_text(json.dumps(settings))
             with self.assertRaises(ValueError):
                 manifest(old, new)
+
+    def test_followup_repeats_one_original_and_registers_three_new_tasks(self):
+        panel = PANELS["followup"]
+        self.assertEqual(set(panel) & set(CASES), {"DX1"})
+        self.assertEqual(panel["DX1"], CASES["DX1"])
+        self.assertEqual(len(panel), 4)
+        for key, task in panel.items():
+            self.assertEqual(task["id"], key)
+            self.assertEqual(len(task["turns"]), 2)
+            self.assertEqual(len(task["criteria"]), 4)
+            self.assertEqual(task["family"], "requirements")
+        order = list(schedule(panel))
+        self.assertEqual(len(set(order)), 80)
+        for i in range(4):
+            self.assertEqual(
+                collections.Counter(arm for _, _, arm in order[i::4]),
+                {arm: 5 for arm in ROSTER},
+            )

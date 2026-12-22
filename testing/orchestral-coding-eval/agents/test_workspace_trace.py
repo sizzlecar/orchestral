@@ -1,10 +1,11 @@
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from workspace_trace import SCRATCH, WorkspaceTrace
+from workspace_trace import SCRATCH, WorkspaceTrace, events, record
 
 
 @unittest.skipUnless(sys.platform == "darwin", "native macOS runner")
@@ -82,3 +83,21 @@ class WorkspaceTraceTests(unittest.TestCase):
             WorkspaceTrace(self.root),
         ):
             self.fail()
+
+    def test_workspace_receipt_is_bound_to_session_and_turn(self):
+        evidence = self.root / "target" / "turn-1.jsonl"
+        with WorkspaceTrace(self.root) as trace:
+            self.user.write_text("new")
+            sha = record(evidence, trace)
+        evidence.with_suffix(".session").write_text(
+            json.dumps({"workspace_sha256": sha})
+        )
+        self.assertEqual(events(evidence.parent, 1)[0]["path"], "src/用户.txt")
+        with self.assertRaises(FileNotFoundError):
+            events(evidence.parent, 2)
+        saved = evidence.with_suffix(".workspace")
+        receipt = json.loads(saved.read_text())
+        receipt["events"] = []
+        saved.write_text(json.dumps(receipt))
+        with self.assertRaises(ValueError):
+            events(evidence.parent, 1)
