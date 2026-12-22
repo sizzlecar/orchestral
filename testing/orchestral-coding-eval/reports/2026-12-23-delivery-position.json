@@ -1,0 +1,120 @@
+{
+  "script": "342ce76aa378909abce85cadad044296a037c226baa5579ffa8f67d4d84fb2b6",
+  "fixtures": [
+    {
+      "key": "DX1-2",
+      "source": "2554a55adc932fa000598abb1b1f3d16db57d44adc175a2f941b51d94eea0cc5",
+      "bytes": 269871,
+      "stimulus": "7ef249d204a9793798d7f3b4df4eabfa07f3c7a9f91ffab343a566076fb8cc7d"
+    },
+    {
+      "key": "D03-1",
+      "source": "c683cc75908ccb4e3d4d4225e0cdee8bc95acb6dc93c67d4e09c676123cd6ec7",
+      "bytes": 197053,
+      "stimulus": "9317b98a527f352d36ce29d43dbcbb640dc45a01beb14c177115761425c1cccd"
+    },
+    {
+      "key": "DX2-1",
+      "source": "1c349d68e5d24a14d669025b5445a23b9ddeef9556f559f39ef23541e88ee728",
+      "bytes": 144022,
+      "stimulus": "ad0a3a60792276d358700d113945457b37eeb60e297e5df90654e532b86b14c7"
+    },
+    {
+      "key": "DX3-1",
+      "source": "8f8d83799eff5d5438f4d4d54eadace1799c5a247075ae03ea280caa4d52fafe",
+      "bytes": 157514,
+      "stimulus": "6a187065f13ffd95aeadf1afa15daa50e98256bb4d23762d79a5d1c7b03bba75"
+    }
+  ],
+  "live": true,
+  "scope": "Compare the same text-only recovery instruction before or after the fixed history, including up to 128 KiB of prior tool observations. Synthetic stop, no native continuation, tool schemas or grading.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output_limit": 4096,
+  "usd_cap": 0.5,
+  "requests": 8,
+  "instruction_sha256": "2caa64ccfa01e58d1f807b51efd971252aa68c2d04856775e19fff5761f63ffc",
+  "recorded_usd": 0.027309895000000004,
+  "trials": [
+    {
+      "trial": "DX1-2",
+      "arm": "leading",
+      "input": 62289,
+      "output": 592,
+      "reasoning": 311,
+      "estimated_usd": 0.00808205,
+      "delivered": true,
+      "chars": 404
+    },
+    {
+      "trial": "DX1-2",
+      "arm": "trailing",
+      "input": 62289,
+      "output": 586,
+      "reasoning": 0,
+      "estimated_usd": 0.00092201,
+      "delivered": true,
+      "chars": 932
+    },
+    {
+      "trial": "D03-1",
+      "arm": "trailing",
+      "input": 49013,
+      "output": 673,
+      "reasoning": 271,
+      "estimated_usd": 0.00083275,
+      "delivered": true,
+      "chars": 538
+    },
+    {
+      "trial": "D03-1",
+      "arm": "leading",
+      "input": 49013,
+      "output": 425,
+      "reasoning": 156,
+      "estimated_usd": 0.006339050000000001,
+      "delivered": true,
+      "chars": 347
+    },
+    {
+      "trial": "DX2-1",
+      "arm": "trailing",
+      "input": 35471,
+      "output": 766,
+      "reasoning": 484,
+      "estimated_usd": 0.00074383,
+      "delivered": true,
+      "chars": 469
+    },
+    {
+      "trial": "DX2-1",
+      "arm": "leading",
+      "input": 35471,
+      "output": 762,
+      "reasoning": 512,
+      "estimated_usd": 0.0048148,
+      "delivered": true,
+      "chars": 419
+    },
+    {
+      "trial": "DX3-1",
+      "arm": "leading",
+      "input": 37136,
+      "output": 674,
+      "reasoning": 412,
+      "estimated_usd": 0.004978925,
+      "delivered": true,
+      "chars": 393
+    },
+    {
+      "trial": "DX3-1",
+      "arm": "trailing",
+      "input": 37136,
+      "output": 438,
+      "reasoning": 73,
+      "estimated_usd": 0.00059648,
+      "delivered": true,
+      "chars": 584
+    }
+  ]
+}

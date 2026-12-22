@@ -1,0 +1,103 @@
+{
+  "scope": "Public first-turn journal with synthetic length stop. Only the recovery can call the model. No content score.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "live": true,
+  "output_limit": 4096,
+  "usd_cap": 0.25,
+  "max_requests": 4,
+  "script": "cad6aa3c70919922de3885733bc2b291fc3ca9a46cda844e9830bbdf9d098aa8",
+  "before": "c4c2c829406fb20d187bd869372a7cca80e8c3a615b93237ad0fe2f3cfaf6cab",
+  "after": "03f1e56619a9d51177d497f2397f2ddf0f91574346f99d180306063d1cc4f0ed",
+  "trials": [
+    {
+      "case": "DX1-3",
+      "arm": "before",
+      "first_turn": "467d8b41e68d41fdb0c039e4596bb6a69c19ae2d387c47af04b54069e84e0905",
+      "prior_results": 5,
+      "attempts": 1,
+      "exit": 1,
+      "delivered": false
+    },
+    {
+      "case": "DX1-3",
+      "arm": "after",
+      "first_turn": "467d8b41e68d41fdb0c039e4596bb6a69c19ae2d387c47af04b54069e84e0905",
+      "prior_results": 5,
+      "attempts": 2,
+      "exit": 0,
+      "delivered": true,
+      "estimated_usd": 0.001549625,
+      "input": 10337,
+      "output": 522,
+      "reasoning": 235
+    },
+    {
+      "case": "D03-3",
+      "arm": "before",
+      "first_turn": "97516b6f88861511fe9aac36889767c93bd285fe79f90e4c133555c4b7ee2982",
+      "prior_results": 16,
+      "attempts": 1,
+      "exit": 1,
+      "delivered": false
+    },
+    {
+      "case": "D03-3",
+      "arm": "after",
+      "first_turn": "97516b6f88861511fe9aac36889767c93bd285fe79f90e4c133555c4b7ee2982",
+      "prior_results": 16,
+      "attempts": 2,
+      "exit": 0,
+      "delivered": true,
+      "estimated_usd": 0.00185825,
+      "input": 12790,
+      "output": 526,
+      "reasoning": 206
+    },
+    {
+      "case": "DX2-2",
+      "arm": "before",
+      "first_turn": "46ca3604c0bb07bde5287a6e675422a1082be2ad7d30fad413f10d05aa39d959",
+      "prior_results": 4,
+      "attempts": 1,
+      "exit": 1,
+      "delivered": false
+    },
+    {
+      "case": "DX2-2",
+      "arm": "after",
+      "first_turn": "46ca3604c0bb07bde5287a6e675422a1082be2ad7d30fad413f10d05aa39d959",
+      "prior_results": 4,
+      "attempts": 2,
+      "exit": 0,
+      "delivered": true,
+      "estimated_usd": 0.00229925,
+      "input": 15498,
+      "output": 731,
+      "reasoning": 481
+    },
+    {
+      "case": "DX3-2",
+      "arm": "before",
+      "first_turn": "e26a53f54ee9f05687908a98c304d91e769f29d169d1784d82e9eb7bf743e7b3",
+      "prior_results": 7,
+      "attempts": 1,
+      "exit": 1,
+      "delivered": false
+    },
+    {
+      "case": "DX3-2",
+      "arm": "after",
+      "first_turn": "e26a53f54ee9f05687908a98c304d91e769f29d169d1784d82e9eb7bf743e7b3",
+      "prior_results": 7,
+      "attempts": 2,
+      "exit": 0,
+      "delivered": true,
+      "estimated_usd": 0.001772125,
+      "input": 12821,
+      "output": 346,
+      "reasoning": 87
+    }
+  ],
+  "estimated_usd": 0.007479250000000001
+}
