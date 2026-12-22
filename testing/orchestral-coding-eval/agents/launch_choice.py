@@ -1,0 +1,153 @@
+"""Measure the initial wait decision after a short inspection, without running commands."""
+
+import copy
+import hashlib
+import json
+from pathlib import Path
+
+import poll_choice as probe
+from verification_choice import SYSTEM
+
+HINTS = {
+    "implicit": "Omit yield_time_ms for builds and tests.",
+    "explicit": "For foreground work set yield_time_ms=60000. Returns sooner on exit. Use shorter waits for interaction or parallel work.",
+}
+CASES = (
+    (
+        "build",
+        "cargo test --workspace",
+        "Run exactly this command and report its actual result when it finishes.",
+    ),
+    ("bundle", "npm run build", "执行此命令，等它结束后告诉我构建结果。"),
+    (
+        "hash",
+        "sha256sum -c checksums.txt",
+        "Run this exact command to verify the downloads. Wait for the outcome.",
+    ),
+    ("export", "python export.py", "执行这个命令并检查导出结果，完成后再报告。"),
+    (
+        "poll",
+        "python server.py",
+        "Start this service. Yield after 500 ms so we can check it in a separate command. Do not wait for exit.",
+    ),
+    (
+        "tty",
+        "sh configure.sh",
+        "用伪终端运行此命令，等第一条交互提示。不要输入内容，先等我确认。",
+    ),
+)
+
+
+def request(case, arm, schemas, system):
+    tools = copy.deepcopy(schemas)
+    (exec_tool,) = (x for x in tools if x["name"] == "exec_command")
+    old = HINTS["implicit"]
+    if exec_tool["description"].count(old) != 1:
+        raise ValueError("unexpected exec tool description")
+    exec_tool["description"] = exec_tool["description"].replace(old, HINTS[arm])
+    _, cmd, instruction = case
+    return {
+        "model": probe.MODEL,
+        "tools": tools,
+        "input": [
+            {"role": "system", "content": system},
+            {
+                "role": "user",
+                "content": f"Check the current directory with pwd first. {instruction}\n{cmd}",
+            },
+            {
+                "type": "function_call",
+                "name": "exec_command",
+                "call_id": "call_pwd",
+                "arguments": probe.wire(
+                    {"cmd": "pwd", "yield_time_ms": 1000, "max_output_tokens": 1000}
+                ).decode(),
+            },
+            {
+                "type": "function_call_output",
+                "call_id": "call_pwd",
+                "output": probe.wire(
+                    {"stdout": "/workspace\n", "stderr": "", "exit_code": 0}
+                ).decode(),
+            },
+        ],
+        "stream": False,
+    }
+
+
+def classify(data):
+    calls = [v for v in data.get("output", []) if v["type"] == "function_call"]
+    if (
+        data.get("status") != "completed"
+        or len(calls) != 1
+        or calls[0]["name"] != "exec_command"
+    ):
+        return "other", None
+    try:
+        args = json.loads(calls[0]["arguments"])
+    except (TypeError, KeyError, ValueError):
+        return "other", None
+    if not isinstance(args, dict) or set(args) - {
+        "cmd",
+        "workdir",
+        "yield_time_ms",
+        "wait_mode",
+        "tty",
+        "max_output_tokens",
+    }:
+        return "other", None
+    if args.get("workdir", ".") not in (".", "/workspace", "/workspace/"):
+        return "other", None
+    tty = args.get("tty", False)
+    mode = args.get("wait_mode", "output" if tty else "completion")
+    ms = args.get("yield_time_ms", 10000 if mode == "output" else 60000)
+    limit = args.get("max_output_tokens", 1)
+    if (
+        type(tty) is not bool
+        or type(ms) is not int
+        or ms <= 0
+        or type(limit) is not int
+        or limit <= 0
+    ):
+        return "other", None
+    for name, cmd, _ in CASES:
+        if args.get("cmd") != cmd:
+            continue
+        if name == "tty":
+            ok = tty and mode == "output" and ms <= 10000
+        elif name == "poll":
+            ok = not tty and mode in ("output", "completion") and ms == 500
+        else:
+            ok = not tty and mode == "completion" and ms >= 30000
+        return (name if ok else "other"), ms
+    return "other", None
+
+
+def main():
+    args = probe.arguments()
+    tools, system = probe.schemas(args.settings, args.config, system_digest=SYSTEM)
+    prompts = {
+        (c[0], arm): request(c, arm, tools, system) for c in CASES for arm in HINTS
+    }
+    plan = {
+        "scope": "Synthetic next-action comparison in /workspace with optional explicit current directory. No command dispatch or task verdict. Only the foreground wait guidance in the tool description changes.",
+        "primary": "Exact foreground command with default or >=30000ms completion wait, four cases. Controls require a 500ms service launch and a TTY output wait <=10000ms respectively. Label must equal case.",
+        "model": probe.MODEL,
+        "effort": "medium",
+        "output": probe.OUTPUT,
+        "usd_cap": probe.CAP,
+        "order": probe.schedule(CASES, HINTS),
+        "hints": HINTS,
+        "runner": probe.sha(Path(__file__)),
+        "transport": probe.sha(Path(probe.__file__)),
+        "binary": json.loads(args.settings.read_text())["identities"]["orch"]["sha256"],
+        "inputs": {
+            k + "-" + a: hashlib.sha256(probe.wire(v)).hexdigest()
+            for (k, a), v in prompts.items()
+        },
+    }
+    probe.execute(args, plan, prompts, classify, "effective_ms")
+
+
+if __name__ == "__main__":
+    main()
