@@ -1,0 +1,139 @@
+{
+  "scope": "ARM64, offline client versions and loopback tool exchanges only",
+  "runtime_revision": "d03ac6a",
+  "sha256": {
+    "orchestral": "18d98ce692fd9b53a21caa0a0c2b80406551598a204e3899c8a50a90c8322501",
+    "node_modules/.bin/pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+    "node_modules/opencode-linux-arm64/bin/opencode": "0dc19cfbfaa07fbde5a8b574aab2319e898e2215a138618d7a7bd41ae7dee567",
+    "node_modules/node-linux-arm64/bin/node": "9fbdfa827e8827fe757d063f791df12f94092a4e7f0d32df758b2799114311e5",
+    "package-lock.json": "b4e66708d2a2b6a2069a43963f424eddae8606f538d6ca9805cdfd302eb31521"
+  },
+  "images": [
+    {
+      "image": "orcheval-local/build-cython-ext:arm64-8929a1252acc",
+      "id": "sha256:982ff57d928e983a7dcf26876c0ca7ba6f6b44ba716e305106cb2f60e6a23bed",
+      "versions": {
+        "orch": "orchestral 0.5.0",
+        "pi": "1.11.0",
+        "opencode": "1.19.6"
+      },
+      "verified_exchanges": [
+        "orch",
+        "pi",
+        "opencode"
+      ]
+    },
+    {
+      "image": "orcheval-local/build-cython-ext:arm64-ab6887be7bc0",
+      "id": "sha256:7cc32c3b9d1fc31ff936886f3080a958ed2ecabe23331760094b2b1927788cc7",
+      "versions": {
+        "orch": "orchestral 0.5.0",
+        "pi": "1.11.0",
+        "opencode": "1.19.6"
+      },
+      "verified_exchanges": [
+        "orch",
+        "pi",
+        "opencode"
+      ]
+    },
+    {
+      "image": "orcheval-local/cancel-async-tasks:arm64-c9c6f72b415d",
+      "id": "sha256:5044217083c86ae461f6f0eeda19b316bd0dddcd101e0d66a8829627f3a2b663",
+      "versions": {
+        "orch": "orchestral 0.5.0",
+        "pi": "1.11.0",
+        "opencode": "1.19.6"
+      },
+      "verified_exchanges": [
+        "orch",
+        "pi",
+        "opencode"
+      ]
+    },
+    {
+      "image": "orcheval-local/git-multibranch:arm64-ea0a8189b22e",
+      "id": "sha256:bd14c669edca9c03934e2273a334adb1874c8ff6b242ddca11ba4e366730d79a",
+      "versions": {
+        "orch": "orchestral 0.5.0",
+        "pi": "1.11.0",
+        "opencode": "1.19.6"
+      },
+      "verified_exchanges": [
+        "orch",
+        "pi",
+        "opencode"
+      ]
+    },
+    {
+      "image": "orcheval-local/kv-store-grpc:arm64-935a90d16192",
+      "id": "sha256:5044217083c86ae461f6f0eeda19b316bd0dddcd101e0d66a8829627f3a2b663",
+      "versions": {
+        "orch": "orchestral 0.5.0",
+        "pi": "1.11.0",
+        "opencode": "1.19.6"
+      },
+      "verified_exchanges": [
+        "orch",
+        "pi",
+        "opencode"
+      ]
+    },
+    {
+      "image": "orcheval-local/large-scale-text-editing:arm64-89fcb3f553be",
+      "id": "sha256:363c841642130906351e588da28f0212e423a6f33dd3f26a4fe7ae944a08e382",
+      "versions": {
+        "orch": "orchestral 0.5.0",
+        "pi": "1.11.0",
+        "opencode": "1.19.6"
+      },
+      "verified_exchanges": [
+        "orch",
+        "pi",
+        "opencode"
+      ]
+    },
+    {
+      "image": "orcheval-local/log-summary-date-ranges:arm64-v1",
+      "id": "sha256:0dbecad8ada4ff9e1b4625c4b61d153d884936a7f285f2faa55da9f6798b7aa1",
+      "versions": {
+        "orch": "orchestral 0.5.0",
+        "pi": "1.11.0",
+        "opencode": "1.19.6"
+      },
+      "verified_exchanges": [
+        "orch",
+        "pi",
+        "opencode"
+      ]
+    },
+    {
+      "image": "orcheval-local/multi-source-data-merger:arm64-aa558fbb7662",
+      "id": "sha256:6b721df010f66b9a0cb11da974ba55b796f59924334d28401fdd6834a8277284",
+      "versions": {
+        "orch": "orchestral 0.5.0",
+        "pi": "1.11.0",
+        "opencode": "1.19.6"
+      },
+      "verified_exchanges": [
+        "orch",
+        "pi",
+        "opencode"
+      ]
+    },
+    {
+      "image": "orcheval-local/query-optimize:arm64-6becf1b49ee7",
+      "id": "sha256:e2a2333eca0817b34a3a35f4a62e0803fcb3b512bdbd2bd49dfb5153e4164221",
+      "versions": {
+        "orch": "orchestral 0.5.0",
+        "pi": "1.11.0",
+        "opencode": "1.19.6"
+      },
+      "verified_exchanges": [
+        "orch",
+        "pi",
+        "opencode"
+      ]
+    }
+  ]
+}

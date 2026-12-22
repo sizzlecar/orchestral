@@ -142,3 +142,13 @@ When Docker cannot download the pinned SQL input, download the [exact database r
 ### Offline client startup
 
 For the ARM64 smoke test, put a static `orchestral` binary in a fresh private directory on the Linux host. In that directory install the pinned clients and Node with `npm install --ignore-scripts --save-exact --no-audit --no-fund @earendil-works/pi-coding-agent@1.11.0 opencode-linux-arm64@1.19.6 node-linux-arm64@24.14.0`. Use the client directory only for these files. Run `python client_smoke.py /path/to/clients IMAGE [IMAGE ...]` with locally built image IDs or tags. This invokes only the version commands, records binary and lockfile digests, and disables external networking, elevated capabilities and filesystem writes outside temporary storage. Use the directory owner's UID to read the private installation. Results describe startup only. Real trials require per-client isolation, a common metered endpoint and separate action logs.
+
+### Offline tool round trip
+
+With the same private client directory on a Linux ARM64 host, run the following from the repository root. The Python image should be an available local CPython 3.13 image with `/usr/local/bin/python`. Supply the images built and inspected above.
+
+```sh
+python3 testing/orchestral-harbor/transport_smoke.py "$clients" "$python_image" "$image" > transport.jsonl
+```
+
+Each trial uses a fresh temporary workspace and a separate HTTP fixture in a Docker network namespace with only loopback. The fixture issues a file read. It requires the exact random marker from the tool output before sending the final reply. A successful check requires two requests, a normal native process exit and that reply in the client output. No real credential or source of live model responses is used. Only the client launcher and synthetic workspace are tested. The actual Harbor task, official verification and paid metering are separate steps.
