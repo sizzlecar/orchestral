@@ -172,6 +172,7 @@ class Replay(Handler):
                     return self.send_error(409)
                 self.rfile = io.BytesIO(raw)
                 return super().do_POST()
+            s.recovery = body
             response, _ = reply(MODEL, index + 1, [], "PROBE_COMPLETE")
         else:
             return self.send_error(409)
@@ -183,7 +184,7 @@ class Replay(Handler):
         self.wfile.write(data)
 
 
-def rerun(args, key, arm, tools, expected):
+def rerun(args, key, arm, tools, expected, *, capture=None):
     folder = args.study / (key + "-orch")
     dest = args.output / (key + "-" + arm)
     dest.mkdir()
@@ -327,6 +328,10 @@ def rerun(args, key, arm, tools, expected):
             )
         elif result.returncode or result.stdout.strip() != "PROBE_COMPLETE":
             raise ValueError("dry run failed")
+        elif capture is not None:
+            # Never persist request content. Allow fixed-input diagnostics
+            # only after every recorded observation has been checked.
+            capture(meter.recovery,users)
         return trial
 
 

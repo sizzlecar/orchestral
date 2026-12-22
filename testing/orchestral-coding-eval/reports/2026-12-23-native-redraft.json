@@ -1,0 +1,287 @@
+{
+  "script": "2bb43e32644bfce380567740b4d35dc5589906df2eae47275aded52ea8b9470c",
+  "before": "29a317d2add72945a87e5118767e43a4e1cefebb304c19024cc13b32ec4d8aed",
+  "after": "03f1e56619a9d51177d497f2397f2ddf0f91574346f99d180306063d1cc4f0ed",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "usd_cap": 0.35,
+  "requests": 8,
+  "output_limit": 4096,
+  "scope": "Fixed archived public read actions and synthetic text-only stop. Only the recovery is live when enabled. No task scores.",
+  "live": true,
+  "trials": [
+    {
+      "case": "DX1-2",
+      "arm": "before",
+      "first": "97176275872cfd4a9bb08c027e327c658bb78da37c41ac8c4bd5ab62dae33088",
+      "second": "2554a55adc932fa000598abb1b1f3d16db57d44adc175a2f941b51d94eea0cc5",
+      "sizes": [
+        94942,
+        127617,
+        167700,
+        192389,
+        214164,
+        242548,
+        250170,
+        251137,
+        252763,
+        289287,
+        298059,
+        290483
+      ],
+      "original_sizes": [
+        94942,
+        127617,
+        167700,
+        192389,
+        214164,
+        242548,
+        250170,
+        251137,
+        252763,
+        289287,
+        298059
+      ],
+      "observations": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "actions": 34,
+      "exit": 1,
+      "delivered": false,
+      "input": 41460,
+      "output": 4096,
+      "reasoning": 3238,
+      "estimated_usd": 0.007230425
+    },
+    {
+      "case": "DX1-2",
+      "arm": "after",
+      "first": "97176275872cfd4a9bb08c027e327c658bb78da37c41ac8c4bd5ab62dae33088",
+      "second": "2554a55adc932fa000598abb1b1f3d16db57d44adc175a2f941b51d94eea0cc5",
+      "sizes": [
+        94942,
+        127617,
+        167700,
+        192389,
+        214164,
+        242548,
+        250170,
+        251137,
+        252763,
+        289287,
+        298059,
+        298412
+      ],
+      "original_sizes": [
+        94942,
+        127617,
+        167700,
+        192389,
+        214164,
+        242548,
+        250170,
+        251137,
+        252763,
+        289287,
+        298059
+      ],
+      "observations": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "actions": 34,
+      "exit": 0,
+      "delivered": true,
+      "input": 42907,
+      "output": 776,
+      "reasoning": 330,
+      "estimated_usd": 0.005747875
+    },
+    {
+      "case": "D03-3",
+      "arm": "after",
+      "first": "5c75c9d3d7da5451bfe24615209d5cbfa0b128c02861d8bbbf617afa2fac9c9b",
+      "second": "7efd9f60affb326b72f4dd7c057c97d9a0dfde0cc6f6722214e0c1a1f6e54082",
+      "sizes": [
+        91273,
+        124450,
+        147182,
+        147535
+      ],
+      "original_sizes": [
+        91273,
+        124450,
+        147182
+      ],
+      "observations": [
+        true,
+        true
+      ],
+      "actions": 10,
+      "exit": 0,
+      "delivered": true,
+      "input": 23873,
+      "output": 690,
+      "reasoning": 408,
+      "estimated_usd": 0.003325625
+    },
+    {
+      "case": "D03-3",
+      "arm": "before",
+      "first": "5c75c9d3d7da5451bfe24615209d5cbfa0b128c02861d8bbbf617afa2fac9c9b",
+      "second": "7efd9f60affb326b72f4dd7c057c97d9a0dfde0cc6f6722214e0c1a1f6e54082",
+      "sizes": [
+        91273,
+        124450,
+        147182,
+        139606
+      ],
+      "original_sizes": [
+        91273,
+        124450,
+        147182
+      ],
+      "observations": [
+        true,
+        true
+      ],
+      "actions": 10,
+      "exit": 0,
+      "delivered": true,
+      "input": 22498,
+      "output": 2760,
+      "reasoning": 2001,
+      "estimated_usd": 0.004192175
+    },
+    {
+      "case": "DX1-3",
+      "arm": "after",
+      "first": "f03b12215a709c09af0911552db92b5d2c1582301ab7b7e7ec47164bf22d005a",
+      "second": "0ceba3b58bbe4041cee4bceb14c86ca8b73272a0f1d0d03799eaf7e3c9a29a17",
+      "sizes": [
+        104791,
+        156681,
+        185868,
+        224976,
+        225329
+      ],
+      "original_sizes": [
+        104791,
+        156681,
+        185868,
+        224976
+      ],
+      "observations": [
+        true,
+        true,
+        true
+      ],
+      "actions": 16,
+      "exit": 0,
+      "delivered": true,
+      "input": 31773,
+      "output": 760,
+      "reasoning": 461,
+      "estimated_usd": 0.004348125
+    },
+    {
+      "case": "DX1-3",
+      "arm": "before",
+      "first": "f03b12215a709c09af0911552db92b5d2c1582301ab7b7e7ec47164bf22d005a",
+      "second": "0ceba3b58bbe4041cee4bceb14c86ca8b73272a0f1d0d03799eaf7e3c9a29a17",
+      "sizes": [
+        104791,
+        156681,
+        185868,
+        224976,
+        217400
+      ],
+      "original_sizes": [
+        104791,
+        156681,
+        185868,
+        224976
+      ],
+      "observations": [
+        true,
+        true,
+        true
+      ],
+      "actions": 16,
+      "exit": 1,
+      "delivered": false,
+      "input": 30393,
+      "output": 4096,
+      "reasoning": 3385,
+      "estimated_usd": 0.00584705
+    },
+    {
+      "case": "DX3-1",
+      "arm": "before",
+      "first": "954657951ad33525b2d38c597819d819482fef8a8154ddec9adee27a8f78657b",
+      "second": "8f8d83799eff5d5438f4d4d54eadace1799c5a247075ae03ea280caa4d52fafe",
+      "sizes": [
+        100008,
+        143943,
+        136367
+      ],
+      "original_sizes": [
+        100008,
+        143943
+      ],
+      "observations": [
+        true
+      ],
+      "actions": 4,
+      "exit": 0,
+      "delivered": true,
+      "input": 16292,
+      "output": 2258,
+      "reasoning": 1456,
+      "estimated_usd": 0.0031654250000000004
+    },
+    {
+      "case": "DX3-1",
+      "arm": "after",
+      "first": "954657951ad33525b2d38c597819d819482fef8a8154ddec9adee27a8f78657b",
+      "second": "8f8d83799eff5d5438f4d4d54eadace1799c5a247075ae03ea280caa4d52fafe",
+      "sizes": [
+        100008,
+        143943,
+        144296
+      ],
+      "original_sizes": [
+        100008,
+        143943
+      ],
+      "observations": [
+        true
+      ],
+      "actions": 4,
+      "exit": 0,
+      "delivered": true,
+      "input": 17687,
+      "output": 427,
+      "reasoning": 185,
+      "estimated_usd": 0.002420875
+    }
+  ],
+  "estimated_usd": 0.036277575000000006
+}
