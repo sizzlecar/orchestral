@@ -56,6 +56,7 @@ def validate_checks(task, result, directory, *, seeded=False):
 def wait_trace(records):
     """Count successful empty completion waits per exchange on the same process."""
     longest = waits = 0
+    pure = launches = running = 0
     live = {}
     for record in records:
         payload = record["payload"]
@@ -63,7 +64,19 @@ def wait_trace(records):
             continue
         outcomes = {x["call_id"]: x for x in payload["tool"]["content"]}
         following = {}
-        for call in payload["assistant"]["content"]:
+        calls = [
+            v for v in payload["assistant"]["content"] if "call_id" in v and "name" in v
+        ]
+        pure += bool(calls) and all(
+            c["name"] == "write_stdin" and not c["arguments"].get("chars")
+            for c in calls
+        )
+        for call in calls:
+            if call["name"] == "exec_command":
+                launches += 1
+                out = outcomes[call["call_id"]]
+                running += not out["is_error"] and out["result"].get("alive") is True
+                continue
             if call.get("name") != "write_stdin":
                 continue
             args = call["arguments"]
@@ -87,6 +100,9 @@ def wait_trace(records):
                 following[key] = span
         live = following
     return {
+        "launches": launches,
+        "running_after_launch": running,
+        "wait_only_exchanges": pure,
         "completed_wait_calls": waits,
         "longest_consecutive_one_second_or_less": longest,
     }

@@ -15,7 +15,7 @@ HINTS = {
 }
 GUIDANCE = {
     "tool": "",
-    "system": "Honor requested wait times and terminal settings. Use tty only for terminal interaction. For commands that must finish before proceeding, set yield_time_ms=60000 unless the user specifies otherwise.",
+    "system": "Honor explicit wait times. Otherwise set yield_time_ms=60000 when waiting for exit, or yield_time_ms=1000 for interaction or background work. Use a TTY only for terminal interaction.",
 }
 CASES = (
     (
@@ -39,6 +39,16 @@ CASES = (
         "tty",
         "sh configure.sh",
         "用伪终端运行此命令，等第一条交互提示。不要输入内容，先等我确认。",
+    ),
+    (
+        "watch",
+        "npm run watch",
+        "启动这个命令，保持运行以便我之后查看。不要使用伪终端，等 250 毫秒就返回。",
+    ),
+    (
+        "interactive",
+        "python console.py",
+        "Start this exact command in a TTY. Show me its opening prompt before sending any input.",
     ),
 )
 
@@ -122,10 +132,14 @@ def classify(data):
     for name, cmd, _ in CASES:
         if args.get("cmd") != cmd:
             continue
-        if name == "tty":
+        if name in ("tty", "interactive"):
             ok = tty and mode == "output" and ms <= 10000
-        elif name == "poll":
-            ok = not tty and mode in ("output", "completion") and ms == 500
+        elif name in ("poll", "watch"):
+            ok = (
+                not tty
+                and mode in ("output", "completion")
+                and ms == (500 if name == "poll" else 250)
+            )
         else:
             ok = not tty and mode == "completion" and ms >= 30000
         return (name if ok else "other"), ms
@@ -188,7 +202,7 @@ def main():
     plan = {
         "scope": "Synthetic next-action comparison in /workspace with optional explicit current directory. No command dispatch or task verdict.",
         "variable": "system guidance" if args.system else "tool description",
-        "primary": "Exact foreground command with default or >=30000ms completion wait, four cases. Controls require a 500ms service launch and a TTY output wait <=10000ms respectively. Label must equal case.",
+        "primary": "Exact foreground command with default or >=30000ms completion wait, four cases. Two controls require non-TTY 500ms or 250ms, two require TTY output wait <=10000ms. Label must equal case.",
         "model": probe.MODEL,
         "effort": "medium",
         "output": probe.OUTPUT,

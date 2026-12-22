@@ -56,6 +56,7 @@ class ACampaignTest(unittest.TestCase):
             runner=self.runner,
             settings=self.current,
             baseline=self.old,
+            launch=False,
             live=live,
             output=self.root / "study",
         )
@@ -67,6 +68,22 @@ class ACampaignTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "binary"):
                 run(args)
             launch.assert_not_called()
+
+    def test_foreground_launch_is_a_separate_preregistered_rotation(self):
+        plan = design(self.runner, self.current, self.old, launch=True)
+        self.assertEqual(
+            (len(plan["order"]), plan["turns"], plan["max_requests"]), (80, 80, 960)
+        )
+        first = design(self.runner, self.current, self.old)
+        self.assertEqual(
+            set(plan["tasks"]) & set(first["tasks"]), {"patch-final-newline"}
+        )
+        self.assertEqual(plan["cost_ratio_max"], 0.9)
+        self.assertEqual(plan["p50_ratio_max"], 1.05)
+        self.assertIn("cost", plan["primary"])
+        self.assertEqual(plan["usd_cap"], first["usd_cap"])
+        with self.assertRaisesRegex(ValueError, "baseline"):
+            design(self.runner, self.current, None, launch=True)
 
     def test_no_separate_budget_for_the_old_client(self):
         self.opts["cap"] = 5

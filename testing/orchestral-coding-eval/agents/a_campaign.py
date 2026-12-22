@@ -19,6 +19,14 @@ WAIT_TASKS = (
     "patch-final-newline",
     "instruction-budget-contract",
 )
+# One original case with repeated command launches and three different
+# components. Select before observing any model run on the transfer cases.
+LAUNCH_TASKS = (
+    "retry-invalid-configuration",
+    "instructions-path-validation",
+    "terminal-control-sanitization",
+    "patch-final-newline",
+)
 SUITE = "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d"
 NATIVE = [
     "native.py",
@@ -76,7 +84,9 @@ def settings(current, baseline):
     return cap, hours * 3600, paths
 
 
-def design(runner, current, baseline):
+def design(runner, current, baseline, *, launch=False):
+    if launch and not baseline:
+        raise ValueError("launch comparison requires a baseline")
     cap, seconds, paths = settings(current, baseline)
     arms = list(paths)
     clients = {}
@@ -87,14 +97,15 @@ def design(runner, current, baseline):
         if sha(Path(opts["tools"][name])) != clients[arm]["sha256"]:
             raise ValueError("client binary changed")
     suite = json.loads((HERE.parent / "tasks.json").read_text())
-    tasks = [t for t in suite["tasks"] if not baseline or t["id"] in WAIT_TASKS]
+    panel = LAUNCH_TASKS if launch else WAIT_TASKS
+    tasks = [t for t in suite["tasks"] if not baseline or t["id"] in panel]
     names = [t["id"] for t in tasks]
-    if (baseline and tuple(names) != WAIT_TASKS) or (not baseline and len(tasks) != 20):
+    if (baseline and tuple(names) != panel) or (not baseline and len(tasks) != 20):
         raise ValueError("wrong task list")
     turns = (
         sum(1 + int(t.get("inspect_first", False)) for t in tasks) * REPEATS * len(arms)
     )
-    return {
+    plan = {
         "scope": "wait development rotation" if baseline else "stage A",
         "primary": "delivered independently verified repairs within limits, preserving all constraints",
         "diagnostic": "repeated short exit waits on the same process followed by request exhaustion"
@@ -120,10 +131,22 @@ def design(runner, current, baseline):
         "order": rotation(names, arms),
         "settings": {arm: sha(path) for arm, path in paths.items()},
     }
+    if launch:
+        plan.update(
+            scope="foreground launch development rotation",
+            original="patch-final-newline",
+            transfer=[name for name in names if name != "patch-final-newline"],
+            primary="estimated cost per successful repair, Orch / baseline over all four tasks including failed costs",
+            cost_ratio_max=0.90,
+            p50_ratio_max=1.05,
+            guard="No decrease in successes or verification coverage. No new same-cause failure. Report intervals and transfer cases separately. Insufficient timing pairs cannot close the gap.",
+            diagnostic="requests proposing only process waits and launches that return with a running process",
+        )
+    return plan
 
 
 def run(args):
-    plan = design(args.runner, args.settings, args.baseline)
+    plan = design(args.runner, args.settings, args.baseline, launch=args.launch)
     if not args.live:
         print(json.dumps(plan, indent=2))
         return
@@ -187,6 +210,11 @@ if __name__ == "__main__":
     for name in ["runner", "settings"]:
         ap.add_argument(name, type=lambda s: Path(s).resolve(strict=True))
     ap.add_argument("--baseline", type=lambda s: Path(s).resolve(strict=True))
+    ap.add_argument(
+        "--launch",
+        action="store_true",
+        help="Use the foreground launch development panel",
+    )
     ap.add_argument("--repo", type=Path, default=HERE.parents[2])
     ap.add_argument("--live", type=Path)
     ap.add_argument("--output", type=Path)

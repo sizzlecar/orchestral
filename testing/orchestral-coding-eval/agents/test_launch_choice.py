@@ -76,6 +76,10 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(decision(5, tty=True), "tty")
         self.assertEqual(decision(5, tty=True, wait_mode="completion"), "other")
         self.assertEqual(decision(5, tty=True, yield_time_ms=60000), "other")
+        self.assertEqual(decision(6, yield_time_ms=250), "watch")
+        self.assertEqual(decision(6, yield_time_ms=500), "other")
+        self.assertEqual(decision(7, tty=True), "interactive")
+        self.assertEqual(decision(7, tty=True, wait_mode="completion"), "other")
 
     def test_only_the_launch_description_changes(self):
         tools = [{"name": "exec_command", "description": probe.HINTS["implicit"]}]

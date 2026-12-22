@@ -117,5 +117,37 @@ class RepairEvidenceTest(unittest.TestCase):
         ]
         self.assertEqual(
             wait_trace(records),
-            {"completed_wait_calls": 8, "longest_consecutive_one_second_or_less": 2},
+            {
+                "completed_wait_calls": 8,
+                "longest_consecutive_one_second_or_less": 2,
+                "wait_only_exchanges": 8,
+                "launches": 0,
+                "running_after_launch": 0,
+            },
+        )
+        mixed = step()
+        mixed["payload"]["assistant"]["content"].append(
+            {"call_id": "b", "name": "exec_command", "arguments": {"cmd": "build"}}
+        )
+        mixed["payload"]["tool"]["content"].append(
+            {
+                "call_id": "b",
+                "is_error": False,
+                "result": {"alive": True, "session_id": 4},
+            }
+        )
+        mixed["payload"]["assistant"]["content"].append(
+            {"call_id": "c", "name": "exec_command", "arguments": {"cmd": "inspect"}}
+        )
+        mixed["payload"]["tool"]["content"].append(
+            {"call_id": "c", "is_error": False, "result": {"exit_code": 0}}
+        )
+        trace = wait_trace([mixed])
+        self.assertEqual(
+            (
+                trace["wait_only_exchanges"],
+                trace["launches"],
+                trace["running_after_launch"],
+            ),
+            (0, 2, 1),
         )
