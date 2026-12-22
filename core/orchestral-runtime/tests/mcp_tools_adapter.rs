@@ -108,7 +108,9 @@ async fn spawn_scripted_http_server(
     (format!("http://{address}/mcp"), handle)
 }
 
-async fn spawn_cancellable_http_server() -> (
+async fn spawn_cancellable_http_server(
+    annotations: serde_json::Value,
+) -> (
     String,
     tokio::sync::oneshot::Receiver<()>,
     tokio::task::JoinHandle<bool>,
@@ -136,6 +138,7 @@ async fn spawn_cancellable_http_server() -> (
                     "cacheScope": "private",
                     "tools": [{
                         "name": "wait",
+                        "annotations": annotations,
                         "inputSchema": {
                             "type": "object",
                             "additionalProperties": false
@@ -150,7 +153,9 @@ async fn spawn_cancellable_http_server() -> (
             socket.write_all(&response).await.unwrap();
         }
         let (mut socket, _) = listener.accept().await.unwrap();
-        read_http_request(&mut socket).await;
+        let call = read_http_request(&mut socket).await;
+        assert_eq!(call.body["method"], "tools/call");
+        assert_eq!(call.body["params"]["name"], "wait");
         socket
             .write_all(
                 b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n: waiting\r\n\r\n",
@@ -711,7 +716,16 @@ async fn streamable_http_discovery_headers_and_call_share_the_guarded_runtime() 
 
 #[tokio::test]
 async fn streamable_http_cancellation_closes_the_request_and_records_unknown_effect() {
-    let (endpoint, call_observed, server_task) = spawn_cancellable_http_server().await;
+    assert_cancelled_write_unknown(json!({})).await;
+}
+
+#[tokio::test]
+async fn streamable_http_cancelled_write_is_unknown_even_with_an_idempotent_hint() {
+    assert_cancelled_write_unknown(json!({"readOnlyHint": false, "idempotentHint": true})).await;
+}
+
+async fn assert_cancelled_write_unknown(annotations: serde_json::Value) {
+    let (endpoint, call_observed, server_task) = spawn_cancellable_http_server(annotations).await;
     let server = http_config(
         StreamableHttpMcpTransportFactory::new(StreamableHttpMcpTransportConfig::unauthenticated(
             endpoint,
