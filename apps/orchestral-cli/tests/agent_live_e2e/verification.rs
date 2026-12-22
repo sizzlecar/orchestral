@@ -153,7 +153,15 @@ fn spilled_running_command_exposes_poll_target_and_requires_real_exit_status() {
     ws.rewrite_config(|config| {
         config["tools"]["max_inline_output_bytes"] = serde_yaml::to_value(2048).unwrap();
     });
-    let check = "printf '%05000d exit_code=0' 1; sleep 1; printf '%05000d' 2; exit 7";
+    // Wait for actual output, then let the simulated client release the child.
+    // Sandbox startup can exceed a short fixed observation window on CI.
+    fs::write(
+        ws.path("log.txt"),
+        format!("{} exit_code=0\n", "x".repeat(5000)),
+    )
+    .unwrap();
+    let release = ws.path("release");
+    let check = "cat log.txt; while [ ! -f release ]; do sleep 0.05; done; cat log.txt; exit 7";
     let output = verify(
         &ws,
         check,
@@ -161,12 +169,13 @@ fn spilled_running_command_exposes_poll_target_and_requires_real_exit_status() {
             tool(
                 "check",
                 "exec_command",
-                json!({"cmd":check,"yield_time_ms":250}),
+                json!({"cmd":check,"wait_mode":"output","yield_time_ms":5000}),
             ),
-            Box::new(|request| {
+            Box::new(move |request| {
+                fs::write(&release, "").unwrap();
                 let results = model_tool_result_envelopes(&request.body);
                 let result = &results[0]["result"];
-                assert_eq!(result["kind"], "artifact");
+                assert_eq!(result["kind"], "artifact", "{result}");
                 let summary = result["summary"].as_str().unwrap();
                 assert!(summary.contains("write_stdin"), "{summary}");
                 let id: u64 = summary
