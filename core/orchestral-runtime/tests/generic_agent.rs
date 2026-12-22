@@ -6309,6 +6309,34 @@ async fn terminal_private_wal_replays_from_a_new_generic_provider() {
             }
         }
     }
+    // Host commands can race delivery while its terminal event is still in flight.
+    let sealed = checkpoint_store.load_run(&run_id).unwrap().unwrap();
+    for (id, payload) in [
+        (
+            "late-steer",
+            AgentCommand::Steer {
+                content: vec![Content::text("continue")],
+            },
+        ),
+        (
+            "late-cancel",
+            AgentCommand::Cancel {
+                reason: "stop".into(),
+            },
+        ),
+    ] {
+        let command =
+            AgentCommandEnvelope::new(CommandId::new(id), run_id.clone(), None, payload).unwrap();
+        let response = first.command(&execution, command).await.unwrap();
+        assert!(matches!(
+            response.outcome,
+            ProviderCommandOutcome::Rejected {
+                code: AgentProtocolErrorCode::TerminalRun,
+                ..
+            }
+        ));
+        assert_eq!(checkpoint_store.load_run(&run_id).unwrap().unwrap(), sealed);
+    }
     drop(first);
 
     let second = InternalGenericAgentProvider::new_with_session_journal(
