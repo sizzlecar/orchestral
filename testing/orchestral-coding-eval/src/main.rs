@@ -471,9 +471,18 @@ fn run_attempt(
         let interrupted = result.timed_out || result.output_limit;
         attempt.turns.push(result);
         if options.metered_stage_seconds.is_some() {
-            receipt = stage::wait_for_meter(directory, index + 1, interrupted);
-            if receipt.is_err() {
-                break;
+            match stage::wait_for_meter(directory, index + 1, interrupted) {
+                Ok(trace) => {
+                    if task.inspect_first && index == 0 && trace.workspace_mutated {
+                        attempt
+                            .violations
+                            .push("workspace mutation during inspection".into());
+                    }
+                }
+                Err(error) => {
+                    receipt = Err(error);
+                    break;
+                }
             }
         }
         let allowed = if task.inspect_first && index == 0 {

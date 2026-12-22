@@ -18,7 +18,7 @@ from meter import CONTEXT, PRICES, Meter, quote
 from native_evidence import ledger_check
 from process_tree import ClientTree
 from session import record_session
-from workspace_trace import WorkspaceTrace, record
+from workspace_trace import WorkspaceTrace, events, record
 
 CLIENTS = ("orch", "pi", "opencode")
 
@@ -538,6 +538,7 @@ def serve(args):
     signal.alarm(0)
     # Publish atomically so a timeout observer never sees a partial receipt.
     receipt = cleanup_receipt(server, killed)
+    receipt["workspace_mutated"] = bool(events(state, len(prompts)))
     scratch = args.evidence.with_suffix(".pending")
     scratch.write_text(json.dumps(receipt))
     scratch.replace(args.evidence.with_suffix(".cleanup"))

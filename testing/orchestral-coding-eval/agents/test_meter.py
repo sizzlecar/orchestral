@@ -305,9 +305,9 @@ with patch("meter.http.client.HTTPSConnection") as transport:
         self.assertEqual(
             json.loads(path.read_text())["estimated_usd"], quote(MODEL, USAGE)
         )
-        self.assertTrue(
-            json.loads(path.with_suffix(".cleanup").read_text())["metering_complete"]
-        )
+        receipt = json.loads(path.with_suffix(".cleanup").read_text())
+        self.assertTrue(receipt["metering_complete"])
+        self.assertIs(receipt.get("workspace_mutated"), True)
 
     def test_stream_with_missing_receipt_stays_unknown(self):
         self.assertTrue(self.request(streaming=True).success())

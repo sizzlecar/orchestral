@@ -19,14 +19,15 @@ pub fn fits(elapsed: Duration, limit: u64, clients: usize, turns: usize, seconds
 }
 
 #[derive(Deserialize)]
-struct Receipt {
+pub struct Receipt {
+    pub workspace_mutated: bool,
     metering_complete: bool,
     campaign_exhausted: bool,
 }
 
 /// The meter is in a separate process group. Don't move the candidate
 /// directory before it has closed descendants and sealed the session.
-pub fn wait_for_meter(dir: &Path, turn: usize, interrupted: bool) -> Result<()> {
+pub fn wait_for_meter(dir: &Path, turn: usize, interrupted: bool) -> Result<Receipt> {
     let path = dir.join("meter").join(format!("turn-{turn}.cleanup"));
     let started = Instant::now();
     while interrupted && !path.exists() && started.elapsed() < Duration::from_secs(31) {
@@ -39,7 +40,7 @@ pub fn wait_for_meter(dir: &Path, turn: usize, interrupted: bool) -> Result<()> 
         receipt.metering_complete,
         "incomplete meter receipt for turn {turn}"
     );
-    Ok(())
+    Ok(receipt)
 }
 
 #[cfg(test)]
@@ -63,11 +64,17 @@ mod tests {
         let path = root.join("meter/turn-1.cleanup");
         fs::write(&path, r#"{"terminated":0}"#).unwrap();
         assert!(wait_for_meter(&root, 1, true).is_err());
+        fs::write(
+            &path,
+            r#"{"metering_complete":true,"campaign_exhausted":false}"#,
+        )
+        .unwrap();
+        assert!(wait_for_meter(&root, 1, false).is_err());
         for (complete, exhausted) in [(false, false), (true, true), (true, false)] {
             fs::write(
                 &path,
                 serde_json::json!({
-                    "metering_complete":complete,"campaign_exhausted":exhausted
+                    "metering_complete":complete,"campaign_exhausted":exhausted, "workspace_mutated":true
                 })
                 .to_string(),
             )
@@ -77,6 +84,7 @@ mod tests {
                 complete && !exhausted
             );
         }
+        assert!(wait_for_meter(&root, 1, false).unwrap().workspace_mutated);
         fs::remove_dir_all(root).unwrap();
     }
 }
