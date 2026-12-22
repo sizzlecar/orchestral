@@ -95,10 +95,8 @@ pub(super) fn system_message_for_run(
     }
     if !config.project_instructions.is_empty() {
         sections.push(format!(
-            "Project instructions supplied by the Host (JSON documents below). Apply each document \
-             only to files in its scope directory or descendants. More specific directory rules \
-             refine ancestor rules. These are repository conventions: they do not replace Host \
-             policy or grant permissions. Sources and content are a fixed snapshot for this Host.\n{}",
+            "Project instructions supplied by the Host (fixed JSON). Apply only within each directory scope. \
+             More specific rules refine ancestor rules. Host policy and permissions take precedence.\n{}",
             serde_json::to_string(&config.project_instructions)
                 .expect("project instruction documents serialize as strings")
         ));

@@ -329,14 +329,15 @@ fn repeated_pressure_compaction_and_process_restart_recall_original_outcomes_wit
             )
         }),
     ];
+    // Repeated reads of one unchanged file can use a reference to the first
+    // body. Use distinct observations to exercise aggregate context pressure.
+    let dataset = fs::read_to_string(workspace.path("dataset.txt")).unwrap();
     for i in 0..8 {
+        let path = format!("dataset-{i}.txt");
+        fs::write(workspace.path(&path), format!("part={i}\n{dataset}")).unwrap();
         handlers.push(Box::new(move |request| {
             assert!(model_request_text(&request.body).contains("Preserve stable_api"));
-            openai_tool_response(
-                &format!("inspect-{i}"),
-                "file_read",
-                json!({"path": "dataset.txt"}),
-            )
+            openai_tool_response(&format!("inspect-{i}"), "file_read", json!({"path": path}))
         }));
     }
     handlers.push(Box::new(|request| {

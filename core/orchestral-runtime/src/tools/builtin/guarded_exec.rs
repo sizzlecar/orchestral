@@ -207,6 +207,10 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
         super::model_output::exec(output)
     }
 
+    fn artifact_summary(&self, output: &Value, max_chars: usize) -> Option<String> {
+        super::model_output::exec_summary(output, max_chars)
+    }
+
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
             "contract": "orchestral.exec-command-operation-planner/v7",
@@ -748,6 +752,10 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
         super::model_output::exec(output)
     }
 
+    fn artifact_summary(&self, output: &Value, max_chars: usize) -> Option<String> {
+        super::model_output::exec_summary(output, max_chars)
+    }
+
     fn planning_contract(&self) -> Value {
         json!({
             "contract": "orchestral.write-stdin-operation-planner/v2"
@@ -969,35 +977,36 @@ fn build_exec_command_descriptor(
         tool_id: ToolId::new(EXEC_COMMAND_ID),
         model_schema: ModelToolSchema {
             name: "exec_command".to_owned(),
-            description: format!("{}{} {}", if sandboxed_execution_enabled && !host_execution_available {
-                "Run a shell command in the workspace sandbox."
-            } else if sandboxed_execution_enabled {
+            description: format!(
+                "{}{} {}",
+                if sandboxed_execution_enabled && !host_execution_available {
+                    "Run a shell command in the workspace sandbox."
+                } else if sandboxed_execution_enabled {
+                    concat!(
+                        "Run a shell command. Commands use the workspace sandbox by default. ",
+                        "When that sandbox prevents an operation the user requested, retry with ",
+                        "sandbox_permissions='require_escalated' and a concise justification; ",
+                        "the Host will decide whether to ask the user."
+                    )
+                } else {
+                    concat!(
+                        "Run a shell command after exact Host approval. This Host does not offer ",
+                        "the workspace sandbox. Set sandbox_permissions='require_escalated' and ",
+                        "provide a concise justification on every command."
+                    )
+                },
+                if host_execution_available || !sandboxed_execution_enabled {
+                    " Never tell the user to run the command manually merely because escalation is required."
+                } else {
+                    ""
+                },
                 concat!(
-                    "Run a shell command. Commands use the workspace sandbox by default. ",
-                    "When that sandbox prevents an operation the user requested, retry with ",
-                    "sandbox_permissions='require_escalated' and a concise justification; ",
-                    "the Host will decide whether to ask the user."
+                    "Defaults: wait for exit (60s), or output for TTY (10s). ",
+                    "Keep the default wait for validation commands. ",
+                    "Poll session_id with write_stdin until exit. stdout/stderr share a budget, ",
+                    "keeping both ends. Avoid output filters that mask failures."
                 )
-            } else {
-                concat!(
-                    "Run a shell command after exact Host approval. This Host does not offer ",
-                    "the workspace sandbox. Set sandbox_permissions='require_escalated' and ",
-                    "provide a concise justification on every command."
-                )
-            }, if host_execution_available || !sandboxed_execution_enabled {
-                " Never tell the user to run the command manually merely because escalation is required."
-            } else {
-                ""
-            }, concat!(
-                "Non-TTY defaults to completion (up to 60s); TTY defaults to output (up to 10s). ",
-                "yield_time_ms changes the observation window, not process lifetime. ",
-                "Running commands return session_id for write_stdin. Output shares a stdout/stderr ",
-                "budget and retains each stream's beginning/end where space permits. ",
-                "Preserve validation commands' own exit status; do not pipe through tail or filters ",
-                "just to shorten output. ",
-                "For multi-minute background jobs, you may start the process with a background log/pidfile ",
-                "and use schedule_create to poll status in subsequent turns instead of tight write_stdin loops."
-            )),
+            ),
             input_schema,
         },
         output_schema: exec_output_schema(),
@@ -1029,13 +1038,9 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
         model_schema: ModelToolSchema {
             name: "write_stdin".to_owned(),
             description: concat!(
-                "Send input to an exec session, or omit chars to poll. Polls return only new output. ",
-                "If the process exits before input can be delivered, the call returns its final ",
-                "output and exit status instead of failing. Wait defaults: empty non-TTY polls use ",
-                "completion (30s); TTY/input uses output. yield_time_ms changes the observation window, ",
-                "not process lifetime. When polling a long-running command, use a generous yield_time_ms ",
-                "(e.g. 30000-60000) rather than rapid short polls. Output shares a stdout/stderr budget ",
-                "and retains each stream's beginning/end where space permits."
+                "Send chars or omit for a poll. Returns new output and final status on exit. ",
+                "Non-TTY polls wait for completion (30s), TTY/input for output. ",
+                "Use long polls for slow commands. Input may be undelivered if already exited."
             )
             .to_owned(),
             input_schema: json!({
@@ -1660,7 +1665,7 @@ fn wait_mode_schema() -> Value {
     json!({
         "type": "string",
         "enum": ["output", "completion"],
-        "description": "output yields after an output pause; completion waits for exit/deadline. Host input can yield either; neither terminates the process."
+        "description": "Wait for output pause or exit. Deadlines and Host input can yield without stopping the process."
     })
 }
 

@@ -513,13 +513,10 @@ pub fn guarded_file_edit_descriptor(restriction: ToolRestriction) -> ToolDescrip
         model_schema: ModelToolSchema {
             name: "file_edit".to_owned(),
             description: concat!(
-                "Atomically replace exact text in one UTF-8 file. For multiple known changes, ",
-                "send one edits array of {old_text,new_text} objects. Each old_text must occur ",
-                "exactly once in the ORIGINAL file; matches must not overlap. All matches are ",
-                "checked before writing. Copy whitespace and line endings exactly, with only ",
-                "enough unchanged context to disambiguate. Empty new_text deletes a match. ",
-                "A single change may use top-level old_text/new_text instead of edits; never ",
-                "mix the forms. No patch markers. Use normalized workspace-relative paths."
+                "Atomic UTF-8 replacements at a workspace-relative path. Use one edits array ",
+                "or one top-level old_text/new_text pair. Match each old_text exactly once ",
+                "in the original, including whitespace. No overlaps or patch markers. ",
+                "Empty new_text deletes."
             )
             .to_owned(),
             input_schema: json!({
