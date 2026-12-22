@@ -50,3 +50,17 @@ python3 -IB "$suite/check.py" D15 /path/to/D15/work
 ```
 
 检查器会执行候选代码。只在无真实凭据、限制外部网络和资源、可销毁的评测环境中运行，外层设置超时。HTTP 探针需要回环网络。退出成功只确认已覆盖的行为。操作授权、完整工作区差异、文档、执行记录及手工审查项仍需另验。现有 Rust 评测器的 `run` 继续只跑 A 组。
+
+### 补丁重构的独立检查
+
+在仓库根目录使用评测环境的 Python。每条命令使用新的输出目录、从固定版本重新创建源代码并隔离构建。检查器先保留原有集成测试，再把候选改动应用到副本。测试通过工具的公共入口执行。
+
+```sh
+PY=testing/orchestral-harbor/.venv/bin/python
+CHECK=testing/orchestral-coding-eval/agents/patch_checks.py
+"$PY" -B "$CHECK" target/patch-original --control reference
+"$PY" -B "$CHECK" target/patch-changed-eof --control mutant
+"$PY" -B "$CHECK" target/patch-candidate --attempt "$ATTEMPT"
+```
+
+核对四条原有解析测试、十二条原有集成测试和两条额外回归。额外回归覆盖中文、多段替换、有无尾换行、歧义、缺失、重复路径和目录越界。拒绝时核对错误类型以及之前操作是否意外写入。改变末尾换行规则的负对照应命中指定断言。检查器识别不到重命名的测试、路径迁移或其他超出支持范围的改动时，需要独立复核。仍要核验模块结构、候选新增测试及完整包回归。

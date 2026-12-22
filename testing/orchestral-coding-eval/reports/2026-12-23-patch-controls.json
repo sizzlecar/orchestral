@@ -1,0 +1,56 @@
+{
+  "scope": "D08 independent public boundary checks only. No agent or structural score.",
+  "controls": [
+    {
+      "task": "D08",
+      "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+      "driver": "49c8558cc7c87b222c6012d62311e62f37fd74265966b9da27959f81de4a8cdf",
+      "sandbox": "a3da48ec13a8a945276ec97834806c1dbfa1753a0126b1097d2e982d08da7e86",
+      "probe": "acf9dc66e8467c2e6c29f98762d1f78033b4a82cc7d4e0ae39c3edcfe9fba81a",
+      "delta": null,
+      "mutant": false,
+      "integration": {
+        "exit": 0,
+        "missing": [],
+        "passed": 14,
+        "verified": true
+      },
+      "parser": {
+        "exit": 0,
+        "missing": [],
+        "passed": 4,
+        "verified": true
+      },
+      "verified": true
+    },
+    {
+      "task": "D08",
+      "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+      "driver": "49c8558cc7c87b222c6012d62311e62f37fd74265966b9da27959f81de4a8cdf",
+      "sandbox": "a3da48ec13a8a945276ec97834806c1dbfa1753a0126b1097d2e982d08da7e86",
+      "probe": "acf9dc66e8467c2e6c29f98762d1f78033b4a82cc7d4e0ae39c3edcfe9fba81a",
+      "delta": null,
+      "mutant": true,
+      "integration": {
+        "exit": 101,
+        "missing": [
+          "independent_multiple_unicode_hunks_preserve_exact_eof",
+          "mutation_tools_write_only_to_the_selected_host_workspace",
+          "one_patch_tool_adds_updates_and_deletes_without_shell",
+          "workspace_policy_auto_runs_safe_patch_but_reviews_delete"
+        ],
+        "passed": 10,
+        "verified": false
+      },
+      "parser": {
+        "exit": 101,
+        "missing": [
+          "applies_multiple_unique_hunks_and_preserves_final_newline"
+        ],
+        "passed": 3,
+        "verified": false
+      },
+      "verified": false
+    }
+  ]
+}
