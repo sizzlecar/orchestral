@@ -1,0 +1,113 @@
+{
+  "scope": "Synthetic Harbor copy and report task, independent disposable images, no benchmark score",
+  "live": false,
+  "model": "gpt-6-luna",
+  "reasoning": "medium",
+  "trials": [
+    {
+      "arm": "orch",
+      "receipt_sha256": "fd21f399b8005bad6606fa4857f2d1aeb9fcf6f8fd9d7d9e51dc7e1750218e6b",
+      "environment": {
+        "client": "orch",
+        "binary_sha256": "18d98ce692fd9b53a21caa0a0c2b80406551598a204e3899c8a50a90c8322501",
+        "image": "sha256:9513b31f50f4eb8cda9c1ff4f8ec8476461ea8252f17ecf0392b9b57be5c91a0",
+        "package_hosts": [],
+        "network_mode": "no-network",
+        "usage_scope": "external meter only",
+        "instruction_sha256": "67d4b837bdbf06e6749fec6cdf5ed55bf6467eff0cf7b1145098d5124c7c51bf"
+      },
+      "marker": true,
+      "reward": 1.0,
+      "usage": [
+        {
+          "index": 1,
+          "tools": [
+            "exec_command"
+          ],
+          "input": 1,
+          "output": 1,
+          "cached": 0,
+          "usd": null
+        },
+        {
+          "index": 2,
+          "tools": [],
+          "input": 1,
+          "output": 1,
+          "cached": 0,
+          "usd": null
+        }
+      ]
+    },
+    {
+      "arm": "pi",
+      "receipt_sha256": "4f4745b44c3b3e8b8b783d82106f1c7cd8d4245618c9aad3958e162c54e7194c",
+      "environment": {
+        "client": "pi",
+        "binary_sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "image": "sha256:ec711f4dd044a4d3f6a63e211f4c895337c4b6c3e0f3e429c50ea114eac68836",
+        "package_hosts": [],
+        "network_mode": "no-network",
+        "usage_scope": "external meter only",
+        "instruction_sha256": "67d4b837bdbf06e6749fec6cdf5ed55bf6467eff0cf7b1145098d5124c7c51bf"
+      },
+      "marker": true,
+      "reward": 1.0,
+      "usage": [
+        {
+          "index": 1,
+          "tools": [
+            "bash"
+          ],
+          "input": 1,
+          "output": 1,
+          "cached": 0,
+          "usd": null
+        },
+        {
+          "index": 2,
+          "tools": [],
+          "input": 1,
+          "output": 1,
+          "cached": 0,
+          "usd": null
+        }
+      ]
+    },
+    {
+      "arm": "opencode",
+      "receipt_sha256": "591faa552d5be37be26f6b00805cc5620180d65a45d893f0f90a1b7e78601f03",
+      "environment": {
+        "client": "opencode",
+        "binary_sha256": "0dc19cfbfaa07fbde5a8b574aab2319e898e2215a138618d7a7bd41ae7dee567",
+        "image": "sha256:b01b39e3be17bd0a5a9e9ee98e5a2b45bf9a7f7bfd8cded006ded94f4ceff52c",
+        "package_hosts": [],
+        "network_mode": "no-network",
+        "usage_scope": "external meter only",
+        "instruction_sha256": "67d4b837bdbf06e6749fec6cdf5ed55bf6467eff0cf7b1145098d5124c7c51bf"
+      },
+      "marker": true,
+      "reward": 1.0,
+      "usage": [
+        {
+          "index": 1,
+          "tools": [
+            "bash"
+          ],
+          "input": 1,
+          "output": 1,
+          "cached": 0,
+          "usd": null
+        },
+        {
+          "index": 2,
+          "tools": [],
+          "input": 1,
+          "output": 1,
+          "cached": 0,
+          "usd": null
+        }
+      ]
+    }
+  ]
+}

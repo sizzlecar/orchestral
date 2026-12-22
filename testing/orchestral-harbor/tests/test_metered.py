@@ -79,6 +79,23 @@ class MeteredTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIn("--input-mode interactive", command)
                     self.assertIn("input_requests_enabled: false", "".join(configs))
 
+    async def test_deny_all_shared_network_never_uses_docker_connect(self):
+        agent = self.make()
+        agent.task, agent.network, agent.image = "task", "container:owned", "fixture"
+        agent.argv = ["binary"]
+        agent.variables["HOME"] = "/tmp/client"
+        agent.exec_as_agent = AsyncMock()
+        with (
+            patch.object(adapter, "bridge", return_value=nullcontext()),
+            patch.object(adapter, "pids", return_value={"init"}),
+            patch.object(adapter, "check_phase", return_value=[]),
+            patch.object(adapter, "docker") as docker,
+        ):
+            context = SimpleNamespace()
+            await agent.run("task", SimpleNamespace(), context)
+            docker.assert_not_called()
+            self.assertEqual(context.metadata["package_hosts"], [])
+
     async def test_cancellation_before_verification_and_no_network_for_orphans(self):
         for orphan in (False, True):
             agent = self.make()

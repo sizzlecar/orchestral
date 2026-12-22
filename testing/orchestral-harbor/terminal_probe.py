@@ -112,7 +112,7 @@ def simulated(arm, marker):
             yield
 
 
-def ssh(host, remote, port, arm, marker, job, packages):
+def ssh(host, remote, port, arm, marker, job, policy):
     endpoint = remote + "/" + job + ".sock"
     if not re.fullmatch(r"/[a-zA-Z0-9._/-]+", remote) or len(endpoint) > 100:
         raise ValueError("use a short absolute private directory")
@@ -139,7 +139,7 @@ def ssh(host, remote, port, arm, marker, job, packages):
             marker,
             job,
             endpoint,
-            "packages" if packages else "isolated",
+            policy,
         ]
     )
     result = subprocess.run(
@@ -165,6 +165,10 @@ def worker(arm, marker, job, endpoint, policy):
     phase = ""
     if policy == "packages":
         phase = 'network_mode = "allowlist"\nallowed_hosts = ' + json.dumps(PACKAGES)
+    elif policy == "no-network":
+        phase = 'network_mode = "no-network"'
+    elif policy != "isolated":
+        raise ValueError("unexpected network mode")
     root = Path.cwd()
     output = root / job
     os.umask(0o077)
@@ -352,7 +356,14 @@ def main():
     parser.add_argument("host")
     parser.add_argument("remote")
     parser.add_argument("output", type=Path)
-    parser.add_argument("--packages", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "--packages", action="store_const", dest="policy", const="packages"
+    )
+    modes.add_argument(
+        "--no-network", action="store_const", dest="policy", const="no-network"
+    )
+    parser.set_defaults(policy="isolated")
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--client", choices=CLIENTS)
     options = parser.parse_args()
@@ -387,7 +398,7 @@ def main():
                 arm,
                 marker,
                 job,
-                options.packages,
+                options.policy,
             )
         issued = (
             [
@@ -403,6 +414,12 @@ def main():
             and not seen.intersection(ids)
             and [(r["index"], r["id"]) for r in meter.rows]
             == [(r["index"], r["id"]) for r in issued]
+            and (row.get("metadata") or {}).get("network_mode")
+            == {
+                "packages": "allowlist",
+                "isolated": "disconnected",
+                "no-network": "no-network",
+            }[options.policy]
             and (row.get("metadata") or {}).get("instruction_sha256")
             == hashlib.sha256(PROMPT.encode()).hexdigest()
             and not row["exit"]

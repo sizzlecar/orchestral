@@ -280,13 +280,18 @@ class Metered(Orchestral):
             # gone and cancellation or normal exit has drained the task.
             if pids(self.task) - before:
                 raise RuntimeError("unconfirmed descendant cleanup, abort verification")
-            if not hosts:
+            # A shared Harbor sidecar can have an empty allowlist. Only
+            # reconnect a network that install() disconnected ourselves.
+            if not self.network.startswith("container:"):
                 docker("network", "connect", self.network, self.task)
             context.metadata = {
                 "client": self.arm,
                 "binary_sha256": self.binary_digest,
                 "image": self.image,
                 "package_hosts": hosts,
+                "network_mode": ("allowlist" if hosts else "no-network")
+                if self.network.startswith("container:")
+                else "disconnected",
                 "usage_scope": "external meter only",
                 "instruction_sha256": hashlib.sha256(instruction.encode()).hexdigest(),
             }
