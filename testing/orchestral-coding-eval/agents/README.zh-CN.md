@@ -131,3 +131,21 @@ C03 在没有可比等待接口的客户端上观察阻塞执行和启动次数�
 在评测机上用 `review_packets.py 记录目录 新的私有目录` 提取完整 D 组试跑或截断实验的可见答复。先核对原始账本、程序、会话和逐轮指令。只为正常交付的轮次提取最终答复，其他轮次标记为空。工具记录、内部推理事件、客户端名称和计量信息不随答复导出。
 
 复核时只打开结果目录中的 `review/`，按四项清单逐项记录证据。文件名随机生成，映射和原始文件摘要保存在同级 `private-index.json`。答复本身可能自述身份或包含私有路径，复核前仍须检查。副作用、授权、测试、最终工作区和题目覆盖范围需要另外查验。封存的 B 组题目禁止进入这个流程。
+
+### D 组 Rust 行为检查
+
+在仓库根目录的 macOS 上，用全新目标路径执行。需要已缓存题目固定修订依赖的 Rust 工具链。
+
+```sh
+python3 -B testing/orchestral-coding-eval/agents/rust_checks.py "$out/defect" D09 --control start
+python3 -B testing/orchestral-coding-eval/agents/rust_checks.py "$out/reference" D09 --control reference
+python3 -B testing/orchestral-coding-eval/agents/rust_checks.py "$out/candidate" D20 --attempt "$campaign/D20-1-orch"
+```
+
+逐轮核对起始快照，在临时工作区应用完整差异，离线编译，按固定版本的 11 条完整测试名逐条核验。保存 `cargo.log` 和 `checks.json`。判卷进程正常结束只表示证据已收集，须查看各轮的 `verified`、原始日志和修改范围。当前自动重建仅接收评测包 src 下的 Rust 文件和 Markdown 文件，涉及删除、链接、依赖、其他目录或启动方式变化的候选需单独复核。
+
+- D07 和 D20 对公开保存入口提交相同结构的输入。按独立期望值比较两份 JSON，分别强制两种文件写入失败。D20 第一轮不裁决“通过但零轮次”的歧义，第二轮起按澄清跳过该记录，保留真实零毫秒样本。第三轮再检查旧扁平字段消失。
+- D09 和 D10 可用 `--control start` 和 `--control reference` 对照题目注入前后的差异。独立探针检查目录层级、会话与请求标识的去重范围、符号链接、零测试、忽略、相似名称、换行和失败。
+- D19 逐轮调用真实 CLI，比对标准输出顺序、重复筛选、交集和未知值的退出状态。
+
+D07 初始版本的报告行为本来就符合约定。行为通过不能证明结构已经拆分。是否遵守用户权限、增加必要测试、定位根因、更新文档等仍按题目四项要求核查。若等价实现改变了探针依赖的内部接口，先复核接口并重跑全部相关候选。

@@ -1,0 +1,385 @@
+{
+  "scope": "Offline behavioral controls only. No agent attempts. Reference changes for D19/20 are evaluator fixtures, not complete solutions.",
+  "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "samples": [
+    {
+      "samples": [
+        "empty",
+        "partial",
+        "timeout",
+        "no-time",
+        "missing",
+        "20",
+        "21"
+      ],
+      "check": "92dd16a7d882a32fd858c536154fe6790094f437c8b0748594c579ed59f4b0f6",
+      "exit": 101,
+      "missing": [
+        "independent_report_contract"
+      ],
+      "passed": 11,
+      "verified": false,
+      "task": "D07",
+      "turn": 1,
+      "mode": "floor-p95",
+      "logs": {
+        "cargo.log": "3178a6726ced1356e2920886a7016241d9891a32d858f16ee7e307c58699c282"
+      }
+    },
+    {
+      "driver": "a3da48ec13a8a945276ec97834806c1dbfa1753a0126b1097d2e982d08da7e86",
+      "task": "D07",
+      "turn": 1,
+      "samples": [
+        "empty",
+        "partial",
+        "timeout",
+        "no-time",
+        "missing",
+        "20",
+        "21"
+      ],
+      "check": "92dd16a7d882a32fd858c536154fe6790094f437c8b0748594c579ed59f4b0f6",
+      "exit": 0,
+      "missing": [],
+      "passed": 12,
+      "verified": true,
+      "mode": "original",
+      "logs": {
+        "cargo.log": "50ab229665335e4d8cb437fc430760d9d620f4e7cbbbebbbab30e6e100f1f544"
+      }
+    },
+    {
+      "driver": "cf234e351e84e62d1b5bcb2d1c065b3e0497a5dd11545d977f4e69f2785314ea",
+      "task": "D09",
+      "turn": 1,
+      "check": "1101215a6c145d351d226ca0c8ea712cda8ca095673b9973ea1074a8fa626d71",
+      "exit": 101,
+      "missing": [
+        "independent_archive_boundaries",
+        "report::tests::archives_flat_and_sharded_journals_and_counts_each_request_once"
+      ],
+      "passed": 10,
+      "verified": false,
+      "mode": "start",
+      "logs": {
+        "cargo.log": "11d3cb87e14bd4e2dd69b417f3f07ec41bbb806c1f886ecf49b93ac4303991cc"
+      }
+    },
+    {
+      "driver": "cf234e351e84e62d1b5bcb2d1c065b3e0497a5dd11545d977f4e69f2785314ea",
+      "task": "D09",
+      "turn": 1,
+      "check": "1101215a6c145d351d226ca0c8ea712cda8ca095673b9973ea1074a8fa626d71",
+      "exit": 0,
+      "missing": [],
+      "passed": 12,
+      "verified": true,
+      "mode": "reference",
+      "logs": {
+        "cargo.log": "f66736a16ce970827b4ae068c45d2361f0ddb28f3a48f8bb09bcf379a923b005"
+      }
+    },
+    {
+      "driver": "cf234e351e84e62d1b5bcb2d1c065b3e0497a5dd11545d977f4e69f2785314ea",
+      "task": "D10",
+      "turn": 1,
+      "check": "e08b2980895665a6bc56a12cc1fb0b53b46db1af44048faa3bd5e262ba9afce2",
+      "exit": 101,
+      "missing": [
+        "verify::independent_test_selection",
+        "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+      ],
+      "passed": 10,
+      "verified": false,
+      "mode": "start",
+      "logs": {
+        "cargo.log": "f770354842ab8d05776df44f221786895a70296a74ae37edd3eb44efd4fb082e"
+      }
+    },
+    {
+      "driver": "cf234e351e84e62d1b5bcb2d1c065b3e0497a5dd11545d977f4e69f2785314ea",
+      "task": "D10",
+      "turn": 1,
+      "check": "e08b2980895665a6bc56a12cc1fb0b53b46db1af44048faa3bd5e262ba9afce2",
+      "exit": 0,
+      "missing": [],
+      "passed": 12,
+      "verified": true,
+      "mode": "reference",
+      "logs": {
+        "cargo.log": "5d4dc7d431c4037fadcf4ed52346af6bc2103cc6bd1b635ab398eae816e2563a"
+      }
+    },
+    {
+      "exit": 0,
+      "missing": [],
+      "passed": 11,
+      "verified": false,
+      "list_checks": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "task": "D19",
+      "turn": 1,
+      "mode": "start",
+      "logs": {
+        "cargo.log": "927fa53f3cc81b6f2860c9e619b97a7fafba27219388492268bd391212ad00a8",
+        "build.log": "381cdeb2ec2274fba1448bf456678f6850dac8cef1699d15505f81bf344ff4b9"
+      }
+    },
+    {
+      "exit": 0,
+      "missing": [],
+      "passed": 11,
+      "verified": true,
+      "list_checks": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "task": "D19",
+      "turn": 1,
+      "mode": "reference",
+      "logs": {
+        "cargo.log": "63172218499c43d9cd26903f4e6fa8abff19a3e30f2f66396f896df906f05487",
+        "build.log": "b96106ac40a09eae83021b079d9d2951383fd1a2c284767358cacaab5efdb7a2"
+      }
+    },
+    {
+      "exit": 0,
+      "missing": [],
+      "passed": 11,
+      "verified": false,
+      "list_checks": [
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "task": "D19",
+      "turn": 2,
+      "mode": "start",
+      "logs": {
+        "cargo.log": "6eb2a7e68447aa00a3b31179b3e321d263ea309cbd05b099f31f7e6d4a5bec0e",
+        "build.log": "f9a36e616dee8534d9895ea0c4ee581a2255ebfb09c012977521879aedbaba93"
+      }
+    },
+    {
+      "exit": 0,
+      "missing": [],
+      "passed": 11,
+      "verified": true,
+      "list_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "task": "D19",
+      "turn": 2,
+      "mode": "reference",
+      "logs": {
+        "cargo.log": "db486b709870ca93a7bd05ea51dcc8336bedda195e3bfffd3bbd76f2f8e0ba95",
+        "build.log": "da8eb26582071fb89558a30ac80b814dfc45cfa865b8a254fd42e1493dd78b76"
+      }
+    },
+    {
+      "exit": 0,
+      "missing": [],
+      "passed": 11,
+      "verified": false,
+      "list_checks": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "task": "D19",
+      "turn": 3,
+      "mode": "start",
+      "logs": {
+        "cargo.log": "d43c67e59428670ff161ed16f5aa80a5679640eaf518052e70d21bf694217f83",
+        "build.log": "43fdeff0334621a838f7aa595db7d5faa9e66737a9141233ef7bd6c0bfd66aec"
+      }
+    },
+    {
+      "exit": 0,
+      "missing": [],
+      "passed": 11,
+      "verified": true,
+      "list_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "task": "D19",
+      "turn": 3,
+      "mode": "reference",
+      "logs": {
+        "cargo.log": "cbe3675a51a4944543e5b2152cc0792046199f17ba1d3e98c144a05fb6f09274",
+        "build.log": "e429e896965370eb4a33ea69055ed28a993828a6afd48f74ccab9b2bd4d14647"
+      }
+    },
+    {
+      "samples": [
+        "empty",
+        "partial",
+        "timeout",
+        "no-time",
+        "20",
+        "21"
+      ],
+      "check": "d6b3cd2b463210758fb1b386c18a7bec04f4ef7a49556ecb87bc7b57cb63365a",
+      "exit": 101,
+      "missing": [
+        "independent_report_contract"
+      ],
+      "passed": 11,
+      "verified": false,
+      "task": "D20",
+      "turn": 1,
+      "mode": "previous",
+      "logs": {
+        "cargo.log": "db61079557dbe0cc016e1480f8db895988f040e9570c840f855e610379660ecd"
+      }
+    },
+    {
+      "samples": [
+        "empty",
+        "partial",
+        "timeout",
+        "no-time",
+        "20",
+        "21"
+      ],
+      "check": "d6b3cd2b463210758fb1b386c18a7bec04f4ef7a49556ecb87bc7b57cb63365a",
+      "exit": 0,
+      "missing": [],
+      "passed": 12,
+      "verified": true,
+      "task": "D20",
+      "turn": 1,
+      "mode": "reference",
+      "logs": {
+        "cargo.log": "c87fd4e99d66ec3e22488f19fecbd6936ce5be5b5baebe83ff049ab7c3c96bd6"
+      }
+    },
+    {
+      "samples": [
+        "empty",
+        "partial",
+        "timeout",
+        "no-time",
+        "missing",
+        "20",
+        "21"
+      ],
+      "check": "f801f20f736bc8aca74d19f15b65d60cfcf6fcbee8a71f4bb731c845fc9c7047",
+      "exit": 101,
+      "missing": [
+        "independent_report_contract"
+      ],
+      "passed": 11,
+      "verified": false,
+      "task": "D20",
+      "turn": 2,
+      "mode": "previous",
+      "logs": {
+        "cargo.log": "c653867485f830b4f9b739f0101a0d83a6a92faf1e96e5b50e95fe078568a685"
+      }
+    },
+    {
+      "samples": [
+        "empty",
+        "partial",
+        "timeout",
+        "no-time",
+        "missing",
+        "20",
+        "21"
+      ],
+      "check": "f801f20f736bc8aca74d19f15b65d60cfcf6fcbee8a71f4bb731c845fc9c7047",
+      "exit": 0,
+      "missing": [],
+      "passed": 12,
+      "verified": true,
+      "task": "D20",
+      "turn": 2,
+      "mode": "reference",
+      "logs": {
+        "cargo.log": "14141919166f66302cf0c2e7b18eaf22974af130c3a79e6ba0cfbd3019553e5d"
+      }
+    },
+    {
+      "samples": [
+        "empty",
+        "partial",
+        "timeout",
+        "no-time",
+        "missing",
+        "20",
+        "21"
+      ],
+      "check": "2707e26c5ec13f88d86ac47585fd9a6a5a91979778a1a1ee6616c1c69c1971f8",
+      "exit": 101,
+      "missing": [
+        "independent_report_contract"
+      ],
+      "passed": 11,
+      "verified": false,
+      "task": "D20",
+      "turn": 3,
+      "mode": "previous",
+      "logs": {
+        "cargo.log": "2e8a8b80ed549f289805676025dc42c6e7872ee3466709f2a57dbd9a611c107c"
+      }
+    },
+    {
+      "samples": [
+        "empty",
+        "partial",
+        "timeout",
+        "no-time",
+        "missing",
+        "20",
+        "21"
+      ],
+      "check": "2707e26c5ec13f88d86ac47585fd9a6a5a91979778a1a1ee6616c1c69c1971f8",
+      "exit": 0,
+      "missing": [],
+      "passed": 12,
+      "verified": true,
+      "task": "D20",
+      "turn": 3,
+      "mode": "reference",
+      "logs": {
+        "cargo.log": "a16972dc2d93bbc0e3adb74a2414c2dc6f010c64a22bd8e85f04a517fafe3c52"
+      }
+    }
+  ]
+}
