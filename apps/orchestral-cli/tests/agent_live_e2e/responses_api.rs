@@ -406,3 +406,93 @@ fn truncated_tool_recovery_stops_at_one_correction_or_the_run_limit() {
         assert_eq!(server.join().unwrap().len(), expected);
     }
 }
+
+#[test]
+fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
+    let _guard = local_e2e_guard();
+    for (steps, finish) in [(3, "success"), (2, "limit"), (4, "length"), (4, "tool")] {
+        let workspace = TestWorkspace::new("redraft");
+        workspace.disable_exec();
+        workspace.rewrite_config(|config| {
+            config["agent"]["max_model_steps"] = serde_yaml::to_value(steps).unwrap();
+        });
+        let mut handlers: Vec<FixtureHttpHandler> = vec![
+            Box::new(|_| {
+                reply(
+                    call(
+                        "once",
+                        "file_write",
+                        json!({
+                            "path":"done.txt","mode":"create","content":"done"
+                        }),
+                    ),
+                    true,
+                )
+            }),
+            Box::new(|_| incomplete_reply(text("partial-answer", "INCOMPLETE_DRAFT"))),
+        ];
+        if steps > 2 {
+            handlers.push(Box::new(move |request| {
+                let body = request.body.to_string();
+                assert!(!body.contains("INCOMPLETE_DRAFT"));
+                assert!(!body.contains("opaque-partial-answer"));
+                assert!(body.contains("done.txt"));
+                assert!(body.contains("concise"));
+                assert!(request
+                    .body
+                    .get("tools")
+                    .is_none_or(|value| value == &json!([])));
+                match finish {
+                    "success" => reply(text("brief", "FINISHED_ONCE"), true),
+                    "length" => incomplete_reply(text("still-partial", "TRUNCATED_AGAIN")),
+                    _ => reply(
+                        call(
+                            "extra",
+                            "file_write",
+                            json!({
+                                "path":"extra.txt","mode":"create","content":"extra"
+                            }),
+                        ),
+                        true,
+                    ),
+                }
+            }));
+        }
+        let (endpoint, server) = spawn_fixture_http_server(handlers);
+        workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
+        let output = run_to_completion(
+            local_default_agent_command(
+                &workspace,
+                "redraft",
+                "Save the requested change and summarize",
+                true,
+                true,
+            ),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert_eq!(
+            output.status.success(),
+            finish == "success",
+            "{finish} {}",
+            output.stderr_text()
+        );
+        assert_eq!(server.join().unwrap().len(), steps.min(3));
+        assert_eq!(
+            fs::read_to_string(workspace.path("done.txt")).unwrap(),
+            "done"
+        );
+        assert!(!workspace.path("extra.txt").exists());
+        let records = session_records(&workspace);
+        assert_eq!(tool_exchanges(&records).len(), 1);
+        assert_eq!(
+            run_payload_count(&workspace, "delivery_committed"),
+            usize::from(finish == "success")
+        );
+        if finish == "success" {
+            assert_eq!(output.stdout_text().trim(), "FINISHED_ONCE");
+            assert!(!serde_json::to_string(&records)
+                .unwrap()
+                .contains("INCOMPLETE_DRAFT"));
+        }
+    }
+}

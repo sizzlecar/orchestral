@@ -3,6 +3,7 @@ use crate::session_context::observed_prefix::ObservedPrefixAnchor;
 
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct ModelContextBudget<'a> {
+    pub(super) redraft: bool,
     pub(super) remaining_input_tokens: Option<u64>,
     /// A smaller per-request capacity after a backend rejection, distinct
     /// from cumulative Run token/cost limits.
@@ -91,7 +92,18 @@ pub(super) async fn project_model_context(
         .min();
     let mut recovery_ceiling_fallback =
         input_limit.filter(|ceiling| active_input_limit.is_some_and(|target| target < *ceiling));
-    let system_message = system_message_for_run(&inner.config, run_skills);
+    let mut system_message = system_message_for_run(&inner.config, run_skills);
+    if budget.redraft {
+        // Include this instruction before estimating and admitting input.
+        let instruction = "The previous answer reached the output limit. Give a concise, self-contained final answer using only the existing evidence. State any unresolved work. Do not request tools.";
+        if let Some(system) = &mut system_message {
+            system.content.push(ModelContent::Text {
+                text: instruction.into(),
+            });
+        } else {
+            system_message = Some(ModelMessage::text(ModelRole::System, instruction));
+        }
+    }
     let allowed_skill_digests: std::collections::BTreeMap<_, _> = run_skills
         .map(|skills| {
             skills
@@ -397,6 +409,7 @@ pub(super) async fn project_model_messages(
         initial_input,
         through_session_seq,
         ModelContextBudget {
+            redraft: false,
             remaining_input_tokens,
             input_capacity_tokens: recovery
                 .as_ref()

@@ -90,6 +90,19 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             return;
         }
     };
+    let mut redraft = if next_model_round > 1 {
+        match context_checkpoint(&inner, &request) {
+            Ok(stored) => stored
+                .as_ref()
+                .is_some_and(|s| redraft_pending(s, next_model_round)),
+            Err(error) => {
+                emit_failure(&inner, &request, &user_message, session_failure(error));
+                return;
+            }
+        }
+    } else {
+        false
+    };
     'model_rounds: for round in
         std::iter::successors(Some(next_model_round), |round| round.checked_add(1))
     {
@@ -154,14 +167,16 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             .as_ref()
             .and_then(|recovery| recovery.output_budget_tokens)
             .map_or(output_reserve, |cap| output_reserve.min(cap));
+        let round_tools: &[ModelToolDefinition] = if redraft { &[] } else { &model_tools };
         let project_fut = project_model_context(
             &inner,
             &request,
-            &model_tools,
+            round_tools,
             run_skills.as_deref(),
             None,
             None,
             ModelContextBudget {
+                redraft,
                 remaining_input_tokens: remaining_input,
                 input_capacity_tokens: context_recovery
                     .as_ref()
@@ -239,7 +254,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             &request,
             round,
             &model_messages,
-            &model_tools,
+            round_tools,
             dispatch_budget.max_output_tokens,
         );
         if let Err(failure) =
@@ -591,6 +606,14 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     if let Some(recovery) = &mut context_recovery {
                         recovery.generation_observed();
                     }
+                    if redraft && !tool_calls.is_empty() {
+                        emit_failure(&inner, &request, &user_message, agent_failure(
+                            "unexpected_tool_call",
+                            "The final answer attempted a Tool call despite having no tools available",
+                            false,
+                        ));
+                        return;
+                    }
                     match reason {
                         ModelFinishReason::Stop
                             if tool_calls.is_empty() && !response.is_empty() =>
@@ -632,6 +655,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                     return;
                                 }
                                 DeliveryCommit::SteerPending => {
+                                    // The text-only replacement has finished. The next
+                                    // request now belongs to the queued user instruction.
+                                    redraft = false;
                                     if let Some(limit) = continuation_limit(
                                         &inner.config,
                                         &request,
@@ -693,6 +719,42 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 DeliveryCommit::CheckpointFailed => return,
                                 DeliveryCommit::AlreadyTerminal => return,
                             }
+                        }
+                        // After Tool work, one new, normally metered request
+                        // can salvage the answer without replaying any action.
+                        // It shares the Run's single truncation correction
+                        // with incomplete Tool batches.
+                        ModelFinishReason::Length
+                            if !redraft
+                                && tool_calls.is_empty()
+                                && tool_call_count > 0
+                                && committed_usage
+                                    .as_ref()
+                                    .is_some_and(|u| u.output_tokens.is_some_and(|n| n > 0))
+                                && continuation_limit(
+                                    &inner.config,
+                                    &request,
+                                    &total_usage,
+                                    round,
+                                    model_step_limit,
+                                )
+                                .is_none()
+                                && batch_policy::first_truncation(&inner, &request, round) =>
+                        {
+                            if let Err(failure) = commit_loop_boundary(
+                                &inner,
+                                &run_id,
+                                round.saturating_add(1),
+                                &total_usage,
+                                tool_call_count,
+                                &last_response,
+                                &supporting_event_ids,
+                            ) {
+                                emit_failure(&inner, &request, &user_message, failure);
+                                return;
+                            }
+                            redraft = true;
+                            continue 'model_rounds;
                         }
                         ModelFinishReason::Length
                             if tool_call_limit.is_none_or(|limit| tool_call_count < limit)

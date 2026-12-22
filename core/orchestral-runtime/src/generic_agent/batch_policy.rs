@@ -179,6 +179,14 @@ pub(super) fn first_truncated_batch(
     }) {
         return false;
     }
+    first_truncation(inner, request, round)
+}
+
+pub(super) fn first_truncation(
+    inner: &GenericInner,
+    request: &AgentStartRequest,
+    round: u64,
+) -> bool {
     let Ok(Some(stored)) = super::context_anchor::context_checkpoint(inner, request) else {
         return false;
     };
