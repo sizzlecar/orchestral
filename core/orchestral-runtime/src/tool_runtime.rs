@@ -580,10 +580,28 @@ pub fn tool_permission_decision_digest(
     Ok(Digest::sha256(bytes))
 }
 
+/// Process metadata from a guarded command result. Stream contents are never
+/// interpreted as status, even if the model-visible result was truncated.
+#[derive(Debug, serde::Deserialize)]
+pub struct ProcessObservation {
+    pub alive: bool,
+    pub exit_code: Option<i64>,
+    pub session_id: Option<u64>,
+}
+
 /// Object-safe surface consumed by an Agent loop. Concrete approval stores and
 /// reference-monitor state stay behind this Host-owned boundary.
 #[async_trait]
 pub trait AgentToolRuntime: Send + Sync {
+    /// Read only process metadata from an integrity-checked spilled result.
+    /// Runtimes without an artifact store cannot attest to such a result.
+    async fn inspect_process_artifact(
+        &self,
+        _artifact: &ToolArtifact,
+    ) -> Option<ProcessObservation> {
+        None
+    }
+
     fn project_model_output(
         &self,
         _invocation: &ToolInvocation,
@@ -2354,6 +2372,14 @@ where
         outcome: Option<&ToolOutcome>,
     ) -> Result<Vec<ToolActivityEvidence>, ToolRuntimeError> {
         GuardedToolRuntime::activity_evidence(self, invocation, outcome)
+    }
+
+    async fn inspect_process_artifact(
+        &self,
+        artifact: &ToolArtifact,
+    ) -> Option<ProcessObservation> {
+        let bytes = self.artifact_store.as_ref()?.resolve(artifact).await.ok()?;
+        serde_json::from_slice(&bytes).ok()
     }
 
     async fn inspect_effect(

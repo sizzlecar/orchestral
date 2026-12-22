@@ -68,7 +68,7 @@ pub(crate) fn open_history(
     cwd: Option<&Path>,
 ) -> anyhow::Result<LocalSessionHistory> {
     let implicit = config_path.is_none();
-    let mut config = read_history_config(config_path)?;
+    let mut config = read_history_config(config_path, cwd.unwrap_or(Path::new(".")))?;
     if implicit && cwd.is_some() {
         resolve_storage(&mut config, Path::new(&workspace(cwd)?))?;
     }
@@ -105,9 +105,6 @@ pub(crate) fn validate_workspace(history: &SessionHistory, workspace: &str) -> a
 
 impl ResumeCommand {
     pub(crate) async fn run(self, mut options: AgentRunOptions) -> anyhow::Result<()> {
-        if options.session_id.is_some() {
-            bail!("use either resume or --session-id");
-        }
         let catalog = open_history(options.config.clone(), options.cwd.as_deref())?;
         let cwd = workspace(options.cwd.as_deref())?;
         let mut input = self.input;

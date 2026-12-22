@@ -27,7 +27,8 @@ pub fn load_providers_config(path: &Path) -> Result<ProvidersConfig, ConfigError
     Ok(load_config(path)?.providers)
 }
 
-fn validate_config(config: &OrchestralConfig) -> Result<(), ConfigError> {
+/// Apply the same configuration checks to in-memory settings and files.
+pub fn validate_config(config: &OrchestralConfig) -> Result<(), ConfigError> {
     if let Err(error) = config.agent.project_instructions.validate() {
         return invalid(error.to_string());
     }

@@ -2,6 +2,28 @@
 
 [Back to README](../../README.md)
 
+### Start and switch models
+
+Run `orchestral` directly. Without a project configuration, the CLI chooses a default service from available credentials. Missing credentials for a configured service produce an error. Check the active settings and available profiles with `orchestral doctor`.
+
+Use `--profile` for a single launch. Your project configuration stays unchanged. In a session, use `/model` to switch models or `/model profiles` to browse presets.
+
+| Task | Command |
+| --- | --- |
+| Inspect project settings and available profiles | `orchestral doctor -C ./project` |
+| Select a configured connection and model | `orchestral --profile deepseek-chat` |
+| Change the model ID on the current service | `orchestral -m your-model-id` |
+| Choose a provider and model ID | `orchestral --backend google -m gemini-2.5-flash` |
+| Continue the latest session | `orchestral resume --last "Continue testing"` |
+| Start with read-only permissions | `orchestral --permissions read-only` |
+| Require a successful test | `orchestral --verify 'cargo test' "Fix the failing test"` |
+
+Place model and task flags after the subcommand. A profile selects both service and model, so `--profile` conflicts with `--backend`, `--base-url` and `-m`. With only `--backend`, the CLI prefers that service's active or default profile, then a unique profile. If several match, the error lists choices.
+
+`-C` selects the workspace for project configuration and local history. Relative `--config` paths resolve from the invoking directory. For MCP registration, `--server-cwd` selects the server process directory.
+
+With `--verify`, the built-in Agent must run the exact command in the primary workspace after the last potentially mutating tool in this Run. Reading a file preserves the result. Other commands and writes can invalidate it. Wait for a terminal exit code of 0. An unverified one-shot task exits with a nonzero status and retains the partial reply. The option grants no additional permissions and never triggers a separate execution. Keep secrets out of the command and supply the same flag when resuming an unfinished Run.
+
 ### Your own OpenAI-compatible server
 
 No YAML or placeholder key is needed for a server without authentication:
@@ -18,7 +40,7 @@ orchestral --base-url http://127.0.0.1:8000/v1 --model your-model-id
 ```
 
 `OPENAI_BASE_URL` and `OPENAI_MODEL` provide the same shortcut through environment variables.
-Explicit command-line values take precedence. An explicit `--backend` or `--model-profile`
+Explicit command-line values take precedence. An explicit `--backend` or `--profile`
 takes precedence over the URL environment variable.
 
 For custom endpoints, model discovery also reads the optional serving capacity
@@ -73,7 +95,7 @@ Check configuration without starting a task, or query the model list without gen
 
 ```sh
 orchestral doctor
-orchestral --base-url http://127.0.0.1:8000/v1 doctor --check-connection
+orchestral doctor --base-url http://127.0.0.1:8000/v1 --check-connection
 ```
 
 `doctor --json` prints a report with credential values omitted. Plain `doctor` does not make
@@ -86,7 +108,7 @@ Select another provider explicitly when needed:
 
 ```bash
 export GOOGLE_API_KEY="..."
-orchestral --model-profile gemini-2.5-flash "Inspect this workspace"
+orchestral --profile gemini-2.5-flash "Inspect this workspace"
 ```
 
 From a source checkout, `cargo run --locked -p orchestral-cli -- "Inspect this workspace"`
@@ -177,7 +199,7 @@ The CLI discovers `.orchestral/config.yaml`, `.orchestral/config.yml`,
 an immutable configuration cache under `.orchestral/generated/`. Generated defaults and
 CLI overrides are published atomically and identified by content, so concurrent terminals
 cannot read a partial file or replace another terminal's connection settings.
-Use `--config`, `--backend`, `--model-profile`, or `--model` for
+Use `--config`, `--backend`, `--profile`, or `--model` for
 explicit selection. For example:
 
 ```bash

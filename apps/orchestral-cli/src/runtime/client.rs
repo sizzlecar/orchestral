@@ -6,7 +6,6 @@ mod config_storage;
 pub(crate) use config::inspect_runtime_config;
 pub(crate) use config::prepare_runtime_config_path;
 pub(crate) use config::read_history_config;
-pub(crate) use config::resolve_runtime_config_path;
 
 const GENERATED_CONFIG_DIR: &str = ".orchestral/generated";
 const GENERATED_CONFIG_FILE: &str = "default.agent.yaml";
@@ -22,7 +21,6 @@ pub struct ModelOverrides {
     pub permissions: Option<orchestral_core::config::PermissionPreset>,
     pub base_url: Option<String>,
     pub api_key_env: Option<String>,
-    pub no_auth: bool,
 }
 
 impl ModelOverrides {
@@ -35,6 +33,5 @@ impl ModelOverrides {
             && self.permissions.is_none()
             && self.base_url.is_none()
             && self.api_key_env.is_none()
-            && !self.no_auth
     }
 }

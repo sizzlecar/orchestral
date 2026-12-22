@@ -55,6 +55,9 @@ mod session_history;
 mod tool_content;
 #[path = "agent_live_e2e/tui_experience.rs"]
 mod tui_experience;
+#[path = "agent_live_e2e/verification.rs"]
+#[cfg(unix)]
+mod verification;
 
 struct TestWorkspace {
     root: PathBuf,
@@ -2085,7 +2088,7 @@ fn mcp_user_registry_add_list_get_remove_round_trip() {
     let workspace = TestWorkspace::new("mcp-registry-crud");
     let orchestral_home = workspace.path("user-config");
 
-    let mut add = root_command(&workspace);
+    let mut add = management_command(&workspace);
     add.env("ORCHESTRAL_HOME", &orchestral_home)
         .arg("mcp")
         .arg("add")
@@ -2102,7 +2105,7 @@ fn mcp_user_registry_add_list_get_remove_round_trip() {
     let added = run_to_completion(add, LOCAL_PROCESS_TIMEOUT);
     assert!(added.status.success(), "{}", added.stderr_text());
 
-    let mut list = root_command(&workspace);
+    let mut list = management_command(&workspace);
     list.env("ORCHESTRAL_HOME", &orchestral_home)
         .arg("mcp")
         .arg("list")
@@ -2130,7 +2133,7 @@ fn mcp_user_registry_add_list_get_remove_round_trip() {
         "e2e"
     );
 
-    let mut get = root_command(&workspace);
+    let mut get = management_command(&workspace);
     get.env("ORCHESTRAL_HOME", &orchestral_home)
         .arg("mcp")
         .arg("get")
@@ -2142,7 +2145,7 @@ fn mcp_user_registry_add_list_get_remove_round_trip() {
         serde_json::from_str(&fetched.stdout_text()).expect("get emits server JSON");
     assert_eq!(server["args"], json!(["--stdio"]));
 
-    let mut remove = root_command(&workspace);
+    let mut remove = management_command(&workspace);
     remove
         .env("ORCHESTRAL_HOME", &orchestral_home)
         .arg("mcp")
@@ -2165,7 +2168,7 @@ fn mcp_user_registry_duplicate_requires_explicit_replace() {
     let orchestral_home = workspace.path("user-config");
     let registry_path = orchestral_home.join("mcp.json");
     let mcp_add = |name: &str| {
-        let mut command = root_command(&workspace);
+        let mut command = management_command(&workspace);
         command
             .env("ORCHESTRAL_HOME", &orchestral_home)
             .env("MCP_REGISTRY_HOST_ONLY", "not-an-mcp-setting")
@@ -2174,7 +2177,7 @@ fn mcp_user_registry_duplicate_requires_explicit_replace() {
     };
 
     let mut add = mcp_add("fixture");
-    add.args(["--env", "OLD_SETTING=old", "--cwd"])
+    add.args(["--env", "OLD_SETTING=old", "--server-cwd"])
         .arg(&workspace.root)
         .arg("--read")
         .arg(&workspace.root)
@@ -2312,7 +2315,7 @@ done
 "#
     );
     let orchestral_home = workspace.path("user-config");
-    let mut register = root_command(&workspace);
+    let mut register = management_command(&workspace);
     register
         .env("ORCHESTRAL_HOME", &orchestral_home)
         .arg("mcp")
@@ -3499,10 +3502,15 @@ fn read_pty_with_updates(
     }
 }
 
-fn root_command(workspace: &TestWorkspace) -> Command {
+fn management_command(workspace: &TestWorkspace) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_orchestral"));
+    command.current_dir(&workspace.root);
     command
-        .current_dir(&workspace.root)
+}
+
+fn root_command(workspace: &TestWorkspace) -> Command {
+    let mut command = management_command(workspace);
+    command
         .arg("--config")
         .arg(workspace.path("orchestral.yaml"));
     command

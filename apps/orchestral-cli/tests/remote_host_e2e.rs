@@ -348,13 +348,10 @@ async fn gateway_model_controls_are_session_scoped_and_recover_from_run_provenan
                     state_file.to_str().unwrap(),
                     "--config",
                     config.to_str().unwrap(),
-                    "--backend",
-                    "openai",
                     "--model",
                     "fixture-model",
                     "--base-url",
                     &endpoint,
-                    "--no-auth",
                     "--no-mcp",
                     "--no-skills",
                 ])

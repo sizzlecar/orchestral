@@ -248,6 +248,9 @@ impl InternalGenericAgentProvider {
             ));
         }
         config.continuation.validate()?;
+        if let Some(requirement) = &config.verification {
+            requirement.validate(tools.as_ref())?;
+        }
         config
             .model_retry
             .validate()

@@ -106,6 +106,9 @@ pub(super) fn system_message_for_run(
     if let Some(skills) = skills {
         sections.push(skills.descriptor_context());
     }
+    if let Some(requirement) = &config.verification {
+        sections.push(requirement.instruction());
+    }
     (!sections.is_empty()).then(|| ModelMessage::text(ModelRole::System, sections.join("\n\n")))
 }
 
@@ -275,6 +278,12 @@ pub(super) fn generic_config_digest(
         "input_requests_enabled": input_requests_enabled,
         "steer_enabled": true,
     });
+    if let Some(requirement) = &config.verification {
+        value["command_verification"] = serde_json::json!({
+            "contract": "guarded-exit-status/v1",
+            "requirement": requirement,
+        });
+    }
     // Preserve the identity of existing fixed-reservation configurations.
     if let Some(minimum) = config.minimum_output_reserve_tokens {
         value["context_output_budget"] = serde_json::json!({

@@ -2,9 +2,10 @@ use std::env;
 use std::io::{self, IsTerminal, Write};
 use std::path::PathBuf;
 
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
 use tracing_subscriber::EnvFilter;
 
+use crate::agent::{AgentRunOptions, CliWorkspaceSet, InputMode};
 use crate::envfile::load_env_file;
 use crate::runtime::ModelOverrides;
 
@@ -12,96 +13,176 @@ use crate::runtime::ModelOverrides;
 #[command(
     name = "orchestral",
     about = "A coding agent for your terminal and workspace",
-    version
+    version,
+    before_help = "Quick start\n  orchestral                         Start a conversation\n  orchestral \"Review changes\"        Run a single task\n  orchestral resume --last           Reopen the latest conversation\n  orchestral doctor                  Check settings and list profiles"
 )]
 pub struct Cli {
     #[command(subcommand)]
     command: Option<CliCommand>,
-    /// Read configuration from this YAML file.
-    #[arg(long, global = true)]
+    /// Use this workspace for project settings and local sessions.
+    #[arg(id = "root_cwd", short = 'C', long = "cwd", value_name = "DIR")]
+    cwd: Option<PathBuf>,
+    /// Read this YAML file instead of looking in the workspace.
+    #[arg(id = "root_config", long = "config", value_name = "PATH")]
     config: Option<PathBuf>,
-    /// Load environment variables from a file before reading configuration.
-    #[arg(long, global = true)]
-    env_file: Option<PathBuf>,
-    /// Provider credential document. For Google, this accepts a service-account JSON key.
-    #[arg(long, value_name = "PATH", global = true)]
-    credential_file: Option<PathBuf>,
-    /// Select a model provider defined in your configuration.
-    #[arg(long, global = true)]
-    backend: Option<String>,
-    /// Select a named model profile from your configuration.
-    #[arg(long, global = true)]
-    model_profile: Option<String>,
-    /// Use this model ID (or choose from the server's model list).
-    #[arg(long, global = true)]
-    model: Option<String>,
-    /// OpenAI-compatible URL. Also accepts OPENAI_BASE_URL; custom URLs default to no auth.
-    #[arg(long, value_name = "URL", global = true)]
-    base_url: Option<String>,
-    /// Explicit credential environment variable for an OpenAI-compatible server.
-    #[arg(long, value_name = "NAME", global = true, conflicts_with = "no_auth")]
-    api_key_env: Option<String>,
-    /// Omit authentication for the selected OpenAI-compatible server.
-    #[arg(long, global = true)]
-    no_auth: bool,
-    /// Override the model's sampling temperature.
-    #[arg(long, global = true)]
-    temperature: Option<f32>,
-    /// Generic Agent reasoning: default omits controls; on/off toggle thinking; other names request provider effort. Use effort:<name> for literal reserved names.
-    #[arg(long, value_name = "default|on|off|EFFORT|effort:NAME", global = true)]
-    reasoning: Option<orchestral_core::config::ReasoningPreference>,
-    /// Session permission preset: read-only, auto (default workspace write), or full-access (no sandbox/approvals).
-    #[arg(long, value_name = "read-only|auto|full-access", global = true)]
-    permissions: Option<orchestral_core::config::PermissionPreset>,
-    /// Shorthand for --permissions full-access (unrestricted filesystem/network without approval prompts).
-    #[arg(long, global = true, conflicts_with = "permissions")]
-    full_access: bool,
-    /// Continue the conversation with this session ID
-    #[arg(long, global = true)]
-    session_id: Option<String>,
-    /// Add instructions to the agent for this session.
-    #[arg(long, global = true)]
-    system_prompt: Option<String>,
-    /// Follow-up input for local runs. Serve uses its remote input channel.
-    #[arg(long, value_enum, default_value = "auto", global = true)]
-    input_mode: crate::agent::InputMode,
-    /// Start without MCP servers.
-    #[arg(long, global = true)]
-    no_mcp: bool,
-    /// Explicit local MCP manifest (`.mcp.json`). May be repeated.
-    #[arg(long, value_name = "PATH", global = true)]
-    mcp_config: Vec<PathBuf>,
-    /// Start without loading skills.
-    #[arg(long, global = true)]
-    no_skills: bool,
-    /// Show additional diagnostic logging on stderr.
+    /// Show diagnostic logs on stderr.
     #[arg(long, global = true)]
     verbose: bool,
-    /// Use DIR as the primary Agent workspace instead of the process directory.
-    #[arg(short = 'C', long = "cwd", value_name = "DIR", global = true)]
-    cwd: Option<PathBuf>,
-    /// Add another read-write workspace root. May be repeated.
-    #[arg(long = "add-dir", value_name = "DIR", global = true)]
-    add_dirs: Vec<PathBuf>,
-    /// A single turn. When omitted, starts an interactive conversation.
-    #[arg(value_name = "INPUT")]
+    #[command(flatten)]
+    local: LocalOptions,
+    /// Assign a session ID for scripts. Use resume to reopen a conversation.
+    #[arg(long, value_name = "ID", help_heading = "Task")]
+    session_id: Option<String>,
+    /// Omit to start an interactive session, or pipe a prompt on stdin.
+    #[arg(value_name = "INPUT", help_heading = "Task")]
     input: Vec<String>,
+}
+
+/// Only project-aware commands pass these flags on to their own subcommands.
+#[derive(Debug, Default, Args)]
+struct ProjectOptions {
+    /// Use this workspace for project settings and local sessions.
+    #[arg(short = 'C', long, value_name = "DIR", global = true)]
+    cwd: Option<PathBuf>,
+    /// Read this YAML file instead of looking in the workspace.
+    #[arg(long, value_name = "PATH", global = true)]
+    config: Option<PathBuf>,
+}
+
+#[derive(Debug, Default, PartialEq, Args)]
+struct ModelOptions {
+    /// Select a configured provider and model together. List presets with doctor.
+    #[arg(long, conflicts_with_all = ["backend", "model", "base_url"])]
+    profile: Option<String>,
+    /// Use this model ID on the selected service.
+    #[arg(short = 'm', long, value_name = "ID")]
+    model: Option<String>,
+    /// Select a configured service by name.
+    #[arg(long, conflicts_with = "base_url")]
+    backend: Option<String>,
+    /// Use an OpenAI-compatible URL. Sends no key unless --api-key-env is supplied.
+    #[arg(long, value_name = "URL")]
+    base_url: Option<String>,
+    /// Read the service key from this environment variable.
+    #[arg(long, value_name = "NAME")]
+    api_key_env: Option<String>,
+    /// Set reasoning mode or provider effort.
+    #[arg(long, value_name = "default|on|off|EFFORT")]
+    reasoning: Option<orchestral_core::config::ReasoningPreference>,
+    /// Override the model's sampling temperature.
+    #[arg(long)]
+    temperature: Option<f32>,
+    /// Load environment variables from a file.
+    #[arg(long, value_name = "PATH")]
+    env_file: Option<PathBuf>,
+    /// Use this provider credential file, e.g. Google service account JSON.
+    #[arg(long, value_name = "PATH")]
+    credential_file: Option<PathBuf>,
+}
+
+#[derive(Debug, Default, PartialEq, Args)]
+struct AgentOptions {
+    #[command(flatten, next_help_heading = "Model")]
+    model: ModelOptions,
+    /// Set access for this session. Full access disables sandboxing and approvals.
+    #[arg(
+        long,
+        value_name = "read-only|auto|full-access",
+        help_heading = "Workspace and tools"
+    )]
+    permissions: Option<orchestral_core::config::PermissionPreset>,
+    /// Add a read-write workspace relative to the primary workspace. Repeatable.
+    #[arg(
+        long = "add-dir",
+        value_name = "DIR",
+        help_heading = "Workspace and tools"
+    )]
+    add_dirs: Vec<PathBuf>,
+    /// Start without MCP servers.
+    #[arg(
+        long,
+        conflicts_with = "mcp_config",
+        help_heading = "Workspace and tools"
+    )]
+    no_mcp: bool,
+    /// Add an MCP manifest. Repeatable.
+    #[arg(long, value_name = "PATH", help_heading = "Workspace and tools")]
+    mcp_config: Vec<PathBuf>,
+    /// Start without skills.
+    #[arg(long, help_heading = "Workspace and tools")]
+    no_skills: bool,
+    /// Add instructions for this session.
+    #[arg(long, value_name = "TEXT", help_heading = "Task")]
+    system_prompt: Option<String>,
+}
+
+#[derive(Debug, Default, PartialEq, Args)]
+struct LocalOptions {
+    #[command(flatten)]
+    agent: AgentOptions,
+    /// Require this command to exit 0 after changes. The model sees the command.
+    #[arg(long, value_name = "COMMAND", help_heading = "Task", value_parser = nonempty_command)]
+    verify: Option<String>,
+    /// Control follow-up questions on stdin.
+    #[arg(long, value_enum, help_heading = "Task")]
+    input_mode: Option<InputMode>,
+}
+
+fn nonempty_command(raw: &str) -> Result<String, String> {
+    if raw.trim().is_empty() {
+        return Err("supply a nonempty verification command".into());
+    }
+    Ok(raw.to_owned())
 }
 
 #[derive(Debug, Subcommand)]
 enum CliCommand {
-    /// Check installation and model configuration without starting a task.
-    Doctor(crate::doctor::DoctorCommand),
+    /// Check local settings and list available model profiles.
+    Doctor {
+        #[command(flatten)]
+        project: ProjectOptions,
+        #[command(flatten)]
+        command: crate::doctor::DoctorCommand,
+        /// Check another workspace root. Repeatable.
+        #[arg(long = "add-dir", value_name = "DIR")]
+        add_dirs: Vec<PathBuf>,
+        #[command(flatten, next_help_heading = "Model")]
+        model: ModelOptions,
+    },
+    /// Reopen a built-in Agent conversation, optionally with a follow-up prompt.
+    Resume {
+        #[command(flatten)]
+        project: ProjectOptions,
+        #[command(flatten)]
+        command: crate::local_sessions::ResumeCommand,
+        #[command(flatten)]
+        local: LocalOptions,
+    },
+    /// Discover and control sessions owned by installed Agents.
+    Sessions {
+        #[command(flatten)]
+        project: ProjectOptions,
+        #[command(flatten)]
+        command: crate::session_command::SessionsCommand,
+    },
+    /// Start the web interface for browser and phone access.
+    Serve {
+        #[command(flatten)]
+        project: ProjectOptions,
+        #[command(flatten)]
+        command: Box<crate::remote::ServeCommand>,
+        #[command(flatten)]
+        agent: AgentOptions,
+    },
     /// Manage MCP servers registered for this user.
     Mcp(crate::mcp_command::McpCommand),
     /// List, enable, or disable Skills for the current workspace.
-    Skills(crate::skill_command::SkillsCommand),
-    /// Discover and control sessions owned by installed Agents.
-    Sessions(crate::session_command::SessionsCommand),
-    /// Reopen a built-in Agent conversation, optionally with a follow-up prompt.
-    Resume(crate::local_sessions::ResumeCommand),
-    /// Start the web interface for browser and phone access.
-    Serve(crate::remote::ServeCommand),
+    Skills {
+        #[command(flatten)]
+        project: ProjectOptions,
+        #[command(flatten)]
+        command: crate::skill_command::SkillsCommand,
+    },
     #[command(hide = true)]
     ClaudePermissionHook {
         #[arg(long)]
@@ -109,98 +190,141 @@ enum CliCommand {
     },
 }
 
-impl Cli {
-    fn model_overrides(&self) -> ModelOverrides {
+impl ModelOptions {
+    fn overrides(&self) -> ModelOverrides {
         let base_url = self.base_url.clone().or_else(|| {
-            (self.backend.is_none() && self.model_profile.is_none())
-                .then(|| {
-                    env::var("OPENAI_BASE_URL")
-                        .ok()
-                        .filter(|value| !value.trim().is_empty())
-                })
+            (self.backend.is_none() && self.profile.is_none())
+                .then(|| nonempty_env("OPENAI_BASE_URL"))
                 .flatten()
         });
-        let model = self.model.clone().or_else(|| {
-            base_url.as_ref().and_then(|_| {
-                env::var("OPENAI_MODEL")
-                    .ok()
-                    .filter(|value| !value.trim().is_empty())
-            })
-        });
+        let model = self
+            .model
+            .clone()
+            .or_else(|| base_url.as_ref().and_then(|_| nonempty_env("OPENAI_MODEL")));
         ModelOverrides {
             backend: self.backend.clone(),
-            model_profile: self.model_profile.clone(),
+            model_profile: self.profile.clone(),
             model,
             temperature: self.temperature,
             reasoning: self.reasoning.clone(),
-            permissions: self.permissions.or_else(|| {
-                self.full_access
-                    .then_some(orchestral_core::config::PermissionPreset::FullAccess)
-            }),
+            permissions: None,
             base_url,
             api_key_env: self.api_key_env.clone(),
-            no_auth: self.no_auth,
         }
     }
+}
 
+fn nonempty_env(name: &str) -> Option<String> {
+    env::var(name).ok().filter(|value| !value.trim().is_empty())
+}
+
+impl LocalOptions {
+    fn into_run(self, config: Option<PathBuf>, cwd: Option<PathBuf>) -> AgentRunOptions {
+        let agent = self.agent;
+        let mut model_overrides = agent.model.overrides();
+        model_overrides.permissions = agent.permissions;
+        AgentRunOptions {
+            config,
+            credential_file: agent.model.credential_file,
+            model_overrides,
+            session_id: None,
+            system_prompt: agent.system_prompt,
+            verify: self.verify,
+            input: None,
+            input_mode: self.input_mode.unwrap_or_default(),
+            no_mcp: agent.no_mcp,
+            mcp_config: agent.mcp_config,
+            no_skills: agent.no_skills,
+            cwd,
+            add_dirs: agent.add_dirs,
+        }
+    }
+}
+
+impl Cli {
     pub async fn run(self) -> anyhow::Result<()> {
         if let Some(CliCommand::ClaudePermissionHook { socket }) = &self.command {
             orchestral_agent_claude::run_permission_hook(socket).await;
             return Ok(());
         }
-        self.validate_reasoning_command()?;
-        if let Some(env_file) = &self.env_file {
+        if self.command.is_some() {
+            anyhow::ensure!(self.local == LocalOptions::default() && self.session_id.is_none() && self.input.is_empty(),
+                "Put the command first, followed by its options. See 'orchestral <command> --help'.");
+        }
+        let (project, model) = match &self.command {
+            Some(CliCommand::Doctor { project, model, .. }) => (Some(project), Some(model)),
+            Some(CliCommand::Serve { project, agent, .. }) => (Some(project), Some(&agent.model)),
+            Some(CliCommand::Resume { project, local, .. }) => {
+                (Some(project), Some(&local.agent.model))
+            }
+            Some(CliCommand::Skills { project, .. } | CliCommand::Sessions { project, .. }) => {
+                (Some(project), None)
+            }
+            None => (None, Some(&self.local.agent.model)),
+            _ => (None, None),
+        };
+        let directory = project.and_then(|project| project.cwd.as_ref());
+        let file = project.and_then(|project| project.config.as_ref());
+        if let Some(env_file) = model.and_then(|model| model.env_file.as_deref()) {
             load_env_file(env_file)?;
         }
+        anyhow::ensure!(
+            directory.is_none() || self.cwd.is_none(),
+            "Supply -C only once"
+        );
+        anyhow::ensure!(
+            file.is_none() || self.config.is_none(),
+            "Supply --config only once"
+        );
+        let config = self.config.or_else(|| file.cloned());
+        let cwd = self.cwd.or_else(|| directory.cloned());
         ensure_log_filter(self.verbose);
         install_tracing_subscriber();
-        let model_overrides = self.model_overrides();
-        let options = crate::agent::AgentRunOptions {
-            config: self.config,
-            credential_file: self.credential_file,
-            model_overrides,
-            session_id: self.session_id,
-            system_prompt: self.system_prompt,
-            input: (!self.input.is_empty()).then(|| self.input.join(" ")),
-            input_mode: self.input_mode,
-            no_mcp: self.no_mcp,
-            mcp_config: self.mcp_config,
-            no_skills: self.no_skills,
-            cwd: self.cwd,
-            add_dirs: self.add_dirs,
-        };
         match self.command {
-            Some(CliCommand::Doctor(command)) => command.run(options).await,
-            Some(CliCommand::Mcp(command)) => command.run().await,
-            Some(CliCommand::Skills(command)) => command.run(options.config, options.cwd),
-            Some(CliCommand::Sessions(command)) => command.run(options.config, options.cwd).await,
-            Some(CliCommand::Resume(command)) => command.run(options).await,
-            Some(CliCommand::Serve(command)) => crate::remote::serve(command, options).await,
-            Some(CliCommand::ClaudePermissionHook { .. }) => {
-                unreachable!("hook command handled before Host setup")
+            Some(CliCommand::Doctor {
+                command,
+                model,
+                add_dirs,
+                ..
+            }) => {
+                let workspaces = CliWorkspaceSet::resolve(cwd.as_deref(), &add_dirs)?;
+                command
+                    .run(
+                        config,
+                        workspaces,
+                        &model.overrides(),
+                        model.credential_file.as_deref(),
+                    )
+                    .await
             }
-            None => crate::agent::run(options).await,
+            Some(CliCommand::Mcp(command)) => {
+                anyhow::ensure!(
+                    config.is_none() && cwd.is_none(),
+                    "mcp manages user-level settings. Omit --config and -C."
+                );
+                command.run().await
+            }
+            Some(CliCommand::Skills { command, .. }) => command.run(config, cwd),
+            Some(CliCommand::Sessions { command, .. }) => command.run(config, cwd).await,
+            Some(CliCommand::Resume { command, local, .. }) => {
+                command.run(local.into_run(config, cwd)).await
+            }
+            Some(CliCommand::Serve { command, agent, .. }) => {
+                let options = LocalOptions {
+                    agent,
+                    ..Default::default()
+                }
+                .into_run(config, cwd);
+                crate::remote::serve(*command, options).await
+            }
+            Some(CliCommand::ClaudePermissionHook { .. }) => unreachable!(),
+            None => {
+                let mut options = self.local.into_run(config, cwd);
+                options.session_id = self.session_id;
+                options.input = (!self.input.is_empty()).then(|| self.input.join(" "));
+                crate::agent::run(options).await
+            }
         }
-    }
-
-    fn validate_reasoning_command(&self) -> anyhow::Result<()> {
-        if self.reasoning.is_some()
-            && matches!(
-                self.command,
-                Some(CliCommand::Sessions(_) | CliCommand::Mcp(_) | CliCommand::Skills(_))
-            )
-        {
-            anyhow::bail!("--reasoning configures the Generic Agent (run, resume, or serve); native Agent sessions use their declared session controls");
-        }
-        if (self.permissions.is_some() || self.full_access)
-            && matches!(
-                self.command,
-                Some(CliCommand::Sessions(_) | CliCommand::Mcp(_) | CliCommand::Skills(_))
-            )
-        {
-            anyhow::bail!("--permissions/--full-access configures the Generic Agent (run, resume, or serve); native Agent sessions use their declared session controls");
-        }
-        Ok(())
     }
 }
 
@@ -264,66 +388,129 @@ mod tests {
         assert_eq!(
             Cli::try_parse_from(["orchestral", "--reasoning", "none", "inspect"])
                 .unwrap()
+                .local
+                .agent
+                .model
                 .reasoning,
             Some(ReasoningPreference::None)
         );
         assert_eq!(
             Cli::try_parse_from(["orchestral", "--reasoning", "default", "inspect"])
                 .unwrap()
+                .local
+                .agent
+                .model
                 .reasoning,
             Some(ReasoningPreference::Default)
         );
         assert_eq!(
             Cli::try_parse_from(["orchestral", "--reasoning", "ultra", "inspect"])
                 .unwrap()
+                .local
+                .agent
+                .model
                 .reasoning,
             Some(ReasoningPreference::Custom("ultra".into()))
         );
-        let native =
-            Cli::try_parse_from(["orchestral", "--reasoning", "high", "sessions", "agents"])
-                .unwrap();
-        assert!(native.validate_reasoning_command().is_err());
-        let resume =
-            Cli::try_parse_from(["orchestral", "--reasoning", "off", "resume", "conversation"])
-                .unwrap();
-        assert!(resume.validate_reasoning_command().is_ok());
+        assert!(
+            Cli::try_parse_from(["orchestral", "sessions", "agents", "--reasoning", "high"])
+                .is_err()
+        );
+        assert!(Cli::try_parse_from([
+            "orchestral",
+            "resume",
+            "--reasoning",
+            "off",
+            "conversation"
+        ])
+        .is_ok());
     }
 
     #[test]
-    fn permissions_and_full_access_flags_are_typed_and_validated() {
+    fn permissions_have_one_explicit_option() {
         use orchestral_core::config::PermissionPreset;
-        for (args, expected) in [
-            (
-                &["orchestral", "--permissions", "read-only", "inspect"][..],
-                Some(PermissionPreset::ReadOnly),
-            ),
-            (
-                &["orchestral", "--permissions", "auto", "inspect"][..],
-                Some(PermissionPreset::Auto),
-            ),
-            (
-                &["orchestral", "--permissions", "full-access", "inspect"][..],
-                Some(PermissionPreset::FullAccess),
-            ),
-            (
-                &["orchestral", "--full-access", "inspect"][..],
-                Some(PermissionPreset::FullAccess),
-            ),
-        ] {
-            let parsed = Cli::try_parse_from(args).unwrap();
-            assert_eq!(parsed.model_overrides().permissions, expected);
+        for preset in PermissionPreset::ALL {
+            let parsed =
+                Cli::try_parse_from(["orchestral", "--permissions", preset.as_str(), "inspect"])
+                    .unwrap();
+            assert_eq!(parsed.local.agent.permissions, Some(preset));
         }
-        assert!(Cli::try_parse_from([
+    }
+
+    #[test]
+    fn flags_are_scoped_and_ambiguous_combinations_are_rejected() {
+        for args in [
+            vec!["--full-access"],
+            vec!["--model-profile", "prod"],
+            vec!["--no-auth"],
+            vec!["--verify", "  ", "task"],
+            vec!["serve", "--verify", "true"],
+            vec!["--profile", "prod", "--model", "other"],
+            vec!["--backend", "prod", "--base-url", "https://example.com"],
+            vec!["--no-mcp", "--mcp-config", "example.json"],
+            vec!["sessions", "list", "--verify", "true"],
+            vec!["resume", "--last", "--session-id", "other"],
+            vec!["doctor", "--no-mcp"],
+            vec!["mcp", "list", "--cwd", "."],
+            vec!["skills", "list", "--model", "fake"],
+        ] {
+            assert!(
+                Cli::try_parse_from(std::iter::once("orchestral").chain(args.iter().copied()))
+                    .is_err(),
+                "{args:?}"
+            );
+        }
+        let parsed =
+            Cli::try_parse_from(["orchestral", "resume", "--last", "--verify", "make test"])
+                .unwrap();
+        assert!(
+            matches!(parsed.command, Some(super::CliCommand::Resume { local, .. }) if local.verify.as_deref() == Some("make test"))
+        );
+    }
+
+    #[test]
+    fn workspace_flags_are_not_propagated_twice() {
+        for args in [
+            [
+                "orchestral",
+                "-C",
+                "project",
+                "doctor",
+                "--config",
+                "settings.yaml",
+            ],
+            [
+                "orchestral",
+                "--config",
+                "settings.yaml",
+                "doctor",
+                "-C",
+                "project",
+            ],
+        ] {
+            let cli = Cli::try_parse_from(args).unwrap();
+            let Some(super::CliCommand::Doctor { project, .. }) = cli.command else {
+                unreachable!()
+            };
+            assert_ne!(cli.cwd.is_some(), project.cwd.is_some());
+            assert_ne!(cli.config.is_some(), project.config.is_some());
+        }
+    }
+
+    #[test]
+    fn mcp_process_directory_is_not_an_agent_workspace() {
+        let parsed = Cli::try_parse_from([
             "orchestral",
-            "--permissions",
-            "auto",
-            "--full-access",
-            "inspect",
+            "mcp",
+            "add",
+            "sample",
+            "--server-cwd",
+            ".",
+            "--",
+            "command",
         ])
-        .is_err());
-        let native =
-            Cli::try_parse_from(["orchestral", "--full-access", "sessions", "agents"]).unwrap();
-        assert!(native.validate_reasoning_command().is_err());
+        .unwrap();
+        assert!(parsed.cwd.is_none());
     }
 
     #[test]
@@ -331,19 +518,25 @@ mod tests {
         assert_eq!(
             Cli::try_parse_from(["orchestral", "inspect"])
                 .unwrap()
-                .input_mode,
+                .local
+                .input_mode
+                .unwrap_or_default(),
             crate::agent::InputMode::Auto
         );
         assert_eq!(
             Cli::try_parse_from(["orchestral", "--input-mode", "interactive", "inspect"])
                 .unwrap()
-                .input_mode,
+                .local
+                .input_mode
+                .unwrap_or_default(),
             crate::agent::InputMode::Interactive
         );
         assert_eq!(
             Cli::try_parse_from(["orchestral", "--input-mode", "none", "inspect"])
                 .unwrap()
-                .input_mode,
+                .local
+                .input_mode
+                .unwrap_or_default(),
             crate::agent::InputMode::None
         );
         assert!(Cli::try_parse_from(["orchestral", "--input-mode", "maybe"]).is_err());
@@ -361,7 +554,7 @@ mod tests {
                 .filter(|command| !command.is_hide_set())
                 .map(clap::Command::get_name)
                 .collect::<Vec<_>>(),
-            ["doctor", "mcp", "skills", "sessions", "resume", "serve"]
+            ["doctor", "resume", "sessions", "serve", "mcp", "skills"]
         );
     }
 
@@ -384,7 +577,10 @@ mod tests {
     fn skill_management_is_a_first_class_root_command() {
         let parsed = Cli::try_parse_from(["orchestral", "skills", "disable", "xlsx"])
             .expect("Skill management command must parse");
-        assert!(matches!(parsed.command, Some(super::CliCommand::Skills(_))));
+        assert!(matches!(
+            parsed.command,
+            Some(super::CliCommand::Skills { .. })
+        ));
         assert!(parsed.input.is_empty());
     }
 
@@ -400,7 +596,7 @@ mod tests {
         ])
         .unwrap();
         assert_eq!(
-            parsed.mcp_config,
+            parsed.local.agent.mcp_config,
             [
                 PathBuf::from("project.mcp.json"),
                 PathBuf::from("/host/user.mcp.json"),
@@ -423,7 +619,7 @@ mod tests {
         .unwrap();
         assert_eq!(parsed.cwd, Some(PathBuf::from("/work/primary")));
         assert_eq!(
-            parsed.add_dirs,
+            parsed.local.agent.add_dirs,
             [PathBuf::from("/work/shared"), PathBuf::from("/work/other")]
         );
     }
@@ -440,9 +636,11 @@ mod tests {
             "/work/primary",
         ])
         .unwrap();
-        assert_eq!(parsed.model.as_deref(), Some("gemini-3.1-pro-preview"));
-        assert_eq!(parsed.cwd, Some(PathBuf::from("/work/primary")));
-        assert!(matches!(parsed.command, Some(super::CliCommand::Serve(_))));
+        let Some(super::CliCommand::Serve { agent, project, .. }) = parsed.command else {
+            panic!("expected serve")
+        };
+        assert_eq!(project.cwd, Some(PathBuf::from("/work/primary")));
+        assert_eq!(agent.model.model.as_deref(), Some("gemini-3.1-pro-preview"));
     }
 
     #[test]

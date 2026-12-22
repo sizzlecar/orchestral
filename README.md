@@ -48,7 +48,7 @@ metadata as needed, reusing its cache on later starts. Wait for the server to be
 ready, then open another terminal in your project directory and run:
 
 ```sh
-orchestral --base-url http://127.0.0.1:8000/v1 --no-auth
+orchestral --base-url http://127.0.0.1:8000/v1
 ```
 
 Type a task and press Enter. These defaults are a quick starting point, not a
@@ -101,28 +101,28 @@ Leave Ferrum running. In another terminal, check that it is ready before startin
 the agents. This discovers the served model without generating a response:
 
 ```sh
-orchestral --base-url http://127.0.0.1:8001/v1 --no-auth doctor --check-connection
+orchestral doctor --base-url http://127.0.0.1:8001/v1 --check-connection
 ```
 
 **Terminal 2 — upper right:** replace the path with your first project directory.
 
 ```sh
 cd /path/to/project-a
-orchestral --base-url http://127.0.0.1:8001/v1 --no-auth
+orchestral --base-url http://127.0.0.1:8001/v1
 ```
 
 **Terminal 3 — lower left:** open your second project.
 
 ```sh
 cd /path/to/project-b
-orchestral --base-url http://127.0.0.1:8001/v1 --no-auth
+orchestral --base-url http://127.0.0.1:8001/v1
 ```
 
 **Terminal 4 — lower right:** open your third project.
 
 ```sh
 cd /path/to/project-c
-orchestral --base-url http://127.0.0.1:8001/v1 --no-auth
+orchestral --base-url http://127.0.0.1:8001/v1
 ```
 
 Type a task in each Orchestral terminal and press Enter. Each session uses the
@@ -183,6 +183,16 @@ Or run a task directly:
 orchestral "Find the bug, fix it, and run the relevant tests."
 orchestral resume --last
 ```
+
+Run `orchestral doctor` to inspect the active configuration and available profiles. Start with `orchestral --profile deepseek-chat` for a one-off selection, or use `/model` within a conversation. See the [usage guide](docs/guide/usage.md).
+
+To require a passing test for a local built-in Agent task, supply the command explicitly.
+
+```sh
+orchestral --verify 'cargo test -p my_crate' "Fix the failing test"
+```
+
+The Agent uses the existing tools and approvals. The exact command must exit 0 in the primary workspace during this Run after the last potentially mutating action. A missing, pending, failed or stale check leaves a partial reply in the journal and a nonzero exit status in one-shot mode. The CLI never dispatches an extra command automatically. Keep secrets out of the command as it is sent to the model and logged. Repeat the same flag when resuming an unfinished Run. Success only attests to that command's exit status.
 
 If the TUI shows `unknown`, Run continuity needs reconciliation. Your draft is
 preserved; use `/resume` to reattach, or Ctrl+C / `/quit` to exit. A lost connection

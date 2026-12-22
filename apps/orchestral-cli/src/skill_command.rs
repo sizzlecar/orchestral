@@ -224,7 +224,8 @@ impl SkillManager {
 impl SkillsCommand {
     pub(crate) fn run(self, config: Option<PathBuf>, cwd: Option<PathBuf>) -> anyhow::Result<()> {
         let workspace = canonical_workspace(cwd)?;
-        let config_path = prepare_runtime_config_path(config, &ModelOverrides::default(), None)?;
+        let config_path =
+            prepare_runtime_config_path(config, &workspace, &ModelOverrides::default(), None)?;
         let config = load_config(&config_path)
             .with_context(|| format!("load Generic Agent config '{}'", config_path.display()))?;
         let (_, manager) = build_skill_setup(&config, &workspace, false)?;

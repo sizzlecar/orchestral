@@ -313,7 +313,7 @@ fn assert_source_edit_and_session_restart(
     {
         let mut command = root_command(&workspace);
         command.env("OPENAI_API_KEY", "fixture-key").args([
-            "--model-profile",
+            "--profile",
             "source-text",
             "--session-id",
             "source-session",

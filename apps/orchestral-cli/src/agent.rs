@@ -16,9 +16,9 @@ use orchestral_core::agent_protocol::{
     wire::{
         AgentCommand, AgentCommandEnvelope, AgentRunState, AgentSessionId, AgentTelemetry,
         AgentTerminalState, ApprovalDecision, BindingRequirement, CommandAckState, CommandId,
-        Content, ContentBody, Digest, PendingRequest, PendingRequestPayload, ProviderBindingRef,
-        RequestId, RequestResolution, ResourceBinding, ResourceBindingId, ResourceBindingMode,
-        ResourceKind, ResourceRef, ResourceRevision, RunId,
+        Content, ContentBody, Digest, IncompleteReason, PendingRequest, PendingRequestPayload,
+        ProviderBindingRef, RequestId, RequestResolution, ResourceBinding, ResourceBindingId,
+        ResourceBindingMode, ResourceKind, ResourceRef, ResourceRevision, RunId,
     },
 };
 use orchestral_core::agent_session::{AgentSessionJournalStore, InMemoryAgentSessionJournalStore};
@@ -92,6 +92,7 @@ pub struct AgentRunOptions {
     pub model_overrides: ModelOverrides,
     pub session_id: Option<String>,
     pub system_prompt: Option<String>,
+    pub verify: Option<String>,
     pub input: Option<String>,
     pub input_mode: InputMode,
     pub no_mcp: bool,
@@ -129,13 +130,13 @@ impl InputMode {
 }
 
 #[derive(Debug, Clone)]
-struct CliWorkspaceSet {
-    primary: PathBuf,
-    additional: Vec<PathBuf>,
+pub(crate) struct CliWorkspaceSet {
+    pub(crate) primary: PathBuf,
+    pub(crate) additional: Vec<PathBuf>,
 }
 
 impl CliWorkspaceSet {
-    fn resolve(primary: Option<&Path>, additional: &[PathBuf]) -> anyhow::Result<Self> {
+    pub(crate) fn resolve(primary: Option<&Path>, additional: &[PathBuf]) -> anyhow::Result<Self> {
         let process_cwd = std::env::current_dir().context("resolve process directory")?;
         let requested_primary = primary.unwrap_or(&process_cwd);
         let primary = canonical_workspace_directory(requested_primary, "primary workspace")?;
@@ -325,6 +326,7 @@ async fn build_agent_host_with_journals(
     let workspaces = CliWorkspaceSet::resolve(options.cwd.as_deref(), &options.add_dirs)?;
     let config_path = prepare_runtime_config_path(
         options.config.clone(),
+        &workspaces.primary,
         &options.model_overrides,
         options.credential_file.as_deref(),
     )?;
@@ -351,6 +353,15 @@ async fn build_agent_host_with_journals(
         .context("resolve model capabilities")?;
 
     let mut agent_config = GenericAgentConfig::new("orchestral/internal", "generic-agent");
+    agent_config.verification =
+        options
+            .verify
+            .as_ref()
+            .map(|command| orchestral_runtime::CommandVerification {
+                command: command.clone(),
+                workdir: workspaces.primary.to_string_lossy().into_owned(),
+                allow_default_workdir: workspaces.additional.is_empty(),
+            });
     agent_config.input_requests_enabled =
         config.agent.input_requests_enabled && local_input_available.unwrap_or(true);
     agent_config.model_retry = config.agent.model_retry.clone();
@@ -864,10 +875,10 @@ pub(crate) fn apply_session_origin_defaults(
         && options.model_overrides.model.is_none()
         && options.model_overrides.base_url.is_none()
     {
-        if let Ok(base_config) =
-            crate::runtime::client::resolve_runtime_config_path(options.config.clone())
-                .and_then(|path| load_config(&path).map_err(Into::into))
-        {
+        if let Ok(base_config) = crate::runtime::client::read_history_config(
+            options.config.clone(),
+            options.cwd.as_deref().unwrap_or(Path::new(".")),
+        ) {
             if let Some(backend) = origin.backend.as_deref() {
                 if base_config.providers.get_backend(backend).is_some() {
                     options.model_overrides.backend = Some(backend.to_owned());
@@ -1909,14 +1920,16 @@ fn host_executable_file(candidate: &Path) -> bool {
     }
 }
 
-async fn resolve_model(
-    config: &OrchestralConfig,
-) -> anyhow::Result<(
-    orchestral_core::config::BackendSpec,
-    Option<ModelProfile>,
-    String,
-    f32,
-)> {
+pub(crate) struct ConfiguredModel {
+    pub(crate) backend: BackendSpec,
+    pub(crate) model: Option<String>,
+    pub(crate) profile: Option<ModelProfile>,
+    pub(crate) temperature: f32,
+}
+
+/// Shared, offline selection for startup and doctor. Only startup may discover
+/// an unspecified model or request capacity metadata.
+pub(crate) fn configured_model(config: &OrchestralConfig) -> anyhow::Result<ConfiguredModel> {
     let profile = config
         .agent
         .model_profile
@@ -1949,11 +1962,11 @@ async fn resolve_model(
         .model
         .clone()
         .or_else(|| profile.as_ref().map(|profile| profile.model.clone()));
-    let (backend, model) = crate::openai_connection::resolve_model(backend, model).await?;
     // A direct backend/model selection must not inherit another model's
     // output ceiling, temperature policy, or system prompt.
-    let profile =
-        profile.filter(|profile| profile.backend == backend.name && profile.model == model);
+    let profile = profile.filter(|profile| {
+        profile.backend == backend.name && Some(&profile.model) == model.as_ref()
+    });
     let candidate = config
         .agent
         .temperature
@@ -1963,6 +1976,29 @@ async fn resolve_model(
         .as_ref()
         .map(|profile| profile.clamp_temperature(candidate))
         .unwrap_or(candidate);
+    Ok(ConfiguredModel {
+        backend,
+        profile,
+        model,
+        temperature,
+    })
+}
+
+async fn resolve_model(
+    config: &OrchestralConfig,
+) -> anyhow::Result<(
+    orchestral_core::config::BackendSpec,
+    Option<ModelProfile>,
+    String,
+    f32,
+)> {
+    let ConfiguredModel {
+        backend,
+        model,
+        profile,
+        temperature,
+    } = configured_model(config)?;
+    let (backend, model) = crate::openai_connection::resolve_model(backend, model).await?;
     Ok((backend, profile, model, temperature))
 }
 
@@ -2313,7 +2349,10 @@ async fn run_turn(
         }
         AgentRunState::Terminal {
             terminal: AgentTerminalState::Incomplete { reason },
-        } => bail!("Agent Run incomplete: {reason:?}"),
+        } => match reason {
+            IncompleteReason::ProviderEnded { reason } => bail!("Agent Run incomplete: {reason}"),
+            _ => bail!("Agent Run incomplete: {reason:?}"),
+        },
         AgentRunState::Terminal {
             terminal: AgentTerminalState::Cancelled { reason },
         } => bail!("Agent Run cancelled: {reason}"),
