@@ -1,5 +1,19 @@
 use super::*;
 
+// The Host can send a command before it has observed our terminal event.
+// Reject it without appending a command after the sealed Provider checkpoint.
+fn terminal_rejection(command: &AgentCommandEnvelope) -> ProviderCommandDisposition {
+    ProviderCommandDisposition {
+        command_id: command.command_id.clone(),
+        run_id: command.run_id.clone(),
+        outcome: ProviderCommandOutcome::Rejected {
+            code: AgentProtocolErrorCode::TerminalRun,
+            message: "Run is already terminal".to_owned(),
+        },
+        duplicate: false,
+    }
+}
+
 impl InternalGenericAgentProvider {
     pub(super) async fn apply_command(
         &self,
@@ -35,15 +49,7 @@ impl InternalGenericAgentProvider {
                         stored.validate().map_err(checkpoint_recovery_error)?.phase,
                         GenericCheckpointPhase::Terminal
                     ) {
-                        return Ok(ProviderCommandDisposition {
-                            command_id: command.command_id,
-                            run_id: command.run_id,
-                            outcome: ProviderCommandOutcome::Rejected {
-                                code: AgentProtocolErrorCode::TerminalRun,
-                                message: "Run is already terminal".to_owned(),
-                            },
-                            duplicate: false,
-                        });
+                        return Ok(terminal_rejection(&command));
                     }
                 }
                 return Err(AgentProtocolError::new(
@@ -63,7 +69,10 @@ impl InternalGenericAgentProvider {
             if let Some(error) = &run.checkpoint_error {
                 return Err(error.clone());
             }
-            if !run.terminal && run.stop_cause.load(Ordering::SeqCst) != RUN_STOP_RUNNING {
+            if run.terminal {
+                return Ok(terminal_rejection(&command));
+            }
+            if run.stop_cause.load(Ordering::SeqCst) != RUN_STOP_RUNNING {
                 return record_command(
                     &self.inner,
                     run,
@@ -76,17 +85,6 @@ impl InternalGenericAgentProvider {
             }
 
             match &command.payload {
-                AgentCommand::Cancel { .. } if run.terminal => {
-                    return record_command(
-                        &self.inner,
-                        run,
-                        &command,
-                        ProviderCommandOutcome::Rejected {
-                            code: AgentProtocolErrorCode::TerminalRun,
-                            message: "Run is already terminal".to_owned(),
-                        },
-                    );
-                }
                 AgentCommand::Cancel { reason } => {
                     if run
                         .stop_cause
@@ -117,17 +115,6 @@ impl InternalGenericAgentProvider {
                     run.cancel_command = Some((command.command_id.clone(), reason.clone()));
                     run.cancellation.cancel();
                     return Ok(disposition);
-                }
-                AgentCommand::Steer { .. } if run.terminal => {
-                    return record_command(
-                        &self.inner,
-                        run,
-                        &command,
-                        ProviderCommandOutcome::Rejected {
-                            code: AgentProtocolErrorCode::TerminalRun,
-                            message: "Run is already terminal".to_owned(),
-                        },
-                    );
                 }
                 AgentCommand::Steer { .. } if run.cancel_command.is_some() => {
                     return record_command(
@@ -233,17 +220,6 @@ impl InternalGenericAgentProvider {
                     let Some(request_id) = command.request_id.as_ref() else {
                         unreachable!("validated ResolveRequest always carries request_id")
                     };
-                    if run.terminal {
-                        return record_command(
-                            &self.inner,
-                            run,
-                            &command,
-                            ProviderCommandOutcome::Rejected {
-                                code: AgentProtocolErrorCode::TerminalRun,
-                                message: "Run is already terminal".to_owned(),
-                            },
-                        );
-                    }
                     if let RequestResolution::Input { content } = response {
                         if let Err(error) = agent_content_message(content) {
                             return record_command(
@@ -370,6 +346,9 @@ impl InternalGenericAgentProvider {
                             "run disappeared while resolving approval",
                         )
                     })?;
+                    if run.terminal {
+                        return Ok(terminal_rejection(&command));
+                    }
                     return record_command(
                         &self.inner,
                         run,
@@ -403,6 +382,9 @@ impl InternalGenericAgentProvider {
                 outcome: existing.outcome.clone(),
                 duplicate: true,
             });
+        }
+        if run.terminal {
+            return Ok(terminal_rejection(&command));
         }
         let Some(pending) = run.pending_approvals.get(&request_id) else {
             return record_command(
