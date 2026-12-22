@@ -594,8 +594,8 @@ mod context_planning_tests {
         assert_eq!(dispatch.max_output_tokens, Some(30));
     }
 
-    #[test]
-    fn unsupported_redraft_backend_gets_no_tool_definitions() {
+    #[tokio::test]
+    async fn unsupported_redraft_backend_gets_no_tool_definitions() {
         let (provider, _, _) = fixture();
         let request = request(&provider, RunLimits::default());
         let tools = [ModelToolDefinition {
@@ -620,6 +620,113 @@ mod context_planning_tests {
         assert!(model.tools.is_empty());
         assert!(!model.tool_calls_suppressed());
         model.validate().unwrap();
+        let input = ModelMessage::text(ModelRole::User, "question");
+        let projection = project_model_context(
+            &provider.inner,
+            &request,
+            mode.definitions,
+            None,
+            Some(input.clone()),
+            None,
+            ModelContextBudget {
+                redraft: Some(Redraft::after("short")),
+                ..ModelContextBudget::default()
+            },
+        )
+        .await
+        .unwrap();
+        assert_eq!(projection.messages.last(), Some(&input));
+        assert_eq!(projection.messages.first().unwrap().role, ModelRole::System);
+    }
+
+    #[tokio::test]
+    async fn budgeted_redraft_keeps_the_final_instruction_when_schemas_are_omitted() {
+        struct TailBackend;
+        #[async_trait]
+        impl ModelBackend for TailBackend {
+            fn descriptor(&self) -> ModelDescriptor {
+                ModelDescriptor {
+                    backend_id: "supports-tail".to_owned(),
+                    capabilities: ModelCapabilities {
+                        tool_calls: true,
+                        streaming: true,
+                        max_context_tokens: Some(8192),
+                        ..ModelCapabilities::default()
+                    },
+                    extensions: Default::default(),
+                }
+                .with_tool_suppression()
+            }
+
+            async fn start(
+                &self,
+                _: ModelRequest,
+                _: CancellationToken,
+            ) -> Result<ModelStream, ModelError> {
+                panic!("projection cannot dispatch a request")
+            }
+        }
+
+        for limits in [
+            RunLimits {
+                max_input_tokens: Some(4000),
+                ..RunLimits::default()
+            },
+            RunLimits {
+                max_cost: Some(MoneyAmount {
+                    currency: "USD".into(),
+                    microunits: 6000,
+                }),
+                ..RunLimits::default()
+            },
+        ] {
+            let journal = Arc::new(InMemoryAgentSessionJournalStore::default());
+            let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+            config.max_context_tokens = 8192;
+            config.reserved_output_tokens = 2048;
+            config.model_cost_policy =
+                Some(ModelCostPolicy::new("USD", 1_000_000, 1_000_000).unwrap());
+            let provider = InternalGenericAgentProvider::new_with_session_journal(
+                Arc::new(TailBackend),
+                config,
+                journal.clone(),
+                Arc::new(PlanningMeter { estimate: 900 }),
+            )
+            .unwrap();
+            let req = request(&provider, limits);
+            initial_projection(&provider, &req).await.unwrap();
+            let observation =
+                append_observation(&journal, &req, serde_json::json!({"items":["result"]})).await;
+            let definitions = [ModelToolDefinition {
+                name: "inspect".into(),
+                description: "Read".into(),
+                input_schema: serde_json::json!({"type":"object"}),
+            }];
+            let redraft = Some(Redraft::after("incomplete"));
+            let tools = RoundTools::new(&provider.inner, &req, &definitions, redraft);
+            assert!(tools.definitions.is_empty());
+            let projection = project_model_context(
+                &provider.inner,
+                &req,
+                tools.definitions,
+                None,
+                None,
+                None,
+                ModelContextBudget {
+                    redraft,
+                    ..ModelContextBudget::default()
+                },
+            )
+            .await
+            .unwrap();
+            let (last, history) = projection.messages.split_last().unwrap();
+            assert_eq!(last.role, ModelRole::System);
+            assert_eq!(history.last(), Some(&observation));
+            let retry = tools.request(&req, 3, &projection.messages, Some(2048));
+            assert!(!retry.tool_calls_suppressed());
+            assert!(retry.tools.is_empty());
+            retry.validate().unwrap();
+        }
     }
 
     #[test]
