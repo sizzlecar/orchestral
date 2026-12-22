@@ -397,8 +397,8 @@ filesystem read/write grants. File Tools retain their workspace-only restriction
 
 Process waits support `wait_mode: "completion"` to collect output until exit or the observation
 deadline, and `wait_mode: "output"` to return after a short pause in output. Non-TTY commands
-default to completion mode with an initial window of up to 60 seconds; empty non-TTY
-`write_stdin` polls default to 30 seconds. TTY sessions and input writes default to output mode,
+and empty non-TTY `write_stdin` polls default to completion mode with a window of up to
+60 seconds per call. TTY sessions and input writes default to output mode,
 with up to 10 seconds for an initial command and 5 seconds for a subsequent poll. Host bounds
 can shorten these windows. `yield_time_ms` overrides the window within the Host execution limit;
 reaching that window leaves the process running and returns its session ID.

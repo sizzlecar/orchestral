@@ -758,7 +758,7 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
 
     fn planning_contract(&self) -> Value {
         json!({
-            "contract": "orchestral.write-stdin-operation-planner/v2"
+            "contract": "orchestral.write-stdin-operation-planner/v3"
         })
     }
 
@@ -888,14 +888,7 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
             Ok(mode) => mode,
             Err(outcome) => return outcome,
         };
-        let wait = bounded_wait(
-            &execution.invocation.arguments,
-            bounds.max_timeout_ms,
-            match mode {
-                ExecWaitMode::Output => 5_000,
-                ExecWaitMode::Completion => 30_000,
-            },
-        );
+        let wait = poll_wait(&execution.invocation.arguments, bounds.max_timeout_ms, mode);
         let max_output_bytes =
             output_byte_limit(&execution.invocation.arguments, bounds.max_output_bytes);
         match self
@@ -1039,7 +1032,7 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
             name: "write_stdin".to_owned(),
             description: concat!(
                 "Send chars or omit for a poll. Returns new output and final status on exit. ",
-                "Non-TTY polls wait for completion (30s), TTY/input for output. ",
+                "Non-TTY polls wait for completion (60s), TTY/input for output. ",
                 "Use long polls for slow commands. Input may be undelivered if already exited."
             )
             .to_owned(),
@@ -1692,6 +1685,13 @@ fn command_wait(arguments: &Value, maximum_ms: Option<u64>, mode: ExecWaitMode) 
     )
 }
 
+fn poll_wait(arguments: &Value, maximum_ms: Option<u64>, mode: ExecWaitMode) -> Duration {
+    match mode {
+        ExecWaitMode::Completion => command_wait(arguments, maximum_ms, mode),
+        ExecWaitMode::Output => bounded_wait(arguments, maximum_ms, 5_000),
+    }
+}
+
 fn bounded_wait(arguments: &Value, maximum_ms: Option<u64>, default_ms: u64) -> Duration {
     let requested = arguments
         .get("yield_time_ms")
@@ -1967,7 +1967,7 @@ mod tests {
 
     #[test]
     fn command_wait_keeps_explicit_windows_and_interactions_within_host_limits() {
-        use super::{command_wait, wait_mode, ExecWaitMode};
+        use super::{command_wait, poll_wait, wait_mode, ExecWaitMode};
         use std::time::Duration;
 
         for (arguments, tty, has_input, expected_seconds) in [
@@ -1982,6 +1982,10 @@ mod tests {
                 command_wait(&arguments, None, mode),
                 Duration::from_secs(expected_seconds)
             );
+            assert_eq!(
+                poll_wait(&arguments, None, mode),
+                Duration::from_secs(if mode == ExecWaitMode::Output { 5 } else { 60 })
+            );
         }
         for (explicit, host_ms, expected_ms) in [
             (None, Some(130_000), 60_000),
@@ -1994,6 +1998,10 @@ mod tests {
                 explicit.map_or_else(|| json!({}), |value| json!({"yield_time_ms":value}));
             assert_eq!(
                 command_wait(&arguments, host_ms, ExecWaitMode::Completion),
+                Duration::from_millis(expected_ms)
+            );
+            assert_eq!(
+                poll_wait(&arguments, host_ms, ExecWaitMode::Completion),
                 Duration::from_millis(expected_ms)
             );
         }
