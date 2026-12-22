@@ -54,6 +54,7 @@ def sources():
         "meter.py",
         "session.py",
         "process_tree.py",
+        "workspace_trace.py",
         "peer_replay.py",
         "native_evidence.py",
         "score.py",

@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from meter import PRICES, digest, quote
+from workspace_trace import events
 
 
 def read_lines(path):
@@ -203,6 +204,10 @@ def paired(orch, peer, plan):
 
 
 def collect(root):
+    suite = json.loads(
+        (Path(__file__).resolve().parent.parent / "tasks.json").read_text()
+    )
+    inspect = {t["id"] for t in suite["tasks"] if t.get("inspect_first")}
     reports = sorted(root.glob("client-*/report.json"))
     if not reports:
         reports = [root / "report.json"]
@@ -251,11 +256,13 @@ def collect(root):
             turns = attempt["turns"]
             usage = tally(folder, len(turns), model, seen)
             versions.update(usage["versions"])
+            readonly_mutation = bool(key[0] in inspect and turns and events(folder, 1))
             patch = bool((attempt.get("verification") or {}).get("passed"))
             ok = (
                 attempt["status"] == "passed"
                 and patch
                 and not attempt["violations"]
+                and not readonly_mutation
                 and bool(turns)
                 and all(
                     t["exit_code"] == 0 and not t["timed_out"] and not t["output_limit"]
@@ -267,6 +274,7 @@ def collect(root):
                 "repetition": key[1],
                 "status": attempt["status"],
                 "patch": patch,
+                "inspection_mutation": readonly_mutation,
                 "automated": ok,
                 "timeout": any(t["timed_out"] for t in turns),
                 "ms": sum(t["elapsed_ms"] for t in turns),

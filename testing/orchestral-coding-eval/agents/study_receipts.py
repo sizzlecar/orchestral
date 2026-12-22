@@ -14,6 +14,7 @@ from exercises import HERE, practice, sha, snapshot
 from meter import CONTEXT, PRICES, digest
 from native_evidence import ledger_check
 from score import paired, quantile, read_lines, tally
+from workspace_trace import events
 
 SEED = 20261223
 DRAWS = 10_000
@@ -70,6 +71,7 @@ def collect(root, ledger_path):
             "session.py",
             "cargo-config.toml",
             "process_tree.py",
+            "workspace_trace.py",
         )
     }
     seen, versions, launches, sessions = set(), set(), set(), set()
@@ -142,7 +144,7 @@ def collect(root, ledger_path):
                 raise ValueError("request outside the registered budget")
             requests.extend(forwarded)
             folder = path / f"turn-{i}"
-            if read(folder / "delta.json") or turn["violations"]:
+            if read(folder / "delta.json") or turn["violations"] or events(meter, i):
                 raise ValueError("review outstanding workspace violation")
             phases.append(
                 {

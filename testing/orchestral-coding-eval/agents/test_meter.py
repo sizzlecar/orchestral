@@ -15,6 +15,7 @@ from meter import Meter, digest, observed, quote, reserve
 from native import environment
 from score import paired, quantile, success_rates, summarize, tally
 from session import record_session
+from workspace_trace import events
 
 MODEL = "gpt-6-luna"
 USAGE = {
@@ -73,13 +74,18 @@ class MeterTest(unittest.TestCase):
             rows.append({"type": "compaction", "id": f"c{i}", "parentId": str(i)})
             path.write_text("".join(json.dumps(r) + "\n" for r in rows))
             record_session(
-                self.state, "pi", self.root, self.root, ["inspect", "proceed"][:i]
+                self.state,
+                "pi",
+                self.root,
+                self.root,
+                ["inspect", "proceed"][:i],
+                "a" * 64,
             )
         rows[0]["id"] = "different"
         path.write_text("".join(json.dumps(r) + "\n" for r in rows))
         with self.assertRaisesRegex(ValueError, "did not resume"):
             record_session(
-                self.state, "pi", self.root, self.root, ["inspect", "proceed"]
+                self.state, "pi", self.root, self.root, ["inspect", "proceed"], "b" * 64
             )
 
     def test_only_complete_final_text_counts_as_delivery(self):
@@ -167,6 +173,7 @@ class MeterTest(unittest.TestCase):
         )
         return meter
 
+    @unittest.skipUnless(sys.platform == "darwin", "native macOS metering process")
     def test_parent_shutdown_blocks_new_work_but_preserves_upstream_receipt(self):
         # An actual child process with mocked upstream, no API traffic. Closing the
         # parent pipe is also what the evaluator's process group timeout does.
@@ -230,6 +237,9 @@ with patch("meter.http.client.HTTPSConnection") as transport:
                     break
                 time.sleep(0.02)
             self.assertTrue((self.root / "upstream-started").exists())
+            scratch = self.root / "transient"
+            scratch.write_text("modified, then removed")
+            scratch.unlink()
             client.close()
             child.stdin.close()
             for _ in range(100):
@@ -237,6 +247,7 @@ with patch("meter.http.client.HTTPSConnection") as transport:
                     break
                 time.sleep(0.02)
             self.assertTrue(path.with_suffix(".session").exists())
+            self.assertIn(".", [e["path"] for e in events(self.state, 1)])
             (self.root / "release").touch()
             self.assertEqual(child.wait(timeout=4), 1)
             self.assertEqual(child.stderr.read(), b"")

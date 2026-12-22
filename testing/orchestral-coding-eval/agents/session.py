@@ -57,7 +57,7 @@ def session_trace(client, home, root):
     return session, users, sum("compaction" in r["type"] for r in payloads)
 
 
-def record_session(state, client, home, root, prompts):
+def record_session(state, client, home, root, prompts, workspace):
     session, users, compactions = session_trace(client, home, root)
     if (
         not session
@@ -70,6 +70,7 @@ def record_session(state, client, home, root, prompts):
         raise ValueError("native user instructions differ")
     receipt = {
         "session": digest(session),
+        "workspace_sha256": workspace,
         "prompts": [digest(p) for p in prompts],
         "compactions": compactions,
     }

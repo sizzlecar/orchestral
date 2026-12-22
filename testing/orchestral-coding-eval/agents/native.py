@@ -17,6 +17,7 @@ from pathlib import Path
 from meter import CONTEXT, PRICES, Meter
 from process_tree import ClientTree
 from session import record_session
+from workspace_trace import WorkspaceTrace, record
 
 CLIENTS = ("orch", "pi", "opencode")
 
@@ -370,6 +371,7 @@ def invoke(args, tmp):
                 "session.py",
                 "cargo-config.toml",
                 "process_tree.py",
+                "workspace_trace.py",
             ]
         },
     }
@@ -439,16 +441,19 @@ def serve(args):
     options = json.loads(args.settings.read_text())
     prompts = json.loads((state / "prompts.json").read_text())
     home = Path(os.environ["ORCHESTRAL_HOME"]).resolve(strict=True)
-    with Meter(
-        args.port,
-        provider_key(),
-        options["model"],
-        args.evidence,
-        args.settings.parent / "ledger.jsonl",
-        options["cap"],
-        options["limits"],
-        prompts,
-    ) as server:
+    with (
+        Meter(
+            args.port,
+            provider_key(),
+            options["model"],
+            args.evidence,
+            args.settings.parent / "ledger.jsonl",
+            options["cap"],
+            options["limits"],
+            prompts,
+        ) as server,
+        WorkspaceTrace(Path.cwd()) as trace,
+    ):
         thread = threading.Thread(
             target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
         )
@@ -465,7 +470,8 @@ def serve(args):
             try:
                 killed = clients.close()
                 # The grader can move the workspace as soon as the client exits.
-                record_session(state, args.name, home, Path.cwd(), prompts)
+                workspace = record(args.evidence, trace)
+                record_session(state, args.name, home, Path.cwd(), prompts, workspace)
             finally:
                 server.shutdown()
                 thread.join()

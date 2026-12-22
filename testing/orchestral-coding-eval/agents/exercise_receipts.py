@@ -7,6 +7,7 @@ from pathlib import Path
 import exercises
 from exercises import HOLDOUT, holdout, limits, plan, practice, sha
 from score import read_lines, tally
+from workspace_trace import events
 
 
 def read(path):
@@ -117,6 +118,13 @@ def collect(root, folder=None):
         ):
             raise ValueError("different model, client build or native launcher")
         turns = result["turns"]
+        for i, turn in enumerate(turns, 1):
+            task = cases[name]
+            readonly = task.get("family") in exercises.READ_ONLY or (
+                i == 1 and task.get("mode") in {"long", "change"}
+            )
+            if readonly and events(meter, i) and not turn["violations"]:
+                raise ValueError("unreported inspection mutation")
         usage = tally(meter, len(turns), contract["model"], seen)
         versions.update(usage["versions"])
         logs = [read_lines(meter / f"turn-{i}.jsonl") for i in range(1, len(turns) + 1)]
