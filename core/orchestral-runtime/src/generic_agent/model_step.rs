@@ -67,6 +67,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         }
     };
     let mut repeated_errors = RepeatedErrors::default();
+    let mut corrected_unknown_tool = false;
     let model_step_limit = inner
         .config
         .continuation
@@ -807,48 +808,65 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         );
                         return;
                     }
-                    if let Err(failure) =
-                        preflight_calls(&inner, &unresolved, &parsed_calls, run_skills.is_some())
-                            .await
-                    {
-                        emit_failure(&inner, &request, &user_message, failure);
-                        return;
-                    }
                     if repeated_errors.would_repeat(&assistant_message) {
                         emit_failure(&inner, &request, &user_message, agent_failure("tool_no_progress",
                             "Repeated identical non-retryable Tool errors. Inspect the last result and change the approach before continuing.", false));
                         return;
                     }
-                    let yield_requested = CancellationToken::new();
-                    let batch = execute_tool_batch(ToolBatchRequest {
-                        inner: inner.clone(),
-                        request: request.clone(),
-                        user_message: user_message.clone(),
-                        run_skills: run_skills.clone(),
-                        round,
-                        model_request_id: model_request.request_id.clone(),
-                        observations: crate::tool_runtime::ModelToolObservations::from_messages(
-                            &model_request.messages,
-                        ),
-                        parsed_calls,
-                        cancellation: cancellation.clone(),
-                        yield_requested: yield_requested.clone(),
-                        tool_call_count,
-                        tool_call_limit,
-                        last_response: last_response.clone(),
-                        total_usage: total_usage.clone(),
-                        has_usage,
-                        started_event_id: started_event_id.clone(),
-                    });
-                    tokio::pin!(batch);
-                    let batch = tokio::select! {
-                        result = &mut batch => result,
-                        _ = steer_updates.changed() => {
-                            // Keep the dispatched future alive so its effects
-                            // are observed and journaled. Cooperative waits
-                            // return promptly without cancelling the process.
-                            yield_requested.cancel();
-                            batch.await
+                    let batch = match preflight_calls(
+                        &inner,
+                        &unresolved,
+                        &run_id,
+                        &parsed_calls,
+                        run_skills.is_some(),
+                    )
+                    .await
+                    {
+                        Err(failure)
+                            if failure.code == "tool_not_found" && !corrected_unknown_tool =>
+                        {
+                            corrected_unknown_tool = true;
+                            batch_policy::rejected_batch(&parsed_calls, &failure, tool_call_count)
+                        }
+                        Err(failure) => {
+                            emit_failure(&inner, &request, &user_message, failure);
+                            return;
+                        }
+                        Ok(needs_observations) => {
+                            let yield_requested = CancellationToken::new();
+                            let batch = execute_tool_batch(ToolBatchRequest {
+                                inner: inner.clone(),
+                                request: request.clone(),
+                                user_message: user_message.clone(),
+                                run_skills: run_skills.clone(),
+                                round,
+                                model_request_id: model_request.request_id.clone(),
+                                observations: needs_observations.then(|| {
+                                    crate::tool_runtime::ModelToolObservations::from_messages(
+                                        &model_request.messages,
+                                    )
+                                }),
+                                parsed_calls,
+                                cancellation: cancellation.clone(),
+                                yield_requested: yield_requested.clone(),
+                                tool_call_count,
+                                tool_call_limit,
+                                last_response: last_response.clone(),
+                                total_usage: total_usage.clone(),
+                                has_usage,
+                                started_event_id: started_event_id.clone(),
+                            });
+                            tokio::pin!(batch);
+                            tokio::select! {
+                                result = &mut batch => result,
+                                _ = steer_updates.changed() => {
+                                    // Keep the dispatched future alive so its effects
+                                    // are observed and journaled. Cooperative waits
+                                    // return promptly without cancelling the process.
+                                    yield_requested.cancel();
+                                    batch.await
+                                }
+                            }
                         }
                     };
                     let ToolBatchExecution::Completed {

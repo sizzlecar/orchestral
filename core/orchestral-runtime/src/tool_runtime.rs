@@ -592,6 +592,12 @@ pub trait AgentToolRuntime: Send + Sync {
         Ok(output.clone())
     }
 
+    /// Whether the batch must verify prior model-visible reads before dispatch.
+    /// Custom runtimes retain full verification unless they explicitly opt out.
+    fn requires_model_observations(&self, _invocation: &ToolInvocation) -> bool {
+        true
+    }
+
     async fn freeze_model_observations(
         &self,
         _run_id: &RunId,
@@ -2311,6 +2317,13 @@ where
         output: &serde_json::Value,
     ) -> Result<serde_json::Value, ToolRuntimeError> {
         GuardedToolRuntime::project_model_output(self, invocation, output)
+    }
+
+    fn requires_model_observations(&self, invocation: &ToolInvocation) -> bool {
+        match self.registered_tool(&invocation.tool_id) {
+            Ok(Some(tool)) => tool.executor.requires_observed_arguments(invocation),
+            _ => true,
+        }
     }
 
     async fn freeze_model_observations(

@@ -60,6 +60,33 @@ pub(super) async fn activate_recovery(
     )
     .await
     .map_err(session_context_recovery_error)?;
+    let batch = match &continuation {
+        GenericRecoveryContinuation::Input {
+            round,
+            observation,
+            call,
+            ..
+        }
+        | GenericRecoveryContinuation::Approval {
+            round,
+            observation,
+            call,
+            ..
+        } if observation.tool_calls.len() > 1 => {
+            let batch = recovery_batch::collect(
+                &inner,
+                &run_id,
+                *round,
+                observation,
+                Some(&call.call_id),
+                &run.durable_events,
+            )
+            .await?;
+            seed.tool_call_count = seed.tool_call_count.saturating_add(batch.count);
+            Some(batch)
+        }
+        _ => None,
+    };
     let mut session_exchange_committed = false;
     if let GenericRecoveryContinuation::Input {
         round,
@@ -72,7 +99,7 @@ pub(super) async fn activate_recovery(
         ..
     } = &continuation
     {
-        let expected_exchange = resolved_response
+        let mut expected_exchange = resolved_response
             .as_ref()
             .map(|response| {
                 input_resolution_result(&response.resolution).map(|result| {
@@ -81,13 +108,17 @@ pub(super) async fn activate_recovery(
             })
             .transpose()
             .map_err(checkpoint_stream_error)?;
+        let mut artifacts = Vec::new();
+        if let Some(messages) = &mut expected_exchange {
+            recovery_batch::expand(batch.as_ref(), messages, &mut artifacts);
+        }
         let session_exchange_seq = recovered_tool_exchange_committed(
             &inner,
             &request,
             *round,
             request_id,
             expected_exchange.as_ref(),
-            &[],
+            &artifacts,
             observation.usage.as_ref(),
         )
         .await?;
@@ -96,7 +127,7 @@ pub(super) async fn activate_recovery(
             let (assistant, tool) = expected_exchange
                 .as_ref()
                 .expect("a committed input exchange has a private resolved response");
-            if !model_messages.ends_with(&[assistant.clone(), tool.clone()]) {
+            if !crate::session_context::ends_with_exchange(&model_messages, assistant, tool) {
                 return Err(AgentProtocolError::new(
                     AgentProtocolErrorCode::InvalidDigest,
                     "recovered Session input exchange is not the final projected context",
@@ -153,7 +184,7 @@ pub(super) async fn activate_recovery(
             },
         )
         .await?;
-        let expected_exchange = match resolved_response.as_ref() {
+        let mut expected_exchange = match resolved_response.as_ref() {
             Some(resolution) => recovered_approval_exchange_messages(
                 &inner,
                 &run_id,
@@ -165,11 +196,14 @@ pub(super) async fn activate_recovery(
             )?,
             None => None,
         };
-        let expected_retained_artifacts = prepared
+        let mut expected_retained_artifacts = prepared
             .replayed_outcome
             .as_ref()
             .map(retained_artifacts_for_outcome)
             .unwrap_or_default();
+        if let Some(messages) = &mut expected_exchange {
+            recovery_batch::expand(batch.as_ref(), messages, &mut expected_retained_artifacts);
+        }
         let session_exchange_seq = recovered_tool_exchange_committed(
             &inner,
             &request,
@@ -185,7 +219,7 @@ pub(super) async fn activate_recovery(
             let (assistant, tool) = expected_exchange
                 .as_ref()
                 .expect("a committed approval exchange has a recoverable durable result");
-            if !model_messages.ends_with(&[assistant.clone(), tool.clone()]) {
+            if !crate::session_context::ends_with_exchange(&model_messages, assistant, tool) {
                 return Err(AgentProtocolError::new(
                     AgentProtocolErrorCode::InvalidDigest,
                     "recovered Session approval exchange is not the final projected context",
@@ -296,7 +330,7 @@ pub(super) async fn activate_recovery(
             else {
                 unreachable!("recovered Skill exchange shape was checked");
             };
-            if !model_messages.ends_with(&[assistant.clone(), tool.clone()]) {
+            if !crate::session_context::ends_with_exchange(&model_messages, assistant, tool) {
                 return Err(AgentProtocolError::new(
                     AgentProtocolErrorCode::InvalidDigest,
                     "recovered Skill exchange is not the final projected Session context",
@@ -406,7 +440,7 @@ pub(super) async fn activate_recovery(
         session_exchange_committed = session_exchange_seq.is_some();
         if session_exchange_seq.is_some() {
             let (assistant, tool) = &expected_exchange;
-            if !model_messages.ends_with(&[assistant.clone(), tool.clone()]) {
+            if !crate::session_context::ends_with_exchange(&model_messages, assistant, tool) {
                 return Err(AgentProtocolError::new(
                     AgentProtocolErrorCode::InvalidDigest,
                     "recovered Workflow exchange is not the final projected Session context",
@@ -451,7 +485,7 @@ pub(super) async fn activate_recovery(
             else {
                 unreachable!("recovered Tool exchange shape was checked");
             };
-            if !model_messages.ends_with(&[assistant.clone(), tool.clone()]) {
+            if !crate::session_context::ends_with_exchange(&model_messages, assistant, tool) {
                 return Err(AgentProtocolError::new(
                     AgentProtocolErrorCode::InvalidDigest,
                     "recovered direct Tool exchange is not the final projected context",
@@ -505,6 +539,7 @@ pub(super) async fn activate_recovery(
             session_exchange_committed = true;
         }
     }
+    effect_guard::record_lost_processes(&inner, &request).await?;
     let install_result = {
         let mut state = inner
             .state
@@ -560,6 +595,7 @@ pub(super) async fn activate_recovery(
     }
 
     spawn_recovered_continuation(RecoveryDispatch {
+        batch,
         inner,
         request,
         user_message,

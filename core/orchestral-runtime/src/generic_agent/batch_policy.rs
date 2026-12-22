@@ -3,9 +3,11 @@ use super::*;
 pub(super) async fn preflight_calls(
     inner: &GenericInner,
     unresolved: &effect_guard::UnresolvedEffects,
+    run_id: &RunId,
     calls: &[(PendingModelToolCall, serde_json::Value)],
     skills_available: bool,
-) -> Result<(), AgentFailure> {
+) -> Result<bool, AgentFailure> {
+    let mut needs_observations = false;
     for (call, arguments) in calls {
         match call.name.as_str() {
             REQUEST_INPUT_TOOL_NAME => {
@@ -25,7 +27,30 @@ pub(super) async fn preflight_calls(
                     false,
                 ))
             }
-            SKILL_READ_TOOL_NAME | WORKFLOW_TOOL_NAME => continue,
+            SKILL_READ_TOOL_NAME => continue,
+            WORKFLOW_TOOL_NAME => {
+                if inner
+                    .tools
+                    .as_ref()
+                    .and_then(|tools| tools.workflow.as_ref())
+                    .is_none()
+                {
+                    return Err(agent_failure(
+                        "workflow_unavailable",
+                        "the Host has no bound Workflow strategy",
+                        false,
+                    ));
+                }
+                // Workflow owns its model attempt and reserves a variable
+                // number of inner calls. Its durable start fence is singular.
+                if calls.len() != 1 {
+                    return Err(agent_failure(
+                        "workflow_batch_invalid",
+                        "submit Workflow as the only Tool in this model step",
+                        false,
+                    ));
+                }
+            }
             name => {
                 let tools = inner.tools.as_ref().ok_or_else(|| {
                     agent_failure(
@@ -34,27 +59,65 @@ pub(super) async fn preflight_calls(
                         false,
                     )
                 })?;
-                if tools
-                    .runtime
-                    .resolve_tool_id(name)
-                    .map_err(|error| {
-                        agent_failure("tool_runtime_unavailable", error.to_string(), true)
-                    })?
-                    .is_none()
-                {
-                    return Err(agent_failure(
-                        "tool_not_found",
-                        format!("model requested an unknown Tool: {name}"),
-                        false,
-                    ));
-                }
+                let Some(tool_id) = tools.runtime.resolve_tool_id(name).map_err(|error| {
+                    agent_failure("tool_runtime_unavailable", error.to_string(), true)
+                })?
+                else {
+                    return Err(unknown_tool(name));
+                };
+                needs_observations |= tools.runtime.requires_model_observations(&ToolInvocation {
+                    run_id: run_id.clone(),
+                    call_id: ToolCallId::new(call.call_id.as_str()),
+                    tool_id,
+                    arguments: arguments.clone(),
+                });
                 unresolved
                     .check(tools.runtime.as_ref(), name, arguments)
                     .await?;
             }
         }
     }
-    Ok(())
+    Ok(needs_observations)
+}
+
+pub(super) fn unknown_tool(name: &str) -> AgentFailure {
+    agent_failure(
+        "tool_not_found",
+        format!("model requested an unknown Tool: {name}"),
+        false,
+    )
+}
+
+pub(super) fn rejected_call(call_id: &ModelToolCallId, failure: &AgentFailure) -> ModelContent {
+    let message = format!(
+        "{}. No calls in this batch ran. Choose from the available tools and correct the batch.",
+        failure.message
+    );
+    ModelContent::ToolResult {
+        call_id: call_id.clone(),
+        result: serde_json::json!({"status":"rejected","code":failure.code,"message":message}),
+        is_error: true,
+    }
+}
+
+/// Return one paired rejection for every proposed call. No tool has run, and
+/// the next request still passes through normal model and budget accounting.
+pub(super) fn rejected_batch(
+    calls: &[(PendingModelToolCall, serde_json::Value)],
+    failure: &AgentFailure,
+    tool_call_count: u64,
+) -> ToolBatchExecution {
+    let tool_results = calls
+        .iter()
+        .map(|(call, _)| rejected_call(&call.call_id, failure))
+        .collect();
+    ToolBatchExecution::Completed {
+        tool_results,
+        tool_call_count,
+        retained_artifacts: Vec::new(),
+        supporting_event_ids: Vec::new(),
+        failure: None,
+    }
 }
 
 /// Compare semantic calls and errors, ignoring per-attempt call IDs.

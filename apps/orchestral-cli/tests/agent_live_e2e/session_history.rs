@@ -580,17 +580,49 @@ fn interrupted_session_reconciles_open_model_attempt_and_continues_without_repea
 
 #[test]
 fn resume_answers_a_recovered_input_request_in_the_original_run() {
+    recover_input_request(false);
+}
+
+#[test]
+fn resume_preserves_prior_writes_and_skips_unstarted_calls_around_pending_input() {
+    recover_input_request(true);
+}
+
+fn recover_input_request(batch: bool) {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("session-input");
     let (endpoint, server) = spawn_fixture_http_server(vec![
-        Box::new(|_| {
+        Box::new(move |_| {
+            if batch {
+                return batch_response(&[
+                    (
+                        "create",
+                        "file_write",
+                        json!({"path":"before.txt","mode":"create","content":"saved"}),
+                    ),
+                    (
+                        "choose-scope",
+                        "orchestral_request_input",
+                        json!({"prompt":"Which package should be inspected?"}),
+                    ),
+                    (
+                        "later",
+                        "file_write",
+                        json!({"path":"after.txt","mode":"create","content":"skipped"}),
+                    ),
+                ]);
+            }
             openai_tool_response(
                 "choose-scope",
                 "orchestral_request_input",
                 json!({"prompt":"Which package should be inspected?"}),
             )
         }),
-        Box::new(|request| {
+        Box::new(move |request| {
+            if batch {
+                let messages = request.body["messages"].to_string();
+                assert!(messages.contains("before.txt") && messages.contains("batch_interrupted"));
+            }
             assert!(request.body["messages"]
                 .to_string()
                 .contains("Inspect the parser package"));
@@ -610,6 +642,13 @@ fn resume_answers_a_recovered_input_request_in_the_original_run() {
     let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
     assert!(output.status.success(), "{}", output.stderr_text());
     assert_eq!(output.stdout_text().trim(), "RECOVERED_INPUT_APPLIED");
+    if batch {
+        assert_eq!(
+            fs::read_to_string(workspace.path("before.txt")).unwrap(),
+            "saved"
+        );
+        assert!(!workspace.path("after.txt").exists());
+    }
     assert_eq!(server.join().unwrap().len(), 2);
     assert_eq!(
         browse(&workspace, &["show", "input-session"])["summary"]["run_count"],
@@ -698,11 +737,108 @@ fn batch_response(calls: &[(&str, &str, Value)]) -> FixtureHttpResponse {
 }
 
 #[test]
-fn batch_preflight_rejects_unknown_tools_and_insufficient_budget_before_writes() {
+fn repeated_reads_keep_one_visible_body_and_confirm_edits_with_fresh_content() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("repeated-read");
+    workspace.disable_exec();
+    fs::write(workspace.path("note.txt"), "original line\n".repeat(128)).unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| openai_tool_response("first", "file_read", json!({"path":"note.txt"}))),
+        Box::new(|_| openai_tool_response("second", "file_read", json!({"path":"note.txt"}))),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            assert_eq!(results.len(), 2);
+            assert!(results[0]["result"]["content"]
+                .as_str()
+                .unwrap()
+                .contains("original line"));
+            assert_eq!(
+                results[1]["result"]["content_unchanged_since_full_read"],
+                true
+            );
+            assert!(results[1]["result"].get("content").is_none());
+            openai_tool_response(
+                "replace",
+                "file_write",
+                json!({"path":"note.txt","mode":"replace","content":"updated line\n".repeat(128)}),
+            )
+        }),
+        Box::new(|_| openai_tool_response("third", "file_read", json!({"path":"note.txt"}))),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            assert_eq!(
+                results[3]["result"]["content"],
+                "updated line\n".repeat(128)
+            );
+            openai_text_response("Verified")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let result = run_to_completion(
+        local_default_agent_command(&workspace, "reads", "Update note", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(result.status.success(), "{}", result.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 5);
+    assert_eq!(
+        payload_count(&session_records(&workspace), "tool_exchange_committed"),
+        4
+    );
+}
+
+#[test]
+fn unknown_tool_allows_one_correction_without_dispatching_siblings() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("correct-missing-tool");
+    workspace.disable_exec();
+    fs::write(workspace.path("note.txt"), "original").unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            batch_response(&[
+                (
+                    "create",
+                    "file_write",
+                    json!({"path":"unwanted.txt","mode":"create","content":"new"}),
+                ),
+                ("inspect", "missing_tool", json!({"path":"note.txt"})),
+            ])
+        }),
+        Box::new(|request| {
+            assert!(request.body["messages"]
+                .to_string()
+                .contains("tool_not_found"));
+            openai_tool_response("correct", "file_read", json!({"path":"note.txt"}))
+        }),
+        Box::new(|request| {
+            assert!(request.body["messages"].to_string().contains("original"));
+            openai_tool_response(
+                "replace",
+                "file_write",
+                json!({"path":"note.txt","mode":"replace","content":"verified edit"}),
+            )
+        }),
+        Box::new(|_| openai_text_response("Edited")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let result = run_to_completion(
+        local_default_agent_command(&workspace, "correct", "Edit note", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(result.status.success(), "{}", result.stderr_text());
+    assert!(!workspace.path("unwanted.txt").exists());
+    assert_eq!(
+        fs::read_to_string(workspace.path("note.txt")).unwrap(),
+        "verified edit"
+    );
+    assert_eq!(server.join().unwrap().len(), 4);
+}
+
+#[test]
+fn batch_preflight_rejects_unavailable_workflows_and_insufficient_budget_before_writes() {
     let _guard = local_e2e_guard();
     for (limit, second, reason) in [
         (1, "file_read", "ToolCalls"),
-        (2, "missing_tool", "tool_not_found"),
+        (2, "orchestral_workflow", "workflow_unavailable"),
     ] {
         let workspace = TestWorkspace::new("preflight");
         workspace.disable_exec();
@@ -811,7 +947,10 @@ fn unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("unresolved-retry");
     let args = json!({"cmd":"echo once >> counter.txt; echo entered > entered.txt; sleep 2","yield_time_ms":4000});
-    let original = args.clone();
+    let mut original = args.clone();
+    original["yield_time_ms"] = json!(5000);
+    original["max_output_tokens"] = json!(1024);
+    original["wait_mode"] = json!("completion");
     let (endpoint, server) = spawn_fixture_http_server(vec![
         Box::new(move |_| openai_tool_response("initial", "exec_command", original.clone())),
         Box::new(move |request| {
@@ -839,6 +978,124 @@ fn unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart() {
     assert_eq!(
         fs::read_to_string(workspace.path("counter.txt")).unwrap(),
         "once\n"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn host_death_terminates_a_live_command_and_guards_its_effect_after_restart() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("live-process-restart");
+    workspace.rewrite_config(|config| {
+        config["agent"]["model_retry"] = serde_yaml::to_value(
+            json!({"max_retries": 3, "base_delay_ms": 30000, "max_delay_ms": 30000}),
+        )
+        .unwrap();
+    });
+    let marker = workspace.path("entered.txt");
+    let args = json!({"cmd":"echo once >> counter.txt; sleep 1; echo late > orphan.txt","yield_time_ms":100});
+    let original = args.clone();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(move |_| openai_tool_response("initial", "exec_command", original.clone())),
+        Box::new(move |request| {
+            assert!(request.body["messages"].to_string().contains("session_id"));
+            fs::write(&marker, "observed").unwrap();
+            FixtureHttpResponse {
+                status: "429 Too Many Requests",
+                repeat_handler: false,
+                content_type: "application/json",
+                body: br#"{"error":{"message":"temporary rate limit"}}"#.to_vec(),
+            }
+        }),
+        Box::new(move |request| {
+            assert!(request.body["messages"]
+                .to_string()
+                .contains("unresolved Tool effect"));
+            openai_tool_response("repeat", "exec_command", args.clone())
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    interrupt_after_effect(&workspace);
+    thread::sleep(Duration::from_millis(1100));
+    assert!(!workspace.path("orphan.txt").exists());
+    let result = run_to_completion(
+        resume_command(&workspace, "interrupted", "continue"),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(
+        result.stderr_text().contains("tool_effect_unresolved"),
+        "{}",
+        result.stderr_text()
+    );
+    assert_eq!(server.join().unwrap().len(), 3);
+    assert_eq!(
+        fs::read_to_string(workspace.path("counter.txt")).unwrap(),
+        "once\n"
+    );
+    assert_eq!(
+        payload_count(&session_records(&workspace), "effect_uncertainty_committed"),
+        1
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_terminal_poll_clears_the_live_session_before_restart() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("completed-poll");
+    workspace.rewrite_config(|config| {
+        config["agent"]["model_retry"] = serde_yaml::to_value(
+            json!({"max_retries":3,"base_delay_ms":30000,"max_delay_ms":30000}),
+        )
+        .unwrap();
+    });
+    let marker = workspace.path("entered.txt");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            openai_tool_response(
+                "start",
+                "exec_command",
+                json!({"cmd":"sleep 0.5; echo done","yield_time_ms":50}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let id = results[0]["result"]["session_id"].as_u64().unwrap();
+            openai_tool_response(
+                "poll",
+                "write_stdin",
+                json!({"session_id":id,"chars":"","yield_time_ms":3000}),
+            )
+        }),
+        Box::new(move |request| {
+            let results = model_tool_result_envelopes(&request.body);
+            assert_eq!(results[1]["result"]["exit_code"], 0);
+            fs::write(&marker, "finished").unwrap();
+            FixtureHttpResponse {
+                status: "429 Too Many Requests",
+                repeat_handler: false,
+                content_type: "application/json",
+                body: br#"{"error":{"message":"temporary rate limit"}}"#.to_vec(),
+            }
+        }),
+        Box::new(|request| {
+            assert!(!request.body["messages"]
+                .to_string()
+                .contains("unresolved Tool effect"));
+            openai_text_response("Confirmed")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    interrupt_after_effect(&workspace);
+    let result = run_to_completion(
+        resume_command(&workspace, "interrupted", "continue"),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(result.status.success(), "{}", result.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 4);
+    assert_eq!(
+        payload_count(&session_records(&workspace), "effect_uncertainty_committed"),
+        0
     );
 }
 

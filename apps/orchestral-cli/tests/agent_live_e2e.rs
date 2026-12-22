@@ -467,9 +467,15 @@ fn tui_pty_resolves_input_and_approval_then_cancels_another_run() {
 fn tui_pty_restores_terminal_after_agent_failure() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("tui-failure");
-    let (model_endpoint, model_server) = spawn_fixture_http_server(vec![Box::new(|_| {
-        openai_tool_response("unknown-call", "not_a_registered_tool", json!({}))
-    })]);
+    let (model_endpoint, model_server) = spawn_fixture_http_server(vec![
+        Box::new(|_| openai_tool_response("first-unknown", "not_a_registered_tool", json!({}))),
+        Box::new(|request| {
+            assert!(request.body["messages"]
+                .to_string()
+                .contains("tool_not_found"));
+            openai_tool_response("unknown-call", "not_a_registered_tool", json!({}))
+        }),
+    ]);
     workspace.configure_local_openai(&model_endpoint);
 
     let mut tui = PtyHarness::spawn(local_tui_command(
@@ -491,7 +497,7 @@ fn tui_pty_restores_terminal_after_agent_failure() {
             .join()
             .expect("join failure model server")
             .len(),
-        1
+        2
     );
 }
 

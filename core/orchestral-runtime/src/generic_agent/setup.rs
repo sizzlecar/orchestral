@@ -183,7 +183,7 @@ pub(super) fn skill_read_definition() -> ModelToolDefinition {
 pub(super) fn workflow_tool_definition() -> ModelToolDefinition {
     ModelToolDefinition {
         name: WORKFLOW_TOOL_NAME.to_owned(),
-        description: "Execute a dependency-aware workflow for a complex task. Prefer a direct answer or one ordinary Tool for simple work.".to_owned(),
+        description: "Execute a dependency-aware workflow for a complex task. Submit it as the only Tool in this step. Prefer a direct answer or one ordinary Tool for simple work.".to_owned(),
         input_schema: serde_json::json!({
             "type": "object",
             "required": ["plan"],

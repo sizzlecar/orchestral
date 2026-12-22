@@ -541,6 +541,7 @@ pub(super) async fn resume_observed_approval(
     committed_response: Option<ApprovalResponse>,
     resolved_response: Option<ApprovalResponse>,
     session_exchange_committed: bool,
+    batch: Option<recovery_batch::Batch>,
     response: Option<oneshot::Receiver<ApprovalResponse>>,
 ) {
     let run_id = request.run.spec.run_id.clone();
@@ -702,6 +703,7 @@ pub(super) async fn resume_observed_approval(
         call,
         arguments,
         guarded,
+        batch,
     )
     .await;
 }

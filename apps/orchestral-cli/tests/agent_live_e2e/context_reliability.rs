@@ -216,6 +216,12 @@ fn default_summary_capacity_adapts_to_context_before_the_next_tool_round() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("default-summary-pressure");
     configure_pressure(&workspace);
+    // Use distinct reads so the second body really contributes to pressure.
+    fs::write(
+        workspace.path("another.txt"),
+        "record=independent_input_row;".repeat(520),
+    )
+    .unwrap();
     workspace.rewrite_config(|config| {
         // Exercise the product default, whose character ceiling is larger
         // than the remaining input space of this small context window.
@@ -229,7 +235,7 @@ fn default_summary_capacity_adapts_to_context_before_the_next_tool_round() {
             openai_tool_response("inspect-first", "file_read", json!({"path": "dataset.txt"}))
         }),
         Box::new(|_| {
-            openai_tool_response("inspect-again", "file_read", json!({"path": "dataset.txt"}))
+            openai_tool_response("inspect-other", "file_read", json!({"path": "another.txt"}))
         }),
         Box::new(|request| {
             let context = model_request_text(&request.body);

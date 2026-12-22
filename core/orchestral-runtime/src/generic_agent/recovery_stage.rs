@@ -44,70 +44,68 @@ pub(super) fn stage_observed_recovery(
     observation: GenericModelObservation,
     recovery_events: Vec<AgentEventDraft>,
 ) -> Result<AgentRecovery, AgentProtocolError> {
-    if observation.tool_calls.len() > 1
-        && matches!(
-            observation.finish_reason,
-            ModelFinishReason::ToolCalls | ModelFinishReason::Stop
-        )
-        && observation.tool_calls.iter().all(|call| {
-            call.ended
-                && !matches!(
-                    call.name.as_str(),
-                    SKILL_READ_TOOL_NAME | WORKFLOW_TOOL_NAME | REQUEST_INPUT_TOOL_NAME
-                )
-        })
-    {
-        // Pending approvals and accepted controls need their own resolution.
-        // Never close them as if they were ordinary direct Tool calls.
-        let (_, queued, pending) =
-            reconstruct_recovery_commands(&stored.records, &recovery_events)?;
-        if !queued.is_empty() || !pending.is_empty() || recovery_events.iter().any(|event| {
-            matches!(&event.payload, AgentEvent::RequestOpened { request } if observation.tool_calls.iter().any(|call|
-                request.request_id == approval_request_id(stored.registration.run_id(), round, &call.call_id)))
-        }) {
-            return Err(AgentProtocolError::new(AgentProtocolErrorCode::Unsupported,
-                "interrupted Tool batch requires reconciliation of pending controls"));
-        }
-        return stage_interrupted_model_recovery(
-            inner,
-            stored,
-            round,
-            request_id,
-            recovery_events,
-            Some(observation),
-        );
-    }
     if !matches!(
         observation.finish_reason,
         ModelFinishReason::ToolCalls | ModelFinishReason::Stop
-    ) || observation.tool_calls.len() != 1
+    ) || observation.tool_calls.is_empty()
+        || observation.tool_calls.iter().any(|call| !call.ended)
     {
         return Err(AgentProtocolError::new(
             AgentProtocolErrorCode::Unsupported,
-            "observed model recovery requires a supported Tool batch or a single call",
-        )
-        .with_details(serde_json::json!({
-            "boundary": "model_attempt_observed",
-            "round": round,
-            "request_id": request_id,
-        })));
+            "observed model recovery requires complete Tool calls",
+        ).with_details(serde_json::json!({"boundary":"model_attempt_observed","round":round,"request_id":request_id})));
     }
-    let call = observation
-        .tool_calls
-        .first()
-        .cloned()
-        .expect("one observed Tool call was checked");
-    if !call.ended {
-        return Err(AgentProtocolError::new(
-            AgentProtocolErrorCode::Unsupported,
-            "observed model recovery requires a complete Tool call",
-        )
-        .with_details(serde_json::json!({
-            "boundary": "model_attempt_observed",
-            "round": round,
-            "request_id": request_id,
-        })));
-    }
+    let unknown_single = observation.tool_calls.len() == 1
+        && recovery_batch::unknown_call(&inner, &observation).is_some();
+    let call = if observation.tool_calls.len() == 1 && !unknown_single {
+        observation.tool_calls[0].clone()
+    } else {
+        if observation.tool_calls.iter().any(|call| {
+            matches!(
+                call.name.as_str(),
+                SKILL_READ_TOOL_NAME | WORKFLOW_TOOL_NAME
+            )
+        }) {
+            return Err(AgentProtocolError::new(
+                AgentProtocolErrorCode::Unsupported,
+                "interrupted batch contains a Skill or Workflow boundary",
+            ));
+        }
+        // A blocking interaction suspends serial dispatch. Only reattach a
+        // request that was actually opened in this attempt.
+        let control = recovery_events.iter().rev().find_map(|event| {
+            let AgentEvent::RequestOpened { request } = &event.payload else {
+                return None;
+            };
+            observation.tool_calls.iter().find(|call| {
+                let id = if call.name == REQUEST_INPUT_TOOL_NAME {
+                    input_request_id(stored.registration.run_id(), round, &call.call_id)
+                } else {
+                    approval_request_id(stored.registration.run_id(), round, &call.call_id)
+                };
+                request.request_id == id
+            })
+        });
+        let Some(control) = control else {
+            let (_, queued, pending) =
+                reconstruct_recovery_commands(&stored.records, &recovery_events)?;
+            if !queued.is_empty() || !pending.is_empty() {
+                return Err(AgentProtocolError::new(
+                    AgentProtocolErrorCode::Unsupported,
+                    "interrupted Tool batch requires reconciliation of pending controls",
+                ));
+            }
+            return stage_interrupted_model_recovery(
+                inner,
+                stored,
+                round,
+                request_id,
+                recovery_events,
+                Some(observation),
+            );
+        };
+        control.clone()
+    };
     let pending_call = PendingModelToolCall {
         call_id: call.call_id.clone(),
         name: call.name.clone(),
@@ -191,7 +189,7 @@ pub(super) fn stage_observed_recovery(
     };
     let mut request_open = false;
     let mut resolved_response = None;
-    for event in &recovery_events {
+    for event in recovery_batch::interaction_tail(&stored, &recovery_events, &input_request_id)? {
         match &event.payload {
             AgentEvent::RequestOpened { request } if request.request_id == input_request_id => {
                 if request_open || request != &expected_request {
@@ -523,7 +521,8 @@ pub(super) fn stage_approval_recovery(
         approval_request_id(stored.registration.run_id(), round, &call.call_id);
     let mut opened_request = None;
     let mut resolved_response = None;
-    for event in &recovery_events {
+    for event in recovery_batch::interaction_tail(&stored, &recovery_events, &approval_request_id)?
+    {
         match &event.payload {
             AgentEvent::RequestOpened { request } if request.request_id == approval_request_id => {
                 if opened_request.is_some()

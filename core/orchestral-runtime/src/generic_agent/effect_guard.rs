@@ -21,9 +21,6 @@ impl UnresolvedEffects {
             .map_err(session_journal_failure)?;
         let mut calls = Vec::new();
         for record in &records {
-            if record.run_id == request.run.spec.run_id {
-                continue;
-            }
             if let AgentSessionEvent::EffectUncertaintyCommitted {
                 tool_name,
                 effect_call_id,
@@ -92,7 +89,11 @@ impl UnresolvedEffects {
                 ) {
                     continue;
                 }
-                if effect.prepared.invocation.arguments != *arguments {
+                if !same_effect(
+                    effect.prepared.invocation.tool_id.as_str(),
+                    &effect.prepared.invocation.arguments,
+                    arguments,
+                ) {
                     continue;
                 }
             }
@@ -101,5 +102,136 @@ impl UnresolvedEffects {
                 key.run_id, key.call_id), false));
         }
         Ok(())
+    }
+}
+
+/// Only the comparison used to prevent retries may ignore observation options.
+/// The original invocation remains intact for approval and effect replay.
+pub(super) fn same_effect(
+    tool_id: &str,
+    prior: &serde_json::Value,
+    next: &serde_json::Value,
+) -> bool {
+    use crate::tools::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
+    if !matches!(tool_id, EXEC_COMMAND_ID | WRITE_STDIN_ID) {
+        return prior == next;
+    }
+    let identity = |args: &serde_json::Value| {
+        let mut args = args.clone();
+        if let Some(map) = args.as_object_mut() {
+            for key in ["wait_mode", "yield_time_ms", "max_output_tokens"] {
+                map.remove(key);
+            }
+            if tool_id == EXEC_COMMAND_ID {
+                map.remove("justification");
+                map.entry("tty").or_insert(false.into());
+                map.entry("sandbox_permissions")
+                    .or_insert("use_default".into());
+            }
+        }
+        args
+    };
+    identity(prior) == identity(next)
+}
+
+/// A successful exec observation can still refer to a live process. Its
+/// session handle cannot cross a Host restart. Inspect durable outcomes in
+/// dispatch order, including the window before the exchange was committed.
+pub(super) async fn record_lost_processes(
+    inner: &GenericInner,
+    request: &AgentStartRequest,
+) -> Result<(), AgentProtocolError> {
+    use crate::tools::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
+    use orchestral_core::tool_effect::ToolEffectPhase;
+    let Some(tools) = &inner.tools else {
+        return Ok(());
+    };
+    let run_id = &request.run.spec.run_id;
+    let stored = inner
+        .checkpoint_store
+        .load_run(run_id)
+        .map_err(checkpoint_recovery_error)?
+        .ok_or_else(|| {
+            AgentProtocolError::new(AgentProtocolErrorCode::RunNotFound, "missing recovered Run")
+        })?;
+    let mut live = BTreeMap::new();
+    for record in &stored.records {
+        let GenericCheckpointEvent::ModelAttemptObserved {
+            round, observation, ..
+        } = &record.payload
+        else {
+            continue;
+        };
+        for call in &observation.tool_calls {
+            if !matches!(call.name.as_str(), "exec_command" | "write_stdin") {
+                continue;
+            }
+            let key = ToolEffectKey::new(run_id.clone(), ToolCallId::new(call.call_id.as_str()));
+            let Some(effect) = tools.runtime.inspect_effect(&key).await.map_err(|error| {
+                AgentProtocolError::new(AgentProtocolErrorCode::InvalidDigest, error.to_string())
+            })?
+            else {
+                continue;
+            };
+            let outcome = match effect.phase {
+                ToolEffectPhase::Committed { outcome, .. }
+                | ToolEffectPhase::Observed { outcome, .. } => outcome,
+                _ => continue,
+            };
+            let ToolOutcome::Completed {
+                output: ToolOutput::Inline(result),
+            } = outcome
+            else {
+                continue;
+            };
+            let invocation = effect.prepared.invocation;
+            match invocation.tool_id.as_str() {
+                EXEC_COMMAND_ID if result["alive"] == true => {
+                    if let Some(id) = result["session_id"].as_u64() {
+                        live.insert(id, (*round, call));
+                    }
+                }
+                WRITE_STDIN_ID if result["alive"] == false || result["exit_code"].is_i64() => {
+                    if let Some(id) = invocation.arguments["session_id"].as_u64() {
+                        live.remove(&id);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    for (_, (round, call)) in live {
+        append_effect_uncertainty(inner, request, round, &call.call_id, &call.name,
+            "Host restarted while the last observation showed a running process. Its session is lost and its final effects are unknown. Inspect the workspace before continuing.")
+            .await.map_err(observed_recovery_error)?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn wait_options_are_not_part_of_an_exec_effect() {
+        let original = json!({"cmd":"run", "yield_time_ms":80});
+        let retry = json!({"cmd":"run","tty":false,"wait_mode":"output","max_output_tokens":100});
+        assert!(same_effect(
+            crate::tools::EXEC_COMMAND_ID,
+            &original,
+            &retry
+        ));
+        assert!(!same_effect("other", &original, &retry));
+        for changed in [
+            json!({"cmd":"other"}),
+            json!({"cmd":"run","workdir":"another"}),
+            json!({"cmd":"run","tty":true}),
+        ] {
+            assert!(!same_effect(
+                crate::tools::EXEC_COMMAND_ID,
+                &original,
+                &changed
+            ));
+        }
     }
 }

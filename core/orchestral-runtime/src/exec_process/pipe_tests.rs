@@ -242,6 +242,7 @@ async fn supervisor_keeps_an_exited_session_addressable_until_reader_completion(
                 stderr,
                 stop_readers: stop,
                 process_group_id: None,
+                group_guard: AsyncMutex::new(None),
             })),
             lifecycle: exited_lifecycle(),
             started: Instant::now(),
