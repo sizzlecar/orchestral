@@ -1,0 +1,119 @@
+{
+  "script": "3c95cc76137258b15f7ec8bd39a81b9c0478871493361c2fce983374f0759cb1",
+  "fixtures": [
+    {
+      "key": "DX1-2",
+      "source": "2554a55adc932fa000598abb1b1f3d16db57d44adc175a2f941b51d94eea0cc5",
+      "bytes": 139101,
+      "stimulus": "6df9a78154be9cb08d79b106ad642985d664845e318ca0796a614ced6b03dbb9"
+    },
+    {
+      "key": "D03-1",
+      "source": "c683cc75908ccb4e3d4d4225e0cdee8bc95acb6dc93c67d4e09c676123cd6ec7",
+      "bytes": 66984,
+      "stimulus": "b5ce05478d967003ec27766f3341f82baab4a3651ab663e62e69bb23388aa69f"
+    },
+    {
+      "key": "DX2-1",
+      "source": "1c349d68e5d24a14d669025b5445a23b9ddeef9556f559f39ef23541e88ee728",
+      "bytes": 29930,
+      "stimulus": "48a5a186bf49138a1f9cde2dd6174807a2ed62930d12488f0cb618ce3d773996"
+    },
+    {
+      "key": "DX3-1",
+      "source": "8f8d83799eff5d5438f4d4d54eadace1799c5a247075ae03ea280caa4d52fafe",
+      "bytes": 27071,
+      "stimulus": "3a658c9c00b9da315c3fd4d8ade811a52e04b4b93f488c9a655a819de81c72d4"
+    }
+  ],
+  "live": true,
+  "scope": "Synthetic 4096-token stop and 720 visible characters. Only first answer and second turn tool results. No native continuation or grading.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output_limit": 4096,
+  "usd_cap": 0.5,
+  "requests": 8,
+  "recorded_usd": 0.01126847,
+  "trials": [
+    {
+      "trial": "DX1-2",
+      "arm": "control",
+      "input": 34536,
+      "output": 790,
+      "reasoning": 258,
+      "estimated_usd": 0.004710300000000001,
+      "delivered": true,
+      "chars": 813
+    },
+    {
+      "trial": "DX1-2",
+      "arm": "budget",
+      "input": 34572,
+      "output": 707,
+      "reasoning": 335,
+      "estimated_usd": 0.00070858,
+      "delivered": true,
+      "chars": 568
+    },
+    {
+      "trial": "D03-1",
+      "arm": "budget",
+      "input": 16658,
+      "output": 570,
+      "reasoning": 0,
+      "estimated_usd": 0.0023646500000000003,
+      "delivered": true,
+      "chars": 792
+    },
+    {
+      "trial": "D03-1",
+      "arm": "control",
+      "input": 16622,
+      "output": 514,
+      "reasoning": 0,
+      "estimated_usd": 0.00042933999999999995,
+      "delivered": true,
+      "chars": 719
+    },
+    {
+      "trial": "DX2-1",
+      "arm": "budget",
+      "input": 7395,
+      "output": 431,
+      "reasoning": 136,
+      "estimated_usd": 0.001137275,
+      "delivered": true,
+      "chars": 474
+    },
+    {
+      "trial": "DX2-1",
+      "arm": "control",
+      "input": 7359,
+      "output": 821,
+      "reasoning": 475,
+      "estimated_usd": 0.0004902099999999999,
+      "delivered": true,
+      "chars": 569
+    },
+    {
+      "trial": "DX3-1",
+      "arm": "control",
+      "input": 6597,
+      "output": 615,
+      "reasoning": 0,
+      "estimated_usd": 0.001130425,
+      "delivered": true,
+      "chars": 995
+    },
+    {
+      "trial": "DX3-1",
+      "arm": "budget",
+      "input": 6633,
+      "output": 444,
+      "reasoning": 0,
+      "estimated_usd": 0.00029769,
+      "delivered": true,
+      "chars": 657
+    }
+  ]
+}
