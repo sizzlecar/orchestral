@@ -2,7 +2,7 @@
 
 2026-12-23 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 开发阶段
 
-**正式验收进度为 0/960。** 已完成第一批三方诊断和多轮运行时修复。九轮本地回放中，最近八轮全部通过。A、B、D 题组还未以冻结版本完成正式对比。小样本不用于排名，阶段验收和发版待定。
+**正式验收进度为 0/960。** 三方主评的 64 个题位已有参考对照，分组预算已经复算。 已完成第一批三方诊断和多轮运行时修复。十轮本地回放中，最近九轮全部通过。A、B、D 题组还未以冻结版本完成正式对比。小样本不用于排名，阶段验收和发版待定。
 
 ## 运行时变化
 
@@ -17,12 +17,12 @@
 - A 的初版 20/20 道通过参考及注入故障对照。增加逐题 F2P、P2P、判卷隔离和预编译后，新版 20/20 道再次验证通过。题库摘要为 `a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d`。这一步没有调用 Agent。
 - B 自建部分共 5 个仓库、2 种语言。8 个真实修复案例共有 17 条 F2P 和 1,696 条 P2P，按题累计。每题在干净副本分别运行旧测试、缺陷版加新测试、参考版加新测试，各 3 次。8 个跨模块功能案例覆盖 4 次长历史和 4 次需求变更。每道有 3 次负对照和 3 次参考解，共 48 次。未投放给模型。
 - B 的来源和抽样种子 `20261223` 固定在评测侧。首轮非合并提交不足，模型测试开始前扩展到同一 500 条窗口内合并提交相对第一父提交的差异，先非合并后合并，组内按种子排序。排除不可复现、纯新增接口和平台专属案例，保留初始候选与排除记录。题目、判分器和对照结果的清单 SHA-256 为 `d7098cb1eeee145c2569fd79f48c3d1e6bfc576b2288a5e30d8a0250ce68eec0`。答案和断言留在私有环境。
-- [终端子集](../../testing/orchestral-harbor/terminal-tasks.json)已固定 8 道。Spark 的 x86 模拟运行在原始 900 秒限制下超时，观察到 QEMU 异常。独立 ARM64 构建中，7 道在无新增依赖约束的构建中取得三次原验收器满分。其中 1 道的参考脚本退出 127，暂不通过环境检查。另 1 道仅在固定依赖版本后通过三次。详见下方环境说明。
+- [终端子集](../../testing/orchestral-harbor/terminal-tasks.json)在 Spark 的受限 ARM64 环境完成 8/8 题位复核。每个题位有三次参考脚本正常退出、原验收器满分和实际用例记录。其中两题按固定候补顺序替换。关联的失败系列仍保留。这些结果不能用于官方榜单。
 - [D 组](../../testing/orchestral-coding-eval/practice/README.zh-CN.md)有 20 道、26 轮，14 道已有独立行为检查。确认四项标准、逐轮变更、独立复核后才能计分。
 
 ## C 组本地回放
 
-每轮 12 组各 5 次，实际运行 90 个检查。首轮通过 58/60，第二至第九轮均为 60/60。第六轮使用 `d03ac6a`，第七轮覆盖补答时复用输入前缀的候选实现。第八轮使用 `52eeefb`，对应运行时和 CLI 测试 802 项通过、14 项忽略。[第九轮](../../testing/orchestral-coding-eval/reports/2026-12-23-followup-replays.json)使用 `3a5db0c`，全部 90 个检查通过。第三轮 C04 增加纠错后实际写入和内容断言。另用两个原生客户端各做 40 次本地响应回放。下表每格的分母是 5。
+每轮 12 组各 5 次，实际运行 90 个检查。首轮通过 58/60，第二至第十轮均为 60/60。第六轮使用 `d03ac6a`，第七轮覆盖补答时复用输入前缀的候选实现。第八轮使用 `52eeefb`，对应运行时和 CLI 测试 802 项通过、14 项忽略。[第九轮](../../testing/orchestral-coding-eval/reports/2026-12-23-followup-replays.json)使用 `3a5db0c`，全部 90 个检查通过。[第十轮](../../testing/orchestral-coding-eval/reports/2026-12-23-tail-replays.json)覆盖设置输入或费用上限后的候选版本 `f2b53b5`，同样通过 90 个检查。第三轮 C04 增加纠错后实际写入和内容断言。另用两个原生客户端各做 40 次本地响应回放。下表每格的分母是 5。
 
 | 可观察行为 | Pi 1.11.0 | OpenCode 1.19.6 |
 |---|---:|---:|
@@ -86,7 +86,7 @@ C04 对手回放用截断读取加完整写入，和 Orch 原有截断编辑断�
 
 B 自建题和 D 题共 36 道已在空目录中逐一试建，生成了 540 次分轮计划。B 的交付差异重放在 16 份参考实现和 16 份原始实现上分别全部接受与全部拒绝。D05 首次三方试跑均通过独立队列行为探针。仍需检查测试质量、说明和交付约束。
 
-Spark 的 cancel-async-tasks、kv-store-grpc、git-multibranch、large-scale-text-editing 和 multi-source-data-merger 也通过了三次参考验证。git-multibranch 首次因下载验证工具中断而失败，保留该次记录，重新从零完成三次对照。build-cython-ext 原环境未通过上游测试。单独重放定位到 `test_reconstructed_space_curve` 报 `KeyError: 'pos'`。对照[依赖发布记录](https://pypi.org/project/planarity/#history)，在独立环境中固定到 planarity 0.6 后三次均成功。禁止将变体结果冒充原镜像成绩。
+早期仅按奖励检查时，Spark 的 cancel-async-tasks、kv-store-grpc、git-multibranch、large-scale-text-editing 和 multi-source-data-merger 各有三次满分，后续查出 git-multibranch 脚本退出异常。git-multibranch 首次因下载验证工具中断而失败，保留该次记录，重新从零完成三次对照。build-cython-ext 原环境未通过上游测试。单独重放定位到 `test_reconstructed_space_curve` 报 `KeyError: 'pos'`。对照[依赖发布记录](https://pypi.org/project/planarity/#history)，在独立环境中固定到 planarity 0.6 后三次均成功。禁止将变体结果冒充原镜像成绩。
 
 ## 公开工程题首轮诊断
 
@@ -192,10 +192,31 @@ build-cython-ext 首轮通过 10/11 个检查。上游未固定的 planarity 依
 
 [禁网环境复测](../../testing/orchestral-coding-eval/reports/2026-12-23-harbor-offline.json)发现并修正了 Docker 网络恢复错误。Harbor 禁网模式由独立容器管理，空白名单不能用作重新连接的依据。修复前三方驱动的单元回归重现错误调用。修复后在 Spark 对三家原生客户端分别运行一次合成任务，各 2 个本地模拟请求，文件和答复标记都正确，原生进程正常退出。未调用计费模型，不计为终端题成绩。
 
-受限网络下，目前有 7/8 个题位满足三次完整参考验证。按预先固定的[同层递补顺序](../../testing/orchestral-harbor/terminal-reserve.json)，以 sqlite-db-truncate 和 nginx-request-logging 分别替换 build-cython-ext 和 git-multibranch。两个服务题在交付时保留服务进程，验证阶段继续限制外网。query-optimize 的第二次原始验证在下载 CPython 时超时，保留该系列的失败记录，并改用相同版本的校验缓存重新验证。未满三次前不纳入资格清单。
+[受限网络复验](../../testing/orchestral-coding-eval/reports/2026-12-23-arm64-restricted.json)中，8/8 个题位满足三次完整参考验证，5 个未通过的系列另存。按预先固定的[同层递补顺序](../../testing/orchestral-harbor/terminal-reserve.json)，以 sqlite-db-truncate 和 nginx-request-logging 分别替换 build-cython-ext 和 git-multibranch。两个服务题在交付时保留服务进程，验证阶段继续限制外网。query-optimize 的第二次原始验证在下载 CPython 时超时，保留该系列的失败记录，并改用相同版本的校验缓存重新验证。新系列连续三次成功。已从原始任务和候补任务核对 120 次终端对照的执行计划及提示摘要。预检使用旧开发版本，正式开跑前须重建候选清单。
+
+### 预算与执行边界
+
+[预算清单](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-budget.json)只覆盖三家原生 CLI 的第一批主评，统一使用 GPT-6 Luna medium。用户允许适度放宽预算，本轮选择以下上限以控制开支。每组单独截止，不自动追加、挪用或把失败重跑移到账外。新模型或后续实验分别登记。实际收费以服务方账单为准。
+
+| 分组 | 尝试 | 最多轮次 | 最多请求 | 估算费用上限（美元） | 最长墙钟（小时） |
+|---|---:|---:|---:|---:|---:|
+| A | 300 | 330 | 3,960 | 5 | 36 |
+| B 自建 | 240 | 360 | 11,520 | 25 | 84 |
+| B 终端 | 120 | 120 | 11,520 | 35 | 96 |
+| D | 300 | 390 | 14,400 | 35 | 96 |
+| 合计 | 960 | 1,200 | 41,400 | 100 | 312 |
+
+按 A 的 96 笔及 D 的 117 笔试跑计算，平均每次请求分别为 0.000533 和 0.001383 美元。若请求次数全部用满，A 使用自己的均价，其余组暂借用 D 的均价，合计约 53.89 美元。未见题和长任务的上下文规模可能显著不同。312 小时是四组上限之和，不表示预计工期。总请求数按原定尝试计算，若发生可证实的环境故障，补跑也受总上限约束。剩余不足时保留缺测。
+
+复算时在仓库根目录使用如下命令。需要封存的自建题包，报告只包含题包摘要和计数。
+
+```sh
+testing/orchestral-harbor/.venv/bin/python -B testing/orchestral-coding-eval/agents/stage_budget.py \
+  "$HOLDOUT" testing/orchestral-coding-eval/reports/2026-12-23-arm64-restricted.json
+```
 
 ### 进入正式阶段前
 
-- 冻结通过环境对照的 8 道终端题。验证三方真实计量在 Docker 中的预算、隔离、超时清理与日志完整性。
+- 用同源候选二进制重建 8 道终端题的清单，复核三方真实计量在 Docker 中的预算、隔离、超时清理与日志完整性。
 - 完成 D 组四项标准的逐轮证据复核，覆盖约束和禁止写入时段。分歧题及抽样共同成功题要有独立复核。
 - 按目标文档冻结候选版本、对照版本、模型层级与请求、时间、费用上限。试跑数据不并入 960 次正式成绩。

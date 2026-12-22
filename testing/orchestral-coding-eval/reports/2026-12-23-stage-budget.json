@@ -1,0 +1,110 @@
+{
+  "scope": "v1.1 main matrix only. No development calls, retries outside the plan or second model. No execution or scoring.",
+  "model": "gpt-6-luna",
+  "reasoning": "medium",
+  "rates_per_million_usd": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "clients": [
+    "orch",
+    "pi",
+    "opencode"
+  ],
+  "repetitions": 5,
+  "digests": {
+    "A": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+    "B_local": "d7098cb1eeee145c2569fd79f48c3d1e6bfc576b2288a5e30d8a0250ce68eec0",
+    "B_terminal": "006d38e921685323d6c59fac8fdfceb2d2dfcc684e17ffea628016ca1fd45463",
+    "D": "8e5ff9d868d25b54bcf52481f55b023080141df20e075d2a46584769b318ab31"
+  },
+  "campaigns": {
+    "A": {
+      "tasks": 20,
+      "attempts": 300,
+      "turns": 330,
+      "request_cap": 3960,
+      "output_token_cap": 8110080,
+      "usd_cap": 5,
+      "wall_seconds": 129600
+    },
+    "B_local": {
+      "tasks": 16,
+      "attempts": 240,
+      "turns": 360,
+      "request_cap": 11520,
+      "output_token_cap": 47185920,
+      "usd_cap": 25,
+      "wall_seconds": 302400
+    },
+    "B_terminal": {
+      "tasks": 8,
+      "attempts": 120,
+      "turns": 120,
+      "request_cap": 11520,
+      "output_token_cap": 47185920,
+      "usd_cap": 35,
+      "wall_seconds": 345600
+    },
+    "D": {
+      "tasks": 20,
+      "attempts": 300,
+      "turns": 390,
+      "request_cap": 14400,
+      "output_token_cap": 58982400,
+      "usd_cap": 35,
+      "wall_seconds": 345600
+    }
+  },
+  "total": {
+    "tasks": 64,
+    "attempts": 960,
+    "turns": 1200,
+    "request_cap": 41400,
+    "output_token_cap": 161464320,
+    "usd_cap": 100,
+    "wall_seconds": 1123200
+  },
+  "pilots": {
+    "A": {
+      "reports": {
+        "2026-12-23-native-pilot.json": "b6f97cac0068d0053d9b515f425510ebec06b16cc0ca094d49b370ae6784fb19"
+      },
+      "attempts": 9,
+      "requests": 96,
+      "estimated_usd": 0.05115617,
+      "mean_per_request_usd": 0.0005328767708333333
+    },
+    "D": {
+      "reports": {
+        "2026-12-23-practice-retest.json": "c08fc45b48cd45ab492ff2c400dec329d62b3191a9ca9949e2a356679b88275f",
+        "2026-12-23-practice-third.json": "1a30c45ab3352533769bdbf151dc062a3fad7fb039231e5eb0a873e9214d3662"
+      },
+      "attempts": 9,
+      "requests": 117,
+      "estimated_usd": 0.161817345,
+      "mean_per_request_usd": 0.0013830542307692309
+    }
+  },
+  "scenario": "Full request counts at pilot mean cost. D is an unvalidated proxy for B and long tasks. Not an upper bound.",
+  "scenario_by_campaign": {
+    "A": {
+      "rate_from": "A",
+      "estimated_usd": 2.1102
+    },
+    "B_local": {
+      "rate_from": "D",
+      "estimated_usd": 15.9328
+    },
+    "B_terminal": {
+      "rate_from": "D",
+      "estimated_usd": 15.9328
+    },
+    "D": {
+      "rate_from": "D",
+      "estimated_usd": 19.916
+    }
+  }
+}
