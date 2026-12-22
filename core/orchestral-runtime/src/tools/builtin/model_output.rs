@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 4,
+        "exec" => 5,
         "text-search" => 3,
         "file-read" => 2,
         _ => 1,
@@ -154,9 +154,12 @@ fn valid_exec(output: &Value) -> bool {
         && output["truncated"].as_bool() == Some(output["dropped_bytes"].as_u64().unwrap() > 0)
 }
 
+// Give the model a complete exit poll. Leaving out the duration often
+// carries a short yield from the previous command into every subsequent
+// poll. The executor still honors shorter requested waits and Host bounds.
 fn wait_hint(session: &Value) -> String {
     format!(
-        r#"For exit use write_stdin({{"session_id":{session},"wait_mode":"completion"}}), omit yield_time_ms (up to 60s)."#
+        r#"For exit use write_stdin({{"session_id":{session},"wait_mode":"completion","yield_time_ms":60000}}). Returns sooner on exit."#
     )
 }
 
