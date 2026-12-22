@@ -15,6 +15,7 @@ import threading
 from pathlib import Path
 
 from meter import CONTEXT, PRICES, Meter
+from process_tree import ClientTree
 from session import record_session
 
 CLIENTS = ("orch", "pi", "opencode")
@@ -180,10 +181,13 @@ def environment(home, root, tools, tmp):
     ]:
         if not link.exists():
             link.symlink_to(source, target_is_directory=True)
+    python = root / "target/runner-python/bin"
+    extra = [str(python)] if os.environ.get("ORCH_EVAL_PYTHON") == "1" else []
     # Never inherit the provider key, user credentials or personal agent configuration.
     return {
         "PATH": os.pathsep.join(
             [
+                *extra,
                 str(tools["rustbin"]),
                 str(tools["rg"].parent),
                 str(tools["node"].parent),
@@ -360,7 +364,13 @@ def invoke(args, tmp):
             name: hashlib.sha256(
                 Path(__file__).with_name(name).read_bytes()
             ).hexdigest()
-            for name in ["native.py", "meter.py", "session.py", "cargo-config.toml"]
+            for name in [
+                "native.py",
+                "meter.py",
+                "session.py",
+                "cargo-config.toml",
+                "process_tree.py",
+            ]
         },
     }
     manifest = state / "manifest.json"
@@ -442,6 +452,8 @@ def serve(args):
         thread = threading.Thread(
             target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
         )
+        clients = ClientTree(os.getppid())
+        clients.thread.start()
         thread.start()
         try:
             print(server.server_port, flush=True)
@@ -451,11 +463,14 @@ def serve(args):
             # Bound the post-deadline wait even for a wedged upstream stream.
             signal.alarm(30)
             try:
+                killed = clients.close()
                 # The grader can move the workspace as soon as the client exits.
                 record_session(state, args.name, home, Path.cwd(), prompts)
             finally:
                 server.shutdown()
                 thread.join()
+    signal.alarm(0)
+    args.evidence.with_suffix(".cleanup").write_text(json.dumps({"terminated": killed}))
     return 0 if server.success() else 1
 
 

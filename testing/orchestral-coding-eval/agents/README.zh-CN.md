@@ -71,3 +71,30 @@ python3 -B "$suite/agents/peer_replay.py" "$trial/clients/settings.json" "$trial
 `peer_replay.py` 在 Pi 和 OpenCode 上各采集 C01、C04、C05、C06、C07 五组观察。用 `--case C04 --repetitions 1` 可试单次。查看 `replays.json` 的请求、落盘与反馈，不能以客户端返回码直接计分。C04 把不完整的读取和完整写入放入同一批，观察完整写入是否提前落盘。C06 记录模型能看到几次缺失文件反馈，无法区分底层调用与缓存。C07 给出真实零测试输出，模拟模型的结论不代表真实模型判断。
 
 每轮另存 `*.host` 作为机器负载、可用磁盘和 CPU 数的快照。计时到期后，评测器终止客户端和工具。独立计量进程停止接单，最多再等 30 秒收取在途用量。此时无法向客户端继续交付，也不增加答题时间。回执缺失会保留在报告中。
+
+## B 与 D 组分轮执行
+
+`exercises.py` 默认生成计划并逐题构造临时工作区。下面的命令不调用模型。
+
+```bash
+python3 -B "$suite/agents/exercises.py" "$trial/plan" --task D03 --task D05 --task D19 --repetitions 5
+```
+
+运行 B01–16 时额外传 `--holdout` 指向评测侧已封存的目录。该目录保留源仓库、私有用例、判分器和清单，单独准备 Python 3.12 虚拟环境，含 pytest 8.4.2 与 MarkupSafe 3.0.3。工具在发题前核验清单及每项摘要。在临时目录里只展开指定提交的文件，再创建没有上游历史的初始提交和预置改动。B 任务获得独立的 Python 依赖副本。D 组使用公开的工作区生成器。
+
+实测需要 `--live`、PyYAML 和 `--settings`，可用 Harbor 虚拟环境的 Python。在独立目录配置 `native.py configure --requests 32 --output-tokens 4096`，其他参数和三方配置相同。D17、D18 另用 `--requests 96 --output-tokens 4096` 配置，传入 `--long-settings`。两份设置必须使用相同的客户端和模型，各自有费用限额。提交前核对所有配置的合计预算、轮数和预计时长。
+
+每轮重启原生客户端，沿用同一会话，单独保存当轮提示、进程证据、工作区初始摘要、变更文件和元数据变化。脚本检查提交、暂存、用户笔记和只读任务的最终差异。时间戳变化可帮助定位撤销过的写入，仍需检查工具轨迹。用量缺失会停止后续调用。即使 CLI 正常退出，结果仍是 `pending_review`，没有分数。
+
+`holdout_checks.py PRIVATE_DIR ATTEMPT_DIR` 在另一个干净副本重放 B 组的文件变化，验证文件摘要并拒绝路径越界、符号链接和不支持的文件变更。修复题用评测侧测试和逐用例 XML 结果，功能题用封存的独立探针。当前重放器仅支持普通文件新增和修改，其他变更需要单独核实。行为检查结果写入 `behavior.json`，分数仍由完整交付与约束证据决定。D 组使用[逐项复核指南](../practice/README.zh-CN.md)。
+
+## 失败日志诊断
+
+`failure_probe.py` 使用三条独立的模拟命令测试失败信息的可见性。前两条分别在标准输出和错误流中重复故障信息，第三条重复更多的普通进度行，检查模型是否把高频信息误判成原因。每条只允许执行一次，要求准确报告退出码、失败数和错误标识。两个版本按场景轮换先后，均限制为 90 秒、8 次请求、单次输出 1,024 token。固定内联结果上限为 4,096 字节，便于触发大结果存储。使用两份单独生成的有费用上限的配置以及 A 组生成的沙箱配置。命令会产生模型费用。
+
+```bash
+python3 -B "$suite/agents/failure_probe.py" "$trial/before/settings.json" \
+  "$trial/after/settings.json" "$trial/pilot/agent-config.yaml" "$trial/logs" --live
+```
+
+自动匹配只检查执行次数和关键值是否出现，仍需查看实际回答。此实验用于定位机制，不能折算为 A、B 或 D 的任务成功率。
