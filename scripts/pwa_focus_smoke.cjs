@@ -573,6 +573,16 @@ const server = http.createServer(async (req, res) => {
     await log.locator('[data-message-id="answer"]').waitFor();
     await settle();
     await assertRestored("restore after eviction");
+    // Simulate a throttled tab for this reload only. History can arrive
+    // long before the next frame lets the viewport place its saved anchor.
+    await page.evaluate(() => sessionStorage.setItem("slowFrames", "1"));
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem("slowFrames")) return;
+      sessionStorage.removeItem("slowFrames");
+      window.requestAnimationFrame = (callback) =>
+        setTimeout(() => callback(performance.now()), 300);
+      window.cancelAnimationFrame = (id) => clearTimeout(id);
+    });
     await page.reload();
     await page.evaluate(() => setFixtureViewport({ height: 708 }));
     await title("移动端回归");
