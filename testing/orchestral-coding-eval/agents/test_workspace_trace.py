@@ -1,4 +1,6 @@
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -101,3 +103,31 @@ class WorkspaceTraceTests(unittest.TestCase):
         saved.write_text(json.dumps(receipt))
         with self.assertRaises(ValueError):
             events(evidence.parent, 1)
+
+    def test_diff_only_advances_access_time_but_a_chmod_is_a_mutation(self):
+        # git diff reads a dirty user file. A sufficiently old atime makes
+        # macOS send NOTE_ATTRIB even though nothing was written by Git.
+        def git(*argv):
+            subprocess.run(
+                ["git", "-c", "core.hooksPath=/dev/null", *argv],
+                cwd=self.root,
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+
+        git("init", "-q")
+        git("add", "--", str(self.user))
+        self.user.write_text("dirty")
+        os.utime(self.user, ns=(1_000_000_000, self.user.stat().st_mtime_ns))
+        with WorkspaceTrace(self.root) as trace:
+            git("diff", "--", str(self.user))
+            result = trace.finish()
+        self.assertEqual(result["events"], [])
+        self.assertIn(result["access_time_updates"], [[], ["src/用户.txt"]])
+        os.utime(self.user, ns=(1_000_000_000, self.user.stat().st_mtime_ns))
+        with WorkspaceTrace(self.root) as trace:
+            git("diff", "--", str(self.user))
+            self.user.chmod(0o700)
+            result = trace.finish()
+        self.assertEqual(result["access_time_updates"], [])
+        self.assertIn("ATTRIB", result["events"][0]["flags"])
