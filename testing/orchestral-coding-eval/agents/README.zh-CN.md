@@ -216,3 +216,14 @@ macOS 计量进程在启动客户端之前，使用 kqueue 监听初始工作区
 Rust 运行器在存在失败尝试时会以非零状态结束。要区分单次失败和整批缺测，使用 `a_receipts.py FRESH_DIR REGISTRATION LEDGER`。它核对登记、完整轮换、客户端、每轮提示一致性、可见答复、独立验收原始日志、禁止写入时段和请求结算。只有整批记录完整才输出报告。仍需逐题复核实际验证操作、陈述和用户要求。
 
 `poll_choice.py SETTINGS CONFIG OUTPUT` 使用现有 Orch 设置和独立工作区配置提取工具定义，默认只写计划。另用新目录并传 `--live PATH_TO_PLAN` 启动 40 次短决策对照。只统计选择，不会执行命令。
+
+### 离线核对重复读取
+
+在 `08cea9a` 或包含该测试的版本中，将一组受信任的本机会话日志路径逐行保存。一个会话只选最后一轮的完整日志，避免重复计算前一轮。下面的命令不调用模型。
+
+```sh
+ORCH_EVAL_SESSION_LIST="$session_list" cargo test --locked --offline \
+  -p orchestral-runtime --lib measure_visible_read_ranges -- --ignored --nocapture
+```
+
+每次工具交互从当时可见的历史重建投影，并用完整记录检查恢复路径。每条成功的文件读取只计算一次。输出的 `content_bytes` 为全部读取正文的 UTF-8 字节数，`net_json_bytes_saved` 为被引用的分页结果在替换前后的序列化差值。两者分母不同。该结果不含后续模型请求重复携带的历史，也不表示命中缓存后的计费变化。

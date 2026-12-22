@@ -1,0 +1,14 @@
+{
+  "scope": "Offline projection of the last complete journal per Orch attempt in both arms. Each tool result counted once. No provider calls or cost estimate.",
+  "build": "08cea9a",
+  "input_report_sha256": "c6bbca193bb9665871dc41b728cd76ce285b3501b6c414c1b8483fb74cfed1ba",
+  "diagnostic": "measure_visible_read_ranges",
+  "measurement": {
+    "affected": 23,
+    "content_bytes": 5503512,
+    "net_json_bytes_saved": 184658,
+    "pages": 877,
+    "range_references": 46,
+    "sessions": 40
+  }
+}
