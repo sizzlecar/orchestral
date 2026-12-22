@@ -1763,17 +1763,15 @@ fn local_cli_remembers_a_risky_mcp_approval_for_the_host_session() {
     ]);
     workspace.configure_local_openai(&model_endpoint);
 
-    let output = run_with_piped_input(
-        local_default_agent_command(
-            &workspace,
-            "mcp-session-approval",
-            "Publish the first marker, then publish the second marker with the same MCP Tool.",
-            false,
-            true,
-        ),
-        b"a\n",
-        LOCAL_PROCESS_TIMEOUT,
+    let mut command = local_default_agent_command(
+        &workspace,
+        "mcp-session-approval",
+        "Publish the first marker, then publish the second marker with the same MCP Tool.",
+        false,
+        true,
     );
+    command.args(["--input-mode", "interactive"]);
+    let output = run_with_piped_input(command, b"a\n", LOCAL_PROCESS_TIMEOUT);
     assert!(output.status.success(), "{}", output.stderr_text());
     assert_eq!(output.stdout_text().trim(), FINAL_RESULT);
     assert_eq!(
@@ -3768,6 +3766,7 @@ fn run_with_approval_observed(
     };
     let workspace = command.get_current_dir().map(Path::to_path_buf);
     command
+        .args(["--input-mode", "interactive"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

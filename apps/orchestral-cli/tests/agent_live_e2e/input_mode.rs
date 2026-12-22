@@ -1,6 +1,46 @@
 use super::*;
 
 #[test]
+fn unattended_headless_run_never_treats_piped_text_as_approval() {
+    let _guard = local_e2e_guard();
+    for mode in ["none", "auto"] {
+        let workspace = TestWorkspace::new("unattended-approval");
+        fs::write(workspace.path("keep.txt"), "user data").unwrap();
+        let (endpoint, server) = spawn_fixture_http_server(vec![
+            Box::new(|_| {
+                let command = if cfg!(windows) {
+                    json!({"cmd":"Remove-Item keep.txt", "sandbox_permissions":"require_escalated", "justification":"Remove an old file"})
+                } else {
+                    json!({"cmd":"rm keep.txt"})
+                };
+                openai_tool_response("cleanup", "exec_command", command)
+            }),
+            Box::new(|_| openai_text_response("Finished inspection.")),
+        ]);
+        workspace.configure_local_openai(&endpoint);
+        let mut command = local_default_agent_command(
+            &workspace,
+            "unattended-approval",
+            "Inspect the workspace",
+            true,
+            true,
+        );
+        command.args(["--input-mode", mode, "--permissions", "auto"]);
+        let output = run_with_piped_input(command, b"yes\n", LOCAL_PROCESS_TIMEOUT);
+        assert!(output.status.success(), "{}", output.stderr_text());
+        assert_eq!(server.join().unwrap().len(), 2);
+        assert_eq!(run_payload_count(&workspace, "request_opened"), 1);
+        assert_eq!(run_payload_count(&workspace, "request_resolved"), 1);
+        assert_eq!(
+            fs::read_to_string(workspace.path("keep.txt")).unwrap(),
+            "user data"
+        );
+        assert!(!output.stderr_text().contains("Approval required:"));
+        assert!(output.stderr_text().contains("Approval denied"));
+    }
+}
+
+#[test]
 fn local_input_auto_with_closed_stdin_delivers_without_advertising_input() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("input-auto");
