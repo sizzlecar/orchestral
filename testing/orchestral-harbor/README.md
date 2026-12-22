@@ -154,3 +154,25 @@ python3 testing/orchestral-harbor/transport_smoke.py "$clients" "$python_image" 
 ```
 
 Each trial uses a fresh temporary workspace and a separate HTTP fixture in a Docker network namespace with only loopback. The fixture issues a file read. It requires the exact random marker from the tool output before sending the final reply. A successful check requires two requests, a normal native process exit and that reply in the client output. No real credential or source of live model responses is used. Only the client launcher and synthetic workspace are tested. The actual Harbor task, official verification and paid metering are separate steps.
+
+### Reconcile the ARM64 reference runs
+
+Run `python qualification_report.py ROOT BUILD_DIRECTORY [LATER_BUILD_DIRECTORY ...]` on the Docker host. Keep the downloaded suite under `ROOT/orchestral-terminal` and supply build directories relative to `ROOT`. The script selects the latest qualifying build in that order and checks the stored trial digests, task and verifier content, budgets, local image ID and three consecutive Oracle results. The first manual preflight has a separate fallback for its two original job directories. Its original base digest is unknown.
+
+The [ARM64 evidence](../orchestral-coding-eval/reports/2026-12-23-arm64-oracles.json) covers seven tasks without a new package constraint and a separate dependency variant. It describes the local rebuilds only. These runs do not validate network-restricted attempts on tasks that require downloads during the agent phase.
+
+### Metered single-agent transport
+
+Use a private Linux ARM64 host directory, accessible only to its owner. Place the clients under `peers/`, the pinned Harbor virtualenv under `.venv/` and copies of the following evaluation code at their repository-relative paths. Include this directory's Python modules, the adapter under `src/`, and the native launcher, meter, session, process tree and peer replay modules from `testing/orchestral-coding-eval/agents/`. Keep credentials, model logs and user documents off the host. The host needs the local CPython 3.13 digest listed in `metered_agent.py`. Run from the local evaluator with an existing SSH host key and socket forwarding enabled.
+
+```sh
+python testing/orchestral-harbor/terminal_probe.py "$host" "$remote_dir" "$new_results_dir"
+```
+
+The default upstream is a local fixture. An explicit `--live` uses the evaluator's configured key, GPT-6 Luna, medium reasoning, 6 requests per client, 4,096 output tokens per request, 90 seconds of agent time and a shared estimated USD 0.35 ceiling for this synthetic check. No provider key enters the job. Each client must copy a random file using a command, obtain its contents and return the requested marker. Check the local meter, stdout and Harbor reward together. The three trials are independent and cannot be used as benchmark scores.
+
+The adapter checks the single Compose service and read-only client mount, disconnects the task network, and starts an unprivileged relay in that network namespace. Its loopback listener connects only to the private Unix socket forwarded to the local meter. After the agent exits, remove the relay and check for remaining processes before reconnecting for verification. An unresolved process aborts verification. Harbor resources and the external meter control separate limits. Keep the original trial logs private and reconcile request IDs locally. This adapter is specific to trusted, single-service Docker fixtures.
+
+To test the Harbor package allowlist with the same synthetic task, add `--packages`. The adapter inspects the Docker Compose network owner and checks the active Harbor policy before launching a client. This needs the Harbor 0.22 network helper images. The local launcher uses their upstream digests through a registry mirror, without changing the installed Harbor code. Reconcile local receipts with `python terminal_probe.py summarize "$new_results_dir"`. This checks response identities, estimated charges, the copied file, the marker and the instruction digest before export.
+
+For the three package-dependent tasks run `python phase_network.py NEW_OUTPUT TASK_PATH [TASK_PATH ...]` on the Docker host against qualified task copies. Each new copy changes only the agent-phase network policy. PyPI, the Git source and Debian are enabled only for the corresponding reference programs. The verifier keeps its original network settings. Use these same copies and policy when comparing agents. Keep a failed or incomplete control out of the main table.

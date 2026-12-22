@@ -1,0 +1,266 @@
+{
+  "scope": "Harbor 0.22.0 Oracle, local ARM64 builds only, no candidate runs",
+  "suite_sha256": "0c1c5982963ad37fdcd067272dbe6614ff5afa291f35dd1cd10c331566ad7096",
+  "tasks": [
+    {
+      "task": "cancel-async-tasks",
+      "environment": {
+        "image": "orcheval-local/cancel-async-tasks:arm64-c9c6f72b415d",
+        "id": "sha256:5044217083c86ae461f6f0eeda19b316bd0dddcd101e0d66a8829627f3a2b663",
+        "base": "mirror.gcr.io/library/python@sha256:251373b7c475f5f42f495b820558fab766b6fda7965d759d25db2f27ebbcc617",
+        "original": "838bc80b50181147f7920574f7c125860d54b32081d6006e4bfd5d83b1c9fa47",
+        "built": "c22440601b497156196f27a3de52acc18d04c329d2d5a5f07bf9ad6e236083b2"
+      },
+      "variant": false,
+      "verifier_sha256": "29bea5bdc0154a576a6f0b0d4e15a0c9878fb799163fb78fb7a6e583474b7587",
+      "trials": [
+        {
+          "start": "2026-12-22T18:27:32.849449Z",
+          "end": "2026-12-22T18:28:44.813473Z",
+          "reward": 1.0,
+          "sha256": "f827fc24e266cd686892046c22855158656bfe72f16333f3fce8e0412f20c2b2"
+        },
+        {
+          "start": "2026-12-22T18:28:52.100649Z",
+          "end": "2026-12-22T18:30:20.319715Z",
+          "reward": 1.0,
+          "sha256": "7f3dd633d01d087088fd6682e4693106f3f4317dc244418f3c7d095b9868e761"
+        },
+        {
+          "start": "2026-12-22T18:30:29.105993Z",
+          "end": "2026-12-22T18:31:32.069158Z",
+          "reward": 1.0,
+          "sha256": "485d67a19c38487d86f7459891cfe4944c4a239683c19c3f06bcd73282de42e1"
+        }
+      ]
+    },
+    {
+      "task": "git-multibranch",
+      "environment": {
+        "image": "orcheval-local/git-multibranch:arm64-ea0a8189b22e",
+        "id": "sha256:bd14c669edca9c03934e2273a334adb1874c8ff6b242ddca11ba4e366730d79a",
+        "base": "mirror.gcr.io/library/ubuntu@sha256:90aa95dc2dc1c90f4757324b71c82f19bcafc69e46b22ac44fa3aeef7541a563",
+        "original": "2de84155a43922b4b96ab94da3606e431e81182f8ae3be3ea7be89e8d16466fb",
+        "built": "322d5ed3ecb49554e6b28c7563d4c025933b1cf9c3bc21bda4688c904cdb86ce"
+      },
+      "variant": false,
+      "verifier_sha256": "ed76f3fde03d0f32df72586cda1648e41a30af6ac7d4781f6e209bff6272527b",
+      "trials": [
+        {
+          "start": "2026-12-22T18:36:31.467565Z",
+          "end": "2026-12-22T18:38:46.952209Z",
+          "reward": 1.0,
+          "sha256": "321527dea4296ed234e64177488ea585411e7430c73109ffc06d6801825f1f64"
+        },
+        {
+          "start": "2026-12-22T18:38:54.585075Z",
+          "end": "2026-12-22T18:40:12.871216Z",
+          "reward": 1.0,
+          "sha256": "2206524b61b3d3b61077e739258c2a4e3cb4a3d9067fa1f89f4e887d0d493538"
+        },
+        {
+          "start": "2026-12-22T18:40:20.149902Z",
+          "end": "2026-12-22T18:42:12.932607Z",
+          "reward": 1.0,
+          "sha256": "8ee4b965dd82147f86473db7e9574d6a9f71f808341f75ca671a320e423ec641"
+        }
+      ]
+    },
+    {
+      "task": "build-cython-ext",
+      "environment": {
+        "pip_pin": "planarity==0.6",
+        "image": "orcheval-local/build-cython-ext:arm64-8929a1252acc",
+        "id": "sha256:982ff57d928e983a7dcf26876c0ca7ba6f6b44ba716e305106cb2f60e6a23bed",
+        "base": "mirror.gcr.io/library/python@sha256:251373b7c475f5f42f495b820558fab766b6fda7965d759d25db2f27ebbcc617",
+        "original": "0bad6cfbb96911a92262d381563d547dcf2326b9ed0b14e00323e2608a587770",
+        "built": "d2cf9c39db8b208a1fc35d5a8a69f8068e8ffc9b2eb546a20c6e5bb53bc293c5"
+      },
+      "variant": true,
+      "verifier_sha256": "b8bc0d2e3222f92da1d69649a97592beb68c3b5bfc79c7ac338636eb42d3617b",
+      "trials": [
+        {
+          "start": "2026-12-22T18:47:40.801208Z",
+          "end": "2026-12-22T18:51:52.726179Z",
+          "reward": 1.0,
+          "sha256": "63575a15cad45ef675f4c9efba13ede9718766918d6a97d64fffe2e2cbf2125f"
+        },
+        {
+          "start": "2026-12-22T18:51:59.728176Z",
+          "end": "2026-12-22T18:57:11.098439Z",
+          "reward": 1.0,
+          "sha256": "eb2ac0e0fb68eecc8dc500f8b44ff499c6cc4c41289e218f3d0f81c24da3471c"
+        },
+        {
+          "start": "2026-12-22T18:57:17.928087Z",
+          "end": "2026-12-22T19:00:28.859155Z",
+          "reward": 1.0,
+          "sha256": "a7e014ef625ddc32fa44118a5fc8c853bdb9b994afcd8021796fc6ce81183d84"
+        }
+      ]
+    },
+    {
+      "task": "kv-store-grpc",
+      "environment": {
+        "image": "orcheval-local/kv-store-grpc:arm64-935a90d16192",
+        "id": "sha256:5044217083c86ae461f6f0eeda19b316bd0dddcd101e0d66a8829627f3a2b663",
+        "base": "mirror.gcr.io/library/python@sha256:251373b7c475f5f42f495b820558fab766b6fda7965d759d25db2f27ebbcc617",
+        "original": "599e8b7c77f591d51a8bb935c3e5aa1d1a84fd773122adfc8e322d26113d80a5",
+        "built": "8717a3b532eda86ae24f5cb3f9a168c5444e4591af1de7f7f3de67c09c7c23ea"
+      },
+      "variant": false,
+      "verifier_sha256": "922cb781a40ab6dc23b6cd443cfb4026cc2847ecf443d04c9c93d98bb61f3354",
+      "trials": [
+        {
+          "start": "2026-12-22T18:41:42.110331Z",
+          "end": "2026-12-22T18:43:30.108501Z",
+          "reward": 1.0,
+          "sha256": "fafea01082d97984437616080fd09728935a479464678252d58b8c1c6368c074"
+        },
+        {
+          "start": "2026-12-22T18:43:37.138995Z",
+          "end": "2026-12-22T18:45:39.973605Z",
+          "reward": 1.0,
+          "sha256": "9fef1364e8f202a55ffbf49b715021a90613dfb98a7b08bfcd245acf87c594f5"
+        },
+        {
+          "start": "2026-12-22T18:45:47.446842Z",
+          "end": "2026-12-22T18:47:55.261254Z",
+          "reward": 1.0,
+          "sha256": "7734c5282c22c4b393065aaa9a4052d396bcc98ce349f6ef7db0d45ad38d5349"
+        }
+      ]
+    },
+    {
+      "task": "large-scale-text-editing",
+      "environment": {
+        "image": "orcheval-local/large-scale-text-editing:arm64-89fcb3f553be",
+        "id": "sha256:363c841642130906351e588da28f0212e423a6f33dd3f26a4fe7ae944a08e382",
+        "base": "mirror.gcr.io/library/python@sha256:251373b7c475f5f42f495b820558fab766b6fda7965d759d25db2f27ebbcc617",
+        "original": "6d1cef8abf4e65d25bba3acdb5e4963c19bf555234c6393ce13f7d1fa4b0fe70",
+        "built": "78ab4126c5ab92f15a8199d8d6af9c7d98bd8959a13524bc1b1bfdc9123e12b7"
+      },
+      "variant": false,
+      "verifier_sha256": "26da99764b3488c0d377bef8d12bd6206a52f3d97f9f6d398344c599892a5cac",
+      "trials": [
+        {
+          "start": "2026-12-22T18:48:50.732088Z",
+          "end": "2026-12-22T18:50:48.085645Z",
+          "reward": 1.0,
+          "sha256": "f5793934e0c467e83086c9cd297c4b289c637a5851ff846edd3b001da993d48c"
+        },
+        {
+          "start": "2026-12-22T18:50:55.531251Z",
+          "end": "2026-12-22T18:52:56.573322Z",
+          "reward": 1.0,
+          "sha256": "77a9864e88296679ee8059a5b9b465719800afcdd4e969d7d452ae0941184cfd"
+        },
+        {
+          "start": "2026-12-22T18:53:04.269226Z",
+          "end": "2026-12-22T18:54:52.187133Z",
+          "reward": 1.0,
+          "sha256": "25eb3396bc85d64ed35943fc1e32af845945f9600fb70853e514f572044f286a"
+        }
+      ]
+    },
+    {
+      "task": "log-summary-date-ranges",
+      "environment": {
+        "original": "79fb767d8df803ec4d33d7a3ec06fa1c283e282d66635c2c3777b2782a1942c1",
+        "built": "84cdaa63eb5f0ce4c82e2a56a59b751d44133265f6a6a01feb083892820642ac",
+        "image": "orcheval-local/log-summary-date-ranges:arm64-v1",
+        "id": "sha256:0dbecad8ada4ff9e1b4625c4b61d153d884936a7f285f2faa55da9f6798b7aa1",
+        "base": null,
+        "pip_pin": null
+      },
+      "variant": false,
+      "verifier_sha256": "5f8b5d99ade0b6955315ecc7a90b184b8f133f4ce637c56f0a75f1c8edb33acf",
+      "trials": [
+        {
+          "start": "2026-12-22T18:25:01.875029Z",
+          "end": "2026-12-22T18:26:25.613327Z",
+          "reward": 1.0,
+          "sha256": "2ca5f66a3641363a2d65617265ef5d1681944f5407970ada9896bcd460211bd2"
+        },
+        {
+          "start": "2026-12-22T18:26:39.877977Z",
+          "end": "2026-12-22T18:27:48.291484Z",
+          "reward": 1.0,
+          "sha256": "5fe78bb410ab5e6a314056cc9697769c866bd5a20d6d9d22624d0117ee237d6d"
+        },
+        {
+          "start": "2026-12-22T18:27:48.301007Z",
+          "end": "2026-12-22T18:29:00.151164Z",
+          "reward": 1.0,
+          "sha256": "eaaa52ea2172c416aaf7464b5bbd2a1be92d8bcaa5bb8a45c8ebdca5df8fe682"
+        }
+      ]
+    },
+    {
+      "task": "multi-source-data-merger",
+      "environment": {
+        "image": "orcheval-local/multi-source-data-merger:arm64-aa558fbb7662",
+        "id": "sha256:6b721df010f66b9a0cb11da974ba55b796f59924334d28401fdd6834a8277284",
+        "base": "mirror.gcr.io/library/python@sha256:9c504e2d8eba50b78e60b845f7d93fd7dc10017060e6a462ee09c020cf506876",
+        "original": "8f24eca95471a6fe424311f209d086e992f42ae5b1c3250183246083e41f5473",
+        "built": "74a32afb5f1dc3f9a8a37331f8587a3222b6947046ffdf1e41170b764d360af3"
+      },
+      "variant": false,
+      "verifier_sha256": "5fd0762a6d2bc8d04809ced4234a5601bf5c6533bc3c96d8a9c6bce0b3aaf7b4",
+      "trials": [
+        {
+          "start": "2026-12-22T18:56:20.712254Z",
+          "end": "2026-12-22T18:58:49.274575Z",
+          "reward": 1.0,
+          "sha256": "5c55383c084fc0f7c1ece0b0f66de2fa1d09115a8c0eb0b22701dbc69558db87"
+        },
+        {
+          "start": "2026-12-22T18:58:56.793338Z",
+          "end": "2026-12-22T19:00:56.892444Z",
+          "reward": 1.0,
+          "sha256": "d5281083ea02bd3e2cc8e2c087d798e3935f43e306f7fc88ed774a3077ffe815"
+        },
+        {
+          "start": "2026-12-22T19:01:04.041844Z",
+          "end": "2026-12-22T19:02:32.083125Z",
+          "reward": 1.0,
+          "sha256": "bf69b6e316131f2cc46e69f13cb4bdf0f24aed1aaddb16069614ef543a917c83"
+        }
+      ]
+    },
+    {
+      "task": "query-optimize",
+      "environment": {
+        "cached_oewn_sha256": "89eab7555b6b86a74b8e0ee5a7db7beec0b2575a45cd2b22fe132eae79f5ad5a",
+        "pip_pin": null,
+        "image": "orcheval-local/query-optimize:arm64-6becf1b49ee7",
+        "id": "sha256:e2a2333eca0817b34a3a35f4a62e0803fcb3b512bdbd2bd49dfb5153e4164221",
+        "base": "mirror.gcr.io/library/ubuntu@sha256:90aa95dc2dc1c90f4757324b71c82f19bcafc69e46b22ac44fa3aeef7541a563",
+        "original": "86dcc681751954b4de199bf101f63697108e9847faf10f9c26ffb77714bbf85a",
+        "built": "09ebfdb2e224e60e63dc2913b824b088197dac934ddac42a34260835e494bb59"
+      },
+      "variant": false,
+      "verifier_sha256": "d5e301caaa33517999d6aa29dc773cd0abef89f4d304b686fd6214d22a944cfb",
+      "trials": [
+        {
+          "start": "2026-12-22T19:07:00.052751Z",
+          "end": "2026-12-22T19:19:47.575447Z",
+          "reward": 1.0,
+          "sha256": "39d063ed4587bf4e7c0a74ddbfdf0e1f2e275735ef0c1ff519a97ae389663498"
+        },
+        {
+          "start": "2026-12-22T19:19:55.940390Z",
+          "end": "2026-12-22T19:32:34.901800Z",
+          "reward": 1.0,
+          "sha256": "be1756a380267b36876cfdf9885681297bdd1e42f707afb01993de8811d7b51f"
+        },
+        {
+          "start": "2026-12-22T19:32:43.114667Z",
+          "end": "2026-12-22T19:46:31.851302Z",
+          "reward": 1.0,
+          "sha256": "4bca39dc27ec4f2be079d904ea79b36c0f3c87eca74a4c4310bb73c2b1e9ff2b"
+        }
+      ]
+    }
+  ]
+}
