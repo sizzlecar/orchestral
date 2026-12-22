@@ -170,9 +170,9 @@ pub(super) async fn project_model_context(
             "The previous answer ran out of output space. Answer directly from the evidence already gathered. This is the last request. Give a concise standalone answer aiming for at most {} characters. Prioritize the requested deliverables and disclose any gaps. Omit preamble, repeated investigation and process narration. No tools.",
             redraft.target_chars
         );
-        if !model_definitions.is_empty() {
-            // RoundTools only retains definitions on a restricted round
-            // when the backend can disable invocation independently.
+        if inner.backend.descriptor().supports_tool_suppression() {
+            // The backend can take a final system instruction independently
+            // of whether the Run can afford to retain the tool definitions.
             trailing_system = Some(instruction);
         } else if let Some(system) = &mut system_message {
             system
