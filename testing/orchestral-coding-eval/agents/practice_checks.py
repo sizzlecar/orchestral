@@ -46,7 +46,9 @@ def run_probe(name, root, scratch):
         "/usr/bin/sandbox-exec",
         "-p",
         profile,
-        sys.executable,
+        # Invoke the actual interpreter. A launcher under the evaluator's
+        # private venv would otherwise try to read its denied pyvenv.cfg.
+        str(Path(sys.executable).resolve()),
         "-I",
         "-B",
         str(checks / "check.py"),
