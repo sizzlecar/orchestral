@@ -41,11 +41,11 @@ class RustChecksTest(unittest.TestCase):
             if turn == 3:
                 self.assertEqual(
                     rows["timeout"]["successful_wall_time"],
-                    dict(count=0, p50_ms=None, p95_ms=None),
+                    {"count": 0, "p50_ms": None, "p95_ms": None},
                 )
                 self.assertEqual(
                     rows["missing"]["successful_wall_time"],
-                    dict(count=3, p50_ms=17, p95_ms=27),
+                    {"count": 3, "p50_ms": 17, "p95_ms": 27},
                 )
             else:
                 self.assertNotIn("successful_wall_time", rows["partial"])
