@@ -719,19 +719,17 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 DeliveryCommit::AlreadyTerminal => return,
                             }
                         }
-                        // A follow-up can answer from prior Tool results without
-                        // dispatching another call in this Run. Only extend the
-                        // retry to a visible draft with evidence in the actual
-                        // model input. The correction still shares the Run's
-                        // budget and cannot dispatch a Tool.
+                        // A provider may spend its entire response allowance
+                        // before emitting text. A resumed turn can still use
+                        // Tool results in the actual input. The single redraft
+                        // cannot dispatch tools or replay the partial response.
                         ModelFinishReason::Length
                             if redraft.is_none()
                                 && tool_calls.is_empty()
                                 && (tool_call_count > 0
-                                    || (!response.trim().is_empty()
-                                        && model_messages
-                                            .iter()
-                                            .any(|message| message.role == ModelRole::Tool)))
+                                    || model_messages
+                                        .iter()
+                                        .any(|message| message.role == ModelRole::Tool))
                                 && committed_usage
                                     .as_ref()
                                     .is_some_and(|u| u.output_tokens.is_some_and(|n| n > 0))
