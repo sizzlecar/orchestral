@@ -694,6 +694,22 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 DeliveryCommit::AlreadyTerminal => return,
                             }
                         }
+                        ModelFinishReason::Length
+                            if tool_call_limit.is_none_or(|limit| tool_call_count < limit)
+                                && continuation_limit(
+                                    &inner.config,
+                                    &request,
+                                    &total_usage,
+                                    round,
+                                    model_step_limit,
+                                )
+                                .is_none()
+                                && batch_policy::first_truncated_batch(
+                                    &inner,
+                                    &request,
+                                    round,
+                                    &tool_calls,
+                                ) => {}
                         ModelFinishReason::Length => {
                             emit_incomplete(
                                 &inner,
@@ -750,126 +766,135 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         );
                         return;
                     }
-                    if tool_calls.iter().any(|call| !call.ended) {
-                        emit_failure(
+                    let (assistant_message, batch) = if reason == ModelFinishReason::Length {
+                        batch_policy::reject_truncated_batch(&tool_calls, tool_call_count)
+                    } else {
+                        if tool_calls.iter().any(|call| !call.ended) {
+                            emit_failure(
+                                &inner,
+                                &request,
+                                &user_message,
+                                model_event_failure("model finished with an incomplete Tool call"),
+                            );
+                            return;
+                        }
+                        let mut assistant_content = assistant_message.content;
+                        if !response.is_empty() {
+                            last_response = response.clone();
+                        }
+                        let mut parsed_calls = Vec::with_capacity(tool_calls.len());
+                        for call in tool_calls {
+                            let arguments = match parse_tool_arguments(&call) {
+                                Ok(arguments) => arguments,
+                                Err(failure) => {
+                                    emit_failure(&inner, &request, &user_message, failure);
+                                    return;
+                                }
+                            };
+                            assistant_content.push(ModelContent::ToolCall {
+                                call_id: call.call_id.clone(),
+                                name: call.name.clone(),
+                                arguments: arguments.clone(),
+                                extensions: call.extensions.clone(),
+                            });
+                            parsed_calls.push((call, arguments));
+                        }
+                        let assistant_message = ModelMessage {
+                            role: ModelRole::Assistant,
+                            content: assistant_content,
+                        };
+
+                        // Check the whole batch before the first effect. A later
+                        // invalid name or exhausted budget must not hide a write.
+                        let minimum = parsed_calls
+                            .iter()
+                            .filter(|(call, _)| {
+                                !matches!(
+                                    call.name.as_str(),
+                                    REQUEST_INPUT_TOOL_NAME | SKILL_READ_TOOL_NAME
+                                )
+                            })
+                            .count() as u64;
+                        if let Err(limit) =
+                            reserve_tool_calls(tool_call_count, minimum, tool_call_limit)
+                        {
+                            emit_limit_reached(
+                                &inner,
+                                &request,
+                                last_response,
+                                has_usage.then_some(total_usage),
+                                tool_call_count,
+                                started_event_id,
+                                limit,
+                            );
+                            return;
+                        }
+                        if repeated_errors.would_repeat(&assistant_message) {
+                            emit_failure(&inner, &request, &user_message, agent_failure("tool_no_progress",
+                            "Repeated identical non-retryable Tool errors. Inspect the last result and change the approach before continuing.", false));
+                            return;
+                        }
+                        let batch = match preflight_calls(
                             &inner,
-                            &request,
-                            &user_message,
-                            model_event_failure("model finished with an incomplete Tool call"),
-                        );
-                        return;
-                    }
-                    let mut assistant_content = assistant_message.content;
-                    if !response.is_empty() {
-                        last_response = response.clone();
-                    }
-                    let mut parsed_calls = Vec::with_capacity(tool_calls.len());
-                    for call in tool_calls {
-                        let arguments = match parse_tool_arguments(&call) {
-                            Ok(arguments) => arguments,
+                            &unresolved,
+                            &run_id,
+                            &parsed_calls,
+                            run_skills.is_some(),
+                        )
+                        .await
+                        {
+                            Err(failure)
+                                if failure.code == "tool_not_found" && !corrected_unknown_tool =>
+                            {
+                                corrected_unknown_tool = true;
+                                batch_policy::rejected_batch(
+                                    &parsed_calls,
+                                    &failure,
+                                    tool_call_count,
+                                )
+                            }
                             Err(failure) => {
                                 emit_failure(&inner, &request, &user_message, failure);
                                 return;
                             }
-                        };
-                        assistant_content.push(ModelContent::ToolCall {
-                            call_id: call.call_id.clone(),
-                            name: call.name.clone(),
-                            arguments: arguments.clone(),
-                            extensions: call.extensions.clone(),
-                        });
-                        parsed_calls.push((call, arguments));
-                    }
-                    let assistant_message = ModelMessage {
-                        role: ModelRole::Assistant,
-                        content: assistant_content,
-                    };
-
-                    // Check the whole batch before the first effect. A later
-                    // invalid name or exhausted budget must not hide a write.
-                    let minimum = parsed_calls
-                        .iter()
-                        .filter(|(call, _)| {
-                            !matches!(
-                                call.name.as_str(),
-                                REQUEST_INPUT_TOOL_NAME | SKILL_READ_TOOL_NAME
-                            )
-                        })
-                        .count() as u64;
-                    if let Err(limit) =
-                        reserve_tool_calls(tool_call_count, minimum, tool_call_limit)
-                    {
-                        emit_limit_reached(
-                            &inner,
-                            &request,
-                            last_response,
-                            has_usage.then_some(total_usage),
-                            tool_call_count,
-                            started_event_id,
-                            limit,
-                        );
-                        return;
-                    }
-                    if repeated_errors.would_repeat(&assistant_message) {
-                        emit_failure(&inner, &request, &user_message, agent_failure("tool_no_progress",
-                            "Repeated identical non-retryable Tool errors. Inspect the last result and change the approach before continuing.", false));
-                        return;
-                    }
-                    let batch = match preflight_calls(
-                        &inner,
-                        &unresolved,
-                        &run_id,
-                        &parsed_calls,
-                        run_skills.is_some(),
-                    )
-                    .await
-                    {
-                        Err(failure)
-                            if failure.code == "tool_not_found" && !corrected_unknown_tool =>
-                        {
-                            corrected_unknown_tool = true;
-                            batch_policy::rejected_batch(&parsed_calls, &failure, tool_call_count)
-                        }
-                        Err(failure) => {
-                            emit_failure(&inner, &request, &user_message, failure);
-                            return;
-                        }
-                        Ok(needs_observations) => {
-                            let yield_requested = CancellationToken::new();
-                            let batch = execute_tool_batch(ToolBatchRequest {
-                                inner: inner.clone(),
-                                request: request.clone(),
-                                user_message: user_message.clone(),
-                                run_skills: run_skills.clone(),
-                                round,
-                                model_request_id: model_request.request_id.clone(),
-                                observations: needs_observations.then(|| {
-                                    crate::tool_runtime::ModelToolObservations::from_messages(
-                                        &model_request.messages,
-                                    )
-                                }),
-                                parsed_calls,
-                                cancellation: cancellation.clone(),
-                                yield_requested: yield_requested.clone(),
-                                tool_call_count,
-                                tool_call_limit,
-                                last_response: last_response.clone(),
-                                total_usage: total_usage.clone(),
-                                has_usage,
-                                started_event_id: started_event_id.clone(),
-                            });
-                            tokio::pin!(batch);
-                            tokio::select! {
-                                result = &mut batch => result,
-                                _ = steer_updates.changed() => {
-                                    // Keep the dispatched future alive so its effects
-                                    // are observed and journaled. Cooperative waits
-                                    // return promptly without cancelling the process.
-                                    yield_requested.cancel();
-                                    batch.await
+                            Ok(needs_observations) => {
+                                let yield_requested = CancellationToken::new();
+                                let batch = execute_tool_batch(ToolBatchRequest {
+                                    inner: inner.clone(),
+                                    request: request.clone(),
+                                    user_message: user_message.clone(),
+                                    run_skills: run_skills.clone(),
+                                    round,
+                                    model_request_id: model_request.request_id.clone(),
+                                    observations: needs_observations.then(|| {
+                                        crate::tool_runtime::ModelToolObservations::from_messages(
+                                            &model_request.messages,
+                                        )
+                                    }),
+                                    parsed_calls,
+                                    cancellation: cancellation.clone(),
+                                    yield_requested: yield_requested.clone(),
+                                    tool_call_count,
+                                    tool_call_limit,
+                                    last_response: last_response.clone(),
+                                    total_usage: total_usage.clone(),
+                                    has_usage,
+                                    started_event_id: started_event_id.clone(),
+                                });
+                                tokio::pin!(batch);
+                                tokio::select! {
+                                    result = &mut batch => result,
+                                    _ = steer_updates.changed() => {
+                                        // Keep the dispatched future alive so its effects
+                                        // are observed and journaled. Cooperative waits
+                                        // return promptly without cancelling the process.
+                                        yield_requested.cancel();
+                                        batch.await
+                                    }
                                 }
                             }
-                        }
+                        };
+                        (assistant_message, batch)
                     };
                     let ToolBatchExecution::Completed {
                         tool_results,

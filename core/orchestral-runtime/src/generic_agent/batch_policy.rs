@@ -100,6 +100,64 @@ pub(super) fn rejected_call(call_id: &ModelToolCallId, failure: &AgentFailure) -
     }
 }
 
+/// Only the provider's per-response ceiling may be corrected. The Run's
+/// cumulative limits are checked separately before the next model round.
+/// Count observations, not in-memory retries, so restart cannot reset this.
+pub(super) fn first_truncated_batch(
+    inner: &GenericInner,
+    request: &AgentStartRequest,
+    round: u64,
+    calls: &[PendingModelToolCall],
+) -> bool {
+    if !calls.iter().any(|call| {
+        !call.ended
+            || serde_json::from_str::<serde_json::Value>(&call.arguments)
+                .is_err_and(|error| error.is_eof())
+    }) {
+        return false;
+    }
+    let Ok(Some(stored)) = super::context_anchor::context_checkpoint(inner, request) else {
+        return false;
+    };
+    !stored.records.iter().any(|record| {
+        matches!(
+            &record.payload,
+            GenericCheckpointEvent::ModelAttemptObserved { round: prior, observation, .. }
+            if *prior < round && observation.finish_reason == ModelFinishReason::Length
+        )
+    })
+}
+
+/// The original bytes belong only in the private observation. Never replay
+/// partial JSON or the opaque continuation that may also contain it. Keep
+/// paired IDs in history and explain the redaction to the next model step.
+pub(super) fn reject_truncated_batch(
+    calls: &[PendingModelToolCall],
+    tool_call_count: u64,
+) -> (ModelMessage, ToolBatchExecution) {
+    let failure = agent_failure(
+        "tool_arguments_truncated",
+        "The output limit interrupted Tool arguments. Arguments were omitted. Submit shorter complete calls",
+        false,
+    );
+    let assistant = ModelMessage {
+        role: ModelRole::Assistant,
+        content: calls
+            .iter()
+            .map(|call| ModelContent::ToolCall {
+                call_id: call.call_id.clone(),
+                name: call.name.clone(),
+                arguments: serde_json::json!({}),
+                extensions: call.extensions.clone(),
+            })
+            .collect(),
+    };
+    (
+        assistant,
+        rejected_calls(calls.iter(), &failure, tool_call_count),
+    )
+}
+
 /// Return one paired rejection for every proposed call. No tool has run, and
 /// the next request still passes through normal model and budget accounting.
 pub(super) fn rejected_batch(
@@ -107,9 +165,16 @@ pub(super) fn rejected_batch(
     failure: &AgentFailure,
     tool_call_count: u64,
 ) -> ToolBatchExecution {
+    rejected_calls(calls.iter().map(|(call, _)| call), failure, tool_call_count)
+}
+
+fn rejected_calls<'a>(
+    calls: impl Iterator<Item = &'a PendingModelToolCall>,
+    failure: &AgentFailure,
+    tool_call_count: u64,
+) -> ToolBatchExecution {
     let tool_results = calls
-        .iter()
-        .map(|(call, _)| rejected_call(&call.call_id, failure))
+        .map(|call| rejected_call(&call.call_id, failure))
         .collect();
     ToolBatchExecution::Completed {
         tool_results,

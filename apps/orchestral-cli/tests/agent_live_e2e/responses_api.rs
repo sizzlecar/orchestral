@@ -285,3 +285,112 @@ fn responses_tui_sends_large_images_and_restores_only_readable_answers() {
         "rendering must preserve native continuation in the journal"
     );
 }
+
+fn incomplete_reply(output: Vec<Value>) -> FixtureHttpResponse {
+    let response = json!({
+        "status": "incomplete",
+        "incomplete_details": {"reason": "max_output_tokens"},
+        "output": output,
+        "usage": {"input_tokens": 512, "output_tokens": 48}
+    });
+    let event = json!({"type": "response.incomplete", "response": response});
+    sse_response(format!("data: {event}\n\n"))
+}
+
+fn interrupted_batch() -> Vec<Value> {
+    let mut output = call(
+        "sibling",
+        "file_write",
+        json!({"path":"unwanted.txt","mode":"create","content":"not authorized by a complete batch"}),
+    );
+    output.push(json!({
+        "type": "function_call", "id": "fc-partial", "call_id": "partial",
+        "name": "file_read", "arguments": "{\"path\":\"cutoff-marker", "status": "incomplete"
+    }));
+    output
+}
+
+#[test]
+fn truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("responses-truncated");
+    workspace.disable_exec();
+    fs::write(workspace.path("source.txt"), "read-result").unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| incomplete_reply(interrupted_batch())),
+        Box::new(|request| {
+            let input = &request.body["input"];
+            assert!(!input.to_string().contains("cutoff-marker"));
+            assert!(!input.to_string().contains("opaque-sibling"));
+            let items = input.as_array().unwrap();
+            for id in ["sibling", "partial"] {
+                let pair = items
+                    .iter()
+                    .filter(|item| item["call_id"] == id)
+                    .collect::<Vec<_>>();
+                assert_eq!(pair.len(), 2);
+                assert_eq!(pair[0]["arguments"], "{}");
+                let result =
+                    tool_content::decode_tool_envelope(pair[1]["output"].as_str().unwrap());
+                assert_eq!(result["is_error"], true);
+                assert_eq!(result["result"]["code"], "tool_arguments_truncated");
+            }
+            reply(
+                call("fresh", "file_read", json!({"path":"source.txt"})),
+                true,
+            )
+        }),
+        Box::new(|request| {
+            assert!(request.body["input"].to_string().contains("read-result"));
+            reply(text("done", "RECOVERED"), false)
+        }),
+    ]);
+    workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "truncated", "Inspect the workspace", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert!(output.stdout_text().contains("RECOVERED"));
+    assert!(!workspace.path("unwanted.txt").exists());
+    assert_eq!(server.join().unwrap().len(), 3);
+    assert_eq!(tool_exchanges(&session_records(&workspace)).len(), 2);
+}
+
+#[test]
+fn truncated_tool_recovery_stops_at_one_correction_or_the_run_limit() {
+    let _guard = local_e2e_guard();
+    for (steps, text_only, expected) in [(4, false, 2), (1, false, 1), (4, true, 1)] {
+        let workspace = TestWorkspace::new("responses-truncation-limit");
+        workspace.disable_exec();
+        workspace.rewrite_config(|config| {
+            config["agent"]["max_model_steps"] = serde_yaml::to_value(steps).unwrap();
+        });
+        let (endpoint, server) = spawn_fixture_http_server(
+            (0..expected)
+                .map(|_| {
+                    Box::new(move |_: &CapturedHttpRequest| {
+                        incomplete_reply(if text_only {
+                            text("partial", "cut short")
+                        } else {
+                            interrupted_batch()
+                        })
+                    }) as FixtureHttpHandler
+                })
+                .collect(),
+        );
+        workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
+        let output = run_to_completion(
+            local_default_agent_command(&workspace, "stopped", "Inspect the workspace", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(!output.status.success());
+        assert!(
+            output.stderr_text().contains("OutputTokens"),
+            "{}",
+            output.stderr_text()
+        );
+        assert!(!workspace.path("unwanted.txt").exists());
+        assert_eq!(server.join().unwrap().len(), expected);
+    }
+}

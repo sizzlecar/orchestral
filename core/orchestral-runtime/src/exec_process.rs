@@ -258,7 +258,11 @@ struct PipeSession {
 }
 
 impl PipeSession {
-    fn spawn(spec: &ExecSpawnSpec, max_output_bytes: usize) -> Result<Arc<Self>, ExecProcessError> {
+    fn spawn(
+        spec: &ExecSpawnSpec,
+        max_output_bytes: usize,
+        stdin: std::process::Stdio,
+    ) -> Result<Arc<Self>, ExecProcessError> {
         if spec.run_id.is_empty() || spec.program.trim().is_empty() || !spec.cwd.is_absolute() {
             return Err(ExecProcessError::Invalid(
                 "exec spawn requires run/program/absolute cwd".to_owned(),
@@ -270,7 +274,7 @@ impl PipeSession {
             .env_clear()
             .envs(&spec.environment)
             .current_dir(&spec.cwd)
-            .stdin(std::process::Stdio::piped())
+            .stdin(stdin)
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped())
             .kill_on_drop(true);
@@ -573,6 +577,18 @@ impl ProcessSupervisor {
     }
 
     pub async fn spawn(&self, spec: ExecSpawnSpec) -> Result<ExecSessionId, ExecProcessError> {
+        self.spawn_with_stdin(spec, std::process::Stdio::piped())
+            .await
+    }
+
+    /// A pipe that nobody writes to can keep readers waiting indefinitely.
+    /// Select the input source at spawn so children see the correct file type.
+    /// Interactive terminal sessions always get their own PTY.
+    pub(crate) async fn spawn_with_stdin(
+        &self,
+        spec: ExecSpawnSpec,
+        stdin: std::process::Stdio,
+    ) -> Result<ExecSessionId, ExecProcessError> {
         spec.operation
             .validate_shape()
             .map_err(|error| ExecProcessError::Invalid(error.message))?;
@@ -599,7 +615,7 @@ impl ProcessSupervisor {
                 .map_err(|error| ExecProcessError::Io(error.to_string()))?;
             ManagedProcess::Pty { process_id }
         } else {
-            ManagedProcess::Pipe(PipeSession::spawn(&spec, self.max_output_bytes)?)
+            ManagedProcess::Pipe(PipeSession::spawn(&spec, self.max_output_bytes, stdin)?)
         };
         let session = ManagedSession {
             process,

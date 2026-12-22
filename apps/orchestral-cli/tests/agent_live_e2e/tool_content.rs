@@ -167,11 +167,14 @@ fn file_replace_uses_observed_read_through_cli_and_session_restart() {
 #[test]
 fn length_with_native_reasoning_never_executes_partial_tool_arguments() {
     let _guard = local_e2e_guard();
-    for streaming in [true, false] {
+    for (streaming, steps) in [(true, 1), (false, 1), (true, 2), (false, 2)] {
         let workspace = TestWorkspace::new("reasoning-length");
         fs::write(workspace.path("untouched.rs"), SOURCE).unwrap();
         workspace.disable_exec();
-        let (endpoint, server) = spawn_fixture_http_server(vec![Box::new(move |_| {
+        workspace.rewrite_config(|config| {
+            config["agent"]["max_model_steps"] = serde_yaml::to_value(steps).unwrap();
+        });
+        let truncated = move |_: &CapturedHttpRequest| {
             let call = json!({"id": "truncated", "index": 0, "function": {
                 "name": "file_edit", "arguments": "{\"path\":\"untouched.rs\",\"old_text\":"
             }});
@@ -183,7 +186,12 @@ fn length_with_native_reasoning_never_executes_partial_tool_arguments() {
                     json!({"choices": [{"message": {"reasoning_content": NATIVE_REASONING, "tool_calls": [call]}, "finish_reason": "length"}]}),
                 )
             }
-        })]);
+        };
+        let (endpoint, server) = spawn_fixture_http_server(
+            (0..steps)
+                .map(|_| Box::new(truncated) as FixtureHttpHandler)
+                .collect(),
+        );
         workspace.configure_local_openai(&endpoint);
         let mut command = root_command(&workspace);
         command.env("OPENAI_API_KEY", "fixture-key").args([
@@ -200,8 +208,30 @@ fn length_with_native_reasoning_never_executes_partial_tool_arguments() {
             fs::read_to_string(workspace.path("untouched.rs")).unwrap(),
             SOURCE
         );
-        assert_eq!(server.join().unwrap().len(), 1);
-        assert!(tool_exchanges(&session_records(&workspace)).is_empty());
+        assert!(
+            output.stderr_text().contains("OutputTokens"),
+            "{}",
+            output.stderr_text()
+        );
+        let requests = server.join().unwrap();
+        assert_eq!(requests.len(), steps);
+        let records = session_records(&workspace);
+        let exchanges = tool_exchanges(&records);
+        if steps == 1 {
+            assert!(exchanges.is_empty());
+            continue;
+        }
+        assert_eq!(exchanges.len(), 1);
+        let correction = &requests[1].body;
+        for view in [correction, exchanges[0]] {
+            let serialized = view.to_string();
+            assert!(!serialized.contains("private continuation"));
+            assert!(!serialized.contains("untouched.rs"));
+        }
+        let results = model_tool_result_envelopes(correction);
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0]["is_error"], true);
+        assert_eq!(results[0]["result"]["code"], "tool_arguments_truncated");
     }
 }
 
