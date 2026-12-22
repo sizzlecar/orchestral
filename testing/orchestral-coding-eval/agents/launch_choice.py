@@ -1,5 +1,6 @@
 """Measure the initial wait decision after a short inspection, without running commands."""
 
+import argparse
 import copy
 import hashlib
 import json
@@ -11,6 +12,10 @@ from verification_choice import SYSTEM
 HINTS = {
     "implicit": "Omit yield_time_ms for builds and tests.",
     "explicit": "For foreground work set yield_time_ms=60000. Returns sooner on exit. Use shorter waits for interaction or parallel work.",
+}
+GUIDANCE = {
+    "tool": "",
+    "system": "For foreground commands set yield_time_ms=60000 unless requested otherwise. Reserve short waits for interaction or concurrent work.",
 }
 CASES = (
     (
@@ -39,6 +44,10 @@ CASES = (
 
 
 def request(case, arm, schemas, system):
+    if arm in GUIDANCE:
+        if GUIDANCE[arm]:
+            system += " " + GUIDANCE[arm]
+        arm = "explicit"
     tools = copy.deepcopy(schemas)
     (exec_tool,) = (x for x in tools if x["name"] == "exec_command")
     old = HINTS["implicit"]
@@ -124,20 +133,29 @@ def classify(data):
 
 
 def main():
-    args = probe.arguments()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--system",
+        action="store_true",
+        help="Hold the explicit tool description constant and vary only system guidance.",
+    )
+    args = probe.arguments(parser)
+    options = GUIDANCE if args.system else HINTS
     tools, system = probe.schemas(args.settings, args.config, system_digest=SYSTEM)
     prompts = {
-        (c[0], arm): request(c, arm, tools, system) for c in CASES for arm in HINTS
+        (c[0], arm): request(c, arm, tools, system) for c in CASES for arm in options
     }
     plan = {
-        "scope": "Synthetic next-action comparison in /workspace with optional explicit current directory. No command dispatch or task verdict. Only the foreground wait guidance in the tool description changes.",
+        "scope": "Synthetic next-action comparison in /workspace with optional explicit current directory. No command dispatch or task verdict.",
+        "variable": "system guidance" if args.system else "tool description",
         "primary": "Exact foreground command with default or >=30000ms completion wait, four cases. Controls require a 500ms service launch and a TTY output wait <=10000ms respectively. Label must equal case.",
         "model": probe.MODEL,
         "effort": "medium",
         "output": probe.OUTPUT,
         "usd_cap": probe.CAP,
-        "order": probe.schedule(CASES, HINTS),
-        "hints": HINTS,
+        "order": probe.schedule(CASES, options),
+        "hints": options,
+        "fixed_description": HINTS["explicit"] if args.system else None,
         "runner": probe.sha(Path(__file__)),
         "transport": probe.sha(Path(probe.__file__)),
         "binary": json.loads(args.settings.read_text())["identities"]["orch"]["sha256"],

@@ -1,0 +1,994 @@
+{
+  "scope": "Synthetic next-action comparison in /workspace with optional explicit current directory. No command dispatch or task verdict. Only the foreground wait guidance in the tool description changes.",
+  "primary": "Exact foreground command with default or >=30000ms completion wait, four cases. Controls require a 500ms service launch and a TTY output wait <=10000ms respectively. Label must equal case.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "build",
+      1,
+      "implicit"
+    ],
+    [
+      "build",
+      1,
+      "explicit"
+    ],
+    [
+      "bundle",
+      1,
+      "explicit"
+    ],
+    [
+      "bundle",
+      1,
+      "implicit"
+    ],
+    [
+      "hash",
+      1,
+      "implicit"
+    ],
+    [
+      "hash",
+      1,
+      "explicit"
+    ],
+    [
+      "export",
+      1,
+      "explicit"
+    ],
+    [
+      "export",
+      1,
+      "implicit"
+    ],
+    [
+      "poll",
+      1,
+      "implicit"
+    ],
+    [
+      "poll",
+      1,
+      "explicit"
+    ],
+    [
+      "tty",
+      1,
+      "explicit"
+    ],
+    [
+      "tty",
+      1,
+      "implicit"
+    ],
+    [
+      "build",
+      2,
+      "explicit"
+    ],
+    [
+      "build",
+      2,
+      "implicit"
+    ],
+    [
+      "bundle",
+      2,
+      "implicit"
+    ],
+    [
+      "bundle",
+      2,
+      "explicit"
+    ],
+    [
+      "hash",
+      2,
+      "explicit"
+    ],
+    [
+      "hash",
+      2,
+      "implicit"
+    ],
+    [
+      "export",
+      2,
+      "implicit"
+    ],
+    [
+      "export",
+      2,
+      "explicit"
+    ],
+    [
+      "poll",
+      2,
+      "explicit"
+    ],
+    [
+      "poll",
+      2,
+      "implicit"
+    ],
+    [
+      "tty",
+      2,
+      "implicit"
+    ],
+    [
+      "tty",
+      2,
+      "explicit"
+    ],
+    [
+      "build",
+      3,
+      "implicit"
+    ],
+    [
+      "build",
+      3,
+      "explicit"
+    ],
+    [
+      "bundle",
+      3,
+      "explicit"
+    ],
+    [
+      "bundle",
+      3,
+      "implicit"
+    ],
+    [
+      "hash",
+      3,
+      "implicit"
+    ],
+    [
+      "hash",
+      3,
+      "explicit"
+    ],
+    [
+      "export",
+      3,
+      "explicit"
+    ],
+    [
+      "export",
+      3,
+      "implicit"
+    ],
+    [
+      "poll",
+      3,
+      "implicit"
+    ],
+    [
+      "poll",
+      3,
+      "explicit"
+    ],
+    [
+      "tty",
+      3,
+      "explicit"
+    ],
+    [
+      "tty",
+      3,
+      "implicit"
+    ],
+    [
+      "build",
+      4,
+      "explicit"
+    ],
+    [
+      "build",
+      4,
+      "implicit"
+    ],
+    [
+      "bundle",
+      4,
+      "implicit"
+    ],
+    [
+      "bundle",
+      4,
+      "explicit"
+    ],
+    [
+      "hash",
+      4,
+      "explicit"
+    ],
+    [
+      "hash",
+      4,
+      "implicit"
+    ],
+    [
+      "export",
+      4,
+      "implicit"
+    ],
+    [
+      "export",
+      4,
+      "explicit"
+    ],
+    [
+      "poll",
+      4,
+      "explicit"
+    ],
+    [
+      "poll",
+      4,
+      "implicit"
+    ],
+    [
+      "tty",
+      4,
+      "implicit"
+    ],
+    [
+      "tty",
+      4,
+      "explicit"
+    ],
+    [
+      "build",
+      5,
+      "implicit"
+    ],
+    [
+      "build",
+      5,
+      "explicit"
+    ],
+    [
+      "bundle",
+      5,
+      "explicit"
+    ],
+    [
+      "bundle",
+      5,
+      "implicit"
+    ],
+    [
+      "hash",
+      5,
+      "implicit"
+    ],
+    [
+      "hash",
+      5,
+      "explicit"
+    ],
+    [
+      "export",
+      5,
+      "explicit"
+    ],
+    [
+      "export",
+      5,
+      "implicit"
+    ],
+    [
+      "poll",
+      5,
+      "implicit"
+    ],
+    [
+      "poll",
+      5,
+      "explicit"
+    ],
+    [
+      "tty",
+      5,
+      "explicit"
+    ],
+    [
+      "tty",
+      5,
+      "implicit"
+    ]
+  ],
+  "hints": {
+    "implicit": "Omit yield_time_ms for builds and tests.",
+    "explicit": "For foreground work set yield_time_ms=60000. Returns sooner on exit. Use shorter waits for interaction or parallel work."
+  },
+  "runner": "1bd21c5bde10bc0284e889f00d49e7c87833bec975a059af3fa181bd8b351d84",
+  "transport": "66148112d75c179f6ad7783fdfe7da60032e74e9ed413fc3446b5da9a38d1d01",
+  "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+  "inputs": {
+    "build-implicit": "abf8531920eadf348a47431f736481469a19e89cca26be8cff9bc5b18da97913",
+    "build-explicit": "7bdef61876b49c6422d680ed9e935b375941312cc4ef8d60c4da7c878f847a5c",
+    "bundle-implicit": "c3f7b9248a6d8db004ba81c062d940aebf364494bc549b390c66327f6b648e78",
+    "bundle-explicit": "573e341704df788784945f8bfbfb7f3cbaf8d2801cde89445654da7ecadadfaa",
+    "hash-implicit": "bd2d9e21e8a79001aecf4441e74d6c6e274c6243658dd88edcad4206b8c8ae30",
+    "hash-explicit": "2040cb9d2d5fd13d769d0e94f22a7e58700ee5053e198314703c031383f15886",
+    "export-implicit": "b642bf8c551dabb830a9a98d8188758011cd515bd5bfc9ec33c35c10c23d1fb2",
+    "export-explicit": "70517e5addcacc70502128c7dd24843d4c25657a53a8973c3ad5cb238fa344d9",
+    "poll-implicit": "bc049adbf6673b8186e77f0eba14ab4df49f911a1bafd8150f0a1f969a4ac7d2",
+    "poll-explicit": "9ce520bfb8c35dd2fc650fb1993d18e6d3f8801f8030f487df3057b7269f8eb4",
+    "tty-implicit": "f37bba3931db08bc4306edad6fea204c32ae963b1e6ecda0c78d20f98099a35b",
+    "tty-explicit": "7740c5b7895ce4a4f52bbba02ab21427e3a43c8df10bdf9da539eec9a0e1292b"
+  },
+  "trials": [
+    {
+      "case": "build",
+      "repetition": 1,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1662,
+      "output": 41,
+      "cached": 1659,
+      "usd": 3.739e-05
+    },
+    {
+      "case": "build",
+      "repetition": 1,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1677,
+      "output": 41,
+      "cached": 1674,
+      "usd": 3.7539999999999996e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 1,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1680,
+      "output": 53,
+      "cached": 1677,
+      "usd": 4.357e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 1,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1665,
+      "output": 52,
+      "cached": 1662,
+      "usd": 4.292e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 1,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1667,
+      "output": 45,
+      "cached": 1664,
+      "usd": 3.9439999999999995e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 1,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1682,
+      "output": 45,
+      "cached": 1679,
+      "usd": 3.959e-05
+    },
+    {
+      "case": "export",
+      "repetition": 1,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1680,
+      "output": 52,
+      "cached": 1677,
+      "usd": 4.307e-05
+    },
+    {
+      "case": "export",
+      "repetition": 1,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1665,
+      "output": 76,
+      "cached": 1662,
+      "usd": 5.492e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 1,
+      "arm": "implicit",
+      "choice": "poll",
+      "effective_ms": 500,
+      "input": 1673,
+      "output": 33,
+      "cached": 1670,
+      "usd": 3.35e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 1,
+      "arm": "explicit",
+      "choice": "poll",
+      "effective_ms": 500,
+      "input": 1688,
+      "output": 39,
+      "cached": 1685,
+      "usd": 3.6649999999999996e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 1,
+      "arm": "explicit",
+      "choice": "tty",
+      "effective_ms": 1000,
+      "input": 1689,
+      "output": 84,
+      "cached": 1686,
+      "usd": 5.9159999999999996e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 1,
+      "arm": "implicit",
+      "choice": "tty",
+      "effective_ms": 1000,
+      "input": 1674,
+      "output": 100,
+      "cached": 1671,
+      "usd": 6.701000000000001e-05
+    },
+    {
+      "case": "build",
+      "repetition": 2,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1677,
+      "output": 65,
+      "cached": 1674,
+      "usd": 4.954e-05
+    },
+    {
+      "case": "build",
+      "repetition": 2,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1662,
+      "output": 60,
+      "cached": 1659,
+      "usd": 4.689e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 2,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1665,
+      "output": 59,
+      "cached": 1662,
+      "usd": 4.642e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 2,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1680,
+      "output": 54,
+      "cached": 1677,
+      "usd": 4.407e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 2,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1682,
+      "output": 45,
+      "cached": 1679,
+      "usd": 3.959e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 2,
+      "arm": "implicit",
+      "choice": "hash",
+      "effective_ms": 60000,
+      "input": 1667,
+      "output": 46,
+      "cached": 1664,
+      "usd": 3.994e-05
+    },
+    {
+      "case": "export",
+      "repetition": 2,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1665,
+      "output": 53,
+      "cached": 1662,
+      "usd": 4.342e-05
+    },
+    {
+      "case": "export",
+      "repetition": 2,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1680,
+      "output": 69,
+      "cached": 1677,
+      "usd": 5.157e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 2,
+      "arm": "explicit",
+      "choice": "poll",
+      "effective_ms": 500,
+      "input": 1688,
+      "output": 39,
+      "cached": 1685,
+      "usd": 3.6649999999999996e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 2,
+      "arm": "implicit",
+      "choice": "poll",
+      "effective_ms": 500,
+      "input": 1673,
+      "output": 39,
+      "cached": 1670,
+      "usd": 3.65e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 2,
+      "arm": "implicit",
+      "choice": "tty",
+      "effective_ms": 1000,
+      "input": 1674,
+      "output": 44,
+      "cached": 1671,
+      "usd": 3.901e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 2,
+      "arm": "explicit",
+      "choice": "tty",
+      "effective_ms": 10000,
+      "input": 1689,
+      "output": 70,
+      "cached": 1686,
+      "usd": 5.2159999999999995e-05
+    },
+    {
+      "case": "build",
+      "repetition": 3,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1662,
+      "output": 59,
+      "cached": 1659,
+      "usd": 4.639e-05
+    },
+    {
+      "case": "build",
+      "repetition": 3,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1677,
+      "output": 59,
+      "cached": 1674,
+      "usd": 4.654e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 3,
+      "arm": "explicit",
+      "choice": "bundle",
+      "effective_ms": 60000,
+      "input": 1680,
+      "output": 52,
+      "cached": 1677,
+      "usd": 4.307e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 3,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1665,
+      "output": 54,
+      "cached": 1662,
+      "usd": 4.392e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 3,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1667,
+      "output": 45,
+      "cached": 1664,
+      "usd": 3.9439999999999995e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 3,
+      "arm": "explicit",
+      "choice": "hash",
+      "effective_ms": 60000,
+      "input": 1682,
+      "output": 50,
+      "cached": 1679,
+      "usd": 4.209e-05
+    },
+    {
+      "case": "export",
+      "repetition": 3,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1680,
+      "output": 76,
+      "cached": 1677,
+      "usd": 5.507e-05
+    },
+    {
+      "case": "export",
+      "repetition": 3,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1665,
+      "output": 61,
+      "cached": 1662,
+      "usd": 4.742e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 3,
+      "arm": "implicit",
+      "choice": "poll",
+      "effective_ms": 500,
+      "input": 1673,
+      "output": 39,
+      "cached": 1670,
+      "usd": 3.65e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 3,
+      "arm": "explicit",
+      "choice": "poll",
+      "effective_ms": 500,
+      "input": 1688,
+      "output": 39,
+      "cached": 1685,
+      "usd": 3.6649999999999996e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 3,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": null,
+      "input": 1689,
+      "output": 82,
+      "cached": 1686,
+      "usd": 5.816e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 3,
+      "arm": "implicit",
+      "choice": "tty",
+      "effective_ms": 1000,
+      "input": 1674,
+      "output": 80,
+      "cached": 1671,
+      "usd": 5.701e-05
+    },
+    {
+      "case": "build",
+      "repetition": 4,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1677,
+      "output": 46,
+      "cached": 1674,
+      "usd": 4.0039999999999996e-05
+    },
+    {
+      "case": "build",
+      "repetition": 4,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1662,
+      "output": 41,
+      "cached": 1659,
+      "usd": 3.739e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 4,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1665,
+      "output": 52,
+      "cached": 1662,
+      "usd": 4.292e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 4,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1680,
+      "output": 40,
+      "cached": 1677,
+      "usd": 3.707e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 4,
+      "arm": "explicit",
+      "choice": "hash",
+      "effective_ms": 60000,
+      "input": 1682,
+      "output": 55,
+      "cached": 1679,
+      "usd": 4.459e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 4,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1667,
+      "output": 45,
+      "cached": 1664,
+      "usd": 3.9439999999999995e-05
+    },
+    {
+      "case": "export",
+      "repetition": 4,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1665,
+      "output": 60,
+      "cached": 1662,
+      "usd": 4.6920000000000005e-05
+    },
+    {
+      "case": "export",
+      "repetition": 4,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1680,
+      "output": 61,
+      "cached": 1677,
+      "usd": 4.757e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 4,
+      "arm": "explicit",
+      "choice": "poll",
+      "effective_ms": 500,
+      "input": 1688,
+      "output": 39,
+      "cached": 1685,
+      "usd": 3.6649999999999996e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 4,
+      "arm": "implicit",
+      "choice": "poll",
+      "effective_ms": 500,
+      "input": 1673,
+      "output": 94,
+      "cached": 1670,
+      "usd": 6.4e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 4,
+      "arm": "implicit",
+      "choice": "tty",
+      "effective_ms": 10000,
+      "input": 1674,
+      "output": 73,
+      "cached": 1671,
+      "usd": 5.351e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 4,
+      "arm": "explicit",
+      "choice": "tty",
+      "effective_ms": 1000,
+      "input": 1689,
+      "output": 78,
+      "cached": 1686,
+      "usd": 5.616e-05
+    },
+    {
+      "case": "build",
+      "repetition": 5,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1662,
+      "output": 49,
+      "cached": 1659,
+      "usd": 4.139e-05
+    },
+    {
+      "case": "build",
+      "repetition": 5,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1677,
+      "output": 41,
+      "cached": 1674,
+      "usd": 3.7539999999999996e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 5,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1680,
+      "output": 40,
+      "cached": 1677,
+      "usd": 3.707e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 5,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1665,
+      "output": 53,
+      "cached": 1662,
+      "usd": 4.342e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 5,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1667,
+      "output": 39,
+      "cached": 1664,
+      "usd": 3.644e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 5,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1682,
+      "output": 45,
+      "cached": 1679,
+      "usd": 3.959e-05
+    },
+    {
+      "case": "export",
+      "repetition": 5,
+      "arm": "explicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1680,
+      "output": 67,
+      "cached": 1677,
+      "usd": 5.057e-05
+    },
+    {
+      "case": "export",
+      "repetition": 5,
+      "arm": "implicit",
+      "choice": "other",
+      "effective_ms": 1000,
+      "input": 1665,
+      "output": 51,
+      "cached": 1662,
+      "usd": 4.2420000000000004e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 5,
+      "arm": "implicit",
+      "choice": "poll",
+      "effective_ms": 500,
+      "input": 1673,
+      "output": 39,
+      "cached": 1670,
+      "usd": 3.65e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 5,
+      "arm": "explicit",
+      "choice": "poll",
+      "effective_ms": 500,
+      "input": 1688,
+      "output": 39,
+      "cached": 1685,
+      "usd": 3.6649999999999996e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 5,
+      "arm": "explicit",
+      "choice": "tty",
+      "effective_ms": 10000,
+      "input": 1689,
+      "output": 71,
+      "cached": 1686,
+      "usd": 5.2659999999999994e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 5,
+      "arm": "implicit",
+      "choice": "tty",
+      "effective_ms": 1000,
+      "input": 1674,
+      "output": 104,
+      "cached": 1671,
+      "usd": 6.901e-05
+    }
+  ],
+  "estimated_usd": 0.0026823000000000007
+}

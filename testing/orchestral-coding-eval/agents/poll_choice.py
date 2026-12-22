@@ -268,8 +268,9 @@ def run(dest, ledger, body, decision=classify):
     return row, result
 
 
-def arguments():
-    ap = argparse.ArgumentParser(description=__doc__)
+def arguments(ap=None):
+    if ap is None:
+        ap = argparse.ArgumentParser(description=__doc__)
     for name in ("settings", "config", "output"):
         ap.add_argument(name, type=Path)
     ap.add_argument("--live", type=Path)

@@ -21,6 +21,18 @@ def decision(index, **kwargs):
 
 
 class LaunchTests(unittest.TestCase):
+    def test_isolates_context_instructions_from_the_tool_schema(self):
+        tools = [{"name": "exec_command", "description": probe.HINTS["implicit"]}]
+        old, new = [
+            probe.request(probe.CASES[0], k, tools, "system") for k in probe.GUIDANCE
+        ]
+        self.assertEqual(
+            old, probe.request(probe.CASES[0], "explicit", tools, "system")
+        )
+        self.assertNotEqual(old["input"][0], new["input"][0])
+        new["input"][0] = old["input"][0]
+        self.assertEqual(old, new)
+
     def test_exact_foreground_work_and_interaction_are_separate(self):
         self.assertEqual(decision(0), "build")
         for folder in (".", "/workspace", "/workspace/"):
