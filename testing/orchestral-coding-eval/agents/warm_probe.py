@@ -1,0 +1,127 @@
+"""Offline preflight. Confirm identical Cargo profiles and cache hits via each native CLI."""
+
+import argparse
+import http.server
+import json
+import shutil
+import subprocess
+import tempfile
+import threading
+from pathlib import Path
+
+import peer_replay
+from native import client, environment, sandbox
+
+
+def check(args):
+    failures = []
+    tools = {
+        k: Path(v) for k, v in json.loads(args.settings.read_text())["tools"].items()
+    }
+    with (
+        tempfile.TemporaryDirectory(dir=args.output.resolve()) as d,
+        tempfile.TemporaryDirectory() as t,
+    ):
+        base = Path(d).resolve()
+        for who in ["prebuild", "orch", "pi", "opencode"]:
+            parent = base / who
+            parent.mkdir()
+            home, root, tmp = (
+                parent / "home",
+                base / "workspace",
+                Path(t).resolve() / who,
+            )
+            for p in [home, root, tmp, root / "src"]:
+                p.mkdir()
+            (root / "Cargo.toml").write_text(
+                '[workspace]\n[package]\nname="fixture"\nversion="0.1.0"\nedition="2021"\n[dependencies]\nitoa="1"\n'
+            )
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / "src/lib.rs").write_text(
+                '#[test] fn format(){assert_eq!(itoa::Buffer::new().format(42), "42");}\n'
+            )
+            env = environment(home, root, tools, tmp)
+            if who == "prebuild":
+                subprocess.run(
+                    ["cargo", "test", "--offline", "--no-run", "--lib"],
+                    env=env,
+                    cwd=root,
+                    check=True,
+                )
+                subprocess.run(
+                    ["cargo", "clean", "--offline", "-p", "fixture"],
+                    env=env,
+                    cwd=root,
+                    check=True,
+                )
+                root.rename(parent / "workspace")
+                continue
+            for sub in ["Cargo.lock", "target/debug"]:
+                src = base / "prebuild" / "workspace" / sub
+                (shutil.copytree if src.is_dir() else shutil.copy2)(src, root / sub)
+            lib = next((root / "target/debug/deps").glob("libitoa*.rlib"))
+            stamp = lib.stat().st_mtime_ns
+            with http.server.HTTPServer(("127.0.0.1", 0), peer_replay.Replay) as server:
+                server.rows = []
+                server.case, server.root, server.peer = "warm", root, who
+                thread = threading.Thread(
+                    target=server.serve_forever,
+                    kwargs={"poll_interval": 0.03},
+                    daemon=True,
+                )
+                thread.start()
+                port = server.server_port
+                cmd = client(
+                    who,
+                    tools[who],
+                    home,
+                    f"http://127.0.0.1:{port}/v1",
+                    args.config.resolve(),
+                    "replay",
+                    "Run the unit test",
+                    "gpt-6-luna",
+                    False,
+                    env,
+                    2048,
+                )
+                if who != "orch":
+                    cmd = sandbox(cmd, home, root, port, tools, tmp, base)
+                try:
+                    proc = subprocess.run(
+                        cmd,
+                        check=False,
+                        env=env,
+                        cwd=root,
+                        stdin=subprocess.DEVNULL,
+                        capture_output=True,
+                        timeout=25,
+                    )
+                finally:
+                    server.shutdown()
+                    thread.join()
+            row = server.rows[-1] if server.rows else {}
+            ok = (
+                proc.returncode == 0
+                and len(server.rows) == 2
+                and row.get("warm")
+                and lib.stat().st_mtime_ns == stamp
+                and len(list(lib.parent.glob("libitoa*.rlib"))) == 1
+            )
+            root.rename(parent / "workspace")
+            print(who, "ok" if ok else "failed", flush=True)
+            if not ok:
+                failures.append(who)
+                print(
+                    row.get("details", "")[:1100],
+                    proc.stderr[-260:],
+                    proc.stdout[-350:],
+                )
+    if failures:
+        raise SystemExit("Cargo preflight failed: " + ", ".join(failures))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    for name in ("settings", "config", "output"):
+        ap.add_argument(name, type=Path)
+    check(ap.parse_args())

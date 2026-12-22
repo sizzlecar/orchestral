@@ -202,6 +202,7 @@ fn evaluate(suite: &Suite, options: Options, agents: &[Agent], repetitions: u32)
                 "tasks": tasks.iter().map(|task| &task.id).collect::<Vec<_>>(),
                 "repetitions": repetitions,
                 "warm_dependencies": options.warm_dependencies,
+                "cargo_config_digest": digest(include_bytes!("../agents/cargo-config.toml")),
             }),
             planned_attempts: tasks.len() * repetitions as usize,
             attempts: Vec::new(),
@@ -279,7 +280,9 @@ fn evaluate(suite: &Suite, options: Options, agents: &[Agent], repetitions: u32)
     }
     // Build products and pinned source are reproducible; keep the much smaller
     // patches, exact checks and process logs as the default evidence.
-    fs::remove_dir_all(&repository.verifier)?;
+    if repository.verifier.exists() {
+        fs::remove_dir_all(&repository.verifier)?;
+    }
     fs::remove_dir_all(repository.dependencies())?;
     fs::remove_file(&repository.archive)?;
     ensure!(
@@ -346,10 +349,16 @@ fn run_attempt(
     options: &Options,
     attempt: &mut Attempt,
 ) -> Result<()> {
-    let candidate = repository.candidate(&directory.join("workspace"), task)?;
+    // Cargo fingerprints depend on the absolute registry path. Reuse only the
+    // spelling. Every client and the verifier get fresh files and private caches.
+    if repository.verifier.exists() {
+        fs::remove_dir_all(&repository.verifier)?;
+    }
+    let mut candidate = repository.candidate(&repository.verifier, task)?;
     if options.warm_dependencies {
         repository.copy_dependencies(&candidate.root)?;
     }
+    workspace::prepare_cargo_home(&candidate.root)?;
     let session = uuid::Uuid::new_v4().to_string();
     fs::create_dir(directory.join("home"))?;
     let prompts = task.prompts();
@@ -361,6 +370,8 @@ fn run_attempt(
             .current_dir(&candidate.root)
             .env("ORCHESTRAL_HOME", directory.join("home"))
             .env("CARGO_INCREMENTAL", "0");
+        #[cfg(unix)]
+        command.env("CARGO_HOME", candidate.root.join("target/cargo-home"));
         let logs = directory.join(format!("turn-{}", index + 1));
         fs::create_dir(&logs)?;
         fs::write(logs.join("prompt.txt"), prompt)?;
@@ -385,6 +396,10 @@ fn run_attempt(
             break;
         }
     }
+    // Move the entire untrusted checkout aside before recreating the grader.
+    let saved = directory.join("workspace");
+    fs::rename(&candidate.root, &saved)?;
+    candidate.root = saved;
     candidate.save_patch(&directory.join("changes.patch"), &task.paths())?;
     attempt.model_usage =
         report::collect_journals(&candidate.root, &directory.join("session-journals"))?;

@@ -105,6 +105,7 @@ class Meter(http.server.ThreadingHTTPServer):
         self.prompts = prompts
         self.rows = []
         self.lock = threading.Lock()
+        self.closing = threading.Event()
         super().__init__(("127.0.0.1", port), Handler)
 
     def success(self):
@@ -112,7 +113,9 @@ class Meter(http.server.ThreadingHTTPServer):
             self.rows
             and self.rows[-1].get("delivered")
             and any(r.get("current_prompt") for r in self.rows)
-            and not any(row.get("rejected") for row in self.rows)
+            and not any(
+                row.get("rejected") or row.get("disconnected") for row in self.rows
+            )
         )
 
 
@@ -232,6 +235,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # admission limit, not a provider-side billing guarantee.
         price = PRICES[server.model]
         bound = (272000 * price[2] + server.max_output * price[3]) / 1e6
+        if server.closing.is_set():
+            return self.reject(row, "turn closed")
         if not reserve(server.ledger, row["id"], bound, server.cap):
             return self.reject(row, "campaign cap")
         row["reserved_usd"] = bound
@@ -253,11 +258,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             response = conn.getresponse()
             row["http_status"] = response.status
             row["provider_request_id"] = response.getheader("x-request-id")
-            self.send_response(response.status)
-            self.send_header(
-                "Content-Type", response.getheader("Content-Type", "application/json")
-            )
-            self.end_headers()
+            try:
+                self.send_response(response.status)
+                self.send_header(
+                    "Content-Type",
+                    response.getheader("Content-Type", "application/json"),
+                )
+                self.end_headers()
+            except OSError:
+                row["disconnected"] = True
             if response.status != 200:
                 self.wfile.write(b'{"error":{"message":"provider request failed"}}')
                 return
@@ -274,11 +283,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             "response.failed",
                         }:
                             row.update(observed(event["response"]))
-                    self.wfile.write(line)
+                    if not row.get("disconnected"):
+                        try:
+                            self.wfile.write(line)
+                        except OSError:
+                            row["disconnected"] = True
             else:
                 payload = response.read()
                 row.update(observed(json.loads(payload)))
-                self.wfile.write(payload)
+                if not row.get("disconnected"):
+                    try:
+                        self.wfile.write(payload)
+                    except OSError:
+                        row["disconnected"] = True
         finally:
             conn.close()
             model = row.get("model") or ""

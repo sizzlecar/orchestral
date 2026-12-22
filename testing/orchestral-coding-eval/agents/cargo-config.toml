@@ -1,0 +1,12 @@
+[net]
+offline = true
+
+[build]
+jobs = 4
+incremental = false
+
+[profile.dev]
+debug = 0
+
+[profile.test]
+debug = 0

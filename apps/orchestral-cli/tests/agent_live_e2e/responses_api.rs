@@ -342,8 +342,16 @@ fn truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission() {
         }),
         Box::new(|request| {
             assert!(request.body["input"].to_string().contains("read-result"));
-            reply(text("done", "RECOVERED"), false)
+            reply(
+                call(
+                    "repair",
+                    "file_write",
+                    json!({"path":"repaired.txt","mode":"create","content":"done"}),
+                ),
+                true,
+            )
         }),
+        Box::new(|_| reply(text("done", "RECOVERED"), false)),
     ]);
     workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
     let output = run_to_completion(
@@ -353,8 +361,12 @@ fn truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission() {
     assert!(output.status.success(), "{}", output.stderr_text());
     assert!(output.stdout_text().contains("RECOVERED"));
     assert!(!workspace.path("unwanted.txt").exists());
-    assert_eq!(server.join().unwrap().len(), 3);
-    assert_eq!(tool_exchanges(&session_records(&workspace)).len(), 2);
+    assert_eq!(
+        fs::read_to_string(workspace.path("repaired.txt")).unwrap(),
+        "done"
+    );
+    assert_eq!(server.join().unwrap().len(), 4);
+    assert_eq!(tool_exchanges(&session_records(&workspace)).len(), 3);
 }
 
 #[test]

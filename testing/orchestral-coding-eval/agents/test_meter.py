@@ -2,8 +2,11 @@
 
 import http.client
 import json
+import subprocess
+import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -163,6 +166,83 @@ class MeterTest(unittest.TestCase):
             json.dumps({"session": "session", "prompts": [digest("test-prompt")]})
         )
         return meter
+
+    def test_parent_shutdown_blocks_new_work_but_preserves_upstream_receipt(self):
+        # An actual child process with mocked upstream, no API traffic. Closing the
+        # parent pipe is also what the evaluator's process group timeout does.
+        path = self.state / "turn-1.jsonl"
+        (self.state / "prompts.json").write_text('["inspect"]')
+        cfg = self.root / "settings.json"
+        cfg.write_text(json.dumps({"model": MODEL, "cap": 1, "limits": [2, 100]}))
+        sessions = self.root / "pi" / "sessions" / "test"
+        sessions.mkdir(parents=True)
+        (sessions / "log.jsonl").write_text(
+            '{"type":"session","id":"same"}\n'
+            '{"type":"message","message":{"role":"user","content":[{"text":"inspect"}]}}\n'
+        )
+        code = """
+import native, json, sys, time
+from unittest.mock import patch
+from pathlib import Path
+with patch("meter.http.client.HTTPSConnection") as transport:
+    response=transport.return_value.getresponse.return_value
+    response.status=200
+    response.getheader.side_effect=lambda key,*args:"req_1" if key=="x-request-id" else "text/event-stream"
+    def stream(*args):
+        Path("upstream-started").touch()
+        for i in range(100):
+            if Path("release").exists(): break
+            time.sleep(.02)
+        result={"id":"response","model":"gpt-6-luna","usage":json.loads(sys.argv[1]),"status":"completed","output":[]}
+        yield b"data: "+json.dumps({"type":"response.completed","response":result}).encode()+b"\\n"
+    response.__iter__.side_effect=stream
+    args=native.argparse.Namespace(settings=Path('settings.json'),evidence=Path('meter/turn-1.jsonl'),name='pi',port=0)
+    sys.exit(native.serve(args))
+"""
+        with subprocess.Popen(
+            [sys.executable, "-B", "-c", code, json.dumps(USAGE)],
+            cwd=self.root,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env={
+                "PYTHONPATH": str(Path(__file__).resolve().parent),
+                "OPENAI_API_KEY": "offline-fixture",
+                "ORCHESTRAL_HOME": str(self.root),
+            },
+            start_new_session=True,
+        ) as child:
+            port = int(child.stdout.readline())
+            client = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+            client.request(
+                "POST",
+                "/v1/responses",
+                json.dumps(
+                    {
+                        "model": MODEL,
+                        "input": [{"role": "user", "content": "inspect"}],
+                        "stream": True,
+                    }
+                ),
+            )
+            for _ in range(100):
+                if (self.root / "upstream-started").exists():
+                    break
+                time.sleep(0.02)
+            self.assertTrue((self.root / "upstream-started").exists())
+            client.close()
+            child.stdin.close()
+            for _ in range(100):
+                if path.with_suffix(".session").exists():
+                    break
+                time.sleep(0.02)
+            self.assertTrue(path.with_suffix(".session").exists())
+            (self.root / "release").touch()
+            self.assertEqual(child.wait(timeout=4), 1)
+            self.assertEqual(child.stderr.read(), b"")
+        self.assertEqual(
+            json.loads(path.read_text())["estimated_usd"], quote(MODEL, USAGE)
+        )
 
     def test_stream_with_missing_receipt_stays_unknown(self):
         self.assertTrue(self.request(streaming=True).success())

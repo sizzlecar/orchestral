@@ -7,6 +7,7 @@ import math
 import os
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -166,6 +167,12 @@ def environment(home, root, tools, tmp):
         raise ValueError("set TMPDIR outside Git worktrees")
     cargo = root / "target" / "cargo-home"
     cargo.mkdir(exist_ok=True, parents=True)
+    config = cargo / "config.toml"
+    expected = Path(__file__).with_name("cargo-config.toml").read_bytes()
+    if not config.exists():
+        config.write_bytes(expected)
+    elif config.read_bytes() != expected:
+        raise ValueError("Cargo profile changed")
     for link, source in [
         (cargo / "registry", Path.home() / ".cargo/registry"),
         (home / ".rustup", Path.home() / ".rustup"),
@@ -329,6 +336,12 @@ def invoke(args, tmp):
     prompts.append(args.prompt)
     history.write_text(json.dumps(prompts))
     evidence = state / f"turn-{len(prompts)}.jsonl"
+    disk = shutil.disk_usage(root)
+    (state / f"turn-{len(prompts)}.host").write_text(
+        json.dumps(
+            {"cpu_count": os.cpu_count(), "load": os.getloadavg(), "free": disk.free}
+        )
+    )
     portfile = state / "port"
     port = int(portfile.read_text()) if resume else 0
     env = environment(home, root, tools, tmp)
@@ -347,30 +360,35 @@ def invoke(args, tmp):
             name: hashlib.sha256(
                 Path(__file__).with_name(name).read_bytes()
             ).hexdigest()
-            for name in ["native.py", "meter.py", "session.py"]
+            for name in ["native.py", "meter.py", "session.py", "cargo-config.toml"]
         },
     }
     manifest = state / "manifest.json"
     if resume and json.loads(manifest.read_text()) != metadata:
         raise ValueError("instrumentation or client changed during attempt")
     manifest.write_text(json.dumps(metadata, indent=2))
-    with Meter(
-        port,
-        provider_key(),
-        options["model"],
-        evidence,
-        args.settings.parent / "ledger.jsonl",
-        options["cap"],
-        options["limits"],
-        prompts,
-    ) as server:
-        port = server.server_port
-        portfile.write_text(str(port))
-        thread = threading.Thread(
-            target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
-        )
-        thread.start()
+    # Keep the CLI in the evaluator's process group, including all its tools.
+    # On timeout only the meter survives, closes admission and drains the
+    # already issued request. No response can reach the terminated client.
+    with subprocess.Popen(
+        [
+            sys.executable,
+            "-B",
+            str(Path(__file__).resolve()),
+            "meter",
+            str(args.settings),
+            args.name,
+            str(evidence),
+            str(port),
+        ],
+        start_new_session=True,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as proxy:
         try:
+            port = int(proxy.stdout.readline())
+            portfile.write_text(str(port))
             cmd = client(
                 args.name,
                 tools[args.name],
@@ -382,7 +400,7 @@ def invoke(args, tmp):
                 options["model"],
                 resume,
                 env,
-                server.max_output,
+                options["limits"][1],
             )
             if args.name != "orch":
                 cmd = sandbox(
@@ -396,17 +414,49 @@ def invoke(args, tmp):
                 )
             rc = subprocess.call(cmd, env=env)
         finally:
-            server.shutdown()
-            thread.join()
-    # Client exit 0 can mask API errors. A tool-only response is not a delivery.
-    record_session(state, args.name, home, root, prompts)
-    if not server.success():
-        print(
-            "incomplete generation, quota rejection or missing user history",
-            file=sys.stderr,
-        )
-        return 1
+            proxy.stdin.close()
+        if proxy.wait() != 0:
+            print(
+                "incomplete generation, quota rejection or missing user history",
+                file=sys.stderr,
+            )
+            return 1
     return rc
+
+
+def serve(args):
+    state = args.evidence.parent
+    options = json.loads(args.settings.read_text())
+    prompts = json.loads((state / "prompts.json").read_text())
+    home = Path(os.environ["ORCHESTRAL_HOME"]).resolve(strict=True)
+    with Meter(
+        args.port,
+        provider_key(),
+        options["model"],
+        args.evidence,
+        args.settings.parent / "ledger.jsonl",
+        options["cap"],
+        options["limits"],
+        prompts,
+    ) as server:
+        thread = threading.Thread(
+            target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
+        )
+        thread.start()
+        try:
+            print(server.server_port, flush=True)
+            sys.stdin.buffer.read(1)
+        finally:
+            server.closing.set()
+            # Bound the post-deadline wait even for a wedged upstream stream.
+            signal.alarm(30)
+            try:
+                # The grader can move the workspace as soon as the client exits.
+                record_session(state, args.name, home, Path.cwd(), prompts)
+            finally:
+                server.shutdown()
+                thread.join()
+    return 0 if server.success() else 1
 
 
 def main():
@@ -425,7 +475,14 @@ def main():
     run.add_argument("name", choices=CLIENTS)
     for name in ("config", "session", "prompt"):
         run.add_argument(name)
+    meter = subs.add_parser("meter")
+    meter.add_argument("settings", type=Path)
+    meter.add_argument("name", choices=CLIENTS)
+    meter.add_argument("evidence", type=Path)
+    meter.add_argument("port", type=int)
     args = parser.parse_args()
+    if args.command == "meter":
+        return serve(args)
     if args.command == "configure":
         return configure(args)
     return launch(args)

@@ -55,3 +55,19 @@ python3 -B "$suite/agents/score.py" "$trial/pilot" > "$trial/observations.json"
 每个客户端有独立的 `client-*/report.json`。逐轮保存进程退出状态、提示、补丁、验证、`meter/turn-*.starts` 请求清单、`*.jsonl` 计量和 `*.session` 原生会话凭据摘要。检查压缩后的续聊时，从原生会话中核对同一会话 ID 及完整用户输入顺序。另记上游请求是否包含所有原文，单独复核客户端对约束的执行。终端消息缺失、工具调用耗尽预算或 CLI 异常都不算完成。
 
 `score.py` 排查缺失和重复请求、混用模型、价格或预算变化，费用计入失败尝试，时延只比较共同完成的配对。缺证时测量状态为未完成，相关费用保持未知。输出仅代表机械检查结果，需另查操作轨迹、验证声明、交付质量和独立复核。不要用小样本宣布排名。
+
+## 预检缓存和原生工具
+
+生成配置后，在付费比较前先运行以下本地检查。两条命令都只使用本地模拟响应。
+
+```bash
+python3 -B "$suite/agents/warm_probe.py" "$trial/clients/settings.json" \
+  configs/orchestral.cli.yaml "$trial"
+python3 -B "$suite/agents/peer_replay.py" "$trial/clients/settings.json" "$trial/peers"
+```
+
+`warm_probe.py` 用离线缓存中的 itoa 构建一个小项目，清除本地包，再让三个客户端各自运行一次测试。它检查每家都实际执行了测试、编译配置一致、依赖文件没有重建。正式任务也以相同绝对路径依次重建工作区，切换客户端及判卷前将原目录整体移走。注册表使用本机只读缓存，工具的私有 Cargo 目录包含[统一配置](cargo-config.toml)。热身分包编译，避免合并 Cargo 特性后再测单包造成缓存失配。
+
+`peer_replay.py` 在 Pi 和 OpenCode 上各采集 C01、C04、C05、C06、C07 五组观察。用 `--case C04 --repetitions 1` 可试单次。查看 `replays.json` 的请求、落盘与反馈，不能以客户端返回码直接计分。C04 把不完整的读取和完整写入放入同一批，观察完整写入是否提前落盘。C06 记录模型能看到几次缺失文件反馈，无法区分底层调用与缓存。C07 给出真实零测试输出，模拟模型的结论不代表真实模型判断。
+
+每轮另存 `*.host` 作为机器负载、可用磁盘和 CPU 数的快照。计时到期后，评测器终止客户端和工具。独立计量进程停止接单，最多再等 30 秒收取在途用量。此时无法向客户端继续交付，也不增加答题时间。回执缺失会保留在报告中。

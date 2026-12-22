@@ -55,7 +55,7 @@ impl Repository {
                 base,
             ],
         )?;
-        let verifier = output.join("verifier");
+        let verifier = output.join("workspace");
         extract(&archive, &verifier)?;
         fs::write(verifier.join(EXTRA_PATH), EXTRA_TESTS)?;
         let mut original = BTreeMap::new();
@@ -74,6 +74,7 @@ impl Repository {
     /// Build only from the pinned source. Strip every workspace crate before
     /// giving agents or graders a private, writable copy of third-party builds.
     pub fn prepare_dependencies(&self, tasks: &[&Task], seconds: u64) -> Result<()> {
+        prepare_cargo_home(&self.verifier)?;
         let metadata = cargo(&self.verifier)
             .args(["metadata", "--no-deps", "--format-version", "1"])
             .output()?;
@@ -83,22 +84,22 @@ impl Repository {
         );
         let metadata: serde_json::Value = serde_json::from_slice(&metadata.stdout)?;
         let packages = metadata["packages"].as_array().context("no packages")?;
-        let mut build = cargo(&self.verifier);
-        build.args(["test", "--no-run", "--lib"]);
+        let logs = self.archive.with_file_name("prebuild");
         for name in tasks
             .iter()
             .flat_map(|task| &task.checks)
             .map(|c| &c.package)
             .collect::<BTreeSet<_>>()
         {
-            build.args(["-p", name]);
+            // Separate invocations preserve per-package dependency features.
+            let mut build = cargo(&self.verifier);
+            build.args(["test", "--no-run", "--lib", "-p", name]);
+            ensure!(
+                crate::process::run(&mut build, &logs.join(name), seconds)?.success(),
+                "dependency build failed, see {}",
+                logs.join(name).display()
+            );
         }
-        let logs = self.archive.with_file_name("prebuild");
-        ensure!(
-            crate::process::run(&mut build, &logs, seconds)?.success(),
-            "dependency build failed, see {}",
-            logs.display()
-        );
         let mut strip = cargo(&self.verifier);
         strip.arg("clean");
         for package in packages {
@@ -111,6 +112,8 @@ impl Repository {
             crate::process::run(&mut strip, &logs.join("strip"), seconds)?.success(),
             "failed to remove workspace artifacts"
         );
+        #[cfg(unix)]
+        fs::remove_dir_all(self.verifier.join("target/cargo-home"))?;
         fs::rename(self.verifier.join("target"), self.dependencies())?;
         Ok(())
     }
@@ -120,13 +123,16 @@ impl Repository {
     }
 
     pub fn reset_verifier(&self) -> Result<()> {
-        fs::remove_dir_all(&self.verifier)?;
+        if self.verifier.exists() {
+            fs::remove_dir_all(&self.verifier)?;
+        }
         extract(&self.archive, &self.verifier)?;
         let extra = self.verifier.join(EXTRA_PATH);
         if extra.parent().is_some_and(Path::is_dir) {
             fs::write(extra, EXTRA_TESTS)?;
         }
-        self.copy_dependencies(&self.verifier)
+        self.copy_dependencies(&self.verifier)?;
+        prepare_cargo_home(&self.verifier)
     }
 
     pub fn copy_dependencies(&self, root: &Path) -> Result<()> {
@@ -181,6 +187,31 @@ impl Repository {
     }
 }
 
+pub fn prepare_cargo_home(root: &Path) -> Result<()> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::symlink;
+        let registry = std::env::var_os("CARGO_HOME")
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".cargo")))
+            .context("Cargo registry home not set")?
+            .join("registry");
+        let local = root.join("target/cargo-home");
+        fs::create_dir_all(&local)?;
+        // Local fixtures can have no registry at all.
+        if registry.is_dir() {
+            symlink(fs::canonicalize(registry)?, local.join("registry"))?;
+        }
+        fs::write(local.join("config.toml"), CARGO_CONFIG)?;
+    }
+    #[cfg(not(unix))]
+    let _ = root;
+    Ok(())
+}
+
+#[cfg(unix)]
+const CARGO_CONFIG: &str = include_str!("../agents/cargo-config.toml");
+
 pub fn cargo(root: &Path) -> Command {
     let mut command = Command::new("cargo");
     command
@@ -201,9 +232,6 @@ pub fn cargo(root: &Path) -> Command {
         "RUSTUP_HOME",
         "RUSTUP_TOOLCHAIN",
         "CARGO_HOME",
-        "CARGO_BUILD_JOBS",
-        "CARGO_PROFILE_DEV_DEBUG",
-        "CARGO_PROFILE_TEST_DEBUG",
         "SystemRoot",
         "USERPROFILE",
     ] {
@@ -211,6 +239,8 @@ pub fn cargo(root: &Path) -> Command {
             command.env(name, value);
         }
     }
+    #[cfg(unix)]
+    command.env("CARGO_HOME", root.join("target/cargo-home"));
     command
 }
 
