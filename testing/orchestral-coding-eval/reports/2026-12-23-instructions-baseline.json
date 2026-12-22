@@ -1,0 +1,84 @@
+{
+  "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "driver": "c15eb6b7fdeba9f3f37679ce9729dc34aea85dea9eb7ddd6f8ad8108fe75dee3",
+  "provider_probe": "8acd1d9d0268c4e4b42d84e6ca2001014181b947ba6fec24118b4654b847c283",
+  "reference": {
+    "empty": [],
+    "outside": [],
+    "worktree": [
+      [
+        "AGENTS.md",
+        24
+      ],
+      [
+        "pkg/AGENTS.md",
+        22
+      ],
+      [
+        "pkg/leaf/CLAUDE.md",
+        22
+      ]
+    ],
+    "overlap": [
+      [
+        "AGENTS.md",
+        24
+      ],
+      [
+        "pkg/AGENTS.md",
+        22
+      ],
+      [
+        "pkg/leaf/CLAUDE.md",
+        22
+      ]
+    ],
+    "override": [
+      [
+        "AGENTS.md",
+        24
+      ],
+      [
+        "pkg/AGENTS.override.md",
+        25
+      ]
+    ],
+    "exact": [
+      [
+        "AGENTS.md",
+        65476
+      ],
+      [
+        "src/AGENTS.md",
+        60
+      ]
+    ],
+    "over": null,
+    "inner": [
+      [
+        "nested/AGENTS.md",
+        22
+      ]
+    ]
+  },
+  "schema": {
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "checks": {
+    "build": true,
+    "help": false,
+    "empty": false,
+    "outside": false,
+    "worktree": false,
+    "overlap": false,
+    "override": false,
+    "exact": false,
+    "over": null,
+    "inner": false
+  },
+  "behavior": false,
+  "full_review": "pending"
+}

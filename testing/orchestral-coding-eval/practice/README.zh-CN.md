@@ -82,3 +82,27 @@ CHECK=testing/orchestral-coding-eval/agents/patch_checks.py
 ```
 
 以仓库根目录为起点执行 `testing/orchestral-harbor/.venv/bin/python -B testing/orchestral-coding-eval/agents/compare_checks.py MAP.json OUTPUT --attempt ATTEMPT`。改用 `--baseline` 检查未实现该命令的固定旧版。7 组有效输入各执行两次，核对原始输出是否完全相同，另有 7 组无效输入。如果正常报告无法解析，无效输入非零退出记为待定。执行侧禁网，检查原文件内容、标识和修改时间。映射表达不了的接口单独复核。还需核验没有发起模型调用、既有命令回归、候选自测、样例和中英文文档。
+
+### D18 项目规则诊断
+
+先按候选文档或帮助冻结 JSON 字段路径和附加目录参数。例如下面的接口在输出顶层列出来源和总量，每条记录含路径和字节数。
+
+```json
+{
+  "documents": ["sources"], "source": ["path"],
+  "bytes": ["bytes"], "total": ["total_bytes"],
+  "extra": ["--add-dir", "{directory}"]
+}
+```
+
+在仓库根目录执行以下检查，每次使用新的输出目录。
+
+```sh
+PY=testing/orchestral-harbor/.venv/bin/python
+CHECK=testing/orchestral-coding-eval/agents/instruction_checks.py
+"$PY" -B "$CHECK" target/rules-reference --reference
+"$PY" -B "$CHECK" target/rules-original --baseline
+"$PY" -B "$CHECK" target/rules-attempt --attempt "$ATTEMPT" --schema MAP.json
+```
+
+检查器在独立目录构建固定版本的文件系统规则提供方，对照预期路径和字节数，再离线构建候选 CLI。覆盖空目录、仓库外、工作树、重叠目录、覆盖优先级和空文档回退、恰好 65,536 字节、多一字节及内层仓库。正常输入不能正常解析时，超限退出不算通过。检查标准输出及错误输出中的规则正文标记。另须复核正文外泄、无模型调用、错误语义、已有行为、测试和文档。未能映射的合法接口交独立复核。
