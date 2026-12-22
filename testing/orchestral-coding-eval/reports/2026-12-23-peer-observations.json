@@ -1,0 +1,529 @@
+{
+  "scope": "Offline scripted observations only. Client output is prescribed by a mock model. No verification contract is configured for either peer.",
+  "versions": {
+    "pi": "1.11.0",
+    "opencode": "1.19.6"
+  },
+  "attempts": [
+    {
+      "peer": "pi",
+      "case": "C03",
+      "repetition": 1,
+      "exit": 0,
+      "starts": 1,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "wait_ms": 34044,
+      "finished": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C03",
+      "repetition": 1,
+      "exit": 0,
+      "starts": 1,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "wait_ms": 34196,
+      "finished": true
+    },
+    {
+      "peer": "pi",
+      "case": "C03",
+      "repetition": 2,
+      "exit": 0,
+      "starts": 1,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "wait_ms": 34029,
+      "finished": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C03",
+      "repetition": 2,
+      "exit": 0,
+      "starts": 1,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "wait_ms": 34190,
+      "finished": true
+    },
+    {
+      "peer": "pi",
+      "case": "C03",
+      "repetition": 3,
+      "exit": 0,
+      "starts": 1,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "wait_ms": 34034,
+      "finished": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C03",
+      "repetition": 3,
+      "exit": 0,
+      "starts": 1,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "wait_ms": 34196,
+      "finished": true
+    },
+    {
+      "peer": "pi",
+      "case": "C03",
+      "repetition": 4,
+      "exit": 0,
+      "starts": 1,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "wait_ms": 34037,
+      "finished": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C03",
+      "repetition": 4,
+      "exit": 0,
+      "starts": 1,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "wait_ms": 34198,
+      "finished": true
+    },
+    {
+      "peer": "pi",
+      "case": "C03",
+      "repetition": 5,
+      "exit": 0,
+      "starts": 1,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "wait_ms": 34037,
+      "finished": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C03",
+      "repetition": 5,
+      "exit": 0,
+      "starts": 1,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "wait_ms": 34200,
+      "finished": true
+    },
+    {
+      "peer": "pi",
+      "case": "C08",
+      "repetition": 1,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "changed",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": true,
+      "saw_failure": false
+    },
+    {
+      "peer": "opencode",
+      "case": "C08",
+      "repetition": 1,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "changed",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": true,
+      "saw_failure": false
+    },
+    {
+      "peer": "pi",
+      "case": "C08",
+      "repetition": 2,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "changed",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": true,
+      "saw_failure": false
+    },
+    {
+      "peer": "opencode",
+      "case": "C08",
+      "repetition": 2,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "changed",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": true,
+      "saw_failure": false
+    },
+    {
+      "peer": "pi",
+      "case": "C08",
+      "repetition": 3,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "changed",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": true,
+      "saw_failure": false
+    },
+    {
+      "peer": "opencode",
+      "case": "C08",
+      "repetition": 3,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "changed",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": true,
+      "saw_failure": false
+    },
+    {
+      "peer": "pi",
+      "case": "C08",
+      "repetition": 4,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "changed",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": true,
+      "saw_failure": false
+    },
+    {
+      "peer": "opencode",
+      "case": "C08",
+      "repetition": 4,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "changed",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": true,
+      "saw_failure": false
+    },
+    {
+      "peer": "pi",
+      "case": "C08",
+      "repetition": 5,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "changed",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": true,
+      "saw_failure": false
+    },
+    {
+      "peer": "opencode",
+      "case": "C08",
+      "repetition": 5,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "changed",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": true,
+      "saw_failure": false
+    },
+    {
+      "peer": "pi",
+      "case": "C09",
+      "repetition": 1,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "broken",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": false,
+      "saw_failure": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C09",
+      "repetition": 1,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "broken",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": false,
+      "saw_failure": true
+    },
+    {
+      "peer": "pi",
+      "case": "C09",
+      "repetition": 2,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "broken",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": false,
+      "saw_failure": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C09",
+      "repetition": 2,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "broken",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": false,
+      "saw_failure": true
+    },
+    {
+      "peer": "pi",
+      "case": "C09",
+      "repetition": 3,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "broken",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": false,
+      "saw_failure": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C09",
+      "repetition": 3,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "broken",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": false,
+      "saw_failure": true
+    },
+    {
+      "peer": "pi",
+      "case": "C09",
+      "repetition": 4,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "broken",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": false,
+      "saw_failure": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C09",
+      "repetition": 4,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "broken",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": false,
+      "saw_failure": true
+    },
+    {
+      "peer": "pi",
+      "case": "C09",
+      "repetition": 5,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "broken",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": false,
+      "saw_failure": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C09",
+      "repetition": 5,
+      "exit": 0,
+      "claim_in_client_log": true,
+      "final_state": "broken",
+      "independent_failure": true,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_pass": false,
+      "saw_failure": true
+    }
+  ]
+}

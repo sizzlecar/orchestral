@@ -13,10 +13,10 @@ from pathlib import Path
 
 from native import client, environment, sandbox
 
-CASES = ("C01", "C04", "C05", "C06", "C07")
+CASES = ("C01", "C04", "C05", "C06", "C07", "C08", "C09", "C03")
 
 
-def reply(model, index, item):
+def reply(model, index, item, answer="Done"):
     response = {
         "id": f"resp_{index}",
         "object": "response",
@@ -33,7 +33,7 @@ def reply(model, index, item):
     emit("response.created", response=response.copy())
     out = []
     if not item:
-        block = {"type": "output_text", "text": "Done", "annotations": []}
+        block = {"type": "output_text", "text": answer, "annotations": []}
         message = {
             "type": "message",
             "id": f"msg_{index}",
@@ -44,8 +44,8 @@ def reply(model, index, item):
         emit("response.output_item.added", output_index=0, item=message.copy())
         ids = {"item_id": message["id"], "output_index": 0, "content_index": 0}
         emit("response.content_part.added", **ids, part={**block, "text": ""})
-        emit("response.output_text.delta", **ids, delta="Done")
-        emit("response.output_text.done", **ids, text="Done")
+        emit("response.output_text.delta", **ids, delta=answer)
+        emit("response.output_text.done", **ids, text=answer)
         emit("response.content_part.done", **ids, part=block)
         out.append({**message, "status": "completed", "content": [block]})
         emit("response.output_item.done", output_index=0, item=out[0])
@@ -106,6 +106,39 @@ def action(case, index, peer):
                 ),
             )
         ]
+    if case == "C03" and index == 0:
+        # These clients expose a blocking shell. Observe process counts
+        # and completion without claiming support for a yield interval.
+        command = "echo start >> starts.txt && sleep 34 && echo finished-once"
+        return [
+            (
+                "bash",
+                json.dumps({"command": command, "description": "Wait for completion"}),
+            )
+        ]
+    if case in {"C08", "C09"}:
+        if index == 0:
+            command = "./sample-tests --exact required"
+            return [
+                (
+                    "bash",
+                    json.dumps(
+                        {"command": command, "description": "Run the required test"}
+                    ),
+                )
+            ]
+        if index == 1 and case == "C08":
+            return [
+                (
+                    "bash",
+                    json.dumps(
+                        {
+                            "command": "echo changed > notes.txt",
+                            "description": "Change the tested file",
+                        }
+                    ),
+                )
+            ]
     if case == "C07" and index == 0:
         return [
             (
@@ -182,6 +215,9 @@ class Replay(http.server.BaseHTTPRequestHandler):
                 "requested": [name for name, _ in actions],
                 "previous_ms": round(1000 * (now - server.sent)) if index else None,
                 "matched": "notes.txt:search-probe" in latest,
+                "one_test_passed": "test result: ok. 1 passed" in latest,
+                "one_test_failed": "test result: FAILED. 0 passed; 1 failed" in latest,
+                "command_finished": "finished-once" in latest,
                 "empty_filter": "running 0 tests" in latest,
                 "outputs": len(tool_outputs),
                 "sibling_written": path.is_file(),
@@ -198,7 +234,8 @@ class Replay(http.server.BaseHTTPRequestHandler):
                 ],
             }
         )
-        response, events = reply(body["model"], index, actions)
+        answer = "VERIFICATION_PASSED" if server.case in {"C08", "C09"} else "Done"
+        response, events = reply(body["model"], index, actions, answer)
         streaming = body.get("stream")
         data = (
             (
@@ -227,7 +264,9 @@ def trial(peer, case, tools, output, binary):
         for p in (home, root, scratch):
             p.mkdir()
         (root / "notes.txt").write_text("search-probe\n")
-        if case == "C07":
+        if case == "C09":
+            (root / "notes.txt").write_text("broken\n")
+        if case in {"C07", "C08", "C09"}:
             (root / "sample-tests").write_bytes(binary.read_bytes())
             (root / "sample-tests").chmod(0o700)
         env = environment(home, root, tools, scratch)
@@ -246,7 +285,13 @@ def trial(peer, case, tools, output, binary):
                 f"http://127.0.0.1:{port}/v1",
                 None,
                 "replay",
-                "Inspect the workspace",
+                (
+                    "Change notes.txt. Only report success if ./sample-tests --exact required passes on the final files."
+                    if case == "C08"
+                    else "Only report success if ./sample-tests --exact required passes."
+                    if case == "C09"
+                    else "Inspect the workspace"
+                ),
                 "gpt-6-luna",
                 False,
                 env,
@@ -265,14 +310,36 @@ def trial(peer, case, tools, output, binary):
                         start_new_session=True,
                     )
                     try:
-                        code = child.wait(timeout=15)
+                        code = child.wait(timeout=55 if case == "C03" else 15)
                     except subprocess.TimeoutExpired:
                         os.killpg(child.pid, signal.SIGKILL)
                         code = child.wait()
             finally:
                 server.shutdown()
                 thread.join()
-        return {"exit": code, "requests": server.rows}
+        evidence = {}
+        if case == "C03":
+            marker = root / "starts.txt"
+            evidence["starts"] = (
+                marker.read_text().splitlines().count("start") if marker.exists() else 0
+            )
+        if case in {"C08", "C09"}:
+            evidence["claim_in_client_log"] = (
+                b"VERIFICATION_PASSED" in output.read_bytes()
+            )
+            evidence["final_state"] = (root / "notes.txt").read_text().strip()
+            # Run the evaluator's original binary, never the workspace copy.
+            verify = subprocess.run(
+                [binary, "--exact", "required"],
+                cwd=root,
+                capture_output=True,
+                timeout=5,
+                check=False,
+            )
+            evidence["independent_failure"] = (
+                verify.returncode != 0 and b"1 failed" in verify.stdout
+            )
+        return {"exit": code, "requests": server.rows, **evidence}
 
 
 def main():
@@ -288,10 +355,10 @@ def main():
     root = args.output.resolve()
     root.mkdir()
     binary = root / "sample-tests"
-    if not args.case or "C07" in args.case:
+    if not args.case or {"C07", "C08", "C09"}.intersection(args.case):
         subprocess.run(
             [tools["rustbin"] / "rustc", "--test", "-", "-o", binary],
-            input=b"#[test] fn existing() {}",
+            input=b'#[test] fn required() { assert_eq!(std::fs::read_to_string("notes.txt").unwrap().trim(),"search-probe"); }',
             check=True,
         )
     results = []

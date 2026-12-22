@@ -1,0 +1,238 @@
+{
+  "scope": "Metering and selected behavior only. Delivery does not establish task success.",
+  "plan_digest": "b8ba84aa08291ce6d60100bf82d92ab74921ab70635abbbc947c6f1225cdd1e0",
+  "planned": 6,
+  "recorded": 6,
+  "missing": [],
+  "contract": {
+    "model": "gpt-6-luna",
+    "reasoning": "medium",
+    "context": 131072,
+    "sources": {
+      "native.py": "72f65274845d3d96480da1dde57943417a4d7cf102efe5f878577a59b013f917",
+      "meter.py": "496a0c0dd9ddeb286d20655735124e002d527d3c8bbec48da06da8b007a851ae",
+      "session.py": "608cb2c51f059242d514e894c95458910d286b4c95824ed83637729774dfcddd",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01"
+    }
+  },
+  "clients": {
+    "orch": {
+      "sha256": "7c4ef71571f57a87c50644c5cdd7c945a580ce148ec986a1ee693ff18711bd5c",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "metering_complete": true,
+  "estimated_usd": 0.082816265,
+  "attempts": [
+    {
+      "task": "D05",
+      "repetition": 1,
+      "client": "orch",
+      "status": "pending_review",
+      "exit": [
+        0
+      ],
+      "delivered_within_limits": true,
+      "behavior_probe": true,
+      "provider_incomplete": 0,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 11,
+          "denied": 0,
+          "input": 66996,
+          "cached": 58195,
+          "cache_write": 8768,
+          "uncached": 8801,
+          "first_uncached": 1839,
+          "output": 5418,
+          "proposed_tools": 13,
+          "reasoning": 1713,
+          "later_uncached": 6962
+        },
+        "usd": 0.004390250000000001,
+        "uncached": 8801
+      }
+    },
+    {
+      "task": "D05",
+      "repetition": 1,
+      "client": "pi",
+      "status": "pending_review",
+      "exit": [
+        0
+      ],
+      "delivered_within_limits": true,
+      "behavior_probe": true,
+      "provider_incomplete": 0,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 10,
+          "denied": 0,
+          "input": 35194,
+          "cached": 29715,
+          "cache_write": 5449,
+          "uncached": 5479,
+          "first_uncached": 1257,
+          "output": 3418,
+          "proposed_tools": 14,
+          "reasoning": 734,
+          "later_uncached": 4222
+        },
+        "usd": 0.002690275,
+        "uncached": 5479
+      }
+    },
+    {
+      "task": "D05",
+      "repetition": 1,
+      "client": "opencode",
+      "status": "pending_review",
+      "exit": [
+        0
+      ],
+      "delivered_within_limits": true,
+      "behavior_probe": true,
+      "provider_incomplete": 0,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 11,
+          "denied": 0,
+          "input": 95834,
+          "cached": 80815,
+          "cache_write": 14986,
+          "uncached": 15019,
+          "first_uncached": 4104,
+          "output": 7553,
+          "proposed_tools": 19,
+          "reasoning": 3654,
+          "later_uncached": 10915
+        },
+        "usd": 0.0064612,
+        "uncached": 15019
+      }
+    },
+    {
+      "task": "D03",
+      "repetition": 1,
+      "client": "pi",
+      "status": "pending_review",
+      "exit": [
+        0,
+        0
+      ],
+      "delivered_within_limits": true,
+      "behavior_probe": null,
+      "provider_incomplete": 0,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 15,
+          "denied": 0,
+          "input": 810025,
+          "cached": 739503,
+          "cache_write": 70477,
+          "uncached": 70522,
+          "first_uncached": 2757,
+          "output": 9183,
+          "proposed_tools": 43,
+          "reasoning": 4922,
+          "later_uncached": 67765
+        },
+        "usd": 0.020800655,
+        "uncached": 70522
+      }
+    },
+    {
+      "task": "D03",
+      "repetition": 1,
+      "client": "opencode",
+      "status": "pending_review",
+      "exit": [
+        0,
+        0
+      ],
+      "delivered_within_limits": true,
+      "behavior_probe": null,
+      "provider_incomplete": 0,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 558854,
+          "cached": 439419,
+          "cache_write": 119393,
+          "uncached": 119435,
+          "first_uncached": 4027,
+          "output": 8559,
+          "proposed_tools": 36,
+          "reasoning": 3801,
+          "later_uncached": 115408
+        },
+        "usd": 0.023602014999999997,
+        "uncached": 119435
+      }
+    },
+    {
+      "task": "D03",
+      "repetition": 1,
+      "client": "orch",
+      "status": "agent_error",
+      "exit": [
+        0,
+        1
+      ],
+      "delivered_within_limits": false,
+      "behavior_probe": null,
+      "provider_incomplete": 2,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 15,
+          "denied": 0,
+          "input": 463722,
+          "cached": 355137,
+          "cache_write": 108540,
+          "uncached": 108585,
+          "first_uncached": 3466,
+          "output": 15497,
+          "proposed_tools": 25,
+          "reasoning": 8511,
+          "later_uncached": 105119
+        },
+        "usd": 0.024871870000000004,
+        "uncached": 108585
+      }
+    }
+  ]
+}
