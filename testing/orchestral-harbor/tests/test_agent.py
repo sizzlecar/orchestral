@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock
 from harbor.agents.installed.base import NonZeroAgentExitCodeError
 from harbor.models.agent.context import AgentContext
 from harbor.models.environment_type import EnvironmentType
+
 from orchestral_harbor import Orchestral
 
 
@@ -53,6 +54,14 @@ class AdapterTests(unittest.IsolatedAsyncioTestCase):
         for value in (0, -1, True, 1.5):
             with self.assertRaisesRegex(ValueError, "max_output_tokens"):
                 self.make_agent(max_output_tokens=value)
+
+    def test_only_dedicated_approval_pipe_is_interactive(self):
+        tokens = shlex.split(self.agent.command("Inspect the workspace"))
+        before = tokens[: tokens.index("--")]
+        self.assertIn("--input-mode", before)
+        self.assertEqual(before[before.index("--input-mode") + 1], "interactive")
+        self.assertFalse(self.agent.native_config()["agent"]["input_requests_enabled"])
+        self.assertEqual(tokens[tokens.index("<") + 1], str(self.agent.ROOT / "approvals"))
 
     def test_instruction_is_one_literal_argument_including_shell_metacharacters(self):
         instruction = "--option 'quoted'\n$(touch /tmp/injected); `echo bad`"

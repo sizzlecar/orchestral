@@ -88,7 +88,9 @@ tests, or scoring rules between agents.
   command execution; official images do not need a nested bubblewrap sandbox.
   Each command still supplies an escalation request and justification, and the
   native Host checks an exact approval capability before execution. The adapter
-  supplies approval inside the disposable Docker container.
+  supplies approval inside the disposable Docker container. It explicitly selects
+  `--input-mode interactive` for that approval file. The independent
+  `input_requests_enabled: false` setting keeps model questions disabled.
   This adapter accepts Docker environments only. Do not expose host workspace
   mounts or the Docker socket to benchmark containers.
 - MCP and skills are disabled. Task-provided MCP/skills are rejected, rather

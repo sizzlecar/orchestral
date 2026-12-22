@@ -198,6 +198,10 @@ class Orchestral(BaseInstalledAgent):
             str(self.ROOT / "orchestral"),
             "--config",
             str(self.ROOT / "config.yaml"),
+            # Opt in to the dedicated approval stream. Model input
+            # remains disabled independently in native_config.
+            "--input-mode",
+            "interactive",
             "--no-mcp",
             "--no-skills",
         ]
