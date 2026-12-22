@@ -73,7 +73,13 @@ pub(super) fn request_body(
                 })
                 .collect::<Result<Vec<_>, ModelError>>()?,
         );
-        body["tool_choice"] = json!("auto");
+        // Both choices have identical wire length. The input meter counts the
+        // definitions in full for both, independent of upstream cache billing.
+        body["tool_choice"] = json!(if request.tool_calls_suppressed() {
+            "none"
+        } else {
+            "auto"
+        });
     }
     if let Some(schema) = &request.output_schema {
         if !backend.config.structured_output {

@@ -140,6 +140,7 @@ pub enum ContextTokenPolicy {
 pub struct AgentSessionContextEngine {
     journal: Arc<dyn AgentSessionJournalStore>,
     token_meter: Arc<dyn ModelTokenMeter>,
+    trailing_system: Option<ModelMessage>,
 }
 
 impl AgentSessionContextEngine {
@@ -150,7 +151,26 @@ impl AgentSessionContextEngine {
         Self {
             journal,
             token_meter,
+            trailing_system: None,
         }
+    }
+
+    /// A transient final system instruction participates in every candidate
+    /// count, including pressure planning. It never enters the Session journal.
+    pub(crate) fn with_trailing_system(mut self, text: Option<String>) -> Self {
+        self.trailing_system = text.map(|text| ModelMessage::text(ModelRole::System, text));
+        self
+    }
+
+    fn assemble(
+        &self,
+        request: &SessionContextRequest,
+        groups: &BTreeMap<u64, MessageGroup>,
+        selected: &BTreeSet<u64>,
+    ) -> Vec<ModelMessage> {
+        let mut messages = assemble_messages(&request.system_message, groups, selected);
+        messages.extend(self.trailing_system.clone());
+        messages
     }
 
     pub async fn project(
@@ -193,7 +213,7 @@ impl AgentSessionContextEngine {
             .filter(|group| group.pinned)
             .map(|group| group.key)
             .collect::<BTreeSet<_>>();
-        let pinned_messages = assemble_messages(&request.system_message, &groups, &selected);
+        let pinned_messages = self.assemble(&request, &groups, &selected);
         let pinned_tokens = self.context_input_tokens(&pinned_messages, &request.tools, policy)?;
         if pinned_tokens > input_budget {
             return Err(SessionContextError::ContextOverflow {
@@ -240,7 +260,7 @@ impl AgentSessionContextEngine {
             });
             selected.insert(key);
             if self.context_input_tokens(
-                &assemble_messages(&request.system_message, &groups, &selected),
+                &self.assemble(&request, &groups, &selected),
                 &request.tools,
                 policy,
             )? <= historical_budget
@@ -274,7 +294,7 @@ impl AgentSessionContextEngine {
             }
             let mut candidate = selected.clone();
             candidate.insert(group.key);
-            let messages = assemble_messages(&request.system_message, &groups, &candidate);
+            let messages = self.assemble(&request, &groups, &candidate);
             if self.context_input_tokens(&messages, &request.tools, policy)? <= historical_budget {
                 selected = candidate;
             } else if is_summary {
@@ -283,7 +303,7 @@ impl AgentSessionContextEngine {
                 summary_budget_exhausted = true;
             }
         }
-        let messages = assemble_messages(&request.system_message, &groups, &selected);
+        let messages = self.assemble(&request, &groups, &selected);
         let used_input_tokens = self.count_request_input(&messages, &request.tools)?;
         let context_estimate = if policy == ContextTokenPolicy::Planning {
             let estimate = self
@@ -2452,6 +2472,54 @@ mod tests {
     use orchestral_core::model_protocol::{ModelContent, ModelRequestId, ModelToolCallId};
     use orchestral_core::tool_protocol::ToolCallId;
     use serde_json::json;
+
+    #[tokio::test]
+    async fn trailing_system_is_pinned_metered_and_never_persisted() {
+        let store = Arc::new(InMemoryAgentSessionJournalStore::default());
+        append_input(&store, 1, "current", "task".into()).await;
+        let meter = Arc::new(JsonSizeTokenMeter::default());
+        let engine = AgentSessionContextEngine::new(store.clone(), meter.clone());
+        let request = |limit| SessionContextRequest {
+            session_id: AgentSessionId::new("session-1"),
+            current_run_id: RunId::new("current"),
+            through_session_seq: None,
+            system_message: Some(ModelMessage::text(ModelRole::System, "policy")),
+            tools: Vec::new(),
+            history_limit: 1,
+            max_context_tokens: limit,
+            reserved_output_tokens: 1,
+            config_digest: Digest::sha256("cfg"),
+            allowed_skill_digests: BTreeMap::new(),
+        };
+        let plain = engine.project(request(1_000)).await.unwrap();
+        let engine = engine.with_trailing_system(Some("finish".into()));
+        let full = engine.project(request(1_000)).await.unwrap();
+        assert_eq!(
+            &full.messages[..plain.messages.len()],
+            plain.messages.as_slice()
+        );
+        assert_eq!(
+            full.messages.last().unwrap(),
+            &ModelMessage::text(ModelRole::System, "finish")
+        );
+        assert!(full.used_input_tokens > plain.used_input_tokens);
+        assert_eq!(
+            full.used_input_tokens,
+            meter.count_request_input(&full.messages, &[]).unwrap()
+        );
+        assert!(matches!(
+            engine.project(request(full.used_input_tokens)).await,
+            Err(SessionContextError::ContextOverflow { .. })
+        ));
+        assert_eq!(
+            store
+                .load_session(&request(1_000).session_id)
+                .await
+                .unwrap()
+                .len(),
+            1
+        );
+    }
 
     struct FixedSummarizer;
 

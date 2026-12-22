@@ -19,6 +19,58 @@ impl Redraft {
     }
 }
 
+/// Use the identical definition set for selection, accounting, dispatch
+/// and WAL replay. A constrained Run must not spend its remaining hard
+/// input or cost allowance on optional tool definitions.
+pub(super) struct RoundTools<'a> {
+    pub(super) definitions: &'a [ModelToolDefinition],
+    suppressed: bool,
+}
+
+impl<'a> RoundTools<'a> {
+    pub(super) fn new(
+        inner: &GenericInner,
+        request: &AgentStartRequest,
+        tools: &'a [ModelToolDefinition],
+        redraft: Option<Redraft>,
+    ) -> Self {
+        let limits = &request.run.spec.limits;
+        let suppressed = redraft.is_some()
+            && !tools.is_empty()
+            && limits.max_input_tokens.is_none()
+            && limits.max_cost.is_none()
+            && inner.backend.descriptor().supports_tool_suppression();
+        Self {
+            definitions: if redraft.is_some() && !suppressed {
+                &[]
+            } else {
+                tools
+            },
+            suppressed,
+        }
+    }
+
+    pub(super) fn request(
+        &self,
+        request: &AgentStartRequest,
+        round: u64,
+        messages: &[ModelMessage],
+        max_output_tokens: Option<u64>,
+    ) -> ModelRequest {
+        let mut model = model_request_for_round(
+            request,
+            round,
+            messages,
+            self.definitions,
+            max_output_tokens,
+        );
+        if self.suppressed {
+            model.suppress_tool_calls();
+        }
+        model
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct ModelContextBudget<'a> {
     pub(super) redraft: Option<Redraft>,
@@ -111,13 +163,18 @@ pub(super) async fn project_model_context(
     let mut recovery_ceiling_fallback =
         input_limit.filter(|ceiling| active_input_limit.is_some_and(|target| target < *ceiling));
     let mut system_message = system_message_for_run(&inner.config, run_skills);
+    let mut trailing_system = None;
     if let Some(redraft) = budget.redraft {
         // Include this instruction before estimating and admitting input.
         let instruction = format!(
             "The previous answer ran out of output space. Answer directly from the evidence already gathered. This is the last request. Give a concise standalone answer aiming for at most {} characters. Prioritize the requested deliverables and disclose any gaps. Omit preamble, repeated investigation and process narration. No tools.",
             redraft.target_chars
         );
-        if let Some(system) = &mut system_message {
+        if !model_definitions.is_empty() {
+            // RoundTools only retains definitions on a restricted round
+            // when the backend can disable invocation independently.
+            trailing_system = Some(instruction);
+        } else if let Some(system) = &mut system_message {
             system
                 .content
                 .push(ModelContent::Text { text: instruction });
@@ -153,11 +210,14 @@ pub(super) async fn project_model_context(
         config_digest: inner.config_digest.clone(),
         allowed_skill_digests: allowed_skill_digests.clone(),
     };
-    let context_engine = inner.context_engine.with_observed_prefix(
-        &request.run.spec.run_id,
-        &inner.config_digest,
-        budget.observed_prefix,
-    );
+    let context_engine = inner
+        .context_engine
+        .with_observed_prefix(
+            &request.run.spec.run_id,
+            &inner.config_digest,
+            budget.observed_prefix,
+        )
+        .with_trailing_system(trailing_system);
 
     // Summarizer model usage does not yet participate in the Run reservation
     // ledger. Never issue an unaccounted model request under a cumulative cap;

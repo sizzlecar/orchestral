@@ -119,11 +119,11 @@ pub(super) async fn replay_started_context(
         _ => {}
     }
     let redraft = redraft_pending(&stored, round);
-    let tools = if redraft.is_some() { &[] } else { tools };
+    let tools = RoundTools::new(inner, request, tools, redraft);
     let projection = project_model_context(
         inner,
         request,
-        tools,
+        tools.definitions,
         skills,
         None,
         Some(trace.through_session_seq),
@@ -147,13 +147,7 @@ pub(super) async fn replay_started_context(
         },
     )
     .await?;
-    let rebuilt = model_request_for_round(
-        request,
-        round,
-        &projection.messages,
-        tools,
-        max_output_tokens,
-    );
+    let rebuilt = tools.request(request, round, &projection.messages, max_output_tokens);
     if model_context_trace(&projection, inner.config.history_limit) != *trace
         || rebuilt.request_id != *request_id
         || model_request_digest(&rebuilt)

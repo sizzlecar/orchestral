@@ -167,12 +167,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             .as_ref()
             .and_then(|recovery| recovery.output_budget_tokens)
             .map_or(output_reserve, |cap| output_reserve.min(cap));
-        let round_tools: &[ModelToolDefinition] =
-            if redraft.is_some() { &[] } else { &model_tools };
+        let round_tools = RoundTools::new(&inner, &request, &model_tools, redraft);
         let project_fut = project_model_context(
             &inner,
             &request,
-            round_tools,
+            round_tools.definitions,
             run_skills.as_deref(),
             None,
             None,
@@ -251,11 +250,10 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         };
         let context_trace = model_context_trace(&model_context, inner.config.history_limit);
         model_messages = model_context.messages;
-        let model_request = model_request_for_round(
+        let model_request = round_tools.request(
             &request,
             round,
             &model_messages,
-            round_tools,
             dispatch_budget.max_output_tokens,
         );
         if let Err(failure) =
