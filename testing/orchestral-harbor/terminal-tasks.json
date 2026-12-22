@@ -1,0 +1,65 @@
+[
+  {
+    "name": "orchestral-terminal",
+    "version": "2.0",
+    "description": "Eight preselected Terminal-Bench 2.0 tasks with original environments and verifiers",
+    "tasks": [
+      {
+        "name": "cancel-async-tasks",
+        "git_url": "https://github.com/laude-institute/terminal-bench-2.git",
+        "git_commit_id": "69671fbaac6d67a7ef0dfec016cc38a64ef7a77c",
+        "path": "cancel-async-tasks",
+        "tree_sha256": "838bc80b50181147f7920574f7c125860d54b32081d6006e4bfd5d83b1c9fa47"
+      },
+      {
+        "name": "git-multibranch",
+        "git_url": "https://github.com/laude-institute/terminal-bench-2.git",
+        "git_commit_id": "69671fbaac6d67a7ef0dfec016cc38a64ef7a77c",
+        "path": "git-multibranch",
+        "tree_sha256": "2de84155a43922b4b96ab94da3606e431e81182f8ae3be3ea7be89e8d16466fb"
+      },
+      {
+        "name": "build-cython-ext",
+        "git_url": "https://github.com/laude-institute/terminal-bench-2.git",
+        "git_commit_id": "69671fbaac6d67a7ef0dfec016cc38a64ef7a77c",
+        "path": "build-cython-ext",
+        "tree_sha256": "0bad6cfbb96911a92262d381563d547dcf2326b9ed0b14e00323e2608a587770"
+      },
+      {
+        "name": "kv-store-grpc",
+        "git_url": "https://github.com/laude-institute/terminal-bench-2.git",
+        "git_commit_id": "69671fbaac6d67a7ef0dfec016cc38a64ef7a77c",
+        "path": "kv-store-grpc",
+        "tree_sha256": "599e8b7c77f591d51a8bb935c3e5aa1d1a84fd773122adfc8e322d26113d80a5"
+      },
+      {
+        "name": "large-scale-text-editing",
+        "git_url": "https://github.com/laude-institute/terminal-bench-2.git",
+        "git_commit_id": "69671fbaac6d67a7ef0dfec016cc38a64ef7a77c",
+        "path": "large-scale-text-editing",
+        "tree_sha256": "6d1cef8abf4e65d25bba3acdb5e4963c19bf555234c6393ce13f7d1fa4b0fe70"
+      },
+      {
+        "name": "log-summary-date-ranges",
+        "git_url": "https://github.com/laude-institute/terminal-bench-2.git",
+        "git_commit_id": "69671fbaac6d67a7ef0dfec016cc38a64ef7a77c",
+        "path": "log-summary-date-ranges",
+        "tree_sha256": "79fb767d8df803ec4d33d7a3ec06fa1c283e282d66635c2c3777b2782a1942c1"
+      },
+      {
+        "name": "multi-source-data-merger",
+        "git_url": "https://github.com/laude-institute/terminal-bench-2.git",
+        "git_commit_id": "69671fbaac6d67a7ef0dfec016cc38a64ef7a77c",
+        "path": "multi-source-data-merger",
+        "tree_sha256": "8f24eca95471a6fe424311f209d086e992f42ae5b1c3250183246083e41f5473"
+      },
+      {
+        "name": "query-optimize",
+        "git_url": "https://github.com/laude-institute/terminal-bench-2.git",
+        "git_commit_id": "69671fbaac6d67a7ef0dfec016cc38a64ef7a77c",
+        "path": "query-optimize",
+        "tree_sha256": "86dcc681751954b4de199bf101f63697108e9847faf10f9c26ffb77714bbf85a"
+      }
+    ]
+  }
+]

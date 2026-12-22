@@ -122,3 +122,14 @@ uv run --project testing/orchestral-harbor \
   python -m unittest discover -s testing/orchestral-harbor/tests -v
 cargo test -p orchestral-runtime --test generic_agent unattended_host_
 ```
+
+## ARM64 qualification for the eight-task development subset
+
+[The registry](terminal-tasks.json) pins the upstream revision and a SHA-256 digest of the relative paths and file contents in each task. The scripts require Python 3.12+, Harbor 0.22.0 and a disposable Linux ARM64 Docker host. Only run trusted task programs. Their builds and verifiers download dependencies. No model key is required for the oracle.
+
+```bash
+harbor datasets download orchestral-terminal@2.0 --registry-path terminal-tasks.json -o downloads
+python qualify_terminal.py downloads/orchestral-terminal check-arm --task log-summary-date-ranges
+```
+
+Omit `--task` for all eight, or add `--build-only` to check the image build without qualifying any task. Each output directory must be new. The local ARM64 build pins the architecture-specific base image digest in the original Dockerfile. The task copy changes only the image reference. Check the image ID, original and rebuilt task hashes, resource limits and job records before reuse. Images may differ from the prebuilt upstream x86 images. Report this subset separately from upstream leaderboard results. The tool stops a task at the first error or non-unit reward. Three independent maximum rewards with no exceptions are required for qualification. Keep failed attempts alongside any later environment repairs.
