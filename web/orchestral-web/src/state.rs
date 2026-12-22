@@ -2760,6 +2760,12 @@ pub fn timeline_blocks_for_session(
 
     let history_items = timeline_for_run(history);
     let history_times = effective_native_timestamps(&history_items);
+    let native_positions = history_items
+        .iter()
+        .enumerate()
+        .filter_map(|(i, item)| Some((timeline_item_native_id(item)?, i)))
+        .collect::<BTreeMap<_, _>>();
+    let partial_history = history.history_next_cursor.is_some() || !history.history_gaps.is_empty();
     let represented_command_ids = history
         .messages
         .iter()
@@ -2780,11 +2786,7 @@ pub fn timeline_blocks_for_session(
         .as_deref()
         .filter(|status| !matches!(*status, "completed" | "interrupted" | "failed"))
         .and_then(|_| history.history_live_turn_starts.last())
-        .and_then(|activity_id| {
-            history_items
-                .iter()
-                .position(|item| timeline_item_native_id(item) == Some(activity_id.as_str()))
-        });
+        .and_then(|activity_id| native_positions.get(activity_id.as_str()).copied());
     let mut insertions = BTreeMap::<usize, Vec<(String, Vec<TimelineItem>)>>::new();
 
     let fully_visible_runs = run_ids.into_iter().collect::<BTreeSet<_>>();
@@ -2825,6 +2827,21 @@ pub fn timeline_blocks_for_session(
 
     for (started_at, _, _segment_index, run_id, native_anchor_id, steering, mut items) in controlled
     {
+        let explicit_insertion = native_anchor_id
+            .as_deref()
+            .and_then(|id| native_positions.get(id))
+            .map(|index| index + 1);
+        // The Host pages its Run catalog independently of the native transcript.
+        // An off-page terminal mirror may be many pages older. Wait for its
+        // anchor or native echo instead of inventing adjacency at the page edge.
+        // Live inputs and steers still need their immediate feedback.
+        if partial_history
+            && native_anchor_id.is_some()
+            && explicit_insertion.is_none()
+            && is_terminal(&state.runs[&run_id].status)
+        {
+            continue;
+        }
         let time_insertion = || {
             started_at
                 .map(|started_at| (started_at / 1_000.0).floor() * 1_000.0)
@@ -2843,18 +2860,8 @@ pub fn timeline_blocks_for_session(
                 )
             })
             .flatten();
-        let explicit_insertion = native_anchor_id
-            .as_deref()
-            .and_then(|activity_id| {
-                history_items
-                    .iter()
-                    .position(|item| timeline_item_native_id(item) == Some(activity_id))
-            })
-            .map(|index| index.saturating_add(1));
-        // A page with an older cursor is, by contract, the latest suffix of
-        // the ordered native transcript. An opaque anchor that is no longer
-        // in that suffix belongs before it; appending at the live edge would
-        // invert the Host input and the native work it triggered.
+        // An active Run can outgrow the latest page before its input is
+        // echoed. Keep the live input before the work it triggered.
         let before_bounded_history = native_anchor_id
             .as_ref()
             .filter(|_| history.history_next_cursor.is_some())
@@ -5341,6 +5348,60 @@ mod tests {
         assert_eq!(
             messages,
             vec!["triggering question", "controlled answer", "newer answer"]
+        );
+    }
+
+    #[test]
+    fn terminal_mirrors_wait_for_their_page_instead_of_bridging_unloaded_history() {
+        let mut state = AppState::new(true);
+        let mut latest = agent_detail_at(4, "latest", "current work");
+        latest.next_cursor = Some("middle".into());
+        latest.controlled_runs.push(serde_json::json!({
+            "execution": {"session_id": "thread-1", "run_id": "old"},
+            "state": {"state": "terminal", "terminal": {"type": "delivered"}},
+            "last_run_seq": 4,
+            "after_activity_id": "previous-turn",
+            "input": content("old request"),
+            "delivery": {"delivery_id": "delivery-1",
+                "final_response": {"body": {"kind": "inline", "value": "old answer"}}}
+        }));
+        let messages = |state: &AppState| {
+            timeline_blocks_for_session(state, &state.sessions.items[0])
+                .into_iter()
+                .filter_map(|entry| match entry.block {
+                    TimelineBlock::Entry(TimelineItem::Message(message)) => Some(message.text),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        state.project_agent_session(latest.clone());
+        assert_eq!(messages(&state), ["current work"]);
+        let mut middle = agent_detail_at(3, "middle", "intervening work");
+        middle.next_cursor = Some("answer".into());
+        state.prepend_agent_session_history(middle);
+        state.project_agent_session(latest);
+        assert_eq!(messages(&state), ["intervening work", "current work"]);
+        let mut answer = agent_detail_at(2, "answer", "old answer");
+        answer.next_cursor = Some("request".into());
+        state.prepend_agent_session_history(answer);
+        assert_eq!(
+            messages(&state),
+            ["old answer", "intervening work", "current work"]
+        );
+        let mut request = agent_detail_at(1, "request", "old request");
+        let input = &mut request.turns[0].activities[0];
+        input.kind = "user_message".into();
+        input.details = serde_json::json!({"clientId":"orchestral:old:digest"});
+        request.next_cursor = Some("previous".into());
+        state.prepend_agent_session_history(request);
+        assert_eq!(
+            messages(&state),
+            [
+                "old request",
+                "old answer",
+                "intervening work",
+                "current work"
+            ]
         );
     }
 

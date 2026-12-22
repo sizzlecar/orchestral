@@ -55,6 +55,35 @@ const sessions = [
   summary("c", "整理更新说明", "one", 2000),
 ];
 const content = (text) => [{ body: { kind: "inline", value: text } }];
+const historyCursors = [];
+function boundedHistory(session, cursor) {
+  const snapshot = detail(session);
+  const turn = snapshot.turns[0];
+  if (!cursor) {
+    turn.activities.shift();
+    snapshot.next_cursor = "middle";
+    snapshot.controlled_runs = [{
+      execution: { session_id: session.session_id, run_id: "old" },
+      state: { state: "terminal", terminal: { type: "delivered" } },
+      after_activity_id: "previous",
+      last_run_seq: 0,
+      input: content("早先的问题"),
+      delivery: { delivery_id: "old-answer", final_response: content("早先的回复")[0] },
+    }];
+  } else {
+    historyCursors.push(cursor);
+    if (cursor === "middle") {
+      turn.activities = [{ ...turn.activities[1], activity_id: "middle" }];
+      snapshot.next_cursor = "before-middle";
+    } else {
+      turn.activities[0].details = { clientId: "orchestral:old:digest" };
+      turn.activities[0].content = content("早先的问题");
+      turn.activities[1].activity_id = "old-reply";
+      turn.activities[1].content = content("早先的回复");
+    }
+  }
+  return snapshot;
+}
 const detail = (session) => ({
   summary: session,
   controlled_runs: [],
@@ -170,6 +199,7 @@ const server = http.createServer(async (req, res) => {
       });
     if (route === "/agent-session") {
       const session = sessions.find((s) => s.session_id === url.searchParams.get("session_id"));
+      if (session.session_id === "long") return reply(boundedHistory(session, url.searchParams.get("cursor")));
       if (url.searchParams.has("cursor")) {
         const oldest = url.searchParams.get("cursor") === "oldest";
         if (pausePaging) await new Promise((resolve) => {
@@ -559,6 +589,34 @@ const server = http.createServer(async (req, res) => {
     await title("整理更新说明");
     await latest.waitFor();
     assert.equal(new URL(page.url()).hash, "");
+
+    // A terminal Host mirror may precede many unloaded native pages.
+    sessions.unshift(summary("long", "连续阅读", "one", -9000));
+    await page.goto("http://127.0.0.1:" + server.address().port +
+      "/?layout=focus&history=1#orch-session=" + encodeURIComponent("one\0long"));
+    await title("连续阅读");
+    const ids = () => log.locator("[data-message-id]").evaluateAll((nodes) => nodes.map(n => n.dataset.messageId));
+    const middle = log.locator('[data-message-id="middle"]');
+    await middle.waitFor({ state: "attached" });
+    await settle();
+    assert.deepEqual(await ids(), ["middle", "answer"]);
+    assert.deepEqual(historyCursors, ["middle"]);
+    assert((await distance()) <= 3, "loading sparse history must preserve following");
+    const before = await log.evaluate((el) => {
+      el.dispatchEvent(new Event("touchstart", { bubbles: true }));
+      el.scrollTop = 90;
+      el.dispatchEvent(new Event("scroll"));
+      return el.querySelector('[data-message-id="middle"]').getBoundingClientRect().top;
+    });
+    await log.locator('[data-message-id="old-reply"]').waitFor({ state: "attached" });
+    await settle();
+    assert.deepEqual(historyCursors, ["middle", "before-middle"]);
+    assert.deepEqual(await ids(), ["request", "old-reply", "middle", "answer"]);
+    assert(Math.abs(await middle.evaluate(el => el.getBoundingClientRect().top) - before) <= 3,
+      "loading an older page must preserve the visible message offset");
+    await click("跳到最新消息");
+    await settle();
+    assert((await distance()) <= 3);
     assert.deepEqual(errors, []);
     console.log({
       focusLayout: true,
@@ -566,6 +624,7 @@ const server = http.createServer(async (req, res) => {
       width,
       height,
       quickSwitches: 30,
+      historyCursors,
       liveUpdates: updates.length,
       approval: true,
       pinned: true,
