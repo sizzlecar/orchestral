@@ -38,7 +38,7 @@ pub(super) fn observed_prefix_for_run(
 /// A text-only length stop followed by another model round is a request
 /// to finish from existing evidence. Preserve this constraint across restart
 /// and context recovery. No partial answer goes into Session history.
-pub(super) fn redraft_pending(stored: &StoredGenericAgentRun, round: u64) -> bool {
+pub(super) fn redraft_pending(stored: &StoredGenericAgentRun, round: u64) -> Option<Redraft> {
     stored
         .records
         .iter()
@@ -48,13 +48,11 @@ pub(super) fn redraft_pending(stored: &StoredGenericAgentRun, round: u64) -> boo
                 round: prior,
                 observation,
                 ..
-            } if *prior < round => Some(
-                observation.finish_reason == ModelFinishReason::Length
-                    && observation.tool_calls.is_empty(),
-            ),
+            } if *prior < round => Some(observation),
             _ => None,
         })
-        .unwrap_or(false)
+        .filter(|o| o.finish_reason == ModelFinishReason::Length && o.tool_calls.is_empty())
+        .map(|o| Redraft::after(&o.response))
 }
 
 /// Reproduce one Started boundary directly, without recursively projecting
@@ -121,7 +119,7 @@ pub(super) async fn replay_started_context(
         _ => {}
     }
     let redraft = redraft_pending(&stored, round);
-    let tools = if redraft { &[] } else { tools };
+    let tools = if redraft.is_some() { &[] } else { tools };
     let projection = project_model_context(
         inner,
         request,

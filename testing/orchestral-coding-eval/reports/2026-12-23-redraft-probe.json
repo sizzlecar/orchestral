@@ -1,0 +1,74 @@
+{
+  "mode": "paired diagnostic",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output_limit": 2048,
+  "script": "73b577edda9f7d311a57848196f221b6bb0bcc1415055bcf9ddf31d3bab4a078",
+  "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+  "builds": {
+    "before": "7c4ef71571f57a87c50644c5cdd7c945a580ce148ec986a1ee693ff18711bd5c",
+    "after": "29a317d2add72945a87e5118767e43a4e1cefebb304c19024cc13b32ec4d8aed"
+  },
+  "trials": [
+    {
+      "case": 1,
+      "exit": 0,
+      "chars": 759,
+      "markers": true,
+      "delivered": true,
+      "output_tokens": 174,
+      "estimated_usd": 0.00014209999999999998,
+      "variant": "before"
+    },
+    {
+      "case": 1,
+      "exit": 0,
+      "chars": 291,
+      "markers": true,
+      "delivered": true,
+      "output_tokens": 132,
+      "estimated_usd": 0.0001238,
+      "variant": "after"
+    },
+    {
+      "case": 2,
+      "exit": 0,
+      "chars": 137,
+      "markers": true,
+      "delivered": true,
+      "output_tokens": 178,
+      "estimated_usd": 0.00015,
+      "variant": "after"
+    },
+    {
+      "case": 2,
+      "exit": 0,
+      "chars": 291,
+      "markers": true,
+      "delivered": true,
+      "output_tokens": 335,
+      "estimated_usd": 0.00022569999999999998,
+      "variant": "before"
+    },
+    {
+      "case": 3,
+      "exit": 0,
+      "chars": 544,
+      "markers": true,
+      "delivered": true,
+      "output_tokens": 133,
+      "estimated_usd": 0.0001218,
+      "variant": "before"
+    },
+    {
+      "case": 3,
+      "exit": 0,
+      "chars": 280,
+      "markers": true,
+      "delivered": true,
+      "output_tokens": 141,
+      "estimated_usd": 0.0001293,
+      "variant": "after"
+    }
+  ]
+}

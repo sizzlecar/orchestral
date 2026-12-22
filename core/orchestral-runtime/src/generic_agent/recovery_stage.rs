@@ -55,7 +55,7 @@ pub(super) fn stage_observed_recovery(
             "observed model recovery requires complete Tool calls",
         ).with_details(serde_json::json!({"boundary":"model_attempt_observed","round":round,"request_id":request_id})));
     }
-    if redraft_pending(&stored, round) {
+    if redraft_pending(&stored, round).is_some() {
         return Err(AgentProtocolError::new(
             AgentProtocolErrorCode::Unsupported,
             "a text-only redraft cannot authorize a recovered Tool call",
