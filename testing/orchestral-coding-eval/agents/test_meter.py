@@ -314,6 +314,49 @@ with patch("meter.http.client.HTTPSConnection") as transport:
         (self.state / "turn-1.starts").write_text("")
         self.assertIsNone(tally(self.state, 1, MODEL, set())["usd"])
 
+    def test_missing_provider_identity_is_not_an_accounted_request(self):
+        self.assertTrue(self.request().success())
+        path = self.state / "turn-1.jsonl"
+        row = json.loads(path.read_text())
+        del row["provider_request_id"]
+        path.write_text(json.dumps(row))
+        self.assertIsNone(tally(self.state, 1, MODEL, set())["usd"])
+
+    def test_no_summary_rate_for_missing_meter_evidence(self):
+        row = {
+            "automated": True,
+            "patch": True,
+            "status": "passed",
+            "timeout": False,
+            "delivered": True,
+            "fraction": 0.5,
+            "ms": 100,
+            "usage": {"usd": None, "uncached": None, "issues": ["missing receipt"]},
+        }
+        rows = {("task", i): row for i in range(1, 6)}
+        summary = summarize(rows, set(rows))
+        self.assertIsNone(summary["automatic_rate"])
+        self.assertIsNone(summary["per_task"]["task"]["rates"])
+        self.assertIsNone(summary["within_budget"]["0.5"])
+
+    def test_patch_with_delivered_answer_but_out_of_scope_work_is_not_a_delivery_failure(
+        self,
+    ):
+        row = {
+            "automated": False,
+            "delivered": True,
+            "patch": True,
+            "status": "constraint_failed",
+            "timeout": False,
+            "fraction": 0.5,
+            "ms": 100,
+            "usage": {"usd": 1, "uncached": 7},
+        }
+        rows = {("task", 1): row}
+        summary = summarize(rows, set(rows))
+        self.assertEqual(summary["patch_passed_delivery_failed"], 0)
+        self.assertEqual(summary["automatic_passes"], 0)
+
     def test_deduplicate_and_account_even_on_quota_failure(self):
         self.assertFalse(self.request(repeat=True).success())
         seen = set()
@@ -336,6 +379,7 @@ with patch("meter.http.client.HTTPSConnection") as transport:
         plan = {("t", 1), ("t", 2)}
         row = {
             "automated": False,
+            "delivered": False,
             "status": "timeout",
             "patch": True,
             "timeout": True,
@@ -349,6 +393,7 @@ with patch("meter.http.client.HTTPSConnection") as transport:
             **row,
             "status": "passed",
             "automated": True,
+            "delivered": True,
             "timeout": False,
             "ms": 41,
             "fraction": 0.41,

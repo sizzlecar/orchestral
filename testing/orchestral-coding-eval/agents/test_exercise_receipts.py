@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import exercise_receipts
 import exercises
 from exercise_receipts import collect, delivered, probe_result, schedule
 from exercises import limits, plan, practice, sha
@@ -37,6 +38,45 @@ class ReceiptTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "budgets"):
             schedule(self.plan, practice.TASKS)
 
+    def test_each_turn_must_reconcile_limits_and_workspace_separately(self):
+        receipt = {
+            "metering_complete": True,
+            "campaign_exhausted": False,
+            "workspace_mutated": False,
+        }
+        call = {
+            "reserved_usd": 0.02,
+            "usage": {"output_tokens": 4096},
+            "requested_model": "m",
+        }
+        check = exercise_receipts.check_turn
+        check(receipt, [call], [], (600, 1, 4096), "m")
+        for changes in [
+            {"metering_complete": False},
+            {"workspace_mutated": True},
+            {"campaign_exhausted": True},
+        ]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                check({**receipt, **changes}, [call], [], (600, 1, 4096), "m")
+        for calls in [
+            [],
+            [call, call],
+            [{**call, "usage": {"output_tokens": 4097}}],
+            [{**call, "requested_model": "other"}],
+        ]:
+            with self.subTest(calls=calls), self.assertRaises(ValueError):
+                check(receipt, calls, [], (600, 1, 4096), "m")
+
+    def test_multi_turn_time_is_cumulative_but_deadline_fraction_is_worst_turn(self):
+        turns = [
+            {"elapsed_ms": 200000, "timed_out": False},
+            {"elapsed_ms": 450000, "timed_out": True},
+        ]
+        self.assertEqual(
+            exercise_receipts.timing(turns, 600),
+            {"ms": 650000, "fraction": 0.75, "timeout": True},
+        )
+
     def test_probe_must_be_bound_to_current_delta(self):
         path = self.root / "turn-1" / "delta.json"
         path.parent.mkdir()
@@ -65,6 +105,7 @@ class ReceiptTest(unittest.TestCase):
         log = self.root / "meter" / "turn-1.jsonl"
         log.parent.mkdir()
         result = {
+            "client": "orch",
             "status": "pending_review",
             "turns": [
                 {
@@ -76,10 +117,17 @@ class ReceiptTest(unittest.TestCase):
                 }
             ],
         }
-        log.write_text('{"delivered":false}\n')
+        log.write_text('{"index":1,"delivered":false}\n')
         self.assertFalse(delivered(self.root, self.task, result))
-        log.write_text('{"delivered":false}\n{"delivered":true}\n')
+        log.write_text('{"index":1,"delivered":false}\n{"index":2,"delivered":true}\n')
+        output = turn / "stdout.txt"
+        output.write_text(" \n")
+        self.assertFalse(delivered(self.root, self.task, result))
+        output.write_text("answer")
         self.assertTrue(delivered(self.root, self.task, result))
+        log.write_text('{"index":2,"delivered":false}\n{"index":1,"delivered":true}\n')
+        self.assertFalse(delivered(self.root, self.task, result))
+        log.write_text('{"index":1,"delivered":true}\n')
         result["turns"][0]["elapsed_ms"] += 1
         self.assertFalse(delivered(self.root, self.task, result))
         prompt.write_text("different instruction")

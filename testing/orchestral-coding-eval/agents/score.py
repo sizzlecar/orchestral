@@ -7,12 +7,60 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from meter import PRICES, digest, quote
+from native_evidence import final_text
 from workspace_trace import events
 
 
 def read_lines(path):
     return (
         [json.loads(s) for s in path.read_text().splitlines()] if path.is_file() else []
+    )
+
+
+def calls_in_order(path):
+    # A previous stream can finish draining after the next request starts.
+    return sorted(read_lines(path), key=lambda row: row["index"])
+
+
+def timing(turns, seconds):
+    durations = [t["elapsed_ms"] for t in turns]
+    if not durations or any(type(ms) is not int or ms <= 0 for ms in durations):
+        raise ValueError("missing or invalid client timing")
+    return {
+        "ms": sum(durations),
+        "fraction": max(durations) / (seconds * 1000),
+        "timeout": any(t["timed_out"] for t in turns),
+    }
+
+
+def check_turn(cleanup, calls, changes, limits, model):
+    _, requests, output = limits
+    paid = [r for r in calls if "reserved_usd" in r]
+    if (
+        cleanup["metering_complete"] is not True
+        or cleanup["campaign_exhausted"] is not False
+        or cleanup["workspace_mutated"] is not bool(changes)
+        or not 1 <= len(paid) <= requests
+        or any(
+            r["usage"]["output_tokens"] > output or r["requested_model"] != model
+            for r in paid
+        )
+    ):
+        raise ValueError("incomplete or out-of-budget turn")
+    return paid
+
+
+def turn_delivered(client, turn, rows, logs, limit):
+    """Require both a completed upstream reply and visible native CLI output."""
+    return bool(
+        rows
+        and rows[-1].get("delivered") is True
+        and not any(c.get("rejected") or c.get("disconnected") for c in rows)
+        and turn["exit_code"] == 0
+        and not turn["timed_out"]
+        and not turn["output_limit"]
+        and 0 < turn["elapsed_ms"] <= limit * 1000
+        and final_text(client, (logs / "stdout.txt").read_text())
     )
 
 
@@ -59,8 +107,10 @@ def tally(directory, turns, model, seen):
             if row["turn"] != i:
                 errors.add("wrong turn")
             ids = [("local", row["id"]), ("response", row.get("response_id"))]
-            if row.get("provider_request_id"):
-                ids.append(("provider", row["provider_request_id"]))
+            if not row.get("provider_request_id") or not row["id"]:
+                errors.add("missing request identity")
+                continue
+            ids.append(("provider", row["provider_request_id"]))
             if not row.get("response_id"):
                 errors.add("missing response")
                 continue
@@ -70,7 +120,9 @@ def tally(directory, turns, model, seen):
             seen.update(ids)
             actual = row.get("model") or ""
             versions.add(actual)
-            if actual != model and not actual.startswith(model + "-20"):
+            if row.get("requested_model") != model or (
+                actual != model and not actual.startswith(model + "-20")
+            ):
                 errors.add("different model")
                 continue
             price = tuple(row.get("rates", []))
@@ -85,28 +137,34 @@ def tally(directory, turns, model, seen):
                 errors.add("missing or inconsistent usage")
                 continue
             cost += amount
-            cached = usage["input_tokens_details"]["cached_tokens"]
-            uncached = usage["input_tokens"] - cached
-            totals["input"] += usage["input_tokens"]
-            totals["cached"] += cached
-            totals["cache_write"] += usage["input_tokens_details"].get(
-                "cache_write_tokens", 0
-            )
-            totals["uncached"] += uncached
-            totals[
-                "first_uncached" if i == 1 and row["index"] == 1 else "later_uncached"
-            ] += uncached
-            totals["output"] += usage["output_tokens"]
-            totals["proposed_tools"] += len(row.get("calls", []))
-            reasoning = (usage.get("output_tokens_details") or {}).get(
-                "reasoning_tokens"
-            )
-            if type(reasoning) is int:
-                totals["reasoning"] += reasoning
-            else:
-                totals["unknown_reasoning"] += 1
+            add_tokens(totals, row, i)
     if len(versions) != 1 or len(prices) != 1 or not turns:
         errors.add("ambiguous model or pricing")
+    return usage_summary(versions, errors, totals, cost)
+
+
+def add_tokens(totals, row, turn):
+    """Accumulate a reconciled provider request. Reasoning is included in output."""
+    usage = row["usage"]
+    cached = usage["input_tokens_details"]["cached_tokens"]
+    uncached = usage["input_tokens"] - cached
+    totals["input"] += usage["input_tokens"]
+    totals["cached"] += cached
+    totals["cache_write"] += usage["input_tokens_details"].get("cache_write_tokens", 0)
+    totals["uncached"] += uncached
+    totals[
+        "first_uncached" if turn == 1 and row["index"] == 1 else "later_uncached"
+    ] += uncached
+    totals["output"] += usage["output_tokens"]
+    totals["proposed_tools"] += len(row.get("calls", []))
+    reasoning = (usage.get("output_tokens_details") or {}).get("reasoning_tokens")
+    if type(reasoning) is int:
+        totals["reasoning"] += reasoning
+    else:
+        totals["unknown_reasoning"] += 1
+
+
+def usage_summary(versions, errors, totals, cost):
     counts = dict(totals)
     if counts.pop("unknown_reasoning", None):
         counts["reasoning"] = None
@@ -134,14 +192,22 @@ def success_rates(scores):
     }
 
 
+def measured(row):
+    usage = row["usage"]
+    return (
+        row["status"] != "infrastructure_error"
+        and not usage.get("issues")
+        and usage["usd"] is not None
+        and usage["uncached"] is not None
+    )
+
+
 def summarize(rows, plan):
     passed = sum(row["automated"] for row in rows.values())
     by_task = defaultdict(list)
     for (task, _), row in rows.items():
         by_task[task].append(row["automated"])
-    complete = set(rows) == plan and all(
-        row["status"] != "infrastructure_error" for row in rows.values()
-    )
+    complete = set(rows) == plan and all(map(measured, rows.values()))
     result = {
         "planned": len(plan),
         "recorded": len(rows),
@@ -149,13 +215,13 @@ def summarize(rows, plan):
         "status": dict(Counter(row["status"] for row in rows.values())),
         "automatic_passes": passed,
         "patch_passed_delivery_failed": sum(
-            row["patch"] and not row["automated"] for row in rows.values()
+            row["patch"] and not row["delivered"] for row in rows.values()
         ),
         "per_task": {
             task: {
                 "recorded": len(scores),
                 "passes": sum(scores),
-                "rates": success_rates(scores),
+                "rates": success_rates(scores) if complete else None,
             }
             for task, scores in by_task.items()
         },
@@ -258,28 +324,33 @@ def collect(root):
             versions.update(usage["versions"])
             readonly_mutation = bool(key[0] in inspect and turns and events(folder, 1))
             patch = bool((attempt.get("verification") or {}).get("passed"))
+            delivered = len(turns) == 1 + int(key[0] in inspect) and all(
+                turn_delivered(
+                    "orch" if agent == "baseline" else agent,
+                    turn,
+                    calls_in_order(folder / f"turn-{i}.jsonl"),
+                    folder.parent / f"turn-{i}",
+                    settings["agent_timeout_secs_per_turn"],
+                )
+                for i, turn in enumerate(turns, 1)
+            )
             ok = (
                 attempt["status"] == "passed"
                 and patch
+                and delivered
                 and not attempt["violations"]
                 and not readonly_mutation
-                and bool(turns)
-                and all(
-                    t["exit_code"] == 0 and not t["timed_out"] and not t["output_limit"]
-                    for t in turns
-                )
+                and not usage["issues"]
             )
             rows[key] = {
                 "task": key[0],
                 "repetition": key[1],
                 "status": attempt["status"],
                 "patch": patch,
+                "delivered": delivered,
                 "inspection_mutation": readonly_mutation,
                 "automated": ok,
-                "timeout": any(t["timed_out"] for t in turns),
-                "ms": sum(t["elapsed_ms"] for t in turns),
-                "fraction": max((t["elapsed_ms"] for t in turns), default=0)
-                / (1000 * settings["agent_timeout_secs_per_turn"]),
+                **timing(turns, settings["agent_timeout_secs_per_turn"]),
                 "usage": usage,
             }
     if set(settings["client_order"]) != set(clients):

@@ -13,7 +13,7 @@ from pathlib import Path
 from exercise_receipts import delivered, read
 from exercises import practice, save, sha
 from native_evidence import final_text
-from score import read_lines, tally
+from score import calls_in_order, tally
 
 
 def collect(root, cases, order, clients, model):
@@ -48,7 +48,7 @@ def collect(root, cases, order, clients, model):
         for i, turn in enumerate(result["turns"], 1):
             output = folder / f"turn-{i}" / "stdout.txt"
             digests.append(sha(output))
-            rows = read_lines(meter / f"turn-{i}.jsonl")
+            rows = calls_in_order(meter / f"turn-{i}.jsonl")
             visible = rows and rows[-1].get("delivered") and turn["exit_code"] == 0
             answer = final_text(actual, output.read_text()) if visible else ""
             if visible and not answer:

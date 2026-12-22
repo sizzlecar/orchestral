@@ -7,7 +7,7 @@ from pathlib import Path
 import exercises
 from exercise_stage import reconcile
 from exercises import HOLDOUT, holdout, limits, plan, practice, sha
-from score import read_lines, tally
+from score import calls_in_order, check_turn, tally, timing, turn_delivered
 from workspace_trace import events
 
 
@@ -47,16 +47,12 @@ def delivered(folder, task, result):
         )
         if (folder / f"turn-{i}" / "prompt.txt").read_text() != prompt:
             raise ValueError("changed user instruction")
-        rows = read_lines(folder / "meter" / f"turn-{i}.jsonl")
+        rows = calls_in_order(folder / "meter" / f"turn-{i}.jsonl")
         ok &= bool(
-            rows
-            and len(rows) <= requests
-            and rows[-1].get("delivered")
-            and not any(r.get("rejected") or r.get("disconnected") for r in rows)
-            and 0 < turn["elapsed_ms"] <= seconds * 1000
-            and turn["exit_code"] == 0
-            and not turn["timed_out"]
-            and not turn["output_limit"]
+            len(rows) <= requests
+            and turn_delivered(
+                result["client"], turn, rows, folder / f"turn-{i}", seconds
+            )
             and not turn["violations"]
         )
     return ok
@@ -87,7 +83,7 @@ def collect(root, folder=None):
     if {f.parent.name for f in root.glob("*/result.json")} - expected:
         raise ValueError("unscheduled attempts")
     rows, missing, clients = [], [], {}
-    seen, versions, sessions = set(), set(), set()
+    seen, versions, sessions, native_sessions = set(), set(), set(), set()
     contract = None
     billed = []
     for name, rep, client in planned:
@@ -120,26 +116,51 @@ def collect(root, folder=None):
         ):
             raise ValueError("different model, client build or native launcher")
         turns = result["turns"]
+        identity = read(meter / "turn-1.session")["session"]
+        if not identity or identity in native_sessions:
+            raise ValueError("missing or reused native session")
+        native_sessions.add(identity)
+        logs = []
         for i, turn in enumerate(turns, 1):
             task = cases[name]
             readonly = task.get("family") in exercises.READ_ONLY or (
                 i == 1 and task.get("mode") in {"long", "change"}
             )
-            if readonly and events(meter, i) and not turn["violations"]:
+            path = meter / f"turn-{i}.jsonl"
+            log = calls_in_order(path)
+            logs.append(log)
+            changes = events(meter, i)
+            if readonly and changes and not turn["violations"]:
                 raise ValueError("unreported inspection mutation")
+            if "campaign" in meta:
+                billed.extend(
+                    check_turn(
+                        read(path.with_suffix(".cleanup")),
+                        log,
+                        changes,
+                        meta["limits"][name],
+                        contract["model"],
+                    )
+                )
+            if (
+                turn["violations"]
+                or turn["timed_out"]
+                or turn["output_limit"]
+                or turn["exit_code"] != 0
+            ) and len(turns) > i:
+                raise ValueError("unexpected continuation after a failed turn")
         usage = tally(meter, len(turns), contract["model"], seen)
         versions.update(usage["versions"])
-        logs = [read_lines(meter / f"turn-{i}.jsonl") for i in range(1, len(turns) + 1)]
-        for log in logs:
-            billed.extend(
-                r for r in sorted(log, key=lambda r: r["index"]) if "reserved_usd" in r
-            )
+        if "campaign" in meta and usage != result.get("usage"):
+            raise ValueError("recorded usage differs from meter evidence")
         rows.append(
             {
                 "task": name,
                 "repetition": rep,
                 "client": client,
                 "status": result["status"],
+                "result_digest": sha(attempt / "result.json"),
+                **timing(turns, meta["limits"][name][0]),
                 "exit": [turn["exit_code"] for turn in turns],
                 "delivered_within_limits": delivered(attempt, cases[name], result)
                 and not usage["issues"],

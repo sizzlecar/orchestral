@@ -6,9 +6,8 @@ from pathlib import Path
 
 from a_campaign import HERE, REPEATS, SUITE, rotation, sha
 from exercise_stage import reconcile
-from native_evidence import final_text
+from score import calls_in_order, check_turn, turn_delivered
 from score import collect as mechanical
-from score import read_lines
 from workspace_trace import events
 
 
@@ -52,19 +51,6 @@ def validate_checks(task, result, directory, *, seeded=False):
     if result["passed"] != (passed and not seeded):
         raise ValueError("inconsistent verifier verdict")
     return passed
-
-
-def turn_delivered(client, turn, rows, logs, limit):
-    return bool(
-        rows
-        and rows[-1].get("delivered")
-        and not any(c.get("rejected") or c.get("disconnected") for c in rows)
-        and turn["exit_code"] == 0
-        and not turn["timed_out"]
-        and not turn["output_limit"]
-        and 0 < turn["elapsed_ms"] <= limit * 1000
-        and final_text(client, (logs / "stdout.txt").read_text())
-    )
 
 
 def wait_trace(records):
@@ -206,18 +192,12 @@ def collect(root, registered, ledger):
                     raise ValueError("reused native session")
                 native_sessions.add(identity)
             path = state / f"turn-{i}.jsonl"
-            calls = sorted(read_lines(path), key=lambda c: c["index"])
-            paid_turn = [r for r in calls if "reserved_usd" in r]
+            calls = calls_in_order(path)
             cleanup = read(path.with_suffix(".cleanup"))
             changes = events(state, i)
-            if (
-                not cleanup["metering_complete"]
-                or cleanup["campaign_exhausted"]
-                or cleanup["workspace_mutated"] != bool(changes)
-                or not 1 <= len(paid_turn) <= 12
-                or any(r["usage"]["output_tokens"] > 2048 for r in paid_turn)
-            ):
-                raise ValueError("incomplete or out-of-budget turn")
+            paid_turn = check_turn(
+                cleanup, calls, changes, plan["limits"], plan["model"]
+            )
             if (
                 expected == 2
                 and i == 1

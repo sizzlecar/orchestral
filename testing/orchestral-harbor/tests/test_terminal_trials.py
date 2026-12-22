@@ -96,11 +96,14 @@ class TrialTests(unittest.TestCase):
 
     def test_positive_reward_requires_exact_test_set(self):
         data = {"verifier_result": {"rewards": {"reward": 1.0}}}
-        with patch.object(
-            runner,
-            "verifier_evidence",
-            return_value={"tests": 3, "identities": "wrong"},
-        ), self.assertRaisesRegex(ValueError, "missing"):
+        with (
+            patch.object(
+                runner,
+                "verifier_evidence",
+                return_value={"tests": 3, "identities": "wrong"},
+            ),
+            self.assertRaisesRegex(ValueError, "missing"),
+        ):
             runner.check_verifier(
                 data, self.root / "result.json", self.tasks[design.SLOTS[0]]
             )
@@ -182,3 +185,22 @@ class TrialTests(unittest.TestCase):
         (trial / "meter.starts").unlink()
         with self.assertRaisesRegex(ValueError, "unmatched"):
             runner.reconcile(self.root, self.plan, self.key, 2)
+
+    def test_zero_elapsed_time_is_not_proof_of_delivery(self):
+        folder = self.add_result(0)
+        path = folder / "result.json"
+        row = json.loads(path.read_text())
+        row["metadata"]["elapsed_ms"] = 0
+        path.write_text(json.dumps(row))
+        summary = runner.reconcile(self.root, self.plan, self.key, 1)
+        self.assertFalse(summary["trials"][0]["delivery"])
+        self.assertTrue(summary["trials"][0]["verification"])
+
+    def test_terminal_summary_preserves_token_breakdown_even_on_failure(self):
+        self.add_result(0, code=1)
+        trial = runner.reconcile(self.root, self.plan, self.key, 1)["trials"][0]
+        self.assertEqual(trial["usage"]["uncached"], 1)
+        self.assertEqual(trial["usage"]["observed"]["first_uncached"], 1)
+        self.assertEqual(trial["usage"]["observed"]["output"], 3)
+        self.assertIsNone(trial["usage"]["observed"]["reasoning"])
+        self.assertEqual(trial["usage"]["usd"], trial["estimated_usd"])

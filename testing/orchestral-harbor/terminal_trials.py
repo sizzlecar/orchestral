@@ -7,6 +7,7 @@ import os
 import re
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 from harbor.models.task.task import Task
@@ -33,7 +34,7 @@ sys.path.insert(0, str(HERE.parent / "orchestral-coding-eval" / "agents"))
 from meter import PRICES, Meter, digest, quote
 from native import provider_key
 from native_evidence import final_text, ledger_check
-from score import read_lines
+from score import add_tokens, read_lines, usage_summary
 
 from terminal_probe import serving
 
@@ -189,6 +190,19 @@ def worker(job, endpoint, key, index):
     }
 
 
+def delivered(metadata, harbor_exit, exception, visible, calls, seconds):
+    return bool(
+        metadata.get("exit_code") == 0
+        and harbor_exit == 0
+        and not exception
+        and visible
+        and calls
+        and calls[-1].get("delivered") is True
+        and 0 < metadata["elapsed_ms"] <= seconds * 1000
+        and not any(c.get("rejected") or c.get("disconnected") for c in calls)
+    )
+
+
 def reconcile(folder, meta, key, count):
     seen, versions, requests, summaries = set(), {}, [], []
     for index in range(count):
@@ -249,15 +263,20 @@ def reconcile(folder, meta, key, count):
             != (task["test_count"], task["test_digest"])
         ):
             raise ValueError("inconsistent independent verification")
-        delivery = bool(
-            result.get("exit_code") == 0
-            and row["harbor_exit"] == 0
-            and not row["exception"]
-            and row["visible_answer"]
-            and issued[-1].get("delivered")
-            and result["elapsed_ms"] <= task["agent_seconds"] * 1000
-            and not any(c.get("rejected") or c.get("disconnected") for c in calls)
+        delivery = delivered(
+            result,
+            row["harbor_exit"],
+            row["exception"],
+            row["visible_answer"],
+            calls,
+            task["agent_seconds"],
         )
+        totals = Counter(
+            requests=len(issued), denied=sum("rejected" in c for c in calls)
+        )
+        for call in issued:
+            add_tokens(totals, call, 1)
+        cost = sum(c["estimated_usd"] for c in issued)
         summaries.append(
             {
                 "order": row["order"],
@@ -269,7 +288,8 @@ def reconcile(folder, meta, key, count):
                 "exception": row["exception"],
                 "handoff_processes": result.get("handoff_processes"),
                 "requests": len(issued),
-                "estimated_usd": sum(c["estimated_usd"] for c in issued),
+                "estimated_usd": cost,
+                "usage": usage_summary({MODEL}, set(), totals, cost),
                 "review": "pending",
             }
         )
