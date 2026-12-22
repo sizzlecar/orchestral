@@ -1,0 +1,217 @@
+"""No external credentials or paid requests."""
+
+import http.client
+import json
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from meter import Meter, digest, observed, quote, reserve
+from native import environment
+from score import paired, quantile, success_rates, summarize, tally
+from session import record_session
+
+MODEL = "gpt-6-luna"
+USAGE = {
+    "input_tokens": 100,
+    "output_tokens": 20,
+    "input_tokens_details": {"cached_tokens": 30, "cache_write_tokens": 50},
+    "output_tokens_details": {"reasoning_tokens": 10},
+}
+
+
+class MeterTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.state = self.root / "meter"
+        self.state.mkdir()
+
+    def test_price_separates_cache_reads_writes_and_includes_reasoning_once(self):
+        self.assertAlmostEqual(
+            quote(MODEL, USAGE) * 1e6, 20 * 0.10 + 30 * 0.01 + 50 * 0.125 + 20 * 0.5
+        )
+        for detail in [
+            {},
+            {"cached_tokens": -1},
+            {"cached_tokens": 90, "cache_write_tokens": 20},
+            {"cached_tokens": 1, "cache_write_tokens_details": {"ttl_12h_tokens": 1}},
+        ]:
+            self.assertIsNone(quote(MODEL, dict(USAGE, input_tokens_details=detail)))
+
+    def test_temp_root_never_inherits_outer_git_rules(self):
+        (self.root / ".git").mkdir()
+        with self.assertRaisesRegex(ValueError, "TMPDIR"):
+            environment(self.root, self.root, {}, self.state)
+
+    def test_unsettled_cost_remains_reserved(self):
+        ledger = self.root / "ledger"
+        self.assertTrue(reserve(ledger, "a", 0.4, 1))
+        self.assertFalse(reserve(ledger, "b", 0.7, 1))
+        self.assertTrue(reserve(ledger, "c", 0.6, 1))
+
+    def test_compaction_keeps_native_session_and_prior_user_input(self):
+        directory = self.root / "pi" / "sessions" / "workspace"
+        directory.mkdir(parents=True)
+        path = directory / "history.jsonl"
+        rows = [{"type": "session", "id": "native-1"}]
+        for i, prompt in enumerate(["inspect", "proceed"], 1):
+            rows.append(
+                {
+                    "type": "message",
+                    "id": str(i),
+                    "parentId": rows[-1].get("id"),
+                    "message": {"role": "user", "content": [{"text": prompt}]},
+                }
+            )
+            rows.append({"type": "compaction", "id": f"c{i}", "parentId": str(i)})
+            path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+            record_session(
+                self.state, "pi", self.root, self.root, ["inspect", "proceed"][:i]
+            )
+        rows[0]["id"] = "different"
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        with self.assertRaisesRegex(ValueError, "did not resume"):
+            record_session(
+                self.state, "pi", self.root, self.root, ["inspect", "proceed"]
+            )
+
+    def test_only_complete_final_text_counts_as_delivery(self):
+        msg = {"type": "message", "content": [{"type": "output_text", "text": "ok"}]}
+        call = {"type": "function_call", "name": "test"}
+        for status, output, expected in [
+            ("completed", [msg], True),
+            ("completed", [msg, call], False),
+            ("incomplete", [msg], False),
+            ("completed", [], False),
+        ]:
+            result = observed({"status": status, "output": output})
+            self.assertEqual(result["delivered"], expected)
+
+    def request(self, *, streaming=False, model=MODEL, cap=1, repeat=False):
+        path = self.state / "turn-1.jsonl"
+        result = {
+            "id": "resp_1",
+            "model": model,
+            "usage": USAGE,
+            "status": "completed",
+            "output": [
+                {
+                    "type": "message",
+                    "content": [{"type": "output_text", "text": "private-answer"}],
+                }
+            ],
+        }
+        with patch("meter.http.client.HTTPSConnection") as transport:
+            response = transport.return_value.getresponse.return_value
+            response.status = 200
+            response.getheader.side_effect = lambda k, *_: (
+                "req_1" if k == "x-request-id" else "application/json"
+            )
+            response.read.return_value = json.dumps(result).encode()
+            response.__iter__.return_value = [
+                b"data: "
+                + json.dumps(
+                    {"type": "response.completed", "response": result}
+                ).encode()
+                + b"\n\n"
+            ]
+            with Meter(
+                0,
+                "private-key",
+                MODEL,
+                path,
+                self.root / "ledger",
+                2,
+                (cap, 100),
+                ["test-prompt"],
+            ) as meter:
+                server = threading.Thread(
+                    target=meter.serve_forever, kwargs={"poll_interval": 0.01}
+                )
+                server.start()
+                try:
+                    for _ in range(2 if repeat else 1):
+                        conn = http.client.HTTPConnection(
+                            "127.0.0.1", meter.server_port, timeout=3
+                        )
+                        body = {
+                            "input": [{"role": "user", "content": "test-prompt"}],
+                            "model": MODEL,
+                            "stream": streaming,
+                            "max_output_tokens": 999,
+                            "temperature": 1,
+                        }
+                        conn.request("POST", "/v1/responses", json.dumps(body))
+                        conn.getresponse().read()
+                        conn.close()
+                finally:
+                    meter.shutdown()
+                    server.join()
+            self.assertEqual(transport.return_value.request.call_count, 1)
+            forwarded = json.loads(transport.return_value.request.call_args.args[2])
+            self.assertEqual(forwarded["max_output_tokens"], 100)
+            self.assertNotIn("temperature", forwarded)
+        for marker in ["test-prompt", "private-key", "private-answer"]:
+            self.assertNotIn(marker, path.read_text())
+        (self.root / "turn-1").mkdir()
+        (self.root / "turn-1" / "prompt.txt").write_text("test-prompt")
+        path.with_suffix(".session").write_text(
+            json.dumps({"session": "session", "prompts": [digest("test-prompt")]})
+        )
+        return meter
+
+    def test_stream_with_missing_receipt_stays_unknown(self):
+        self.assertTrue(self.request(streaming=True).success())
+        (self.state / "turn-1.starts").write_text("")
+        self.assertIsNone(tally(self.state, 1, MODEL, set())["usd"])
+
+    def test_deduplicate_and_account_even_on_quota_failure(self):
+        self.assertFalse(self.request(repeat=True).success())
+        seen = set()
+        data = tally(self.state, 1, MODEL, seen)
+        self.assertFalse(data["issues"])
+        self.assertEqual(data["uncached"], 70)
+        self.assertEqual(data["observed"]["denied"], 1)
+        self.assertEqual(data["usd"], quote(MODEL, USAGE))
+        self.assertIsNone(tally(self.state, 1, MODEL, seen)["usd"])
+
+    def test_model_mismatch_not_accepted(self):
+        self.assertFalse(self.request(model="different").success())
+
+    def test_missing_attempts_and_verified_but_late_patch(self):
+        self.assertEqual(
+            success_rates([True] * 4 + [False]),
+            {"pass@1": 0.8, "pass^3": 0.4, "pass@3": 1},
+        )
+        self.assertIsNone(success_rates([True]))
+        plan = {("t", 1), ("t", 2)}
+        row = {
+            "automated": False,
+            "status": "timeout",
+            "patch": True,
+            "timeout": True,
+            "fraction": 1.01,
+            "ms": 101,
+            "usage": {"usd": 1, "uncached": 7},
+        }
+        rows = {("t", 1): row}
+        self.assertIsNone(summarize(rows, plan)["automatic_rate"])
+        rows[("t", 2)] = {
+            **row,
+            "status": "passed",
+            "automated": True,
+            "timeout": False,
+            "ms": 41,
+            "fraction": 0.41,
+        }
+        summary = summarize(rows, plan)
+        self.assertEqual(summary["automatic_rate"], 0.5)
+        self.assertEqual(summary["usd"]["per_success"], 2)
+        self.assertEqual(summary["patch_passed_delivery_failed"], 1)
+        self.assertEqual(paired(rows, rows, plan)["p50"]["orch_ms"], 41)
+        self.assertFalse(paired(rows, rows, plan)["p50"]["sufficient"])
+        self.assertEqual(quantile([1, 5, 2, 3], 0.5), 2)

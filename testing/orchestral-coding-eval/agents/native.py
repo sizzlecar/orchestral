@@ -1,0 +1,435 @@
+"""Opt-in macOS launcher for native single-agent clients against the same Responses API."""
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+from pathlib import Path
+
+from meter import CONTEXT, PRICES, Meter
+from session import record_session
+
+CLIENTS = ("orch", "pi", "opencode")
+
+
+def provider_key():
+    path = os.getenv("ORCH_EVAL_CREDENTIAL_FILE")
+    if not path:
+        return os.environ["OPENAI_API_KEY"]
+    for line in Path(path).read_text().splitlines():
+        name, _, value = line.strip().removeprefix("export ").partition("=")
+        if name.strip() in {"OPEN_AI_KEY", "OPENAI_API_KEY"}:
+            parts = shlex.split(value, comments=True)
+            if len(parts) == 1 and parts[0]:
+                return parts[0]
+    raise ValueError("missing OpenAI evaluation key")
+
+
+def client(
+    client_id,
+    binary,
+    home,
+    url,
+    config,
+    session,
+    prompt,
+    model,
+    resume,
+    env,
+    max_output,
+):
+    if client_id == "orch":
+        return [
+            binary,
+            "--config",
+            config,
+            "--session-id",
+            session,
+            "--base-url",
+            url + "/responses",
+            "--reasoning",
+            "medium",
+            "-m",
+            model,
+            "--permissions",
+            "auto",
+            "--no-skills",
+            "--no-mcp",
+            "--input-mode",
+            "none",
+            prompt,
+        ]
+    if client_id == "pi":
+        directory = home / "pi"
+        directory.mkdir(exist_ok=True)
+        provider = {
+            "baseUrl": url,
+            "api": "openai-responses",
+            "apiKey": "local",
+            "models": [
+                {
+                    "id": model,
+                    "name": model,
+                    "reasoning": True,
+                    "contextWindow": CONTEXT,
+                    "maxTokens": max_output,
+                    "compat": {"supportsDeveloperRole": False, "supportsStore": False},
+                }
+            ],
+        }
+        (directory / "models.json").write_text(
+            json.dumps({"providers": {"local": provider}})
+        )
+        env.update(PI_OFFLINE="1", PI_SKIP_VERSION_CHECK="1")
+        cmd = [
+            binary,
+            "--agent-dir",
+            directory,
+            "--provider",
+            "local",
+            "--model",
+            model,
+            "--thinking",
+            "medium",
+            "--no-extensions",
+            "--no-skills",
+            "--no-mcp",
+            "--no-prompt-templates",
+            "--no-themes",
+            "-p",
+            "--mode",
+            "json",
+        ]
+    else:
+        oc = home / "opencode.json"
+        provider = {
+            "npm": "@ai-sdk/openai",
+            "name": "local",
+            "options": {"baseURL": url, "apiKey": "local"},
+            "models": {
+                model: {
+                    "name": model,
+                    "reasoning": True,
+                    "options": {"store": False, "reasoningEffort": "medium"},
+                    "limit": {"context": CONTEXT, "output": max_output},
+                }
+            },
+        }
+        oc.write_text(
+            json.dumps(
+                {
+                    "autoupdate": False,
+                    "snapshot": False,
+                    "share": "disabled",
+                    "lsp": False,
+                    "formatter": False,
+                    "enabled_providers": ["local"],
+                    "model": "local/" + model,
+                    "small_model": "local/" + model,
+                    "agent": {"title": {"disable": True}},
+                    "permission": {
+                        "external_directory": "deny",
+                        "webfetch": "deny",
+                        "websearch": "deny",
+                        "task": "deny",
+                    },
+                    "provider": {"local": provider},
+                }
+            )
+        )
+        env.update(
+            OPENCODE_CONFIG=str(oc),
+            OPENCODE_DISABLE_MODELS_FETCH="1",
+            OPENCODE_DISABLE_AUTOUPDATE="1",
+            OPENCODE_DISABLE_PROJECT_CONFIG="1",
+            OPENCODE_DISABLE_LSP_DOWNLOAD="1",
+            OPENCODE_DISABLE_CLAUDE_CODE="1",
+            OPENCODE_DISABLE_DEFAULT_PLUGINS="1",
+        )
+        cmd = [binary, "run", "--format", "json", "-m", "local/" + model]
+    if resume:
+        cmd.append("--continue")
+    return [*cmd, prompt]
+
+
+def environment(home, root, tools, tmp):
+    # A test may search its ancestors for .git. Never nest its scratch space in
+    # the checkout producing the evaluation (or in a different Git repository).
+    if any((p / ".git").exists() for p in [tmp, *tmp.parents]):
+        raise ValueError("set TMPDIR outside Git worktrees")
+    cargo = root / "target" / "cargo-home"
+    cargo.mkdir(exist_ok=True, parents=True)
+    for link, source in [
+        (cargo / "registry", Path.home() / ".cargo/registry"),
+        (home / ".rustup", Path.home() / ".rustup"),
+        (home / ".cargo", cargo),
+    ]:
+        if not link.exists():
+            link.symlink_to(source, target_is_directory=True)
+    # Never inherit the provider key, user credentials or personal agent configuration.
+    return {
+        "PATH": os.pathsep.join(
+            [
+                str(tools["rustbin"]),
+                str(tools["rg"].parent),
+                str(tools["node"].parent),
+                "/usr/bin",
+                "/bin",
+                "/usr/sbin",
+                "/sbin",
+            ]
+        ),
+        "HOME": str(home),
+        "ORCHESTRAL_HOME": str(home),
+        "TMPDIR": str(tmp) + "/",
+        "LANG": "en_US.UTF-8",
+        "TERM": "dumb",
+        "SHELL": "/bin/bash",
+        "USER": "benchmark",
+        "XDG_CONFIG_HOME": str(home / "config"),
+        "XDG_CACHE_HOME": str(home / "cache"),
+        "XDG_DATA_HOME": str(home / "data"),
+        "XDG_STATE_HOME": str(home / "state"),
+        "RUSTUP_HOME": str(Path.home() / ".rustup"),
+        "CARGO_HOME": str(cargo),
+        "CARGO_PROFILE_DEV_DEBUG": "0",
+        "CARGO_PROFILE_TEST_DEBUG": "0",
+        "CARGO_BUILD_JOBS": "4",
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_NET_OFFLINE": "true",
+    }
+
+
+def sandbox(command, home, root, port, tools, tmp, evidence_root):
+    # Orch sandboxes its tools internally. The other clients need an external boundary.
+    def paths(items):
+        return " ".join(f"(subpath {json.dumps(str(p))})" for p in items)
+
+    allowed = [
+        home,
+        root,
+        tmp,
+        Path.home() / ".rustup",
+        Path.home() / ".cargo/registry",
+        tools["rustbin"],
+        tools["node"].parent,
+        tools["rg"].parent,
+    ]
+    for binary in [tools["pi"], tools["opencode"]]:
+        allowed.append(
+            next((p for p in binary.parents if p.name == "node_modules"), binary.parent)
+        )
+    profile = home / "client.sb"
+    profile.write_text(f"""(version 1)
+(allow default)
+(deny network*)
+(allow network-outbound (remote ip "localhost:{port}"))
+(allow network-bind (local ip "localhost:*"))
+(allow network-inbound (local ip "localhost:*"))
+(deny file-write*)
+(allow file-write* {paths([root, home, tmp])} (literal "/dev/null") (subpath "/dev/fd"))
+(deny file-read-data {paths([Path.home(), home.parent, evidence_root])})
+(allow file-read-data {paths(allowed)})
+""")
+    return ["/usr/bin/sandbox-exec", "-f", profile, *command]
+
+
+def configure(args):
+    if (
+        not math.isfinite(args.cap)
+        or args.cap <= 0
+        or not 0 < args.requests
+        or not 0 < args.output_tokens <= 4096
+    ):
+        raise SystemExit(
+            "positive finite cap, request budget and 1–4096 output tokens required"
+        )
+    args.directory.mkdir()
+    directory = args.directory.resolve()
+    tools = {name: str(getattr(args, name).resolve(strict=True)) for name in CLIENTS}
+    tools.update(
+        node=shutil.which("node"),
+        rg=shutil.which("rg"),
+        rustbin=str(
+            Path(
+                subprocess.check_output(["rustup", "which", "cargo"], text=True).strip()
+            ).parent
+        ),
+    )
+    if not all(tools.values()) or sys.platform != "darwin":
+        raise SystemExit("macOS, node, rg and rustup are required by this launcher")
+    identities = {}
+    for name in CLIENTS:
+        binary = Path(tools[name])
+        identities[name] = {
+            "sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+            "version": subprocess.check_output(
+                [binary, "--version"],
+                env={
+                    "PATH": os.environ["PATH"],
+                    "HOME": str(directory),
+                    "PI_OFFLINE": "1",
+                    "OPENCODE_DISABLE_MODELS_FETCH": "1",
+                },
+                timeout=15,
+                text=True,
+            ).strip(),
+        }
+    settings = directory / "settings.json"
+    settings.write_text(
+        json.dumps(
+            {
+                "tools": tools,
+                "identities": identities,
+                "model": args.model,
+                "cap": args.cap,
+                "limits": [args.requests, args.output_tokens],
+            }
+        )
+    )
+    for name in CLIENTS:
+        argv = [
+            sys.executable,
+            "-B",
+            str(Path(__file__).resolve()),
+            "launch",
+            str(settings),
+            name,
+            "{config}",
+            "{session_id}",
+            "{prompt}",
+        ]
+        (directory / f"{name}.json").write_text(
+            json.dumps({"name": name, "model": args.model, "argv": argv})
+        )
+
+
+def launch(args):
+    with tempfile.TemporaryDirectory(prefix="orch-eval-") as tmp:
+        return invoke(args, Path(tmp).resolve())
+
+
+def invoke(args, tmp):
+    options = json.loads(args.settings.read_text())
+    tools = {name: Path(path) for name, path in options["tools"].items()}
+    home = Path(os.environ["ORCHESTRAL_HOME"]).resolve(strict=True)
+    root = Path.cwd()
+    state = home.parent / "meter"
+    state.mkdir(exist_ok=True)
+    history = state / "prompts.json"
+    prompts = json.loads(history.read_text()) if history.exists() else []
+    resume = bool(prompts)
+    prompts.append(args.prompt)
+    history.write_text(json.dumps(prompts))
+    evidence = state / f"turn-{len(prompts)}.jsonl"
+    portfile = state / "port"
+    port = int(portfile.read_text()) if resume else 0
+    env = environment(home, root, tools, tmp)
+    identity = options["identities"][args.name]
+    if hashlib.sha256(tools[args.name].read_bytes()).hexdigest() != identity["sha256"]:
+        raise ValueError("executable changed since configuration")
+    metadata = {
+        "client": args.name,
+        "binary": identity,
+        "model": options["model"],
+        "limits": options["limits"],
+        "context": CONTEXT,
+        "reasoning": "medium",
+        "session": args.session,
+        "sources": {
+            name: hashlib.sha256(
+                Path(__file__).with_name(name).read_bytes()
+            ).hexdigest()
+            for name in ["native.py", "meter.py", "session.py"]
+        },
+    }
+    manifest = state / "manifest.json"
+    if resume and json.loads(manifest.read_text()) != metadata:
+        raise ValueError("instrumentation or client changed during attempt")
+    manifest.write_text(json.dumps(metadata, indent=2))
+    with Meter(
+        port,
+        provider_key(),
+        options["model"],
+        evidence,
+        args.settings.parent / "ledger.jsonl",
+        options["cap"],
+        options["limits"],
+        prompts,
+    ) as server:
+        port = server.server_port
+        portfile.write_text(str(port))
+        thread = threading.Thread(
+            target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
+        )
+        thread.start()
+        try:
+            cmd = client(
+                args.name,
+                tools[args.name],
+                home,
+                f"http://127.0.0.1:{port}/v1",
+                args.config,
+                args.session,
+                args.prompt,
+                options["model"],
+                resume,
+                env,
+                server.max_output,
+            )
+            if args.name != "orch":
+                cmd = sandbox(
+                    cmd,
+                    home,
+                    root,
+                    port,
+                    tools,
+                    tmp,
+                    Path(args.config).resolve().parent,
+                )
+            rc = subprocess.call(cmd, env=env)
+        finally:
+            server.shutdown()
+            thread.join()
+    # Client exit 0 can mask API errors. A tool-only response is not a delivery.
+    record_session(state, args.name, home, root, prompts)
+    if not server.success():
+        print(
+            "incomplete generation, quota rejection or missing user history",
+            file=sys.stderr,
+        )
+        return 1
+    return rc
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    subs = parser.add_subparsers(dest="command", required=True)
+    generate = subs.add_parser("configure")
+    generate.add_argument("directory", type=Path)
+    generate.add_argument("--model", choices=PRICES, required=True)
+    generate.add_argument("--cap", type=float, required=True)
+    generate.add_argument("--requests", type=int, default=12)
+    generate.add_argument("--output-tokens", type=int, default=2048)
+    for name in CLIENTS:
+        generate.add_argument(f"--{name}", type=Path, required=True)
+    run = subs.add_parser("launch")
+    run.add_argument("settings", type=Path)
+    run.add_argument("name", choices=CLIENTS)
+    for name in ("config", "session", "prompt"):
+        run.add_argument(name)
+    args = parser.parse_args()
+    if args.command == "configure":
+        return configure(args)
+    return launch(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

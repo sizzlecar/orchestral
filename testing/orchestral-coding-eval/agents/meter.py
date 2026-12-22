@@ -1,0 +1,294 @@
+"""Loopback Responses API meter for opt-in, text-only paired evaluations."""
+
+import fcntl
+import hashlib
+import http.client
+import http.server
+import json
+import threading
+import time
+import uuid
+from pathlib import Path
+
+CONTEXT = 131072
+# Standard USD / 1M tokens: ordinary, cached, 30 minute write, output.
+# OpenAI model pages checked 2026-12-23. Keep the price snapshot in the ledger.
+PRICES = {
+    "gpt-6-luna": (0.10, 0.01, 0.125, 0.50),
+    "gpt-6.2-sol": (2.0, 0.10, 2.50, 10.0),
+    "gpt-6.3-astra": (8.0, 0.40, 10.0, 40.0),
+}
+
+
+def quote(model, usage):
+    total = usage.get("input_tokens")
+    output = usage.get("output_tokens")
+    detail = usage.get("input_tokens_details") or {}
+    cached = detail.get("cached_tokens")
+    written = detail.get("cache_write_tokens", 0)
+    if not all(type(n) is int and n >= 0 for n in (total, output, cached, written)):
+        return None
+    if cached + written > total or total > 272000:
+        return None
+    if (detail.get("cache_write_tokens_details") or {}).get("ttl_12h_tokens"):
+        return None
+    quantities = (total - cached - written, cached, written, output)
+    return sum(q * p for q, p in zip(quantities, PRICES[model])) / 1_000_000
+
+
+def reserve(path, key, amount, cap):
+    # Serial clients share one ledger. An interrupted request retains its reservation.
+    with path.open("a+") as ledger:
+        fcntl.flock(ledger, fcntl.LOCK_EX)
+        ledger.seek(0)
+        charges = {row["id"]: row["usd"] for row in map(json.loads, ledger)}
+        if not (0 < sum(charges.values()) + amount <= cap):
+            return False
+        print(
+            json.dumps({"id": key, "usd": amount, "phase": "reserve"}),
+            file=ledger,
+            flush=True,
+        )
+        return True
+
+
+def append(path, event):
+    with path.open("a") as log:
+        fcntl.flock(log, fcntl.LOCK_EX)
+        print(json.dumps(event), file=log, flush=True)
+
+
+def observed(response):
+    # Keep only diagnostics. No user text, generated content, opaque reasoning or credentials.
+    output = response.get("output", [])
+    calls = [item.get("name") for item in output if item.get("type") == "function_call"]
+    message = any(
+        block.get("type") == "output_text" and block.get("text", "").strip()
+        for item in output
+        if item.get("type") == "message"
+        for block in item.get("content", [])
+    )
+    return {
+        "response_id": response.get("id"),
+        "model": response.get("model"),
+        "status": response.get("status"),
+        "usage": response.get("usage") or {},
+        "calls": calls,
+        "delivered": not calls and message and response.get("status") == "completed",
+    }
+
+
+def user_text(body):
+    for item in body.get("input", []):
+        if not isinstance(item, dict) or item.get("role") != "user":
+            continue
+        content = item.get("content", "")
+        if isinstance(content, str):
+            yield content
+        elif isinstance(content, list):
+            yield "".join(part.get("text", "") for part in content)
+
+
+def digest(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+class Meter(http.server.ThreadingHTTPServer):
+    daemon_threads = False
+
+    def __init__(self, port, key, model, evidence, ledger, cap, limits, prompts):
+        self.key = key
+        self.model = model
+        self.ledger, self.cap = Path(ledger), cap
+        self.evidence = Path(evidence)
+        self.max_calls, self.max_output = limits
+        self.prompts = prompts
+        self.rows = []
+        self.lock = threading.Lock()
+        super().__init__(("127.0.0.1", port), Handler)
+
+    def success(self):
+        return bool(
+            self.rows
+            and self.rows[-1].get("delivered")
+            and any(r.get("current_prompt") for r in self.rows)
+            and not any(row.get("rejected") for row in self.rows)
+        )
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        if self.path != "/v1/models":
+            return self.send_error(404)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(
+            json.dumps(
+                {
+                    "object": "list",
+                    "data": [
+                        {
+                            "id": self.server.model,
+                            "object": "model",
+                            "owned_by": "openai",
+                            "max_model_len": CONTEXT,
+                        }
+                    ],
+                }
+            ).encode()
+        )
+
+    def do_POST(self):
+        server = self.server
+        row = {
+            "id": uuid.uuid4().hex,
+            "requested_model": server.model,
+            "rates": PRICES[server.model],
+            "turn": len(server.prompts),
+        }
+        with server.lock:
+            server.rows.append(row)
+            row["index"] = len(server.rows)
+        start = time.monotonic()
+        try:
+            self.relay(row)
+        except (
+            ValueError,
+            KeyError,
+            TypeError,
+            AttributeError,
+            OSError,
+            http.client.HTTPException,
+        ) as exc:
+            row.update(rejected=type(exc).__name__, delivered=False)
+        finally:
+            row["ms"] = round(1000 * (time.monotonic() - start))
+            append(server.evidence, row)
+
+    def reject(self, row, reason):
+        row["rejected"] = reason
+        self.send_error(400, reason)
+
+    def relay(self, row):
+        server = self.server
+        if self.path != "/v1/responses":
+            return self.reject(row, "unsupported endpoint")
+        if row["index"] > server.max_calls:
+            return self.reject(row, "request cap")
+        size = int(self.headers.get("Content-Length", "0"))
+        if not 0 < size <= 4 * 1024 * 1024:
+            return self.reject(row, "invalid body")
+        body = json.loads(self.rfile.read(size))
+        if body.get("model") != server.model or any(
+            body.get(k)
+            for k in ("previous_response_id", "conversation", "prompt", "background")
+        ):
+            return self.reject(row, "model or history mismatch")
+        if any(tool.get("type") != "function" for tool in body.get("tools", [])):
+            return self.reject(row, "unexpected hosted tool")
+        for item in body.get("input", []):
+            if not isinstance(item, dict):
+                return self.reject(row, "expected structured history")
+            content = item.get("content")
+            if isinstance(content, list) and any(
+                part.get("type") not in {"input_text", "output_text", "refusal"}
+                for part in content
+            ):
+                return self.reject(row, "unexpected input modality")
+        for key in (
+            "temperature",
+            "top_p",
+            "max_tokens",
+            "max_completion_tokens",
+            "frequency_penalty",
+            "presence_penalty",
+            "stream_options",
+            "prompt_cache_key",
+            "service_tier",
+            "prompt_cache_retention",
+        ):
+            body.pop(key, None)
+        body.update(
+            max_output_tokens=server.max_output,
+            reasoning={"effort": "medium"},
+            store=False,
+            include=["reasoning.encrypted_content"],
+        )
+        users = list(user_text(body))
+        row.update(
+            current_prompt=any(server.prompts[-1] in text for text in users),
+            continuity=all(any(p in text for text in users) for p in server.prompts),
+            user_digests=[digest(p) for p in users],
+            request_bytes=size,
+            tool_bytes=len(
+                json.dumps(body.get("tools", []), ensure_ascii=False).encode()
+            ),
+        )
+        # Conservative estimate within the standard pricing tier. This is an
+        # admission limit, not a provider-side billing guarantee.
+        price = PRICES[server.model]
+        bound = (272000 * price[2] + server.max_output * price[3]) / 1e6
+        if not reserve(server.ledger, row["id"], bound, server.cap):
+            return self.reject(row, "campaign cap")
+        row["reserved_usd"] = bound
+        append(
+            server.evidence.with_suffix(".starts"),
+            {"id": row["id"], "index": row["index"]},
+        )
+        conn = http.client.HTTPSConnection("api.openai.com", timeout=90)
+        try:
+            conn.request(
+                "POST",
+                self.path,
+                json.dumps(body, ensure_ascii=False).encode(),
+                {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + server.key,
+                },
+            )
+            response = conn.getresponse()
+            row["http_status"] = response.status
+            row["provider_request_id"] = response.getheader("x-request-id")
+            self.send_response(response.status)
+            self.send_header(
+                "Content-Type", response.getheader("Content-Type", "application/json")
+            )
+            self.end_headers()
+            if response.status != 200:
+                self.wfile.write(b'{"error":{"message":"provider request failed"}}')
+                return
+            if body.get("stream"):
+                for line in response:
+                    if line.startswith(b"data:") and line[5:].strip() not in (
+                        b"",
+                        b"[DONE]",
+                    ):
+                        event = json.loads(line[5:])
+                        if event.get("type") in {
+                            "response.completed",
+                            "response.incomplete",
+                            "response.failed",
+                        }:
+                            row.update(observed(event["response"]))
+                    self.wfile.write(line)
+            else:
+                payload = response.read()
+                row.update(observed(json.loads(payload)))
+                self.wfile.write(payload)
+        finally:
+            conn.close()
+            model = row.get("model") or ""
+            if model == server.model or model.startswith(server.model + "-20"):
+                amount = quote(server.model, row.get("usage", {}))
+                row["estimated_usd"] = amount
+                if amount is not None:
+                    append(
+                        server.ledger,
+                        {"id": row["id"], "usd": amount, "phase": "settle"},
+                    )
+            elif row.get("http_status") == 200:
+                row["rejected"] = "provider model mismatch"

@@ -127,7 +127,7 @@ For actual model runs, copy and configure
 the executable path, provider/model, and credentials through the provider's usual environment
 or an explicit `--credential-file` argument. `{prompt}`, `{workspace}`, `{config}`, and
 `{session_id}` are substituted as literal argv values; no shell interpolation is used.
-Other agents can supply their own invocation file; those adapters are not prevalidated.
+Repeat `--agent-config` to rotate paired clients. See the [macOS runner and offline replays](../../testing/orchestral-coding-eval/agents/README.zh-CN.md) for Pi, OpenCode and Orch.
 The generated Orchestral config allows 32 model steps and 96 tool calls per Run. Agent turns
 default to a 300-second deadline (`--timeout-secs`); each verification command gets 600 seconds
 (`--verify-timeout-secs`). The generated config and binary/config digests accompany the report.

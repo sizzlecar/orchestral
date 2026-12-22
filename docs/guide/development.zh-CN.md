@@ -124,7 +124,7 @@ cargo run -p orchestral-coding-eval -- validate --repo .
 实跑前复制并配置 [调用示例](../../testing/orchestral-coding-eval/agents/orchestral.example.json)，
 填写可执行文件、模型和对应凭据；凭据使用模型已有环境变量或显式 `--credential-file`。
 `{prompt}`、`{workspace}`、`{config}`、`{session_id}` 按 argv 字面量替换，不经过 shell。
-Pi 和 OpenCode 已做过小规模本地对照，仓库目前只提供 Orchestral 调用示例。
+多次传入 `--agent-config` 可按题轮换客户端。参见[三方计量与本地回放](../../testing/orchestral-coding-eval/agents/README.zh-CN.md)。
 生成的 Orchestral 配置为每个 Run 提供 32 次模型调用、96 次工具调用；每轮进程默认限时
 300 秒（`--timeout-secs`），每条验证命令限时 600 秒（`--verify-timeout-secs`）。
 配置文件及二进制、配置摘要随报告保留。

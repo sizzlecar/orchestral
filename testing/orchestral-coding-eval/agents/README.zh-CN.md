@@ -1,0 +1,57 @@
+# 原生客户端对照
+
+从仓库根目录运行。A 组使用固定 Rust 快照，比较原生 Orchestral Generic Agent、Pi 和 OpenCode。命令示例只跑开发集的 3 道题。完整验收另见[运行时目标](../../../docs/product/agent-runtime-evaluation-goal.zh-CN.md)。
+
+## 离线检查
+
+使用 macOS、Python 3.10+、Git、tar、ripgrep 和 rustup。Cargo 离线缓存应包含任务快照锁定的依赖。运行受信任的本地测试不需要 API key。
+
+```bash
+export CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
+export CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=4
+suite=testing/orchestral-coding-eval
+python3 -B -m unittest discover -s "$suite/agents"
+python3 -B -m unittest discover -s "$suite/practice"
+cargo test --offline --locked -p orchestral-coding-eval
+cargo build --offline --locked -p orchestral-coding-eval -p orchestral-cli
+target/debug/orchestral-coding-eval validate --repo .
+trial=$(mktemp -d)
+python3 -B "$suite/practice/replay.py" "$trial/replay"
+```
+
+`validate` 对每题分别解包参考版与故障版。所有指定 F2P 在原版通过、在故障版触发断言，所有指定 P2P 在两版都通过。编译错误、额外失败或缺测均不能证明故障复现。验证器只复制固定源构建并清除工作区包后的第三方依赖，每次写入独立目录。默认客户端从冷构建开始。指定 `--warm-dependencies` 后各客户端也得到独立的同源依赖副本。不得混合两种耗时。
+
+`replay.py` 只重放 Orch。每个场景由一个或多个真实测试组成，每次使用新进程，日志和 `replays.json` 均在指定目录下。C03 单次真实等待约 34 秒。用 `--case C12` 可单独运行一项。C07 的模型提示属于建议，独立判分仍检查实际用例。
+
+## 配置三方
+
+需要 Node、Pi、OpenCode、本机支持的 sandbox-exec 及独立的无敏感数据环境。传入真实的 CLI 可执行文件。示例兼容性试跑使用 Pi 1.11.0 和 OpenCode 1.19.6。程序调用三个 CLI 的 `--version` 并记录入口文件摘要。缓存首次安装所需依赖时不要开放评测工作区。
+
+```bash
+umask 077
+python3 -B "$suite/agents/native.py" configure "$trial/clients" \
+  --model gpt-6-luna --cap 2 --requests 12 --output-tokens 2048 \
+  --orch target/debug/orchestral --pi "$(command -v pi)" \
+  --opencode "$(command -v opencode)"
+```
+
+模型 key 从 `OPENAI_API_KEY` 或 `ORCH_EVAL_CREDENTIAL_FILE` 指向的本地文件读取。文件中使用 `OPENAI_API_KEY` 或 `OPEN_AI_KEY`。独立的本机回环代理负责转发文本请求、统一模型参数及推理强度、限制轮次和采集用量。客户端子进程只收到隔离的环境和本地地址。请把临时目录放在所有 Git 工作区之外，避免测试程序向上查找时读到外层项目配置。Pi 和 OpenCode 使用外层 macOS 沙箱，Orch 使用自身工具沙箱。系统依赖及回环可达范围有差异，发现差异影响结果时作废整个配对。
+
+`--cap` 是配置目录下所有客户端共享的美元估算限额。每次发出请求前在 `ledger.jsonl` 预留标准上下文档费用，拿到可计价用量后结算。中断和未知价格保留预留金额。价格快照见 [meter.py](meter.py)，以供应商账单为准。单轮请求和单次输出另有限额。配置目录、用户目录、完整日志和会话文件仅在受控环境中保留。不能把评测器作为恶意代码隔离环境使用。
+
+## 小规模实测
+
+以下命令会产生实际模型费用。一次启动一组，命令按题号和重复序号轮换首个客户端。任一失败都会使整体命令返回非零，仍会记录其他客户端结果。
+
+```bash
+target/debug/orchestral-coding-eval run --repo . --output "$trial/pilot" \
+  --task instructions-worktree-boundary --task restored-draft-extra-enter \
+  --task instruction-budget-contract --repetitions 1 --timeout-secs 165 \
+  --warm-dependencies --agent-config "$trial/clients/orch.json" \
+  --agent-config "$trial/clients/pi.json" --agent-config "$trial/clients/opencode.json"
+python3 -B "$suite/agents/score.py" "$trial/pilot" > "$trial/observations.json"
+```
+
+每个客户端有独立的 `client-*/report.json`。逐轮保存进程退出状态、提示、补丁、验证、`meter/turn-*.starts` 请求清单、`*.jsonl` 计量和 `*.session` 原生会话凭据摘要。检查压缩后的续聊时，从原生会话中核对同一会话 ID 及完整用户输入顺序。另记上游请求是否包含所有原文，单独复核客户端对约束的执行。终端消息缺失、工具调用耗尽预算或 CLI 异常都不算完成。
+
+`score.py` 排查缺失和重复请求、混用模型、价格或预算变化，费用计入失败尝试，时延只比较共同完成的配对。缺证时测量状态为未完成，相关费用保持未知。输出仅代表机械检查结果，需另查操作轨迹、验证声明、交付质量和独立复核。不要用小样本宣布排名。
