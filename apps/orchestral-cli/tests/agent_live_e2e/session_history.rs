@@ -721,7 +721,7 @@ fn resume_reconciles_interrupted_session_across_config_and_permission_changes() 
     );
 }
 
-fn batch_response(calls: &[(&str, &str, Value)]) -> FixtureHttpResponse {
+pub(super) fn batch_response(calls: &[(&str, &str, Value)]) -> FixtureHttpResponse {
     let calls: Vec<_> = calls.iter().enumerate().map(|(index, (id, name, args))| {
         json!({"index": index, "id": id, "type":"function", "function": {"name":name, "arguments":args.to_string()}})
     }).collect();

@@ -672,10 +672,7 @@ pub(super) async fn resume_observed_approval(
                 .await
         }
         ApprovalWaitOutcome::Denied => GuardedToolResult::Outcome {
-            outcome: ToolOutcome::Rejected {
-                code: "approval_denied".to_owned(),
-                message: "Host denied this Tool invocation".to_owned(),
-            },
+            outcome: denied_outcome(),
             cached: false,
         },
         ApprovalWaitOutcome::Cancelled => {

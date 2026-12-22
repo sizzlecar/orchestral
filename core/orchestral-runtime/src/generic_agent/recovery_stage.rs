@@ -55,6 +55,36 @@ pub(super) fn stage_observed_recovery(
             "observed model recovery requires complete Tool calls",
         ).with_details(serde_json::json!({"boundary":"model_attempt_observed","round":round,"request_id":request_id})));
     }
+    // A crash after observing the model can precede live preflight. A
+    // denial in this very batch is recovered with its own request below.
+    // A prior denial must keep a new effect out of the dispatch path.
+    let prior = recovery_events
+        .iter()
+        .position(|event| {
+            let AgentEvent::RequestOpened { request } = &event.payload else {
+                return false;
+            };
+            observation.tool_calls.iter().any(|call| {
+                request.request_id
+                    == approval_request_id(stored.registration.run_id(), round, &call.call_id)
+            })
+        })
+        .unwrap_or(recovery_events.len());
+    if approval_denied(&recovery_events[..prior]) {
+        if let Some(failure) = restricted_batch(
+            &inner,
+            observation.tool_calls.iter().map(|call| call.name.as_str()),
+        ) {
+            return stage_interrupted_model_recovery(
+                inner,
+                stored,
+                round,
+                request_id,
+                recovery_events,
+                Some((observation, Some(failure))),
+            );
+        }
+    }
     let unknown_single = observation.tool_calls.len() == 1
         && recovery_batch::unknown_call(&inner, &observation).is_some();
     let call = if observation.tool_calls.len() == 1 && !unknown_single {
@@ -101,7 +131,7 @@ pub(super) fn stage_observed_recovery(
                 round,
                 request_id,
                 recovery_events,
-                Some(observation),
+                Some((observation, None)),
             );
         };
         control.clone()

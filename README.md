@@ -188,6 +188,8 @@ Run `orchestral doctor` to inspect the active configuration and available profil
 
 For unattended runs, use `--input-mode none`. Headless execution denies operations needing new approval. The default `auto` accepts replies only from a terminal. To answer questions or approvals through a trusted pipe, pass the prompt as an argument and explicitly set `--input-mode interactive`.
 
+If the Host denies an approval request, the Generic Agent skips the rest of that tool batch. For the rest of the Run it can inspect data using dedicated read-only tools and report the limitation. A new Run in the same session uses the normal Host policy again.
+
 To require a passing test for a local built-in Agent task, supply the command explicitly.
 
 ```sh

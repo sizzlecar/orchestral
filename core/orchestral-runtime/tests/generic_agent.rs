@@ -2237,12 +2237,19 @@ impl ModelBackend for ApprovalLoopModel {
             .any(|tool| tool.name == "orchestral_request_input"));
         let round = self.rounds.fetch_add(1, Ordering::SeqCst);
         let request_id = request.request_id;
-        if round == 0 {
+        // After restart and denial, attempt the same tool under a new
+        // call identity. The durable decision must still prevent dispatch.
+        let retry_after_denial = self.batch && !self.expect_allowed;
+        if round == 0 || (retry_after_denial && round == 1) {
             let mut events = Vec::new();
-            for id in ["approval-echo-call", "unstarted-echo"]
-                .into_iter()
-                .take(if self.batch { 2 } else { 1 })
-            {
+            let ids: &[&str] = if round == 1 {
+                &["retry-after-restart"]
+            } else if self.batch {
+                &["approval-echo-call", "unstarted-echo"]
+            } else {
+                &["approval-echo-call"]
+            };
+            for &id in ids {
                 for payload in [
                     ModelEvent::ToolCallStart {
                         call_id: ModelToolCallId::new(id),
@@ -2275,6 +2282,10 @@ impl ModelBackend for ApprovalLoopModel {
                 },
             }));
             return Ok(Box::pin(stream::iter(events)));
+        }
+        if retry_after_denial {
+            assert!(request.messages.iter().any(|message| message.content.iter().any(|item| matches!(item,
+                ModelContent::ToolResult {call_id,result,is_error:true} if call_id.as_str()=="retry-after-restart" && result["code"]=="run_restricted"))));
         }
         if self.batch {
             assert!(request.messages.iter().any(|message| message.content.iter().any(|item| matches!(item,
@@ -4253,7 +4264,11 @@ async fn run_pending_approval_recovery(allow: bool, batch: bool) {
     .expect("recovered approval continuation reaches Delivery");
     assert_eq!(view.state.status(), AgentRunStatus::Delivered);
     assert_eq!(tool.calls.load(Ordering::SeqCst), usize::from(allow));
-    assert_eq!(replacement_model.rounds.load(Ordering::SeqCst), 2);
+    let denied_retry = usize::from(batch && !allow);
+    assert_eq!(
+        replacement_model.rounds.load(Ordering::SeqCst),
+        2 + denied_retry
+    );
     let events = replacement_controller
         .events(&run_id, 0)
         .await
@@ -4283,7 +4298,7 @@ async fn run_pending_approval_recovery(allow: bool, batch: bool) {
                 AgentSessionEvent::ToolExchangeCommitted { .. }
             ))
             .count(),
-        1
+        1 + denied_retry
     );
     assert_eq!(
         checkpoint_store

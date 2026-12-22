@@ -405,6 +405,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
             ToolActivityState::Running,
             &activity_evidence,
         );
+        let mut denied = false;
         let result = tools
             .runtime
             .invoke_with_observations(
@@ -451,13 +452,13 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
                             )
                             .await
                     }
-                    ApprovalWaitOutcome::Denied => GuardedToolResult::Outcome {
-                        outcome: ToolOutcome::Rejected {
-                            code: "approval_denied".to_owned(),
-                            message: "Host denied this Tool invocation".to_owned(),
-                        },
-                        cached: false,
-                    },
+                    ApprovalWaitOutcome::Denied => {
+                        denied = true;
+                        GuardedToolResult::Outcome {
+                            outcome: denied_outcome(),
+                            cached: false,
+                        }
+                    }
                     ApprovalWaitOutcome::Cancelled if !tool_results.is_empty() => break,
                     ApprovalWaitOutcome::Cancelled => {
                         emit_cancel(&inner, &request, &user_message);
@@ -614,6 +615,10 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
                     is_error,
                 });
             }
+        }
+        if denied {
+            // The suffix passed preflight before the denial took effect.
+            break;
         }
     }
     // Preserve atomic call/result pairs, including the unexecuted suffix.

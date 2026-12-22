@@ -42,7 +42,7 @@ pub(super) fn stage_interrupted_model_recovery(
     round: u64,
     request_id: ModelRequestId,
     recovery_events: Vec<AgentEventDraft>,
-    batch: Option<GenericModelObservation>,
+    batch: Option<(GenericModelObservation, Option<AgentFailure>)>,
 ) -> Result<AgentRecovery, AgentProtocolError> {
     let reason = if batch.is_some() {
         "Host restarted during a Tool batch. Inspect recorded results before continuing."
@@ -93,13 +93,14 @@ pub(super) fn stage_interrupted_model_recovery(
     let confirmation_run_id = run_id.clone();
     let confirmation_event = terminal.clone();
     let confirmation = async move {
-        if let Some(observation) = batch {
+        if let Some((observation, rejection)) = batch {
             recovery_batch::reconcile(
                 &inner,
                 &stored.registration,
                 round,
                 &request_id,
                 observation,
+                rejection,
             )
             .await?;
         }

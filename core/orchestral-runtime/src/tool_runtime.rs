@@ -600,6 +600,13 @@ pub struct ProcessObservation {
 /// reference-monitor state stay behind this Host-owned boundary.
 #[async_trait]
 pub trait AgentToolRuntime: Send + Sync {
+    /// True only for Host-attested observation tools that cannot launch a
+    /// process, access a network or credentials, or mutate external state.
+    /// After an approval denial, unknown implementations fail closed.
+    fn observation_only(&self, _model_name: &str) -> bool {
+        false
+    }
+
     /// Read only process metadata from an integrity-checked spilled result.
     /// Runtimes without an artifact store cannot attest to such a result.
     async fn inspect_process_artifact(
@@ -2342,6 +2349,25 @@ where
         output: &serde_json::Value,
     ) -> Result<serde_json::Value, ToolRuntimeError> {
         GuardedToolRuntime::project_model_output(self, invocation, output)
+    }
+
+    fn observation_only(&self, model_name: &str) -> bool {
+        let Ok(Some(id)) = self.resolve_tool_id(model_name) else {
+            return false;
+        };
+        let Ok(Some(tool)) = self.registered_tool(&id) else {
+            return false;
+        };
+        let descriptor = &tool.descriptor;
+        matches!(descriptor.idempotency, ToolIdempotency::Pure)
+            && descriptor.effect_scopes.iter().all(|scope| {
+                matches!(
+                    scope,
+                    EffectScope::FilesystemRead
+                        | EffectScope::ArtifactRead
+                        | EffectScope::SessionRead
+                )
+            })
     }
 
     fn requires_model_observations(&self, invocation: &ToolInvocation) -> bool {
