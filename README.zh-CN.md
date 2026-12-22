@@ -176,15 +176,7 @@ orchestral "定位并修复这个问题，运行相关测试。"
 orchestral resume --last
 ```
 
-经常使用同一个模型时，在新项目中保存一次设置。已有配置会保留。用 `doctor` 查看实际使用的文件、服务、模型和可选预设。
-
-```sh
-orchestral init --base-url http://127.0.0.1:8000/v1 -m your-model-id
-orchestral doctor
-orchestral
-```
-
-临时切换预设可用 `orchestral --profile deepseek-chat`。在项目外运行时，使用 `orchestral resume -C ./project --last` 继续该项目最近的会话。更多示例见[使用指南](docs/guide/usage.zh-CN.md)。
+用 `orchestral doctor` 查看当前配置、模型和可选预设。临时选择模型可直接运行 `orchestral --profile deepseek-chat`，进入会话后用 `/model` 切换。更多示例见[使用指南](docs/guide/usage.zh-CN.md)。
 
 本地内置 Agent 可以要求指定测试通过后才算完成。
 

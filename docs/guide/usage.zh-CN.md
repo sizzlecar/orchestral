@@ -2,17 +2,11 @@
 
 [返回 README](../../README.zh-CN.md)
 
-### 首次设置与常用操作
+### 启动与切换模型
 
-`orchestral` 可以直接启动。经常使用固定模型时，在新项目中选择一种方式保存。
+直接运行 `orchestral`。没有项目配置时，CLI 根据可用凭据选择默认服务。已有配置指定的服务缺少凭据时，CLI 会报错。使用 `orchestral doctor` 查看实际生效的设置和预设。
 
-```sh
-orchestral init --profile deepseek-chat
-# 或者使用自建服务
-orchestral init --base-url http://127.0.0.1:8000/v1 -m your-model-id
-```
-
-`init` 创建 `.orchestral/config.yaml`，遇到已有项目配置会停止。密钥用环境变量传递，`--api-key-env` 只填变量名。显式传入的模型选项会保存，环境中的 `OPENAI_BASE_URL` 与 `OPENAI_MODEL` 不会写入文件。启动时这两个变量仍能覆盖项目里的连接设置，显式选择预设或服务可以避免此覆盖。项目配置缺少凭据时会报错。没有配置文件时才根据可用凭据选择默认服务。
+`--profile` 只影响这次启动，不会改写项目配置。会话中可用 `/model` 切换模型，或用 `/model profiles` 查看预设。
 
 | 目标 | 命令 |
 | --- | --- |

@@ -184,15 +184,7 @@ orchestral "Find the bug, fix it, and run the relevant tests."
 orchestral resume --last
 ```
 
-In a new project, save the model settings once. Existing configuration files are preserved. Use `doctor` to inspect the selected file, service, model and available profiles.
-
-```sh
-orchestral init --base-url http://127.0.0.1:8000/v1 -m your-model-id
-orchestral doctor
-orchestral
-```
-
-Use `orchestral --profile deepseek-chat` for a temporary switch, or `orchestral resume -C ./project --last` to continue the latest project conversation from another directory. See the [usage guide](docs/guide/usage.md).
+Run `orchestral doctor` to inspect the active configuration and available profiles. Start with `orchestral --profile deepseek-chat` for a one-off selection, or use `/model` within a conversation. See the [usage guide](docs/guide/usage.md).
 
 To require a passing test for a local built-in Agent task, supply the command explicitly.
 

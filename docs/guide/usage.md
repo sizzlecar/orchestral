@@ -2,17 +2,11 @@
 
 [Back to README](../../README.md)
 
-### Project setup and everyday commands
+### Start and switch models
 
-Run `orchestral` directly or save a model in a new project using one of these commands.
+Run `orchestral` directly. Without a project configuration, the CLI chooses a default service from available credentials. Missing credentials for a configured service produce an error. Check the active settings and available profiles with `orchestral doctor`.
 
-```sh
-orchestral init --profile deepseek-chat
-# Or use a local server
-orchestral init --base-url http://127.0.0.1:8000/v1 -m your-model-id
-```
-
-`init` creates `.orchestral/config.yaml` and stops if a project configuration already exists. Use an environment variable for credentials and pass only its name to `--api-key-env`. Explicit model options are saved. The values of `OPENAI_BASE_URL` and `OPENAI_MODEL` are never copied from the environment into the file. At launch these variables can still override project settings unless you select a profile or backend explicitly. Missing credentials for a configured service produce an error. Automatic provider selection from credentials applies only when there is no configuration file.
+Use `--profile` for a single launch. Your project configuration stays unchanged. In a session, use `/model` to switch models or `/model profiles` to browse presets.
 
 | Task | Command |
 | --- | --- |

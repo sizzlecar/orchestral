@@ -80,6 +80,7 @@ function run(args, cwd, extraEnv = {}) {
     assert.match(result.stdout, /本地连接成功/);
     assert.deepEqual(requests.map(req => req.url), ['/v1/models', '/v1/chat/completions']);
     assert.ok(requests.every(req => req.auth === undefined));
+    assert.ok(!fs.existsSync(path.join(cwd, '.orchestral', 'config.yaml')));
   });
   await scenario('full endpoint and explicit model discover capacity', async cwd => {
     const result = await run(['--base-url', `${base}/proxy/v1/chat/completions`, '--model', 'local-test', ...prompt], cwd);
@@ -138,22 +139,31 @@ function run(args, cwd, extraEnv = {}) {
     assert.deepEqual(fs.readdirSync(cwd), []);
     assert.ok(!connected.stdout.includes('must-not-leak'));
   });
-  await scenario('initialize a project once and resume from another directory', async cwd => {
+  await scenario('select a profile directly without creating a project config', async cwd => {
+    const diag = await run(['doctor', '--profile', 'deepseek-chat', '--json'], cwd, { DEEPSEEK_API_KEY: 'fixture' });
+    assert.equal(diag.code, 0, diag.stderr);
+    const report = JSON.parse(diag.stdout);
+    assert.equal(report.backend, 'deepseek');
+    assert.equal(report.model, 'deepseek-chat');
+    assert.deepEqual(fs.readdirSync(cwd), []);
+    assert.equal(requests.length, 0);
+  });
+  await scenario('use existing project settings and resume from another directory', async cwd => {
     const project = path.join(cwd, 'project');
-    fs.mkdirSync(project);
+    fs.mkdirSync(path.join(project, '.orchestral'), { recursive: true });
     fs.writeFileSync(path.join(cwd, 'orchestral.yaml'), 'version: 42\n');
-    const init = await run(['init', '-C', 'project', '--base-url', base, '-m', 'local-test'], cwd);
-    assert.equal(init.code, 0, init.stderr);
     const file = path.join(project, '.orchestral', 'config.yaml');
-    const before = fs.readFileSync(file, 'utf8');
-    assert.ok(!before.includes('must-not-leak'));
-    assert.notEqual((await run(['init'], project)).code, 0);
-    assert.equal(fs.readFileSync(file, 'utf8'), before);
+    const before = JSON.stringify({
+      version: 1,
+      agent: { backend: 'local', model: 'local-test' },
+      providers: { backends: [{ name: 'local', kind: 'openai', endpoint: base + '/v1', config: { auth: 'none' } }] },
+    });
+    fs.writeFileSync(file, before);
     const diag = await run(['-C', 'project', 'doctor', '--json'], cwd);
     assert.equal(diag.code, 0, diag.stderr);
     const report = JSON.parse(diag.stdout);
     assert.equal(report.model, 'local-test');
-    assert.equal(report.backend, 'cli-openai');
+    assert.equal(report.backend, 'local');
     assert.equal(report.model_profile, null);
     assert.equal(requests.length, 0);
     const first = await run(['-C', 'project', ...prompt], cwd);
@@ -161,36 +171,30 @@ function run(args, cwd, extraEnv = {}) {
     const resumed = await run(['resume', '--last', 'continue', '-C', 'project', '--no-skills', '--no-mcp'], cwd);
     assert.equal(resumed.code, 0, resumed.stderr);
     assert.equal(requests.filter(req => req.body?.model === 'local-test').length, 2);
+    assert.equal(fs.readFileSync(file, 'utf8'), before);
     assert.ok(!fs.existsSync(path.join(cwd, '.orchestral')));
     assert.notEqual((await run(['doctor', '-C', 'absent'], cwd)).code, 0);
     assert.notEqual((await run(['doctor', '-C', 'project', '--config', 'orchestral.yaml'], cwd)).code, 0);
   });
-  await scenario('project config stores the variable name and leaves live credentials private', async cwd => {
+  await scenario('checking a key by variable name leaves credentials private', async cwd => {
     const env = { TEST_GATEWAY_TOKEN: 'must-not-be-written-as-a-token' };
-    const init = await run(['init', '--base-url', base, '-m', 'local-test', '--api-key-env', 'TEST_GATEWAY_TOKEN'], cwd, env);
-    assert.equal(init.code, 0, init.stderr);
-    const yaml = fs.readFileSync(path.join(cwd, '.orchestral', 'config.yaml'), 'utf8');
-    assert.match(yaml, /TEST_GATEWAY_TOKEN/);
-    assert.ok(!yaml.includes(env.TEST_GATEWAY_TOKEN));
-    const checked = await run(['doctor', '--json', '--check-connection'], cwd, env);
+    const checked = await run(['doctor', '--base-url', base, '-m', 'local-test', '--api-key-env', 'TEST_GATEWAY_TOKEN', '--json', '--check-connection'], cwd, env);
+    assert.deepEqual(fs.readdirSync(cwd), []);
     assert.equal(checked.code, 0, checked.stderr);
     assert.ok(!checked.stdout.includes(env.TEST_GATEWAY_TOKEN));
     assert.equal(requests.length, 1);
     assert.equal(requests[0].auth, `Bearer ${env.TEST_GATEWAY_TOKEN}`);
   });
   await scenario('invalid project settings are diagnosed before writing or connecting', async cwd => {
-    const cli = await run(['init', '--base-url', base, '--api-key-env', 'bad-name'], cwd);
-    assert.notEqual(cli.code, 0);
-    assert.ok(!fs.existsSync(path.join(cwd, '.orchestral')));
     fs.writeFileSync(path.join(cwd, 'orchestral.yaml'), 'version: 1\nagent:\n  history_limit: 0\n');
     const diag = await run(['doctor', '--json'], cwd);
     assert.notEqual(diag.code, 0);
     assert.match(diag.stderr, /Agent limits/);
+    assert.deepEqual(fs.readdirSync(cwd), ['orchestral.yaml']);
     assert.equal(requests.length, 0);
   });
   await scenario('backend selection and diagnostics use matching profiles', async cwd => {
-    const init = await run(['init', '--profile', 'gpt-4o-mini'], cwd);
-    assert.equal(init.code, 0, init.stderr);
+    fs.copyFileSync(path.resolve(__dirname, '../configs/orchestral.cli.yaml'), path.join(cwd, 'orchestral.yaml'));
     const switched = await run(['doctor', '--backend', 'deepseek', '--json'], cwd, { DEEPSEEK_API_KEY: 'fixture' });
     assert.equal(switched.code, 0, switched.stderr);
     const report = JSON.parse(switched.stdout);

@@ -25,35 +25,6 @@ fn discover_config_path(workspace: &Path) -> Option<PathBuf> {
     .find(|path| path.exists())
 }
 
-/// Generate a project file only on explicit request. Never shadow an existing
-/// project configuration or persist credentials or session permissions.
-pub(crate) fn initialize_config(
-    workspace: &Path,
-    overrides: &ModelOverrides,
-    credential_file: Option<&Path>,
-) -> anyhow::Result<PathBuf> {
-    if let Some(path) = discover_config_path(workspace) {
-        bail!("Project already configured at '{}'. Edit that file or run 'orchestral doctor' to inspect settings.", path.display());
-    }
-    if let Some(name) = overrides.api_key_env.as_deref() {
-        anyhow::ensure!(
-            name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-                && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'),
-            "Use an environment variable name with --api-key-env, never its value"
-        );
-    }
-    let raw = embedded_default_config(credential_file);
-    let yaml = apply_overrides(&raw, overrides)?;
-    let path = workspace.join(".orchestral/config.yaml");
-    let content = if overrides.is_empty() {
-        raw
-    } else {
-        serde_yaml::to_string(&yaml)?
-    };
-    super::config_storage::create_project_file(&path, &content)?;
-    Ok(path)
-}
-
 pub(crate) fn prepare_runtime_config_path(
     explicit: Option<PathBuf>,
     workspace: &Path,

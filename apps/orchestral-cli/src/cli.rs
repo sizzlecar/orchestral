@@ -137,17 +137,6 @@ fn nonempty_command(raw: &str) -> Result<String, String> {
 
 #[derive(Debug, Subcommand)]
 enum CliCommand {
-    /// Save model settings to .orchestral/config.yaml in a new project.
-    #[command(
-        after_help = "Examples:\n  orchestral init --profile deepseek-chat\n  orchestral init --base-url http://127.0.0.1:8000/v1 -m my-model\n\nExisting configs are preserved. Pass a variable name with --api-key-env, never its value."
-    )]
-    Init {
-        /// Create settings in this project.
-        #[arg(short = 'C', long, value_name = "DIR")]
-        cwd: Option<PathBuf>,
-        #[command(flatten, next_help_heading = "Model")]
-        model: ModelOptions,
-    },
     /// Check local settings and list available model profiles.
     Doctor {
         #[command(flatten)]
@@ -202,18 +191,16 @@ enum CliCommand {
 }
 
 impl ModelOptions {
-    fn overrides(&self, initializing: bool) -> ModelOverrides {
+    fn overrides(&self) -> ModelOverrides {
         let base_url = self.base_url.clone().or_else(|| {
-            (!initializing && self.backend.is_none() && self.profile.is_none())
+            (self.backend.is_none() && self.profile.is_none())
                 .then(|| nonempty_env("OPENAI_BASE_URL"))
                 .flatten()
         });
-        let model = self.model.clone().or_else(|| {
-            base_url
-                .as_ref()
-                .filter(|_| !initializing)
-                .and_then(|_| nonempty_env("OPENAI_MODEL"))
-        });
+        let model = self
+            .model
+            .clone()
+            .or_else(|| base_url.as_ref().and_then(|_| nonempty_env("OPENAI_MODEL")));
         ModelOverrides {
             backend: self.backend.clone(),
             model_profile: self.profile.clone(),
@@ -234,7 +221,7 @@ fn nonempty_env(name: &str) -> Option<String> {
 impl LocalOptions {
     fn into_run(self, config: Option<PathBuf>, cwd: Option<PathBuf>) -> AgentRunOptions {
         let agent = self.agent;
-        let mut model_overrides = agent.model.overrides(false);
+        let mut model_overrides = agent.model.overrides();
         model_overrides.permissions = agent.permissions;
         AgentRunOptions {
             config,
@@ -273,14 +260,10 @@ impl Cli {
             Some(CliCommand::Skills { project, .. } | CliCommand::Sessions { project, .. }) => {
                 (Some(project), None)
             }
-            Some(CliCommand::Init { model, .. }) => (None, Some(model)),
             None => (None, Some(&self.local.agent.model)),
             _ => (None, None),
         };
-        let directory = match &self.command {
-            Some(CliCommand::Init { cwd, .. }) => cwd.as_ref(),
-            _ => project.and_then(|project| project.cwd.as_ref()),
-        };
+        let directory = project.and_then(|project| project.cwd.as_ref());
         let file = project.and_then(|project| project.config.as_ref());
         if let Some(env_file) = model.and_then(|model| model.env_file.as_deref()) {
             load_env_file(env_file)?;
@@ -298,23 +281,6 @@ impl Cli {
         ensure_log_filter(self.verbose);
         install_tracing_subscriber();
         match self.command {
-            Some(CliCommand::Init { model, .. }) => {
-                anyhow::ensure!(
-                    config.is_none(),
-                    "init creates .orchestral/config.yaml. Use -C DIR to select the project."
-                );
-                let workspace = CliWorkspaceSet::resolve(cwd.as_deref(), &[])?;
-                let path = crate::runtime::client::initialize_config(
-                    &workspace.primary,
-                    &model.overrides(true),
-                    model.credential_file.as_deref(),
-                )?;
-                println!(
-                    "Created {}\nRun 'orchestral doctor' in this project to check settings.",
-                    path.display()
-                );
-                Ok(())
-            }
             Some(CliCommand::Doctor {
                 command,
                 model,
@@ -326,7 +292,7 @@ impl Cli {
                     .run(
                         config,
                         workspaces,
-                        &model.overrides(false),
+                        &model.overrides(),
                         model.credential_file.as_deref(),
                     )
                     .await
@@ -484,9 +450,7 @@ mod tests {
             vec!["--no-mcp", "--mcp-config", "example.json"],
             vec!["sessions", "list", "--verify", "true"],
             vec!["resume", "--last", "--session-id", "other"],
-            vec!["init", "--permissions", "full-access"],
             vec!["doctor", "--no-mcp"],
-            vec!["init", "--config", "file.yaml"],
             vec!["mcp", "list", "--cwd", "."],
             vec!["skills", "list", "--model", "fake"],
         ] {
@@ -590,7 +554,7 @@ mod tests {
                 .filter(|command| !command.is_hide_set())
                 .map(clap::Command::get_name)
                 .collect::<Vec<_>>(),
-            ["init", "doctor", "resume", "sessions", "serve", "mcp", "skills"]
+            ["doctor", "resume", "sessions", "serve", "mcp", "skills"]
         );
     }
 
