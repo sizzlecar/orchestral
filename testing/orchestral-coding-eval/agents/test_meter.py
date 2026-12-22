@@ -9,10 +9,11 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from meter import Meter, digest, observed, quote, reserve
-from native import environment
+from native import cleanup_receipt, environment
 from score import paired, quantile, success_rates, summarize, tally
 from session import record_session
 from workspace_trace import events
@@ -50,6 +51,56 @@ class MeterTest(unittest.TestCase):
         (self.root / ".git").mkdir()
         with self.assertRaisesRegex(ValueError, "TMPDIR"):
             environment(self.root, self.root, {}, self.state)
+
+    def test_cleanup_refuses_a_partial_ledger_missing_ids_and_misreported_usage(self):
+        log = self.state / "turn-1.jsonl"
+        ledger = self.state / "ledger.jsonl"
+        cost = quote(MODEL, USAGE)
+        row = {
+            "id": "a",
+            "index": 1,
+            "model": MODEL,
+            "usage": USAGE,
+            "provider_request_id": "upstream",
+            "response_id": "response",
+            "reserved_usd": 0.04,
+            "current_prompt": True,
+            "estimated_usd": cost,
+        }
+        meter = SimpleNamespace(
+            evidence=log,
+            ledger=ledger,
+            model=MODEL,
+            cap=1,
+            max_output=2048,
+            max_calls=12,
+        )
+        log.with_suffix(".starts").write_text(json.dumps({"id": "a", "index": 1}))
+
+        def receipt(*records):
+            meter.rows = list(records)
+            log.write_text("".join(json.dumps(r) + "\n" for r in records))
+            return cleanup_receipt(meter, 0)
+
+        ledger.write_text(
+            json.dumps({"id": "a", "usd": 0.04, "phase": "reserve"}) + "\n"
+        )
+        self.assertFalse(receipt(row)["metering_complete"])
+        with ledger.open("a") as f:
+            print(json.dumps({"id": "a", "usd": cost, "phase": "settle"}), file=f)
+        self.assertTrue(receipt(row)["metering_complete"])
+        self.assertTrue(receipt(dict(row, disconnected=True))["metering_complete"])
+        for changes in [
+            {"estimated_usd": 0},
+            {"provider_request_id": None},
+            {"response_id": None},
+            {"current_prompt": False},
+            {"index": 3},
+        ]:
+            self.assertFalse(receipt({**row, **changes})["metering_complete"])
+        budget = receipt(row, {"id": "b", "index": 2, "rejected": "campaign cap"})
+        self.assertTrue(budget["campaign_exhausted"])
+        self.assertTrue(budget["metering_complete"])
 
     def test_unsettled_cost_remains_reserved(self):
         ledger = self.root / "ledger"
@@ -253,6 +304,9 @@ with patch("meter.http.client.HTTPSConnection") as transport:
             self.assertEqual(child.stderr.read(), b"")
         self.assertEqual(
             json.loads(path.read_text())["estimated_usd"], quote(MODEL, USAGE)
+        )
+        self.assertTrue(
+            json.loads(path.with_suffix(".cleanup").read_text())["metering_complete"]
         )
 
     def test_stream_with_missing_receipt_stays_unknown(self):

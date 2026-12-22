@@ -38,7 +38,12 @@ impl Verification {
     }
 }
 
-pub fn verify(task: &Task, workspace: &Path, output: &Path, seconds: u64) -> Result<Verification> {
+pub fn verify(
+    task: &Task,
+    workspace: &Path,
+    output: &Path,
+    budget: crate::process::Budget,
+) -> Result<Verification> {
     let mut commands = Vec::new();
     for (index, check) in task.checks.iter().enumerate() {
         let logs = output.join(index.to_string());
@@ -55,7 +60,7 @@ pub fn verify(task: &Task, workspace: &Path, output: &Path, seconds: u64) -> Res
             .args(["--", "--test-threads=1"])
             // Keep the original module-wide coverage and also select cross-module controls.
             .args(cases.filter(|name| !name.contains(&check.filter)));
-        let process = run(&mut command, &logs, seconds)?;
+        let process = run(&mut command, &logs, budget)?;
         let stdout = fs::read_to_string(logs.join("stdout.txt"))?;
         commands.push(classify(process, check, &stdout));
     }

@@ -1,6 +1,7 @@
 //! Opt-in evaluation of an actual coding-agent process against pinned source tasks.
 mod process;
 mod report;
+mod stage;
 mod task;
 mod verify;
 mod workspace;
@@ -65,6 +66,11 @@ struct Options {
     /// Start every agent with an independent copy of the same third-party Cargo dependencies.
     #[arg(long)]
     warm_dependencies: bool,
+    /// Require native meter receipts and stop admitting paid work at this wall budget.
+    #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
+    metered_stage_seconds: Option<u64>,
+    #[arg(skip)]
+    deadline: Option<std::time::Instant>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -140,7 +146,12 @@ fn resolve_executable(program: &str) -> Result<PathBuf> {
     Ok(resolved)
 }
 
-fn evaluate(suite: &Suite, options: Options, agents: &[Agent], repetitions: u32) -> Result<()> {
+fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: u32) -> Result<()> {
+    let started = std::time::Instant::now();
+    ensure!(
+        !agents.is_empty() || options.metered_stage_seconds.is_none(),
+        "metering requires agent runs"
+    );
     let tasks = suite.select(&options.task)?;
     if tasks.iter().any(|task| task.inspect_first) {
         for agent in agents {
@@ -157,12 +168,40 @@ fn evaluate(suite: &Suite, options: Options, agents: &[Agent], repetitions: u32)
     fs::create_dir(&output).context("output must be a fresh directory")?;
     let output = fs::canonicalize(output)?;
     eprintln!("Evaluation artifacts: {}", output.display());
+    if let Some(limit) = options.metered_stage_seconds {
+        if !stage::fits(
+            started.elapsed(),
+            limit,
+            agents.len(),
+            tasks[0].prompts().len(),
+            options.timeout_secs,
+        ) {
+            report::write_json(
+                &output.join("stopped.json"),
+                &json!({
+                    "reason":"insufficient time for initial rotation",
+                    "completed_attempts":0,
+                    "elapsed_ms":started.elapsed().as_millis(),
+                }),
+            )?;
+            anyhow::bail!("insufficient time before prebuild");
+        }
+        options.deadline = Some(
+            started
+                .checked_add(std::time::Duration::from_secs(limit))
+                .context("wall budget overflows clock")?,
+        );
+    }
+    let verification = process::Budget {
+        seconds: options.verify_timeout_secs,
+        deadline: options.deadline,
+    };
     let rustc = Command::new("rustc").arg("--version").output()?;
     ensure!(rustc.status.success(), "rustc unavailable");
     let repository = Repository::prepare(&root, &output, &suite.base_commit, &tasks)?;
     let config = output.join("agent-config.yaml");
     workspace::default_config(&repository.verifier, &config)?;
-    repository.prepare_dependencies(&tasks, options.verify_timeout_secs)?;
+    repository.prepare_dependencies(&tasks, verification)?;
     let mut reports = Vec::new();
     for index in 0..agents.len().max(1) {
         let agent = agents.get(index);
@@ -197,6 +236,7 @@ fn evaluate(suite: &Suite, options: Options, agents: &[Agent], repetitions: u32)
             rustc: std::str::from_utf8(&rustc.stdout)?.trim().to_owned(),
             execution: json!({
                 "agent_timeout_secs_per_turn": options.timeout_secs,
+                "metered_stage_seconds": options.metered_stage_seconds,
                 "verification_timeout_secs_per_command": options.verify_timeout_secs,
                 "runner_binary_digest": digest(&fs::read(std::env::current_exe()?)?),
                 "tasks": tasks.iter().map(|task| &task.id).collect::<Vec<_>>(),
@@ -215,11 +255,12 @@ fn evaluate(suite: &Suite, options: Options, agents: &[Agent], repetitions: u32)
         reports.push((directory, report));
     }
     let mut invalid = false;
-    for (task_index, task) in tasks.iter().copied().enumerate() {
+    let mut stopped = None;
+    'campaign: for (task_index, task) in tasks.iter().copied().enumerate() {
         let task_output = output.join(&task.id);
         fs::create_dir(&task_output)?;
         eprintln!("{}: validating reference and regression", task.id);
-        let baseline = validate_task(&repository, task, &task_output, options.verify_timeout_secs);
+        let baseline = validate_task(&repository, task, &task_output, verification);
         let valid = baseline.as_ref().is_ok_and(|value| value["valid"] == true);
         let validation = match baseline {
             Ok(value) => value,
@@ -232,10 +273,27 @@ fn evaluate(suite: &Suite, options: Options, agents: &[Agent], repetitions: u32)
         if !valid {
             eprintln!("{}: INVALID TASK (see validation logs)", task.id);
             invalid = true;
+            if options.metered_stage_seconds.is_some() {
+                stopped = Some("reference validation failed");
+                break;
+            }
             continue;
         }
         for repetition in 1..=repetitions {
-            for index in client_order(agents.len(), task_index, repetition) {
+            for (position, index) in client_order(agents.len(), task_index, repetition).enumerate()
+            {
+                if options.metered_stage_seconds.is_some_and(|limit| {
+                    !stage::fits(
+                        started.elapsed(),
+                        limit,
+                        agents.len() - position,
+                        task.prompts().len(),
+                        options.timeout_secs,
+                    )
+                }) {
+                    stopped = Some("insufficient time for remaining rotation");
+                    break 'campaign;
+                }
                 let agent = &agents[index];
                 let (client_dir, report) = &mut reports[index];
                 let directory = client_dir
@@ -270,13 +328,29 @@ fn evaluate(suite: &Suite, options: Options, agents: &[Agent], repetitions: u32)
                 }
                 eprintln!("{} attempt {}: {}", task.id, repetition, attempt.status);
                 report::write_json(&directory.join("result.json"), &attempt)?;
+                let interrupted = options.metered_stage_seconds.is_some()
+                    && attempt.status == "infrastructure_error";
                 report.attempts.push(attempt);
                 report.save(client_dir)?;
-                if !options.keep_workspaces && directory.join("workspace").exists() {
+                if !options.keep_workspaces && !interrupted && directory.join("workspace").exists()
+                {
                     fs::remove_dir_all(directory.join("workspace"))?;
+                }
+                if interrupted {
+                    stopped = Some("infrastructure or metering failure");
+                    break 'campaign;
                 }
             }
         }
+    }
+    if let Some(reason) = stopped {
+        report::write_json(
+            &output.join("stopped.json"),
+            &json!({
+                "reason":reason,"elapsed_ms":started.elapsed().as_millis(),
+                "completed_attempts":reports.iter().map(|(_,r)|r.attempts.len()).sum::<usize>(),
+            }),
+        )?;
     }
     // Build products and pinned source are reproducible; keep the much smaller
     // patches, exact checks and process logs as the default evidence.
@@ -285,6 +359,7 @@ fn evaluate(suite: &Suite, options: Options, agents: &[Agent], repetitions: u32)
     }
     fs::remove_dir_all(repository.dependencies())?;
     fs::remove_file(&repository.archive)?;
+    ensure!(stopped.is_none(), "metered stage stopped, see stopped.json");
     ensure!(
         !invalid,
         "one or more tasks failed reference/regression validation: {}",
@@ -316,14 +391,14 @@ fn validate_task(
     repository: &Repository,
     task: &Task,
     output: &Path,
-    seconds: u64,
+    budget: process::Budget,
 ) -> Result<serde_json::Value> {
     repository.reset_verifier()?;
     let reference = verify::verify(
         task,
         &repository.verifier,
         &output.join("reference"),
-        seconds,
+        budget,
     )?;
     repository.reset_verifier()?;
     repository.seed(&repository.verifier, task)?;
@@ -331,7 +406,7 @@ fn validate_task(
         task,
         &repository.verifier,
         &output.join("regression"),
-        seconds,
+        budget,
     )?;
     Ok(
         json!({"task": task.id, "valid": reference.passed && regression.matches_seed(),
@@ -362,6 +437,7 @@ fn run_attempt(
     let session = uuid::Uuid::new_v4().to_string();
     fs::create_dir(directory.join("home"))?;
     let prompts = task.prompts();
+    let mut receipt = Ok(());
     for (index, prompt) in prompts.iter().enumerate() {
         let args = render_args(&agent.argv, &candidate.root, config, &session, prompt);
         let mut command = Command::new(&args[0]);
@@ -375,7 +451,14 @@ fn run_attempt(
         let logs = directory.join(format!("turn-{}", index + 1));
         fs::create_dir(&logs)?;
         fs::write(logs.join("prompt.txt"), prompt)?;
-        let result = process::run(&mut command, &logs, options.timeout_secs)?;
+        let result = process::run(
+            &mut command,
+            &logs,
+            process::Budget {
+                seconds: options.timeout_secs,
+                deadline: options.deadline,
+            },
+        )?;
         let success = result.success();
         attempt.status = if result.timed_out {
             "timeout"
@@ -385,7 +468,14 @@ fn run_attempt(
             "verification_failed"
         }
         .into();
+        let interrupted = result.timed_out || result.output_limit;
         attempt.turns.push(result);
+        if options.metered_stage_seconds.is_some() {
+            receipt = stage::wait_for_meter(directory, index + 1, interrupted);
+            if receipt.is_err() {
+                break;
+            }
+        }
         let allowed = if task.inspect_first && index == 0 {
             BTreeSet::new()
         } else {
@@ -403,6 +493,7 @@ fn run_attempt(
     candidate.save_patch(&directory.join("changes.patch"), &task.paths())?;
     attempt.model_usage =
         report::collect_journals(&candidate.root, &directory.join("session-journals"))?;
+    receipt?;
     if !attempt.violations.is_empty() {
         attempt.status = "constraint_failed".into();
         return Ok(());
@@ -419,7 +510,10 @@ fn run_attempt(
         task,
         &repository.verifier,
         &directory.join("verification"),
-        options.verify_timeout_secs,
+        process::Budget {
+            seconds: options.verify_timeout_secs,
+            deadline: options.deadline,
+        },
     )?;
     if agent_completed {
         attempt.status = if verification.passed {
@@ -538,6 +632,8 @@ mod tests {
             verify_timeout_secs: 60,
             keep_workspaces: false,
             warm_dependencies: false,
+            metered_stage_seconds: None,
+            deadline: None,
         };
         for (name, script, expected, verified, inspect_first) in [
             (

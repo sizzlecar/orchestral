@@ -14,7 +14,8 @@ import tempfile
 import threading
 from pathlib import Path
 
-from meter import CONTEXT, PRICES, Meter
+from meter import CONTEXT, PRICES, Meter, quote
+from native_evidence import ledger_check
 from process_tree import ClientTree
 from session import record_session
 from workspace_trace import WorkspaceTrace, record
@@ -372,6 +373,7 @@ def invoke(args, tmp):
                 "cargo-config.toml",
                 "process_tree.py",
                 "workspace_trace.py",
+                "native_evidence.py",
             ]
         },
     }
@@ -436,6 +438,64 @@ def invoke(args, tmp):
     return rc
 
 
+def cleanup_receipt(server, killed):
+    """After the last worker exits, reconcile this turn even on client timeout."""
+    receipt = {
+        "terminated": killed,
+        "campaign_exhausted": any(
+            row.get("rejected") == "campaign cap" for row in server.rows
+        ),
+        "metering_complete": False,
+    }
+    try:
+
+        def rows(path):
+            return [json.loads(line) for line in path.read_text().splitlines()]
+
+        calls = sorted(rows(server.evidence), key=lambda r: r["index"])
+        paid = [r for r in calls if "reserved_usd" in r]
+        starts = rows(server.evidence.with_suffix(".starts"))
+        if (
+            not paid
+            or calls != json.loads(json.dumps(server.rows))
+            or [c["index"] for c in calls] != list(range(1, len(calls) + 1))
+            or starts != [{"id": r["id"], "index": r["index"]} for r in paid]
+            or len(paid) > server.max_calls
+            or not any(r.get("current_prompt") for r in paid)
+            or any(
+                r.get("rejected")
+                not in (None, "request cap", "campaign cap", "turn closed")
+                for r in calls
+            )
+        ):
+            return receipt
+        for key in ("response_id", "provider_request_id", "id"):
+            if len({row.get(key) for row in paid if row.get(key)}) != len(paid):
+                return receipt
+        for r in paid:
+            if (
+                r["usage"]["output_tokens"] > server.max_output
+                or r["estimated_usd"] is None
+                or quote(server.model, r["usage"]) != r["estimated_usd"]
+                or r["model"] != paid[0]["model"]
+                or not (
+                    r["model"] == server.model
+                    or r["model"].startswith(server.model + "-20")
+                )
+            ):
+                return receipt
+        ids = {r["id"] for r in paid}
+        ledger_check(
+            [event for event in rows(server.ledger) if event["id"] in ids],
+            paid,
+            server.cap,
+        )
+        receipt["metering_complete"] = True
+    except (ValueError, TypeError, KeyError, OSError):
+        pass
+    return receipt
+
+
 def serve(args):
     state = args.evidence.parent
     options = json.loads(args.settings.read_text())
@@ -476,7 +536,11 @@ def serve(args):
                 server.shutdown()
                 thread.join()
     signal.alarm(0)
-    args.evidence.with_suffix(".cleanup").write_text(json.dumps({"terminated": killed}))
+    # Publish atomically so a timeout observer never sees a partial receipt.
+    receipt = cleanup_receipt(server, killed)
+    scratch = args.evidence.with_suffix(".pending")
+    scratch.write_text(json.dumps(receipt))
+    scratch.replace(args.evidence.with_suffix(".cleanup"))
     return 0 if server.success() else 1
 
 

@@ -73,7 +73,11 @@ impl Repository {
 
     /// Build only from the pinned source. Strip every workspace crate before
     /// giving agents or graders a private, writable copy of third-party builds.
-    pub fn prepare_dependencies(&self, tasks: &[&Task], seconds: u64) -> Result<()> {
+    pub fn prepare_dependencies(
+        &self,
+        tasks: &[&Task],
+        budget: crate::process::Budget,
+    ) -> Result<()> {
         prepare_cargo_home(&self.verifier)?;
         let metadata = cargo(&self.verifier)
             .args(["metadata", "--no-deps", "--format-version", "1"])
@@ -95,7 +99,7 @@ impl Repository {
             let mut build = cargo(&self.verifier);
             build.args(["test", "--no-run", "--lib", "-p", name]);
             ensure!(
-                crate::process::run(&mut build, &logs.join(name), seconds)?.success(),
+                crate::process::run(&mut build, &logs.join(name), budget)?.success(),
                 "dependency build failed, see {}",
                 logs.join(name).display()
             );
@@ -109,7 +113,7 @@ impl Repository {
             ]);
         }
         ensure!(
-            crate::process::run(&mut strip, &logs.join("strip"), seconds)?.success(),
+            crate::process::run(&mut strip, &logs.join("strip"), budget)?.success(),
             "failed to remove workspace artifacts"
         );
         #[cfg(unix)]

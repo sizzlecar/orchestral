@@ -3,7 +3,7 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use anyhow::{Context, Result};
+use anyhow::{ensure, Context, Result};
 use serde::Serialize;
 
 const MAX_OUTPUT_BYTES: u64 = 32 * 1024 * 1024;
@@ -22,9 +22,26 @@ impl ProcessResult {
     }
 }
 
+#[derive(Clone, Copy)]
+pub struct Budget {
+    pub seconds: u64,
+    pub deadline: Option<Instant>,
+}
+
+impl Budget {
+    fn available(self, now: Instant) -> Result<Duration> {
+        let maximum = Duration::from_secs(self.seconds);
+        let remaining = self
+            .deadline
+            .map_or(maximum, |deadline| deadline.saturating_duration_since(now));
+        ensure!(!remaining.is_zero(), "stage wall budget exhausted");
+        Ok(remaining.min(maximum))
+    }
+}
+
 /// Capture to files so a full pipe or an inherited pipe cannot deadlock grading.
 /// Every command has a deadline and its own process group on Unix.
-pub fn run(command: &mut Command, directory: &Path, seconds: u64) -> Result<ProcessResult> {
+pub fn run(command: &mut Command, directory: &Path, budget: Budget) -> Result<ProcessResult> {
     fs::create_dir_all(directory)?;
     let stdout = directory.join("stdout.txt");
     let stderr = directory.join("stderr.txt");
@@ -38,14 +55,16 @@ pub fn run(command: &mut Command, directory: &Path, seconds: u64) -> Result<Proc
         command.process_group(0);
     }
     let started = Instant::now();
+    let limit = budget.available(started)?;
     let mut child = command.spawn().context("start evaluation command")?;
-    let mut timed_out = false;
+    let mut timed_out;
     let mut output_limit = false;
     let status = loop {
-        if let Some(status) = child.try_wait()? {
+        let status = child.try_wait()?;
+        timed_out = started.elapsed() >= limit;
+        if let Some(status) = status {
             break status;
         }
-        timed_out = started.elapsed() >= Duration::from_secs(seconds);
         output_limit = [&stdout, &stderr]
             .iter()
             .any(|path| fs::metadata(path).is_ok_and(|metadata| metadata.len() > MAX_OUTPUT_BYTES));
@@ -54,8 +73,9 @@ pub fn run(command: &mut Command, directory: &Path, seconds: u64) -> Result<Proc
             let _ = child.kill();
             break child.wait()?;
         }
-        std::thread::sleep(Duration::from_millis(25));
+        std::thread::sleep(Duration::from_millis(25).min(limit.saturating_sub(started.elapsed())));
     };
+    let elapsed_ms = started.elapsed().as_millis();
     // Reap descendants even when a launcher exits before its subprocesses.
     terminate_group(child.id());
     // A short-lived command can exit between polls with oversized output.
@@ -71,7 +91,7 @@ pub fn run(command: &mut Command, directory: &Path, seconds: u64) -> Result<Proc
     }
     Ok(ProcessResult {
         exit_code: status.code(),
-        elapsed_ms: started.elapsed().as_millis(),
+        elapsed_ms,
         timed_out,
         output_limit,
     })
@@ -94,6 +114,30 @@ mod tests {
     use super::*;
 
     #[test]
+    fn shorter_wall_budget_prevents_late_subprocesses() {
+        let now = Instant::now();
+        let budget = Budget {
+            seconds: 5,
+            deadline: Some(now + Duration::from_millis(300)),
+        };
+        assert_eq!(budget.available(now).unwrap(), Duration::from_millis(300));
+        assert!(budget.available(now + Duration::from_secs(1)).is_err());
+        let root = std::env::temp_dir().join(format!("eval-deadline-{}", uuid::Uuid::new_v4()));
+        let marker = root.join("should-not-run");
+        let result = run(
+            Command::new("/usr/bin/touch").arg(&marker),
+            &root,
+            Budget {
+                seconds: 10,
+                deadline: Some(now),
+            },
+        );
+        assert!(result.is_err());
+        assert!(!marker.exists());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     #[cfg(unix)]
     fn a_deadline_stops_the_child_and_preserves_its_output() {
         let root =
@@ -101,7 +145,10 @@ mod tests {
         let result = run(
             Command::new("/bin/sh").args(["-c", "printf started; sleep 30"]),
             &root,
-            1,
+            Budget {
+                seconds: 1,
+                deadline: None,
+            },
         )
         .unwrap();
         assert!(result.timed_out);
@@ -122,7 +169,10 @@ mod tests {
         let result = run(
             Command::new("/bin/sh").args(["-c", "dd if=/dev/zero bs=1048576 count=33"]),
             &root,
-            10,
+            Budget {
+                seconds: 10,
+                deadline: None,
+            },
         )
         .unwrap();
         assert!(result.output_limit);

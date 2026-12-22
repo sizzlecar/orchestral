@@ -86,6 +86,7 @@ def collect(root, ledger_path):
             "cargo-config.toml",
             "process_tree.py",
             "workspace_trace.py",
+            "native_evidence.py",
         )
     }
     seen, versions, launches, sessions = set(), set(), set(), set()
