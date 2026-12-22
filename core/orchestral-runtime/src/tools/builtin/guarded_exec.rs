@@ -1002,7 +1002,8 @@ fn build_exec_command_descriptor(
                 },
                 concat!(
                     "Defaults: wait for exit (60s), or output for tty/controlled input (10s). ",
-                    "Omit yield_time_ms for builds and tests. ",
+                    "For foreground work set yield_time_ms=60000. Returns sooner on exit. ",
+                    "Use shorter waits for interaction or parallel work. ",
                     "Poll session_id with write_stdin until exit. stdout/stderr share a budget, ",
                     "keeping both ends. Avoid output filters that mask failures."
                 )
@@ -1978,6 +1979,32 @@ mod tests {
                 ),
             );
         }
+    }
+
+    #[test]
+    fn foreground_wait_guidance_matches_the_actual_exit_window() {
+        use super::{command_wait, wait_mode, ExecWaitMode};
+
+        let config = crate::GenericAgentConfig::new("test/provider", "test/agent");
+        let schema = workspace_exec_command_descriptor(ToolRestriction {
+            bounds: ToolPolicyBounds {
+                allowed_effects: exec_effects(),
+                ..Default::default()
+            },
+        })
+        .model_schema;
+        let mode = wait_mode(&json!({}), false, false).unwrap();
+        assert_eq!(mode, ExecWaitMode::Completion);
+        let ms = command_wait(&json!({}), None, mode).as_millis() as u64;
+        let args = json!({"cmd": "check", "yield_time_ms": ms});
+        schema.validate_arguments(&args).unwrap();
+        for guidance in [&config.system_prompt, &schema.description] {
+            assert!(guidance.contains(&format!("yield_time_ms={ms}")));
+            assert!(guidance.contains("interaction"));
+        }
+        assert!(config.system_prompt.contains("Honor explicit wait times"));
+        assert!(config.system_prompt.contains("yield_time_ms=1000"));
+        assert_eq!(command_wait(&args, Some(500), mode).as_millis(), 500);
     }
 
     #[test]
