@@ -1,0 +1,85 @@
+{
+  "scope": "Development only. Fixed first turn, synthetic silent limit on the first resumed request, one live recovery. The original failure stays in the experiment. No task score.",
+  "registration": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+  "script": "c12360db27895f41e0501aafed03a5fd9421cd595cec0854d0d75234223bee94",
+  "builds": {
+    "bd9104c": "c684872cfe85c9c4478a260724122b5ec0a3954c5e758acb436cfc3bddeef37e",
+    "155c29a": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa"
+  },
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "original": {
+    "status": "incomplete",
+    "usage": {
+      "input_tokens": 14383,
+      "input_tokens_details": {
+        "cached_tokens": 3463,
+        "cache_write_tokens": 10917,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 10917,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 4096,
+      "output_tokens_details": {
+        "reasoning_tokens": 4096
+      },
+      "total_tokens": 18479
+    },
+    "delivered": false
+  },
+  "before": {
+    "case": "DX4-3",
+    "arm": "before",
+    "first": "da200a22addaa9a9bf925ba2b985060c0e091f7cc2364d4f49a3b880a8cc99fe",
+    "second": "bde58a117c0f015da05f62de19f939b0f7975c0500c4a3cd1cb6fe1a12eea4d7",
+    "sizes": [
+      107792
+    ],
+    "original_sizes": [
+      107792
+    ],
+    "observations": [],
+    "actions": 0,
+    "exit": 1
+  },
+  "after": {
+    "case": "DX4-3",
+    "arm": "after",
+    "first": "da200a22addaa9a9bf925ba2b985060c0e091f7cc2364d4f49a3b880a8cc99fe",
+    "second": "bde58a117c0f015da05f62de19f939b0f7975c0500c4a3cd1cb6fe1a12eea4d7",
+    "sizes": [
+      107792,
+      108145
+    ],
+    "original_sizes": [
+      107792
+    ],
+    "observations": [],
+    "actions": 0,
+    "exit": 0
+  },
+  "live": {
+    "requests": 1,
+    "estimated_usd": 0.002293,
+    "usage": {
+      "input_tokens": 14452,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 14312,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 14312,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 980,
+      "output_tokens_details": {
+        "reasoning_tokens": 846
+      },
+      "total_tokens": 15432
+    },
+    "answer_sha256": "093e1645b56a9939978c401397381f31f90420b1f1b27c979525ffcddf2e0b0e",
+    "delivered": true
+  },
+  "review": "Unblinded observation only. The response discusses revocation boundaries but omits a cross-user acceptance check."
+}
