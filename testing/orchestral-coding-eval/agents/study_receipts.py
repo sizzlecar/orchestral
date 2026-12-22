@@ -12,51 +12,11 @@ import redraft_study as study
 from exercise_receipts import delivered, read
 from exercises import HERE, practice, sha, snapshot
 from meter import CONTEXT, PRICES, digest
+from native_evidence import ledger_check
 from score import paired, quantile, read_lines, tally
 
 SEED = 20261223
 DRAWS = 10_000
-
-
-def ledger_check(ledger, requests, cap, partial=False):
-    # A streaming client can send its next request after response.completed,
-    # while the meter still drains the prior connection before settlement.
-    # Match by identity, with reservation order across turns and full exposure
-    # at every event, rather than assuming adjacent reserve/settle pairs.
-    expected = {row["id"]: row for row in requests}
-    if len(expected) != len(requests):
-        raise ValueError("duplicate billed request")
-    end = 2 * len(requests)
-    if len(ledger) < end or (not partial and len(ledger) != end):
-        raise ValueError("unexpected budget ledger size")
-    reservations, pending, spent = [], {}, 0.0
-    for entry in ledger[:end]:
-        key = entry["id"]
-        row = expected.get(key)
-        if not row or not row.get("provider_request_id"):
-            raise ValueError("unidentified charge")
-        value = entry["usd"]
-        if entry["phase"] == "reserve":
-            if key in pending or value != row["reserved_usd"] or not value > 0:
-                raise ValueError("invalid reservation")
-            reservations.append(key)
-            pending[key] = value
-        elif entry["phase"] == "settle":
-            if (
-                key not in pending
-                or value != row["estimated_usd"]
-                or not 0 <= value <= pending[key]
-            ):
-                raise ValueError("unmatched settlement")
-            del pending[key]
-            spent += value
-        else:
-            raise ValueError("unexpected budget event")
-        if spent + sum(pending.values()) > cap:
-            raise ValueError("budget cap exceeded")
-    if reservations != list(expected) or pending:
-        raise ValueError("budget ledger does not match issued requests")
-    return spent
 
 
 def outcome(log):

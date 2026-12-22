@@ -6,45 +6,14 @@ and action constraints are checked separately.
 """
 
 import argparse
-import json
 import os
 import secrets
 from pathlib import Path
 
 from exercise_receipts import delivered, read
 from exercises import practice, save, sha
+from native_evidence import final_text
 from score import read_lines, tally
-
-
-def final_text(client, raw):
-    if client == "orch":
-        return raw.strip()
-    rows = [json.loads(line) for line in raw.splitlines() if line.strip()]
-    if client == "pi":
-        messages = [
-            row["message"]
-            for row in rows
-            if row.get("type") == "message_end"
-            and row["message"].get("role") == "assistant"
-        ]
-        if not messages or messages[-1].get("stopReason") != "stop":
-            return ""
-        return "\n".join(
-            p["text"] for p in messages[-1]["content"] if p.get("type") == "text"
-        ).strip()
-    if client == "opencode":
-        text = []
-        finished = False
-        for row in rows:
-            kind = row.get("type")
-            if kind == "step_start":
-                text, finished = [], False
-            elif kind == "text":
-                text.append(row["part"]["text"])
-            elif kind == "step_finish":
-                finished = row["part"].get("reason") == "stop"
-        return "\n".join(text).strip() if finished else ""
-    raise ValueError("unknown native client")
 
 
 def collect(root, cases, order, clients, model):

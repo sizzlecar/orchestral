@@ -1,0 +1,184 @@
+import json
+import sys
+import tempfile
+import unittest
+from collections import Counter
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import terminal_schedule as design
+import terminal_trials as runner
+
+
+class TrialTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.tasks = {
+            slot: {
+                "name": slot,
+                "clients": {a: "binary-" + a for a in design.CLIENTS},
+                "image": "image",
+                "instruction_sha256": "instruction",
+                "test_count": 3,
+                "test_digest": "tests",
+                "agent_seconds": 900,
+            }
+            for slot in design.SLOTS
+        }
+        self.inventory = {"sources": design.sources(), "qualified": self.tasks}
+        self.key = "b" * 64
+        self.plan = design.plan(self.inventory, 8, 43200)
+
+    def test_balanced_five_by_three_with_no_job_reuse(self):
+        order = self.plan["order"]
+        self.assertEqual(
+            len(
+                {runner.identify(self.plan, self.key, i)[0] for i in range(len(order))}
+            ),
+            120,
+        )
+        for slot in design.SLOTS:
+            for i in range(1, 6):
+                self.assertCountEqual(
+                    [a for s, r, a in order if s == slot and r == i], design.CLIENTS
+                )
+        for offset in range(3):
+            self.assertCountEqual(
+                Counter(a for _, _, a in order[offset::3]).values(), [13, 13, 14]
+            )
+        for invalid in [-1, 120]:
+            with self.assertRaises(ValueError):
+                runner.identify(self.plan, self.key, invalid)
+
+    def test_missing_or_unapproved_replacement_and_drift_block_plan(self):
+        self.tasks["git-multibranch"]["name"] = "nginx-request-logging"
+        design.validate(self.plan)
+        for bad in ["sqlite-with-gcov", design.SLOTS[0]]:
+            self.tasks["git-multibranch"]["name"] = bad
+            with self.assertRaises(ValueError):
+                design.validate(self.plan)
+        del self.tasks["git-multibranch"]
+        with self.assertRaises(ValueError):
+            design.validate(self.plan)
+
+    def test_reject_plan_and_distribution_mutation(self):
+        path = self.root / "plan.json"
+        runner.write(path, self.plan)
+        key = design.sha256(path)
+        runner.read_plan(path, key)
+        with self.assertRaises(FileExistsError):
+            runner.write(path, self.plan)
+        path.write_text(path.read_text() + " ")
+        with self.assertRaises(ValueError):
+            runner.read_plan(path, key)
+        for change in [
+            {"wall_seconds": 0},
+            {"usd_cap": float("nan")},
+            {"limits": [100, 8192]},
+            {"order": self.plan["order"][::-1]},
+        ]:
+            with self.assertRaises(ValueError):
+                design.validate({**self.plan, **change})
+        folder = self.root / "bundle"
+        folder.mkdir()
+        binary = folder / "bin"
+        binary.write_text("version1")
+        first = design.fingerprint(folder)
+        binary.write_text("version2")
+        self.assertNotEqual(first, design.fingerprint(folder))
+        (folder / "escape").symlink_to(path)
+        with self.assertRaisesRegex(ValueError, "external"):
+            design.fingerprint(folder)
+
+    def test_positive_reward_requires_exact_test_set(self):
+        data = {"verifier_result": {"rewards": {"reward": 1.0}}}
+        with patch.object(
+            runner,
+            "verifier_evidence",
+            return_value={"tests": 3, "identities": "wrong"},
+        ), self.assertRaisesRegex(ValueError, "missing"):
+            runner.check_verifier(
+                data, self.root / "result.json", self.tasks[design.SLOTS[0]]
+            )
+
+    def add_result(self, index, code=0, provider=None):
+        job, _, arm = runner.identify(self.plan, self.key, index)
+        folder = self.root / job
+        folder.mkdir()
+        result = {
+            "order": self.plan["order"][index],
+            "index": index,
+            "plan": self.key,
+            "job": job,
+            "receipt": "receipt-" + job,
+            "version": arm,
+            "metadata": {
+                "client": arm,
+                "image": "image",
+                "instruction_sha256": "instruction",
+                "binary_sha256": "binary-" + arm,
+                "elapsed_ms": 100,
+                "exit_code": code,
+            },
+            "visible_answer": "text",
+            "harbor_exit": 0,
+            "exception": None,
+            "reward": {"reward": 1.0},
+            "tests": {"tests": 3, "identities": "tests"},
+        }
+        runner.write(folder / "result.json", result)
+        usage = {
+            "input_tokens": 2,
+            "output_tokens": 3,
+            "input_tokens_details": {"cached_tokens": 1},
+        }
+        amount = runner.quote(design.MODEL, usage)
+        row = {
+            "id": job,
+            "index": 1,
+            "current_prompt": True,
+            "provider_request_id": provider or job,
+            "model": design.MODEL,
+            "requested_model": design.MODEL,
+            "response_id": "r-" + job,
+            "rates": runner.PRICES[design.MODEL],
+            "usage": usage,
+            "estimated_usd": amount,
+            "reserved_usd": 0.04,
+            "delivered": True,
+        }
+        (folder / "meter.starts").write_text(json.dumps({"id": job, "index": 1}))
+        (folder / "meter.jsonl").write_text(json.dumps(row))
+        with (self.root / "ledger.jsonl").open("a") as ledger:
+            for phase, usd in [("reserve", 0.04), ("settle", amount)]:
+                print(json.dumps({"id": job, "phase": phase, "usd": usd}), file=ledger)
+        return folder
+
+    def test_exit_and_verification_are_separate_even_with_full_reward(self):
+        self.add_result(0)
+        self.add_result(1, code=3)
+        summary = runner.reconcile(self.root, self.plan, self.key, 2)
+        self.assertEqual(
+            [
+                (t["delivery"], t["verification"], t["review"])
+                for t in summary["trials"]
+            ],
+            [(True, True, "pending"), (False, True, "pending")],
+        )
+        self.assertGreater(summary["estimated_usd"], 0)
+        (self.root / "ledger.jsonl").write_text("")
+        with self.assertRaisesRegex(ValueError, "ledger size"):
+            runner.reconcile(self.root, self.plan, self.key, 2)
+
+    def test_reject_repeated_provider_id_and_missing_remote_calls(self):
+        trial = self.add_result(0, provider="duplicate")
+        self.add_result(1, provider="duplicate")
+        with self.assertRaisesRegex(ValueError, "provider"):
+            runner.reconcile(self.root, self.plan, self.key, 2)
+        (trial / "meter.starts").unlink()
+        with self.assertRaisesRegex(ValueError, "unmatched"):
+            runner.reconcile(self.root, self.plan, self.key, 2)

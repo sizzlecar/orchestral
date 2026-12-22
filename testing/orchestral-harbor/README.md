@@ -230,3 +230,28 @@ python phase_network.py net-service-1 arm-qualification-1/tasks/kv-store-grpc \
 ```
 
 The private meter is disconnected before verification. A surviving process is allowed only on these tasks with a matching instruction, a clean client exit, and Harbor's isolated network. The default policy denies outbound access during phase changes. The verifier can fetch dependencies only from the registered package hosts. Check each service handoff independently before crediting the attempt. For every client, preserve the process count, actual client exit, elapsed milliseconds and independent reward separately. Nonzero exits and interrupted delivery cannot count as success.
+
+### Prepare the terminal matrix
+
+Keep both workspaces private. Install the same locked Harbor version and evaluator sources on both hosts. Use the actual release candidate and pinned native peers in the worker's dedicated `peers/` tree. Rebuild the inventory if any executable, task, verifier, network configuration, image or driver changes. Create a complete restricted report first.
+
+```sh
+# Worker root, with all the contributing trial folders
+H=testing/orchestral-harbor
+.venv/bin/python -B "$H/terminal_trials.py" inventory restricted.json \
+  net-1 net-2 net-cached-2 net-reserve-1 net-service-1 net-query-1 \
+  --cache package-cache > inventory.json
+```
+
+Transfer only the inventory to the metering host. Confirm the qualification report digest, task identities, client versions and hashes against the release record. The planner refuses a partial inventory. Keep the approved shares of the global experiment budget separate for each campaign.
+
+```sh
+# Metering host
+H=testing/orchestral-harbor
+KEY=$("$H/.venv/bin/python" -B "$H/terminal_trials.py" plan inventory.json plan.json \
+  --usd "$TERMINAL_USD" --seconds "$TERMINAL_SECONDS")
+"$H/.venv/bin/python" -B "$H/terminal_trials.py" run "$HOST" "$REMOTE" "$KEY" \
+  plan.json ORIGINAL_TASK_ROOT RESERVED_TASK_ROOT output
+```
+
+The command above checks local prompts without opening a provider connection. To execute, copy that exact plan to `$REMOTE/plan-$KEY.json` on the worker and explicitly append `--live` to the run command. Credentials stay on the metering host. Eight tasks × five serial blocks × three rotated clients use the original task and verifier timeouts, with at most 96 upstream requests per client attempt and 4,096 output tokens per request. The worker refuses to reuse an attempt directory. Each trial saves a separate CLI, verifier and billing record. Retain incomplete campaigns for reconciliation. Do not delete failed rows to force a retry. Service behavior, changed files and final claims still need independent review. The driver assigns no automatic overall passes.
