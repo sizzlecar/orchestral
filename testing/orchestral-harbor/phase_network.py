@@ -15,21 +15,23 @@ from qualify_terminal import oracle_exit, tree_hash
 PACKAGES = ["pypi.org", "files.pythonhosted.org"]
 SOURCES = ["github.com", "codeload.github.com"]
 DEBIAN = ["deb.debian.org", "security.debian.org"]
-# Only the three tasks whose reference programs require network access.
+# Reference programs which require package downloads during agent execution.
 POLICIES = {
     "kv-store-grpc": PACKAGES,
     "build-cython-ext": PACKAGES + SOURCES,
     "log-summary-date-ranges": DEBIAN,
+    "nginx-request-logging": DEBIAN,
 }
 
 
 def policy_for(name):
     if name in POLICIES:
         return {"network_mode": "allowlist", "allowed_hosts": POLICIES[name]}
-    suite = json.loads(Path(__file__).with_name("terminal-tasks.json").read_text())
-    if name not in {t["name"] for t in suite[0]["tasks"]}:
-        raise ValueError("unregistered task")
-    return {"network_mode": "no-network"}
+    for registry in ("terminal-tasks.json", "terminal-reserve.json"):
+        suite = json.loads(Path(__file__).with_name(registry).read_text())
+        if name in {t["name"] for t in suite[0]["tasks"]}:
+            return {"network_mode": "no-network"}
+    raise ValueError("unregistered task")
 
 
 def prepare(task, target):

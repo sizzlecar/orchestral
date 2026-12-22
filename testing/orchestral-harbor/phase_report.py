@@ -10,6 +10,7 @@ from harbor.publisher.packager import Packager
 from phase_network import archive_options, policy_for
 from qualification_report import check
 from qualify_terminal import oracle_exit, tree_hash
+from verifier_evidence import reference_tests
 
 
 def read(path):
@@ -73,19 +74,38 @@ def validate_lock(path, target, digest, cache=None):
         raise ValueError(f"unexpected configuration in {path.parent.name}")
 
 
-def report(source, baseline, folders, variants):
+def select_slots(original, reserves, clean):
+    slots = {}
+    for name in original:
+        candidates = [t["name"] for t in reserves if t["replaces"] == name]
+        if name in clean:
+            slots[name] = name
+        elif candidates and candidates[0] in clean:
+            # Later alternatives require a recorded exclusion first.
+            slots[name] = candidates[0]
+    if len(set(slots.values())) != len(slots):
+        raise ValueError("an environment cannot qualify two slots")
+    return slots
+
+
+def report(source, baseline, folders, variants, reserves=None):
     suite = Path(__file__).with_name("terminal-tasks.json")
     manifest = read(baseline)
     if manifest["suite_sha256"] != hashlib.sha256(suite.read_bytes()).hexdigest():
         raise ValueError("different task manifest")
     builds = [t["environment"] for t in manifest["tasks"]] + [read(p) for p in variants]
     definitions = {t["name"]: t for t in read(suite)[0]["tasks"]}
+    reserved = Path(__file__).with_name("terminal-reserve.json")
+    replacements = read(reserved)[0]["tasks"]
+    extra = {t["name"]: t for t in replacements}
     rows, failures = [], []
     seen = set()
     for root in folders:
         root = root.resolve()
         for name, control in read(root / "controls.json").items():
             target = root / "tasks" / name
+            if name not in definitions and (not reserves or name not in extra):
+                raise ValueError("unexpected terminal task")
             policy = policy_for(name)
             (build,) = [b for b in builds if b["built"] == control["source"]]
             trials = control["trials"]
@@ -120,14 +140,15 @@ def report(source, baseline, folders, variants):
                 raise ValueError("duplicate environment")
             seen.add((name, build["id"]))
             row = check(
-                source,
-                definitions[name],
+                source if name in definitions else reserves,
+                definitions.get(name) or extra[name],
                 target,
                 {**build, "built": control["built"]},
                 paths,
                 policy=policy,
             )
             row.update(
+                test_runs=reference_tests([path.parent for path in paths]),
                 policy=policy,
                 source_build=control["source"],
                 lock_digest=digest,
@@ -135,12 +156,15 @@ def report(source, baseline, folders, variants):
             )
             rows.append(row)
     clean = {r["task"] for r in rows if r["clean_execution"] and not r["variant"]}
+    slots = select_slots(definitions, replacements, clean)
     return {
+        "reserve_sha256": hashlib.sha256(reserved.read_bytes()).hexdigest(),
+        "qualified_slots": slots,
         "scope": "Local ARM64 network controls. Only unmodified dependency sets with clean Oracle exits count in clean_tasks.",
         "baseline_sha256": hashlib.sha256(baseline.read_bytes()).hexdigest(),
         "suite_sha256": manifest["suite_sha256"],
         "clean_tasks": sorted(clean),
-        "outstanding": sorted(definitions.keys() - clean),
+        "outstanding": sorted(definitions.keys() - slots.keys()),
         "failed_series": failures,
         "tasks": rows,
     }
@@ -152,9 +176,13 @@ if __name__ == "__main__":
     parser.add_argument("baseline", type=Path)
     parser.add_argument("folders", type=Path, nargs="+")
     parser.add_argument("--variant", type=Path, action="append", default=[])
+    parser.add_argument("--reserves", type=Path)
     args = parser.parse_args()
     print(
         json.dumps(
-            report(args.source, args.baseline, args.folders, args.variant), indent=2
+            report(
+                args.source, args.baseline, args.folders, args.variant, args.reserves
+            ),
+            indent=2,
         )
     )

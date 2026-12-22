@@ -182,6 +182,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--harbor", default="harbor")
     parser.add_argument("--task", action="append")
+    parser.add_argument("--reserve", action="store_true")
     parser.add_argument(
         "--pip-pin",
         help="one explicit dependency pin for a separate environment variant",
@@ -190,11 +191,16 @@ def main():
     parser.add_argument("--apt-pin", action="append", default=[])
     parser.add_argument("--build-only", action="store_true")
     args = parser.parse_args()
-    tasks = json.loads(Path(__file__).with_name("terminal-tasks.json").read_text())[0][
-        "tasks"
-    ]
+    registry = "terminal-reserve.json" if args.reserve else "terminal-tasks.json"
+    tasks = json.loads(Path(__file__).with_name(registry).read_text())[0]["tasks"]
+    if args.reserve and not args.task:
+        parser.error("explicitly select the next eligible reserve")
     if args.task and set(args.task) - {t["name"] for t in tasks}:
         parser.error("unknown task")
+    if args.reserve:
+        slots = {t["replaces"] for t in tasks if t["name"] in args.task}
+        if len(slots) != len(args.task):
+            parser.error("select at most one reserve per original slot")
     if args.cached_oewn and args.task != ["query-optimize"]:
         parser.error("--cached-oewn requires --task query-optimize")
     if (args.pip_pin or args.apt_pin) and len(args.task or []) != 1:

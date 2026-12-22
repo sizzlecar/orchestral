@@ -208,3 +208,14 @@ python phase_report.py orchestral-terminal receipts.json net-1 net-2 net-tmux ne
 Keep the original eight-task registry and every disqualification. The [replacement list](terminal-reserve.json) was generated before any client trial using the same Terminal-Bench 2.0 source revision and the original 89-task registry order. Match exact category, difficulty, agent, verifier and build timeouts, CPU, memory, storage and GPU requirements. Do not choose by model performance. Restrict replacement to the two tasks that failed unmodified controls. Try only the first candidate per slot unless it is disqualified and the reason is recorded. A diagnostic variant cannot fill its own slot.
 
 To reproduce, check out all task.toml files at the registered commit, then the three reserved task trees. Run `python select_replacements.py PATH_TO_CHECKOUT HARBOR_REGISTRY_JSON` and compare the resulting bytes with `terminal-reserve.json`. Only the registry snapshot and source commit identified in the list should be used. Keep reference scripts and tests on the evaluator host.
+
+Build only the next replacements that match the order above. Use a separate destination tree, and pass the same archive cache to all compared clients where the reference used it.
+
+```sh
+python qualify_terminal.py RESERVE_SOURCE arm-reserve-1 --reserve --build-only \
+  --task sqlite-db-truncate --task nginx-request-logging
+python phase_network.py net-reserve-1 arm-reserve-1/tasks/sqlite-db-truncate \
+  arm-reserve-1/tasks/nginx-request-logging --verifier-cache package-cache
+```
+
+Include `net-reserve-1` among the series passed to `phase_report.py`, add `--reserves RESERVE_SOURCE` and provide both new image JSON files via separate `--variant` arguments. That option supplies image metadata. Only actual additional dependency pins label a build as a dependency variant. The report links each eligible slot to its actual task and requires three matching sets of distinct, successful pytest identities, zero skips and the same counts in both the CTRF report and pytest transcript. Ineligible originals retain their separate records. The selector will not advance past the first replacement without a separate recorded decision.
