@@ -73,3 +73,23 @@ class StudyReceiptsTest(unittest.TestCase):
         self.assertEqual(timing["common"], 16)
         self.assertFalse(timing["p50"]["sufficient"])
         self.assertIsNone(result["orch_vs"]["pi"]["usd_per_delivery_ratio_95"])
+
+    def test_followup_panel_does_not_pool_old_comparisons(self):
+        cases = study.PANELS["followup"]
+        rows = [
+            {
+                "task": name,
+                "arm": arm,
+                "repetition": rep,
+                "turns": [],
+                "ms": 400,
+                "delivered": name != "DX1",
+                "usage": {"usd": 0.01, "uncached": 123},
+            }
+            for name, rep, arm in study.schedule(cases)
+        ]
+        with self.assertRaises(ValueError):
+            compare(rows)
+        summary = compare(rows, cases)["arms"]["orch"]
+        self.assertEqual(summary["delivered"], 15)
+        self.assertEqual(set(summary["per_task"]), set(cases))

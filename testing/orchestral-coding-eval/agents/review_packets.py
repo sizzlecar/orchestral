@@ -83,12 +83,16 @@ def main():
     args = parser.parse_args()
     meta = read(args.root / "plan.json")
     if "cases" in meta:
-        from redraft_study import CASES, schedule
+        from redraft_study import PANELS, schedule
 
-        if meta["cases"] != CASES or meta["order"] != [list(row) for row in schedule()]:
+        cases = PANELS[meta["panel"]]
+
+        if meta["cases"] != cases or meta["order"] != [
+            list(row) for row in schedule(cases)
+        ]:
             raise ValueError("inconsistent development design")
         entries = collect(
-            args.root, CASES, meta["order"], meta["clients"], meta["model"]
+            args.root, cases, meta["order"], meta["clients"], meta["model"]
         )
     else:
         from exercise_receipts import collect as reconcile

@@ -13,8 +13,10 @@ import time
 from pathlib import Path
 
 import yaml
+
 from exercise_receipts import delivered, read
 from exercises import HERE, attempt, practice, save, sha
+from followup_cases import followup
 from score import tally
 
 ROSTER = ("baseline", "pi", "orch", "opencode")
@@ -62,15 +64,19 @@ for name, spec in CASES.items():
         spec.update(id=name, fixture="repo", family="requirements")
 
 
-def schedule():
+PANELS = {"original": CASES, "followup": followup(CASES["DX1"])}
+
+
+def schedule(cases=CASES):
     # Round-robin within each repetition. Every position occurs five times per arm.
     for rep in range(1, 6):
-        for n, name in enumerate(CASES):
+        for n, name in enumerate(cases):
             for j in range(4):
                 yield name, rep, ROSTER[(n + rep - 1 + j) % 4]
 
 
-def manifest(old, new):
+def manifest(old, new, panel="original"):
+    cases = PANELS[panel]
     a, b = read(old), read(new)
     if old.parent != new.parent or a["identities"]["orch"] == b["identities"]["orch"]:
         raise ValueError("use separate builds and a single spending ledger")
@@ -82,11 +88,21 @@ def manifest(old, new):
         raise ValueError("inconsistent environment")
     return {
         "primary": "both turns delivered within limits with intact workspace",
-        "failure": "last provider status incomplete, no delivery after tool use",
+        "failure": (
+            "last provider status incomplete after a fresh follow-up or tool use"
+            if panel == "followup"
+            else "last provider status incomplete, no delivery after tool use"
+        ),
         "content": "judge the four criteria separately, never infer from delivery",
-        "order": list(schedule()),
-        "cases": CASES,
+        "panel": panel,
+        "order": list(schedule(cases)),
+        "cases": cases,
         "source": practice.SUITE["revision"],
+        "config_source": sha(practice.REPO / "configs/orchestral.cli.yaml"),
+        "driver_inputs": {
+            "practice": sha(practice.HERE / "practice.py"),
+            "cargo": sha(HERE / "cargo-config.toml"),
+        },
         "clients": clients,
         "usd_cap": a["cap"],
         "model": a["model"],
@@ -102,13 +118,20 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("old", type=Path)
     parser.add_argument("new", type=Path)
+    parser.add_argument("--panel", choices=PANELS, default="original")
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--registered", type=Path)
     args = parser.parse_args()
     old, new = args.old.resolve(), args.new.resolve()
-    meta = manifest(old, new)
+    meta = manifest(old, new, args.panel)
+    cases = meta["cases"]
     if not args.live:
         print(json.dumps(meta, ensure_ascii=False))
         return
+    if args.panel == "followup" and not args.registered:
+        parser.error("register the follow-up design offline first")
+    if args.registered and read(args.registered) != json.loads(json.dumps(meta)):
+        parser.error("registered plan changed")
     if sys.platform != "darwin" or (old.parent / "ledger.jsonl").exists():
         parser.error("use a fresh macOS campaign")
     os.umask(0o077)
@@ -124,17 +147,17 @@ def main():
     save(output / "plan.json", meta)
     deadline = time.monotonic() + meta["wall_seconds"]
     seen, versions = set(), set()
-    for name, rep, arm in schedule():
+    for name, rep, arm in schedule(cases):
         if time.monotonic() + 1280 > deadline or shutil.disk_usage(output).free < 2**30:
             raise SystemExit("insufficient remaining time or disk")
         settings = old if arm == "baseline" else new
         client = "orch" if arm == "baseline" else arm
         folder = output / f"{name}-{rep}-{arm}"
-        result = attempt(CASES[name], None, folder, settings, client, config)
+        result = attempt(cases[name], None, folder, settings, client, config)
         usage = tally(folder / "meter", len(result["turns"]), meta["model"], seen)
         versions.update(usage["versions"])
         result.update(
-            arm=arm, usage=usage, delivered=delivered(folder, CASES[name], result)
+            arm=arm, usage=usage, delivered=delivered(folder, cases[name], result)
         )
         save(folder / "result.json", result)
         print(name, rep, arm, result["status"], usage["issues"], flush=True)
