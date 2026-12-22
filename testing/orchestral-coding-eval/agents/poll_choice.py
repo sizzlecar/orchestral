@@ -55,12 +55,12 @@ HINTS = {
 }
 
 
-def schedule():
+def schedule(cases=CASES, hints=HINTS):
     return [
         [key, rep + 1, arm]
         for rep in range(5)
-        for i, (key, *_) in enumerate(CASES)
-        for arm in list(HINTS)[:: (-1 if (i + rep) % 2 else 1)]
+        for i, (key, *_) in enumerate(cases)
+        for arm in list(hints)[:: (-1 if (i + rep) % 2 else 1)]
     ]
 
 
@@ -77,6 +77,9 @@ class Capture(http.server.BaseHTTPRequestHandler):
         if self.path != "/v1/responses" or data["model"] != MODEL:
             return self.send_error(400)
         self.server.schemas.append(data["tools"])
+        self.server.system = next(
+            (m["content"] for m in data["input"] if m.get("role") == "system"), ""
+        ).partition("\n\n<environment_context>")[0]
         response, _ = reply(MODEL, 1, [], "done")
         raw = wire(response)
         self.send_response(200)
@@ -86,7 +89,7 @@ class Capture(http.server.BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
 
-def schemas(settings, config):
+def schemas(settings, config, *, system_digest=None):
     opts = json.loads(settings.read_text())
     tools = {k: Path(v) for k, v in opts["tools"].items()}
     if sha(tools["orch"]) != opts["identities"]["orch"]["sha256"]:
@@ -140,7 +143,11 @@ def schemas(settings, config):
             for secret in (str(base).encode(), b"/Users/", b"/private/")
         ):
             raise ValueError("local path in schema")
-        return items
+        if system_digest is None:
+            return items
+        if hashlib.sha256(server.system.encode()).hexdigest() != system_digest:
+            raise ValueError("unexpected system instructions")
+        return items, server.system
 
 
 def request(case, arm, tools):
@@ -217,7 +224,7 @@ def classify(data):
     return ("long" if ms >= 30000 else "short"), ms
 
 
-def run(dest, ledger, body):
+def run(dest, ledger, body, decision=classify):
     dest.mkdir()
     with Meter(
         0,
@@ -227,7 +234,7 @@ def run(dest, ledger, body):
         ledger,
         CAP,
         (1, OUTPUT),
-        [body["input"][0]["content"]],
+        [next(m["content"] for m in body["input"] if m.get("role") == "user")],
     ) as meter:
         thread = threading.Thread(
             target=meter.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True
@@ -244,7 +251,7 @@ def run(dest, ledger, body):
             res = conn.getresponse()
             if res.status != 200:
                 raise ValueError("upstream request failed")
-            result = classify(json.loads(res.read()))
+            result = decision(json.loads(res.read()))
         finally:
             conn.close()
             meter.shutdown()
@@ -261,7 +268,7 @@ def run(dest, ledger, body):
     return row, result
 
 
-def main():
+def arguments():
     ap = argparse.ArgumentParser(description=__doc__)
     for name in ("settings", "config", "output"):
         ap.add_argument(name, type=Path)
@@ -269,6 +276,11 @@ def main():
     args = ap.parse_args()
     os.umask(0o077)
     args.output.mkdir()
+    return args
+
+
+def main():
+    args = arguments()
     tools = schemas(args.settings, args.config)
     prompts = {(c[0], arm): request(c, arm, tools) for c in CASES for arm in HINTS}
     plan = {
@@ -287,6 +299,10 @@ def main():
             for (k, a), v in prompts.items()
         },
     }
+    execute(args, plan, prompts, classify, "ms")
+
+
+def execute(args, plan, prompts, decision, detail_field):
     save(args.output / "plan.json", plan)
     if not args.live:
         return
@@ -295,9 +311,9 @@ def main():
     rows = []
     trials = []
     ledger = args.output / "ledger.jsonl"
-    for name, rep, arm in schedule():
-        row, (label, ms) = run(
-            args.output / f"{name}-{rep}-{arm}", ledger, prompts[name, arm]
+    for name, rep, arm in plan["order"]:
+        row, (label, detail) = run(
+            args.output / f"{name}-{rep}-{arm}", ledger, prompts[name, arm], decision
         )
         rows.append(row)
         for key in ("provider_request_id", "response_id", "id"):
@@ -310,7 +326,7 @@ def main():
                 "repetition": rep,
                 "arm": arm,
                 "choice": label,
-                "ms": ms,
+                detail_field: detail,
                 "input": row["usage"]["input_tokens"],
                 "output": row["usage"]["output_tokens"],
                 "cached": row["usage"]["input_tokens_details"]["cached_tokens"],
@@ -321,7 +337,7 @@ def main():
             args.output / "report.json",
             {**plan, "trials": trials, "estimated_usd": cost},
         )
-        print(name, rep, arm, label, ms, flush=True)
+        print(name, rep, arm, label, flush=True)
 
 
 if __name__ == "__main__":

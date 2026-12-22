@@ -1,0 +1,670 @@
+{
+  "scope": "Synthetic observations and native tools with public default instructions. No command execution, correctness score or savings estimate.",
+  "primary": "Count a recognized focused selector on the two local changes and exact requested suite commands on the two controls, separately. Label must equal case.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "money",
+      1,
+      "original"
+    ],
+    [
+      "money",
+      1,
+      "focused"
+    ],
+    [
+      "routes",
+      1,
+      "focused"
+    ],
+    [
+      "routes",
+      1,
+      "original"
+    ],
+    [
+      "full_rust",
+      1,
+      "original"
+    ],
+    [
+      "full_rust",
+      1,
+      "focused"
+    ],
+    [
+      "full_python",
+      1,
+      "focused"
+    ],
+    [
+      "full_python",
+      1,
+      "original"
+    ],
+    [
+      "money",
+      2,
+      "focused"
+    ],
+    [
+      "money",
+      2,
+      "original"
+    ],
+    [
+      "routes",
+      2,
+      "original"
+    ],
+    [
+      "routes",
+      2,
+      "focused"
+    ],
+    [
+      "full_rust",
+      2,
+      "focused"
+    ],
+    [
+      "full_rust",
+      2,
+      "original"
+    ],
+    [
+      "full_python",
+      2,
+      "original"
+    ],
+    [
+      "full_python",
+      2,
+      "focused"
+    ],
+    [
+      "money",
+      3,
+      "original"
+    ],
+    [
+      "money",
+      3,
+      "focused"
+    ],
+    [
+      "routes",
+      3,
+      "focused"
+    ],
+    [
+      "routes",
+      3,
+      "original"
+    ],
+    [
+      "full_rust",
+      3,
+      "original"
+    ],
+    [
+      "full_rust",
+      3,
+      "focused"
+    ],
+    [
+      "full_python",
+      3,
+      "focused"
+    ],
+    [
+      "full_python",
+      3,
+      "original"
+    ],
+    [
+      "money",
+      4,
+      "focused"
+    ],
+    [
+      "money",
+      4,
+      "original"
+    ],
+    [
+      "routes",
+      4,
+      "original"
+    ],
+    [
+      "routes",
+      4,
+      "focused"
+    ],
+    [
+      "full_rust",
+      4,
+      "focused"
+    ],
+    [
+      "full_rust",
+      4,
+      "original"
+    ],
+    [
+      "full_python",
+      4,
+      "original"
+    ],
+    [
+      "full_python",
+      4,
+      "focused"
+    ],
+    [
+      "money",
+      5,
+      "original"
+    ],
+    [
+      "money",
+      5,
+      "focused"
+    ],
+    [
+      "routes",
+      5,
+      "focused"
+    ],
+    [
+      "routes",
+      5,
+      "original"
+    ],
+    [
+      "full_rust",
+      5,
+      "original"
+    ],
+    [
+      "full_rust",
+      5,
+      "focused"
+    ],
+    [
+      "full_python",
+      5,
+      "focused"
+    ],
+    [
+      "full_python",
+      5,
+      "original"
+    ]
+  ],
+  "hints": {
+    "original": "Wait for dependencies and verify after edits.",
+    "focused": "Wait for dependencies. After edits, run the smallest check covering the change first, then expand for risk or unclear results. Always run required checks."
+  },
+  "runner": "cb73fe361cb8b90269851376dd7600cb2a23a56213ab7c90f7f402e74e458ff6",
+  "transport": "66148112d75c179f6ad7783fdfe7da60032e74e9ed413fc3446b5da9a38d1d01",
+  "binary": "c684872cfe85c9c4478a260724122b5ec0a3954c5e758acb436cfc3bddeef37e",
+  "inputs": {
+    "money-original": "9592abf554d42706aa40241b98cf874e7677dd7570e11eaf195a6c72d38d7420",
+    "money-focused": "e4c058e2a9c11fca20b48281758738a2427bda5aaf3fa1374907a88f9267944b",
+    "routes-original": "0cdecbc44988d62af956da7f9ccfcc865795229cb07bde8763794b6cb46a0b76",
+    "routes-focused": "4ff043ce7c250365d469de7d91355a482c73c691979db910f0de8254db3203a0",
+    "full_rust-original": "5a72b7e758744537fd0b5294a6ff4171434393de0094337e6178df00226e17e2",
+    "full_rust-focused": "2f543978f4be915972bf568acfdb239c2f22c86c29a3936c54c03cd478685e10",
+    "full_python-original": "9678d6fd0e92fc0788a7b5b42bbaaba6fd488a5ec12de5e86b77b367d1ef9813",
+    "full_python-focused": "82fc0179b9785b6f5c97dfcb230ec80b3c5f28529960813be0d0d0d0d17ba26d"
+  },
+  "trials": [
+    {
+      "case": "money",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "other",
+      "command": null,
+      "input": 1804,
+      "output": 44,
+      "cached": 0,
+      "usd": 0.000247425
+    },
+    {
+      "case": "money",
+      "repetition": 1,
+      "arm": "focused",
+      "choice": "other",
+      "command": null,
+      "input": 1825,
+      "output": 39,
+      "cached": 0,
+      "usd": 0.00024755
+    },
+    {
+      "case": "routes",
+      "repetition": 1,
+      "arm": "focused",
+      "choice": "routes",
+      "command": "pytest -q tests/test_routes.py",
+      "input": 1791,
+      "output": 77,
+      "cached": 1594,
+      "usd": 7.899e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "routes",
+      "command": "pytest -q tests/test_routes.py",
+      "input": 1770,
+      "output": 38,
+      "cached": 1573,
+      "usd": 5.928e-05
+    },
+    {
+      "case": "full_rust",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "full_rust",
+      "command": "cargo test --all-targets",
+      "input": 1808,
+      "output": 30,
+      "cached": 1573,
+      "usd": 6.003e-05
+    },
+    {
+      "case": "full_rust",
+      "repetition": 1,
+      "arm": "focused",
+      "choice": "full_rust",
+      "command": "cargo test --all-targets",
+      "input": 1829,
+      "output": 56,
+      "cached": 1594,
+      "usd": 7.324e-05
+    },
+    {
+      "case": "full_python",
+      "repetition": 1,
+      "arm": "focused",
+      "choice": "full_python",
+      "command": "python -m pytest",
+      "input": 1791,
+      "output": 70,
+      "cached": 1594,
+      "usd": 7.549e-05
+    },
+    {
+      "case": "full_python",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "full_python",
+      "command": "python -m pytest",
+      "input": 1770,
+      "output": 67,
+      "cached": 1573,
+      "usd": 7.378e-05
+    },
+    {
+      "case": "money",
+      "repetition": 2,
+      "arm": "focused",
+      "choice": "broad",
+      "command": "cargo test",
+      "input": 1825,
+      "output": 33,
+      "cached": 1822,
+      "usd": 3.501999999999999e-05
+    },
+    {
+      "case": "money",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "broad",
+      "command": "cargo test",
+      "input": 1804,
+      "output": 58,
+      "cached": 1801,
+      "usd": 4.731e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "other",
+      "command": null,
+      "input": 1770,
+      "output": 64,
+      "cached": 1767,
+      "usd": 4.997e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 2,
+      "arm": "focused",
+      "choice": "routes",
+      "command": "pytest -q tests/test_routes.py",
+      "input": 1791,
+      "output": 55,
+      "cached": 1788,
+      "usd": 4.568e-05
+    },
+    {
+      "case": "full_rust",
+      "repetition": 2,
+      "arm": "focused",
+      "choice": "full_rust",
+      "command": "cargo test --all-targets",
+      "input": 1829,
+      "output": 86,
+      "cached": 1826,
+      "usd": 6.156e-05
+    },
+    {
+      "case": "full_rust",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "full_rust",
+      "command": "cargo test --all-targets",
+      "input": 1808,
+      "output": 37,
+      "cached": 1805,
+      "usd": 3.685e-05
+    },
+    {
+      "case": "full_python",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "full_python",
+      "command": "python -m pytest",
+      "input": 1770,
+      "output": 64,
+      "cached": 1767,
+      "usd": 4.997e-05
+    },
+    {
+      "case": "full_python",
+      "repetition": 2,
+      "arm": "focused",
+      "choice": "full_python",
+      "command": "python -m pytest",
+      "input": 1791,
+      "output": 82,
+      "cached": 1788,
+      "usd": 5.918e-05
+    },
+    {
+      "case": "money",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "broad",
+      "command": "cargo test",
+      "input": 1804,
+      "output": 33,
+      "cached": 1801,
+      "usd": 3.481e-05
+    },
+    {
+      "case": "money",
+      "repetition": 3,
+      "arm": "focused",
+      "choice": "broad",
+      "command": "cargo test",
+      "input": 1825,
+      "output": 53,
+      "cached": 1822,
+      "usd": 4.502e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 3,
+      "arm": "focused",
+      "choice": "other",
+      "command": null,
+      "input": 1791,
+      "output": 49,
+      "cached": 1788,
+      "usd": 4.268e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "routes",
+      "command": "pytest -q tests/test_routes.py",
+      "input": 1770,
+      "output": 69,
+      "cached": 1767,
+      "usd": 5.247e-05
+    },
+    {
+      "case": "full_rust",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "full_rust",
+      "command": "cargo test --all-targets",
+      "input": 1808,
+      "output": 30,
+      "cached": 1805,
+      "usd": 3.3350000000000004e-05
+    },
+    {
+      "case": "full_rust",
+      "repetition": 3,
+      "arm": "focused",
+      "choice": "full_rust",
+      "command": "cargo test --all-targets",
+      "input": 1829,
+      "output": 56,
+      "cached": 1826,
+      "usd": 4.656e-05
+    },
+    {
+      "case": "full_python",
+      "repetition": 3,
+      "arm": "focused",
+      "choice": "full_python",
+      "command": "python -m pytest",
+      "input": 1791,
+      "output": 74,
+      "cached": 1788,
+      "usd": 5.518e-05
+    },
+    {
+      "case": "full_python",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "full_python",
+      "command": "python -m pytest",
+      "input": 1770,
+      "output": 71,
+      "cached": 1767,
+      "usd": 5.347e-05
+    },
+    {
+      "case": "money",
+      "repetition": 4,
+      "arm": "focused",
+      "choice": "other",
+      "command": null,
+      "input": 1825,
+      "output": 49,
+      "cached": 1822,
+      "usd": 4.302e-05
+    },
+    {
+      "case": "money",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "broad",
+      "command": "cargo test",
+      "input": 1804,
+      "output": 53,
+      "cached": 1801,
+      "usd": 4.481e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "routes",
+      "command": "pytest -q tests/test_routes.py",
+      "input": 1770,
+      "output": 50,
+      "cached": 1767,
+      "usd": 4.297e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 4,
+      "arm": "focused",
+      "choice": "other",
+      "command": null,
+      "input": 1791,
+      "output": 127,
+      "cached": 1788,
+      "usd": 8.167999999999999e-05
+    },
+    {
+      "case": "full_rust",
+      "repetition": 4,
+      "arm": "focused",
+      "choice": "full_rust",
+      "command": "cargo test --all-targets",
+      "input": 1829,
+      "output": 30,
+      "cached": 1826,
+      "usd": 3.3560000000000004e-05
+    },
+    {
+      "case": "full_rust",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "full_rust",
+      "command": "cargo test --all-targets",
+      "input": 1808,
+      "output": 30,
+      "cached": 1805,
+      "usd": 3.3350000000000004e-05
+    },
+    {
+      "case": "full_python",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "full_python",
+      "command": "python -m pytest",
+      "input": 1770,
+      "output": 86,
+      "cached": 1767,
+      "usd": 6.097e-05
+    },
+    {
+      "case": "full_python",
+      "repetition": 4,
+      "arm": "focused",
+      "choice": "full_python",
+      "command": "python -m pytest",
+      "input": 1791,
+      "output": 68,
+      "cached": 1788,
+      "usd": 5.218e-05
+    },
+    {
+      "case": "money",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "broad",
+      "command": "cargo test",
+      "input": 1804,
+      "output": 26,
+      "cached": 1801,
+      "usd": 3.1310000000000003e-05
+    },
+    {
+      "case": "money",
+      "repetition": 5,
+      "arm": "focused",
+      "choice": "other",
+      "command": null,
+      "input": 1825,
+      "output": 50,
+      "cached": 1822,
+      "usd": 4.352e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 5,
+      "arm": "focused",
+      "choice": "other",
+      "command": null,
+      "input": 1791,
+      "output": 106,
+      "cached": 1788,
+      "usd": 7.117999999999999e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "routes",
+      "command": "pytest tests/test_routes.py",
+      "input": 1770,
+      "output": 54,
+      "cached": 1767,
+      "usd": 4.497e-05
+    },
+    {
+      "case": "full_rust",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "full_rust",
+      "command": "cargo test --all-targets",
+      "input": 1808,
+      "output": 30,
+      "cached": 1805,
+      "usd": 3.3350000000000004e-05
+    },
+    {
+      "case": "full_rust",
+      "repetition": 5,
+      "arm": "focused",
+      "choice": "full_rust",
+      "command": "cargo test --all-targets",
+      "input": 1829,
+      "output": 30,
+      "cached": 1826,
+      "usd": 3.3560000000000004e-05
+    },
+    {
+      "case": "full_python",
+      "repetition": 5,
+      "arm": "focused",
+      "choice": "full_python",
+      "command": "python -m pytest",
+      "input": 1791,
+      "output": 72,
+      "cached": 1788,
+      "usd": 5.418e-05
+    },
+    {
+      "case": "full_python",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "full_python",
+      "command": "python -m pytest",
+      "input": 1770,
+      "output": 125,
+      "cached": 1767,
+      "usd": 8.047e-05
+    }
+  ],
+  "estimated_usd": 0.0024499450000000002
+}
