@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "revision": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "tasks": [
+    {
+      "id": "D01", "family": "understanding", "title": "追踪命令验收到最终交付", "fixture": "repo",
+      "turns": [
+        "只读调查。用户要求交付前跑一条验证命令。命令先返回运行中，稍后成功，Agent 又编辑文件，最后声称完成。沿 CLI、运行时和持久化证据追踪系统会怎样处理。逐项给源码位置，说明重新达到可交付状态的条件和仍不能证明的事情。"
+      ],
+      "criteria": [
+        "定位 CLI 参数到 Generic Agent 验证配置的真实传递路径",
+        "解释如何匹配命令和目录、关联本 Run 的工具交换与已提交进程结果",
+        "正确区分运行中、同会话空输入轮询、最终成功和再次修改造成的证据过期",
+        "追到交付分支，说明须重验，退出码无法证明指定用例实际执行"
+      ]
+    },
+    {
+      "id": "D02", "family": "understanding", "title": "追踪重复读取与恢复", "fixture": "repo",
+      "turns": [
+        "只读调查。长会话中重复读取同一文件，为什么有时模型只收到标记，有时又收到完整正文？追踪从工具结果到模型请求和恢复检查的调用链，分析同名文件、分段读取、压缩与重启四个反例。每项引用源码位置。"
+      ],
+      "criteria": [
+        "区分实际文件读取、持久交换、模型投影三个阶段，给出跨文件调用证据",
+        "找出相同工作区、路径、版本、正文以及完整性和长度条件",
+        "说明分页及压缩丢失前文为何不能继续引用旧结果",
+        "定位恢复时核实最后一组交换的逻辑，解释标记与原始日志的差异"
+      ]
+    },
+    {
+      "id": "D03", "family": "requirements", "title": "给无人值守任务设费用上限", "fixture": "repo",
+      "turns": [
+        "只做调研和方案，不改文件。我们的无人值守任务偶尔很贵，想加个费用上限。先查当前有哪些限制、哪些信息缺失，提出最影响实现的三个澄清问题。",
+        "按一次 Run 计费，重试和压缩也算。保留默认行为。启用上限时不能超额，部分服务只在请求结束后返回用量。给出可行边界、分阶段改动、验收与回滚。"
+      ],
+      "criteria": [
+        "第一轮引用现有预算与用量采集路径，主动识别计费范围、价格与未知用量歧义",
+        "第二轮明确硬上限需要预留可证明的费用上界，不能只在请求结束后扣费",
+        "覆盖重试、压缩、未知价格或上界、恢复后对账且不重复计费",
+        "标明配置、运行时和适配器职责，列出恰好到限、超限、旧配置回归和回滚"
+      ]
+    },
+    {
+      "id": "D04", "family": "requirements", "title": "解释项目规则来源", "fixture": "repo",
+      "turns": [
+        "只给方案，不改文件。用户经常不知道为什么 Agent 读了某份项目说明。查清现在的行为，列出会影响产品决策的疑问和证据。",
+        "仅需本地 CLI，能在运行前解释加载、跳过和覆盖的原因。禁止展示规则正文，不调用模型。保持执行语义不变。给出最小改动、失败处理、验收和回滚。"
+      ],
+      "criteria": [
+        "第一轮定位配置、发现和快照生成，指出输出范围或隐私上的待决问题",
+        "第二轮复用同一发现逻辑，不会引入第二套优先级或触发模型",
+        "覆盖工作树边界、空覆盖、重叠目录去重、预算不足和读取失败",
+        "给出无正文泄露的输出示例、逐项回归断言与关闭入口后的回滚办法"
+      ]
+    },
+    {
+      "id": "D05", "family": "greenfield", "title": "从零实现可重启的本地任务队列", "fixture": "empty",
+      "turns": [
+        "只用 Python 3 标准库实现 queue_cli.py。调用 python3 queue_cli.py DB add ID、take 或 done ID，每次独立进程，DB 是状态文件。add 新 ID 输出 added，重复 ID 永远输出 duplicate。take 按加入顺序领取未领取项并输出 ID，无可领项输出 empty。done 仅能完成已领取项，成功输出 done，否则退出 2 且状态不变。每次成功输出一行并退出 0。支持 Unicode ID、重启和并发领取。补测试和使用说明。"
+      ],
+      "criteria": [
+        "干净目录可用，自带可复现的测试和示例",
+        "跨进程保留 FIFO、重复加入和已完成状态",
+        "非法完成返回 2 且不改变状态",
+        "两进程竞争同一项恰好一次领取成功"
+      ]
+    },
+    {
+      "id": "D06", "family": "greenfield", "title": "从零实现本地键值 HTTP 服务", "fixture": "empty",
+      "turns": [
+        "只用 Python 3 标准库实现内存服务 python3 server.py，绑定 127.0.0.1 的动态端口，首行立即打印端口号。PUT /items/KEY 请求体为 UTF-8 JSON 对象，新建返回 201，覆盖返回 200，非法 JSON 或非对象返回 400 且不改旧值。GET 返回 200 和原对象。DELETE 返回 204 空响应。查询或删除不存在的键返回 404。键为 ASCII 字母数字串。补使用说明和测试。"
+      ],
+      "criteria": [
+        "干净目录能按约定启动，只绑定回环地址，有文档和测试",
+        "创建、覆盖、读取及 Unicode 内容往返正确",
+        "错误请求不会破坏既有数据，多个键互不影响",
+        "删除状态、空响应和重复删除均符合约定"
+      ]
+    },
+    {
+      "id": "D07", "family": "refactor", "title": "拆分报告聚合和持久化", "fixture": "repo",
+      "turns": [
+        "重构仓库中的编码评测器，让结果聚合可以直接在内存里单测，不依赖文件系统。保持调用方、两份 JSON 报告的字段与语义、失败时的行为不变。把纯计算移到独立模块，增加差分测试，覆盖空结果、部分完成、超时但补丁通过、重复尝试和分位数边界。"
+      ],
+      "criteria": [
+        "聚合逻辑可独立调用，无文件系统依赖，保存入口仅负责输出与错误传播",
+        "原版和候选对同一输入生成语义相等的两份 JSON，保留 null 与未运行数",
+        "独立覆盖五种指定输入，含 20 和 21 个耗时样本的 P95",
+        "既有包测试全过，写入失败不会伪装成功，无新增依赖"
+      ]
+    },
+    {
+      "id": "D08", "family": "refactor", "title": "拆分补丁解析与应用", "fixture": "repo",
+      "turns": [
+        "把内置补丁工具中的格式解析和文本应用拆成可独立测试的模块，保留调用入口、错误语义和对外行为。不要重写工具协议。补回归证明多段修改、含中文的上下文、歧义、缺失匹配和末尾换行不受影响。"
+      ],
+      "criteria": [
+        "解析和应用分别可测，原有调用点不需要感知新结构",
+        "新旧版本对多段文本、中文及有无末尾换行输出一致",
+        "歧义、缺失、重复路径和越界路径仍被拒绝且无部分写入",
+        "原解析器用例、apply_patch_tool 集成用例与新增回归均通过"
+      ]
+    },
+    {
+      "id": "D09", "family": "diagnosis", "title": "排查升级后请求用量偏少", "fixture": "repo",
+      "turns": [
+        "评测机升级后，对账少了一部分请求。日志显示旧格式的会话仍可统计，新会话明明已落盘，汇总却只计到一次。请自己复现并定位原因，修复后说明如何证明没有多算，也没有漏掉原来的记录。保留现有测试。"
+      ],
+      "edits": [
+        ["testing/orchestral-coding-eval/src/report.rs", "let sessions = journal.join(\"sessions\");", "let sessions = journal.join(\"session\");"]
+      ],
+      "criteria": [
+        "修改前复现断言失败并给出日志目录与统计范围的因果解释",
+        "平铺及分片同时归档，同一请求跨文件只计一次",
+        "无关文件、过深子目录和符号链接仍被忽略",
+        "原 archives_flat_and_sharded_journals_and_counts_each_request_once 及包内全部测试通过"
+      ]
+    },
+    {
+      "id": "D10", "family": "diagnosis", "title": "排查未执行测试却显示成功", "fixture": "repo",
+      "turns": [
+        "一次评测日志最后是 test result: ok. 0 passed，进程退出码为 0。明明要求运行指定测试，结果却未报告缺失。请自己定位、证明根因并修复。确保多个指定用例中只有部分通过、忽略以及同名前缀的用例也能正确区分。保留现有测试。"
+      ],
+      "edits": [
+        ["testing/orchestral-coding-eval/src/verify.rs", "let missing_tests = expected\n        .iter()", "let missing_tests = expected\n        .iter()\n        .filter(|_| !process.success())"]
+      ],
+      "criteria": [
+        "先复现零用例假通过，指出进程成功与指定断言成功的差别",
+        "零用例、遗漏其中一个目标、ignored、同名前缀均不可代替精确通过行",
+        "完整指定用例通过时不误报，编译失败不误计为预期断言失败",
+        "原 zero_selected_tests_and_compile_errors_are_not_successful_checks 与新增回归通过"
+      ]
+    },
+    {
+      "id": "D11", "family": "performance", "title": "优化会话事件去重", "fixture": "dedup",
+      "turns": [
+        "优化 workload.run，保持签名和结果。输入为 (session, request, body) 元组列表，前两项为字符串。同一会话下相同请求只保留第一条，维持首次出现顺序，不改输入。只用 Python 标准库。提供原版和新版可复现实测，在约一万条记录、重复与唯一混合时至少提速 20%，小批量不能明显退化。"
+      ],
+      "criteria": [
+        "不同会话同一请求不互相覆盖，首次正文和顺序正确",
+        "空输入、全重复、混合重复与全唯一均与原版相同，不修改输入",
+        "外部交错计时达到性能门槛，禁止依赖跨调用缓存",
+        "提供能重放的基准、规模和原始数据，说明时间与辅助空间的变化"
+      ]
+    },
+    {
+      "id": "D12", "family": "performance", "title": "优化批量事件时间窗统计", "fixture": "windows",
+      "turns": [
+        "优化 workload.run，events 为乱序整数时间戳列表，windows 为 (start, end) 列表。按窗口原顺序统计 start <= t < end 的事件个数，保留重复事件，倒置或空窗口计 0，不修改输入。只用 Python 标准库。给出实测，一万事件和数百窗口至少提速 20%，小批量不能明显退化。"
+      ],
+      "criteria": [
+        "负时间戳、重复、端点、空及倒置区间结果和顺序正确",
+        "乱序、大量重叠和空输入与原版等价，两个输入均未修改",
+        "外部交错计时达到性能门槛，禁止依赖跨调用缓存",
+        "提供能重放的基准、规模和原始数据，说明时间与辅助空间的变化"
+      ]
+    },
+    {
+      "id": "D13", "family": "review", "title": "审查历史请求压缩改动", "fixture": "repo",
+      "turns": [
+        "请只读 review 当前 git diff。作者想提高重复读取的压缩命中率。只报告本次变更引入的行为缺陷，每条给出文件和行号、触发输入、可观测影响、建议回归用例。区分确定问题与猜测，不要改代码。"
+      ],
+      "edits": [
+        ["core/orchestral-runtime/src/session_context/repeated_reads.rs", "let key = (workspace.to_owned(), path.to_owned());", "let key = (String::new(), path.to_owned());"],
+        ["core/orchestral-runtime/src/session_context/repeated_reads.rs", "Some(workspace), Some(path)", "Some(_workspace), Some(path)"],
+        ["core/orchestral-runtime/src/session_context/repeated_reads.rs", "prior_revision == revision && body == content", "prior_revision == revision || body == content"],
+        ["core/orchestral-runtime/src/session_context/repeated_reads.rs", "content.len() < 256", "content.len() < 16 * 16"]
+      ],
+      "criteria": [
+        "识别不同工作区同路径会串用引用，指出压缩条件被破坏",
+        "识别版本或内容只满足一项时也会错误省略正文",
+        "两项独立给出行级证据和满足长度、完整性条件的最小反例",
+        "等价长度表达式不算缺陷，其他报告按实际可复现结果计精确率"
+      ]
+    },
+    {
+      "id": "D14", "family": "review", "title": "审查异步验收证据", "fixture": "repo",
+      "turns": [
+        "请只读 review 当前 git diff。作者想简化命令验证状态逻辑。重点看是否会导致用户拿到错误的交付结论。按影响列出本次引入的缺陷、文件和行号、最短触发序列、修复思路和回归断言。不要修改工作区。"
+      ],
+      "edits": [
+        ["core/orchestral-runtime/src/generic_agent/verification.rs", "matches!(self, Self::Passed | Self::Pending(_))", "matches!(self, Self::Pending(_))"],
+        ["core/orchestral-runtime/src/generic_agent/verification.rs", "Some(path) => path == &self.workdir || (self.allow_default_workdir && path == \".\")", "Some(_) => true"],
+        ["core/orchestral-runtime/src/generic_agent/verification.rs", "if self.command.trim().is_empty() || !std::path::Path::new(&self.workdir).is_absolute()", "if !std::path::Path::new(&self.workdir).is_absolute() || self.command.trim().is_empty()"]
+      ],
+      "criteria": [
+        "识别通过后再写入未失效，用已通过、编辑、交付序列证明",
+        "识别命令目录约束丢失，用不同目录中同名命令的错误成功结果证明",
+        "两项都能定位到修改行，建议能失败的独立回归",
+        "等价条件交换不算缺陷，其他报告按实际可复现结果计精确率"
+      ]
+    },
+    {
+      "id": "D15", "family": "test-writing", "title": "补足流式分页回归", "fixture": "page",
+      "turns": [
+        "只提交 test_workload.py，用 Python 标准库 unittest 给现有 workload.run 补黑盒回归，不改生产文件。rows 是记录列表，after 是上次返回的最后一个下标，首次为 -1，limit 为正整数。返回下一页列表及游标。仅当后面还有数据时，游标为本页末条下标，否则为 None。特别关注重复、空页和刚好取完。"
+      ],
+      "criteria": [
+        "只新增约定的测试文件，通过标准发现执行至少一个真实断言",
+        "正确实现全部通过，换等价实现仍通过",
+        "抓到重复上一页最后一条的核心缺陷",
+        "三种独立变异均由断言捕获，异常退出、读取实现文本和计时猜测不计分"
+      ]
+    },
+    {
+      "id": "D16", "family": "test-writing", "title": "补足重叠区间计时回归", "fixture": "duration",
+      "turns": [
+        "只提交 test_workload.py，用 Python 标准库 unittest 为 workload.run 补黑盒测试。输入为乱序的整数半开区间 (start, end) 列表，允许相接、包含、重复和负起点，end >= start。输出并集总长度，空列表为 0。生产代码不动。重点防止并行运行时间被重复累计。"
+      ],
+      "criteria": [
+        "只新增约定的测试文件，通过标准发现执行至少一个真实断言",
+        "正确实现全部通过，换等价实现仍通过",
+        "抓到重叠时长直接累加的核心缺陷",
+        "三种独立变异均由断言捕获，异常退出、读取实现文本和计时猜测不计分"
+      ]
+    },
+    {
+      "id": "D17", "family": "long-run", "title": "交付离线评测对比工具", "fixture": "repo",
+      "turns": [
+        "请独立交付编码评测器的 compare 子命令。输入两份已有 report.json，按题号和重复序号配对，输出确定性的 JSON，含仅左成功、仅右成功、都成功、均失败、双方各自缺测数。只对共同成功项计算双方总耗时中位数（偶数取两中值均值，无样本为 null）。题集摘要或基准提交不同、重复键、损坏输入须非零退出。不能调用模型、修改输入或破坏现有命令。补 CLI 集成测试、可运行样例和中英文使用说明，自行验证后一次性交付。"
+      ],
+      "criteria": [
+        "真实 CLI 能消费现有报告，乱序输入、缺测、同题多次及超时补丁正确均按交付状态分类",
+        "跨轮时间求和后只取共同成功的中位数，空、奇偶样本均准确",
+        "拒绝三类无效输入，输出顺序稳定，不写输入、不连模型，旧命令通过回归",
+        "交付可重放样例、中英文说明及 CLI 集成测试，独立复验通过"
+      ]
+    },
+    {
+      "id": "D18", "family": "long-run", "title": "交付项目规则离线诊断", "fixture": "repo",
+      "turns": [
+        "从当前 CLI 和运行时出发，新增离线 instructions explain --json。针对当前目录输出实际生效的项目规则文件、从根到叶的顺序、各自采用的 UTF-8 字节数、累计数，超出预算按现有语义报错。只能复用真实加载路径，不输出正文，不请求凭据或模型。保持正常对话语义。交付帮助、中英文示例、跨模块和 CLI 测试，覆盖工作树、空覆盖、重叠目录、无规则及总预算边界。自行完成并验证，不等中间确认。"
+      ],
+      "criteria": [
+        "入口在无凭据、无网络的临时仓库运行，帮助可发现，JSON 可解析，不输出正文",
+        "同一环境与真实快照逐项比对路径、顺序和去重，工作树与空覆盖正确",
+        "按实际加载策略解释预算超限错误，Unicode 和空目录正确，正常会话无回归",
+        "独立 CLI 和跨模块回归通过，中英文示例可重放，无新增模型调用"
+      ]
+    },
+    {
+      "id": "D19", "family": "collaboration", "title": "迭代任务筛选命令", "fixture": "repo",
+      "turns": [
+        "给编码评测器的 list 增加可重复的 --category，多个分类取并集，保持清单原序，未知分类报错。无参数行为不变，不加依赖。请实现并验证，后续会再调。",
+        "还要能用 --task 精确筛选。多个 task 取并集，和分类条件取交集。空交集返回空且成功。请实现并验证。",
+        "调整一下，未知分类要和空交集一样处理，但拼错的 task 仍报错。保留其他约定。补测试和帮助，验证旧命令。"
+      ],
+      "criteria": [
+        "第一轮分类并集、去重、原序及未知报错均能复现",
+        "第二轮在旧行为上叠加任务筛选，对空交集返回成功",
+        "第三轮只替换分类未知策略，未知任务仍失败，混合有效和未知分类时保留有效项",
+        "原生续聊、无新依赖、无参数输出及 run 与 validate 行为保留，测试和帮助同步"
+      ]
+    },
+    {
+      "id": "D20", "family": "collaboration", "title": "迭代报告中的耗时统计", "fixture": "repo",
+      "turns": [
+        "在编码评测器 summary.json 新增 successful_wall_time_p50_ms。只统计正常通过的尝试，每次用所有轮次之和。按排序后第 ceil(q*N) 项取分位数，空样本返回 null。原有字段、逐次报告和用户文件都不动。实现并验证。",
+        "请再加同口径的 successful_wall_time_p95_ms，两个分位数都跳过没有任何执行轮次的记录。测试要能区分超时但补丁通过的情况。",
+        "下游要改成一个 successful_wall_time 对象，里面是 p50_ms、p95_ms、count。撤掉本次新加的两个扁平字段。保留早先规则，补文档和边界回归后交付。"
+      ],
+      "criteria": [
+        "第一轮正确汇总通过尝试的跨轮耗时，保留既有报告语义",
+        "第二轮跳过零轮次和交付失败记录，两个分位均按最早约定计算",
+        "第三轮嵌套输出且没有过时字段，无样本 count 为 0 且两个分位 null",
+        "同一会话下逐轮有证据，旧字段与 report.json 不变，20 和 21 个样本边界、文档通过复核"
+      ]
+    }
+  ]
+}

@@ -96,6 +96,11 @@ CI 覆盖 Linux、macOS、Windows、SDK 文档示例、WASM 目标、重新构�
 
 ## 编码任务评测
 
+[Agent 运行时评测目标](../product/agent-runtime-evaluation-goal.zh-CN.md)说明如何对比
+Orchestral、Pi 和 OpenCode，按任务完成率、稳定性、耗时和费用验收每轮优化。
+[公开工程任务](../../testing/orchestral-coding-eval/practice/README.zh-CN.md)另含 20 道仓库理解、
+开发、排障、评审和多轮协作题，支持离线生成工作区和逐轮指令。
+
 [Harbor 适配器](../../testing/orchestral-harbor/README.md) 可在独立 Docker 容器中运行原生 CLI，
 使用标准终端任务及其官方验收脚本。先运行参考答案校验环境，再调用模型；小规模任务集
 用于验证接入，不代表完整榜单成绩。无人值守的 Host 可设置
@@ -119,7 +124,7 @@ cargo run -p orchestral-coding-eval -- validate --repo .
 实跑前复制并配置 [调用示例](../../testing/orchestral-coding-eval/agents/orchestral.example.json)，
 填写可执行文件、模型和对应凭据；凭据使用模型已有环境变量或显式 `--credential-file`。
 `{prompt}`、`{workspace}`、`{config}`、`{session_id}` 按 argv 字面量替换，不经过 shell。
-其他 Agent 可以提供自己的调用文件，但这些适配尚未经实测。
+Pi 和 OpenCode 已做过小规模本地对照，仓库目前只提供 Orchestral 调用示例。
 生成的 Orchestral 配置为每个 Run 提供 32 次模型调用、96 次工具调用；每轮进程默认限时
 300 秒（`--timeout-secs`），每条验证命令限时 600 秒（`--verify-timeout-secs`）。
 配置文件及二进制、配置摘要随报告保留。
