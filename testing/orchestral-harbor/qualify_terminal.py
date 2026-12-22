@@ -31,7 +31,11 @@ def tree_hash(task):
     return hashlib.sha256(json.dumps(records).encode()).hexdigest()
 
 
-def build(source, output, task):
+OEWN_URL = "https://huggingface.co/datasets/pimpalgaonkar/terminalbench-sqlite-db/resolve/84e42d43436afd2c21b4d3f94c05383fd3a6f78e/oewn.sqlite"
+OEWN_SHA256 = "89eab7555b6b86a74b8e0ee5a7db7beec0b2575a45cd2b22fe132eae79f5ad5a"
+
+
+def build(source, output, task, pin=None, cached_oewn=None):
     name = task["name"]
     original = source / name
     target = output / "tasks" / name
@@ -42,6 +46,26 @@ def build(source, output, task):
     text = (env / "Dockerfile").read_text()
     (base,) = re.findall(r"^FROM (\S+)$", text, flags=re.MULTILINE)
     pinned = text.replace("FROM " + base, "FROM " + BASES[base], 1)
+    if cached_oewn:
+        # Offline transport only. The digest comes from the LFS pointer at
+        # the revision in the upstream Dockerfile, not the downloaded copy.
+        fetch = f'RUN curl -L -o /app/oewn.sqlite "{OEWN_URL}"'
+        if pinned.splitlines().count(fetch) != 1:
+            raise ValueError("unexpected database source")
+        with (env / "oewn.sqlite").open("xb") as dest:
+            dest.write(cached_oewn.read_bytes())
+        if hashlib.sha256((env / "oewn.sqlite").read_bytes()).hexdigest() != OEWN_SHA256:
+            raise ValueError("cached database differs from the pinned LFS object")
+        pinned = pinned.replace(fetch, "COPY oewn.sqlite /app/oewn.sqlite")
+    if pin:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*==[0-9]+(?:\.[0-9]+)*", pin):
+            raise ValueError("expected a single numeric package version")
+        # Resolve an unpinned dependency at install time for every client,
+        # including the oracle. Never edit the solver, tests or task budgets.
+        pinned += (
+            f"\nRUN echo '{pin}' > /opt/evaluation-constraints.txt\n"
+            "ENV PIP_CONSTRAINT=/opt/evaluation-constraints.txt\n"
+        )
     config = target / "task.toml"
     old = tomllib.loads(config.read_text())
     tag = f"orcheval-local/{name}:arm64-{hashlib.sha256(pinned.encode()).hexdigest()[:12]}"
@@ -75,6 +99,8 @@ def build(source, output, task):
         raise ValueError("unexpected resource or timeout change")
     config.write_text(new)
     result = {
+        "cached_oewn_sha256": OEWN_SHA256 if cached_oewn else None,
+        "pip_pin": pin,
         "image": tag,
         "id": metadata["Id"],
         "base": BASES[base],
@@ -128,6 +154,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--harbor", default="harbor")
     parser.add_argument("--task", action="append")
+    parser.add_argument(
+        "--pip-pin",
+        help="one explicit dependency pin for a separate environment variant",
+    )
+    parser.add_argument("--cached-oewn", type=Path)
     parser.add_argument("--build-only", action="store_true")
     args = parser.parse_args()
     tasks = json.loads(Path(__file__).with_name("terminal-tasks.json").read_text())[0][
@@ -135,6 +166,10 @@ def main():
     ]
     if args.task and set(args.task) - {t["name"] for t in tasks}:
         parser.error("unknown task")
+    if args.cached_oewn and args.task != ["query-optimize"]:
+        parser.error("--cached-oewn requires --task query-optimize")
+    if args.pip_pin and len(args.task or []) != 1:
+        parser.error("a pinned environment must select exactly one task")
     output = args.output.resolve()
     output.mkdir()
     results = {}
@@ -144,7 +179,7 @@ def main():
             continue
         entry = results[name] = {"trials": [], "qualified": False}
         try:
-            target = build(args.source, output, task)
+            target = build(args.source, output, task, args.pip_pin, args.cached_oewn)
             entry["built"] = True
             if not args.build_only:
                 for i in range(1, 4):
