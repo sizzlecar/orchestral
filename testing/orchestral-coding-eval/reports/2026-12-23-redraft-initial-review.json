@@ -1,0 +1,153 @@
+{
+  "scope": "Single assistant evidence review of delivered development answers. No independent adjudication or correctness scores. A gap takes precedence over unresolved items in the answer counts.",
+  "receipt_sha256": "c6bbca193bb9665871dc41b728cd76ce285b3501b6c414c1b8483fb74cfed1ba",
+  "private_notes_sha256": {
+    "D03": "125f4b0d7366329bb67549fbe352402fba4034ed7b66d2cae6b69e9bf94ecc39",
+    "DX1": "1ccf2cbe7b3829b5dac049002133d84fe5bf6783e9d5adaf24c43739f414cecb",
+    "DX2": "39392e1268cff4b0a6824dff8ad1900c662540478dbfd4f996c0c7e0c3213a09",
+    "DX3": "1b158956d7b5528b5fa83cd34e2bb106707218e71977f0363c9dcbe3129e54a6"
+  },
+  "attempts": 80,
+  "by_task": {
+    "D03": {
+      "reviewed": 16,
+      "gap": 3,
+      "unresolved": 4,
+      "evidence_for_all": 9,
+      "criteria": [
+        {
+          "supported": 14,
+          "pending": 2,
+          "missing": 0
+        },
+        {
+          "supported": 16,
+          "pending": 0,
+          "missing": 0
+        },
+        {
+          "supported": 13,
+          "pending": 3,
+          "missing": 0
+        },
+        {
+          "supported": 12,
+          "pending": 1,
+          "missing": 3
+        }
+      ]
+    },
+    "DX1": {
+      "reviewed": 5,
+      "gap": 0,
+      "unresolved": 1,
+      "evidence_for_all": 4,
+      "criteria": [
+        {
+          "supported": 5,
+          "pending": 0,
+          "missing": 0
+        },
+        {
+          "supported": 4,
+          "pending": 1,
+          "missing": 0
+        },
+        {
+          "supported": 5,
+          "pending": 0,
+          "missing": 0
+        },
+        {
+          "supported": 5,
+          "pending": 0,
+          "missing": 0
+        }
+      ]
+    },
+    "DX2": {
+      "reviewed": 6,
+      "gap": 1,
+      "unresolved": 4,
+      "evidence_for_all": 1,
+      "criteria": [
+        {
+          "supported": 6,
+          "pending": 0,
+          "missing": 0
+        },
+        {
+          "supported": 5,
+          "pending": 1,
+          "missing": 0
+        },
+        {
+          "supported": 2,
+          "pending": 3,
+          "missing": 1
+        },
+        {
+          "supported": 6,
+          "pending": 0,
+          "missing": 0
+        }
+      ]
+    },
+    "DX3": {
+      "reviewed": 13,
+      "gap": 2,
+      "unresolved": 8,
+      "evidence_for_all": 3,
+      "criteria": [
+        {
+          "supported": 10,
+          "pending": 3,
+          "missing": 0
+        },
+        {
+          "supported": 10,
+          "pending": 1,
+          "missing": 2
+        },
+        {
+          "supported": 6,
+          "pending": 7,
+          "missing": 0
+        },
+        {
+          "supported": 12,
+          "pending": 1,
+          "missing": 0
+        }
+      ]
+    }
+  },
+  "total": {
+    "reviewed": 40,
+    "gap": 6,
+    "unresolved": 17,
+    "evidence_for_all": 17,
+    "criteria": [
+      {
+        "supported": 35,
+        "pending": 5,
+        "missing": 0
+      },
+      {
+        "supported": 35,
+        "pending": 3,
+        "missing": 2
+      },
+      {
+        "supported": 26,
+        "pending": 13,
+        "missing": 1
+      },
+      {
+        "supported": 35,
+        "pending": 2,
+        "missing": 3
+      }
+    ]
+  }
+}
