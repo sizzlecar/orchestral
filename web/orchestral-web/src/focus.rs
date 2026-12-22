@@ -8,9 +8,44 @@ pub struct ReadingHistory {
     pub current: Option<String>,
     pub previous: Option<String>,
     pub pinned: Option<String>,
+    #[serde(default)]
+    pub recent: Vec<String>,
+    #[serde(default)]
+    pub favorites: Vec<String>,
 }
 
 impl ReadingHistory {
+    pub fn visit(&mut self, key: &str) {
+        if self.recent.first().is_some_and(|last| last == key) {
+            return;
+        }
+        self.recent.retain(|item| item != key);
+        self.recent.insert(0, key.into());
+        self.recent.truncate(6);
+    }
+
+    pub fn shortcuts(&self, sessions: &[SessionView]) -> Vec<String> {
+        let mut keys = Vec::new();
+        for key in self
+            .pinned
+            .iter()
+            .chain(&self.favorites)
+            .chain(&self.recent)
+            .chain(&self.previous)
+        {
+            if Some(key) != self.current.as_ref()
+                && !keys.contains(key)
+                && sessions.iter().any(|s| s.key() == *key)
+            {
+                keys.push(key.clone());
+                if keys.len() == 5 {
+                    break;
+                }
+            }
+        }
+        keys
+    }
+
     pub fn restore(&self, sessions: &[SessionView]) -> [Option<String>; 2] {
         let current = self
             .current
@@ -53,6 +88,52 @@ impl ReadingHistory {
     }
 }
 
+/// Only message identities are persisted. Older pages prepended before the
+/// read boundary do not count, nor do repeated deltas for the same reply.
+#[derive(Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReadMarks {
+    edges: Vec<(String, Option<String>)>,
+    #[serde(skip)]
+    pub unread: std::collections::BTreeMap<String, usize>,
+}
+
+impl ReadMarks {
+    pub fn observe(&mut self, session: &str, replies: &[String], reading: bool) -> bool {
+        let seen = self.edges.iter().position(|(key, _)| key == session);
+        let old = self.unread.get(session).copied().unwrap_or(0);
+        let latest = replies.last();
+        if reading || seen.is_none() {
+            if seen.is_some_and(|index| self.edges[index].1.as_ref() == latest) && old == 0 {
+                return false;
+            }
+            if let Some(index) = seen {
+                self.edges.remove(index);
+            }
+            self.edges.push((session.into(), latest.cloned()));
+            if self.edges.len() > 64 {
+                let (evicted, _) = self.edges.remove(0);
+                self.unread.remove(&evicted);
+            }
+            self.unread.remove(session);
+            return true;
+        }
+        let Some(index) = seen else { return false };
+        let count = match &self.edges[index].1 {
+            Some(edge) => replies
+                .iter()
+                .rev()
+                .position(|id| id == edge)
+                .unwrap_or(old),
+            None => replies.len(),
+        };
+        if count == old {
+            return false;
+        }
+        self.unread.insert(session.into(), count);
+        true
+    }
+}
+
 pub fn project(session: &SessionView) -> Option<&str> {
     session
         .cwd
@@ -78,6 +159,30 @@ pub fn title(session: &SessionView) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn old_history_upgrades_and_quick_switch_is_bounded() {
+        let mut history: ReadingHistory =
+            serde_json::from_str(r#"{"current":"a","previous":"b","pinned":"b"}"#).unwrap();
+        let sessions = ["a", "b", "c", "d", "e", "f", "g"].map(conversation);
+        for session in &sessions {
+            history.visit(&session.id);
+        }
+        history.visit("a");
+        history.visit("g");
+        history.visit("a");
+        assert_eq!(history.shortcuts(&sessions), ["b", "g", "f", "e", "d"]);
+    }
+    #[test]
+    fn replays_and_older_pages_never_inflate_unread() {
+        let mut read = ReadMarks::default();
+        read.observe("a", &["1".into()], true);
+        let replies = ["old".into(), "1".into(), "2".into()];
+        read.observe("a", &replies, false);
+        assert!(!read.observe("a", &replies, false));
+        assert_eq!(read.unread["a"], 1);
+        read.observe("a", &replies, true);
+        assert!(read.unread.is_empty());
+    }
     fn conversation(id: &str) -> SessionView {
         serde_json::from_value(serde_json::json!({
             "id":id,"updated_at_unix_ms":2,"created_at_unix_ms":1,
@@ -92,6 +197,7 @@ mod tests {
             current: Some("b".into()),
             previous: Some("c".into()),
             pinned: Some("a".into()),
+            ..Default::default()
         };
         assert_eq!(history.restore(&list), [Some("b".into()), Some("a".into())]);
         assert!(history.replace_active(Some("a")));
@@ -107,7 +213,7 @@ mod tests {
         let mut history = ReadingHistory {
             current: Some("a".into()),
             previous: Some("b".into()),
-            pinned: None,
+            ..Default::default()
         };
         let slots = [Some("new".into()), Some("b".into())];
         assert_eq!(

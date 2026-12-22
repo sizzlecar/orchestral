@@ -14,13 +14,14 @@ const baseTime = Date.now(),
   submissions = [],
   approvals = [];
 let releaseHistory;
+let pausePaging = true;
 let releaseFirstVisit;
 let visits = 0;
 const updates = [];
-function publishReply() {
+function publishReply(id = "answer") {
   const sequence = updates.length + 1;
   const activity = {
-    activity_id: "answer",
+    activity_id: id,
     kind: "agent_message",
     status: "completed",
     content: content("正在检查历史记录和消息推送。\n\n".repeat(24 + sequence) + "实时输出 " + sequence),
@@ -171,7 +172,7 @@ const server = http.createServer(async (req, res) => {
       const session = sessions.find((s) => s.session_id === url.searchParams.get("session_id"));
       if (url.searchParams.has("cursor")) {
         const oldest = url.searchParams.get("cursor") === "oldest";
-        await new Promise((resolve) => {
+        if (pausePaging) await new Promise((resolve) => {
           releaseHistory = resolve;
         });
         return reply({
@@ -435,6 +436,7 @@ const server = http.createServer(async (req, res) => {
     });
     await grow();
     assert((await distance()) <= 3, "a history anchor stole the live edge after scrolling down");
+    pausePaging = false;
     const sent = page.waitForResponse((res) => new URL(res.url()).pathname === "/api/v1/agent-session/actions");
     await click("发送消息");
     await sent;
@@ -492,6 +494,71 @@ const server = http.createServer(async (req, res) => {
     await title("同步测试 · Claude Code");
     await quick();
     await title("修复消息重复");
+    // Leave a long thread, evict it by opening a third conversation,
+    // then drag from the switch key to recover it in the other reader.
+    await openThread("移动端回归");
+    await log.locator('[data-message-id="answer"]').waitFor();
+    await settle();
+    // Establish the page explicitly, independently of which of the two
+    // readers retained earlier messages during the preceding race test.
+    const earlierReply = log.locator('[data-message-id="older"]');
+    if (!(await earlierReply.count())) await click("加载更早的会话记录");
+    await earlierReply.waitFor();
+    await settle();
+    await log.evaluate((el) => {
+      el.dispatchEvent(new Event("touchstart"));
+      const older = el.querySelector('[data-message-id="older"]');
+      el.scrollTop += older.getBoundingClientRect().top - el.getBoundingClientRect().top + 225;
+      el.dispatchEvent(new Event("scroll"));
+    });
+    await active.locator(".timeline-jump").waitFor();
+    const offset = () => log.evaluate((el) =>
+      el.querySelector('[data-message-id="older"]').getBoundingClientRect().top - el.getBoundingClientRect().top);
+    const position = await offset();
+    assert(Math.abs(position + 225) < 2, "expected a point inside the earlier reply");
+    await openThread("整理更新说明");
+    await latest.waitFor();
+    const button = await active.locator(".focus-switch").boundingBox();
+    await page.mouse.move(button.x + 30, button.y + 20);
+    await page.mouse.down();
+    const row = active.locator(".recent-row").filter({ hasText:"移动端回归" });
+    await row.waitFor();
+    await snap("recent");
+    const rect = await row.boundingBox();
+    await page.mouse.move(rect.x + 26, rect.y + 22, { steps:5 });
+    await page.mouse.up();
+    await title("移动端回归");
+    await log.locator('[data-message-id="answer"]').waitFor();
+    await settle();
+    await log.locator('[data-message-id="older"]').waitFor();
+    await settle();
+    assert(Math.abs((await offset()) - position) <= 3, "restore after eviction");
+    await page.reload();
+    await page.evaluate(() => setFixtureViewport({ height: 708 }));
+    await title("移动端回归");
+    await log.locator('[data-message-id="answer"]').waitFor();
+    await settle();
+    await log.locator('[data-message-id="older"]').waitFor();
+    await settle();
+    assert(Math.abs((await offset()) - position) <= 3, "restore after reload");
+    await page.waitForTimeout(200);
+    publishReply("follow-up");
+    await active.locator(".timeline-jump").filter({hasText:"1 条新消息"}).waitFor();
+    publishReply("follow-up");
+    await settle();
+    assert.match(await active.locator(".timeline-jump").innerText(), /1 条新消息/);
+    await quick();
+    await active.locator(".focus-switch").filter({hasText:"1 未读"}).waitFor();
+    await quick();
+    await click("跳到最新消息");
+    await active.locator(".unread-boundary").waitFor({state:"detached"});
+    await settle();
+    assert((await distance()) <= 3);
+    const notificationTarget = encodeURIComponent("one\0c");
+    await page.goto("http://127.0.0.1:" + server.address().port + "/?layout=focus#orch-session=" + notificationTarget);
+    await title("整理更新说明");
+    await latest.waitFor();
+    assert.equal(new URL(page.url()).hash, "");
     assert.deepEqual(errors, []);
     console.log({
       focusLayout: true,

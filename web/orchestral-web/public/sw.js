@@ -120,20 +120,36 @@ self.addEventListener("message", (event) => {
     if (event.data?.type === "SKIP_WAITING") void self.skipWaiting();
 });
 
+self.addEventListener("push", (event) => {
+    const messages = {
+        done: "任务已完成",
+        failed: "任务未完成，请查看详情",
+        approval: "有一项操作等待审批",
+        input: "任务正在等待你的回复",
+    };
+    let payload;
+    try { payload = event.data?.json(); } catch { /* Show a generic alert. */ }
+    const session = typeof payload?.session === "string" ? payload.session : "";
+    const body = Object.hasOwn(messages, payload?.kind) ? messages[payload.kind] : "会话有新动态";
+    event.waitUntil(self.registration.showNotification("Orchestral", {
+        body, data: { session }, icon: "./icons/icon-192.png",
+        tag: session ? "orch-" + encodeURIComponent(session) : "orch",
+    }));
+});
+
 self.addEventListener("notificationclick", (event) => {
     event.notification.close();
     event.waitUntil((async () => {
-        const requested = new URL(event.notification.data?.url || "./", self.location.origin);
-        const targetUrl = requested.origin === self.location.origin
-            ? requested.href
-            : new URL("./", self.location.href).href;
-        const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-        const existing = windows.find((client) => new URL(client.url).origin === self.location.origin);
+        const session = event.notification.data?.session;
+        const target = new URL("./", self.location.href);
+        const windows = await self.clients.matchAll({ type: "window" });
+        const existing = windows.find((client) => new URL(client.url).origin === target.origin);
         if (existing) {
+            if (session) existing.postMessage({ type: "ORCHESTRAL_OPEN_SESSION", session });
             await existing.focus();
-            if ("navigate" in existing) await existing.navigate(targetUrl);
             return;
         }
-        await self.clients.openWindow(targetUrl);
+        if (session) target.hash = "orch-session=" + encodeURIComponent(session);
+        await self.clients.openWindow(target.href);
     })());
 });

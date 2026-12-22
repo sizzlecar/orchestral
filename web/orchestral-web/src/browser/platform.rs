@@ -9,8 +9,8 @@ mod timeline;
 mod viewport;
 pub use timeline::{
     begin_timeline_session, end_timeline_session, restore_timeline_scroll_anchor,
-    scroll_timeline_to_end, set_timeline_follow, timeline_is_near_end, timeline_navigation,
-    timeline_scroll_anchor, timeline_should_follow,
+    restoring_position, save_timeline_position, scroll_timeline_to_end, set_timeline_follow,
+    timeline_is_near_end, timeline_navigation, timeline_scroll_anchor, timeline_should_follow,
 };
 pub use viewport::{
     composer_focused, focus_composer, install_visual_viewport_sync, workspace_keyboard_open,
@@ -61,12 +61,20 @@ pub fn new_uuid() -> Result<String, crate::browser::api::ApiError> {
 }
 
 pub fn take_pairing_secret() -> Option<String> {
+    take_fragment("pair")
+}
+
+pub fn take_notification_session() -> Option<String> {
+    take_fragment("orch-session")
+}
+
+fn take_fragment(name: &str) -> Option<String> {
     let window = web_sys::window()?;
     let location = window.location();
     let hash = location.hash().ok()?;
     let values = web_sys::UrlSearchParams::new_with_str(hash.strip_prefix('#')?).ok()?;
-    let secret = values.get("pair")?;
-    values.delete("pair");
+    let secret = values.get(name)?;
+    values.delete(name);
     let remainder = values.to_string().as_string().unwrap_or_default();
     let pathname = location.pathname().unwrap_or_else(|_| "/".to_owned());
     let search = location.search().unwrap_or_default();
@@ -124,7 +132,10 @@ pub async fn copy_text(text: &str) -> Result<(), String> {
         .map_err(js_error)
 }
 
-pub async fn register_service_worker(on_update: impl Fn() + 'static) -> Result<(), String> {
+pub async fn register_service_worker(
+    on_update: impl Fn() + 'static,
+    on_open: impl Fn(String) + 'static,
+) -> Result<(), String> {
     let on_update: Rc<dyn Fn()> = Rc::new(on_update);
     let navigator = window()?.navigator();
     let Some(service_workers) = optional_browser_capability::<web_sys::ServiceWorkerContainer>(
@@ -147,6 +158,13 @@ pub async fn register_service_worker(on_update: impl Fn() + 'static) -> Result<(
         });
         if kind.as_deref() == Some("ORCHESTRAL_UPDATE_READY") {
             on_message_update();
+        } else if kind.as_deref() == Some("ORCHESTRAL_OPEN_SESSION") {
+            if let Some(key) = data
+                .and_then(|d| Reflect::get(&d, &"session".into()).ok())
+                .and_then(|v| v.as_string())
+            {
+                on_open(key);
+            }
         }
     });
     service_workers

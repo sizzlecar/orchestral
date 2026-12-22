@@ -69,6 +69,54 @@ pub fn ConversationTimeline() -> Element {
     });
     drop(state);
 
+    let mut workspace = consume_context::<crate::app::SplitWorkspace>();
+    let active =
+        (workspace.active_pane)() == controller.timeline_scope && platform::is_document_visible();
+    let replies = blocks
+        .iter()
+        .filter_map(|(key, entry)| match &entry.block {
+            TimelineBlock::Entry(TimelineItem::Message(m))
+                if m.role == "assistant" && !m.text.is_empty() =>
+            {
+                Some(key.clone())
+            }
+            TimelineBlock::Entry(TimelineItem::Stream(output)) if !output.text.is_empty() => {
+                Some(key.clone())
+            }
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    let unread = workspace
+        .marks
+        .read()
+        .unread
+        .get(&session_key)
+        .copied()
+        .unwrap_or(0);
+    let boundary = unread
+        .checked_sub(1)
+        .and_then(|i| replies.iter().rev().nth(i))
+        .cloned();
+    use_effect(use_reactive(
+        (
+            &session_key,
+            &replies,
+            &active,
+            &scrolled_away,
+            &loading_session,
+        ),
+        move |(key, replies, active, away, loading)| {
+            if loading || !workspace.focus || key.is_empty() {
+                return;
+            }
+            let mut next = workspace.marks.peek().clone();
+            if next.observe(&key, &replies, active && !away) {
+                crate::browser::storage::save_tab("orch.read.v1", &next);
+                workspace.marks.set(next);
+            }
+        },
+    ));
+
     rsx! {
         div { class: "timeline-stage",
             section {
@@ -114,6 +162,7 @@ pub fn ConversationTimeline() -> Element {
                     for (key, entry) in blocks {
                         TimelineBlockView {
                             key: "{key}",
+                            unread_start: boundary.as_ref() == Some(&key),
                             gap: history_pagination.filter(|_| gap.as_ref().is_some_and(|(run, id)| {
                                 run == &entry.run_id && entry.block.contains_native_activity(id)
                             })),
@@ -143,7 +192,7 @@ pub fn ConversationTimeline() -> Element {
                     r#type: "button",
                     aria_label: "跳到最新消息",
                     onclick: move |_| controller.jump_timeline_to_latest(),
-                    "↓ 最新消息"
+                    if unread > 0 { "↓ {unread} 条新消息" } else { "↓ 最新消息" }
                 }
             }
         }
@@ -151,7 +200,12 @@ pub fn ConversationTimeline() -> Element {
 }
 
 #[component]
-fn TimelineBlockView(run_id: String, block: TimelineBlock, gap: Option<(bool, bool)>) -> Element {
+fn TimelineBlockView(
+    unread_start: bool,
+    run_id: String,
+    block: TimelineBlock,
+    gap: Option<(bool, bool)>,
+) -> Element {
     let controller = consume_context::<AppController>();
     let entry = match block {
         TimelineBlock::Entry(item) => rsx! { TimelineEntry { run_id, item } },
@@ -166,6 +220,7 @@ fn TimelineBlockView(run_id: String, block: TimelineBlock, gap: Option<(bool, bo
                 }
             }
         }
+        if unread_start { div { class: "unread-boundary", "以下是新消息" } }
         {entry}
     }
 }
@@ -186,6 +241,7 @@ fn TimelineEntry(run_id: String, item: TimelineItem) -> Element {
                     .is_some_and(|run| run.status == "accepted");
             rsx! {
                 MessageView {
+                    reader_key: format!("{run_id}:{}",message.id),
                     id: message.id,
                     role: message.role,
                     text: message.text,
@@ -199,6 +255,7 @@ fn TimelineEntry(run_id: String, item: TimelineItem) -> Element {
         }
         TimelineItem::Stream(output) => rsx! {
             MessageView {
+                reader_key: format!("{run_id}:{}",output.output_id),
                 id: format!("stream-{run_id}-{}", output.output_id),
                 role: "assistant".to_owned(),
                 text: output.text,
@@ -430,6 +487,7 @@ fn ActivityGroupEntry(item: TimelineItem) -> Element {
 
 #[component]
 fn MessageView(
+    reader_key: String,
     id: String,
     role: String,
     text: String,
@@ -457,7 +515,7 @@ fn MessageView(
             .rev()
             .collect();
         return rsx! {
-            details { class: "activity-item reasoning-summary", "data-message-id": id,
+            details { class: "activity-item reasoning-summary", "data-message-id": id, "data-reader-key": reader_key,
                 summary { class: "activity-item__summary",
                     span { class: "activity-item__name", "思考摘要" }
                     span { class: "activity-item__status", "{preview}" }
@@ -477,7 +535,7 @@ fn MessageView(
     let rendered = (role == "assistant" || text.contains("](/api/v1/attachments/"))
         .then(|| markdown::render(&text));
     rsx! {
-        article { class, "data-message-id": id,
+        article { class, "data-message-id": id, "data-reader-key": reader_key,
             span { class: "message__role", "{sender}" }
             if let Some(rendered) = rendered {
                 div { class: "message__content", dangerous_inner_html: rendered }

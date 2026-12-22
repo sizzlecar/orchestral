@@ -237,3 +237,39 @@
 .focus-file .focus-added { color: var(--accent); }
 .focus-file .focus-removed { color: var(--danger); }
 .focus-file .evidence { padding-bottom: 10px; }
+
+.focus-jump { position: relative; }
+.focus-jump .focus-switch, .recent-menu {
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+.focus-jump .focus-switch { touch-action: none; }
+.focus-jump .focus-recent { width: 44px; padding: 0; }
+.focus-jump .focus-recent svg { width: 20px; height: 20px; }
+.recent-dismiss { position: fixed; inset: 0; background: var(--overlay); z-index: 41; }
+.recent-menu {
+  position: absolute; inset: auto 12px calc(100% + 4px); z-index: 42; margin: auto;
+  background: var(--surface); border: 1px solid var(--line); max-width: 480px;
+  border-radius: 20px; padding: 6px; box-shadow: 0 12px 46px #0002;
+  overflow-y: auto; max-height: calc(var(--visual-viewport-height, 100dvh) - 110px);
+}
+.recent-caption, .focus-jump .recent-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px; gap: 12px; min-height: 50px; width: 100%; font-size: 15px;
+  color: var(--ink); border-radius: 14px;
+}
+.recent-caption { min-height: 40px; }
+.recent-caption span, .recent-row small {
+  font-size: 12px; color: var(--muted); flex: none; max-width: 48%;
+}
+.recent-row span, .recent-row small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.focus-jump .recent-row:is([data-highlight=true],:active,:focus-visible) {
+  background: var(--accent-soft); color: var(--accent);
+}
+.focus-jump .focus-count { color: var(--accent); font-weight: 600; }
+.unread-boundary {
+  display: flex; gap: 10px; align-items: center; color: var(--accent);
+  font-size: 12px; margin: 0 auto 14px;
+}
+.unread-boundary::before,.unread-boundary::after {
+  content: ""; flex: 1; height: 1px; background: var(--line-strong);
+}
