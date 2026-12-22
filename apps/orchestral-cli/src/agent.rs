@@ -328,8 +328,11 @@ async fn build_agent_host_with_journals(
         &options.model_overrides,
         options.credential_file.as_deref(),
     )?;
-    let config = load_config(&config_path)
+    let mut config = load_config(&config_path)
         .with_context(|| format!("load Generic Agent config '{}'", config_path.display()))?;
+    if options.config.is_none() && options.cwd.is_some() && local_input_available.is_some() {
+        crate::local_sessions::resolve_storage(&mut config, &workspaces.primary)?;
+    }
     let (backend, profile, model, temperature) = resolve_model(&config).await?;
     let reasoning =
         crate::model_controls::resolve_reasoning(config.agent.reasoning.clone(), profile.as_ref())?;
@@ -734,7 +737,9 @@ pub async fn run(mut options: AgentRunOptions) -> anyhow::Result<()> {
             .get_or_insert_with(|| unique_id("cli-session", 0))
             .clone(),
     );
-    if let Ok(catalog) = crate::local_sessions::open_history(options.config.clone()) {
+    if let Ok(catalog) =
+        crate::local_sessions::open_history(options.config.clone(), options.cwd.as_deref())
+    {
         if let Some(existing) = catalog.read(&session_id).await? {
             let cwd = crate::local_sessions::workspace(options.cwd.as_deref())?;
             crate::local_sessions::validate_workspace(&existing, &cwd)?;
@@ -909,30 +914,19 @@ pub(crate) async fn resume_unfinished(
     let Some(history) = history else {
         return Ok(None);
     };
-    let Some(latest_run) = history.runs.last() else {
+    let Some(run_id) = history.summary.unfinished_run_ids.last() else {
         return Ok(None);
     };
-    if orchestral_core::session_history::SessionHistoryStatus::of_run(latest_run)
-        != orchestral_core::session_history::SessionHistoryStatus::Unfinished
+    // A later successful Run does not settle an earlier orphaned execution.
+    // Replaying the older Run against newer context would be unsafe as well.
+    if history.summary.unfinished_run_ids.len() != 1
+        || history.runs.last().map(|run| run.registration.run_id()) != Some(run_id)
     {
-        return Ok(None);
+        bail!("session {} contains unresolved earlier Runs ({:?}). Inspect the session and reconcile their effects before continuing", history.summary.session_id, history.summary.unfinished_run_ids);
     }
-    let run_id = latest_run.registration.run_id();
-    let handle = match client.resume_run(run_id).await {
-        Ok(handle) => handle,
-        Err(error) if is_unrecoverable_unfinished_run(&error) => {
-            tracing::warn!(
-                session_id = %client.session_id(),
-                %run_id,
-                %error,
-                "unfinished Run cannot be resumed under the current Host configuration; continuing Session without it"
-            );
-            return Ok(None);
-        }
-        Err(error) => {
-            return Err(error).with_context(|| format!("reconcile unfinished Run {run_id}"));
-        }
-    };
+    let handle = client.resume_run(run_id).await.with_context(|| {
+        format!("cannot reconcile unfinished Run {run_id}. Restore the original Host configuration and inspect its effects before continuing")
+    })?;
     if !handle.inspect().await?.state.is_terminal() {
         tokio::task::yield_now().await;
     }
@@ -940,26 +934,6 @@ pub(crate) async fn resume_unfinished(
         Ok(Some(handle))
     } else {
         Ok(None)
-    }
-}
-
-fn is_unrecoverable_unfinished_run(error: &orchestral_runtime::AgentSdkError) -> bool {
-    use orchestral_core::agent_protocol::wire::AgentProtocolErrorCode;
-    use orchestral_runtime::{AgentControlError, AgentSdkError};
-    match error {
-        AgentSdkError::Control(AgentControlError::Protocol(protocol)) => {
-            !protocol.retryable
-                && matches!(
-                    protocol.code,
-                    AgentProtocolErrorCode::RunIdConflict
-                        | AgentProtocolErrorCode::Unsupported
-                        | AgentProtocolErrorCode::InvalidDigest
-                        | AgentProtocolErrorCode::InvalidTransition
-                        | AgentProtocolErrorCode::RunNotFound
-                )
-        }
-        AgentSdkError::Control(AgentControlError::RecoveryMismatch(_)) => true,
-        _ => false,
     }
 }
 

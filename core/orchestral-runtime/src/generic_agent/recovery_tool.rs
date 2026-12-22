@@ -91,7 +91,7 @@ pub(super) async fn resume_observed_tool(
 
     let prepared = match prepare_recovered_tool(
         &inner,
-        &run_id,
+        &request,
         &call,
         &arguments,
         &model_messages,
@@ -330,6 +330,7 @@ pub(super) async fn continue_observed_tool(
         &request,
         &model_tools,
         run_skills.as_deref(),
+        &mut seed.total_usage,
     )
     .await
     {
@@ -705,6 +706,7 @@ pub(super) async fn resume_observed_input(
         &request,
         &model_tools,
         run_skills.as_deref(),
+        &mut seed.total_usage,
     )
     .await
     {

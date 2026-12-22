@@ -60,6 +60,7 @@ impl InternalGenericAgentProvider {
                 round,
                 request_id,
                 recovery_events,
+                None,
             ),
             GenericCheckpointPhase::ModelAttemptObserved {
                 boundary,

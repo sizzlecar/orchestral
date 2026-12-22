@@ -871,13 +871,30 @@ impl ModelBackend for SteerAwareToolModel {
         request: ModelRequest,
         cancellation: CancellationToken,
     ) -> Result<ModelStream, ModelError> {
-        if self.0.rounds.load(Ordering::SeqCst) > 0 {
-            assert!(request.messages.iter().any(|message| {
+        if self.0.rounds.load(Ordering::SeqCst) == 0 {
+            let second =
+                scripted_tool_call(request.request_id.clone(), "second", "second-call", "echo");
+            let first = self.0.start(request, cancellation).await?;
+            return Ok(Box::pin(first.take(3).chain(second.map(|event| {
+                event.map(|mut event| {
+                    event.sequence += 3;
+                    event
+                })
+            }))));
+        }
+        assert!(request
+            .messages
+            .iter()
+            .flat_map(|m| &m.content)
+            .any(|item| matches!(item,
+                ModelContent::ToolResult { call_id, result, is_error: true }
+                    if call_id.as_str() == "second-call" && result["code"] == "batch_interrupted"
+            )));
+        assert!(request.messages.iter().any(|message| {
                 message.role == ModelRole::User && message.content.iter().any(|content| {
                     matches!(content, ModelContent::Text { text } if text == "continue with the new instruction")
                 })
             }));
-        }
         self.0.start(request, cancellation).await
     }
 }

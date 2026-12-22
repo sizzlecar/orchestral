@@ -5,6 +5,7 @@ mod config_storage;
 
 pub(crate) use config::inspect_runtime_config;
 pub(crate) use config::prepare_runtime_config_path;
+pub(crate) use config::read_history_config;
 pub(crate) use config::resolve_runtime_config_path;
 
 const GENERATED_CONFIG_DIR: &str = ".orchestral/generated";

@@ -1,0 +1,164 @@
+use super::*;
+
+pub(super) async fn preflight_calls(
+    inner: &GenericInner,
+    unresolved: &effect_guard::UnresolvedEffects,
+    calls: &[(PendingModelToolCall, serde_json::Value)],
+    skills_available: bool,
+) -> Result<(), AgentFailure> {
+    for (call, arguments) in calls {
+        match call.name.as_str() {
+            REQUEST_INPUT_TOOL_NAME => {
+                if !inner.config.input_requests_enabled {
+                    return Err(agent_failure(
+                        "input_requests_disabled",
+                        "the Host does not accept model-requested input in this Agent",
+                        false,
+                    ));
+                }
+                parse_input_request(arguments.clone())?;
+            }
+            SKILL_READ_TOOL_NAME if !skills_available => {
+                return Err(agent_failure(
+                    "skill_catalog_unavailable",
+                    "model requested a Skill read without a bound Skill catalog",
+                    false,
+                ))
+            }
+            SKILL_READ_TOOL_NAME | WORKFLOW_TOOL_NAME => continue,
+            name => {
+                let tools = inner.tools.as_ref().ok_or_else(|| {
+                    agent_failure(
+                        "tool_runtime_unavailable",
+                        "model requested an effect Tool but this Agent has no Host Tool runtime",
+                        false,
+                    )
+                })?;
+                if tools
+                    .runtime
+                    .resolve_tool_id(name)
+                    .map_err(|error| {
+                        agent_failure("tool_runtime_unavailable", error.to_string(), true)
+                    })?
+                    .is_none()
+                {
+                    return Err(agent_failure(
+                        "tool_not_found",
+                        format!("model requested an unknown Tool: {name}"),
+                        false,
+                    ));
+                }
+                unresolved
+                    .check(tools.runtime.as_ref(), name, arguments)
+                    .await?;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Compare semantic calls and errors, ignoring per-attempt call IDs.
+/// Successful observations, transient failures and new input break a streak.
+#[derive(Default)]
+pub(super) struct RepeatedErrors {
+    calls: Vec<(String, serde_json::Value)>,
+    errors: Vec<serde_json::Value>,
+    count: usize,
+}
+
+impl RepeatedErrors {
+    fn calls(message: &ModelMessage) -> impl Iterator<Item = (&str, &serde_json::Value)> {
+        message.content.iter().filter_map(|content| match content {
+            ModelContent::ToolCall {
+                name, arguments, ..
+            } => Some((name.as_str(), arguments)),
+            _ => None,
+        })
+    }
+
+    pub(super) fn would_repeat(&self, message: &ModelMessage) -> bool {
+        self.count >= 3
+            && Self::calls(message).eq(self.calls.iter().map(|(name, args)| (name.as_str(), args)))
+    }
+
+    pub(super) fn observe(&mut self, message: &ModelMessage, results: &[ModelContent]) {
+        let mut errors = Vec::new();
+        for item in results {
+            let ModelContent::ToolResult {
+                result,
+                is_error: true,
+                ..
+            } = item
+            else {
+                *self = Self::default();
+                return;
+            };
+            if !matches!(
+                serde_json::from_value::<ToolOutcome>(result.clone()),
+                Ok(ToolOutcome::Rejected { .. }
+                    | ToolOutcome::Failed {
+                        retryable: false,
+                        ..
+                    })
+            ) {
+                *self = Self::default();
+                return;
+            }
+            errors.push(result.clone());
+        }
+        let calls: Vec<_> = Self::calls(message)
+            .map(|(name, args)| (name.to_owned(), args.clone()))
+            .collect();
+        if self.calls == calls && self.errors == errors {
+            self.count += 1;
+        } else {
+            *self = Self {
+                calls,
+                errors,
+                count: 1,
+            };
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn call(id: &str, path: &str) -> ModelMessage {
+        ModelMessage {
+            role: ModelRole::Assistant,
+            content: vec![ModelContent::ToolCall {
+                call_id: ModelToolCallId::new(id),
+                name: "read".to_owned(),
+                arguments: json!({"path":path}),
+                extensions: Default::default(),
+            }],
+        }
+    }
+
+    #[test]
+    fn repeated_nonretryable_errors_stop_only_unchanged_batches() {
+        let mut guard = RepeatedErrors::default();
+        for id in ["a", "b", "c"] {
+            let message = call(id, "one");
+            assert!(!guard.would_repeat(&message));
+            guard.observe(&message,&[ModelContent::ToolResult {
+                call_id:ModelToolCallId::new(id),
+                result:json!({"status":"failed","code":"missing","message":"file missing","retryable":false}),
+                is_error:true,
+            }]);
+        }
+        assert!(guard.would_repeat(&call("d", "one")));
+        assert!(!guard.would_repeat(&call("d", "two")));
+        for _ in 0..5 {
+            guard.observe(&call("d","one"), &[ModelContent::ToolResult {
+                call_id:ModelToolCallId::new("d"),
+                result: json!({"status":"failed","code":"busy","message":"file busy","retryable":true}),
+                is_error:true,
+            }]);
+        }
+        assert!(!guard.would_repeat(&call("e", "one")));
+    }
+}

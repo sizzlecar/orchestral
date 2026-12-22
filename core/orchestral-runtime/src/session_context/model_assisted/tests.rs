@@ -841,3 +841,53 @@ async fn fallback_descriptor_matches_the_budget_actually_used() {
             .descriptor()
     );
 }
+
+#[tokio::test]
+async fn summary_usage_is_isolated_per_projection_and_counts_only_the_last_snapshot() {
+    async fn project(tokens: u64) -> Vec<ModelUsage> {
+        let (summarizer, _) = responding_summarizer(vec![
+            ModelEvent::Usage {
+                usage: ModelUsage {
+                    input_tokens: Some(tokens),
+                    output_tokens: Some(1),
+                },
+            },
+            ModelEvent::TextDelta {
+                delta: "working handoff".to_owned(),
+            },
+            ModelEvent::Usage {
+                usage: ModelUsage {
+                    input_tokens: Some(tokens),
+                    output_tokens: Some(3),
+                },
+            },
+            ModelEvent::Finish {
+                reason: ModelFinishReason::Stop,
+            },
+        ]);
+        let (_, usage) = collect_summary_usage(async {
+            for _ in 0..2 {
+                tokio::task::yield_now().await;
+                summarizer
+                    .generate(text_input("source", "focus"))
+                    .await
+                    .unwrap();
+            }
+        })
+        .await;
+        usage
+    }
+    let (a, b) = tokio::join!(project(11), project(22));
+    for (observed, tokens) in [(a, 11), (b, 22)] {
+        assert_eq!(
+            observed,
+            vec![
+                ModelUsage {
+                    input_tokens: Some(tokens),
+                    output_tokens: Some(3)
+                };
+                2
+            ]
+        );
+    }
+}

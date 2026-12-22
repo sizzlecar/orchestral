@@ -59,6 +59,14 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         return;
     }
 
+    let unresolved = match effect_guard::UnresolvedEffects::load(&inner, &request).await {
+        Ok(unresolved) => unresolved,
+        Err(error) => {
+            emit_failure(&inner, &request, &user_message, error);
+            return;
+        }
+    };
+    let mut repeated_errors = RepeatedErrors::default();
     let model_step_limit = inner
         .config
         .continuation
@@ -103,9 +111,13 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             emit_cancel(&inner, &request, &user_message);
             return;
         }
-        if let Err(failure) = commit_queued_steers(&inner, &request, &mut model_messages).await {
-            emit_failure(&inner, &request, &user_message, failure);
-            return;
+        match commit_queued_steers(&inner, &request, &mut model_messages).await {
+            Ok(0) => {}
+            Ok(_) => repeated_errors = RepeatedErrors::default(),
+            Err(failure) => {
+                emit_failure(&inner, &request, &user_message, failure);
+                return;
+            }
         }
         let remaining_input = match remaining_input_tokens(&request, &total_usage) {
             Ok(remaining) => remaining,
@@ -175,7 +187,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                 emit_cancel(&inner, &request, &user_message);
                 return;
             }
-            result = project_fut => result,
+            result = account_summary_usage(project_fut, &mut total_usage) => result,
         } {
             Ok(context) => context,
             Err(SessionContextError::ContextOverflow { budget, .. })
@@ -198,6 +210,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             }
         };
         let output_reserve = context_output_cap(&inner, &model_context, output_reserve);
+        has_usage |= total_usage.input_tokens.is_some() || total_usage.output_tokens.is_some();
         let dispatch_budget = match model_dispatch_budget(
             &inner.config,
             &request,
@@ -252,6 +265,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     return;
                 }
                 model_cancellation.cancel();
+                repeated_errors = RepeatedErrors::default();
                 if let Err(failure) =
                     commit_queued_steers(&inner, &request, &mut model_messages).await
                 {
@@ -346,6 +360,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         return;
                     }
                     model_cancellation.cancel();
+                    repeated_errors = RepeatedErrors::default();
                     if let Err(failure) =
                         commit_queued_steers(&inner, &request, &mut model_messages).await
                     {
@@ -767,6 +782,43 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         content: assistant_content,
                     };
 
+                    // Check the whole batch before the first effect. A later
+                    // invalid name or exhausted budget must not hide a write.
+                    let minimum = parsed_calls
+                        .iter()
+                        .filter(|(call, _)| {
+                            !matches!(
+                                call.name.as_str(),
+                                REQUEST_INPUT_TOOL_NAME | SKILL_READ_TOOL_NAME
+                            )
+                        })
+                        .count() as u64;
+                    if let Err(limit) =
+                        reserve_tool_calls(tool_call_count, minimum, tool_call_limit)
+                    {
+                        emit_limit_reached(
+                            &inner,
+                            &request,
+                            last_response,
+                            has_usage.then_some(total_usage),
+                            tool_call_count,
+                            started_event_id,
+                            limit,
+                        );
+                        return;
+                    }
+                    if let Err(failure) =
+                        preflight_calls(&inner, &unresolved, &parsed_calls, run_skills.is_some())
+                            .await
+                    {
+                        emit_failure(&inner, &request, &user_message, failure);
+                        return;
+                    }
+                    if repeated_errors.would_repeat(&assistant_message) {
+                        emit_failure(&inner, &request, &user_message, agent_failure("tool_no_progress",
+                            "Repeated identical non-retryable Tool errors. Inspect the last result and change the approach before continuing.", false));
+                        return;
+                    }
                     let yield_requested = CancellationToken::new();
                     let batch = execute_tool_batch(ToolBatchRequest {
                         inner: inner.clone(),
@@ -804,12 +856,14 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         retained_artifacts,
                         tool_call_count: observed_tool_call_count,
                         supporting_event_ids: workflow_event_ids,
+                        failure: batch_failure,
                     } = batch
                     else {
                         return;
                     };
                     tool_call_count = observed_tool_call_count;
                     supporting_event_ids.extend(workflow_event_ids);
+                    repeated_errors.observe(&assistant_message, &tool_results);
                     let tool_message = ModelMessage {
                         role: ModelRole::Tool,
                         content: tool_results,
@@ -834,6 +888,14 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     )
                     .await
                     {
+                        emit_failure(&inner, &request, &user_message, failure);
+                        return;
+                    }
+                    if cancellation.is_cancelled() {
+                        emit_cancel(&inner, &request, &user_message);
+                        return;
+                    }
+                    if let Some(failure) = batch_failure {
                         emit_failure(&inner, &request, &user_message, failure);
                         return;
                     }

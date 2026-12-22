@@ -3,6 +3,7 @@
 mod inspection_receipts;
 mod live_source;
 mod model_assisted;
+pub(crate) use model_assisted::collect_summary_usage;
 pub mod observed_prefix;
 mod placement;
 mod pressure;

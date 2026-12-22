@@ -195,7 +195,7 @@ impl SessionsCommand {
         cwd: Option<PathBuf>,
     ) -> anyhow::Result<()> {
         use orchestral_core::session_history::SessionHistoryQuery;
-        let catalog = crate::local_sessions::open_history(config)?;
+        let catalog = crate::local_sessions::open_history(config, cwd.as_deref())?;
         let stdout = std::io::stdout();
         let mut output = stdout.lock();
         match self.command {
@@ -210,13 +210,20 @@ impl SessionsCommand {
                         search: args.search,
                     })
                     .await?;
+                // Page offsets are only valid for the ordered set on which
+                // they were issued. A newly active session may jump pages.
+                let ids: Vec<_> = sessions.iter().map(|s| s.session_id.as_str()).collect();
+                let revision = orchestral_core::agent_protocol::wire::Digest::sha256(
+                    serde_json::to_vec(&ids)?,
+                );
+                let prefix = format!("generic:{}:", revision.as_str());
                 let offset = args
                     .cursor
                     .as_deref()
                     .map(|cursor| {
                         cursor
-                            .strip_prefix("generic:")
-                            .context("invalid built-in session cursor")?
+                            .strip_prefix(&prefix)
+                            .context("invalid or stale built-in session cursor, restart sessions list without --cursor")?
                             .parse::<usize>()
                             .context("invalid built-in session cursor")
                     })
@@ -229,7 +236,7 @@ impl SessionsCommand {
                     .take(args.limit as usize)
                     .collect::<Vec<_>>();
                 let next = offset.saturating_add(page.len());
-                let next_cursor = (next < total).then(|| format!("generic:{next}"));
+                let next_cursor = (next < total).then(|| format!("{prefix}{next}"));
                 if args.json {
                     write_json(
                         &mut output,

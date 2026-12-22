@@ -9,9 +9,27 @@ use futures_util::StreamExt;
 use orchestral_core::agent_protocol::wire::Digest;
 use orchestral_core::model_protocol::{
     ModelBackend, ModelEvent, ModelFinishReason, ModelMessage, ModelRequest, ModelRequestId,
-    ModelRole, ModelTokenMeter,
+    ModelRole, ModelTokenMeter, ModelUsage,
 };
 use tokio_util::sync::CancellationToken;
+
+// A projection may make several summary attempts, including discarded
+// candidates. Keep the metering scope local to that future, never to the
+// shared summarizer or provider. Standalone summaries have no owning Run.
+tokio::task_local! {
+    static SUMMARY_USAGE: std::cell::RefCell<Vec<ModelUsage>>;
+}
+
+pub(crate) async fn collect_summary_usage<F: std::future::Future>(
+    future: F,
+) -> (F::Output, Vec<ModelUsage>) {
+    SUMMARY_USAGE
+        .scope(Default::default(), async {
+            let output = future.await;
+            (output, SUMMARY_USAGE.with(|usage| usage.take()))
+        })
+        .await
+}
 
 use super::{
     inspection_receipts::inspection_receipts, render_compaction_group, render_compaction_message,
@@ -270,6 +288,7 @@ impl ModelAssistedSessionSummarizer {
         let child_token = cancellation.child_token();
         let _drop_guard = cancellation.drop_guard();
         let request_id = request.request_id.clone();
+        let mut latest_usage = None;
         let collect = async {
             let mut stream = self
                 .backend
@@ -288,6 +307,7 @@ impl ModelAssistedSessionSummarizer {
                     .checked_add(1)
                     .ok_or("model_protocol_error")?;
                 match envelope.payload {
+                    ModelEvent::Usage { usage } => latest_usage = Some(usage),
                     ModelEvent::TextDelta { delta } => {
                         text_chars = text_chars.saturating_add(delta.chars().count());
                         if text_chars > narrative_budget {
@@ -317,12 +337,15 @@ impl ModelAssistedSessionSummarizer {
             }
             Err("model_incomplete_response")
         };
-        Ok(
-            match tokio::time::timeout(self.request_timeout, collect).await {
-                Ok(result) => result,
-                Err(_) => Err("model_timeout"),
-            },
-        )
+        let result = match tokio::time::timeout(self.request_timeout, collect).await {
+            Ok(result) => result,
+            Err(_) => Err("model_timeout"),
+        };
+        // Usage events are cumulative snapshots of one request, not deltas.
+        if let Some(usage) = latest_usage {
+            let _ = SUMMARY_USAGE.try_with(|observed| observed.borrow_mut().push(usage));
+        }
+        Ok(result)
     }
 }
 
