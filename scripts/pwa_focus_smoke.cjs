@@ -546,6 +546,18 @@ const server = http.createServer(async (req, res) => {
       el.querySelector('[data-message-id="older"]').getBoundingClientRect().top - el.getBoundingClientRect().top);
     const position = await offset();
     assert(Math.abs(position + 225) < 2, "expected a point inside the earlier reply");
+    const assertRestored = async (label) => {
+      await log.locator('[data-message-id="older"]').waitFor();
+      // Paging and anchor placement run asynchronously after the row mounts.
+      // Check the offset again after layout so a transient match cannot pass.
+      const deadline = Date.now() + 1500;
+      while (Math.abs((await offset()) - position) > 3 && Date.now() < deadline) {
+        await settle();
+      }
+      await settle();
+      const actual = await offset();
+      assert(Math.abs(actual - position) <= 3, `${label} expected ${position}, got ${actual}`);
+    };
     await openThread("整理更新说明");
     await latest.waitFor();
     const button = await active.locator(".focus-switch").boundingBox();
@@ -560,17 +572,13 @@ const server = http.createServer(async (req, res) => {
     await title("移动端回归");
     await log.locator('[data-message-id="answer"]').waitFor();
     await settle();
-    await log.locator('[data-message-id="older"]').waitFor();
-    await settle();
-    assert(Math.abs((await offset()) - position) <= 3, "restore after eviction");
+    await assertRestored("restore after eviction");
     await page.reload();
     await page.evaluate(() => setFixtureViewport({ height: 708 }));
     await title("移动端回归");
     await log.locator('[data-message-id="answer"]').waitFor();
     await settle();
-    await log.locator('[data-message-id="older"]').waitFor();
-    await settle();
-    assert(Math.abs((await offset()) - position) <= 3, "restore after reload");
+    await assertRestored("restore after reload");
     await page.waitForTimeout(200);
     publishReply("follow-up");
     await active.locator(".timeline-jump").filter({hasText:"1 条新消息"}).waitFor();
