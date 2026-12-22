@@ -4,6 +4,7 @@ mod assets;
 mod auth;
 pub(crate) mod local_hosts;
 pub(crate) mod model_controls;
+mod push;
 mod server;
 mod session_coordinator;
 mod session_etag;

@@ -5,9 +5,15 @@ the existing `/api/v1` Host API; browser rendering is not coupled to runtime or
 model-provider code.
 
 Phones open one full-height conversation. The bottom shortcut swaps the
-two live sessions in place. **全部** lists all sources, and **···** contains
+two live sessions in place. Long press and slide onto a row, or tap the clock
+button to choose up to five pinned, favorite, and recently visited sessions.
+**全部** lists all sources, and **···** contains
 pinning, model controls, session actions, and settings. Pinning reserves one
-of the two live slots. The last pair, pin, and drafts use tab session storage.
+of the two live slots. **添加到常用** prioritizes additional sessions without
+opening extra connections. Recents, favorites, drafts, message identifiers,
+and reading offsets use tab session storage. The reader retains up to 32
+positions and 64 read boundaries. Live unread counts cover the two open sessions.
+A streamed reply counts once per message identity.
 Return inserts a newline. Tap the arrow or press Command+Return to send.
 Requests open in a separate sheet with the owning conversation's name.
 
@@ -22,12 +28,18 @@ jump. Overlapping native snapshots retain the already loaded prefix. If a
 bounded snapshot does not overlap after reconnecting, **补齐中间的消息** loads
 the missing page at the gap while preserving the oldest pagination cursor.
 
-Opening a conversation follows the latest message after layout commits. Built-in
+A new conversation follows the latest message after layout commits. On return,
+the phone restores the first visible message and its offset, requesting up to
+four older pages if needed. A gesture cancels restoration. Built-in
 Orch sessions initially load their latest 20 Runs, newest first, while displaying
 them chronologically. Earlier Runs are loaded on demand with the reading position
 preserved. Run event streams remain complete for correct protocol reduction.
 
-When opening external sessions, the browser replays the event journal even
+For external sessions, the browser connects to live updates after the snapshot.
+Hosts advertising `X-Orchestral-Event-Batch` serve up to 12 terminal journals
+per authenticated `POST /api/v1/agent-session/events`. Missing, mismatched,
+and over-budget pages fall back to individual reads.
+The browser replays the event journal even
 when the snapshot includes a finished Run. A matching terminal view and event
 cursor save a second request for the Run. Active or changed Runs are refreshed.
 
@@ -190,3 +202,23 @@ The discovery-failure smoke keeps built-in session listing unavailable while
 external discovery and session creation recover independently. Failed capability
 reads show an error and retry, preserve previously confirmed capabilities, and
 are never presented as unsupported session creation.
+
+## Task notifications
+
+In the installed phone app, use **··· → 设置 → 任务通知** to opt in or out.
+On iPhone, launch from the Home Screen on iOS 16.4 or later. The browser asks
+for permission on the explicit enable action. No conversation text, tool output,
+or session title is included. Tapping opens the session without reloading an
+existing window. Only sessions available in the current catalog can open directly.
+
+The Host stores a private VAPID key and subscriptions beside its registry in
+`<state-file>.push.json` after subscription. Keep this file private. Delivery
+supports Apple Web Push, FCM, and Mozilla endpoints. Subscriptions are scoped to
+a paired device or a verified gateway subject. Only newly started or steered
+Host Runs from that identity trigger alerts for completion, failure, or blocking
+requests. Passive native history, local terminal forwarding and independent
+native input actions do not arm notifications. In-flight watches are in memory.
+Delivery is best effort and does not block Run execution.
+
+Run `node scripts/pwa_mobile_delivery_smoke.cjs` from the repository root
+to exercise the release bundle with a stalled batch and mocked push provider.

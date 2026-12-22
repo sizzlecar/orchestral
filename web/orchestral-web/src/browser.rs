@@ -4,4 +4,5 @@
 pub mod api;
 pub mod controller;
 pub mod platform;
+pub mod push;
 pub mod storage;
