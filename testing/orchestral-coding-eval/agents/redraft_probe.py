@@ -1,6 +1,8 @@
 """Inject the same length stop, then compare two real CLI answer-only requests."""
 
 import argparse
+import http.client
+import io
 import json
 import os
 import subprocess
@@ -33,16 +35,53 @@ CASES = [
 ]
 
 
+def prime(parent, body):
+    """Send the real prefix to a separately metered, output-limited request.
+    Drop all generated content. The native CLI always sees the same scripted
+    length stop, independent of what the provider generated while priming.
+    """
+    with Meter(
+        0,
+        parent.key,
+        parent.model,
+        parent.evidence.with_name("prime.jsonl"),
+        parent.ledger,
+        parent.cap,
+        (1, 128),
+        parent.prompts,
+    ) as meter:
+        thread = threading.Thread(
+            target=meter.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True
+        )
+        thread.start()
+        conn = http.client.HTTPConnection("127.0.0.1", meter.server_port, timeout=65)
+        try:
+            conn.request(
+                "POST",
+                "/v1/responses",
+                json.dumps(body).encode(),
+                {"Content-Type": "application/json"},
+            )
+            response = conn.getresponse()
+            response.read()
+        finally:
+            conn.close()
+            meter.shutdown()
+            thread.join()
+    if len(meter.rows) != 1 or meter.rows[0].get("estimated_usd") is None:
+        raise ValueError("missing prefix charge")
+    parent.prime_row = meter.rows[0]
+
+
 class Replay(Handler):
     def do_POST(self):
         server = self.server
         server.calls += 1
         index = server.calls
-        if index == 3 and server.live:
-            return super().do_POST()
         if index > 3:
             return self.send_error(409)
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        raw = self.rfile.read(int(self.headers["Content-Length"]))
+        body = json.loads(raw)
         if index == 1:
             response, _ = reply(
                 server.model,
@@ -51,14 +90,29 @@ class Replay(Handler):
             )
         elif index == 2:
             server.read_observed = server.marker in json.dumps(body)
+            server.prior = body
+            if server.prime:
+                prime(server, body)
             response, _ = reply(server.model, index, [], "UNFINISHED " * 60)
             response.update(
                 status="incomplete", incomplete_details={"reason": "max_output_tokens"}
             )
         else:
-            server.clean = not body.get("tools") and "UNFINISHED" not in json.dumps(
-                body
+            server.reused = (
+                body.get("tool_choice") == "none"
+                and bool(body.get("tools"))
+                and body["tools"] == server.prior.get("tools")
+                and body["input"][:-1] == server.prior["input"]
+                and body["input"][-1]["role"] == "system"
             )
+            server.clean = (
+                not body.get("tools") or server.reused
+            ) and "UNFINISHED" not in json.dumps(body)
+            if not server.clean:
+                return self.send_error(400)
+            if server.live:
+                self.rfile = io.BytesIO(raw)
+                return super().do_POST()
             response, _ = reply(server.model, index, [], "Local fixture finished")
         data = json.dumps(response).encode()
         self.send_response(200)
@@ -92,6 +146,9 @@ def trial(args, tools, binary, index, dest):
             server.RequestHandlerClass = Replay
             server.calls = 0
             server.live = args.live
+            server.prime = args.prime
+            server.prime_row = None
+            server.reused = False
             server.marker = required[0]
             server.read_observed = server.clean = False
             thread = threading.Thread(
@@ -133,12 +190,20 @@ def trial(args, tools, binary, index, dest):
             if len(server.rows) != 1 or server.rows[0].get("estimated_usd") is None:
                 raise ValueError("unmetered generation")
             row = server.rows[0]
-            if row["tool_bytes"] != 2 or row["calls"] or not row["current_prompt"]:
+            if not server.clean or row["calls"] or not row["current_prompt"]:
                 raise ValueError("unexpected tool or prompt change")
         elif not server.clean or run.returncode:
             raise ValueError("offline redraft did not isolate the answer")
         return {
             "case": index + 1,
+            "prefix_preserved": server.reused,
+            "prime_estimated_usd": server.prime_row["estimated_usd"]
+            if args.prime
+            else None,
+            "input_tokens": row["usage"]["input_tokens"] if args.live else None,
+            "cached_tokens": row["usage"]["input_tokens_details"]["cached_tokens"]
+            if args.live
+            else None,
             "exit": run.returncode,
             "chars": len(run.stdout.strip()),
             "markers": all(marker in run.stdout for marker in required)
@@ -155,7 +220,14 @@ def main():
     for name in ("settings", "config", "before", "after", "output"):
         ap.add_argument(name, type=Path)
     ap.add_argument("--live", action="store_true")
+    ap.add_argument(
+        "--prime",
+        action="store_true",
+        help="one extra metered prefix request per trial, limited to 128 output tokens",
+    )
     args = ap.parse_args()
+    if args.prime and not args.live:
+        ap.error("--prime requires --live")
     os.umask(0o077)
     opts = json.loads(args.settings.read_text())
     tools = {k: Path(v) for k, v in opts["tools"].items()}
@@ -167,6 +239,7 @@ def main():
     report = {
         "mode": "paired diagnostic" if args.live else "offline",
         "model": args.model,
+        "primed": args.prime,
         "effort": "medium",
         "output_limit": 2048,
         "script": sha(Path(__file__)),

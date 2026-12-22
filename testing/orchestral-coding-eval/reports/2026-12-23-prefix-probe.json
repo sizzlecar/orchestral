@@ -1,0 +1,99 @@
+{
+  "mode": "paired diagnostic",
+  "model": "gpt-6-luna",
+  "primed": true,
+  "effort": "medium",
+  "output_limit": 2048,
+  "script": "c8251caa96e24bc74bc2541a94a0c8ee23e50aa1727fbb0be1bd29a5b117f39a",
+  "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+  "builds": {
+    "before": "29a317d2add72945a87e5118767e43a4e1cefebb304c19024cc13b32ec4d8aed",
+    "after": "e90c51b6068f6bac8f01d77278dc331caa150f1ed515bcf1abea2f0e4b1eda47"
+  },
+  "trials": [
+    {
+      "case": 1,
+      "prefix_preserved": false,
+      "prime_estimated_usd": 0.00030392500000000003,
+      "input_tokens": 584,
+      "cached_tokens": 0,
+      "exit": 0,
+      "chars": 257,
+      "markers": true,
+      "delivered": true,
+      "output_tokens": 197,
+      "estimated_usd": 0.00015690000000000002,
+      "variant": "before"
+    },
+    {
+      "case": 1,
+      "prefix_preserved": true,
+      "prime_estimated_usd": 0.00030305,
+      "input_tokens": 1978,
+      "cached_tokens": 1838,
+      "exit": 0,
+      "chars": 327,
+      "markers": true,
+      "delivered": true,
+      "output_tokens": 81,
+      "estimated_usd": 7.288e-05,
+      "variant": "after"
+    },
+    {
+      "case": 2,
+      "prefix_preserved": true,
+      "prime_estimated_usd": 0.00030605,
+      "input_tokens": 2002,
+      "cached_tokens": 1862,
+      "exit": 0,
+      "chars": 158,
+      "markers": true,
+      "delivered": true,
+      "output_tokens": 256,
+      "estimated_usd": 0.00016062000000000002,
+      "variant": "after"
+    },
+    {
+      "case": 2,
+      "prefix_preserved": false,
+      "prime_estimated_usd": 0.000307425,
+      "input_tokens": 612,
+      "cached_tokens": 0,
+      "exit": 0,
+      "chars": 123,
+      "markers": true,
+      "delivered": true,
+      "output_tokens": 99,
+      "estimated_usd": 0.00011070000000000001,
+      "variant": "before"
+    },
+    {
+      "case": 3,
+      "prefix_preserved": false,
+      "prime_estimated_usd": 0.0003043,
+      "input_tokens": 587,
+      "cached_tokens": 0,
+      "exit": 0,
+      "chars": 298,
+      "markers": true,
+      "delivered": true,
+      "output_tokens": 67,
+      "estimated_usd": 9.22e-05,
+      "variant": "before"
+    },
+    {
+      "case": 3,
+      "prefix_preserved": true,
+      "prime_estimated_usd": 0.000302925,
+      "input_tokens": 1977,
+      "cached_tokens": 1837,
+      "exit": 0,
+      "chars": 321,
+      "markers": true,
+      "delivered": true,
+      "output_tokens": 73,
+      "estimated_usd": 6.887000000000001e-05,
+      "variant": "after"
+    }
+  ]
+}
