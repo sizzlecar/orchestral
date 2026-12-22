@@ -75,7 +75,6 @@ pub(crate) fn apply_selection(
             // A profile is an explicit selection of its configured connection.
             overrides.base_url = None;
             overrides.api_key_env = None;
-            overrides.no_auth = false;
         }
         Selection::Reasoning {
             backend,

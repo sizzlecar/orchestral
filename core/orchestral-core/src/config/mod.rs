@@ -5,7 +5,7 @@ mod permissions;
 mod providers;
 mod reasoning;
 
-pub use loader::{load_config, load_providers_config, ConfigError};
+pub use loader::{load_config, load_providers_config, validate_config, ConfigError};
 pub use permissions::PermissionPreset;
 pub use providers::{ApiKeyError, BackendSpec, ModelPolicy, ModelProfile, ProvidersConfig};
 pub use reasoning::ReasoningPreference;

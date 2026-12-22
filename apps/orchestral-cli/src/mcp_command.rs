@@ -60,7 +60,7 @@ struct AddArgs {
     env: Vec<(String, String)>,
 
     /// MCP process working directory. Defaults to the Agent workspace at run time.
-    #[arg(long, value_name = "PATH")]
+    #[arg(long = "server-cwd", value_name = "PATH")]
     cwd: Option<PathBuf>,
 
     /// Additional readable directory. May be repeated.

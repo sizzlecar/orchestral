@@ -437,7 +437,6 @@ impl GatewayModels {
             options.model_overrides.model_profile = origin.model_profile.clone();
             options.model_overrides.base_url = None;
             options.model_overrides.api_key_env = None;
-            options.model_overrides.no_auth = false;
         }
         options.model_overrides.model = Some(origin.model.clone());
         options.model_overrides.reasoning = origin.reasoning.clone();

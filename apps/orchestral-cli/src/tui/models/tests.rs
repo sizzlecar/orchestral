@@ -420,7 +420,7 @@ fn api_selection_retains_connection_profile_and_reasoning_without_synthetic_back
     .unwrap();
     assert_eq!(overrides.model.as_deref(), Some("profile-id"));
     assert_eq!(overrides.backend.as_deref(), Some("configured"));
-    assert!(overrides.base_url.is_none() && overrides.api_key_env.is_none() && !overrides.no_auth);
+    assert!(overrides.base_url.is_none() && overrides.api_key_env.is_none());
 }
 
 #[test]

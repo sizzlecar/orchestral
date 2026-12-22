@@ -2,6 +2,34 @@
 
 [返回 README](../../README.zh-CN.md)
 
+### 首次设置与常用操作
+
+`orchestral` 可以直接启动。经常使用固定模型时，在新项目中选择一种方式保存。
+
+```sh
+orchestral init --profile deepseek-chat
+# 或者使用自建服务
+orchestral init --base-url http://127.0.0.1:8000/v1 -m your-model-id
+```
+
+`init` 创建 `.orchestral/config.yaml`，遇到已有项目配置会停止。密钥用环境变量传递，`--api-key-env` 只填变量名。显式传入的模型选项会保存，环境中的 `OPENAI_BASE_URL` 与 `OPENAI_MODEL` 不会写入文件。启动时这两个变量仍能覆盖项目里的连接设置，显式选择预设或服务可以避免此覆盖。项目配置缺少凭据时会报错。没有配置文件时才根据可用凭据选择默认服务。
+
+| 目标 | 命令 |
+| --- | --- |
+| 检查项目配置与可用预设 | `orchestral doctor -C ./project` |
+| 使用预设中的连接与模型 | `orchestral --profile deepseek-chat` |
+| 只改当前服务的模型 ID | `orchestral -m your-model-id` |
+| 选择服务及模型 ID | `orchestral --backend google -m gemini-2.5-flash` |
+| 继续最近会话 | `orchestral resume --last "继续验证"` |
+| 以只读权限启动 | `orchestral --permissions read-only` |
+| 要求本轮测试通过 | `orchestral --verify 'cargo test' "修复失败用例"` |
+
+模型与任务参数写在子命令之后。`--profile` 已指定服务和模型，不能与 `--backend`、`--base-url` 或 `-m` 组合。只传 `--backend` 时优先使用该服务的当前或默认预设。其余情况下，只有一个预设就自动选用，有多个时会列出选项。
+
+`-C` 选择工作区，配置查找和本地历史都跟随它。`--config` 的相对路径从启动目录解析。MCP 注册命令中的 `--server-cwd` 只设置 MCP 进程的启动目录。
+
+`--verify` 向内置 Agent 指明验收命令。它须在当前运行的最后一次潜在写入后，在主工作区执行完全相同的命令并获得退出码 0。后续普通文件读取不影响结果，其他命令或写入可能使验收失效。仍在运行的命令要等到退出。单次任务验收失败时，CLI 以非零状态退出并保留部分回复。该选项不额外授权，也不会自动补跑测试。请勿在命令中放入密钥。恢复未完成的运行时重新传入同一选项。
+
 ### 使用自己的 OpenAI 兼容服务
 
 无鉴权服务不需要手写 YAML，也不需要占位 API Key：
@@ -18,7 +46,7 @@ orchestral --base-url http://127.0.0.1:8000/v1 --model your-model-id
 ```
 
 也可以设置 `OPENAI_BASE_URL` 和 `OPENAI_MODEL` 环境变量。命令行参数优先；显式指定
-`--backend` 或 `--model-profile` 时，不使用 URL 环境变量。
+`--backend` 或 `--profile` 时，不使用 URL 环境变量。
 
 自定义端点的模型发现同时读取可选容量字段 `max_model_len`；实际预算取服务端容量与
 Host/backend 配置预算的较小值。显式 `--model` 也会查询容量，最多等待两秒；不支持查询
@@ -45,7 +73,7 @@ OpenAI 兼容工具结果默认使用 `text`：在一个字符串中呈现类型
 
 ```sh
 orchestral doctor
-orchestral --base-url http://127.0.0.1:8000/v1 doctor --check-connection
+orchestral doctor --base-url http://127.0.0.1:8000/v1 --check-connection
 ```
 
 `doctor --json` 输出隐藏密钥值的诊断报告。普通 `doctor` 不发送网络请求、不创建配置
@@ -58,7 +86,7 @@ orchestral --base-url http://127.0.0.1:8000/v1 doctor --check-connection
 
 ```bash
 export GOOGLE_API_KEY="..."
-orchestral --model-profile gemini-2.5-flash "检查这个工作区"
+orchestral --profile gemini-2.5-flash "检查这个工作区"
 ```
 
 在源码仓库中也可运行 `cargo run --locked -p orchestral-cli -- "检查这个工作区"`。
@@ -145,7 +173,7 @@ Ctrl+D 退出，或使用 `/quit` 停止并退出。审批须用 `a`/`d`，或�
 CLI 依次发现 `.orchestral/config.yaml`、`.orchestral/config.yml`、
 `configs/orchestral.cli.yaml`、`orchestral.yaml`；都不存在时会生成
 `.orchestral/generated/` 下按内容隔离的配置缓存。默认配置与 CLI 覆盖配置以原子写入发布，
-并发终端不会读到写入中的文件，也不会覆盖其他终端的连接参数。可以用 `--config`、`--backend`、`--model-profile` 或
+并发终端不会读到写入中的文件，也不会覆盖其他终端的连接参数。可以用 `--config`、`--backend`、`--profile` 或
 `--model` 显式选择，例如：
 
 ```bash

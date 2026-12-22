@@ -39,13 +39,7 @@ fn three_default_tuis_share_a_workspace_and_recover_first_turn_capacity() {
     for _ in 0..3 {
         let mut command = CommandBuilder::new(env!("CARGO_BIN_EXE_orchestral"));
         command.cwd(&workspace.root);
-        command.args([
-            "--base-url",
-            &endpoint,
-            "--model",
-            "fixture-model",
-            "--no-auth",
-        ]);
+        command.args(["--base-url", &endpoint, "--model", "fixture-model"]);
         windows.push(PtyHarness::spawn(command));
     }
     for tui in &mut windows {
@@ -85,10 +79,10 @@ fn doctor_rejects_the_same_invalid_profile_format_as_startup() {
         let name = config["providers"]["models"][0]["name"].clone();
         config["agent"]["model_profile"] = name;
     });
-    let mut command = base_command(&workspace);
+    let mut command = root_command(&workspace);
     command
         .env("OPENAI_API_KEY", "fixture-key")
-        .args(["--backend", "openai", "doctor", "--json"]);
+        .args(["doctor", "--backend", "openai", "--json"]);
     let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
     assert!(!output.status.success());
     assert!(
@@ -234,15 +228,17 @@ fn legacy_sessions_without_metadata_remain_readable_and_explicitly_resumable() {
 }
 
 fn resume_command(workspace: &TestWorkspace, selector: &str, prompt: &str) -> Command {
-    let mut command = base_command(workspace);
+    let mut command = root_command(workspace);
     command.env("OPENAI_API_KEY", "fixture-key").args([
+        "resume",
+        "--no-mcp",
+        "--no-skills",
         "--backend",
         "openai",
         "--model",
         "fixture-model",
         "--temperature",
         "0",
-        "resume",
         selector,
         prompt,
     ]);
@@ -253,11 +249,7 @@ fn browse(workspace: &TestWorkspace, args: &[&str]) -> Value {
     let mut command = root_command(workspace);
     command
         .env_remove("OPENAI_API_KEY")
-        .args([
-            "--credential-file",
-            "/nonexistent/credential.json",
-            "sessions",
-        ])
+        .arg("sessions")
         .args(args)
         .arg("--json");
     let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
@@ -270,6 +262,7 @@ fn resume_tui(workspace: &TestWorkspace, session: &str, system: Option<&str>) ->
     command.cwd(&workspace.root);
     command.env("OPENAI_API_KEY", "fixture-key");
     command.args([
+        "resume",
         "--config",
         workspace.path("orchestral.yaml").to_str().unwrap(),
         "--backend",
@@ -284,7 +277,7 @@ fn resume_tui(workspace: &TestWorkspace, session: &str, system: Option<&str>) ->
     if let Some(system) = system {
         command.args(["--system-prompt", system]);
     }
-    command.args(["resume", session]);
+    command.arg(session);
     command
 }
 
@@ -1199,18 +1192,14 @@ fn implicit_storage_follows_cwd_and_listing_a_clean_project_creates_no_files() {
         (&project, vec!["resume", "--last", "continue"]),
     ] {
         let mut command = Command::new(env!("CARGO_BIN_EXE_orchestral"));
-        command
-            .current_dir(cwd)
-            .args([
-                "--no-skills",
-                "--no-mcp",
-                "--base-url",
-                &endpoint,
-                "--model",
-                "fixture-model",
-                "--no-auth",
-            ])
-            .args(args);
+        command.current_dir(cwd).args(args).args([
+            "--no-skills",
+            "--no-mcp",
+            "--base-url",
+            &endpoint,
+            "--model",
+            "fixture-model",
+        ]);
         let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
         assert!(output.status.success(), "{}", output.stderr_text());
     }

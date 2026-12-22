@@ -46,7 +46,7 @@ Ferrum 会自动选择可用的后端，按需下载模型和元数据，后续�
 等待服务就绪后，在另一个终端打开你的项目目录，运行：
 
 ```sh
-orchestral --base-url http://127.0.0.1:8000/v1 --no-auth
+orchestral --base-url http://127.0.0.1:8000/v1
 ```
 
 输入任务并按 Enter 即可开始。这些默认参数用于快速试用，不代表复现录像中的三会话配置或性能。
@@ -95,28 +95,28 @@ ferrum serve \
 这条命令会发现服务中的模型，不会生成回答：
 
 ```sh
-orchestral --base-url http://127.0.0.1:8001/v1 --no-auth doctor --check-connection
+orchestral doctor --base-url http://127.0.0.1:8001/v1 --check-connection
 ```
 
 **终端 2（右上）：** 将路径替换为你的第一个项目目录。
 
 ```sh
 cd /path/to/project-a
-orchestral --base-url http://127.0.0.1:8001/v1 --no-auth
+orchestral --base-url http://127.0.0.1:8001/v1
 ```
 
 **终端 3（左下）：** 打开第二个项目。
 
 ```sh
 cd /path/to/project-b
-orchestral --base-url http://127.0.0.1:8001/v1 --no-auth
+orchestral --base-url http://127.0.0.1:8001/v1
 ```
 
 **终端 4（右下）：** 打开第三个项目。
 
 ```sh
 cd /path/to/project-c
-orchestral --base-url http://127.0.0.1:8001/v1 --no-auth
+orchestral --base-url http://127.0.0.1:8001/v1
 ```
 
 在每个 Orchestral 终端输入任务并按 Enter，三个会话共用同一个 Ferrum 服务。
@@ -175,6 +175,16 @@ orchestral
 orchestral "定位并修复这个问题，运行相关测试。"
 orchestral resume --last
 ```
+
+经常使用同一个模型时，在新项目中保存一次设置。已有配置会保留。用 `doctor` 查看实际使用的文件、服务、模型和可选预设。
+
+```sh
+orchestral init --base-url http://127.0.0.1:8000/v1 -m your-model-id
+orchestral doctor
+orchestral
+```
+
+临时切换预设可用 `orchestral --profile deepseek-chat`。在项目外运行时，使用 `orchestral resume -C ./project --last` 继续该项目最近的会话。更多示例见[使用指南](docs/guide/usage.zh-CN.md)。
 
 本地内置 Agent 可以要求指定测试通过后才算完成。
 

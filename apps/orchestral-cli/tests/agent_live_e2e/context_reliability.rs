@@ -388,8 +388,8 @@ fn repeated_pressure_compaction_and_process_restart_recall_original_outcomes_wit
     assert_planning_boundaries(&workspace);
     let before = session_records(&workspace);
     assert!(payload_count(&before, "active_run_compaction_committed") >= 2);
-    let mut resume = base_command(&workspace);
-    resume.env("OPENAI_API_KEY", "fixture-key").args(["--backend", "openai", "--model", "fixture-model", "--temperature", "0", "resume", "context-session", "Continue and preserve the output encoding. Check the original operation outcomes before any further work."]);
+    let mut resume = root_command(&workspace);
+    resume.env("OPENAI_API_KEY", "fixture-key").args(["resume", "--no-skills", "--no-mcp", "--backend", "openai", "--model", "fixture-model", "--temperature", "0", "context-session", "Continue and preserve the output encoding. Check the original operation outcomes before any further work."]);
     let second = run_to_completion(resume, LOCAL_PROCESS_TIMEOUT);
     assert!(second.status.success(), "{}", second.stderr_text());
     assert_planning_boundaries(&workspace);
@@ -524,8 +524,11 @@ fn killed_tui_recovers_compacted_run_and_applies_new_input_without_repeating_eff
         assert_planning_boundaries(&workspace);
         tui.child.kill().unwrap();
         tui.finish(Duration::from_secs(5));
-        let mut command = base_command(&workspace);
+        let mut command = root_command(&workspace);
         command.env("OPENAI_API_KEY", "fixture-key").args([
+            "resume",
+            "--no-skills",
+            "--no-mcp",
             "--backend",
             "openai",
             "--model",
@@ -536,7 +539,6 @@ fn killed_tui_recovers_compacted_run_and_applies_new_input_without_repeating_eff
             system,
             "--input-mode",
             "interactive",
-            "resume",
             "pressure-recovery",
             "Keep output UTF-8 and inspect prior progress.",
         ]);

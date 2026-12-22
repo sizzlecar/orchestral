@@ -3,7 +3,7 @@ use clap::Args;
 use orchestral_model_openai::{discover_models, OpenAiEndpoint};
 use serde_json::json;
 
-use crate::agent::AgentRunOptions;
+use crate::agent::CliWorkspaceSet;
 use crate::runtime::client::inspect_runtime_config;
 
 #[derive(Debug, Args)]
@@ -17,32 +17,26 @@ pub(crate) struct DoctorCommand {
 }
 
 impl DoctorCommand {
-    pub(crate) async fn run(self, options: AgentRunOptions) -> anyhow::Result<()> {
+    pub(crate) async fn run(
+        self,
+        config: Option<std::path::PathBuf>,
+        workspaces: CliWorkspaceSet,
+        model_overrides: &crate::runtime::ModelOverrides,
+        credential_file: Option<&std::path::Path>,
+    ) -> anyhow::Result<()> {
         let (config, source) = inspect_runtime_config(
-            options.config,
-            &options.model_overrides,
-            options.credential_file.as_deref(),
+            config,
+            &workspaces.primary,
+            model_overrides,
+            credential_file,
         )?;
-        let profile = config
-            .agent
-            .model_profile
-            .as_deref()
-            .and_then(|name| config.providers.get_model(name));
-        let backend_name = config
-            .agent
-            .backend
-            .as_deref()
-            .or_else(|| profile.as_ref().map(|profile| profile.backend.as_str()))
-            .or(config.providers.default_backend.as_deref())
-            .context("no model backend configured")?;
-        let backend = config
-            .providers
-            .get_backend(backend_name)
-            .context("configured model backend was not found")?;
-        let compatible = matches!(
-            backend.kind.to_ascii_lowercase().as_str(),
-            "openai" | "openrouter" | "deepseek" | "groq" | "xai" | "mistral"
-        );
+        let crate::agent::ConfiguredModel {
+            backend,
+            model,
+            profile,
+            temperature,
+        } = crate::agent::configured_model(&config)?;
+        let compatible = crate::openai_connection::supports_discovery(&backend);
         let endpoint = backend.endpoint.as_deref().or(match backend.kind.as_str() {
             "openai" => Some("https://api.openai.com/v1"),
             "deepseek" => Some("https://api.deepseek.com/v1"),
@@ -55,9 +49,7 @@ impl DoctorCommand {
             || (!compatible && backend.resolve_api_key().is_ok())
         {
             "API key configured (value hidden)"
-        } else if !compatible
-            && crate::google_auth::has_google_credentials(options.credential_file.as_deref())
-        {
+        } else if !compatible && crate::google_auth::has_google_credentials(credential_file) {
             "Google credentials available"
         } else {
             "missing"
@@ -65,31 +57,23 @@ impl DoctorCommand {
         let mut problems = Vec::new();
         // Construct the same adapter as startup. This parses provider/profile
         // options and validates capabilities without sending a model request.
-        if let Err(error) =
-            crate::model_controls::resolve_reasoning(config.agent.reasoning, profile.as_ref())
-                .and_then(|reasoning| {
-                    crate::agent::build_model_backend(
-                        &backend,
-                        config
-                            .agent
-                            .model
-                            .as_deref()
-                            .or_else(|| profile.as_ref().map(|profile| profile.model.as_str()))
-                            .unwrap_or("auto"),
-                        profile
-                            .as_ref()
-                            .and_then(|profile| profile.temperature)
-                            .unwrap_or(0.7),
-                        profile.as_ref(),
-                        config.agent.stream_buffer,
-                        options.credential_file.as_deref(),
-                        reasoning,
-                    )
-                })
-        {
+        let reasoning =
+            crate::model_controls::resolve_reasoning(config.agent.reasoning, profile.as_ref());
+        let active_reasoning = reasoning.as_ref().ok().cloned();
+        if let Err(error) = reasoning.and_then(|reasoning| {
+            crate::agent::build_model_backend(
+                &backend,
+                model.as_deref().unwrap_or("auto"),
+                temperature,
+                profile.as_ref(),
+                config.agent.stream_buffer,
+                credential_file,
+                reasoning,
+            )
+        }) {
             problems.push(format!("{error:#}"));
         }
-        if authentication == "missing" {
+        if authentication == "missing" && problems.is_empty() {
             problems.push("Configure your provider key, or use --base-url http://127.0.0.1:8000/v1 for a local server.".to_owned());
         }
         let sandbox = sandbox_status();
@@ -117,14 +101,20 @@ impl DoctorCommand {
                 problems.push("--check-connection currently supports OpenAI-compatible servers; the selected provider uses a different protocol.".to_owned());
             }
         }
-        let cwd = options.cwd.unwrap_or(std::env::current_dir()?);
         let report = json!({
             "version": env!("CARGO_PKG_VERSION"),
             "platform": format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH),
-            "workspace": cwd,
+            "workspace": workspaces.primary,
+            "additional_workspaces": workspaces.additional,
+            "model_profile": profile.as_ref().map(|p| &p.name),
+            "profiles": config.providers.models.iter().map(|p| json!({
+                "name": p.name, "backend": p.backend, "model": p.model
+            })).collect::<Vec<_>>(),
+            "permissions": config.tools.permissions,
+            "reasoning": active_reasoning,
             "config": source.map(|path| path.display().to_string()).unwrap_or_else(|| "built-in defaults (no file written)".to_owned()),
             "backend": backend.name,
-            "model": config.agent.model.or_else(|| profile.map(|profile| profile.model)).unwrap_or_else(|| "auto (discover when connecting)".to_owned()),
+            "model": model.unwrap_or_else(|| "auto (discover when connecting)".to_owned()),
             "endpoint": endpoint.map(redact_url),
             "authentication": authentication,
             "sandbox": sandbox.0,
@@ -150,6 +140,27 @@ impl DoctorCommand {
                 println!(
                     "{title}: {}",
                     report[key].as_str().unwrap_or("not configured")
+                );
+            }
+            if let Some(active) = report["model_profile"].as_str() {
+                println!("Active profile: {active}");
+            }
+            if let Some(reasoning) = report["reasoning"].as_str() {
+                println!("Reasoning: {reasoning}");
+            }
+            if let Some(permissions) = report["permissions"].as_str() {
+                println!("Permissions: {permissions}");
+            }
+            if !config.providers.models.is_empty() {
+                println!(
+                    "Profiles (--profile): {}",
+                    config
+                        .providers
+                        .models
+                        .iter()
+                        .map(|profile| format!("{} ({})", profile.name, profile.backend))
+                        .collect::<Vec<_>>()
+                        .join(", ")
                 );
             }
             println!(

@@ -11,172 +11,197 @@ use super::{
     ModelOverrides, GENERATED_CONFIG_DIR, GENERATED_CONFIG_FILE, GENERATED_OVERRIDE_CONFIG_SUFFIX,
 };
 
+/// Resolve relative explicit paths from the invoking shell. Automatic project
+/// discovery and generated defaults belong to the selected workspace.
+fn discover_config_path(workspace: &Path) -> Option<PathBuf> {
+    [
+        ".orchestral/config.yaml",
+        ".orchestral/config.yml",
+        "configs/orchestral.cli.yaml",
+        "orchestral.yaml",
+    ]
+    .into_iter()
+    .map(|name| workspace.join(name))
+    .find(|path| path.exists())
+}
+
+/// Generate a project file only on explicit request. Never shadow an existing
+/// project configuration or persist credentials or session permissions.
+pub(crate) fn initialize_config(
+    workspace: &Path,
+    overrides: &ModelOverrides,
+    credential_file: Option<&Path>,
+) -> anyhow::Result<PathBuf> {
+    if let Some(path) = discover_config_path(workspace) {
+        bail!("Project already configured at '{}'. Edit that file or run 'orchestral doctor' to inspect settings.", path.display());
+    }
+    if let Some(name) = overrides.api_key_env.as_deref() {
+        anyhow::ensure!(
+            name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+                && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'),
+            "Use an environment variable name with --api-key-env, never its value"
+        );
+    }
+    let raw = embedded_default_config(credential_file);
+    let yaml = apply_overrides(&raw, overrides)?;
+    let path = workspace.join(".orchestral/config.yaml");
+    let content = if overrides.is_empty() {
+        raw
+    } else {
+        serde_yaml::to_string(&yaml)?
+    };
+    super::config_storage::create_project_file(&path, &content)?;
+    Ok(path)
+}
+
 pub(crate) fn prepare_runtime_config_path(
     explicit: Option<PathBuf>,
+    workspace: &Path,
     model_overrides: &ModelOverrides,
     credential_file: Option<&Path>,
 ) -> anyhow::Result<PathBuf> {
-    let explicit_config = explicit.is_some();
-    let base_path = resolve_runtime_config_path(explicit)?;
-    let automatic = if explicit_config
-        || model_overrides.backend.is_some()
-        || model_overrides.model_profile.is_some()
-        || model_overrides.base_url.is_some()
-        || model_overrides.no_auth
-        || model_overrides.api_key_env.is_some()
-    {
-        ModelOverrides::default()
-    } else {
-        auto_override_model_if_needed(&base_path, credential_file).unwrap_or_default()
+    let base = match explicit.or_else(|| discover_config_path(workspace)) {
+        Some(path) => {
+            anyhow::ensure!(path.is_file(), "config file not found: {}", path.display());
+            path
+        }
+        None => super::config_storage::publish(
+            &workspace.join(GENERATED_CONFIG_DIR),
+            &format!(".{GENERATED_CONFIG_FILE}"),
+            &embedded_default_config(credential_file),
+        )?,
     };
-    let effective = merge_model_overrides(model_overrides, &automatic);
-    if effective.is_empty() {
-        return Ok(base_path);
+    if model_overrides.is_empty() {
+        return Ok(base);
     }
-    write_overridden_runtime_config(&base_path, &effective)
+    write_overridden_runtime_config(&base, model_overrides)
 }
 
-/// Read the same effective configuration for diagnostics without creating files.
+/// Resolve and validate diagnostics without creating files or contacting providers.
 pub(crate) fn inspect_runtime_config(
     explicit: Option<PathBuf>,
+    workspace: &Path,
     overrides: &ModelOverrides,
     credential_file: Option<&Path>,
 ) -> anyhow::Result<(OrchestralConfig, Option<PathBuf>)> {
-    let explicit_config = explicit.is_some();
-    let path = explicit.or_else(discover_config_path);
+    let path = explicit.or_else(|| discover_config_path(workspace));
     let raw = match &path {
         Some(path) => {
             fs::read_to_string(path).with_context(|| format!("read config '{}'", path.display()))?
         }
-        None => embedded_default_config(),
+        None => embedded_default_config(credential_file),
     };
-    let config: OrchestralConfig = serde_yaml::from_str(&raw).context("parse configuration")?;
-    let automatic = if !explicit_config
-        && overrides.backend.is_none()
-        && overrides.model_profile.is_none()
-        && overrides.base_url.is_none()
-        && !overrides.no_auth
-        && overrides.api_key_env.is_none()
-    {
-        path.as_ref()
-            .and_then(|path| auto_override_model_if_needed(path, credential_file))
-            .unwrap_or_default()
-    } else {
-        ModelOverrides::default()
-    };
-    let mut yaml = serde_yaml::from_str(&raw)?;
-    apply_model_overrides_to_yaml(
-        &mut yaml,
-        &config,
-        &merge_model_overrides(overrides, &automatic),
-    )?;
-    Ok((serde_yaml::from_value(yaml)?, path))
+    let effective = apply_overrides(&raw, overrides).with_context(|| {
+        format!(
+            "check configuration in '{}'",
+            path.as_deref().unwrap_or(workspace).display()
+        )
+    })?;
+    Ok((serde_yaml::from_value(effective)?, path))
 }
 
-fn auto_override_model_if_needed(
-    config_path: &Path,
-    credential_file: Option<&Path>,
-) -> Option<ModelOverrides> {
-    let config = load_config(config_path).ok()?;
-    let backend_name = config
-        .agent
-        .backend
-        .as_deref()
-        .or(config.providers.default_backend.as_deref())?;
-    let backend = config.providers.get_backend(backend_name)?;
-    let is_google = matches!(
-        backend.kind.trim().to_ascii_lowercase().as_str(),
-        "google" | "gemini"
-    );
-    if backend.get_config::<String>("auth").as_deref() == Some("none")
-        || backend.resolve_api_key().is_ok()
-        || (is_google && has_google_credentials(credential_file))
-    {
-        return None;
-    }
-    let (detected_backend, detected_profile) = detect_default_model_profile(credential_file);
-    (detected_backend != backend_name).then(|| ModelOverrides {
-        backend: Some(detected_backend.to_owned()),
-        model_profile: Some(detected_profile.to_owned()),
-        model: None,
-        temperature: None,
-        ..ModelOverrides::default()
-    })
-}
-
-fn merge_model_overrides(requested: &ModelOverrides, automatic: &ModelOverrides) -> ModelOverrides {
-    ModelOverrides {
-        backend: requested
-            .backend
-            .clone()
-            .or_else(|| automatic.backend.clone()),
-        model_profile: requested
-            .model_profile
-            .clone()
-            .or_else(|| automatic.model_profile.clone()),
-        model: requested.model.clone().or_else(|| automatic.model.clone()),
-        temperature: requested.temperature.or(automatic.temperature),
-        reasoning: requested
-            .reasoning
-            .clone()
-            .or_else(|| automatic.reasoning.clone()),
-        permissions: requested.permissions.or(automatic.permissions),
-        base_url: requested.base_url.clone(),
-        api_key_env: requested.api_key_env.clone(),
-        no_auth: requested.no_auth,
-    }
-}
-
-pub(crate) fn resolve_runtime_config_path(explicit: Option<PathBuf>) -> anyhow::Result<PathBuf> {
-    if let Some(path) = explicit {
-        if !path.exists() {
-            bail!("config file not found: {}", path.display());
-        }
-        return Ok(path);
-    }
-    discover_config_path().map_or_else(generate_default_config, Ok)
-}
-
-/// History queries do not have to materialize the default YAML on disk.
-pub(crate) fn read_history_config(explicit: Option<PathBuf>) -> anyhow::Result<OrchestralConfig> {
-    if let Some(path) = explicit.or_else(discover_config_path) {
+/// Listing a project's history must not materialize any configuration files.
+pub(crate) fn read_history_config(
+    explicit: Option<PathBuf>,
+    workspace: &Path,
+) -> anyhow::Result<OrchestralConfig> {
+    if let Some(path) = explicit.or_else(|| discover_config_path(workspace)) {
         return load_config(&path).with_context(|| format!("load config '{}'", path.display()));
     }
-    Ok(serde_yaml::from_str(&embedded_default_config())?)
+    Ok(serde_yaml::from_str(&embedded_default_config(None))?)
 }
 
-fn discover_config_path() -> Option<PathBuf> {
-    [
-        PathBuf::from(".orchestral/config.yaml"),
-        PathBuf::from(".orchestral/config.yml"),
-        PathBuf::from("configs/orchestral.cli.yaml"),
-        PathBuf::from("orchestral.yaml"),
-    ]
-    .into_iter()
-    .find(|path| path.exists())
-}
-
-fn generate_default_config() -> anyhow::Result<PathBuf> {
-    let root = std::env::current_dir().context("resolve current directory")?;
-    let directory = root.join(GENERATED_CONFIG_DIR);
-    let desired = embedded_default_config();
-    super::config_storage::publish(&directory, &format!(".{GENERATED_CONFIG_FILE}"), &desired)
+fn apply_overrides(raw: &str, overrides: &ModelOverrides) -> anyhow::Result<YamlValue> {
+    use orchestral_core::config::validate_config;
+    let mut yaml: YamlValue = serde_yaml::from_str(raw)?;
+    let config: OrchestralConfig = serde_yaml::from_value(yaml.clone())?;
+    validate_config(&config)?;
+    if !overrides.is_empty() {
+        apply_model_overrides_to_yaml(&mut yaml, &config, overrides)?;
+        validate_config(&serde_yaml::from_value(yaml.clone())?)?;
+    }
+    Ok(yaml)
 }
 
 fn write_overridden_runtime_config(
     base_path: &Path,
     overrides: &ModelOverrides,
 ) -> anyhow::Result<PathBuf> {
-    let config =
-        load_config(base_path).with_context(|| format!("load config '{}'", base_path.display()))?;
     let raw = fs::read_to_string(base_path)
         .with_context(|| format!("read config '{}'", base_path.display()))?;
-    let mut yaml: YamlValue = serde_yaml::from_str(&raw)
-        .with_context(|| format!("parse config '{}'", base_path.display()))?;
-    apply_model_overrides_to_yaml(&mut yaml, &config, overrides)?;
+    let yaml = apply_overrides(&raw, overrides)
+        .with_context(|| format!("load config '{}'", base_path.display()))?;
     let output = serde_yaml::to_string(&yaml).context("serialize model overrides")?;
     let parent = base_path.parent().unwrap_or_else(|| Path::new("."));
     super::config_storage::publish(parent, GENERATED_OVERRIDE_CONFIG_SUFFIX, &output)
+}
+
+/// Switching providers must never carry the previous provider's model ID.
+fn selected_profile<'a>(
+    config: &'a OrchestralConfig,
+    overrides: &'a ModelOverrides,
+) -> anyhow::Result<Option<&'a str>> {
+    let Some(backend) = overrides.backend.as_deref() else {
+        return Ok(overrides.model_profile.as_deref());
+    };
+    if config.providers.get_backend(backend).is_none() {
+        bail!(
+            "Model backend not found: {backend}. Available backends: {}",
+            config
+                .providers
+                .backends
+                .iter()
+                .map(|b| b.name.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+    }
+    if overrides.model_profile.is_some()
+        || overrides.model.is_some()
+        || overrides.base_url.is_some()
+    {
+        return Ok(overrides.model_profile.as_deref());
+    }
+    let current = config
+        .agent
+        .model_profile
+        .as_deref()
+        .and_then(|name| config.providers.get_model(name));
+    let current_backend = config
+        .agent
+        .backend
+        .as_deref()
+        .or_else(|| current.as_ref().map(|profile| profile.backend.as_str()))
+        .or(config.providers.default_backend.as_deref());
+    if current_backend == Some(backend)
+        && (config.agent.model.is_some() || current.as_ref().is_some_and(|p| p.backend == backend))
+    {
+        return Ok(None);
+    }
+    let profiles = config
+        .providers
+        .models
+        .iter()
+        .filter(|profile| profile.backend == backend)
+        .map(|profile| profile.name.as_str())
+        .collect::<Vec<_>>();
+    if let Some(default) = config
+        .providers
+        .default_model
+        .as_deref()
+        .filter(|p| profiles.contains(p))
+    {
+        return Ok(Some(default));
+    }
+    match profiles.as_slice() {
+        [name] => Ok(Some(name)),
+        [] if current_backend == Some(backend) => Ok(None),
+        [] => bail!("No configured model for backend '{backend}'. Supply --model MODEL."),
+        _ => bail!(
+            "Select --profile for backend '{backend}' from {} or supply --model MODEL.",
+            profiles.join(", ")
+        ),
+    }
 }
 
 fn apply_model_overrides_to_yaml(
@@ -189,15 +214,28 @@ fn apply_model_overrides_to_yaml(
         .context("config root must be a YAML mapping")?;
     let agent = ensure_mapping_entry(root, "agent");
 
-    if let Some(profile_name) = &overrides.model_profile {
-        let profile = config
-            .providers
-            .get_model(profile_name)
-            .with_context(|| format!("Model profile not found: {profile_name}"))?;
+    let selected = selected_profile(config, overrides)?;
+    if let Some(profile_name) = selected {
+        let profile = config.providers.get_model(profile_name).with_context(|| {
+            format!(
+                "Model profile not found: {profile_name}. Available profiles: {}",
+                config
+                    .providers
+                    .models
+                    .iter()
+                    .map(|p| p.name.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        })?;
+        if let Some(backend) = &overrides.backend {
+            anyhow::ensure!(backend == &profile.backend,
+                "Profile '{profile_name}' belongs to '{}'. Omit --backend or select a matching --profile.", profile.backend);
+        }
         set_yaml_key(
             agent,
             "model_profile",
-            YamlValue::String(profile_name.clone()),
+            YamlValue::String(profile_name.to_owned()),
         );
         set_yaml_key(agent, "model", YamlValue::Null);
         if overrides.backend.is_none() {
@@ -208,9 +246,6 @@ fn apply_model_overrides_to_yaml(
         }
     }
     if let Some(backend) = &overrides.backend {
-        if config.providers.get_backend(backend).is_none() {
-            bail!("Model backend not found: {backend}");
-        }
         set_yaml_key(agent, "backend", YamlValue::String(backend.clone()));
     }
     if let Some(model) = &overrides.model {
@@ -230,7 +265,7 @@ fn apply_model_overrides_to_yaml(
         let tools = ensure_mapping_entry(root, "tools");
         set_yaml_key(tools, "permissions", serde_yaml::to_value(permissions)?);
     }
-    if overrides.base_url.is_some() || overrides.api_key_env.is_some() || overrides.no_auth {
+    if overrides.base_url.is_some() || overrides.api_key_env.is_some() {
         apply_connection_overrides(root, config, overrides)?;
     }
     Ok(())
@@ -281,7 +316,7 @@ fn apply_connection_overrides(
         kind.to_ascii_lowercase().as_str(),
         "openai" | "openrouter" | "deepseek" | "groq" | "xai" | "mistral"
     ) {
-        bail!("--base-url, --api-key-env and --no-auth require an OpenAI-compatible backend");
+        bail!("--base-url and --api-key-env require an OpenAI-compatible backend");
     }
     let backend_name = if overrides.base_url.is_some() {
         "cli-openai"
@@ -327,12 +362,11 @@ fn apply_connection_overrides(
             YamlValue::String(endpoint.base_url().to_owned()),
         );
     }
-    let auth =
-        if overrides.no_auth || (overrides.base_url.is_some() && overrides.api_key_env.is_none()) {
-            "none"
-        } else {
-            "api_key"
-        };
+    let auth = if overrides.base_url.is_some() && overrides.api_key_env.is_none() {
+        "none"
+    } else {
+        "api_key"
+    };
     set_yaml_key(
         ensure_mapping_entry(&mut connection, "config"),
         "auth",
@@ -375,8 +409,8 @@ fn set_yaml_key(mapping: &mut Mapping, key: &str, value: YamlValue) {
     mapping.insert(YamlValue::String(key.to_owned()), value);
 }
 
-fn embedded_default_config() -> String {
-    let (backend, profile) = detect_default_model_profile(None);
+fn embedded_default_config(credential_file: Option<&Path>) -> String {
+    let (backend, profile) = detect_default_model_profile(credential_file);
     format!(
         r#"version: 1
 
@@ -523,15 +557,14 @@ mod tests {
             ("https://gateway.example/v1/responses", "responses"),
             ("http://localhost:8000/v1", "chat_completions"),
         ] {
-            let mut root: YamlValue = serde_yaml::from_str(&embedded_default_config()).unwrap();
+            let mut root: YamlValue = serde_yaml::from_str(&embedded_default_config(None)).unwrap();
             let config: OrchestralConfig =
-                serde_yaml::from_str(&embedded_default_config()).unwrap();
+                serde_yaml::from_str(&embedded_default_config(None)).unwrap();
             apply_connection_overrides(
                 root.as_mapping_mut().unwrap(),
                 &config,
                 &ModelOverrides {
                     base_url: Some(url.to_owned()),
-                    no_auth: true,
                     ..Default::default()
                 },
             )
@@ -551,7 +584,7 @@ mod tests {
     #[test]
     fn concurrent_generated_configs_preserve_each_process_connection() {
         let directory = std::env::temp_dir().join(format!("orch-config-{}", uuid::Uuid::new_v4()));
-        let raw = embedded_default_config();
+        let raw = embedded_default_config(None);
         let ready = std::sync::Arc::new(std::sync::Barrier::new(3));
         std::thread::scope(|scope| {
             let workers = (0..3)
@@ -573,7 +606,6 @@ mod tests {
                             &ModelOverrides {
                                 model: Some(model.clone()),
                                 base_url: Some(endpoint.clone()),
-                                no_auth: true,
                                 ..Default::default()
                             },
                         )
@@ -606,7 +638,7 @@ mod tests {
     #[test]
     fn reasoning_override_survives_config_roundtrip_and_explicit_default_is_not_absence() {
         use orchestral_core::config::ReasoningPreference;
-        let raw = embedded_default_config();
+        let raw = embedded_default_config(None);
         let config: OrchestralConfig = serde_yaml::from_str(&raw).unwrap();
         for reasoning in [
             ReasoningPreference::Off,
@@ -640,7 +672,7 @@ mod tests {
 
     #[test]
     fn generated_config_is_strict_agent_config() {
-        let raw = embedded_default_config();
+        let raw = embedded_default_config(None);
         let parsed: OrchestralConfig = serde_yaml::from_str(&raw).expect("strict config");
         assert!(parsed.tools.exec.enabled);
         assert_eq!(
@@ -658,7 +690,7 @@ mod tests {
 
     #[test]
     fn model_overrides_write_to_agent_section() {
-        let raw = embedded_default_config();
+        let raw = embedded_default_config(None);
         let config: OrchestralConfig = serde_yaml::from_str(&raw).expect("config");
         let mut yaml: YamlValue = serde_yaml::from_str(&raw).expect("yaml");
         apply_model_overrides_to_yaml(

@@ -48,7 +48,7 @@ metadata as needed, reusing its cache on later starts. Wait for the server to be
 ready, then open another terminal in your project directory and run:
 
 ```sh
-orchestral --base-url http://127.0.0.1:8000/v1 --no-auth
+orchestral --base-url http://127.0.0.1:8000/v1
 ```
 
 Type a task and press Enter. These defaults are a quick starting point, not a
@@ -101,28 +101,28 @@ Leave Ferrum running. In another terminal, check that it is ready before startin
 the agents. This discovers the served model without generating a response:
 
 ```sh
-orchestral --base-url http://127.0.0.1:8001/v1 --no-auth doctor --check-connection
+orchestral doctor --base-url http://127.0.0.1:8001/v1 --check-connection
 ```
 
 **Terminal 2 — upper right:** replace the path with your first project directory.
 
 ```sh
 cd /path/to/project-a
-orchestral --base-url http://127.0.0.1:8001/v1 --no-auth
+orchestral --base-url http://127.0.0.1:8001/v1
 ```
 
 **Terminal 3 — lower left:** open your second project.
 
 ```sh
 cd /path/to/project-b
-orchestral --base-url http://127.0.0.1:8001/v1 --no-auth
+orchestral --base-url http://127.0.0.1:8001/v1
 ```
 
 **Terminal 4 — lower right:** open your third project.
 
 ```sh
 cd /path/to/project-c
-orchestral --base-url http://127.0.0.1:8001/v1 --no-auth
+orchestral --base-url http://127.0.0.1:8001/v1
 ```
 
 Type a task in each Orchestral terminal and press Enter. Each session uses the
@@ -183,6 +183,16 @@ Or run a task directly:
 orchestral "Find the bug, fix it, and run the relevant tests."
 orchestral resume --last
 ```
+
+In a new project, save the model settings once. Existing configuration files are preserved. Use `doctor` to inspect the selected file, service, model and available profiles.
+
+```sh
+orchestral init --base-url http://127.0.0.1:8000/v1 -m your-model-id
+orchestral doctor
+orchestral
+```
+
+Use `orchestral --profile deepseek-chat` for a temporary switch, or `orchestral resume -C ./project --last` to continue the latest project conversation from another directory. See the [usage guide](docs/guide/usage.md).
 
 To require a passing test for a local built-in Agent task, supply the command explicitly.
 

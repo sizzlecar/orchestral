@@ -65,7 +65,7 @@ pub(crate) async fn resolve_model(
         return Ok((
             backend,
             configured_model
-                .context("no model configured; use --model MODEL or --model-profile PROFILE")?,
+                .context("no model configured; use --model MODEL or --profile PROFILE")?,
         ));
     }
     let enabled = backend
