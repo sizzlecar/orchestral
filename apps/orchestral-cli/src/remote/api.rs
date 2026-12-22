@@ -36,8 +36,10 @@ use serde_json::{json, Value};
 use tokio::sync::broadcast;
 use tracing::Instrument;
 
+use super::artifact_access::{preview_budget, PreviewCache};
 use super::auth::{GatewayAuthenticator, GatewayPrincipal};
 use super::session_coordinator::AgentSessionCoordinatorRegistry;
+use super::session_etag::SnapshotValidation;
 use super::state::{
     DevicePrincipal, DeviceView, NativeSessionDefaults, PairingClaim, RemoteRegistry, SessionView,
 };
@@ -394,6 +396,9 @@ pub fn router(state: RemoteApiState) -> Router {
             "/runs/{run_id}/requests/{request_id}/approval",
             post(resolve_approval),
         )
+        .layer(Extension(PreviewCache::new(
+            state.artifact_resolver.clone(),
+        )))
         .layer(middleware::from_fn_with_state(
             state.clone(),
             super::local_hosts::route_local_host,
@@ -723,6 +728,7 @@ struct AgentSessionQuery {
 }
 
 async fn get_agent_session(
+    Extension(previews): Extension<PreviewCache>,
     State(state): State<RemoteApiState>,
     Query(query): Query<AgentSessionQuery>,
     headers: HeaderMap,
@@ -773,7 +779,11 @@ async fn get_agent_session(
         stream_cursor,
     })
     .map_err(|error| ApiError::internal("agent_session_encode_failed", error.to_string()))?;
-    enrich_artifact_access(&mut payload, state.artifact_resolver.as_deref()).await;
+    let serialized = Instant::now();
+    let stats = previews
+        .enrich(&mut payload, preview_budget(&headers))
+        .await;
+    let enriched = Instant::now();
     let body = serde_json::to_vec(&payload)
         .map_err(|error| ApiError::internal("agent_session_encode_failed", error.to_string()))?;
     let etag = format!(
@@ -788,10 +798,24 @@ async fn get_agent_session(
             history_ms = (read - attached).as_millis(),
             controlled_runs_ms = (projected - read).as_millis(),
             response_ms = projected.elapsed().as_millis(),
+            json_ms = (serialized - projected).as_millis(),
+            artifact_ms = (enriched - serialized).as_millis(),
+            artifact_count = stats.count,
+            artifact_cache_hits = stats.hits,
+            artifact_fallbacks = stats.fallback,
+            encoding_ms = enriched.elapsed().as_millis(),
+            body_bytes = body.len(),
             "slow Agent session snapshot"
         );
     }
-    let mut response = if request_etag_matches(&headers, &etag) {
+    let snapshot = SnapshotValidation::new(
+        &headers,
+        connector_id.as_str(),
+        session_id.as_str(),
+        &etag,
+        body.len(),
+    );
+    let mut response = if snapshot.matched {
         StatusCode::NOT_MODIFIED.into_response()
     } else {
         (
@@ -801,6 +825,7 @@ async fn get_agent_session(
         )
             .into_response()
     };
+    response.extensions_mut().insert(snapshot);
     response.headers_mut().insert(
         header::ETAG,
         header::HeaderValue::from_str(&etag).expect("SHA-256 ETag is a valid header value"),
@@ -910,6 +935,7 @@ struct AgentSessionStreamQuery {
 }
 
 async fn agent_session_stream(
+    Extension(previews): Extension<PreviewCache>,
     State(state): State<RemoteApiState>,
     Extension(request_context): Extension<RequestLogContext>,
     Query(query): Query<AgentSessionStreamQuery>,
@@ -933,13 +959,13 @@ async fn agent_session_stream(
     let mut live = subscription.live;
     let lifecycle =
         SseLifecycleLog::open_agent_session(&request_context, &connector_id, &session_id);
-    let artifact_resolver = state.artifact_resolver.clone();
+    let budget = preview_budget(&headers);
     let stream = async_stream::stream! {
         let mut lifecycle = lifecycle;
         let mut cursor = initial_cursor;
         for change in replay {
             cursor = change.sequence;
-            match agent_session_change_event(&change, artifact_resolver.as_deref()).await {
+            match agent_session_change_event(&change, &previews, budget).await {
                 Ok(event) => yield Ok(event),
                 Err(error) => {
                     lifecycle.close_as("replay_event_encode_failed");
@@ -967,7 +993,7 @@ async fn agent_session_stream(
                     // item/completed is commonly followed immediately by
                     // turn/completed; retaining only the latter drops the
                     // actual message until the next full snapshot.
-                    match agent_session_change_event(&change, artifact_resolver.as_deref()).await {
+                    match agent_session_change_event(&change, &previews, budget).await {
                         Ok(event) => {
                             cursor = change.sequence;
                             yield Ok(event)
@@ -995,7 +1021,7 @@ async fn agent_session_stream(
                     let replacement = hub.subscribe(cursor);
                     live = replacement.live;
                     for change in replacement.replay {
-                        match agent_session_change_event(&change, artifact_resolver.as_deref()).await {
+                        match agent_session_change_event(&change, &previews, budget).await {
                             Ok(event) => {
                                 cursor = change.sequence;
                                 yield Ok(event)
@@ -1033,129 +1059,15 @@ async fn agent_session_stream(
 
 async fn agent_session_change_event(
     change: &AgentSessionChange,
-    artifact_resolver: Option<&dyn ArtifactResolver>,
+    previews: &PreviewCache,
+    budget: Duration,
 ) -> Result<Event, axum::Error> {
     let mut payload = serde_json::to_value(change).map_err(axum::Error::new)?;
-    enrich_artifact_access(&mut payload, artifact_resolver).await;
+    previews.enrich(&mut payload, budget).await;
     Event::default()
         .event("session_changed")
         .id(change.sequence.to_string())
         .json_data(payload)
-}
-
-/// Adds non-durable, storage-resolved access data to API views while keeping
-/// the Agent Protocol's permanent Artifact identity free of expiring URLs.
-/// The same projection is used by bounded snapshots and incremental SSE
-/// events, so every client renders the same object-store address.
-async fn enrich_artifact_access(
-    payload: &mut serde_json::Value,
-    artifact_resolver: Option<&dyn ArtifactResolver>,
-) {
-    let Some(artifact_resolver) = artifact_resolver else {
-        return;
-    };
-    let mut artifacts = BTreeMap::<String, ArtifactRefWithDigest>::new();
-    collect_artifact_references(payload, &mut artifacts);
-    let mut access = BTreeMap::<String, serde_json::Value>::new();
-    for (reference, artifact) in artifacts {
-        match artifact_resolver.resolve(&artifact).await {
-            Ok(resolved) => {
-                access.insert(
-                    reference,
-                    serde_json::json!({
-                        "uri": resolved.uri,
-                        "file_name": resolved.file_name,
-                        "media_type": resolved.media_type,
-                        "byte_size": resolved.byte_size,
-                        "expires_at": resolved.expires_at,
-                    }),
-                );
-            }
-            Err(error) => {
-                tracing::warn!(
-                    artifact_ref = %artifact.artifact_ref,
-                    %error,
-                    "could not resolve Artifact access for remote session view"
-                );
-            }
-        }
-    }
-    inject_artifact_access(payload, &access);
-}
-
-fn collect_artifact_references(
-    value: &serde_json::Value,
-    artifacts: &mut BTreeMap<String, ArtifactRefWithDigest>,
-) {
-    match value {
-        serde_json::Value::Array(values) => {
-            for value in values {
-                collect_artifact_references(value, artifacts);
-            }
-        }
-        serde_json::Value::Object(object) => {
-            if object
-                .get("body")
-                .and_then(|body| body.get("kind"))
-                .and_then(serde_json::Value::as_str)
-                == Some("artifact")
-            {
-                if let Some(artifact) = object
-                    .get("body")
-                    .and_then(|body| body.get("value"))
-                    .cloned()
-                    .and_then(|value| serde_json::from_value::<ArtifactRefWithDigest>(value).ok())
-                    .filter(|artifact| artifact.validate_integrity().is_ok())
-                {
-                    artifacts.insert(artifact.artifact_ref.to_string(), artifact);
-                }
-            }
-            for value in object.values() {
-                collect_artifact_references(value, artifacts);
-            }
-        }
-        _ => {}
-    }
-}
-
-fn inject_artifact_access(
-    value: &mut serde_json::Value,
-    access: &BTreeMap<String, serde_json::Value>,
-) {
-    match value {
-        serde_json::Value::Array(values) => {
-            for value in values {
-                inject_artifact_access(value, access);
-            }
-        }
-        serde_json::Value::Object(object) => {
-            let reference = object
-                .get("body")
-                .and_then(|body| body.get("value"))
-                .and_then(|value| value.get("artifact_ref"))
-                .and_then(serde_json::Value::as_str)
-                .map(str::to_owned);
-            if let Some(resolved) = reference.and_then(|reference| access.get(&reference)) {
-                object.insert("access".to_owned(), resolved.clone());
-            }
-            for value in object.values_mut() {
-                inject_artifact_access(value, access);
-            }
-        }
-        _ => {}
-    }
-}
-
-fn request_etag_matches(headers: &HeaderMap, etag: &str) -> bool {
-    headers
-        .get(header::IF_NONE_MATCH)
-        .and_then(|value| value.to_str().ok())
-        .is_some_and(|values| {
-            values
-                .split(',')
-                .map(str::trim)
-                .any(|candidate| candidate == "*" || candidate == etag)
-        })
 }
 
 #[derive(Debug, Deserialize)]
@@ -3326,6 +3238,19 @@ async fn log_request(
                 error_code,
                 "HTTP request completed"
             );
+        } else if let Some(snapshot) = response.extensions().get::<SnapshotValidation>() {
+            tracing::info!(
+                status = status.as_u16(),
+                response_ready_ms,
+                session_fp = %snapshot.session_fp,
+                client_snapshot = snapshot.client,
+                if_none_match_kind = snapshot.if_none_match_kind,
+                if_none_match_fp = snapshot.if_none_match_fp.as_deref().unwrap_or("-"),
+                etag_fp = %snapshot.etag_fp,
+                etag_match = snapshot.matched,
+                snapshot_bytes = snapshot.snapshot_bytes,
+                "HTTP request completed"
+            );
         } else {
             tracing::info!(
                 status = status.as_u16(),
@@ -3843,7 +3768,9 @@ mod tests {
             }]
         });
 
-        enrich_artifact_access(&mut payload, Some(&DirectArtifactResolver)).await;
+        PreviewCache::new(Some(Arc::new(DirectArtifactResolver)))
+            .enrich(&mut payload, Duration::from_secs(1))
+            .await;
 
         let content = payload.pointer("/turns/0/activities/0/content/0").unwrap();
         assert_eq!(
@@ -5073,6 +5000,45 @@ mod tests {
             })
             .count();
         assert_eq!(command_count, 1, "network retry must not steer twice");
+    }
+
+    #[tokio::test]
+    async fn session_response_carries_validator_diagnostics_for_hits_and_misses() {
+        let (app, token) = test_app().await;
+        let request = || {
+            authorized(
+                "GET",
+                "/agent-session?connector_id=fixture%2Flocal&session_id=fixture-session&limit=100",
+                &token,
+                Value::Null,
+            )
+        };
+        let first = app.clone().oneshot(request()).await.unwrap();
+        let initial = first.extensions().get::<SnapshotValidation>().unwrap();
+        assert_eq!(initial.if_none_match_kind, "missing");
+        assert!(!initial.matched);
+        let etag = first.headers()[header::ETAG].to_str().unwrap().to_owned();
+        for (condition, expected) in [
+            (format!("W/{etag}"), StatusCode::NOT_MODIFIED),
+            ("W/\"private-previous-tag\"".to_owned(), StatusCode::OK),
+        ] {
+            let mut read = request();
+            read.headers_mut()
+                .insert("x-orchestral-snapshot", "weak".parse().unwrap());
+            read.headers_mut()
+                .insert(header::IF_NONE_MATCH, condition.parse().unwrap());
+            let response = app.clone().oneshot(read).await.unwrap();
+            assert_eq!(response.status(), expected);
+            assert_eq!(response.headers()[header::ETAG], etag);
+            let check = response.extensions().get::<SnapshotValidation>().unwrap();
+            assert_eq!(check.client, "weak");
+            assert_eq!(check.if_none_match_kind, "weak");
+            assert_eq!(check.matched, expected == StatusCode::NOT_MODIFIED);
+            assert_eq!(check.etag_fp, initial.etag_fp);
+            assert_eq!(check.snapshot_bytes, initial.snapshot_bytes);
+            let bytes = response.into_body().collect().await.unwrap().to_bytes();
+            assert_eq!(bytes.is_empty(), expected == StatusCode::NOT_MODIFIED);
+        }
     }
 
     #[tokio::test]

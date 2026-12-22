@@ -7,7 +7,8 @@ use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::{json, Value};
 use thiserror::Error;
-use wasm_bindgen::JsValue;
+use wasm_bindgen::{JsCast, JsValue};
+use wasm_bindgen_futures::JsFuture;
 
 use crate::browser::platform::{new_uuid, now};
 use crate::model::{
@@ -212,9 +213,11 @@ impl ApiClient {
         session_id: &str,
         cursor: Option<&str>,
         limit: u32,
-    ) -> Result<AgentSessionDetail, ApiError> {
+    ) -> Result<(AgentSessionDetail, Option<String>), ApiError> {
         let path = agent_session_path(connector_id, session_id, cursor, limit);
-        self.get(&path, credential).await
+        let kind = if cursor.is_some() { "page" } else { "initial" };
+        let request = session_request(&path, credential).header("X-Orchestral-Snapshot", kind);
+        self.read_json_with_etag(request, credential).await
     }
 
     /// Fetches an Agent session snapshot that can be interrupted when the
@@ -229,7 +232,16 @@ impl ApiClient {
         etag: Option<&str>,
     ) -> Result<AgentSessionObservation, ApiError> {
         let path = agent_session_path(connector_id, session_id, None, limit);
-        let mut request = Request::get(&format!("{API_BASE}{path}")).abort_signal(Some(signal));
+        // Report our intent separately so the Host can distinguish a cold
+        // refresh from a conditional header lost on the way to the origin.
+        let kind = match etag {
+            None => "none",
+            Some(tag) if tag.starts_with("W/") => "weak",
+            Some(_) => "strong",
+        };
+        let mut request = session_request(&path, credential)
+            .header("X-Orchestral-Snapshot", kind)
+            .abort_signal(Some(signal));
         if let Some(etag) = etag {
             request = request.header("If-None-Match", etag);
         }
@@ -541,24 +553,13 @@ impl ApiClient {
                 )
             ))
             .header("Accept", "text/event-stream")
-            .header("Cache-Control", "no-cache")
-            .abort_signal(Some(signal)),
+            .header("Cache-Control", "no-cache"),
             credential,
         );
         if after > 0 {
             request = request.header("Last-Event-ID", &after.to_string());
         }
-        let response = request.send().await.map_err(ApiError::transport)?;
-        if !response.ok() {
-            return Err(error_response(response).await);
-        }
-        let body = response.body().ok_or_else(|| ApiError {
-            message: "Streaming is not supported by this browser or proxy".to_owned(),
-            status: 0,
-            code: "stream_unavailable".to_owned(),
-            details: None,
-        })?;
-        let mut stream = wasm_streams::ReadableStream::from_raw(body).into_stream();
+        let mut stream = open_event_stream(request, signal).await?;
         let mut parser = SseParser::default();
         while let Some(chunk) = stream.next().await {
             let chunk = chunk.map_err(|error| ApiError::transport(js_message(&error)))?;
@@ -591,28 +592,13 @@ impl ApiClient {
             encode(connector_id),
             encode(session_id)
         );
-        let mut request = Request::get(&format!("{API_BASE}{path}"))
+        let mut request = session_request(&path, credential)
             .header("Accept", "text/event-stream")
-            .header("Cache-Control", "no-cache")
-            .abort_signal(Some(signal));
+            .header("Cache-Control", "no-cache");
         if after > 0 {
             request = request.header("Last-Event-ID", &after.to_string());
         }
-        let response = self
-            .authenticated(request, credential)
-            .send()
-            .await
-            .map_err(ApiError::transport)?;
-        if !response.ok() {
-            return Err(error_response(response).await);
-        }
-        let body = response.body().ok_or_else(|| ApiError {
-            message: "Streaming is not supported by this browser or proxy".to_owned(),
-            status: 0,
-            code: "stream_unavailable".to_owned(),
-            details: None,
-        })?;
-        let mut stream = wasm_streams::ReadableStream::from_raw(body).into_stream();
+        let mut stream = open_event_stream(self.authenticated(request, credential), signal).await?;
         let mut parser = SseParser::default();
         let mut sequence_guard = SessionSequenceGuard::with_cursor(after);
         let mut last_heartbeat_reconcile = now();
@@ -714,6 +700,16 @@ impl ApiClient {
         path: &str,
         credential: &ApiCredential,
     ) -> Result<T, ApiError> {
+        self.read_json_with_etag(Request::get(&format!("{API_BASE}{path}")), credential)
+            .await
+            .map(|(data, _)| data)
+    }
+
+    async fn read_json_with_etag<T: DeserializeOwned>(
+        &self,
+        request: RequestBuilder,
+        credential: &ApiCredential,
+    ) -> Result<(T, Option<String>), ApiError> {
         let controller = web_sys::AbortController::new()
             .map_err(|error| ApiError::transport(js_message(&error)))?;
         // Dropping the Rust future alone leaves the browser's fetch running.
@@ -727,15 +723,15 @@ impl ApiClient {
             }
         }
         let mut pending = PendingRead(Some(&controller));
-        let request =
-            Request::get(&format!("{API_BASE}{path}")).abort_signal(Some(&controller.signal()));
+        let request = request.abort_signal(Some(&controller.signal()));
         let result = request_with_deadline(&controller, async {
             let response = self
                 .authenticated(request, credential)
                 .send()
                 .await
                 .map_err(ApiError::transport)?;
-            decode(response).await
+            let etag = response.headers().get("ETag");
+            Ok((decode(response).await?, etag))
         })
         .await;
         pending.0 = None;
@@ -798,6 +794,37 @@ impl ApiClient {
     }
 }
 
+// Pass the controller signal directly to fetch. In WebKit the signal copied
+// into a temporary Request can stop forwarding aborts once headers arrive,
+// leaving old SSE connections open across session switches.
+async fn open_event_stream(
+    request: RequestBuilder,
+    signal: &web_sys::AbortSignal,
+) -> Result<wasm_streams::readable::IntoStream<'static>, ApiError> {
+    let request: web_sys::Request = request.build().map_err(ApiError::transport)?.into();
+    let init = web_sys::RequestInit::new();
+    init.set_signal(Some(signal));
+    let window = web_sys::window().ok_or_else(|| ApiError::transport("window unavailable"))?;
+    let result = JsFuture::from(window.fetch_with_request_and_init(&request, &init))
+        .await
+        .map_err(|error| ApiError::transport(js_message(&error)))?;
+    let response = Response::from(
+        result
+            .dyn_into::<web_sys::Response>()
+            .map_err(|_| ApiError::transport("invalid stream response"))?,
+    );
+    if !response.ok() {
+        return Err(error_response(response).await);
+    }
+    let body = response.body().ok_or_else(|| ApiError {
+        message: "Streaming is not supported by this browser or proxy".to_owned(),
+        status: 0,
+        code: "stream_unavailable".to_owned(),
+        details: None,
+    })?;
+    Ok(wasm_streams::ReadableStream::from_raw(body).into_stream())
+}
+
 async fn decode<T: DeserializeOwned>(response: Response) -> Result<T, ApiError> {
     if !response.ok() {
         return Err(error_response(response).await);
@@ -843,6 +870,18 @@ fn attachment_values(attachments: &[UploadedArtifact]) -> Vec<Value> {
         .iter()
         .map(UploadedArtifact::command_value)
         .collect()
+}
+
+fn session_request(path: &str, credential: &ApiCredential) -> RequestBuilder {
+    let request = Request::get(&format!("{API_BASE}{path}"));
+    match credential {
+        // The gateway can open permanent /attachments links with the tab's
+        // cookies even when direct storage links are still being resolved.
+        ApiCredential::GatewaySession => {
+            request.header("X-Orchestral-Attachment-Fallback", "same-origin")
+        }
+        ApiCredential::DeviceToken(_) => request,
+    }
 }
 
 fn agent_session_path(

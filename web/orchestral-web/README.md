@@ -27,6 +27,18 @@ Orch sessions initially load their latest 20 Runs, newest first, while displayin
 them chronologically. Earlier Runs are loaded on demand with the reading position
 preserved. Run event streams remain complete for correct protocol reduction.
 
+When opening external sessions, the browser replays the event journal even
+when the snapshot includes a finished Run. A matching terminal view and event
+cursor save a second request for the Run. Active or changed Runs are refreshed.
+
+For gateway sessions, the PWA sends `X-Orchestral-Attachment-Fallback: same-origin`
+on snapshot and session stream reads. The Host waits up to 250 ms for direct
+links per snapshot or event. The authenticated attachment Worker must serve
+`/api/v1/attachments/{id}` for previews and downloads while links are pending.
+The Host shares successful lookups across reads for up to ten minutes, subject
+to link expiry. Device-token clients retain the full five-second lookup window.
+Submission checks always use the configured resolver directly.
+
 In split mode, each pane's **模型** button opens its model and reasoning settings.
 Orch lists the current service's models and configured profiles, and accepts a
 custom model ID. External Agents expose their own supported options through
@@ -43,6 +55,27 @@ When the page is hidden or leaves the foreground, browser session and Run
 streams pause. Host-owned execution continues. Returning to the page refreshes
 native history and resumes observation without clearing drafts or loaded history.
 Idle status badges are static, and unchanged heartbeat snapshots use HTTP ETags.
+
+### Diagnosing session refreshes
+
+For `GET /api/v1/agent-session`, group the Host's `HTTP request completed` records
+by `session_fp`. The PWA sends an optional `X-Orchestral-Snapshot` hint, logged
+as `client_snapshot`. An `initial` read or a history `page` uses a full response.
+Each pane keeps the initial snapshot's ETag for the first heartbeat or fallback
+poll. A refresh sends `strong` or `weak` when it sends `If-None-Match`, or `none`
+when the latest successful snapshot lacked a validator. Loading older pages and
+checking a pending request leave the latest page's ETag intact. A dash means
+the client hint was absent.
+
+Compare the hint with `if_none_match_kind` on the Host. A strong or weak hint
+with a missing header points to header loss between request construction and
+the Host. Repeated `none` hints mean the PWA had no validator to send.
+Compare `if_none_match_fp` with `etag_fp` for a single tag. For multiple tags
+the Host reports the matching candidate or the first candidate on a miss.
+The fingerprints omit the weak prefix and are for log correlation only.
+The Host compares the full opaque tags and returns 304 on a match.
+`snapshot_bytes` counts the encoded snapshot before the conditional response,
+so a 304 can have a nonzero size here while sending an empty body.
 
 ## Boundaries
 
@@ -92,8 +125,10 @@ PWA_SMOKE_ENGINE=chromium PWA_SMOKE_WIDTH=320 node scripts/pwa_focus_smoke.cjs
 node scripts/pwa_browser_smoke.cjs
 node scripts/pwa_local_host_smoke.cjs
 node scripts/pwa_dual_session_smoke.cjs
+PWA_SMOKE_ENGINE=webkit node scripts/pwa_dual_session_smoke.cjs
 node scripts/pwa_history_sync_smoke.cjs
 node scripts/pwa_power_smoke.cjs
+PWA_SMOKE_ENGINE=webkit node scripts/pwa_power_smoke.cjs
 node scripts/pwa_model_controls_smoke.cjs
 node scripts/pwa_discovery_failure_smoke.cjs
 node scripts/pwa_draft_smoke.cjs
@@ -128,9 +163,9 @@ event, while the SSE connection continues receiving heartbeats. It checks that
 bounded snapshot reconciliation restores intermediate and final replies, retries
 a failed read, preserves loaded older pages, and backfills after reconnection.
 
-The power smoke checks that an idle mobile layout stops continuous style
-recalculation, unchanged snapshots return 304, hidden panes detach their streams
-and stop polling, and foreground restoration preserves history and drafts.
+The power smoke checks that unchanged snapshots return 304, hidden panes
+detach their streams and stop polling, and foreground restoration preserves
+history and drafts. Chromium also reports idle style and CPU counters via CDP.
 
 The image-message smoke uploads real image bytes and reconciles the local
 preview, HTTP acknowledgement, durable input event, refreshed signed attachment
