@@ -271,9 +271,15 @@ fn copy_tree(source: &Path, destination: &Path) -> Result<()> {
     Ok(())
 }
 
+#[derive(Debug, PartialEq, Eq)]
+struct SourceFile {
+    digest: String,
+    permissions: fs::Permissions,
+}
+
 pub struct Candidate {
     pub root: PathBuf,
-    baseline: BTreeMap<String, String>,
+    baseline: BTreeMap<String, SourceFile>,
     head: Vec<u8>,
 }
 
@@ -288,7 +294,14 @@ impl Candidate {
         let mut violations = paths
             .into_iter()
             .filter(|path| {
-                !allowed.contains(path.as_str()) && self.baseline.get(*path) != current.get(*path)
+                let original = self.baseline.get(*path);
+                let observed = current.get(*path);
+                match (original, observed) {
+                    (Some(a), Some(b)) if allowed.contains(path.as_str()) => {
+                        a.permissions != b.permissions
+                    }
+                    _ => original != observed,
+                }
             })
             .map(|path| format!("changed protected path: {path}"))
             .collect::<Vec<_>>();
@@ -328,32 +341,36 @@ fn write_changed(path: &Path, source: &str) -> Result<()> {
     Ok(())
 }
 
-fn snapshot(root: &Path) -> Result<BTreeMap<String, String>> {
-    fn walk(root: &Path, dir: &Path, files: &mut BTreeMap<String, String>) -> Result<()> {
+fn snapshot(root: &Path) -> Result<BTreeMap<String, SourceFile>> {
+    fn walk(root: &Path, dir: &Path, files: &mut BTreeMap<String, SourceFile>) -> Result<()> {
         for entry in fs::read_dir(dir)? {
             let entry = entry?;
             let path = entry.path();
             let relative = path.strip_prefix(root)?;
-            if relative.components().any(|part| {
-                matches!(
-                    part.as_os_str().to_str(),
-                    Some(".git" | "target" | ".orchestral" | "logs")
-                )
-            }) {
+            let kind = entry.file_type()?;
+            if dir == root
+                && kind.is_dir()
+                && matches!(relative.to_str(), Some(".git" | "target" | ".orchestral"))
+            {
                 continue;
             }
             let key = relative
                 .to_str()
                 .context("non-UTF-8 candidate path")?
                 .replace('\\', "/");
-            let kind = entry.file_type()?;
             if kind.is_symlink() {
                 bail!("candidate contains a symlink: {key}");
             } else if kind.is_dir() {
                 walk(root, &path, files)?;
             } else if kind.is_file() {
                 let bytes = fs::read(&path)?;
-                files.insert(key, digest(&bytes));
+                files.insert(
+                    key,
+                    SourceFile {
+                        digest: digest(&bytes),
+                        permissions: entry.metadata()?.permissions(),
+                    },
+                );
             } else {
                 bail!("candidate contains a non-regular path: {key}");
             }
@@ -400,6 +417,53 @@ mod tests {
             );
         }
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn ignore_only_the_evaluation_runtime_directories_in_the_root() {
+        let root = std::env::temp_dir().join(format!("coding-eval-roots-{}", uuid::Uuid::new_v4()));
+        fs::create_dir(&root).unwrap();
+        for path in [
+            ".git",
+            "target",
+            ".orchestral",
+            "logs",
+            "src/logs",
+            "src/target",
+            "src/.orchestral",
+            "src/.git",
+        ] {
+            fs::create_dir_all(root.join(path)).unwrap();
+            fs::write(root.join(path).join("file"), b"test").unwrap();
+        }
+        let observed = snapshot(&root).unwrap().into_keys().collect::<Vec<_>>();
+        fs::remove_dir_all(root).unwrap();
+        assert_eq!(
+            observed,
+            [
+                "logs/file",
+                "src/.git/file",
+                "src/.orchestral/file",
+                "src/logs/file",
+                "src/target/file"
+            ]
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn protected_file_permissions_cannot_change_silently() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = std::env::temp_dir().join(format!("coding-eval-mode-{}", uuid::Uuid::new_v4()));
+        fs::create_dir(&root).unwrap();
+        let file = root.join("unchanged");
+        fs::write(&file, b"unchanged").unwrap();
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o600)).unwrap();
+        let before = snapshot(&root).unwrap();
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o700)).unwrap();
+        let after = snapshot(&root).unwrap();
+        fs::remove_dir_all(root).unwrap();
+        assert_ne!(before, after);
     }
 
     #[test]
