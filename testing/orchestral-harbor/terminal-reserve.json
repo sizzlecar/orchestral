@@ -1,0 +1,70 @@
+[
+  {
+    "name": "orchestral-terminal-reserve",
+    "version": "2.0",
+    "selection": "Exact stratum, original registry order, first eligible only",
+    "pool_sha256": "9a9a47472589fb9abf7e127ec11fca53a20692e3ad2f8e00491b85f9e8406255",
+    "tasks": [
+      {
+        "name": "sqlite-db-truncate",
+        "git_url": "https://github.com/laude-institute/terminal-bench-2.git",
+        "git_commit_id": "69671fbaac6d67a7ef0dfec016cc38a64ef7a77c",
+        "path": "sqlite-db-truncate",
+        "replaces": "build-cython-ext",
+        "reason": "unconstrained dependency failed the original verifier",
+        "stratum": {
+          "category": "debugging",
+          "difficulty": "medium",
+          "agent_seconds": 900.0,
+          "verifier_seconds": 900.0,
+          "build_seconds": 600.0,
+          "cpus": 1,
+          "memory": "2G",
+          "storage": "10G",
+          "gpus": 0
+        },
+        "tree_sha256": "aef1f3c10116d09b1dedce702406a986c38656f2fc9b18633927ebca1c49c0fd"
+      },
+      {
+        "name": "nginx-request-logging",
+        "git_url": "https://github.com/laude-institute/terminal-bench-2.git",
+        "git_commit_id": "69671fbaac6d67a7ef0dfec016cc38a64ef7a77c",
+        "path": "nginx-request-logging",
+        "replaces": "git-multibranch",
+        "reason": "the unmodified reference script exits 127",
+        "stratum": {
+          "category": "system-administration",
+          "difficulty": "medium",
+          "agent_seconds": 900.0,
+          "verifier_seconds": 900.0,
+          "build_seconds": 600.0,
+          "cpus": 1,
+          "memory": "2G",
+          "storage": "10G",
+          "gpus": 0
+        },
+        "tree_sha256": "e4c0d9179080cb042c22afb57d8aa18f801436c991b3fe0f46d51a6d3dc5f889"
+      },
+      {
+        "name": "sqlite-with-gcov",
+        "git_url": "https://github.com/laude-institute/terminal-bench-2.git",
+        "git_commit_id": "69671fbaac6d67a7ef0dfec016cc38a64ef7a77c",
+        "path": "sqlite-with-gcov",
+        "replaces": "git-multibranch",
+        "reason": "the unmodified reference script exits 127",
+        "stratum": {
+          "category": "system-administration",
+          "difficulty": "medium",
+          "agent_seconds": 900.0,
+          "verifier_seconds": 900.0,
+          "build_seconds": 600.0,
+          "cpus": 1,
+          "memory": "2G",
+          "storage": "10G",
+          "gpus": 0
+        },
+        "tree_sha256": "6b094f80ada3f9b3b9f56cc9579632ad39b1e039d086ca201efb7379d85592df"
+      }
+    ]
+  }
+]

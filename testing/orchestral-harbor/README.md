@@ -202,3 +202,9 @@ Reconcile the original ARM64 build manifest and the restricted series using the 
 python phase_report.py orchestral-terminal receipts.json net-1 net-2 net-tmux net-tmux-2 net-cached-2 \
   --variant arm-git-tmux/git-multibranch.image.json > restricted.json
 ```
+
+### Replacement order for environment failures
+
+Keep the original eight-task registry and every disqualification. The [replacement list](terminal-reserve.json) was generated before any client trial using the same Terminal-Bench 2.0 source revision and the original 89-task registry order. Match exact category, difficulty, agent, verifier and build timeouts, CPU, memory, storage and GPU requirements. Do not choose by model performance. Restrict replacement to the two tasks that failed unmodified controls. Try only the first candidate per slot unless it is disqualified and the reason is recorded. A diagnostic variant cannot fill its own slot.
+
+To reproduce, check out all task.toml files at the registered commit, then the three reserved task trees. Run `python select_replacements.py PATH_TO_CHECKOUT HARBOR_REGISTRY_JSON` and compare the resulting bytes with `terminal-reserve.json`. Only the registry snapshot and source commit identified in the list should be used. Keep reference scripts and tests on the evaluator host.
