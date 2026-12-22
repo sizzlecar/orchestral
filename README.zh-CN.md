@@ -178,6 +178,8 @@ orchestral resume --last
 
 用 `orchestral doctor` 查看当前配置、模型和可选预设。临时选择模型可直接运行 `orchestral --profile deepseek-chat`，进入会话后用 `/model` 切换。更多示例见[使用指南](docs/guide/usage.zh-CN.md)。
 
+无人值守时使用 `--input-mode none`，单次任务会拒绝需要新审批的操作。默认的 `auto` 仅从终端读取答复。若脚本要通过受信任的管道回答问题或审批，请将任务作为命令行参数传入，并显式使用 `--input-mode interactive`。
+
 本地内置 Agent 可以要求指定测试通过后才算完成。
 
 ```sh

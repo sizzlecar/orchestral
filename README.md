@@ -186,6 +186,8 @@ orchestral resume --last
 
 Run `orchestral doctor` to inspect the active configuration and available profiles. Start with `orchestral --profile deepseek-chat` for a one-off selection, or use `/model` within a conversation. See the [usage guide](docs/guide/usage.md).
 
+For unattended runs, use `--input-mode none`. Headless execution denies operations needing new approval. The default `auto` accepts replies only from a terminal. To answer questions or approvals through a trusted pipe, pass the prompt as an argument and explicitly set `--input-mode interactive`.
+
 To require a passing test for a local built-in Agent task, supply the command explicitly.
 
 ```sh

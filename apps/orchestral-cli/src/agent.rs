@@ -102,15 +102,15 @@ pub struct AgentRunOptions {
     pub add_dirs: Vec<PathBuf>,
 }
 
-/// Availability of follow-up user input for a local CLI run.
+/// Availability of follow-up input and headless approval replies.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
 pub enum InputMode {
-    /// Enable follow-up input only when stdin is a terminal.
+    /// Only prompt for replies and approvals when stdin is a terminal.
     #[default]
     Auto,
-    /// Allow replies on stdin; a piped initial prompt cannot share that stream.
+    /// Accept replies and approvals on stdin. Pass the initial prompt as an argument.
     Interactive,
-    /// Do not offer model-requested user input.
+    /// Disable questions. Headless runs also deny requests for new approvals.
     None,
 }
 
@@ -793,14 +793,12 @@ pub async fn run(mut options: AgentRunOptions) -> anyhow::Result<()> {
         match entry_mode {
             EntryMode::HeadlessPrompt(input) => {
                 eprintln!("Model: {} (provider: {})", host.model, host.backend_name);
-                let mut lines = BufReader::new(tokio::io::stdin()).lines();
                 run_turn(
                     &client,
                     &host.approvals,
                     1,
                     input,
-                    &mut lines,
-                    false,
+                    local_input_available,
                     resumed,
                 )
                 .await
@@ -815,14 +813,12 @@ pub async fn run(mut options: AgentRunOptions) -> anyhow::Result<()> {
                 if input.trim().is_empty() {
                     bail!("stdin pipe did not contain an Agent prompt")
                 }
-                let mut lines = BufReader::new(tokio::io::stdin()).lines();
                 run_turn(
                     &client,
                     &host.approvals,
                     1,
                     input,
-                    &mut lines,
-                    false,
+                    local_input_available,
                     resumed,
                 )
                 .await
@@ -2225,8 +2221,7 @@ async fn run_turn(
     approval_broker: &Arc<InMemoryHostApprovalBroker>,
     turn: u64,
     input: String,
-    lines: &mut tokio::io::Lines<BufReader<tokio::io::Stdin>>,
-    accept_unsolicited_stdin: bool,
+    allow_replies: bool,
     resumed: Option<orchestral_runtime::AgentRunHandle>,
 ) -> anyhow::Result<()> {
     let (handle, submitted_request) = start_or_continue_turn(client, resumed, input, turn).await?;
@@ -2236,7 +2231,9 @@ async fn run_turn(
     // the initial resume answer like later answers, instead of prompting again
     // (and cancelling on closed stdin) while that same command is being applied.
     let mut handled_requests = submitted_request.into_iter().collect::<BTreeSet<_>>();
-    let mut stdin_open = true;
+    // Construct the reader only for an explicitly available reply channel.
+    // A pipe intended for another use must never become a source of grants.
+    let mut replies = allow_replies.then(|| BufReader::new(tokio::io::stdin()).lines());
     let view = loop {
         let view = handle.inspect().await.context("inspect Agent Run")?;
         if is_terminal(view.state.status()) {
@@ -2249,17 +2246,14 @@ async fn run_turn(
             .cloned()
         {
             handled_requests.insert(request.request_id.clone());
-            if !resolve_cli_request(
+            resolve_cli_request(
                 client.controller(),
                 approval_broker,
                 &run_id,
                 request,
-                lines,
+                replies.as_mut(),
             )
-            .await?
-            {
-                continue;
-            }
+            .await?;
             continue;
         }
         tokio::select! {
@@ -2287,39 +2281,6 @@ async fn run_turn(
                 eprintln!("\nCancelling current Agent Run...");
                 if let Err(error) = handle.cancel("CLI interrupted by user").await {
                     tracing::debug!(%error, "Agent Run reached terminal while cancellation was sent");
-                }
-            }
-            line = lines.next_line(), if stdin_open && accept_unsolicited_stdin => {
-                let line = line.context("read running Agent input")?;
-                let Some(line) = line else {
-                    stdin_open = false;
-                    continue;
-                };
-                let input = line.trim();
-                if input.is_empty() {
-                    continue;
-                }
-                if matches!(input, "/cancel" | "/stop") {
-                    if let Err(error) = handle.cancel("CLI cancellation command").await {
-                        tracing::debug!(%error, "Agent Run reached terminal while cancellation was sent");
-                    }
-                    continue;
-                }
-                let ack = handle
-                    .steer_text(input.to_owned())
-                    .await
-                    .context("steer running Agent")?;
-                match ack.state {
-                    CommandAckState::Accepted { .. } | CommandAckState::Applied { .. } => {
-                        eprintln!("\n[steer accepted]");
-                    }
-                    CommandAckState::Rejected { code, message, .. } => {
-                        eprintln!("\n[steer rejected: {code:?}: {message}]");
-                    }
-                    CommandAckState::Unsupported { feature, .. } => {
-                        eprintln!("\n[steer unsupported: {feature}]");
-                    }
-                    _ => eprintln!("\n[steer acknowledgement pending]"),
                 }
             }
         }
@@ -2367,10 +2328,17 @@ async fn resolve_cli_request(
     approval_broker: &Arc<InMemoryHostApprovalBroker>,
     run_id: &RunId,
     request: PendingRequest,
-    lines: &mut tokio::io::Lines<BufReader<tokio::io::Stdin>>,
-) -> anyhow::Result<bool> {
+    replies: Option<&mut tokio::io::Lines<BufReader<tokio::io::Stdin>>>,
+) -> anyhow::Result<()> {
     let resolution = match &request.payload {
         PendingRequestPayload::Input { prompt, .. } => {
+            let Some(lines) = replies else {
+                controller
+                    .cancel(run_id, "CLI has no reply channel")
+                    .await
+                    .context("cancel Agent waiting for unavailable input")?;
+                return Ok(());
+            };
             eprintln!("\nInput required:");
             for item in prompt {
                 eprintln!("{}", display_content(item));
@@ -2385,7 +2353,7 @@ async fn resolve_cli_request(
                     if let Err(error) = controller.cancel(run_id, "CLI interrupted during input request").await {
                         tracing::debug!(%error, "Agent Run reached terminal while cancellation was sent");
                     }
-                    return Ok(false);
+                    return Ok(());
                 }
             };
             let Some(answer) = answer else {
@@ -2393,7 +2361,7 @@ async fn resolve_cli_request(
                     .cancel(run_id, "CLI input closed during input request")
                     .await
                     .context("cancel Agent after stdin closed")?;
-                return Ok(false);
+                return Ok(());
             };
             if answer.trim().is_empty() {
                 bail!("input response must not be empty")
@@ -2416,7 +2384,7 @@ async fn resolve_cli_request(
                     decision: ApprovalDecision::Allow,
                     grant_ref: Some(grant_ref),
                 }
-            } else {
+            } else if let Some(lines) = replies {
                 eprintln!("\nApproval required: {reason}");
                 eprintln!("Effects: {}", requested_scope.join(", "));
                 if session_approval_scope.is_some() {
@@ -2433,7 +2401,7 @@ async fn resolve_cli_request(
                         if let Err(error) = controller.cancel(run_id, "CLI interrupted during approval").await {
                             tracing::debug!(%error, "Agent Run reached terminal while cancellation was sent");
                         }
-                        return Ok(false);
+                        return Ok(());
                     }
                 };
                 let answer = answer
@@ -2464,6 +2432,12 @@ async fn resolve_cli_request(
                         grant_ref: None,
                     }
                 }
+            } else {
+                eprintln!("Approval denied (no reply channel): {reason}");
+                RequestResolution::Approval {
+                    decision: ApprovalDecision::Deny,
+                    grant_ref: None,
+                }
             }
         }
         PendingRequestPayload::ExternalAction { .. } => {
@@ -2485,7 +2459,7 @@ async fn resolve_cli_request(
         .await
         .context("resolve Agent request")?;
     match ack.state {
-        CommandAckState::Accepted { .. } | CommandAckState::Applied { .. } => Ok(true),
+        CommandAckState::Accepted { .. } | CommandAckState::Applied { .. } => Ok(()),
         CommandAckState::Rejected { code, message, .. } => {
             bail!("request resolution was rejected ({code:?}): {message}")
         }
