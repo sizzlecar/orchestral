@@ -1,0 +1,110 @@
+"""Independent macOS mutation evidence for inspection-only turns.
+
+Observe existing files and parent directories before handing control to a
+client. kqueue coalesces changes to a vnode. A directory event detects even
+a create/unlink pair, without identifying the short-lived child's name.
+"""
+
+import hashlib
+import json
+import os
+import select
+import stat
+import sys
+from contextlib import ExitStack
+
+# The evaluator initializes these before enrollment. Their own replacement
+# is visible. Build output, Git index locks and runtime logs inside are not.
+SCRATCH = (".git", ".orchestral", "target")
+FLAGS = ("WRITE", "EXTEND", "ATTRIB", "LINK", "RENAME", "DELETE", "REVOKE")
+
+
+def walk(root):
+    todo = [root]
+    while todo:
+        path = todo.pop()
+        key = path.relative_to(root).as_posix()
+        info = path.lstat()
+        if key in SCRATCH:
+            if not stat.S_ISDIR(info.st_mode):
+                raise ValueError("unsafe runtime directory")
+            kind = "scratch"
+        elif stat.S_ISDIR(info.st_mode):
+            kind = "dir"
+            todo.extend(sorted(path.iterdir(), reverse=True))
+        elif stat.S_ISREG(info.st_mode):
+            kind = "file"
+        elif stat.S_ISLNK(info.st_mode):
+            kind = "symlink"
+        else:
+            raise ValueError("unsupported workspace entry")
+        yield key, kind, info
+
+
+class WorkspaceTrace:
+    def __init__(self, root):
+        self.root = root
+        self.resources = ExitStack()
+        self.nodes = {}
+        self.finished = False
+
+    def __enter__(self):
+        if sys.platform != "darwin":
+            raise RuntimeError("native workspace observation requires macOS")
+        # Reserve all root scratch entries before starting a client, including
+        # clients that otherwise create their own journal directory lazily.
+        (self.root / ".orchestral").mkdir(exist_ok=True)
+        self.queue = select.kqueue()
+        self.resources.callback(self.queue.close)
+        try:
+            self.bits = {name: getattr(select, "KQ_NOTE_" + name) for name in FLAGS}
+            for key, kind, info in walk(self.root):
+                flags = os.O_SYMLINK if kind == "symlink" else os.O_NOFOLLOW
+                fd = os.open(self.root / key, flags | os.O_EVTONLY)
+                self.resources.callback(os.close, fd)
+                if not os.path.samestat(info, os.fstat(fd)):
+                    raise RuntimeError("changed during enrollment")
+                self.nodes[fd] = (key, kind)
+                mask = sum(
+                    bit
+                    for name, bit in self.bits.items()
+                    if kind != "scratch" or name in ("RENAME", "DELETE", "REVOKE")
+                )
+                entry = select.kevent(
+                    fd,
+                    filter=select.KQ_FILTER_VNODE,
+                    flags=select.KQ_EV_ADD | select.KQ_EV_CLEAR,
+                    fflags=mask,
+                )
+                self.queue.control([entry], 0, 0)
+            if self.queue.control(None, 1, 0):
+                raise RuntimeError("workspace changed before launch")
+            return self
+        except BaseException:
+            self.resources.close()
+            raise
+
+    def __exit__(self, *_):
+        self.resources.close()
+
+    def finish(self):
+        if self.finished:
+            raise RuntimeError("trace already collected")
+        self.finished = True
+        changes = []
+        for event in self.queue.control(None, len(self.nodes), 0):
+            key, kind = self.nodes[event.ident]
+            flags = [name for name, bit in self.bits.items() if event.fflags & bit]
+            if not flags or "REVOKE" in flags or event.flags & select.KQ_EV_ERROR:
+                raise RuntimeError("workspace observation interrupted")
+            changes.append({"path": key, "kind": kind, "flags": flags})
+        if self.queue.control(None, 1, 0):
+            raise RuntimeError("workspace still changing after exit")
+        entries = json.dumps(sorted(self.nodes.values())).encode()
+        return {
+            "method": "darwin-vnode-v1",
+            "excluded_contents": list(SCRATCH),
+            "enrolled": len(self.nodes),
+            "tree_sha256": hashlib.sha256(entries).hexdigest(),
+            "events": sorted(changes, key=lambda row: row["path"]),
+        }

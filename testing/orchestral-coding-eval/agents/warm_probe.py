@@ -11,6 +11,7 @@ from pathlib import Path
 
 import peer_replay
 from native import client, environment, sandbox
+from workspace_trace import WorkspaceTrace
 
 
 def check(args):
@@ -87,21 +88,25 @@ def check(args):
                 if who != "orch":
                     cmd = sandbox(cmd, home, root, port, tools, tmp, base)
                 try:
-                    proc = subprocess.run(
-                        cmd,
-                        check=False,
-                        env=env,
-                        cwd=root,
-                        stdin=subprocess.DEVNULL,
-                        capture_output=True,
-                        timeout=25,
-                    )
+                    with WorkspaceTrace(root) as trace:
+                        proc = subprocess.run(
+                            cmd,
+                            check=False,
+                            env=env,
+                            cwd=root,
+                            stdin=subprocess.DEVNULL,
+                            capture_output=True,
+                            timeout=25,
+                        )
+                        receipt = trace.finish()
+                    (args.output / (who + ".workspace")).write_text(json.dumps(receipt))
                 finally:
                     server.shutdown()
                     thread.join()
             row = server.rows[-1] if server.rows else {}
             ok = (
                 proc.returncode == 0
+                and not receipt["events"]
                 and len(server.rows) == 2
                 and row.get("warm")
                 and lib.stat().st_mtime_ns == stamp
