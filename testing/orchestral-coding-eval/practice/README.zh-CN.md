@@ -64,3 +64,21 @@ CHECK=testing/orchestral-coding-eval/agents/patch_checks.py
 ```
 
 核对四条原有解析测试、十二条原有集成测试和两条额外回归。额外回归覆盖中文、多段替换、有无尾换行、歧义、缺失、重复路径和目录越界。拒绝时核对错误类型以及之前操作是否意外写入。改变末尾换行规则的负对照应命中指定断言。检查器识别不到重命名的测试、路径迁移或其他超出支持范围的改动时，需要独立复核。仍要核验模块结构、候选新增测试及完整包回归。
+
+### D17 离线对比命令
+
+用候选的帮助或文档确定两条输入路径的参数位置和八个 JSON 输出字段，执行前冻结映射。下例是位置参数和顶层键的写法。具名参数可在占位符前加入对应的 flag，嵌套字段可在路径数组中逐项写出。映射不含候选身份。
+
+```json
+{
+  "args": ["{left}", "{right}"],
+  "fields": {
+    "left_only": ["left_only"], "right_only": ["right_only"],
+    "both": ["both"], "neither": ["neither"],
+    "missing_left": ["missing_left"], "missing_right": ["missing_right"],
+    "left_p50": ["left_p50"], "right_p50": ["right_p50"]
+  }
+}
+```
+
+以仓库根目录为起点执行 `testing/orchestral-harbor/.venv/bin/python -B testing/orchestral-coding-eval/agents/compare_checks.py MAP.json OUTPUT --attempt ATTEMPT`。改用 `--baseline` 检查未实现该命令的固定旧版。7 组有效输入各执行两次，核对原始输出是否完全相同，另有 7 组无效输入。如果正常报告无法解析，无效输入非零退出记为待定。执行侧禁网，检查原文件内容、标识和修改时间。映射表达不了的接口单独复核。还需核验没有发起模型调用、既有命令回归、候选自测、样例和中英文文档。

@@ -1,0 +1,56 @@
+{
+  "task": "D17",
+  "driver": "54d0b3a8ac8b868bf64a8801640a50946b02f8b7b25fad0fda3428d67dd258cf",
+  "mapping": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "left_only"
+      ],
+      "right_only": [
+        "right_only"
+      ],
+      "both": [
+        "both"
+      ],
+      "neither": [
+        "neither"
+      ],
+      "missing_left": [
+        "missing_left"
+      ],
+      "missing_right": [
+        "missing_right"
+      ],
+      "left_p50": [
+        "left_p50"
+      ],
+      "right_p50": [
+        "right_p50"
+      ]
+    }
+  },
+  "delta": null,
+  "build": 0,
+  "checks": {
+    "empty": false,
+    "even": false,
+    "swapped": false,
+    "odd": false,
+    "no-common": false,
+    "zero-time": false,
+    "same-task": false,
+    "base_commit": null,
+    "suite_digest": null,
+    "duplicate-left": null,
+    "duplicate-right": null,
+    "no-attempts": null,
+    "corrupt-left": null,
+    "corrupt-right": null
+  },
+  "behavior": false,
+  "full_review": "pending"
+}
