@@ -13,7 +13,7 @@ pub(super) fn model_output_id(run_id: &RunId, round: u64) -> OutputId {
     OutputId::new(format!("generic-{}-response-{round}", run_id.as_str()))
 }
 
-pub(super) fn try_emit_delivery(
+pub(super) async fn try_emit_delivery(
     inner: &GenericInner,
     request: &AgentStartRequest,
     round: u64,
@@ -35,24 +35,56 @@ pub(super) fn try_emit_delivery(
         },
     };
     supporting_event_ids.push(output_event_id);
-    let delivery = AgentEventDraft {
-        event_id: AgentEventId::new(format!("generic-{}-delivered", run_id.as_str())),
+    let issue = verification::issue(inner, request).await;
+    let usage = agent_usage(inner, usage, tool_calls);
+    let provenance = provenance(inner, supporting_event_ids);
+    let (suffix, payload) = if let Some(reason) = issue {
+        (
+            "incomplete",
+            AgentEvent::RunIncomplete {
+                reason: IncompleteReason::ProviderEnded {
+                    reason: reason.clone(),
+                },
+                partial_delivery: Some(PartialDelivery {
+                    partial_delivery_id: PartialDeliveryId::new(format!(
+                        "generic-{}-partial",
+                        run_id.as_str()
+                    )),
+                    run_id: run_id.clone(),
+                    spec_digest: request.run.spec_digest.clone(),
+                    response: Some(Content::text(response)),
+                    outputs: Vec::new(),
+                    artifacts: Vec::new(),
+                    unresolved_issues: vec![reason],
+                    usage,
+                    provenance,
+                }),
+            },
+        )
+    } else {
+        (
+            "delivered",
+            AgentEvent::DeliveryCommitted {
+                delivery: AgentDelivery {
+                    delivery_id: DeliveryId::new(format!("generic-{}-delivery", run_id.as_str())),
+                    run_id: run_id.clone(),
+                    spec_digest: request.run.spec_digest.clone(),
+                    final_response: Content::text(response),
+                    outputs: Vec::new(),
+                    artifacts: Vec::new(),
+                    unresolved_issues: Vec::new(),
+                    usage,
+                    provenance,
+                },
+            },
+        )
+    };
+    let terminal = AgentEventDraft {
+        event_id: AgentEventId::new(format!("generic-{}-{suffix}", run_id.as_str())),
         run_id: run_id.clone(),
         causation_id: None,
         source_fingerprint: None,
-        payload: AgentEvent::DeliveryCommitted {
-            delivery: AgentDelivery {
-                delivery_id: DeliveryId::new(format!("generic-{}-delivery", run_id.as_str())),
-                run_id: run_id.clone(),
-                spec_digest: request.run.spec_digest.clone(),
-                final_response: Content::text(response),
-                outputs: Vec::new(),
-                artifacts: Vec::new(),
-                unresolved_issues: Vec::new(),
-                usage: agent_usage(inner, usage, tool_calls),
-                provenance: provenance(inner, supporting_event_ids),
-            },
-        },
+        payload,
     };
 
     let mut state = inner
@@ -99,20 +131,20 @@ pub(super) fn try_emit_delivery(
         return DeliveryCommit::TerminationPending;
     }
     if let Err(failure) =
-        checkpoint_provider_events(inner, run, run_id, &[output.clone(), delivery.clone()])
+        checkpoint_provider_events(inner, run, run_id, &[output.clone(), terminal.clone()])
     {
         poison_run_after_checkpoint_failure(run, failure);
         return DeliveryCommit::CheckpointFailed;
     }
     run.durable_events.push(output.clone());
-    run.durable_events.push(delivery.clone());
+    run.durable_events.push(terminal.clone());
     run.terminal = true;
     let _ = run
         .sender
         .send(Ok(AgentProviderStreamItem::Event(Box::new(output))));
     let _ = run
         .sender
-        .send(Ok(AgentProviderStreamItem::Event(Box::new(delivery))));
+        .send(Ok(AgentProviderStreamItem::Event(Box::new(terminal))));
     DeliveryCommit::Committed
 }
 

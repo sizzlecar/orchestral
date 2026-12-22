@@ -177,6 +177,8 @@ pub struct GenericAgentConfig {
     pub context_recovery: ContextRecoveryPolicy,
     pub stream_buffer: usize,
     pub continuation: ContinuationPolicy,
+    /// Optional Host requirement for a successful, current-Run command before delivery.
+    pub verification: Option<CommandVerification>,
     pub history_limit: usize,
     /// Optional soft input working set. None derives it from the effective
     /// model input capacity. Soft compaction preserves the recent tool window.
@@ -278,6 +280,7 @@ impl GenericAgentConfig {
             model_retry: ModelRetryPolicy::default(),
             context_recovery: ContextRecoveryPolicy::default(),
             continuation: ContinuationPolicy::default(),
+            verification: None,
             history_limit: 128,
             compaction_working_set_tokens: None,
             max_context_tokens: 128 * 1024,
@@ -532,6 +535,8 @@ mod workflow;
 use workflow::*;
 mod state_flow;
 use state_flow::*;
+mod verification;
+pub use verification::CommandVerification;
 mod completion;
 use completion::*;
 mod setup;

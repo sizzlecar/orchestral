@@ -184,6 +184,14 @@ orchestral "Find the bug, fix it, and run the relevant tests."
 orchestral resume --last
 ```
 
+To require a passing test for a local built-in Agent task, supply the command explicitly.
+
+```sh
+orchestral --verify 'cargo test -p my_crate' "Fix the failing test"
+```
+
+The Agent uses the existing tools and approvals. The exact command must exit 0 in the primary workspace during this Run after the last potentially mutating action. A missing, pending, failed or stale check leaves a partial reply in the journal and a nonzero exit status in one-shot mode. The CLI never dispatches an extra command automatically. Keep secrets out of the command as it is sent to the model and logged. Repeat the same flag when resuming an unfinished Run. Success only attests to that command's exit status.
+
 If the TUI shows `unknown`, Run continuity needs reconciliation. Your draft is
 preserved; use `/resume` to reattach, or Ctrl+C / `/quit` to exit. A lost connection
 or journal write failure is not treated as successful completion.

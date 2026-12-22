@@ -16,9 +16,9 @@ use orchestral_core::agent_protocol::{
     wire::{
         AgentCommand, AgentCommandEnvelope, AgentRunState, AgentSessionId, AgentTelemetry,
         AgentTerminalState, ApprovalDecision, BindingRequirement, CommandAckState, CommandId,
-        Content, ContentBody, Digest, PendingRequest, PendingRequestPayload, ProviderBindingRef,
-        RequestId, RequestResolution, ResourceBinding, ResourceBindingId, ResourceBindingMode,
-        ResourceKind, ResourceRef, ResourceRevision, RunId,
+        Content, ContentBody, Digest, IncompleteReason, PendingRequest, PendingRequestPayload,
+        ProviderBindingRef, RequestId, RequestResolution, ResourceBinding, ResourceBindingId,
+        ResourceBindingMode, ResourceKind, ResourceRef, ResourceRevision, RunId,
     },
 };
 use orchestral_core::agent_session::{AgentSessionJournalStore, InMemoryAgentSessionJournalStore};
@@ -92,6 +92,7 @@ pub struct AgentRunOptions {
     pub model_overrides: ModelOverrides,
     pub session_id: Option<String>,
     pub system_prompt: Option<String>,
+    pub verify: Option<String>,
     pub input: Option<String>,
     pub input_mode: InputMode,
     pub no_mcp: bool,
@@ -351,6 +352,15 @@ async fn build_agent_host_with_journals(
         .context("resolve model capabilities")?;
 
     let mut agent_config = GenericAgentConfig::new("orchestral/internal", "generic-agent");
+    agent_config.verification =
+        options
+            .verify
+            .as_ref()
+            .map(|command| orchestral_runtime::CommandVerification {
+                command: command.clone(),
+                workdir: workspaces.primary.to_string_lossy().into_owned(),
+                allow_default_workdir: workspaces.additional.is_empty(),
+            });
     agent_config.input_requests_enabled =
         config.agent.input_requests_enabled && local_input_available.unwrap_or(true);
     agent_config.model_retry = config.agent.model_retry.clone();
@@ -2313,7 +2323,10 @@ async fn run_turn(
         }
         AgentRunState::Terminal {
             terminal: AgentTerminalState::Incomplete { reason },
-        } => bail!("Agent Run incomplete: {reason:?}"),
+        } => match reason {
+            IncompleteReason::ProviderEnded { reason } => bail!("Agent Run incomplete: {reason}"),
+            _ => bail!("Agent Run incomplete: {reason:?}"),
+        },
         AgentRunState::Terminal {
             terminal: AgentTerminalState::Cancelled { reason },
         } => bail!("Agent Run cancelled: {reason}"),

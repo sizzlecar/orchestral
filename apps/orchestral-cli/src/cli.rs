@@ -62,6 +62,9 @@ pub struct Cli {
     /// Add instructions to the agent for this session.
     #[arg(long, global = true)]
     system_prompt: Option<String>,
+    /// Require this exact command to exit 0 after changes (local Generic Agent only, visible to the model).
+    #[arg(long, value_name = "COMMAND", global = true)]
+    verify: Option<String>,
     /// Follow-up input for local runs. Serve uses its remote input channel.
     #[arg(long, value_enum, default_value = "auto", global = true)]
     input_mode: crate::agent::InputMode,
@@ -148,7 +151,7 @@ impl Cli {
             orchestral_agent_claude::run_permission_hook(socket).await;
             return Ok(());
         }
-        self.validate_reasoning_command()?;
+        self.validate_agent_options()?;
         if let Some(env_file) = &self.env_file {
             load_env_file(env_file)?;
         }
@@ -161,6 +164,7 @@ impl Cli {
             model_overrides,
             session_id: self.session_id,
             system_prompt: self.system_prompt,
+            verify: self.verify,
             input: (!self.input.is_empty()).then(|| self.input.join(" ")),
             input_mode: self.input_mode,
             no_mcp: self.no_mcp,
@@ -183,7 +187,17 @@ impl Cli {
         }
     }
 
-    fn validate_reasoning_command(&self) -> anyhow::Result<()> {
+    fn validate_agent_options(&self) -> anyhow::Result<()> {
+        if let Some(command) = &self.verify {
+            anyhow::ensure!(
+                !command.trim().is_empty(),
+                "--verify requires a nonempty command"
+            );
+            anyhow::ensure!(
+                matches!(self.command, None | Some(CliCommand::Resume(_))),
+                "--verify is available only for local Generic Agent runs and resume"
+            );
+        }
         if self.reasoning.is_some()
             && matches!(
                 self.command,
@@ -282,11 +296,11 @@ mod tests {
         let native =
             Cli::try_parse_from(["orchestral", "--reasoning", "high", "sessions", "agents"])
                 .unwrap();
-        assert!(native.validate_reasoning_command().is_err());
+        assert!(native.validate_agent_options().is_err());
         let resume =
             Cli::try_parse_from(["orchestral", "--reasoning", "off", "resume", "conversation"])
                 .unwrap();
-        assert!(resume.validate_reasoning_command().is_ok());
+        assert!(resume.validate_agent_options().is_ok());
     }
 
     #[test]
@@ -323,7 +337,26 @@ mod tests {
         .is_err());
         let native =
             Cli::try_parse_from(["orchestral", "--full-access", "sessions", "agents"]).unwrap();
-        assert!(native.validate_reasoning_command().is_err());
+        assert!(native.validate_agent_options().is_err());
+    }
+
+    #[test]
+    fn verification_is_explicit_and_local() {
+        for args in [
+            vec!["orchestral", "--verify", "  ", "task"],
+            vec!["orchestral", "serve", "--verify", "true"],
+            vec!["orchestral", "sessions", "list", "--verify", "true"],
+        ] {
+            assert!(Cli::try_parse_from(args)
+                .unwrap()
+                .validate_agent_options()
+                .is_err());
+        }
+        let resumed =
+            Cli::try_parse_from(["orchestral", "resume", "--last", "--verify", "make test"])
+                .unwrap();
+        assert!(resumed.validate_agent_options().is_ok());
+        assert_eq!(resumed.verify.as_deref(), Some("make test"));
     }
 
     #[test]

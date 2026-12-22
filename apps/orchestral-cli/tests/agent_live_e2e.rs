@@ -55,6 +55,9 @@ mod session_history;
 mod tool_content;
 #[path = "agent_live_e2e/tui_experience.rs"]
 mod tui_experience;
+#[path = "agent_live_e2e/verification.rs"]
+#[cfg(unix)]
+mod verification;
 
 struct TestWorkspace {
     root: PathBuf,

@@ -624,7 +624,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 has_usage.then_some(total_usage.clone()),
                                 tool_call_count,
                                 supporting_event_ids.clone(),
-                            ) {
+                            )
+                            .await
+                            {
                                 DeliveryCommit::Committed => {
                                     finish_session(&inner, &request);
                                     return;
