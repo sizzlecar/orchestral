@@ -44,6 +44,39 @@ pub(super) fn stage_observed_recovery(
     observation: GenericModelObservation,
     recovery_events: Vec<AgentEventDraft>,
 ) -> Result<AgentRecovery, AgentProtocolError> {
+    if observation.tool_calls.len() > 1
+        && matches!(
+            observation.finish_reason,
+            ModelFinishReason::ToolCalls | ModelFinishReason::Stop
+        )
+        && observation.tool_calls.iter().all(|call| {
+            call.ended
+                && !matches!(
+                    call.name.as_str(),
+                    SKILL_READ_TOOL_NAME | WORKFLOW_TOOL_NAME | REQUEST_INPUT_TOOL_NAME
+                )
+        })
+    {
+        // Pending approvals and accepted controls need their own resolution.
+        // Never close them as if they were ordinary direct Tool calls.
+        let (_, queued, pending) =
+            reconstruct_recovery_commands(&stored.records, &recovery_events)?;
+        if !queued.is_empty() || !pending.is_empty() || recovery_events.iter().any(|event| {
+            matches!(&event.payload, AgentEvent::RequestOpened { request } if observation.tool_calls.iter().any(|call|
+                request.request_id == approval_request_id(stored.registration.run_id(), round, &call.call_id)))
+        }) {
+            return Err(AgentProtocolError::new(AgentProtocolErrorCode::Unsupported,
+                "interrupted Tool batch requires reconciliation of pending controls"));
+        }
+        return stage_interrupted_model_recovery(
+            inner,
+            stored,
+            round,
+            request_id,
+            recovery_events,
+            Some(observation),
+        );
+    }
     if !matches!(
         observation.finish_reason,
         ModelFinishReason::ToolCalls | ModelFinishReason::Stop
@@ -51,7 +84,7 @@ pub(super) fn stage_observed_recovery(
     {
         return Err(AgentProtocolError::new(
             AgentProtocolErrorCode::Unsupported,
-            "observed model recovery currently requires one fresh input request",
+            "observed model recovery requires a supported Tool batch or a single call",
         )
         .with_details(serde_json::json!({
             "boundary": "model_attempt_observed",
@@ -571,7 +604,7 @@ pub(super) fn stage_approval_recovery(
 
 pub(super) async fn prepare_recovered_tool(
     inner: &GenericInner,
-    run_id: &RunId,
+    request: &AgentStartRequest,
     call: &GenericObservedToolCall,
     arguments: &serde_json::Value,
     model_messages: &[ModelMessage],
@@ -601,6 +634,11 @@ pub(super) async fn prepare_recovered_tool(
                 false,
             )
         })?;
+    let run_id = &request.run.spec.run_id;
+    effect_guard::UnresolvedEffects::load(inner, request)
+        .await?
+        .check(tools.runtime.as_ref(), &call.name, arguments)
+        .await?;
     // Activation has already rebuilt and verified the original model request
     // digest. An unprepared call may use only reads in that exact request;
     // an existing Prepared effect keeps its persisted resolution instead.

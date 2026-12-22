@@ -13,7 +13,7 @@ pub(super) async fn activate_recovery(
         model_output_budgets,
         recovered_attempt_input_budget,
         mut run,
-        seed,
+        mut seed,
         cancellation,
         steer_updates,
         mut continuation,
@@ -46,14 +46,17 @@ pub(super) async fn activate_recovery(
         ),
     };
     let initial_input = restore_initial_input.then(|| user_message.clone());
-    let model_messages = project_model_messages(
-        &inner,
-        &request,
-        &model_definitions,
-        run_skills.as_deref(),
-        initial_input,
-        None,
-        recovered_attempt_input_budget,
+    let model_messages = account_summary_usage(
+        project_model_messages(
+            &inner,
+            &request,
+            &model_definitions,
+            run_skills.as_deref(),
+            initial_input,
+            None,
+            recovered_attempt_input_budget,
+        ),
+        &mut seed.total_usage,
     )
     .await
     .map_err(session_context_recovery_error)?;

@@ -25,6 +25,7 @@ pub(super) enum ToolBatchExecution {
         retained_artifacts: Vec<ArtifactRefWithDigest>,
         tool_call_count: u64,
         supporting_event_ids: Vec<AgentEventId>,
+        failure: Option<AgentFailure>,
     },
     Terminal,
 }
@@ -80,11 +81,20 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
     let mut supporting_event_ids = Vec::new();
     let mut tool_results = Vec::with_capacity(parsed_calls.len());
     let mut retained_artifacts = BTreeMap::<String, ArtifactRefWithDigest>::new();
+    let mut failure = None;
     for (call, arguments) in parsed_calls {
         let internal_activity_evidence = internal_tool_activity_evidence(&call.name, &arguments);
         if cancellation.is_cancelled() {
-            emit_cancel(&inner, &request, &user_message);
-            return ToolBatchExecution::Terminal;
+            if tool_results.is_empty() {
+                emit_cancel(&inner, &request, &user_message);
+                return ToolBatchExecution::Terminal;
+            }
+            break;
+        }
+        // Immediate Steer is a dispatch barrier. Deferred queue entries
+        // deliberately leave the current batch alone.
+        if yield_requested.is_cancelled() || immediate_steer_pending(&inner, &run_id) {
+            break;
         }
         if call.name == REQUEST_INPUT_TOOL_NAME {
             if !inner.config.input_requests_enabled {
@@ -118,6 +128,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
             .await
             {
                 InputWaitOutcome::Resolved(result) => result,
+                InputWaitOutcome::Cancelled if !tool_results.is_empty() => break,
                 InputWaitOutcome::Cancelled => {
                     emit_cancel(&inner, &request, &user_message);
                     return ToolBatchExecution::Terminal;
@@ -268,6 +279,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
             .await
             {
                 WorkflowCallExecution::Observed(observation) => observation,
+                WorkflowCallExecution::Cancelled if !tool_results.is_empty() => break,
                 WorkflowCallExecution::Cancelled => {
                     emit_cancel(&inner, &request, &user_message);
                     return ToolBatchExecution::Terminal;
@@ -419,6 +431,12 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
                 )
                 .await
                 {
+                    ApprovalWaitOutcome::Allowed(_)
+                        if yield_requested.is_cancelled()
+                            || immediate_steer_pending(&inner, &run_id) =>
+                    {
+                        break
+                    }
                     ApprovalWaitOutcome::Allowed(capability) => {
                         tools
                             .runtime
@@ -439,6 +457,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
                         },
                         cached: false,
                     },
+                    ApprovalWaitOutcome::Cancelled if !tool_results.is_empty() => break,
                     ApprovalWaitOutcome::Cancelled => {
                         emit_cancel(&inner, &request, &user_message);
                         return ToolBatchExecution::Terminal;
@@ -490,38 +509,6 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
             GuardedToolResult::Outcome {
                 outcome: ToolOutcome::UnknownEffect { message },
                 ..
-            } if cancellation.is_cancelled() => {
-                publish_tool_activity(
-                    &inner,
-                    &run_id,
-                    round,
-                    &call.call_id,
-                    &call.name,
-                    ToolActivityState::Cancelled,
-                    &terminal_activity_evidence,
-                );
-                // The effect journal deliberately retains UnknownEffect, while
-                // the Agent Run still observes the user's cancellation as its
-                // terminal control outcome. A late Tool result is never accepted.
-                if let Err(failure) = append_effect_uncertainty(
-                    &inner,
-                    &request,
-                    round,
-                    &call.call_id,
-                    &call.name,
-                    &message,
-                )
-                .await
-                {
-                    emit_failure(&inner, &request, &user_message, failure);
-                    return ToolBatchExecution::Terminal;
-                }
-                emit_cancel(&inner, &request, &user_message);
-                return ToolBatchExecution::Terminal;
-            }
-            GuardedToolResult::Outcome {
-                outcome: ToolOutcome::UnknownEffect { message },
-                ..
             } => {
                 publish_tool_activity(
                     &inner,
@@ -529,10 +516,14 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
                     round,
                     &call.call_id,
                     &call.name,
-                    ToolActivityState::Failed,
+                    if cancellation.is_cancelled() {
+                        ToolActivityState::Cancelled
+                    } else {
+                        ToolActivityState::Failed
+                    },
                     &terminal_activity_evidence,
                 );
-                if let Err(failure) = append_effect_uncertainty(
+                if let Err(error) = append_effect_uncertainty(
                     &inner,
                     &request,
                     round,
@@ -542,16 +533,25 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
                 )
                 .await
                 {
-                    emit_failure(&inner, &request, &user_message, failure);
+                    emit_failure(&inner, &request, &user_message, error);
                     return ToolBatchExecution::Terminal;
                 }
-                emit_failure(
-                    &inner,
-                    &request,
-                    &user_message,
-                    agent_failure("tool_unknown_effect", message, false),
-                );
-                return ToolBatchExecution::Terminal;
+                let error = agent_failure("tool_unknown_effect", message.clone(), false);
+                if pending_calls.len() == 1 {
+                    if cancellation.is_cancelled() {
+                        emit_cancel(&inner, &request, &user_message);
+                    } else {
+                        emit_failure(&inner, &request, &user_message, error);
+                    }
+                    return ToolBatchExecution::Terminal;
+                }
+                failure = Some(error);
+                tool_results.push(ModelContent::ToolResult {
+                    call_id: call.call_id,
+                    result: serde_json::json!({"status":"unknown_effect", "message":message}),
+                    is_error: true,
+                });
+                break;
             }
             GuardedToolResult::Outcome {
                 outcome: ToolOutcome::Cancelled,
@@ -566,8 +566,12 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
                     ToolActivityState::Cancelled,
                     &terminal_activity_evidence,
                 );
-                emit_cancel(&inner, &request, &user_message);
-                return ToolBatchExecution::Terminal;
+                tool_results.push(ModelContent::ToolResult {
+                    call_id: call.call_id,
+                    result: serde_json::json!({"status":"cancelled"}),
+                    is_error: true,
+                });
+                break;
             }
             GuardedToolResult::Outcome { outcome, .. } => {
                 for artifact in retained_artifacts_for_outcome(&outcome) {
@@ -611,12 +615,34 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
             }
         }
     }
+    // Preserve atomic call/result pairs, including the unexecuted suffix.
+    for pending in pending_calls.iter().skip(tool_results.len()) {
+        tool_results.push(ModelContent::ToolResult {
+            call_id: ModelToolCallId::new(pending.as_str()),
+            result: serde_json::json!({
+                "status": "rejected", "code": "batch_interrupted",
+                "message": "Skipped before dispatch because the Tool batch was interrupted"
+            }),
+            is_error: true,
+        });
+    }
     ToolBatchExecution::Completed {
+        failure,
         tool_results,
         retained_artifacts: retained_artifacts.into_values().collect(),
         tool_call_count,
         supporting_event_ids,
     }
+}
+
+fn immediate_steer_pending(inner: &GenericInner, run_id: &RunId) -> bool {
+    inner
+        .state
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .runs
+        .get(run_id)
+        .is_some_and(|run| run.queued_steers.iter().any(|item| !item.deferred))
 }
 
 /// Internal control Tools are owned by the Generic Agent rather than the

@@ -18,6 +18,17 @@ use crate::model::{
 };
 use crate::sse::{SessionSequenceDisposition, SessionSequenceGuard, SseParser};
 
+// Dropping the Rust future alone leaves the browser's fetch running.
+// Cancel abandoned reads so fast navigation frees the connection.
+struct PendingRead<'a>(Option<&'a web_sys::AbortController>);
+impl Drop for PendingRead<'_> {
+    fn drop(&mut self) {
+        if let Some(controller) = self.0 {
+            controller.abort();
+        }
+    }
+}
+
 const API_BASE: &str = "/api/v1";
 const SESSION_HEARTBEAT_RECONCILE_INTERVAL_MS: f64 = 5_000.0;
 
@@ -87,6 +98,22 @@ impl ApiClient {
 
     pub async fn me(&self, credential: &ApiCredential) -> Result<Value, ApiError> {
         self.get("/me", credential).await
+    }
+
+    pub async fn push_key(&self, credential: &ApiCredential) -> Result<String, ApiError> {
+        let config: Value = self.get("/push", credential).await?;
+        config["key"]
+            .as_str()
+            .map(str::to_owned)
+            .ok_or_else(|| ApiError::transport("服务不支持推送"))
+    }
+
+    pub async fn update_push(
+        &self,
+        credential: &ApiCredential,
+        body: Value,
+    ) -> Result<Value, ApiError> {
+        self.post("/push", credential, &body).await
     }
 
     pub async fn devices(&self, credential: &ApiCredential) -> Result<Vec<DeviceView>, ApiError> {
@@ -213,7 +240,7 @@ impl ApiClient {
         session_id: &str,
         cursor: Option<&str>,
         limit: u32,
-    ) -> Result<(AgentSessionDetail, Option<String>), ApiError> {
+    ) -> Result<(AgentSessionDetail, Option<String>, usize), ApiError> {
         let path = agent_session_path(connector_id, session_id, cursor, limit);
         let kind = if cursor.is_some() { "page" } else { "initial" };
         let request = session_request(&path, credential).header("X-Orchestral-Snapshot", kind);
@@ -300,6 +327,27 @@ impl ApiClient {
             credential,
         )
         .await
+    }
+
+    pub async fn session_events(
+        &self,
+        credential: &ApiCredential,
+        connector: &str,
+        session: &str,
+        cursors: &std::collections::BTreeMap<String, u64>,
+    ) -> Result<std::collections::BTreeMap<String, EventsResponse>, ApiError> {
+        let controller = web_sys::AbortController::new()
+            .map_err(|error| ApiError::transport(js_message(&error)))?;
+        let mut pending = PendingRead(Some(&controller));
+        let request = self.authenticated(Request::post(&format!("{API_BASE}/agent-session/events")).abort_signal(Some(&controller.signal())),credential)
+            .json(&serde_json::json!({"connector_id":connector, "session_id":session,"cursors":cursors}))
+            .map_err(ApiError::transport)?;
+        let result = request_with_deadline(&controller, async {
+            decode(request.send().await.map_err(ApiError::transport)?).await
+        })
+        .await;
+        pending.0 = None;
+        result
     }
 
     pub async fn events(
@@ -702,26 +750,16 @@ impl ApiClient {
     ) -> Result<T, ApiError> {
         self.read_json_with_etag(Request::get(&format!("{API_BASE}{path}")), credential)
             .await
-            .map(|(data, _)| data)
+            .map(|(data, _, _)| data)
     }
 
     async fn read_json_with_etag<T: DeserializeOwned>(
         &self,
         request: RequestBuilder,
         credential: &ApiCredential,
-    ) -> Result<(T, Option<String>), ApiError> {
+    ) -> Result<(T, Option<String>, usize), ApiError> {
         let controller = web_sys::AbortController::new()
             .map_err(|error| ApiError::transport(js_message(&error)))?;
-        // Dropping the Rust future alone leaves the browser's fetch running.
-        // Cancel abandoned reads so fast navigation frees the connection.
-        struct PendingRead<'a>(Option<&'a web_sys::AbortController>);
-        impl Drop for PendingRead<'_> {
-            fn drop(&mut self) {
-                if let Some(controller) = self.0 {
-                    controller.abort();
-                }
-            }
-        }
         let mut pending = PendingRead(Some(&controller));
         let request = request.abort_signal(Some(&controller.signal()));
         let result = request_with_deadline(&controller, async {
@@ -731,7 +769,13 @@ impl ApiClient {
                 .await
                 .map_err(ApiError::transport)?;
             let etag = response.headers().get("ETag");
-            Ok((decode(response).await?, etag))
+            let batch = response
+                .headers()
+                .get("X-Orchestral-Event-Batch")
+                .and_then(|limit| limit.parse::<usize>().ok())
+                .unwrap_or(0)
+                .min(12);
+            Ok((decode(response).await?, etag, batch))
         })
         .await;
         pending.0 = None;

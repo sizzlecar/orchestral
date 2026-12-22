@@ -9,12 +9,12 @@ use orchestral_agent_journal_fs::FileAgentJournalStore;
 use orchestral_core::agent_protocol::spi::InMemoryAgentJournalStore;
 use orchestral_core::agent_protocol::wire::{AgentSessionId, ProviderBindingRef};
 use orchestral_core::agent_session::InMemoryAgentSessionJournalStore;
-use orchestral_core::config::load_config;
+use orchestral_core::config::OrchestralConfig;
 use orchestral_core::session_history::{SessionHistory, SessionHistoryQuery};
 use orchestral_runtime::session_history::JournalSessionHistory;
 
 use crate::agent::AgentRunOptions;
-use crate::runtime::client::resolve_runtime_config_path;
+use crate::runtime::client::read_history_config;
 
 mod storage;
 pub(crate) use storage::writer_root;
@@ -48,8 +48,30 @@ pub(crate) fn workspace(cwd: Option<&Path>) -> anyhow::Result<String> {
         .context("session workspace is not UTF-8")
 }
 
-pub(crate) fn open_history(config_path: Option<PathBuf>) -> anyhow::Result<LocalSessionHistory> {
-    let config = load_config(&resolve_runtime_config_path(config_path)?)?;
+// Keep explicit --config storage shared across workspaces. With implicit
+// configuration, -C and entering the same directory select the same journals.
+pub(crate) fn resolve_storage(config: &mut OrchestralConfig, cwd: &Path) -> anyhow::Result<()> {
+    for root in [&mut config.journal.root_dir, &mut config.artifacts.root_dir] {
+        if !root.is_empty() && Path::new(root).is_relative() {
+            *root = cwd
+                .join(&*root)
+                .to_str()
+                .context("workspace storage path is not UTF-8")?
+                .to_owned();
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn open_history(
+    config_path: Option<PathBuf>,
+    cwd: Option<&Path>,
+) -> anyhow::Result<LocalSessionHistory> {
+    let implicit = config_path.is_none();
+    let mut config = read_history_config(config_path)?;
+    if implicit && cwd.is_some() {
+        resolve_storage(&mut config, Path::new(&workspace(cwd)?))?;
+    }
     match config.journal.backend.as_str() {
         "fs" | "filesystem" => Ok(LocalSessionHistory::Directory(
             config.journal.root_dir.into(),
@@ -86,7 +108,7 @@ impl ResumeCommand {
         if options.session_id.is_some() {
             bail!("use either resume or --session-id");
         }
-        let catalog = open_history(options.config.clone())?;
+        let catalog = open_history(options.config.clone(), options.cwd.as_deref())?;
         let cwd = workspace(options.cwd.as_deref())?;
         let mut input = self.input;
         let id = if self.last {

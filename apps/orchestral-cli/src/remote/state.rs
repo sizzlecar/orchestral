@@ -139,6 +139,7 @@ struct RegistryState {
 
 #[derive(Clone)]
 pub struct RemoteRegistry {
+    pub(super) push: Option<Arc<super::push::PushHub>>,
     path: Option<PathBuf>,
     state: Arc<Mutex<RegistryState>>,
 }
@@ -147,6 +148,7 @@ impl RemoteRegistry {
     pub fn in_memory(pairing: Option<PairingTicket>) -> Self {
         Self {
             path: None,
+            push: None,
             state: Arc::new(Mutex::new(RegistryState {
                 durable: RemoteStateFile::fresh(),
                 pairing,
@@ -173,7 +175,14 @@ impl RemoteRegistry {
         if existed {
             persist_state(&path, &durable)?;
         }
+        let mut push_path = path.as_os_str().to_os_string();
+        push_path.push(".push.json");
+        let push = super::push::PushHub::open(Some(push_path.into()))
+            .map(Arc::new)
+            .map_err(|_| tracing::warn!("Web Push store unavailable"))
+            .ok();
         Ok(Self {
+            push,
             path: Some(path),
             state: Arc::new(Mutex::new(RegistryState { durable, pairing })),
         })
@@ -346,6 +355,10 @@ fn now_unix_ms() -> i64 {
 
 fn persist_state(path: &Path, state: &RemoteStateFile) -> anyhow::Result<()> {
     state.validate()?;
+    persist_private(path, state)
+}
+
+pub(super) fn persist_private(path: &Path, state: &impl Serialize) -> anyhow::Result<()> {
     let parent = path
         .parent()
         .filter(|parent| !parent.as_os_str().is_empty())

@@ -23,7 +23,17 @@ pub struct TimelineScrollAnchor {
     scroll_height: i32,
 }
 
+const POSITIONS: &str = "orch.positions.v1";
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct Position {
+    session: String,
+    message: String,
+    offset: f64,
+}
+
 struct TimelineViewport {
+    restoring: RefCell<Option<Position>>,
     scope: String,
     session_key: String,
     generation: u64,
@@ -86,6 +96,7 @@ impl TimelineViewport {
             let input_weak = weak.clone();
             let input_callback = Closure::new(move |event: Event| {
                 if let Some(viewport) = input_weak.upgrade() {
+                    viewport.restoring.borrow_mut().take();
                     viewport.anchor_pending.set(false);
                     viewport.anchor.borrow_mut().take();
                     // Stop before the next animation frame can override an
@@ -112,13 +123,21 @@ impl TimelineViewport {
                     viewport.observe_scroll();
                 }
             });
+            let saved: Vec<Position> = if super::focus_layout() {
+                super::super::storage::load_tab(POSITIONS)
+            } else {
+                Vec::new()
+            };
+            let restoring = saved.into_iter().find(|p| p.session == session_key);
             Self {
+                following: Cell::new(restoring.is_none()),
+                restoring: RefCell::new(restoring),
                 scope: scope.to_owned(),
                 session_key: session_key.to_owned(),
                 generation,
                 element: RefCell::new(None),
                 content: RefCell::new(None),
-                following: Cell::new(true),
+
                 navigation: Cell::new(0),
                 last_top: Cell::new(0),
                 anchor_pending: Cell::new(false),
@@ -230,6 +249,27 @@ impl TimelineViewport {
         if element.client_height() == 0 {
             return;
         }
+        // Restore against the actual message after rendering, even when
+        // the session now lives in the other pane or images resize later.
+        let target = self.restoring.borrow().as_ref().and_then(|saved| {
+            let children = content_children(self)?;
+            let node = (0..children.length())
+                .filter_map(|i| children.item(i))
+                .find(|node| {
+                    node.get_attribute("data-reader-key").as_ref() == Some(&saved.message)
+                })?;
+            Some((node, saved.offset))
+        });
+        if let Some((node, offset)) = target {
+            self.restoring.borrow_mut().take();
+            *self.anchor.borrow_mut() = Some(TimelineScrollAnchor {
+                generation: self.generation,
+                element: Some(node),
+                offset,
+                scroll_top: element.scroll_top(),
+                scroll_height: element.scroll_height(),
+            });
+        }
         if let Some(anchor) = self.anchor.borrow().as_ref() {
             let top = match anchor
                 .element
@@ -331,6 +371,7 @@ pub fn set_timeline_follow(scope: &str, follow: bool) {
         if let Some(viewport) = slots.borrow().get(scope) {
             viewport.following.set(follow);
             if follow {
+                viewport.restoring.borrow_mut().take();
                 viewport.anchor_pending.set(false);
                 viewport.anchor.borrow_mut().take();
                 viewport.schedule();
@@ -392,6 +433,9 @@ pub fn timeline_scroll_anchor(
     VIEWPORTS.with(|slots| {
         let slots = slots.borrow();
         let viewport = slots.get(scope)?;
+        if viewport.restoring.borrow().is_some() {
+            return None;
+        }
         let element = viewport.current_element()?;
         let rect = element.get_bounding_client_rect();
         let content = viewport.content.borrow();
@@ -434,4 +478,63 @@ pub fn restore_timeline_scroll_anchor(scope: &str, anchor: TimelineScrollAnchor)
             viewport.schedule();
         }
     });
+}
+
+fn content_children(viewport: &TimelineViewport) -> Option<web_sys::HtmlCollection> {
+    Some(viewport.content.borrow().as_ref()?.children())
+}
+
+pub fn save_timeline_position(scope: &str) {
+    if !super::focus_layout() {
+        return;
+    }
+    VIEWPORTS.with(|slots| {
+        let slots = slots.borrow();
+        let Some(view) = slots.get(scope) else { return };
+        if view.restoring.borrow().is_some() {
+            return;
+        }
+        let Some(element) = view.current_element() else {
+            return;
+        };
+        if element.client_height() == 0 {
+            return;
+        }
+        let Some(children) = content_children(view) else {
+            return;
+        };
+        let mut saved: Vec<Position> = super::super::storage::load_tab(POSITIONS);
+        saved.retain(|p| p.session != view.session_key);
+        if !view.following.get() {
+            let top = element.get_bounding_client_rect().top();
+            let mut nearest = None;
+            for node in (0..children.length()).filter_map(|i| children.item(i)) {
+                let Some(message) = node.get_attribute("data-reader-key") else {
+                    continue;
+                };
+                let rect = node.get_bounding_client_rect();
+                nearest = Some(Position {
+                    session: view.session_key.clone(),
+                    message,
+                    offset: rect.top() - top,
+                });
+                if rect.bottom() > top {
+                    break;
+                }
+            }
+            let Some(mark) = nearest else { return };
+            saved.insert(0, mark);
+            saved.truncate(32);
+        }
+        super::super::storage::save_tab(POSITIONS, &saved);
+    });
+}
+
+pub fn restoring_position(scope: &str) -> bool {
+    VIEWPORTS.with(|slots| {
+        slots
+            .borrow()
+            .get(scope)
+            .is_some_and(|view| view.restoring.borrow().is_some())
+    })
 }

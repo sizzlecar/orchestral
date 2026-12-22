@@ -439,6 +439,13 @@ fn session_listing_and_last_resume_are_scoped_to_the_selected_project() {
     );
     assert!(output.status.success(), "{}", output.stderr_text());
     assert_eq!(server.join().unwrap().len(), 3);
+    let mut stale = root_command(&workspace);
+    stale.args(["sessions", "list", "--all", "--json", "--cursor", cursor]);
+    let output = run_to_completion(stale, LOCAL_PROCESS_TIMEOUT);
+    assert!(!output.status.success());
+    assert!(output
+        .stderr_text()
+        .contains("stale built-in session cursor"));
 }
 
 #[test]
@@ -680,4 +687,276 @@ fn resume_reconciles_interrupted_session_across_config_and_permission_changes() 
         browse(&workspace, &["list"])["sessions"][0]["status"],
         "delivered"
     );
+}
+
+fn batch_response(calls: &[(&str, &str, Value)]) -> FixtureHttpResponse {
+    let calls: Vec<_> = calls.iter().enumerate().map(|(index, (id, name, args))| {
+        json!({"index": index, "id": id, "type":"function", "function": {"name":name, "arguments":args.to_string()}})
+    }).collect();
+    let data = json!({"choices":[{"delta":{"tool_calls":calls},"finish_reason":"tool_calls"}]});
+    sse_response(format!("data: {data}\n\ndata: [DONE]\n\n"))
+}
+
+#[test]
+fn batch_preflight_rejects_unknown_tools_and_insufficient_budget_before_writes() {
+    let _guard = local_e2e_guard();
+    for (limit, second, reason) in [
+        (1, "file_read", "ToolCalls"),
+        (2, "missing_tool", "tool_not_found"),
+    ] {
+        let workspace = TestWorkspace::new("preflight");
+        workspace.disable_exec();
+        workspace.rewrite_config(|config| {
+            config["agent"]["max_tool_calls"] = serde_yaml::to_value(limit).unwrap();
+        });
+        let (endpoint, server) = spawn_fixture_http_server(vec![Box::new(move |_| {
+            batch_response(&[
+                (
+                    "create",
+                    "file_write",
+                    json!({"path":"result.txt","mode":"create","content":"new"}),
+                ),
+                ("inspect", second, json!({"path":"result.txt"})),
+            ])
+        })]);
+        workspace.configure_local_openai(&endpoint);
+        let output = run_to_completion(
+            local_default_agent_command(&workspace, "preflight", "Make a change", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(!output.status.success());
+        assert!(
+            output.stderr_text().contains(reason),
+            "{}",
+            output.stderr_text()
+        );
+        assert!(!workspace.path("result.txt").exists());
+        assert_eq!(server.join().unwrap().len(), 1);
+    }
+}
+
+#[test]
+fn invalid_session_shard_isolated_without_overwriting_its_history() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("isolated-shard");
+    workspace.disable_exec();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| openai_text_response("first answer")),
+        Box::new(|_| openai_text_response("second answer")),
+        Box::new(|request| {
+            assert!(model_request_text(&request.body).contains("first answer"));
+            openai_text_response("continued")
+        }),
+        Box::new(|_| openai_text_response("new answer")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    for id in ["healthy", "broken"] {
+        let output = run_to_completion(
+            local_default_agent_command(&workspace, id, "start", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(output.status.success(), "{}", output.stderr_text());
+    }
+    let damaged = journal_files(&workspace, "run-")
+        .into_iter()
+        .find(|file| fs::read_to_string(file).unwrap().contains("\"broken\""))
+        .unwrap();
+    fs::write(&damaged, "{").unwrap();
+    let page = browse(&workspace, &["list"]);
+    assert_eq!(page["sessions"].as_array().unwrap().len(), 1);
+    assert_eq!(page["sessions"][0]["session_id"], "healthy");
+    for command in [
+        resume_command(&workspace, "healthy", "next"),
+        local_default_agent_command(&workspace, "another", "new", true, true),
+    ] {
+        let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+        assert!(output.status.success(), "{}", output.stderr_text());
+    }
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "broken", "do not overwrite", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(!output.status.success());
+    assert_eq!(fs::read_to_string(damaged).unwrap(), "{");
+    assert_eq!(server.join().unwrap().len(), 4);
+}
+
+#[cfg(unix)]
+fn interrupt_after_effect(workspace: &TestWorkspace) {
+    let mut first = local_default_agent_command(workspace, "interrupted", "work", true, true)
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    let start = Instant::now();
+    while !workspace.path("entered.txt").exists() {
+        assert!(
+            first.try_wait().unwrap().is_none(),
+            "first process exited unexpectedly"
+        );
+        if start.elapsed() > LOCAL_PROCESS_TIMEOUT {
+            let _ = first.kill();
+            let _ = first.wait();
+            panic!("effect marker was never written");
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    first.kill().unwrap();
+    first.wait().unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("unresolved-retry");
+    let args = json!({"cmd":"echo once >> counter.txt; echo entered > entered.txt; sleep 2","yield_time_ms":4000});
+    let original = args.clone();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(move |_| openai_tool_response("initial", "exec_command", original.clone())),
+        Box::new(move |request| {
+            assert!(request.body["messages"]
+                .to_string()
+                .contains("unresolved Tool effect"));
+            openai_tool_response("different-call", "exec_command", args.clone())
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    interrupt_after_effect(&workspace);
+    for code in ["tool_unknown_effect", "tool_effect_unresolved"] {
+        let result = run_to_completion(
+            resume_command(&workspace, "interrupted", "continue"),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(!result.status.success());
+        assert!(
+            result.stderr_text().contains(code),
+            "{}",
+            result.stderr_text()
+        );
+    }
+    assert_eq!(server.join().unwrap().len(), 2);
+    assert_eq!(
+        fs::read_to_string(workspace.path("counter.txt")).unwrap(),
+        "once\n"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn interrupted_batch_reconciles_each_tool_and_refuses_a_blind_retry_in_a_new_run() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("batch-restart");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            batch_response(&[
+                (
+                    "append",
+                    "exec_command",
+                    json!({"cmd":"echo once >> counter.txt"}),
+                ),
+                (
+                    "wait",
+                    "exec_command",
+                    json!({"cmd":"echo started > entered.txt; sleep 2","yield_time_ms":4000}),
+                ),
+                (
+                    "skip",
+                    "file_write",
+                    json!({"path":"skipped.txt","mode":"create","content":"not started"}),
+                ),
+            ])
+        }),
+        Box::new(|request| {
+            let messages = request.body["messages"].to_string();
+            for fact in [
+                "echo once",
+                "unresolved Tool effect",
+                "unknown_effect",
+                "batch_interrupted",
+            ] {
+                assert!(messages.contains(fact), "missing {fact}");
+            }
+            openai_tool_response(
+                "retry",
+                "exec_command",
+                json!({"cmd":"echo once >> counter.txt"}),
+            )
+        }),
+        Box::new(|_| openai_tool_response("check", "file_read", json!({"path":"counter.txt"}))),
+        Box::new(|_| openai_text_response("inspected")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    interrupt_after_effect(&workspace);
+    let result = run_to_completion(
+        resume_command(&workspace, "interrupted", "continue"),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(!result.status.success());
+    assert!(
+        result.stderr_text().contains("tool_effect_unresolved"),
+        "{}",
+        result.stderr_text()
+    );
+    let history = browse(&workspace, &["show", "interrupted"]);
+    assert_eq!(history["summary"]["unfinished_run_ids"], json!([]));
+    assert_eq!(run_payload_count(&workspace, "run_incomplete"), 1);
+    let result = run_to_completion(
+        resume_command(&workspace, "interrupted", "inspect"),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(result.status.success(), "{}", result.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 4);
+    assert_eq!(
+        fs::read_to_string(workspace.path("counter.txt")).unwrap(),
+        "once\n"
+    );
+    assert!(!workspace.path("skipped.txt").exists());
+}
+
+#[test]
+fn implicit_storage_follows_cwd_and_listing_a_clean_project_creates_no_files() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("session-cwd");
+    let project = workspace.path("project");
+    fs::create_dir(&project).unwrap();
+    let mut list = Command::new(env!("CARGO_BIN_EXE_orchestral"));
+    list.current_dir(&project)
+        .args(["sessions", "list", "--json"]);
+    assert!(run_to_completion(list, LOCAL_PROCESS_TIMEOUT)
+        .status
+        .success());
+    assert!(!project.join(".orchestral").exists());
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| openai_text_response("earlier reply")),
+        Box::new(|request| {
+            assert!(model_request_text(&request.body).contains("earlier reply"));
+            openai_text_response("continued")
+        }),
+    ]);
+    for (cwd, args) in [
+        (
+            &workspace.root,
+            vec!["-C", "project", "--session-id", "outside", "start"],
+        ),
+        (&project, vec!["resume", "--last", "continue"]),
+    ] {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_orchestral"));
+        command
+            .current_dir(cwd)
+            .args([
+                "--no-skills",
+                "--no-mcp",
+                "--base-url",
+                &endpoint,
+                "--model",
+                "fixture-model",
+                "--no-auth",
+            ])
+            .args(args);
+        let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+        assert!(output.status.success(), "{}", output.stderr_text());
+    }
+    assert_eq!(server.join().unwrap().len(), 2);
+    assert!(!workspace.path(".orchestral/agent-journal").exists());
 }

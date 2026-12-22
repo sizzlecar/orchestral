@@ -275,6 +275,18 @@ pub(super) fn FocusPane(pane: &'static str) -> Element {
     }
 }
 
+fn quick_hit(event: &PointerEvent) -> Option<usize> {
+    let point = event.client_coordinates();
+    web_sys::window()?
+        .document()?
+        .element_from_point(point.x as f32, point.y as f32)?
+        .closest("[data-recent-index]")
+        .ok()??
+        .get_attribute("data-recent-index")?
+        .parse()
+        .ok()
+}
+
 #[component]
 pub(super) fn Shortcuts() -> Element {
     let workspace = consume_context::<SplitWorkspace>();
@@ -285,6 +297,29 @@ pub(super) fn Shortcuts() -> Element {
         .selected_session()
         .map(|s| (s.key(), label(&state, s)));
     let mut badge = status(&state);
+    // Signal a background transition once. Simply visiting a session with
+    // an old completed task must never generate a new completion toast.
+    let mut last = use_signal(|| None::<(String, &'static str)>);
+    let foreground = (workspace.active_pane)() == controller.timeline_scope;
+    use_effect(use_reactive(
+        (&other, &badge, &foreground),
+        move |(other, status, active)| {
+            let Some((key, name)) = other else {
+                last.set(None);
+                return;
+            };
+            let prior = last.peek().clone();
+            last.set(Some((key.clone(), status)));
+            if active
+                && platform::is_document_visible()
+                && prior.is_some_and(|(old, previous)| old == key && previous == "运行中")
+                && matches!(status, "已完成" | "失败" | "待审批" | "待回复" | "需关注")
+                && controller.state.peek().ui.notice.is_none()
+            {
+                controller.notice(&format!("{name} · {status}"), "info");
+            }
+        },
+    ));
     let waiting = badge.starts_with('待');
     if !waiting
         && other
@@ -294,6 +329,26 @@ pub(super) fn Shortcuts() -> Element {
         badge = "草稿";
     }
     let composing = (workspace.composing)();
+    let marks = workspace.marks.read();
+    let unread = other
+        .as_ref()
+        .and_then(|(id, _)| marks.unread.get(id))
+        .copied()
+        .unwrap_or(0);
+    let mut popup = use_signal(|| false);
+    let mut press = use_signal(|| None::<f64>);
+    let mut held = use_signal(|| false);
+    let mut hover = use_signal(|| None::<usize>);
+    let keys = workspace.reading.read().shortcuts(&state.sessions.items);
+    let scope = controller.timeline_scope;
+    let select = keys.clone();
+    let mut dismiss = move || {
+        popup.set(false);
+        hover.set(None);
+        press.set(None);
+    };
+    let visible = popup() && !composing && (workspace.active_pane)() == scope;
+
     rsx! {
         nav { class: "focus-jump", aria_label: "会话切换",
             if let Some((id, name)) = other {
@@ -301,13 +356,99 @@ pub(super) fn Shortcuts() -> Element {
                     class: "focus-switch",
                     r#type: "button",
                     disabled: composing,
+                    title: "轻点切换，长按选择最近会话",
                     onmousedown: move |event| event.prevent_default(),
-                    onclick: move |_| workspace.open(id.clone()),
+                    oncontextmenu: move |e| e.prevent_default(),
+                    onpointerdown: move |e| {
+                        if !e.is_primary() {return}
+                        let pointer = e.pointer_id();
+                        held.set(false);
+                        let started = platform::now();
+                        press.set(Some(started));
+                        let selector = format!("[data-pane='{scope}'] .focus-switch");
+                        if let Some(button) = web_sys::window()
+                            .and_then(|w| w.document())
+                            .and_then(|doc|doc.query_selector(&selector).ok().flatten())
+                        {
+                            let _ = button.set_pointer_capture(pointer);
+                        }
+                        spawn(async move {
+                            TimeoutFuture::new(360).await;
+                            if *press.peek() == Some(started)
+                                && *workspace.active_pane.peek() == scope
+                                && !*workspace.composing.peek()
+                            {
+                                held.set(true);
+                                popup.set(true);
+                            }
+                        });
+                    },
+                    onpointermove: move |e| {
+                        if *held.peek() && press.peek().is_some() {
+                            let row = quick_hit(&e);
+                            if *hover.peek() != row {hover.set(row);}
+                        }
+                    },
+                    onpointercancel: move |_| dismiss(),
+                    onpointerup: move |e| {
+                        press.set(None);
+                        if *held.peek() {
+                            if let Some(key) = quick_hit(&e).and_then(|i|select.get(i)) {
+                                dismiss();
+                                workspace.open(key.clone());
+                            }
+                        }
+                    },
+                    onclick: move |_| {
+                        if held() {held.set(false);} else { dismiss(); workspace.open(id.clone()); }
+                    },
                     svg { view_box: "0 0 24 24", "aria-hidden": "true",
                         path { d: "M3 7h17l-4-4m5 14H4l4 4" }
                     }
                     span { "切到 {name}" }
-                    small { "data-waiting": waiting, "{badge}" }
+                    if unread > 0 && !waiting {
+                        small { class:"focus-count", "{unread} 未读" }
+                    } else {
+                        small { "data-waiting": waiting, "{badge}" }
+                    }
+                }
+            }
+            if keys.len() > 1 {
+                button {
+                    class: "focus-recent", r#type:"button", disabled: composing,
+                    aria_label:"最近会话", aria_expanded: visible,
+                    onmousedown: move |e|e.prevent_default(),
+                    onclick: move |_| { held.set(false);popup.set(!visible); },
+                    svg { view_box:"0 0 24 24", "aria-hidden":"true",
+                        path { d:"M3.5 11a8.5 8.5 0 1 1 2 7M3 5v6h6m3-4v5l3 2" }
+                    }
+                }
+            }
+            if visible {
+                div { class:"recent-dismiss", onclick:move |_| dismiss() }
+                div { class:"recent-menu", role:"group", aria_label:"最近会话",
+                    onkeydown: move |e| if e.key()==Key::Escape { dismiss() },
+                    div { class:"recent-caption", strong { "最近会话" } span { "长按切换键，滑动选择" } }
+                    for (index, key) in keys.iter().enumerate() {
+                        if let Some(session) = state.sessions.items.iter().find(|s|s.key()==*key) {
+                            {
+                                let name=label(&state,session);
+                                let key=key.clone();
+                                let count=marks.unread.get(&key).copied().unwrap_or(0);
+                                let favorite=workspace.reading.read().favorites.contains(&key);
+                                rsx! {
+                                    button { class:"recent-row", r#type:"button",
+                                        "data-recent-index":"{index}", "data-highlight":hover()==Some(index),
+                                        onmousedown:move |e|e.prevent_default(),
+                                        onclick:move |_| {dismiss();workspace.open(key.clone());},
+                                        span { if favorite {"★ "} "{name}" }
+                                        if count>0 { small { class:"focus-count","{count} 未读" } }
+                                        else { small { "{context(&state,session)}" } }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             button {
@@ -335,6 +476,7 @@ fn SessionList() -> Element {
     let other = standby.state.read();
     let reading = workspace.reading.read();
     let drafts = workspace.drafts.read();
+    let marks = workspace.marks.read();
     let current = state.sessions.selected_id.as_deref();
     let alternate = other.sessions.selected_id.as_deref();
     let term = query().trim().to_lowercase();
@@ -352,10 +494,12 @@ fn SessionList() -> Element {
                 0
             } else if Some(id) == reading.pinned.as_ref() {
                 1
-            } else if Some(id.as_str()) == alternate {
+            } else if reading.favorites.contains(id) {
                 2
-            } else {
+            } else if Some(id.as_str()) == alternate {
                 3
+            } else {
+                4 + reading.recent.iter().position(|r| r == id).unwrap_or(6)
             }
         });
         ids.into_iter()
@@ -430,6 +574,9 @@ fn SessionList() -> Element {
                     if reading.pinned.as_ref() == Some(&id) {
                         detail.push_str(" · 已固定")
                     }
+                    if reading.favorites.contains(&id) { detail.push_str(" · 常用"); }
+                    let count = marks.unread.get(&id).copied().unwrap_or(0);
+                    if count > 0 { detail.push_str(&format!(" · {count} 未读")); }
                     if drafts.contains_key(&id) {
                         detail.push_str(" · 有草稿")
                     }
@@ -529,6 +676,8 @@ fn Options(onclose: EventHandler<()>) -> Element {
     let mut confirm = use_signal(|| None::<String>);
     let key = state.sessions.selected_id.clone();
     let pinned = workspace.reading.read().pinned == key;
+    let favorite_key = key.clone().unwrap_or_default();
+    let favorite = workspace.reading.read().favorites.contains(&favorite_key);
     let session = state.selected_session();
     let name = session.map(|s| label(&state, s)).unwrap_or_default();
     let meta = session.map(session_metadata).unwrap_or_default();
@@ -584,6 +733,17 @@ fn Options(onclose: EventHandler<()>) -> Element {
                         } else {
                             "固定到快捷切换"
                         }
+                    }
+                    button {
+                        class: "focus-menu-item",
+                        onclick:move |_| {
+                            let mut history = workspace.reading.write();
+                            history.favorites.retain(|item| item != &favorite_key);
+                            if !favorite {history.favorites.insert(0,favorite_key.clone());}
+                            storage::save_reading_history(&history);
+                            onclose.call(());
+                        },
+                        if favorite {"从常用移除"} else {"添加到常用"}
                     }
                     button {
                         class: "focus-menu-item",

@@ -218,18 +218,25 @@ pub fn save_preferences(preferences: &Preferences) {
 const READING_KEY: &str = "orchestral.reading.v1";
 
 pub fn load_reading_history() -> crate::focus::ReadingHistory {
-    web_sys::window()
-        .and_then(|window| window.session_storage().ok().flatten())
-        .and_then(|store| store.get_item(READING_KEY).ok().flatten())
-        .and_then(|value| serde_json::from_str(&value).ok())
-        .unwrap_or_default()
+    load_tab(READING_KEY)
 }
 
 pub fn save_reading_history(history: &crate::focus::ReadingHistory) {
-    if let (Some(store), Ok(value)) = (
-        web_sys::window().and_then(|window| window.session_storage().ok().flatten()),
-        serde_json::to_string(history),
+    save_tab(READING_KEY, history);
+}
+
+pub fn load_tab<T: serde::de::DeserializeOwned + Default>(key: &str) -> T {
+    web_sys::window()
+        .and_then(|w| w.session_storage().ok().flatten())
+        .and_then(|s| s.get_item(key).ok().flatten())
+        .and_then(|v| serde_json::from_str(&v).ok())
+        .unwrap_or_default()
+}
+pub fn save_tab(key: &str, value: &impl Serialize) {
+    if let (Some(store), Ok(text)) = (
+        web_sys::window().and_then(|w| w.session_storage().ok().flatten()),
+        serde_json::to_string(value),
     ) {
-        let _ = store.set_item(READING_KEY, &value);
+        let _ = store.set_item(key, &text);
     }
 }

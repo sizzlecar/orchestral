@@ -414,20 +414,35 @@ pub(super) async fn project_model_messages(
     .map(|projection| projection.messages)
 }
 
+pub(super) async fn account_summary_usage<F: std::future::Future>(
+    future: F,
+    total: &mut ModelUsage,
+) -> F::Output {
+    let (output, usage) = crate::session_context::collect_summary_usage(future).await;
+    for observed in usage {
+        merge_usage(total, observed);
+    }
+    output
+}
+
 pub(super) async fn project_committed_model_messages(
     inner: &GenericInner,
     request: &AgentStartRequest,
     model_definitions: &[ModelToolDefinition],
     run_skills: Option<&SkillRuntime>,
+    total_usage: &mut ModelUsage,
 ) -> Result<Vec<ModelMessage>, AgentFailure> {
-    project_model_messages(
-        inner,
-        request,
-        model_definitions,
-        run_skills,
-        None,
-        None,
-        None,
+    account_summary_usage(
+        project_model_messages(
+            inner,
+            request,
+            model_definitions,
+            run_skills,
+            None,
+            None,
+            None,
+        ),
+        total_usage,
     )
     .await
     .map_err(session_failure)

@@ -1016,7 +1016,11 @@ impl AppController {
         // Cancel the entire prior visit, including Run reads and its cleanup,
         // without interrupting the other pane or a pending submission.
         self.cancel_session_load();
-        let (visit, handle) = abortable(self.load_session_inner(session_key.clone()));
+        let visit_key = session_key.clone();
+        let (visit, handle) = abortable(async move {
+            self.load_session_inner(visit_key.clone()).await;
+            self.restore_position(&visit_key).await;
+        });
         self.session_load.set(Some(handle));
         {
             let mut state = self.state.write();
@@ -1032,6 +1036,48 @@ impl AppController {
             if state.ui.loading_session.as_deref() == Some(session_key.as_str()) {
                 state.ui.loading_session = None;
             }
+        }
+    }
+
+    async fn restore_position(self, key: &str) {
+        if !platform::restoring_position(self.timeline_scope) {
+            return;
+        }
+        let mut previous = None;
+        // Bound automatic paging, and cancel on the first reader gesture.
+        for attempt in 0..=4 {
+            TimeoutFuture::new(48).await;
+            if !platform::restoring_position(self.timeline_scope)
+                || !platform::is_document_visible()
+                || self.state.peek().sessions.selected_id.as_deref() != Some(key)
+            {
+                return;
+            }
+            let cursor = {
+                let state = self.state.peek();
+                state.selected_session().and_then(|session| {
+                    if let Some(history) = session.history_run_id() {
+                        let run = state.runs.get(&history)?;
+                        run.history_gaps
+                            .last()
+                            .map(|g| g.cursor.clone())
+                            .or_else(|| run.history_next_cursor.clone())
+                    } else {
+                        state
+                            .builtin_history_pagination(session)
+                            .map(|_| state.runs.len().to_string())
+                    }
+                })
+            };
+            if attempt == 4 || cursor.is_none() || previous == cursor || !platform::is_online() {
+                break;
+            }
+            previous = cursor;
+            self.load_earlier_agent_history().await;
+        }
+        if platform::restoring_position(self.timeline_scope) {
+            self.jump_timeline_to_latest();
+            self.notice("暂时找不到上次阅读的位置，已显示最新消息", "info");
         }
     }
 
@@ -1061,7 +1107,11 @@ impl AppController {
             state.open_builtin_history(&session_key);
         }
         platform::begin_timeline_session(self.timeline_scope, &session_key);
+        if platform::restoring_position(self.timeline_scope) {
+            self.state.write().ui.timeline_scrolled_away = true;
+        }
         let mut initial_observer_errors = 0;
+        let mut batch_limit = 0;
         if let Some(connector_id) = session.connector_id.as_deref() {
             let Some(token) = self.token.read().clone() else {
                 return;
@@ -1085,7 +1135,8 @@ impl AppController {
                 return;
             }
             match result {
-                Ok((detail, etag)) => {
+                Ok((detail, etag, limit)) => {
+                    batch_limit = limit;
                     self.state.write().project_agent_session(detail);
                     self.remember_session_etag(&session_key, etag);
                 }
@@ -1143,12 +1194,134 @@ impl AppController {
             })
             .cloned()
             .collect::<Vec<_>>();
+        // The session cursor already covers the interval between snapshot
+        // and subscription. Do not block live output on older Run journals.
+        if session.connector_id.is_some() {
+            self.resume_live_transport_for_selection(initial_observer_errors);
+        }
+        let (history, current): (Vec<_>, Vec<_>) = run_ids.into_iter().partition(|id| {
+            batch_limit > 1
+                && session.connector_id.as_ref().is_some_and(|connector| {
+                    self.state
+                        .peek()
+                        .runs
+                        .get(id)
+                        .and_then(|run| run.session_snapshot_view(connector, &session.id))
+                        .is_some()
+                })
+        });
+        self.load_individual_runs(&session, &session_key, current)
+            .await;
+        if session.connector_id.is_none()
+            && self.state.peek().sessions.selected_id.as_ref() == Some(&session_key)
+        {
+            self.resume_live_transport_for_selection(initial_observer_errors);
+        }
+        if history.is_empty() {
+            return;
+        }
+        let Some(connector) = session.connector_id.as_deref() else {
+            return;
+        };
+        let Some(token) = self.token.peek().clone() else {
+            return;
+        };
+        for chunk in history.chunks(batch_limit) {
+            // Yield between newest-first pages for rendering and navigation.
+            TimeoutFuture::new(0).await;
+            if self.state.peek().sessions.selected_id.as_ref() != Some(&session_key) {
+                return;
+            }
+            let cursors = {
+                let state = self.state.peek();
+                chunk
+                    .iter()
+                    .filter_map(|id| {
+                        let run = state.runs.get(id)?;
+                        (run.cursor < run.server_cursor).then(|| (id.clone(), run.cursor))
+                    })
+                    .collect::<BTreeMap<_, _>>()
+            };
+            if cursors.is_empty() {
+                continue;
+            }
+            let mut retry = Vec::new();
+            match self
+                .api
+                .session_events(&token, connector, &session.id, &cursors)
+                .await
+            {
+                Ok(mut pages) => {
+                    let mut state = self.state.write();
+                    if state.sessions.selected_id.as_ref() != Some(&session_key) {
+                        return;
+                    }
+                    let anchor = state
+                        .ui
+                        .timeline_scrolled_away
+                        .then(|| {
+                            platform::timeline_scroll_anchor(
+                                self.timeline_scope,
+                                platform::timeline_navigation(self.timeline_scope),
+                            )
+                        })
+                        .flatten();
+                    let now = platform::now();
+                    for (id, after) in cursors {
+                        let Some(run) = state.runs.get_mut(&id) else {
+                            continue;
+                        };
+                        let Some((page, view)) = pages
+                            .remove(&id)
+                            .filter(|p| {
+                                p.after == after
+                                    && p.next == run.server_cursor
+                                    && p.records.len() as u64 == p.next.saturating_sub(after)
+                                    && p.records.iter().enumerate().all(|(i, r)| {
+                                        r.pointer("/event/run_id").and_then(Value::as_str)
+                                            == Some(&id)
+                                            && r.pointer("/event/run_seq").and_then(Value::as_u64)
+                                                == Some(after + 1 + i as u64)
+                                    })
+                            })
+                            .zip(run.session_snapshot_view(connector, &session.id).cloned())
+                        else {
+                            retry.push(id);
+                            continue;
+                        };
+                        for record in page.records {
+                            run.project_durable(&record, now);
+                        }
+                        run.apply_view(view, now);
+                        state.reconcile_request_actions(&id);
+                    }
+                    if let Some(anchor) = anchor {
+                        platform::restore_timeline_scroll_anchor(self.timeline_scope, anchor);
+                    }
+                }
+                Err(error) if error.status == 401 => {
+                    self.clear_auth(Some(error.message)).await;
+                    return;
+                }
+                Err(_) => retry.extend(cursors.into_keys()),
+            }
+            self.load_individual_runs(&session, &session_key, retry)
+                .await;
+        }
+    }
+
+    async fn load_individual_runs(
+        self,
+        session: &SessionView,
+        session_key: &str,
+        run_ids: Vec<String>,
+    ) {
         stream::iter(run_ids)
             .for_each_concurrent(4, |run_id| {
                 let controller = self;
                 let session_id = session.id.clone();
                 let connector_id = session.connector_id.clone();
-                let selected_key = session_key.clone();
+                let selected_key = session_key.to_owned();
                 async move {
                     if controller.state.read().sessions.selected_id.as_deref()
                         == Some(selected_key.as_str())
@@ -1170,10 +1343,6 @@ impl AppController {
                 }
             })
             .await;
-        if self.state.read().sessions.selected_id.as_deref() != Some(session_key.as_str()) {
-            return;
-        }
-        self.resume_live_transport_for_selection(initial_observer_errors);
     }
 
     pub async fn load_earlier_agent_history(mut self) {
@@ -1235,7 +1404,7 @@ impl AppController {
             )
             .await
         {
-            Ok((detail, _)) => {
+            Ok((detail, _, _)) => {
                 let still_selected =
                     self.state.read().sessions.selected_id.as_deref() == Some(session_key.as_str());
                 let anchor = still_selected
@@ -2135,7 +2304,7 @@ impl AppController {
         // reconnect. Resolve ownership against a fresh authoritative snapshot,
         // not the projection that happened to render this card. A failed read
         // must leave the action retryable instead of guessing a Host route.
-        let (detail, _) = self
+        let (detail, _, _) = self
             .api
             .agent_session(token, connector_id, &session_id, None, 1)
             .await?;
@@ -3394,6 +3563,7 @@ impl AppController {
                         self.flush_outbox().await;
                     });
                 } else if !platform::is_document_visible() {
+                    platform::save_timeline_position(self.timeline_scope);
                     self.stop_stream();
                 }
             }) {
@@ -3401,6 +3571,7 @@ impl AppController {
             }
         }
         if let Ok(listener) = platform::add_window_listener("pagehide", move |_| {
+            platform::save_timeline_position(self.timeline_scope);
             self.stop_stream();
         }) {
             listeners.push(listener);

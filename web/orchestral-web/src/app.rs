@@ -27,6 +27,7 @@ pub(crate) struct UploadState {
 pub struct SplitWorkspace {
     pub focus: bool,
     pub reading: Signal<ReadingHistory>,
+    pub marks: Signal<crate::focus::ReadMarks>,
     pub missing_session: Signal<bool>,
     pub composing: Signal<bool>,
     pub(crate) uploads: Signal<BTreeMap<String, UploadState>>,
@@ -89,6 +90,7 @@ impl SplitWorkspace {
             current.notice("会话已不存在，请刷新列表", "warning");
             return;
         };
+        platform::save_timeline_position(current.timeline_scope);
         let cached = [self.primary, self.secondary]
             .into_iter()
             .find(|pane| pane.state.peek().sessions.selected_id.as_ref() == Some(&key));
@@ -199,15 +201,17 @@ pub fn App() -> Element {
     let mut active_pane = use_signal(|| "primary");
     let focus = use_hook(platform::focus_layout);
     let mut reading = use_signal(storage::load_reading_history);
+    let marks = use_signal(|| storage::load_tab("orch.read.v1"));
     let mut missing_session = use_signal(|| false);
     let composing = use_signal(|| false);
     let uploads = use_signal(BTreeMap::new);
     let update_blockers = use_signal(BTreeSet::new);
     let drafts = use_signal(storage::load_drafts);
     let draft_save_error = use_signal(|| None::<String>);
-    use_context_provider(|| SplitWorkspace {
+    let workspace = use_context_provider(|| SplitWorkspace {
         focus,
         reading,
+        marks,
         missing_session,
         composing,
         uploads,
@@ -292,6 +296,9 @@ pub fn App() -> Element {
             {
                 missing_session.set(true);
             }
+            if let Some(key) = &desired[index] {
+                history.visit(key);
+            }
             history.current = desired[index].clone();
             history.previous = desired[1 - index].clone();
             if history != *reading.peek() {
@@ -321,6 +328,64 @@ pub fn App() -> Element {
             }
         }
     });
+    let mut notification = use_signal(platform::take_notification_session);
+    use_effect(move || {
+        let Some(key) = notification() else { return };
+        if composing()
+            || state.read().sessions.status != LoadStatus::Ready
+            || assigned_source().is_none()
+        {
+            return;
+        }
+        if !state
+            .peek()
+            .sessions
+            .items
+            .iter()
+            .any(|item| item.key() == key)
+        {
+            notification.set(None);
+            missing_session.set(true);
+            workspace
+                .active()
+                .notice("此会话不在当前列表中，请刷新或加载更多会话", "warning");
+            return;
+        }
+        if !focus {
+            let source_kind = state
+                .peek()
+                .sessions
+                .items
+                .iter()
+                .find(|s| s.key() == key)
+                .and_then(|s| s.connector_id.clone());
+            let mut selected = source;
+            let desired_source = source_kind
+                .as_ref()
+                .and_then(|id| {
+                    state
+                        .peek()
+                        .connectors
+                        .items
+                        .iter()
+                        .find(|c| c.connector_id == *id)
+                        .and_then(|c| {
+                            WorkspaceSource::ALL
+                                .into_iter()
+                                .find(|kind| kind.matches_connector(c))
+                        })
+                })
+                .unwrap_or(WorkspaceSource::Orchestral);
+            if assigned_source() != Some(desired_source) {
+                selected.set(desired_source);
+                return;
+            }
+        }
+        notification.set(None);
+        let mut primary = controller;
+        primary.state.write().ui.settings_open = false;
+        workspace.open(key);
+    });
     let _viewport = use_hook(|| Rc::new(platform::install_visual_viewport_sync().ok()));
     let _listeners = use_hook(move || Rc::new(controller.window_listeners()));
     let _secondary_listeners = use_hook(move || Rc::new(secondary.window_listeners()));
@@ -329,10 +394,16 @@ pub fn App() -> Element {
         secondary.clear_selection();
     });
     use_future(move || async move {
-        let _ = platform::register_service_worker(move || {
-            let mut state = state;
-            state.write().ui.update_available = true;
-        })
+        let _ = platform::register_service_worker(
+            move || {
+                let mut state = state;
+                state.write().ui.update_available = true;
+            },
+            move |key| {
+                let mut notification = notification;
+                notification.set(Some(key));
+            },
+        )
         .await;
     });
     use_future(move || async move { controller.bootstrap().await });

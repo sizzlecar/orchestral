@@ -345,6 +345,17 @@ impl Drop for SseLifecycleLog {
 }
 
 impl RemotePrincipal {
+    fn push_owner(&self) -> Option<String> {
+        match self {
+            Self::Device(device) => Some(format!("device:{}", device.device_id)),
+            Self::Gateway(gateway) => gateway
+                .subject
+                .as_deref()
+                .filter(|s| !s.is_empty())
+                .map(|s| format!("gateway:{}", Digest::sha256(s.as_bytes()))),
+        }
+    }
+
     fn current_device_id(&self) -> Option<&str> {
         match self {
             Self::Device(principal) => Some(&principal.device_id),
@@ -356,6 +367,7 @@ impl RemotePrincipal {
 pub fn router(state: RemoteApiState) -> Router {
     let protected = Router::new()
         .route("/me", get(me))
+        .route("/push", get(push_config).post(push_update))
         .route("/devices", get(list_devices))
         .route("/devices/{device_id}", delete(revoke_device))
         .route("/sessions", get(list_sessions).post(create_session))
@@ -371,6 +383,7 @@ pub fn router(state: RemoteApiState) -> Router {
             get(list_agent_sessions).post(create_agent_session),
         )
         .route("/agent-session", get(get_agent_session))
+        .route("/agent-session/events", post(session_events))
         .route("/agent-session/stream", get(agent_session_stream))
         .route("/agent-session/actions", post(invoke_agent_session_action))
         .route(
@@ -478,6 +491,62 @@ async fn me(Extension(principal): Extension<RemotePrincipal>) -> Json<MeResponse
     })
 }
 
+fn push_unavailable() -> ApiError {
+    ApiError::service_unavailable("push_unavailable", "此服务暂时无法启用通知")
+}
+
+async fn push_config(
+    State(state): State<RemoteApiState>,
+    Extension(principal): Extension<RemotePrincipal>,
+) -> Result<Json<Value>, ApiError> {
+    principal.push_owner().ok_or_else(push_unavailable)?;
+    let hub = state.registry.push.as_ref().ok_or_else(push_unavailable)?;
+    Ok(Json(
+        json!({"key":hub.public_key().map_err(|_|push_unavailable())?}),
+    ))
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum PushUpdate {
+    Subscribe(super::push::Subscription),
+    Unsubscribe(String),
+}
+
+async fn push_update(
+    State(state): State<RemoteApiState>,
+    Extension(principal): Extension<RemotePrincipal>,
+    Json(action): Json<PushUpdate>,
+) -> Result<Json<Value>, ApiError> {
+    let owner = principal.push_owner().ok_or_else(push_unavailable)?;
+    let hub = state.registry.push.clone().ok_or_else(push_unavailable)?;
+    tokio::task::spawn_blocking(move || match action {
+        PushUpdate::Subscribe(subscription) => hub.update(&owner, Some(subscription), None),
+        PushUpdate::Unsubscribe(endpoint) => hub.update(&owner, None, Some(&endpoint)),
+    })
+    .await
+    .map_err(|_| push_unavailable())?
+    .map_err(|_| {
+        ApiError::new(
+            StatusCode::BAD_REQUEST,
+            "push_subscription_failed",
+            "无法保存此设备的订阅",
+        )
+    })?;
+    Ok(Json(json!({"ok":true})))
+}
+
+fn watch_started_run(
+    state: &RemoteApiState,
+    principal: &RemotePrincipal,
+    connector: Option<&AgentConnectorId>,
+    run: &RunId,
+) {
+    if let (Some(hub), Some(owner)) = (&state.registry.push, principal.push_owner()) {
+        hub.watch(RunSupervisorRegistry::key(connector, run), owner);
+    }
+}
+
 async fn list_devices(
     State(state): State<RemoteApiState>,
     Extension(principal): Extension<RemotePrincipal>,
@@ -499,6 +568,9 @@ async fn revoke_device(
         .revoke_device(&device_id)
         .await
         .map_err(|error| ApiError::not_found("device_not_found", error.to_string()))?;
+    if let Some(hub) = &state.registry.push {
+        let _ = hub.update(&format!("device:{device_id}"), None, None);
+    }
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -826,6 +898,10 @@ async fn get_agent_session(
             .into_response()
     };
     response.extensions_mut().insert(snapshot);
+    response.headers_mut().insert(
+        "x-orchestral-event-batch",
+        HeaderValue::from(EVENT_BATCH_LIMIT),
+    );
     response.headers_mut().insert(
         header::ETAG,
         header::HeaderValue::from_str(&etag).expect("SHA-256 ETag is a valid header value"),
@@ -1157,6 +1233,7 @@ struct StartAgentRunResponse {
 
 async fn start_agent_run(
     State(state): State<RemoteApiState>,
+    Extension(principal): Extension<RemotePrincipal>,
     Json(request): Json<StartAgentRunRequest>,
 ) -> Result<(StatusCode, Json<StartAgentRunResponse>), ApiError> {
     let input = message_content(&state, &request.input, &request.attachments).await?;
@@ -1338,6 +1415,7 @@ async fn start_agent_run(
                     agent.inspect(&entry.run_id).await?,
                     agent.initial_input(&entry.run_id).await?,
                 );
+                watch_started_run(&state, &principal, Some(&connector_id), &entry.run_id);
                 spawn_run_supervisor(
                     state.clone(),
                     agent,
@@ -1375,6 +1453,7 @@ async fn start_agent_run(
             history_extensions,
         )
         .await?;
+    watch_started_run(&state, &principal, Some(&connector_id), &run_id);
     spawn_run_supervisor(
         state.clone(),
         agent.clone(),
@@ -1720,6 +1799,7 @@ impl RemoteRunView {
 
 async fn start_run(
     State(state): State<RemoteApiState>,
+    Extension(principal): Extension<RemotePrincipal>,
     Path(session_id): Path<String>,
     Json(request): Json<StartRunRequest>,
 ) -> Result<(StatusCode, Json<StartRunResponse>), ApiError> {
@@ -1772,6 +1852,7 @@ async fn start_run(
             .start(&session_id, run_id.clone(), request.input)
             .await
             .map_err(|error| ApiError::conflict("native_run_start_rejected", error.to_string()))?;
+        watch_started_run(&state, &principal, None, &run_id);
         spawn_run_supervisor(state.clone(), agent, None, run_id.clone());
         handle
     } else {
@@ -1779,6 +1860,7 @@ async fn start_run(
             .agent
             .start_text(&session_id, Some(run_id.clone()), request.input)
             .await?;
+        watch_started_run(&state, &principal, None, &run_id);
         spawn_remembered_approval_driver(state.clone(), run_id.clone());
         handle
     };
@@ -1810,8 +1892,12 @@ pub(super) fn spawn_run_supervisor(
         return;
     }
     let registry = state.run_supervisors.clone();
+    let push = state.registry.push.clone();
     tokio::spawn(async move {
         supervise_run(state, agent, connector_id, run_id).await;
+        if let Some(hub) = push {
+            hub.forget(&key);
+        }
         registry.finish(&key);
     });
 }
@@ -1872,6 +1958,13 @@ async fn supervise_run(
             }
         };
         if view.state.is_terminal() {
+            if let Some(hub) = &state.registry.push {
+                hub.observe(
+                    &key,
+                    connector_id.as_ref().map(AgentConnectorId::as_str),
+                    &view,
+                );
+            }
             state.run_supervisors.clear_manual(&key);
             state.run_supervisors.clear_issue(&key);
             return;
@@ -1925,7 +2018,7 @@ async fn supervise_run(
         }
 
         failures = 0;
-        apply_remembered_approvals(
+        let automatic = apply_remembered_approvals(
             &state,
             &agent,
             connector_id.as_ref(),
@@ -1933,6 +2026,20 @@ async fn supervise_run(
             &view.pending_requests,
         )
         .await;
+
+        if let Some(hub) = &state.registry.push {
+            if !view.pending_requests.is_empty() {
+                let mut pending = view.clone();
+                pending
+                    .pending_requests
+                    .retain(|request| !automatic.contains(&request.request_id));
+                hub.observe(
+                    &key,
+                    connector_id.as_ref().map(AgentConnectorId::as_str),
+                    &pending,
+                );
+            }
+        }
 
         // Drain activity that arrived during inspection/approval awaits before
         // deciding to cancel. Durable gaps are recovered from the journal; a
@@ -2191,7 +2298,8 @@ async fn apply_remembered_approvals(
     connector_id: Option<&AgentConnectorId>,
     run_id: &RunId,
     requests: &[PendingRequest],
-) {
+) -> Vec<RequestId> {
+    let mut automatic = vec![];
     let approvals = match (&state.native_models, connector_id) {
         (Some(controls), None) => controls
             .approvals_for_run(run_id)
@@ -2224,15 +2332,25 @@ async fn apply_remembered_approvals(
         ) else {
             continue;
         };
-        if let Err(error) = agent.command(command).await {
-            tracing::warn!(
+        match agent.command(command).await {
+            Ok(ack)
+                if matches!(
+                    ack.state,
+                    CommandAckState::Accepted { .. } | CommandAckState::Applied { .. }
+                ) =>
+            {
+                automatic.push(request.request_id.clone())
+            }
+            Ok(_) => {}
+            Err(error) => tracing::warn!(
                 run_id = %run_id.as_str(),
                 request_id = %request.request_id.as_str(),
                 %error,
                 "could not apply remembered approval"
-            );
+            ),
         }
     }
+    automatic
 }
 
 fn run_supervisor_backoff(failures: u32) -> Duration {
@@ -2391,6 +2509,69 @@ struct EventsResponse {
     after: u64,
     next: u64,
     records: Vec<orchestral_core::agent_protocol::wire::AgentJournalRecord>,
+}
+
+const EVENT_BATCH_LIMIT: u16 = 12;
+const EVENT_BATCH_BYTES: usize = 2 * 1024 * 1024;
+
+#[derive(Deserialize)]
+struct SessionEvents {
+    connector_id: String,
+    session_id: String,
+    cursors: BTreeMap<String, u64>,
+}
+
+/// Only immutable journals from the requested session are eligible. Omitted
+/// pages are retried individually, including any over the response budget.
+async fn session_events(
+    State(state): State<RemoteApiState>,
+    Json(batch): Json<SessionEvents>,
+) -> Result<Json<BTreeMap<String, EventsResponse>>, ApiError> {
+    if !(1..=usize::from(EVENT_BATCH_LIMIT)).contains(&batch.cursors.len()) {
+        return Err(ApiError::new(
+            StatusCode::BAD_REQUEST,
+            "invalid_batch",
+            "invalid journal batch size",
+        ));
+    }
+    let agent = state
+        .agent_directory
+        .agent_api(&AgentConnectorId::new(batch.connector_id))
+        .await?;
+    let mut pages = BTreeMap::new();
+    let mut budget = EVENT_BATCH_BYTES;
+    for (id, after) in batch.cursors {
+        let run = RunId::new(&id);
+        if !agent.can_control_run(&run).await.unwrap_or(false) {
+            continue;
+        }
+        let Ok(view) = agent.inspect(&run).await else {
+            continue;
+        };
+        if view.execution.session_id.as_str() != batch.session_id || !view.state.is_terminal() {
+            continue;
+        }
+        let Ok(records) = agent.events(&run, after).await else {
+            continue;
+        };
+        let next = records.last().map_or(after, |record| record.event.run_seq);
+        if Some(next) != view.last_run_seq {
+            continue;
+        }
+        let page = EventsResponse {
+            after,
+            next,
+            records,
+        };
+        let Ok(encoded) = serde_json::to_vec(&(&id, &page)) else {
+            continue;
+        };
+        if encoded.len() <= budget {
+            budget -= encoded.len();
+            pages.insert(id, page);
+        }
+    }
+    Ok(Json(pages))
 }
 
 async fn run_events(
@@ -5332,6 +5513,47 @@ mod tests {
             .collect::<Vec<_>>();
         assert!(event_types.contains(&"continuity_lost"));
         assert!(event_types.contains(&"continuity_restored"));
+
+        for session in ["fixture-created", "unrelated"] {
+            let response = app
+                .clone()
+                .oneshot(authorized(
+                    "POST",
+                    "/agent-session/events",
+                    &token,
+                    json!({
+                        "connector_id":"fixture/local","session_id":session,
+                        "cursors":{"fixture-external-run":0, "missing":0}
+                    }),
+                ))
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::OK);
+            let body = response.into_body().collect().await.unwrap().to_bytes();
+            let pages: Value = serde_json::from_slice(&body).unwrap();
+            if session == "fixture-created" {
+                assert_eq!(pages["fixture-external-run"], events);
+                assert!(pages.get("missing").is_none());
+            } else {
+                assert_eq!(pages, json!({}));
+            }
+        }
+        let cursors = (0..=EVENT_BATCH_LIMIT)
+            .map(|i| (i.to_string(), 0_u64))
+            .collect::<BTreeMap<_, _>>();
+        let response = app
+            .clone()
+            .oneshot(authorized(
+                "POST",
+                "/agent-session/events",
+                &token,
+                json!({
+                    "connector_id":"fixture/local","session_id":"fixture-created","cursors":cursors
+                }),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
 
         let response = app
             .clone()

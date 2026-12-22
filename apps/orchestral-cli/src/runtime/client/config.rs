@@ -137,6 +137,14 @@ pub(crate) fn resolve_runtime_config_path(explicit: Option<PathBuf>) -> anyhow::
     discover_config_path().map_or_else(generate_default_config, Ok)
 }
 
+/// History queries do not have to materialize the default YAML on disk.
+pub(crate) fn read_history_config(explicit: Option<PathBuf>) -> anyhow::Result<OrchestralConfig> {
+    if let Some(path) = explicit.or_else(discover_config_path) {
+        return load_config(&path).with_context(|| format!("load config '{}'", path.display()));
+    }
+    Ok(serde_yaml::from_str(&embedded_default_config())?)
+}
+
 fn discover_config_path() -> Option<PathBuf> {
     [
         PathBuf::from(".orchestral/config.yaml"),

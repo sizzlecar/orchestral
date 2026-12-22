@@ -44,6 +44,7 @@ pub fn SettingsPanel() -> Element {
                 }
             }
             div { class: "settings-content",
+                PushSettings {}
                 section { class: "settings-section",
                     h3 { "外观" }
                     select {
@@ -93,6 +94,46 @@ pub fn SettingsPanel() -> Element {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+#[component]
+fn PushSettings() -> Element {
+    let mut controller = consume_context::<AppController>();
+    let enabled = controller.preferences.read().notifications;
+    let mut busy = use_signal(|| false);
+    let mut error = use_signal(|| None::<String>);
+    rsx! {
+        section { class:"settings-section",
+            h3 { "任务通知" }
+            p { class:"focus-note", "提醒我在这里发起的任务何时完成、失败或需要审批和回复。锁屏上不显示消息正文。" }
+            button {
+                class:"dialog-button", disabled:busy(),
+                onclick:move |_| {
+                    let Some(token) = controller.token.peek().clone() else {return};
+                    let permission = match crate::browser::push::permission(!enabled) {
+                        Ok(p) => p,
+                        Err(message) => {error.set(Some(message));return;}
+                    };
+                    busy.set(true);
+                    error.set(None);
+                    controller.spawn(async move {
+                        match crate::browser::push::update(token,permission).await {
+                            Ok(()) => {
+                                controller.preferences.write().notifications = !enabled;
+                                crate::browser::storage::save_preferences(&controller.preferences.peek());
+                            }
+                            Err(message) => { if let Ok(mut value)=error.try_write() {*value=Some(message);} }
+                        }
+                        if let Ok(mut value)=busy.try_write() {*value=false;}
+                    });
+                },
+                if busy() { "正在更新…" } else if enabled { "关闭这台设备的通知" } else {"开启这台设备的通知"}
+            }
+            if let Some(reason)=error() {
+                p { class:"settings-error", role:"alert", "{reason}" }
             }
         }
     }

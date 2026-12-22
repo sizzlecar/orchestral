@@ -42,7 +42,13 @@ pub(super) fn stage_interrupted_model_recovery(
     round: u64,
     request_id: ModelRequestId,
     recovery_events: Vec<AgentEventDraft>,
+    batch: Option<GenericModelObservation>,
 ) -> Result<AgentRecovery, AgentProtocolError> {
+    let reason = if batch.is_some() {
+        "Host restarted during a Tool batch. Inspect recorded results before continuing."
+    } else {
+        "Host restarted before the model attempt outcome was observed"
+    };
     let run_id = stored.registration.execution.run_id.clone();
     let expected_previous = stored.last_checkpoint_seq();
     let terminal = AgentEventDraft {
@@ -55,7 +61,7 @@ pub(super) fn stage_interrupted_model_recovery(
         source_fingerprint: None,
         payload: AgentEvent::RunIncomplete {
             reason: IncompleteReason::Interrupted {
-                reason: "Host restarted before the model attempt outcome was observed".to_owned(),
+                reason: reason.to_owned(),
             },
             partial_delivery: None,
         },
@@ -87,6 +93,16 @@ pub(super) fn stage_interrupted_model_recovery(
     let confirmation_run_id = run_id.clone();
     let confirmation_event = terminal.clone();
     let confirmation = async move {
+        if let Some(observation) = batch {
+            recovery_batch::reconcile(
+                &inner,
+                &stored.registration,
+                round,
+                &request_id,
+                observation,
+            )
+            .await?;
+        }
         checkpoint_store
             .append(
                 &confirmation_run_id,

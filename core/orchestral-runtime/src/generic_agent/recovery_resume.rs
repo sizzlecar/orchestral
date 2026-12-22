@@ -103,6 +103,7 @@ pub(super) async fn resume_observed_workflow_output(
         &request,
         &model_tools,
         run_skills.as_deref(),
+        &mut seed.total_usage,
     )
     .await
     {
@@ -337,6 +338,7 @@ pub(super) async fn resume_observed_workflow(
         &request,
         &model_tools,
         run_skills.as_deref(),
+        &mut seed.total_usage,
     )
     .await
     {
@@ -495,6 +497,7 @@ pub(super) async fn resume_observed_skill(
         &request,
         &model_tools,
         run_skills.as_deref(),
+        &mut seed.total_usage,
     )
     .await
     {
