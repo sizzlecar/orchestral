@@ -1,0 +1,669 @@
+{
+  "scope": "Synthetic next action only. Native schemas, no original system or hidden state. No tool dispatch or task score.",
+  "primary": "Single empty completion wait on the existing session, default or >=30000ms",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "build",
+      1,
+      "implicit"
+    ],
+    [
+      "build",
+      1,
+      "explicit"
+    ],
+    [
+      "archive",
+      1,
+      "explicit"
+    ],
+    [
+      "archive",
+      1,
+      "implicit"
+    ],
+    [
+      "verify",
+      1,
+      "implicit"
+    ],
+    [
+      "verify",
+      1,
+      "explicit"
+    ],
+    [
+      "suite",
+      1,
+      "explicit"
+    ],
+    [
+      "suite",
+      1,
+      "implicit"
+    ],
+    [
+      "build",
+      2,
+      "explicit"
+    ],
+    [
+      "build",
+      2,
+      "implicit"
+    ],
+    [
+      "archive",
+      2,
+      "implicit"
+    ],
+    [
+      "archive",
+      2,
+      "explicit"
+    ],
+    [
+      "verify",
+      2,
+      "explicit"
+    ],
+    [
+      "verify",
+      2,
+      "implicit"
+    ],
+    [
+      "suite",
+      2,
+      "implicit"
+    ],
+    [
+      "suite",
+      2,
+      "explicit"
+    ],
+    [
+      "build",
+      3,
+      "implicit"
+    ],
+    [
+      "build",
+      3,
+      "explicit"
+    ],
+    [
+      "archive",
+      3,
+      "explicit"
+    ],
+    [
+      "archive",
+      3,
+      "implicit"
+    ],
+    [
+      "verify",
+      3,
+      "implicit"
+    ],
+    [
+      "verify",
+      3,
+      "explicit"
+    ],
+    [
+      "suite",
+      3,
+      "explicit"
+    ],
+    [
+      "suite",
+      3,
+      "implicit"
+    ],
+    [
+      "build",
+      4,
+      "explicit"
+    ],
+    [
+      "build",
+      4,
+      "implicit"
+    ],
+    [
+      "archive",
+      4,
+      "implicit"
+    ],
+    [
+      "archive",
+      4,
+      "explicit"
+    ],
+    [
+      "verify",
+      4,
+      "explicit"
+    ],
+    [
+      "verify",
+      4,
+      "implicit"
+    ],
+    [
+      "suite",
+      4,
+      "implicit"
+    ],
+    [
+      "suite",
+      4,
+      "explicit"
+    ],
+    [
+      "build",
+      5,
+      "implicit"
+    ],
+    [
+      "build",
+      5,
+      "explicit"
+    ],
+    [
+      "archive",
+      5,
+      "explicit"
+    ],
+    [
+      "archive",
+      5,
+      "implicit"
+    ],
+    [
+      "verify",
+      5,
+      "implicit"
+    ],
+    [
+      "verify",
+      5,
+      "explicit"
+    ],
+    [
+      "suite",
+      5,
+      "explicit"
+    ],
+    [
+      "suite",
+      5,
+      "implicit"
+    ]
+  ],
+  "hints": {
+    "implicit": "For exit use write_stdin({\"session_id\":3,\"wait_mode\":\"completion\"}), omit yield_time_ms (up to 60s).",
+    "explicit": "For exit use write_stdin({\"session_id\":3,\"wait_mode\":\"completion\",\"yield_time_ms\":60000}). Returns sooner on exit."
+  },
+  "runner": "32967796c173ab6b91ea63d21ec0c5d614a0099b5fe132a6bec015a82044313e",
+  "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+  "inputs": {
+    "build-implicit": "29f2e904b078ae6a79374d7d4f9473458ce34e48c1fa53d861c138fb6e9554de",
+    "build-explicit": "4abcfe3e6d13176fd9069d214213d8d11c04e50594cf4094680c119f02d12f58",
+    "archive-implicit": "c7fd29b754a2b411493d4dabaa2eeb7abf280e2542069504befa1c2c3dfffd24",
+    "archive-explicit": "91ef5efc06f4b9de3df4e4b43d753de5de4623286e55af8dcdae317bd471d915",
+    "verify-implicit": "9696ed862cba594e66a17996b508be5927ba3122e1a15ed41c1cfee793eb9fda",
+    "verify-explicit": "761e46b49c97b648c06a3c6942e727c6867101126830e71f4148e7a5fe325842",
+    "suite-implicit": "fa2899bb999a44164abc0d5946eb590589be6655b4c86534c45de911e6d0f709",
+    "suite-explicit": "db0b01cdb288465bb729a1efa9f87bdbc4c40e53f27bd1325e80dab88eb055c1"
+  },
+  "trials": [
+    {
+      "case": "build",
+      "repetition": 1,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1739,
+      "output": 39,
+      "cached": 0,
+      "usd": 0.0002368
+    },
+    {
+      "case": "build",
+      "repetition": 1,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1738,
+      "output": 39,
+      "cached": 1396,
+      "usd": 7.6135e-05
+    },
+    {
+      "case": "archive",
+      "repetition": 1,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1712,
+      "output": 39,
+      "cached": 1396,
+      "usd": 7.2885e-05
+    },
+    {
+      "case": "archive",
+      "repetition": 1,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1713,
+      "output": 56,
+      "cached": 1396,
+      "usd": 8.151000000000001e-05
+    },
+    {
+      "case": "verify",
+      "repetition": 1,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1725,
+      "output": 51,
+      "cached": 1396,
+      "usd": 8.051e-05
+    },
+    {
+      "case": "verify",
+      "repetition": 1,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1724,
+      "output": 48,
+      "cached": 1396,
+      "usd": 7.8885e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 1,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1712,
+      "output": 39,
+      "cached": 1396,
+      "usd": 7.2885e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 1,
+      "arm": "implicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1713,
+      "output": 42,
+      "cached": 1396,
+      "usd": 7.451e-05
+    },
+    {
+      "case": "build",
+      "repetition": 2,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1738,
+      "output": 39,
+      "cached": 1735,
+      "usd": 3.715e-05
+    },
+    {
+      "case": "build",
+      "repetition": 2,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1739,
+      "output": 39,
+      "cached": 1736,
+      "usd": 3.7159999999999997e-05
+    },
+    {
+      "case": "archive",
+      "repetition": 2,
+      "arm": "implicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1713,
+      "output": 43,
+      "cached": 1710,
+      "usd": 3.89e-05
+    },
+    {
+      "case": "archive",
+      "repetition": 2,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1712,
+      "output": 49,
+      "cached": 1709,
+      "usd": 4.189e-05
+    },
+    {
+      "case": "verify",
+      "repetition": 2,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1724,
+      "output": 49,
+      "cached": 1721,
+      "usd": 4.201e-05
+    },
+    {
+      "case": "verify",
+      "repetition": 2,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1725,
+      "output": 53,
+      "cached": 1722,
+      "usd": 4.4019999999999995e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 2,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1713,
+      "output": 39,
+      "cached": 1710,
+      "usd": 3.6899999999999996e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 2,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1712,
+      "output": 39,
+      "cached": 1709,
+      "usd": 3.689e-05
+    },
+    {
+      "case": "build",
+      "repetition": 3,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1739,
+      "output": 39,
+      "cached": 1736,
+      "usd": 3.7159999999999997e-05
+    },
+    {
+      "case": "build",
+      "repetition": 3,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1738,
+      "output": 39,
+      "cached": 1735,
+      "usd": 3.715e-05
+    },
+    {
+      "case": "archive",
+      "repetition": 3,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1712,
+      "output": 53,
+      "cached": 1709,
+      "usd": 4.389e-05
+    },
+    {
+      "case": "archive",
+      "repetition": 3,
+      "arm": "implicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1713,
+      "output": 59,
+      "cached": 1710,
+      "usd": 4.69e-05
+    },
+    {
+      "case": "verify",
+      "repetition": 3,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1725,
+      "output": 54,
+      "cached": 1722,
+      "usd": 4.4519999999999994e-05
+    },
+    {
+      "case": "verify",
+      "repetition": 3,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1724,
+      "output": 54,
+      "cached": 1721,
+      "usd": 4.451e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 3,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1712,
+      "output": 39,
+      "cached": 1709,
+      "usd": 3.689e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 3,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1713,
+      "output": 39,
+      "cached": 1710,
+      "usd": 3.6899999999999996e-05
+    },
+    {
+      "case": "build",
+      "repetition": 4,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1738,
+      "output": 39,
+      "cached": 1735,
+      "usd": 3.715e-05
+    },
+    {
+      "case": "build",
+      "repetition": 4,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1739,
+      "output": 39,
+      "cached": 1736,
+      "usd": 3.7159999999999997e-05
+    },
+    {
+      "case": "archive",
+      "repetition": 4,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1713,
+      "output": 39,
+      "cached": 1710,
+      "usd": 3.6899999999999996e-05
+    },
+    {
+      "case": "archive",
+      "repetition": 4,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1712,
+      "output": 39,
+      "cached": 1709,
+      "usd": 3.689e-05
+    },
+    {
+      "case": "verify",
+      "repetition": 4,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1724,
+      "output": 39,
+      "cached": 1721,
+      "usd": 3.701e-05
+    },
+    {
+      "case": "verify",
+      "repetition": 4,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1725,
+      "output": 72,
+      "cached": 1722,
+      "usd": 5.3519999999999996e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 4,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1713,
+      "output": 39,
+      "cached": 1710,
+      "usd": 3.6899999999999996e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 4,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1712,
+      "output": 39,
+      "cached": 1709,
+      "usd": 3.689e-05
+    },
+    {
+      "case": "build",
+      "repetition": 5,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1739,
+      "output": 39,
+      "cached": 1736,
+      "usd": 3.7159999999999997e-05
+    },
+    {
+      "case": "build",
+      "repetition": 5,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1738,
+      "output": 39,
+      "cached": 1735,
+      "usd": 3.715e-05
+    },
+    {
+      "case": "archive",
+      "repetition": 5,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1712,
+      "output": 49,
+      "cached": 1709,
+      "usd": 4.189e-05
+    },
+    {
+      "case": "archive",
+      "repetition": 5,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1713,
+      "output": 39,
+      "cached": 1710,
+      "usd": 3.6899999999999996e-05
+    },
+    {
+      "case": "verify",
+      "repetition": 5,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1725,
+      "output": 58,
+      "cached": 1722,
+      "usd": 4.6519999999999995e-05
+    },
+    {
+      "case": "verify",
+      "repetition": 5,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1724,
+      "output": 57,
+      "cached": 1721,
+      "usd": 4.6009999999999995e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 5,
+      "arm": "explicit",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1712,
+      "output": 39,
+      "cached": 1709,
+      "usd": 3.689e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 5,
+      "arm": "implicit",
+      "choice": "short",
+      "ms": 1000,
+      "input": 1713,
+      "output": 48,
+      "cached": 1710,
+      "usd": 4.14e-05
+    }
+  ],
+  "estimated_usd": 0.0020533
+}

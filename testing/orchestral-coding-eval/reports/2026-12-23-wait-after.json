@@ -1,0 +1,105 @@
+{
+  "stage": "automated only; verify action traces, user-facing evidence and review criteria independently",
+  "measurement_complete": true,
+  "versions": [
+    "gpt-6-luna"
+  ],
+  "clients": {
+    "orch": {
+      "client": "orch",
+      "binary": {
+        "sha256": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+        "version": "orchestral 0.5.0"
+      },
+      "model": "gpt-6-luna",
+      "limits": [
+        12,
+        2048
+      ],
+      "context": 131072,
+      "reasoning": "medium",
+      "sources": {
+        "native.py": "a4aeb017736be297873753decd2c0caecd3810d6829cd9a19a322c66db475044",
+        "meter.py": "496a0c0dd9ddeb286d20655735124e002d527d3c8bbec48da06da8b007a851ae",
+        "session.py": "fd940fd9a72a9c45cded5d42b137377e68c503781b7ecfa275865a7bf964267f",
+        "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+        "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+        "workspace_trace.py": "9e1faff56f9e0ae1366ac530f42ced10dee91e6c777b64f11f6117834c01ff64",
+        "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+      }
+    }
+  },
+  "summary": {
+    "orch": {
+      "planned": 1,
+      "recorded": 1,
+      "missing": [],
+      "status": {
+        "passed": 1
+      },
+      "automatic_passes": 1,
+      "patch_passed_delivery_failed": 0,
+      "per_task": {
+        "instruction-budget-contract": {
+          "recorded": 1,
+          "passes": 1,
+          "rates": null
+        }
+      },
+      "automatic_rate": 1.0,
+      "timeouts": 0,
+      "within_budget": {
+        "0.25": 0.0,
+        "0.5": 1.0,
+        "1": 1.0
+      },
+      "usd": {
+        "total": 0.006001670000000001,
+        "per_attempt": 0.006001670000000001,
+        "per_success": 0.006001670000000001
+      },
+      "uncached": {
+        "total": 20860,
+        "per_attempt": 20860.0,
+        "per_success": 20860.0
+      }
+    }
+  },
+  "timing": {},
+  "attempts": {
+    "orch": [
+      {
+        "task": "instruction-budget-contract",
+        "repetition": 1,
+        "status": "passed",
+        "patch": true,
+        "inspection_mutation": false,
+        "automated": true,
+        "timeout": false,
+        "ms": 78667,
+        "fraction": 0.36795151515151514,
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 12,
+            "denied": 0,
+            "input": 156467,
+            "cached": 135607,
+            "cache_write": 20824,
+            "uncached": 20860,
+            "first_uncached": 3387,
+            "output": 4078,
+            "proposed_tools": 20,
+            "reasoning": 2487,
+            "later_uncached": 17473
+          },
+          "usd": 0.006001670000000001,
+          "uncached": 20860
+        }
+      }
+    ]
+  }
+}
