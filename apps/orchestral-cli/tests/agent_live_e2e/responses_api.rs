@@ -429,7 +429,12 @@ fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
                     true,
                 )
             }),
-            Box::new(|_| incomplete_reply(text("partial-answer", "INCOMPLETE_DRAFT"))),
+            Box::new(|_| {
+                incomplete_reply(text(
+                    "partial-answer",
+                    &format!("INCOMPLETE_DRAFT{}", "字".repeat(400)),
+                ))
+            }),
         ];
         if steps > 2 {
             handlers.push(Box::new(move |request| {
@@ -437,7 +442,7 @@ fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
                 assert!(!body.contains("INCOMPLETE_DRAFT"));
                 assert!(!body.contains("opaque-partial-answer"));
                 assert!(body.contains("done.txt"));
-                assert!(body.contains("concise"));
+                assert!(body.contains("at most 208 characters"));
                 assert!(request
                     .body
                     .get("tools")

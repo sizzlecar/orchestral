@@ -1,9 +1,27 @@
 use super::*;
 use crate::session_context::observed_prefix::ObservedPrefixAnchor;
 
+/// A visible-length target, never a change to the provider or Run budget.
+/// The actual text length is observable even when a provider charges for
+/// reasoning and text together. Do not include the draft or opaque state.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Redraft {
+    target_chars: usize,
+}
+
+impl Redraft {
+    pub(super) fn after(text: &str) -> Self {
+        // Leave headroom for variation in non-visible usage. If almost no
+        // text was emitted, ask for a short answer rather than an empty one.
+        Self {
+            target_chars: (text.chars().count() / 2).max(160),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct ModelContextBudget<'a> {
-    pub(super) redraft: bool,
+    pub(super) redraft: Option<Redraft>,
     pub(super) remaining_input_tokens: Option<u64>,
     /// A smaller per-request capacity after a backend rejection, distinct
     /// from cumulative Run token/cost limits.
@@ -93,13 +111,16 @@ pub(super) async fn project_model_context(
     let mut recovery_ceiling_fallback =
         input_limit.filter(|ceiling| active_input_limit.is_some_and(|target| target < *ceiling));
     let mut system_message = system_message_for_run(&inner.config, run_skills);
-    if budget.redraft {
+    if let Some(redraft) = budget.redraft {
         // Include this instruction before estimating and admitting input.
-        let instruction = "The previous answer reached the output limit. Give a concise, self-contained final answer using only the existing evidence. State any unresolved work. Do not request tools.";
+        let instruction = format!(
+            "The previous answer ran out of output space. Answer directly from the evidence already gathered. This is the last request. Give a concise standalone answer aiming for at most {} characters. Prioritize the requested deliverables and disclose any gaps. Omit preamble, repeated investigation and process narration. No tools.",
+            redraft.target_chars
+        );
         if let Some(system) = &mut system_message {
-            system.content.push(ModelContent::Text {
-                text: instruction.into(),
-            });
+            system
+                .content
+                .push(ModelContent::Text { text: instruction });
         } else {
             system_message = Some(ModelMessage::text(ModelRole::System, instruction));
         }
@@ -409,7 +430,7 @@ pub(super) async fn project_model_messages(
         initial_input,
         through_session_seq,
         ModelContextBudget {
-            redraft: false,
+            redraft: None,
             remaining_input_tokens,
             input_capacity_tokens: recovery
                 .as_ref()

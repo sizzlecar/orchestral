@@ -94,14 +94,14 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         match context_checkpoint(&inner, &request) {
             Ok(stored) => stored
                 .as_ref()
-                .is_some_and(|s| redraft_pending(s, next_model_round)),
+                .and_then(|s| redraft_pending(s, next_model_round)),
             Err(error) => {
                 emit_failure(&inner, &request, &user_message, session_failure(error));
                 return;
             }
         }
     } else {
-        false
+        None
     };
     'model_rounds: for round in
         std::iter::successors(Some(next_model_round), |round| round.checked_add(1))
@@ -167,7 +167,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             .as_ref()
             .and_then(|recovery| recovery.output_budget_tokens)
             .map_or(output_reserve, |cap| output_reserve.min(cap));
-        let round_tools: &[ModelToolDefinition] = if redraft { &[] } else { &model_tools };
+        let round_tools: &[ModelToolDefinition] =
+            if redraft.is_some() { &[] } else { &model_tools };
         let project_fut = project_model_context(
             &inner,
             &request,
@@ -606,7 +607,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     if let Some(recovery) = &mut context_recovery {
                         recovery.generation_observed();
                     }
-                    if redraft && !tool_calls.is_empty() {
+                    if redraft.is_some() && !tool_calls.is_empty() {
                         emit_failure(&inner, &request, &user_message, agent_failure(
                             "unexpected_tool_call",
                             "The final answer attempted a Tool call despite having no tools available",
@@ -657,7 +658,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 DeliveryCommit::SteerPending => {
                                     // The text-only replacement has finished. The next
                                     // request now belongs to the queued user instruction.
-                                    redraft = false;
+                                    redraft = None;
                                     if let Some(limit) = continuation_limit(
                                         &inner.config,
                                         &request,
@@ -725,7 +726,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         // It shares the Run's single truncation correction
                         // with incomplete Tool batches.
                         ModelFinishReason::Length
-                            if !redraft
+                            if redraft.is_none()
                                 && tool_calls.is_empty()
                                 && tool_call_count > 0
                                 && committed_usage
@@ -753,7 +754,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 emit_failure(&inner, &request, &user_message, failure);
                                 return;
                             }
-                            redraft = true;
+                            redraft = Some(Redraft::after(&response));
                             continue 'model_rounds;
                         }
                         ModelFinishReason::Length
