@@ -25,6 +25,36 @@ fn backend(endpoint: &str) -> OpenAiCompatibleBackend {
 fn request() -> ModelRequest {
     crate::tests::request()
 }
+
+#[test]
+fn suppressing_calls_keeps_the_same_metered_definitions_only_on_capable_backends() {
+    let adapter = backend("http://127.0.0.1:1/v1/responses");
+    let mut request = request();
+    let original = adapter.build_request_body(&request).unwrap();
+    assert!(adapter.descriptor().supports_tool_suppression());
+    assert!(!request.tool_calls_suppressed());
+    request.suppress_tool_calls();
+    request.validate().unwrap();
+    let disabled = adapter.build_request_body(&request).unwrap();
+    assert_eq!(original["tools"], disabled["tools"]);
+    assert_eq!(disabled["tool_choice"], "none");
+    assert_eq!(original.to_string().len(), disabled.to_string().len());
+    assert!(
+        adapter
+            .count_request_input(&request.messages, &request.tools)
+            .unwrap()
+            >= disabled.to_string().len() as u64
+    );
+    let chat = adapter.with_api(OpenAiApi::ChatCompletions);
+    assert!(!chat.descriptor().supports_tool_suppression());
+    assert_eq!(
+        chat.build_request_body(&request).unwrap_err().code,
+        ModelErrorCode::Unsupported
+    );
+    request.tools.clear();
+    assert!(request.validate().is_err());
+}
+
 fn text_item(text: &str) -> Value {
     json!({"type":"message","id":"msg-1","role":"assistant","status":"completed","content":[{"type":"output_text","text":text,"annotations":[]}]})
 }

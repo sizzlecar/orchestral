@@ -22,6 +22,12 @@ ModelDescriptor
 - `ModelTokenMeter`：Provider-exact tokenizer 或保守的 Provider wire 上界。
 - `ModelUsage`：跨模型族归一化的 input/output token 统计。
 
+## 保留工具定义的纯文本请求
+
+适配器只有在能同时处理末尾系统指令和禁用工具调用时，才能用 `ModelDescriptor::with_tool_suppression` 声明可选扩展 `orchestral/suppress-tool-calls/v1`。声明和逐次请求中该字段均只接受 `true`。调用端用 `ModelRequest::suppress_tool_calls` 标记这一次请求，保留原始定义并全额计量。适配器须在网络派发前调用 `ModelRequest::validate_for` 核验能力。未声明该能力的后端对这种请求返回 `Unsupported`，不允许退回自动工具选择。
+
+Generic Agent 在使用工具后，若最终答复被长度上限截断，可在原有预算内重答一次。对支持该扩展且没有累计输入或费用硬上限的 Run，沿用工具定义，把独立的补答指令放在输入末尾。末尾指令参与上下文选择、压力评估和请求摘要，不写入会话。其他 Run 使用空工具列表。两条路径都会拒绝补答中的工具调用，保持审批与恢复边界。调用方不能把缓存命中视为已知用量或预先抵扣预算。
+
 ## 不变量
 
 1. core contract 不出现厂商 SDK 类型、endpoint 参数或私有 stream chunk。

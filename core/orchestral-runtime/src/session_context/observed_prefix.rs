@@ -142,6 +142,7 @@ impl AgentSessionContextEngine {
         Self {
             journal: self.journal.clone(),
             token_meter,
+            trailing_system: self.trailing_system.clone(),
         }
     }
 

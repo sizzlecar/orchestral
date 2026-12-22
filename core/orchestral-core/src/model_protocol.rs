@@ -164,12 +164,31 @@ pub trait ModelTokenMeter: Send + Sync {
     }
 }
 
+// Opt-in on the immutable descriptor and explicit on each restricted request.
+// Older, unaware backends continue to receive an empty tool list.
+const SUPPRESS_TOOLS: &str = "orchestral/suppress-tool-calls/v1";
+
 impl ModelDescriptor {
+    /// Advertise support for a trailing system instruction and a text-only
+    /// request that retains the same metered tool definitions for prefix reuse.
+    pub fn with_tool_suppression(mut self) -> Self {
+        self.extensions
+            .insert(SUPPRESS_TOOLS.into(), Value::Bool(true));
+        self
+    }
+
+    /// Whether tool definitions can be retained without permitting calls.
+    pub fn supports_tool_suppression(&self) -> bool {
+        self.extensions.get(SUPPRESS_TOOLS) == Some(&Value::Bool(true))
+    }
+
     pub fn validate(&self) -> Result<(), ModelError> {
         if self.backend_id.trim().is_empty()
             || self.capabilities.max_context_tokens == Some(0)
             || self.capabilities.max_output_tokens == Some(0)
             || (self.capabilities.parallel_tool_calls && !self.capabilities.tool_calls)
+            || (self.extensions.contains_key(SUPPRESS_TOOLS)
+                && (!self.supports_tool_suppression() || !self.capabilities.tool_calls))
         {
             return Err(ModelError::invalid_request(
                 "invalid backend identity or capability combination",
@@ -195,6 +214,32 @@ pub struct ModelRequest {
 }
 
 impl ModelRequest {
+    /// Keep tool definitions in the input but prohibit their use for this request.
+    /// Only valid for a backend that advertises suppression. The Host must
+    /// independently reject any tool call returned in violation of the policy.
+    pub fn suppress_tool_calls(&mut self) {
+        self.extensions
+            .insert(SUPPRESS_TOOLS.into(), Value::Bool(true));
+    }
+
+    /// Whether the caller requires a text-only response despite retained tools.
+    pub fn tool_calls_suppressed(&self) -> bool {
+        self.extensions.get(SUPPRESS_TOOLS) == Some(&Value::Bool(true))
+    }
+
+    /// Validate negotiated options before opening a model stream.
+    pub fn validate_for(&self, descriptor: &ModelDescriptor) -> Result<(), ModelError> {
+        self.validate()?;
+        descriptor.validate()?;
+        if self.tool_calls_suppressed() && !descriptor.supports_tool_suppression() {
+            return Err(ModelError::new(
+                ModelErrorCode::Unsupported,
+                "this backend cannot suppress calls while retaining tool definitions",
+            ));
+        }
+        Ok(())
+    }
+
     pub fn validate(&self) -> Result<(), ModelError> {
         if self.request_id.is_empty()
             || self.messages.is_empty()
@@ -206,6 +251,13 @@ impl ModelRequest {
         }
         for message in &self.messages {
             message.validate()?;
+        }
+        if self.extensions.contains_key(SUPPRESS_TOOLS)
+            && (!self.tool_calls_suppressed() || self.tools.is_empty())
+        {
+            return Err(ModelError::invalid_request(
+                "tool suppression requires explicit true and metered definitions",
+            ));
         }
         let mut tool_names = BTreeSet::new();
         for tool in &self.tools {

@@ -64,8 +64,7 @@ impl ModelBackend for ScriptedModelBackend {
         request: ModelRequest,
         cancellation: CancellationToken,
     ) -> Result<ModelStream, ModelError> {
-        request.validate()?;
-        self.descriptor().validate()?;
+        request.validate_for(&self.descriptor())?;
         if cancellation.is_cancelled() {
             return Err(cancelled_error());
         }

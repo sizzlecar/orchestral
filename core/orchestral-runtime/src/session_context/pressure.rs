@@ -58,7 +58,7 @@ impl AgentSessionCompactor {
                 .map(|group| group.key)
                 .collect();
             engine.context_input_tokens(
-                &assemble_messages(&request.system_message, groups, &selected),
+                &engine.assemble(&request, groups, &selected),
                 &request.tools,
                 policy,
             )

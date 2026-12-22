@@ -209,6 +209,19 @@ fn reasoning_controls_case(fixture: &dyn ModelFixtureFactory) -> Result<(), Stri
 
 async fn invalid_request_case(fixture: &dyn ModelFixtureFactory) -> Result<(), String> {
     let (server, backend) = start_fixture(fixture, ModelFixtureScenario::Text).await?;
+    if !backend.descriptor().supports_tool_suppression() {
+        let mut restricted = request("model-conformance-unsupported-suppression", true);
+        restricted.suppress_tool_calls();
+        let result = backend.start(restricted, CancellationToken::new()).await;
+        if !matches!(result, Err(error) if error.code == ModelErrorCode::Unsupported)
+            || server.accepted() != 0
+        {
+            server.shutdown().await?;
+            return Err(
+                "unnegotiated tool suppression was not rejected before dispatch".to_owned(),
+            );
+        }
+    }
     let request = ModelRequest {
         request_id: ModelRequestId::new("model-conformance-invalid"),
         messages: Vec::new(),

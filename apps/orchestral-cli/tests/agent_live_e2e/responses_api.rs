@@ -443,10 +443,6 @@ fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
                 assert!(!body.contains("opaque-partial-answer"));
                 assert!(body.contains("done.txt"));
                 assert!(body.contains("at most 208 characters"));
-                assert!(request
-                    .body
-                    .get("tools")
-                    .is_none_or(|value| value == &json!([])));
                 match finish {
                     "success" => reply(text("brief", "FINISHED_ONCE"), true),
                     "length" => incomplete_reply(text("still-partial", "TRUNCATED_AGAIN")),
@@ -481,7 +477,26 @@ fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
             "{finish} {}",
             output.stderr_text()
         );
-        assert_eq!(server.join().unwrap().len(), steps.min(3));
+        let requests = server.join().unwrap();
+        assert_eq!(requests.len(), steps.min(3));
+        if let Some(retry) = requests.get(2) {
+            let prior = &requests[1].body;
+            let retry = &retry.body;
+            assert_eq!(prior["tool_choice"], "auto");
+            assert_eq!(retry["tool_choice"], "none");
+            assert_eq!(retry["tools"], prior["tools"]);
+            let input = retry["input"].as_array().unwrap();
+            assert_eq!(
+                &input[..input.len() - 1],
+                prior["input"].as_array().unwrap()
+            );
+            let last = input.last().unwrap();
+            assert_eq!(last["role"], "system");
+            assert!(last["content"]
+                .as_str()
+                .unwrap()
+                .contains("at most 208 characters"));
+        }
         assert_eq!(
             fs::read_to_string(workspace.path("done.txt")).unwrap(),
             "done"

@@ -595,6 +595,34 @@ mod context_planning_tests {
     }
 
     #[test]
+    fn unsupported_redraft_backend_gets_no_tool_definitions() {
+        let (provider, _, _) = fixture();
+        let request = request(&provider, RunLimits::default());
+        let tools = [ModelToolDefinition {
+            name: "inspect".into(),
+            description: "Read".into(),
+            input_schema: serde_json::json!({"type": "object"}),
+        }];
+        let regular = RoundTools::new(&provider.inner, &request, &tools, None);
+        assert_eq!(regular.definitions, tools);
+        let mode = RoundTools::new(
+            &provider.inner,
+            &request,
+            &tools,
+            Some(Redraft::after("short")),
+        );
+        let model = mode.request(
+            &request,
+            3,
+            &[ModelMessage::text(ModelRole::User, "question")],
+            Some(100),
+        );
+        assert!(model.tools.is_empty());
+        assert!(!model.tool_calls_suppressed());
+        model.validate().unwrap();
+    }
+
+    #[test]
     fn elastic_output_policy_changes_recovery_identity_only_when_enabled() {
         let (legacy, _, _) = fixture_with_budget(150, None);
         let (same_legacy, _, _) = fixture_with_budget(150, None);
