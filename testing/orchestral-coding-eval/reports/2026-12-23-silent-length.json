@@ -1,0 +1,162 @@
+{
+  "sources": {
+    "redraft_factors.py": "23c23008a74077588a303f41070b8b025dd23948de16c0a94fb2d692959b299d",
+    "native_redraft.py": "c12360db27895f41e0501aafed03a5fd9421cd595cec0854d0d75234223bee94",
+    "orch-empty": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+    "report.json": "4e96f947779c6348bf2809241174e82f5ba16f6e8630e7f297f5741319a6aa47"
+  },
+  "order": [
+    [
+      "DX4-2",
+      "trailing-disabled"
+    ],
+    [
+      "DX4-2",
+      "no-character-target"
+    ],
+    [
+      "DX1-1",
+      "no-character-target"
+    ],
+    [
+      "DX1-1",
+      "trailing-disabled"
+    ],
+    [
+      "DX5-1",
+      "no-character-target"
+    ],
+    [
+      "DX5-1",
+      "trailing-disabled"
+    ],
+    [
+      "DX6-1",
+      "trailing-disabled"
+    ],
+    [
+      "DX6-1",
+      "no-character-target"
+    ]
+  ],
+  "model": "gpt-6-luna",
+  "reasoning": "medium",
+  "output_limit": 4096,
+  "max_requests": 8,
+  "cap": 0.65,
+  "scope": "Matched tool-disabled recoveries after synthetic silent truncation. Vary only the visible length suggestion. Compare delivery and review completeness separately. No task scores.",
+  "live": true,
+  "cases": {
+    "DX4-2": {
+      "bytes": {
+        "trailing-disabled": 97922,
+        "no-character-target": 97888
+      },
+      "input_sha256": "598f84c52fad669135a7c0c476647bcde47b618fea2963f3d7d63377ed30204d"
+    },
+    "DX1-1": {
+      "bytes": {
+        "trailing-disabled": 82431,
+        "no-character-target": 82397
+      },
+      "input_sha256": "83c17057c6dee59d8e56490fa13e871fc70c9003e46d46f0916715d057f47e2f"
+    },
+    "DX5-1": {
+      "bytes": {
+        "trailing-disabled": 106533,
+        "no-character-target": 106499
+      },
+      "input_sha256": "80d6a2081857bfcbf85e3f040330ba015727ca890457e90401f8e92a5eb7f213"
+    },
+    "DX6-1": {
+      "bytes": {
+        "trailing-disabled": 79744,
+        "no-character-target": 79710
+      },
+      "input_sha256": "105ec66f0db0354111c273b225e30b48300dd1b011b74f3ef246ee59b3f33bc1"
+    }
+  },
+  "estimated_usd": 0.013430235,
+  "trials": [
+    {
+      "case": "DX4-2",
+      "cell": "trailing-disabled",
+      "delivered": true,
+      "input": 13995,
+      "cached": 0,
+      "output": 1291,
+      "reasoning": 1154,
+      "estimated_usd": 0.002391375
+    },
+    {
+      "case": "DX4-2",
+      "cell": "no-character-target",
+      "delivered": true,
+      "input": 13988,
+      "cached": 13855,
+      "output": 3952,
+      "reasoning": 2629,
+      "estimated_usd": 0.0021278499999999997
+    },
+    {
+      "case": "DX1-1",
+      "cell": "no-character-target",
+      "delivered": true,
+      "input": 10272,
+      "cached": 0,
+      "output": 2904,
+      "reasoning": 1304,
+      "estimated_usd": 0.0027326750000000004
+    },
+    {
+      "case": "DX1-1",
+      "cell": "trailing-disabled",
+      "delivered": true,
+      "input": 10279,
+      "cached": 10139,
+      "output": 604,
+      "reasoning": 332,
+      "estimated_usd": 0.00041738999999999996
+    },
+    {
+      "case": "DX5-1",
+      "cell": "no-character-target",
+      "delivered": true,
+      "input": 15585,
+      "cached": 0,
+      "output": 1458,
+      "reasoning": 516,
+      "estimated_usd": 0.0026738
+    },
+    {
+      "case": "DX5-1",
+      "cell": "trailing-disabled",
+      "delivered": true,
+      "input": 15592,
+      "cached": 15452,
+      "output": 278,
+      "reasoning": 93,
+      "estimated_usd": 0.00030752
+    },
+    {
+      "case": "DX6-1",
+      "cell": "trailing-disabled",
+      "delivered": true,
+      "input": 12135,
+      "cached": 0,
+      "output": 285,
+      "reasoning": 119,
+      "estimated_usd": 0.001655875
+    },
+    {
+      "case": "DX6-1",
+      "cell": "no-character-target",
+      "delivered": true,
+      "input": 12128,
+      "cached": 11995,
+      "output": 1981,
+      "reasoning": 1034,
+      "estimated_usd": 0.00112375
+    }
+  ]
+}

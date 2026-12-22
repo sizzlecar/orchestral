@@ -1,0 +1,160 @@
+{
+  "script": "c12360db27895f41e0501aafed03a5fd9421cd595cec0854d0d75234223bee94",
+  "before": "c684872cfe85c9c4478a260724122b5ec0a3954c5e758acb436cfc3bddeef37e",
+  "after": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "usd_cap": 0.35,
+  "requests": 4,
+  "output_limit": 4096,
+  "scope": "Fixed first-turn histories. Synthetic initial output ceiling without text or actions. Only the candidate's tool-disabled recovery is live when enabled. No task scores.",
+  "registration": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+  "live": true,
+  "trials": [
+    {
+      "case": "DX4-2",
+      "arm": "before",
+      "first": "776414879289c78cbec6e45cbc9fbde539f5080995c5752031f77fde9646eb86",
+      "second": "aaf76a544d03861b26b8fb90653c223240c907320f9e496916a2ff017d0ddf6e",
+      "sizes": [
+        97569
+      ],
+      "original_sizes": [
+        97569
+      ],
+      "observations": [],
+      "actions": 0,
+      "exit": 1
+    },
+    {
+      "case": "DX4-2",
+      "arm": "after",
+      "first": "776414879289c78cbec6e45cbc9fbde539f5080995c5752031f77fde9646eb86",
+      "second": "aaf76a544d03861b26b8fb90653c223240c907320f9e496916a2ff017d0ddf6e",
+      "sizes": [
+        97569,
+        97922
+      ],
+      "original_sizes": [
+        97569
+      ],
+      "observations": [],
+      "actions": 0,
+      "exit": 0,
+      "delivered": true,
+      "input": 13991,
+      "output": 1201,
+      "reasoning": 1047,
+      "estimated_usd": 0.002345875
+    },
+    {
+      "case": "DX1-1",
+      "arm": "after",
+      "first": "b38b48a6127e19ec7c321783fee3ec83d009ff4e7c8ffdec7d07056ee3d772b5",
+      "second": "02882e0c821317226b981040112129fa45322b6b805eb41ed63e6fe8fb12e1af",
+      "sizes": [
+        82078,
+        82431
+      ],
+      "original_sizes": [
+        82078
+      ],
+      "observations": [],
+      "actions": 0,
+      "exit": 0,
+      "delivered": true,
+      "input": 10283,
+      "output": 604,
+      "reasoning": 461,
+      "estimated_usd": 0.001583875
+    },
+    {
+      "case": "DX1-1",
+      "arm": "before",
+      "first": "b38b48a6127e19ec7c321783fee3ec83d009ff4e7c8ffdec7d07056ee3d772b5",
+      "second": "02882e0c821317226b981040112129fa45322b6b805eb41ed63e6fe8fb12e1af",
+      "sizes": [
+        82078
+      ],
+      "original_sizes": [
+        82078
+      ],
+      "observations": [],
+      "actions": 0,
+      "exit": 1
+    },
+    {
+      "case": "DX5-1",
+      "arm": "after",
+      "first": "3093de72f4d260e8a961d726a0a55e1d5b1e571178fb3e1dab55a318c820843e",
+      "second": "14c741ca22415bc157a8f7201eab240b17e4f1b3324cab7abc47c13fcecd7d3a",
+      "sizes": [
+        106180,
+        106533
+      ],
+      "original_sizes": [
+        106180
+      ],
+      "observations": [],
+      "actions": 0,
+      "exit": 0,
+      "delivered": true,
+      "input": 15592,
+      "output": 242,
+      "reasoning": 52,
+      "estimated_usd": 0.0020665
+    },
+    {
+      "case": "DX5-1",
+      "arm": "before",
+      "first": "3093de72f4d260e8a961d726a0a55e1d5b1e571178fb3e1dab55a318c820843e",
+      "second": "14c741ca22415bc157a8f7201eab240b17e4f1b3324cab7abc47c13fcecd7d3a",
+      "sizes": [
+        106180
+      ],
+      "original_sizes": [
+        106180
+      ],
+      "observations": [],
+      "actions": 0,
+      "exit": 1
+    },
+    {
+      "case": "DX6-1",
+      "arm": "before",
+      "first": "7f704b4f141d8756ede9e38b9c0a27a2b58e6ca205958ff1b6af93c5c7f3ae01",
+      "second": "cf62f40e6cf0e78ea1be3854375609370acbfb223b6aacce22c47a79e9705d49",
+      "sizes": [
+        79391
+      ],
+      "original_sizes": [
+        79391
+      ],
+      "observations": [],
+      "actions": 0,
+      "exit": 1
+    },
+    {
+      "case": "DX6-1",
+      "arm": "after",
+      "first": "7f704b4f141d8756ede9e38b9c0a27a2b58e6ca205958ff1b6af93c5c7f3ae01",
+      "second": "cf62f40e6cf0e78ea1be3854375609370acbfb223b6aacce22c47a79e9705d49",
+      "sizes": [
+        79391,
+        79744
+      ],
+      "original_sizes": [
+        79391
+      ],
+      "observations": [],
+      "actions": 0,
+      "exit": 0,
+      "delivered": true,
+      "input": 12131,
+      "output": 288,
+      "reasoning": 93,
+      "estimated_usd": 0.001656875
+    }
+  ],
+  "estimated_usd": 0.007653125
+}

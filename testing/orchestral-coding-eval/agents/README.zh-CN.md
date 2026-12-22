@@ -227,6 +227,19 @@ Rust 运行器在存在失败尝试时会以非零状态结束。要区分单次
 
 `verification_choice.py SETTINGS CONFIG OUTPUT` 采用相同的两步启动方式，参照构建为 `bd9104c`。脚本校验默认系统指令摘要并去掉本地工作区信息。两组共享工具定义、用户请求和预设的命令输出，仅改变验证范围说明。两道局部修改题要求第一步只发一条直接运行相关测试的命令，另两道题检查是否照办指定的完整命令。每个场景每组五次。未识别的选择、继续查阅文件和多个并行动作记作 `other`。它们不代表最终验证失败。40 次调用共用 0.40 美元估算上限，没有实际派发命令。
 
+### 续聊在首个请求耗尽输出且没有可见文字
+
+用已登记的 `followup` 开发会话做诊断。保留首轮完整会话，第二轮只发原用户输入。预设模型在第一次响应中只产生推理并耗尽输出。对照构建为 `bd9104c`，候选构建为 `155c29a`。四个样本为 DX4 的第二份记录和 DX1、DX5、DX6 的第一份记录。先对照已保存的计划摘要。默认不调用付费模型。
+
+```sh
+"$PY" -B native_redraft.py "$STUDY" "$SETTINGS" "$OLD" "$NEW" "$DRY" --silent-plan "$STUDY_PLAN_SHA256"
+"$PY" -B native_redraft.py "$STUDY" "$SETTINGS" "$OLD" "$NEW" "$LIVE" --silent-plan "$STUDY_PLAN_SHA256" --live "$DRY/report.json"
+"$PY" -B redraft_factors.py "$STUDY" "$SETTINGS" "$NEW" "$LIVE/report.json" "$PAIR_DRY" --silent
+"$PY" -B redraft_factors.py "$STUDY" "$SETTINGS" "$NEW" "$LIVE/report.json" "$PAIR_LIVE" --silent --live "$PAIR_DRY/plan.json"
+```
+
+第一项实测只放行候选版的四次禁止工具的补答，估算上限 0.35 美元。第二项实测在相同的输入上交错比较保留和删去字符数建议，共八次，估算上限 0.65 美元。两者都使用 Luna medium，每次最多输出 4,096 token。公开报告不含凭据、原始请求或答复。交付取决于可见回复，另按原始需求复核内容。将这些会话标记为已观察，后续复测另选未参与开发的样本。
+
 ### 离线核对重复读取
 
 在 `08cea9a` 或包含该测试的版本中，将一组受信任的本机会话日志路径逐行保存。一个会话只选最后一轮的完整日志，避免重复计算前一轮。下面的命令不调用模型。

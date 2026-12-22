@@ -11,6 +11,28 @@ from redraft_factors import CELLS, schedule, variant
 
 
 class FactorTests(unittest.TestCase):
+    def test_silent_probe_changes_only_the_final_length_target(self):
+        order = schedule(True)
+        self.assertEqual(len(set(map(tuple, order))), 8)
+        self.assertEqual(
+            Counter(c for _, c in order[::2]),
+            {"trailing-disabled": 2, "no-character-target": 2},
+        )
+        note = "Answer aiming for at most 160 characters."
+        native = {
+            "input": [
+                {"role": "system", "content": "A"},
+                {"role": "user", "content": note},
+                {"role": "system", "content": note},
+            ],
+            "tools": [{"name": "read"}],
+            "tool_choice": "none",
+        }
+        changed = variant(native, "no-character-target")
+        self.assertEqual(changed["input"][-1]["content"], "Answer.")
+        changed["input"][-1]["content"] = note
+        self.assertEqual(changed, native)
+
     def test_order_balanced_by_position_and_adjacent_pair(self):
         order = schedule()
         self.assertEqual(len(order), 16)

@@ -22,11 +22,12 @@ from meter import Handler, Meter
 from native import client, environment, provider_key
 from native_evidence import ledger_check
 from peer_replay import reply
-from redraft_study import CASES
+from redraft_study import CASES, PANELS
 from score import read_lines
 from study_receipts import design
 
 CASES_ORDER = ("DX1-2", "D03-3", "DX1-3", "DX3-1")
+SILENT_ORDER = ("DX4-2", "DX1-1", "DX5-1", "DX6-1")
 MODEL = "gpt-6-luna"
 COST = 0.35
 ALLOWED = {
@@ -143,6 +144,20 @@ class Replay(Handler):
                 status="incomplete", incomplete_details={"reason": "max_output_tokens"}
             )
             response["usage"]["output_tokens"] = 4096
+            if s.silent:
+                if not any(
+                    m.get("type") == "function_call_output" for m in body["input"]
+                ):
+                    return self.send_error(409)
+                response["output"] = [
+                    {
+                        "type": "reasoning",
+                        "id": "rs-cut",
+                        "summary": [],
+                        "encrypted_content": "opaque-synthetic-cut",
+                    }
+                ]
+                response["usage"]["output_tokens_details"] = {"reasoning_tokens": 4096}
         elif index == count + 1:
             prior = s.prior["input"]
             history = body["input"]
@@ -163,7 +178,9 @@ class Replay(Handler):
             if (
                 not ok
                 or "PARTIAL_" * 2 in json.dumps(history)
-                or "at most 360 characters" not in json.dumps(history)
+                or "opaque-synthetic-cut" in json.dumps(history)
+                or f"at most {160 if s.silent else 360} characters"
+                not in json.dumps(history)
             ):
                 return self.send_error(409)
             # The dry run proves identical reads before the live meter is used.
@@ -189,7 +206,8 @@ def rerun(args, key, arm, tools, expected, *, capture=None):
     dest = args.output / (key + "-" + arm)
     dest.mkdir()
     first = folder / "turn-1"
-    task = CASES[key.split("-")[0]]
+    silent = bool(getattr(args, "silent_plan", None))
+    task = (PANELS["followup"] if silent else CASES)[key.split("-")[0]]
     users = [practice.prompt(task, i) for i in [1, 2]]
     manifest = read(folder / "meter/manifest.json")
     (archive,) = (first / "sessions").glob("*/session-*.json")
@@ -207,13 +225,18 @@ def rerun(args, key, arm, tools, expected, *, capture=None):
         or read(archive) != read(second)[: len(read(archive))]
     ):
         raise ValueError("unexpected case or session")
-    batches = exchanges(second)
+    # The silent control injects the ceiling on the very first request
+    # after resume. It must not replay any second-turn actions.
+    batches = [] if silent else exchanges(second)
     total = len(batches)
     sizes = [r["request_bytes"] for r in read_lines(folder / "meter/turn-2.jsonl")][
         : total + 1
     ]
     if args.live and (
-        expected["first"] != sha(archive) or expected["second"] != sha(second)
+        expected["case"] != key
+        or expected["arm"] != arm
+        or expected["first"] != sha(archive)
+        or expected["second"] != sha(second)
     ):
         raise ValueError("changed development evidence")
     with tempfile.TemporaryDirectory(prefix="exercise-") as tmp:
@@ -242,6 +265,7 @@ def rerun(args, key, arm, tools, expected, *, capture=None):
             users,
         ) as meter:
             meter.RequestHandlerClass = Replay
+            meter.silent = silent
             meter.arm, meter.live, meter.batches = arm, args.live, batches
             meter.sizes = []
             meter.expected = expected.get("sizes")
@@ -295,14 +319,24 @@ def rerun(args, key, arm, tools, expected, *, capture=None):
             "exit": result.returncode,
         }
         save(dest / "receipt.json", trial)
+        no_retry = silent and arm == "before"
         if (
-            len(meter.sizes) != total + 2
-            or meter.sizes[:-1] != sizes
+            len(meter.sizes) != total + (1 if no_retry else 2)
+            or meter.sizes[: total + 1] != sizes
             or len(current) != total
             or not all(equal)
             or "PARTIAL_" * 2 in json.dumps(events)
+            or "opaque-synthetic-cut" in json.dumps(events)
         ):
             raise ValueError(f"unmatched observation history {key} {arm}")
+        if no_retry:
+            if (
+                result.returncode != 1
+                or "OutputTokens" not in result.stderr
+                or result.stdout.strip()
+            ):
+                raise ValueError("baseline did not stop at the output limit")
+            return trial
         if args.live:
             (row,) = read_lines(dest / "meter.jsonl")
             (issued,) = read_lines(dest / "meter.starts")
@@ -331,7 +365,7 @@ def rerun(args, key, arm, tools, expected, *, capture=None):
         elif capture is not None:
             # Never persist request content. Allow fixed-input diagnostics
             # only after every recorded observation has been checked.
-            capture(meter.recovery,users)
+            capture(meter.recovery, users)
         return trial
 
 
@@ -340,14 +374,28 @@ def main():
     for field in ("study", "settings", "before", "after", "output"):
         parser.add_argument(field, type=Path)
     parser.add_argument("--live", type=Path, metavar="OFFLINE_REPORT")
+    parser.add_argument("--silent-plan", metavar="FOLLOWUP_PLAN_SHA256")
     args = parser.parse_args()
     os.umask(0o077)
-    design(args.study)
+    if args.silent_plan:
+        registration = args.study / "plan.json"
+        meta = read(registration)
+        if (
+            sha(registration) != args.silent_plan
+            or meta["panel"] != "followup"
+            or meta["cases"] != PANELS["followup"]
+            or meta["config"] != sha(args.study / "config.yaml")
+            or meta["model"] != MODEL
+            or meta["limits"] != [600, 32, 4096]
+        ):
+            raise ValueError("invalid followup registration")
+    else:
+        design(args.study)
     tools = {k: Path(v) for k, v in read(args.settings)["tools"].items()}
     args.output.mkdir()
     order = [
         (k, a)
-        for i, k in enumerate(CASES_ORDER)
+        for i, k in enumerate(SILENT_ORDER if args.silent_plan else CASES_ORDER)
         for a in (("before", "after") if i in (0, 3) else ("after", "before"))
     ]
     meta = {
@@ -361,6 +409,12 @@ def main():
         "output_limit": 4096,
         "scope": "Fixed archived public read actions and synthetic text-only stop. Only the recovery is live when enabled. No task scores.",
     }
+    if args.silent_plan:
+        meta.update(
+            registration=args.silent_plan,
+            requests=len(SILENT_ORDER),
+            scope="Fixed first-turn histories. Synthetic initial output ceiling without text or actions. Only the candidate's tool-disabled recovery is live when enabled. No task scores.",
+        )
     if args.live:
         dry = read(args.live)
         if (
@@ -377,7 +431,7 @@ def main():
         result = rerun(args, key, arm, tools, expected)
         print(key, arm, result["actions"], result["exit"], flush=True)
         report["trials"].append(result)
-        if args.live:
+        if args.live and not (args.silent_plan and arm == "before"):
             charges.extend(read_lines(args.output / (key + "-" + arm) / "meter.jsonl"))
             for k in ("provider_request_id", "response_id", "id"):
                 if len({c[k] for c in charges if c.get(k)}) != len(charges):

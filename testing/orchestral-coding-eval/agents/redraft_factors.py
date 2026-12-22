@@ -23,10 +23,17 @@ from native_evidence import ledger_check
 from score import read_lines
 
 CELLS = ("leading-empty", "trailing-empty", "leading-disabled", "trailing-disabled")
+SILENT_CELLS = ("trailing-disabled", "no-character-target")
 CAP = 0.65
 
 
-def schedule():
+def schedule(silent=False):
+    if silent:
+        return [
+            [key, cell]
+            for i, key in enumerate(replay.SILENT_ORDER)
+            for cell in (SILENT_CELLS if i in (0, 3) else reversed(SILENT_CELLS))
+        ]
     # Four balanced sequences, each column and adjacent pair counterbalanced.
     return [
         [key, CELLS[(i + j) % 4]]
@@ -36,12 +43,21 @@ def schedule():
 
 
 def variant(base, cell):
-    if cell not in CELLS or not base["tools"] or base["tool_choice"] != "none":
+    if (
+        cell not in CELLS + SILENT_CELLS
+        or not base["tools"]
+        or base["tool_choice"] != "none"
+    ):
         raise ValueError("expected a suppressed native request")
     req = copy.deepcopy(base)
     first, last = req["input"][0], req["input"][-1]
     if first["role"] != "system" or last["role"] != "system" or not last["content"]:
         raise ValueError("unexpected note placement")
+    if cell == "no-character-target":
+        suffix = " aiming for at most 160 characters"
+        if last["content"].count(suffix) != 1:
+            raise ValueError("unexpected recovery note")
+        last["content"] = last["content"].replace(suffix, "")
     if cell.startswith("leading-"):
         req["input"].pop()
         first["content"] += "\n" + last["content"]
@@ -57,7 +73,11 @@ def wire(body):
 
 def capture(args, key, tools, source):
     params = SimpleNamespace(
-        study=args.study, after=args.binary, live=None, output=args.output
+        study=args.study,
+        after=args.binary,
+        live=None,
+        output=args.output,
+        silent_plan=args.silent,
     )
     captured = []
     trial = replay.rerun(
@@ -155,13 +175,27 @@ def main():
     for field in ("study", "settings", "binary", "matched", "output"):
         parser.add_argument(field, type=Path)
     parser.add_argument("--live", type=Path, metavar="DRY_PLAN")
+    parser.add_argument(
+        "--silent",
+        action="store_true",
+        help="compare the character target after zero visible output",
+    )
     args = parser.parse_args()
-    replay.design(args.study)
     os.umask(0o077)
     args.output.mkdir()
     baseline = json.loads(args.matched.read_text())
     if not baseline["live"] or sha(args.binary) != baseline["after"]:
         raise ValueError("wrong reference")
+    if args.silent:
+        registration = args.study / "plan.json"
+        if (
+            sha(registration) != baseline.get("registration")
+            or sha(args.study / "config.yaml") != replay.read(registration)["config"]
+            or baseline["script"] != sha(Path(replay.__file__))
+        ):
+            raise ValueError("changed followup evidence")
+    else:
+        replay.design(args.study)
     tools = {
         k: Path(v) for k, v in json.loads(args.settings.read_text())["tools"].items()
     }
@@ -170,7 +204,7 @@ def main():
             p.name: sha(p)
             for p in [Path(__file__), Path(replay.__file__), args.binary, args.matched]
         },
-        "order": schedule(),
+        "order": schedule(args.silent),
         "model": replay.MODEL,
         "reasoning": "medium",
         "output_limit": 4096,
@@ -178,6 +212,11 @@ def main():
         "cap": CAP,
         "scope": "Synthetic cutoff on fixed native development inputs. Vary recovery placement and suppressed definitions independently. No CLI or content score.",
     }
+    if args.silent:
+        plan.update(
+            max_requests=8,
+            scope="Matched tool-disabled recoveries after synthetic silent truncation. Vary only the visible length suggestion. Compare delivery and review completeness separately. No task scores.",
+        )
     if args.live:
         dry = json.loads(args.live.read_text())
         if (
@@ -189,14 +228,14 @@ def main():
     plan.update(live=bool(args.live), cases={})
     save(args.output / "plan.json", plan)
     stimuli = {}
-    for key in replay.CASES_ORDER:
+    for key in replay.SILENT_ORDER if args.silent else replay.CASES_ORDER:
         source = {r["arm"]: r for r in baseline["trials"] if r["case"] == key}
         base, users = capture(args, key, tools, source["after"])
-        sizes = {cell: len(wire(variant(base, cell))) for cell in CELLS}
+        cells = SILENT_CELLS if args.silent else CELLS
+        sizes = {cell: len(wire(variant(base, cell))) for cell in cells}
         if (
-            sizes["leading-empty"] != source["before"]["sizes"][-1]
-            or sizes["trailing-disabled"] != source["after"]["sizes"][-1]
-        ):
+            not args.silent and sizes["leading-empty"] != source["before"]["sizes"][-1]
+        ) or sizes["trailing-disabled"] != source["after"]["sizes"][-1]:
             raise ValueError(f"replay differs from measured endpoints {key}: {sizes}")
         if args.live and sizes != dry["cases"][key]["bytes"]:
             raise ValueError("changed native request layout")
@@ -212,7 +251,7 @@ def main():
     charges = []
     trials = []
     ledger = args.output / "ledger.jsonl"
-    for key, cell in schedule():
+    for key, cell in plan["order"]:
         base, users = stimuli[key]
         row = run(args.output / (key + "-" + cell), ledger, variant(base, cell), users)
         charges.append(row)
