@@ -30,13 +30,40 @@ REMINDER = (
 )
 
 
-def evidence(folder, name):
+def with_prior(messages, earlier, limit=128 * 1024):
+    """Keep a contiguous suffix of complete call/result pairs, in source order."""
+    selected = []
+    if len(earlier) % 2:
+        raise ValueError("incomplete historical tool exchange")
+    for i in reversed(range(0, len(earlier), 2)):
+        call, result = earlier[i : i + 2]
+        if (
+            call["type"] != "function_call"
+            or result["type"] != "function_call_output"
+            or call["call_id"] != result["call_id"]
+        ):
+            raise ValueError("mispaired historical evidence")
+        cost = len(json.dumps([call, result], ensure_ascii=False).encode())
+        if cost > limit:
+            break
+        limit -= cost
+        selected.append([call, result])
+    if not selected:
+        raise ValueError("no prior history within the bound")
+    return [
+        messages[0],
+        *(item for pair in reversed(selected) for item in pair),
+        *messages[1:],
+    ]
+
+
+def evidence(folder, name, prior=False):
     task = CASES[name]
     if read(folder / "result.json")["arm"] != "orch":
         raise ValueError("expected registered development trial")
     turn = folder / "turn-2"
     (archive,) = (turn / "sessions").glob("*/session-*.json")
-    messages = []
+    messages, earlier = [], []
     users = []
     calls = 0
     for record in read(archive):
@@ -51,7 +78,7 @@ def evidence(folder, name):
             if user:
                 users.append(text)
             messages.append({"role": "user" if user else "assistant", "content": text})
-        elif event["type"] == "tool_exchange_committed" and len(users) == 2:
+        elif event["type"] == "tool_exchange_committed" and (len(users) == 2 or prior):
             # No native continuation, original IDs or private reasoning. Only
             # read the recorded public task observations. Never dispatch tools.
             names = {
@@ -62,14 +89,19 @@ def evidence(folder, name):
             for item in event["tool"]["content"]:
                 if item["type"] != "tool_result":
                     raise ValueError("unexpected non-text result")
-                name = names.pop(item["call_id"])
-                calls += 1
-                call_id = f"call_observation_{calls}"
-                messages.extend(
+                tool_name = names.pop(item["call_id"])
+                if len(users) == 2:
+                    calls += 1
+                    call_id = f"call_observation_{calls}"
+                    target = messages
+                else:
+                    call_id = f"call_earlier_{len(earlier) // 2 + 1}"
+                    target = earlier
+                target.extend(
                     [
                         {
                             "type": "function_call",
-                            "name": name,
+                            "name": tool_name,
                             "call_id": call_id,
                             "arguments": "{}",
                         },
@@ -90,7 +122,7 @@ def evidence(folder, name):
                 raise ValueError("missing observation")
     if users != [practice.prompt(task, i) for i in (1, 2)] or not calls:
         raise ValueError("not a complete public two-turn fixture")
-    return messages, users, sha(archive)
+    return with_prior(messages, earlier) if prior else messages, users, sha(archive)
 
 
 def invoke(dest, ledger, messages, users, instruction):
@@ -164,6 +196,11 @@ def main():
     parser.add_argument("study", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--live", action="store_true")
+    parser.add_argument(
+        "--history",
+        action="store_true",
+        help="vary only the presence of first-turn tool results",
+    )
     args = parser.parse_args()
     os.umask(0o077)
     design(args.study)
@@ -186,6 +223,13 @@ def main():
                 "stimulus": hashlib.sha256(encoded).hexdigest(),
             }
         )
+        if args.history:
+            history, _, _ = evidence(folder, key.split("-")[0], prior=True)
+            encoded = json.dumps(history, ensure_ascii=False).encode()
+            fixtures[-1].update(
+                history_bytes=len(encoded),
+                history_sha256=hashlib.sha256(encoded).hexdigest(),
+            )
         print(key, len(encoded), flush=True)
     plan = {
         "script": sha(Path(__file__)),
@@ -198,6 +242,10 @@ def main():
         "usd_cap": 0.5,
         "requests": 8,
     }
+    if args.history:
+        plan["scope"] = (
+            "Synthetic 4096-token stop. Compare the same text-only request with and without up to 128 KiB of first-turn tool results. No native continuation or grading."
+        )
     save(args.out / "plan.json", plan)
     if not args.live:
         return
@@ -207,10 +255,18 @@ def main():
         if source != fixtures[i]["source"]:
             raise ValueError("changed stimulus")
         arms = {"control": CONTROL, "budget": REMINDER + CONTROL}
+        if args.history:
+            arms = {"control": CONTROL, "history": CONTROL}
         for arm in list(arms) if i in (0, 3) else list(reversed(arms)):
             dest = args.out / f"{key}-{arm}"
             dest.mkdir()
-            receipt = invoke(dest, ledger, messages, users, arms[arm])
+            stimulus = messages
+            if arm == "history":
+                stimulus, _, _ = evidence(folder, key.split("-")[0], prior=True)
+                encoded = json.dumps(stimulus, ensure_ascii=False).encode()
+                if hashlib.sha256(encoded).hexdigest() != fixtures[i]["history_sha256"]:
+                    raise ValueError("changed historical evidence")
+            receipt = invoke(dest, ledger, stimulus, users, arms[arm])
             (request,) = read_lines(dest / "requests.jsonl")
             (start,) = read_lines(dest / "requests.starts")
             if start["id"] != request["id"]:

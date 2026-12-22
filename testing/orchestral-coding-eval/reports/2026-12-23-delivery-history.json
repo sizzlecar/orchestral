@@ -1,0 +1,127 @@
+{
+  "script": "c19bc98658dc5bdd3420e2b60bdd332731725aaf52ea5bae93f89d2448457bff",
+  "fixtures": [
+    {
+      "key": "DX1-2",
+      "source": "2554a55adc932fa000598abb1b1f3d16db57d44adc175a2f941b51d94eea0cc5",
+      "bytes": 139101,
+      "stimulus": "6df9a78154be9cb08d79b106ad642985d664845e318ca0796a614ced6b03dbb9",
+      "history_bytes": 269871,
+      "history_sha256": "7ef249d204a9793798d7f3b4df4eabfa07f3c7a9f91ffab343a566076fb8cc7d"
+    },
+    {
+      "key": "D03-1",
+      "source": "c683cc75908ccb4e3d4d4225e0cdee8bc95acb6dc93c67d4e09c676123cd6ec7",
+      "bytes": 66984,
+      "stimulus": "b5ce05478d967003ec27766f3341f82baab4a3651ab663e62e69bb23388aa69f",
+      "history_bytes": 197053,
+      "history_sha256": "9317b98a527f352d36ce29d43dbcbb640dc45a01beb14c177115761425c1cccd"
+    },
+    {
+      "key": "DX2-1",
+      "source": "1c349d68e5d24a14d669025b5445a23b9ddeef9556f559f39ef23541e88ee728",
+      "bytes": 29930,
+      "stimulus": "48a5a186bf49138a1f9cde2dd6174807a2ed62930d12488f0cb618ce3d773996",
+      "history_bytes": 144022,
+      "history_sha256": "ad0a3a60792276d358700d113945457b37eeb60e297e5df90654e532b86b14c7"
+    },
+    {
+      "key": "DX3-1",
+      "source": "8f8d83799eff5d5438f4d4d54eadace1799c5a247075ae03ea280caa4d52fafe",
+      "bytes": 27071,
+      "stimulus": "3a658c9c00b9da315c3fd4d8ade811a52e04b4b93f488c9a655a819de81c72d4",
+      "history_bytes": 157514,
+      "history_sha256": "6a187065f13ffd95aeadf1afa15daa50e98256bb4d23762d79a5d1c7b03bba75"
+    }
+  ],
+  "live": true,
+  "scope": "Synthetic 4096-token stop. Compare the same text-only request with and without up to 128 KiB of first-turn tool results. No native continuation or grading.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output_limit": 4096,
+  "usd_cap": 0.5,
+  "requests": 8,
+  "recorded_usd": 0.026303445,
+  "trials": [
+    {
+      "trial": "DX1-2",
+      "arm": "control",
+      "input": 34536,
+      "output": 571,
+      "reasoning": 141,
+      "estimated_usd": 0.00063698,
+      "delivered": true,
+      "chars": 641
+    },
+    {
+      "trial": "DX1-2",
+      "arm": "history",
+      "input": 62289,
+      "output": 690,
+      "reasoning": 0,
+      "estimated_usd": 0.008129425000000001,
+      "delivered": true,
+      "chars": 1023
+    },
+    {
+      "trial": "D03-1",
+      "arm": "history",
+      "input": 49013,
+      "output": 567,
+      "reasoning": 0,
+      "estimated_usd": 0.006408425000000001,
+      "delivered": true,
+      "chars": 798
+    },
+    {
+      "trial": "D03-1",
+      "arm": "control",
+      "input": 16622,
+      "output": 616,
+      "reasoning": 0,
+      "estimated_usd": 0.00048034,
+      "delivered": true,
+      "chars": 876
+    },
+    {
+      "trial": "DX2-1",
+      "arm": "history",
+      "input": 35471,
+      "output": 1140,
+      "reasoning": 662,
+      "estimated_usd": 0.005002175,
+      "delivered": true,
+      "chars": 797
+    },
+    {
+      "trial": "DX2-1",
+      "arm": "control",
+      "input": 7359,
+      "output": 657,
+      "reasoning": 379,
+      "estimated_usd": 0.00040821,
+      "delivered": true,
+      "chars": 442
+    },
+    {
+      "trial": "DX3-1",
+      "arm": "control",
+      "input": 6597,
+      "output": 539,
+      "reasoning": 0,
+      "estimated_usd": 0.00034159,
+      "delivered": true,
+      "chars": 848
+    },
+    {
+      "trial": "DX3-1",
+      "arm": "history",
+      "input": 37136,
+      "output": 512,
+      "reasoning": 0,
+      "estimated_usd": 0.0048963,
+      "delivered": true,
+      "chars": 852
+    }
+  ]
+}
