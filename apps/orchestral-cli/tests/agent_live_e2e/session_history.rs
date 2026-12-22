@@ -1206,3 +1206,68 @@ fn implicit_storage_follows_cwd_and_listing_a_clean_project_creates_no_files() {
     assert_eq!(server.join().unwrap().len(), 2);
     assert!(!workspace.path(".orchestral/agent-journal").exists());
 }
+
+#[test]
+fn rereading_a_subrange_keeps_the_original_page_and_both_journal_bodies() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("overlapping-reads");
+    workspace.disable_exec();
+    let lines: Vec<_> = (1..=100)
+        .map(|n| format!("source line {n:03} with enough text for a useful excerpt\n"))
+        .collect();
+    fs::write(workspace.path("sample.txt"), lines.concat()).unwrap();
+    let original = lines[10..70].concat();
+    let requested = lines[20..40].concat();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            openai_tool_response(
+                "earlier",
+                "file_read",
+                json!({"path":"sample.txt","offset":11,"limit":60}),
+            )
+        }),
+        Box::new(|_| {
+            openai_tool_response(
+                "narrow",
+                "file_read",
+                json!({"path":"sample.txt","offset":21,"limit":20}),
+            )
+        }),
+        Box::new(move |request| {
+            let results = model_tool_result_envelopes(&request.body);
+            assert_eq!(results.len(), 2);
+            assert_eq!(results[0]["result"]["content"], original);
+            let second = &results[1]["result"];
+            assert_eq!(second["start_line"], 21);
+            assert_eq!(second["end_line"], 40);
+            assert_eq!(second["next_offset"], 41);
+            assert!(second.get("content").is_none());
+            assert_eq!(
+                second["content_in_prior_read"],
+                json!({"start_line":11,"end_line":70})
+            );
+            openai_text_response("done")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let result = run_to_completion(
+        local_default_agent_command(&workspace, "overlapping", "Inspect the source", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(result.status.success(), "{}", result.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 3);
+    let records = session_records(&workspace);
+    let exchanges: Vec<_> = records
+        .iter()
+        .filter(|r| r["payload"]["type"] == "tool_exchange_committed")
+        .collect();
+    assert_eq!(exchanges.len(), 2);
+    assert_eq!(
+        exchanges[0]["payload"]["tool"]["content"][0]["result"]["content"],
+        lines[10..70].concat()
+    );
+    assert_eq!(
+        exchanges[1]["payload"]["tool"]["content"][0]["result"]["content"],
+        requested
+    );
+}
