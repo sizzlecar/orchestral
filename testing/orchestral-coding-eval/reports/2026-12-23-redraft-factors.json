@@ -1,0 +1,282 @@
+{
+  "sources": {
+    "redraft_factors.py": "2801d8c2e6a04d6ad70a86e4b91e3cee4f644832494613d17e1c57c41cb27dcc",
+    "native_redraft.py": "e416e753bc8854bc7fd668d08b8e73fb31e8bd4611371319eee1812eb64063fa",
+    "orch-followup": "03f1e56619a9d51177d497f2397f2ddf0f91574346f99d180306063d1cc4f0ed",
+    "report.json": "4e7c2f2d6ef4ecea70971d9f876d3e168a1778900e3e2bd8b9caf022e84f7deb"
+  },
+  "order": [
+    [
+      "DX1-2",
+      "leading-empty"
+    ],
+    [
+      "DX1-2",
+      "trailing-empty"
+    ],
+    [
+      "DX1-2",
+      "trailing-disabled"
+    ],
+    [
+      "DX1-2",
+      "leading-disabled"
+    ],
+    [
+      "D03-3",
+      "trailing-empty"
+    ],
+    [
+      "D03-3",
+      "leading-disabled"
+    ],
+    [
+      "D03-3",
+      "leading-empty"
+    ],
+    [
+      "D03-3",
+      "trailing-disabled"
+    ],
+    [
+      "DX1-3",
+      "leading-disabled"
+    ],
+    [
+      "DX1-3",
+      "trailing-disabled"
+    ],
+    [
+      "DX1-3",
+      "trailing-empty"
+    ],
+    [
+      "DX1-3",
+      "leading-empty"
+    ],
+    [
+      "DX3-1",
+      "trailing-disabled"
+    ],
+    [
+      "DX3-1",
+      "leading-empty"
+    ],
+    [
+      "DX3-1",
+      "leading-disabled"
+    ],
+    [
+      "DX3-1",
+      "trailing-empty"
+    ]
+  ],
+  "model": "gpt-6-luna",
+  "reasoning": "medium",
+  "output_limit": 4096,
+  "max_requests": 16,
+  "cap": 0.65,
+  "scope": "Synthetic cutoff on fixed native development inputs. Vary recovery placement and suppressed definitions independently. No CLI or content score.",
+  "live": true,
+  "cases": {
+    "DX1-2": {
+      "bytes": {
+        "leading-empty": 290483,
+        "trailing-empty": 290512,
+        "leading-disabled": 298383,
+        "trailing-disabled": 298412
+      },
+      "input_sha256": "1e4b005ad18d1cf181ae11b25dabb4b9c19508b831a1f4ae8a4f30897027c5a8"
+    },
+    "D03-3": {
+      "bytes": {
+        "leading-empty": 139606,
+        "trailing-empty": 139635,
+        "leading-disabled": 147506,
+        "trailing-disabled": 147535
+      },
+      "input_sha256": "cc3d9d9252402a343641085bf011160d566ef51fdb8cc23032b70b55d00f8b06"
+    },
+    "DX1-3": {
+      "bytes": {
+        "leading-empty": 217400,
+        "trailing-empty": 217429,
+        "leading-disabled": 225300,
+        "trailing-disabled": 225329
+      },
+      "input_sha256": "7e5e5a08d6d59f4ac1d52bcdff3d1423c4d3dff891770cbe6ecedc50387f0fa2"
+    },
+    "DX3-1": {
+      "bytes": {
+        "leading-empty": 136367,
+        "trailing-empty": 136396,
+        "leading-disabled": 144267,
+        "trailing-disabled": 144296
+      },
+      "input_sha256": "335aab02d3c3b5f322e52b2bc358da70c67810956deea78a47960f27eb3911f7"
+    }
+  },
+  "estimated_usd": 0.0729329,
+  "trials": [
+    {
+      "case": "DX1-2",
+      "cell": "leading-empty",
+      "delivered": false,
+      "input": 41502,
+      "cached": 0,
+      "output": 4096,
+      "reasoning": 3106,
+      "estimated_usd": 0.0072356750000000004
+    },
+    {
+      "case": "DX1-2",
+      "cell": "trailing-empty",
+      "delivered": true,
+      "input": 41506,
+      "cached": 0,
+      "output": 691,
+      "reasoning": 184,
+      "estimated_usd": 0.00553205
+    },
+    {
+      "case": "DX1-2",
+      "cell": "trailing-disabled",
+      "delivered": true,
+      "input": 42903,
+      "cached": 0,
+      "output": 753,
+      "reasoning": 365,
+      "estimated_usd": 0.005735875
+    },
+    {
+      "case": "DX1-2",
+      "cell": "leading-disabled",
+      "delivered": true,
+      "input": 42899,
+      "cached": 0,
+      "output": 2804,
+      "reasoning": 1552,
+      "estimated_usd": 0.0067625
+    },
+    {
+      "case": "D03-3",
+      "cell": "trailing-empty",
+      "delivered": true,
+      "input": 22473,
+      "cached": 0,
+      "output": 715,
+      "reasoning": 253,
+      "estimated_usd": 0.0031649250000000003
+    },
+    {
+      "case": "D03-3",
+      "cell": "leading-disabled",
+      "delivered": true,
+      "input": 23866,
+      "cached": 0,
+      "output": 2335,
+      "reasoning": 1397,
+      "estimated_usd": 0.004148875
+    },
+    {
+      "case": "D03-3",
+      "cell": "leading-empty",
+      "delivered": true,
+      "input": 22469,
+      "cached": 0,
+      "output": 2665,
+      "reasoning": 1818,
+      "estimated_usd": 0.00414105
+    },
+    {
+      "case": "D03-3",
+      "cell": "trailing-disabled",
+      "delivered": true,
+      "input": 23870,
+      "cached": 0,
+      "output": 475,
+      "reasoning": 208,
+      "estimated_usd": 0.00321775
+    },
+    {
+      "case": "DX1-3",
+      "cell": "leading-disabled",
+      "delivered": true,
+      "input": 31829,
+      "cached": 0,
+      "output": 3921,
+      "reasoning": 2907,
+      "estimated_usd": 0.00593725
+    },
+    {
+      "case": "DX1-3",
+      "cell": "trailing-disabled",
+      "delivered": true,
+      "input": 31833,
+      "cached": 0,
+      "output": 738,
+      "reasoning": 396,
+      "estimated_usd": 0.004344625
+    },
+    {
+      "case": "DX1-3",
+      "cell": "trailing-empty",
+      "delivered": true,
+      "input": 30436,
+      "cached": 0,
+      "output": 1389,
+      "reasoning": 862,
+      "estimated_usd": 0.0044973
+    },
+    {
+      "case": "DX1-3",
+      "cell": "leading-empty",
+      "delivered": false,
+      "input": 30432,
+      "cached": 0,
+      "output": 4096,
+      "reasoning": 3403,
+      "estimated_usd": 0.005851925
+    },
+    {
+      "case": "DX3-1",
+      "cell": "trailing-disabled",
+      "delivered": true,
+      "input": 17698,
+      "cached": 0,
+      "output": 516,
+      "reasoning": 251,
+      "estimated_usd": 0.00246675
+    },
+    {
+      "case": "DX3-1",
+      "cell": "leading-empty",
+      "delivered": true,
+      "input": 16297,
+      "cached": 0,
+      "output": 3413,
+      "reasoning": 2566,
+      "estimated_usd": 0.00374355
+    },
+    {
+      "case": "DX3-1",
+      "cell": "leading-disabled",
+      "delivered": true,
+      "input": 17694,
+      "cached": 0,
+      "output": 3187,
+      "reasoning": 2471,
+      "estimated_usd": 0.003803375
+    },
+    {
+      "case": "DX3-1",
+      "cell": "trailing-empty",
+      "delivered": true,
+      "input": 16301,
+      "cached": 0,
+      "output": 627,
+      "reasoning": 299,
+      "estimated_usd": 0.002349425
+    }
+  ]
+}

@@ -176,3 +176,16 @@ testing/orchestral-harbor/.venv/bin/python -B testing/orchestral-coding-eval/age
 用 `delivery_probe.py STUDY OUTPUT --position` 切换同一条补答要求在上下文中的位置。两组都保留相同的第一轮和第二轮观察。显式加 `--live` 最多使用 8 次真实调用，预算 0.50 美元。按各轮配对报告，简化回放不能证明真实会话下的效果。
 
 `followup_probe.py STUDY SETTINGS BEFORE AFTER OUTPUT` 从四份固定开发会话的第一轮归档恢复到新的工作区。第二轮使用原澄清指令，在首次模型响应中注入一段不完整的文字和长度终止。原客户端应以输出额度耗尽结束，候选只能在当前输入确实有工具结果时补答一次。检查调用禁用、未泄露部分文字、会话没有新增工具操作。默认完全离线。显式加 `--live` 仅对候选的四次补答调用原服务，预算 0.25 美元，每次上限 4,096 输出 token。只使用同一服务的公开开发题，归档和原始答复留在私有目录。此实验不测自然截断概率，仍需独立复核答复内容。
+
+### 原生读取历史与补答位置
+
+以下命令在 agents 目录运行，使用单独的输出目录和公开开发集的私有归档。先离线检查，只有显式传入 `--live` 才为补答付费。
+
+```sh
+"$PY" -B native_redraft.py "$STUDY" "$SETTINGS" "$BEFORE" "$AFTER" "$OFFLINE"
+"$PY" -B native_redraft.py "$STUDY" "$SETTINGS" "$BEFORE" "$AFTER" "$MATCHED" --live "$OFFLINE/report.json"
+"$PY" -B redraft_factors.py "$STUDY" "$SETTINGS" "$AFTER" "$MATCHED/report.json" "$DRY"
+"$PY" -B redraft_factors.py "$STUDY" "$SETTINGS" "$AFTER" "$MATCHED/report.json" "$OUTPUT" --live "$DRY/plan.json"
+```
+
+第一组恢复第一轮原生会话，只在干净的副本中重复核对过的读取和搜索。逐批对照观察结果，工作目录及由文件位置或时间产生的修订号单独处理。第二轮统一注入文字截断，仅八次末次补答调用真实模型，合计估算上限 0.35 美元。第二组在同一份内存请求上，独立改变补答要求的位置和工具定义的呈现方式。四个样本各四次，最多 16 笔，估算上限 0.65 美元。实验不执行补答提出的任何操作。两个实验都不能估计自然截断概率或替代完整任务判分。
