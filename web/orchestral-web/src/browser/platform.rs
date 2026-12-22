@@ -37,6 +37,19 @@ pub fn is_document_visible() -> bool {
         .is_none_or(|document| document.visibility_state() == web_sys::VisibilityState::Visible)
 }
 
+/// Wait for browser layout work without assuming a particular frame rate.
+pub async fn next_animation_frame() -> bool {
+    let Ok(window) = window() else {
+        return false;
+    };
+    let frame = js_sys::Promise::new(&mut |resolve, reject| {
+        if let Err(error) = window.request_animation_frame(&resolve) {
+            let _ = reject.call1(&JsValue::UNDEFINED, &error);
+        }
+    });
+    JsFuture::from(frame).await.is_ok()
+}
+
 pub fn new_uuid() -> Result<String, crate::browser::api::ApiError> {
     let error = |message: &str| crate::browser::api::ApiError {
         message: message.to_owned(),

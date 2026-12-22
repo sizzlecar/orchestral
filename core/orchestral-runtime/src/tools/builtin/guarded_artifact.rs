@@ -348,7 +348,11 @@ pub fn guarded_artifact_read_descriptor(restriction: ToolRestriction) -> ToolDes
 pub fn guarded_artifact_read_v2_descriptor(restriction: ToolRestriction) -> ToolDescriptor {
     let mut descriptor = guarded_artifact_read_descriptor(restriction);
     descriptor.tool_id = ToolId::new("orchestral/artifact_read/v2");
-    descriptor.model_schema.description = "Read a stored large Tool result from this conversation without rerunning the Tool. Supply artifact_ref; omit offset for the first page, then continue at returned next_offset until complete=true when the full result is needed. Content is canonical JSON text and offsets count UTF-8 bytes. The Host resolves and verifies metadata; pages fit its output budget.".to_owned();
+    descriptor.model_schema.description = concat!(
+        "Read stored tool output as canonical JSON by artifact_ref. Start at byte 0, ",
+        "follow next_offset until complete. For live processes use write_stdin to get new output."
+    )
+    .to_owned();
     descriptor.model_schema.input_schema["required"] = json!(["artifact_ref"]);
     let properties = descriptor.model_schema.input_schema["properties"]
         .as_object_mut()

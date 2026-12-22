@@ -844,11 +844,9 @@ pub fn guarded_file_write_descriptor(restriction: ToolRestriction) -> ToolDescri
         model_schema: ModelToolSchema {
             name: "file_write".to_owned(),
             description: concat!(
-                "Write a UTF-8 file. Use mode='create' only if absent. Use mode='replace' for a ",
-                "complete rewrite only after reading from line 1 through eof without truncation. ",
-                "For replace, the latest complete file_read visible in this request supplies the ",
-                "version precondition; expected_digest overrides it and must match. ",
-                "Prefer file_edit/apply_patch for targeted edits. Parent directories must exist."
+                "Write UTF-8 in an existing directory. Create only if absent. Replace requires ",
+                "a full, untruncated file_read in context or a matching expected_digest, ",
+                "which overrides the read version."
             )
             .to_owned(),
             input_schema: json!({

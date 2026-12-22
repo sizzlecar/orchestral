@@ -8,7 +8,11 @@ use serde_json::{json, Map, Value};
 type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
-    let version = if kind == "file-read" { 2 } else { 1 };
+    let version = match kind {
+        "text-search" => 3,
+        "file-read" | "exec" => 2,
+        _ => 1,
+    };
     json!({ "contract": format!("orchestral.builtin-{kind}-model-output/v{version}") })
 }
 
@@ -102,6 +106,10 @@ pub(super) fn file_read(_invocation: &ToolInvocation, output: &Value) -> Value {
     if complete && output["file_size_bytes"].as_u64() != Some(content.len() as u64) {
         return output.clone();
     }
+    file_read_fields(output)
+}
+
+pub(super) fn file_read_fields(output: &Value) -> Value {
     // These are continuation facts, including for a complete or empty file.
     // Keep the workspace and revision so later reads and compaction do not
     // combine the same relative path from different workspaces or revisions.
@@ -123,7 +131,7 @@ pub(super) fn file_read(_invocation: &ToolInvocation, output: &Value) -> Value {
     ))
 }
 
-pub(super) fn exec(output: &Value) -> Value {
+fn valid_exec(output: &Value) -> bool {
     if !shape(
         output,
         &[
@@ -137,17 +145,94 @@ pub(super) fn exec(output: &Value) -> Value {
         ],
         &[("session_id", unsigned), ("exit_code", integer)],
     ) {
+        return false;
+    }
+    let alive = output["alive"] == true;
+    alive == output.get("session_id").is_some()
+        && !(alive && output.get("exit_code").is_some())
+        && output["truncated"].as_bool() == Some(output["dropped_bytes"].as_u64().unwrap() > 0)
+}
+
+const POLL: &str = "Poll write_stdin with this session_id and no input for exit status.";
+
+// A diagnostic about visible libtest output only. A command can run multiple
+// suites (including empty doc tests). Never turn stream text into a verdict.
+fn test_notice(output: &Value) -> Option<&'static str> {
+    if output["exit_code"] != 0 || output["truncated"] != false {
+        return None;
+    }
+    let mut empty = false;
+    for line in output["stdout"].as_str()?.lines() {
+        if let Some(result) = line.trim().strip_prefix("test result: ") {
+            if !result.starts_with("ok. 0 passed; 0 failed;") {
+                return None;
+            }
+            empty = true;
+        }
+    }
+    empty.then_some(
+        "Visible test summaries report zero tests run. Check filters before claiming a pass.",
+    )
+}
+
+/// Put process metadata first so even a short preview can distinguish a live
+/// session from a finished command. The stored bytes remain the original JSON.
+pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
+    if !valid_exec(output) {
+        return None;
+    }
+    let mut summary = if output["alive"] == true {
+        format!(
+            "session_id={} running. {POLL} This artifact is a snapshot.",
+            output["session_id"]
+        )
+    } else {
+        format!("exit_code={}.", output["exit_code"].as_i64()?)
+    };
+    if output["truncated"] == true {
+        summary.push_str(&format!(" Dropped {} bytes.", output["dropped_bytes"]));
+    }
+    if let Some(notice) = test_notice(output) {
+        summary.push(' ');
+        summary.push_str(notice);
+    }
+    // Keep the end of each stream, where compilers and test runners typically
+    // report the result. Bound work before escaping large or non-ASCII logs.
+    let streams = ["stdout", "stderr"].map(|name| (name, output[name].as_str().unwrap()));
+    let count = streams.iter().filter(|(_, text)| !text.is_empty()).count();
+    let budget = max_chars.saturating_sub(summary.chars().count()) / count.max(1);
+    for (name, text) in streams.into_iter().filter(|(_, text)| !text.is_empty()) {
+        let prefix = format!(" {name} tail: \"");
+        let mut remaining = budget.saturating_sub(prefix.len() + 1);
+        let mut start = text.len();
+        for (index, ch) in text.char_indices().rev() {
+            let Some(left) = remaining.checked_sub(ch.escape_debug().count()) else {
+                break;
+            };
+            start = index;
+            remaining = left;
+        }
+        if start < text.len() {
+            summary.push_str(&prefix);
+            summary.extend(text[start..].escape_debug());
+            summary.push('"');
+        }
+    }
+    Some(summary)
+}
+
+pub(super) fn exec(output: &Value) -> Value {
+    if !valid_exec(output) || output.get("exit_code").is_some_and(|code| code != 0) {
         return output.clone();
     }
     let alive = output["alive"] == true;
-    if output.get("exit_code").is_some_and(|code| code != 0)
-        || alive != output.get("session_id").is_some()
-        || (alive && output.get("exit_code").is_some())
-        || output["truncated"].as_bool() != Some(output["dropped_bytes"].as_u64().unwrap() > 0)
-    {
-        return output.clone();
-    }
     let mut view = select(output, &["stdout", "stderr", "exit_code"]);
+    if alive {
+        view.insert("next".to_owned(), json!(POLL));
+    }
+    if let Some(notice) = test_notice(output) {
+        view.insert("test_notice".to_owned(), json!(notice));
+    }
     if alive || output.get("exit_code").is_none() {
         view.extend(select(output, &["alive", "session_id"]));
     }
@@ -222,6 +307,55 @@ pub(super) fn mutation(invocation: &ToolInvocation, output: &Value) -> Value {
     Value::Object(view)
 }
 
+// Combine adjacent hits only, preserving result order even for repeated
+// paths. Keep clipped previews in the named form with their warning.
+fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
+    if hits.len() < 2 || hits.iter().any(|hit| hit["preview_truncated"] == true) {
+        let mut projected = hits.to_vec();
+        for item in &mut projected {
+            let fields = item.as_object_mut().unwrap();
+            for name in ["context_before", "context_after"] {
+                if fields[name].as_array().is_some_and(Vec::is_empty) {
+                    fields.remove(name);
+                }
+            }
+            if fields["preview_truncated"] == false {
+                fields.remove("preview_truncated");
+            }
+        }
+        view.insert("matches".into(), Value::Array(projected));
+        return;
+    }
+    let mut columns = vec![
+        "line_number",
+        "column",
+        "match_start_byte",
+        "match_end_byte",
+        "preview",
+    ];
+    for name in ["context_before", "context_after"] {
+        if hits
+            .iter()
+            .any(|hit| !hit[name].as_array().unwrap().is_empty())
+        {
+            columns.push(name);
+        }
+    }
+    let mut groups = Vec::new();
+    for group in hits.chunk_by(|a, b| a["path"] == b["path"]) {
+        let rows = group
+            .iter()
+            .map(|hit| Value::Array(columns.iter().map(|key| hit[*key].clone()).collect()))
+            .collect();
+        let mut file = Map::new();
+        file.insert("path".into(), group[0]["path"].clone());
+        file.insert("rows".into(), Value::Array(rows));
+        groups.push(Value::Object(file));
+    }
+    view.insert("match_columns".into(), json!(columns));
+    view.insert("matches".into(), Value::Array(groups));
+}
+
 pub(super) fn search(invocation: &ToolInvocation, output: &Value, text_matches: bool) -> Value {
     if !shape(
         output,
@@ -283,9 +417,12 @@ pub(super) fn search(invocation: &ToolInvocation, output: &Value, text_matches: 
     }) {
         return output.clone();
     }
-    // Match objects (including previews, byte/line positions and context) are
-    // kept intact. Only this producer's outer administrative fields are reduced.
-    let mut view = select(output, &["root", "matches", "completeness"]);
+    let mut view = select(output, &["root", "completeness"]);
+    if text_matches {
+        project_text_hits(output["matches"].as_array().unwrap(), &mut view);
+    } else {
+        view.insert("matches".into(), output["matches"].clone());
+    }
     workspace(invocation, output, &mut view);
     for name in ["partial_reasons", "warnings"] {
         if !output[name].as_array().unwrap().is_empty() {

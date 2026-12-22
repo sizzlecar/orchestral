@@ -1053,7 +1053,14 @@ impl AppController {
         let mut previous = None;
         // Bound automatic paging, and cancel on the first reader gesture.
         for attempt in 0..=4 {
-            TimeoutFuture::new(48).await;
+            // Dioxus commits the page and the viewport observer schedules
+            // anchor placement on the following frame. A wall-clock delay
+            // can expire before either frame on a busy or restoring tab.
+            for _ in 0..2 {
+                if !platform::is_document_visible() || !platform::next_animation_frame().await {
+                    return;
+                }
+            }
             if !platform::restoring_position(self.timeline_scope)
                 || !platform::is_document_visible()
                 || self.state.peek().sessions.selected_id.as_deref() != Some(key)

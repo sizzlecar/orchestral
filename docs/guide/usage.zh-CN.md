@@ -326,8 +326,8 @@ Run 的专用子目录，同一 Run 内可共享，沙箱不能访问其他 Run 
 加入 Host、Run 和 exec Tool 的文件系统读写授权；文件 Tool 仍只开放工作区。
 
 进程等待支持 `wait_mode: "completion"`，将输出汇总到进程退出或本次等待到期；
-`wait_mode: "output"` 则在输出短暂停顿后返回。非 TTY 命令默认使用 completion 模式，
-首次最多等待 60 秒，无输入的非 TTY `write_stdin` 默认等待 30 秒；TTY 会话和发送输入默认
+`wait_mode: "output"` 则在输出短暂停顿后返回。非 TTY 命令和无输入的非 TTY
+`write_stdin` 轮询默认使用 completion 模式，每次最多等待 60 秒。TTY 会话和发送输入默认
 使用 output 模式，初始命令最多等待 10 秒，后续轮询最多等待 5 秒。Host 上限可能缩短这些
 窗口。`yield_time_ms` 可在 Host 执行上限内调整等待时长，等待到期会返回
 会话 ID，进程继续运行。收到新的 Steer 指令时，两种等待均可提前返回当前输出，让 Agent

@@ -101,7 +101,7 @@ fn builtin_model_read_keeps_partial_ranges_truncation_and_workspace() {
 }
 
 #[test]
-fn builtin_model_read_keeps_empty_file_eof_and_versions_only_read_projection() {
+fn builtin_model_read_keeps_empty_file_eof_and_revision() {
     let mut output = read_output();
     output["content"] = json!("");
     output["content_digest"] = json!(Digest::sha256(b""));
@@ -115,13 +115,25 @@ fn builtin_model_read_keeps_empty_file_eof_and_versions_only_read_projection() {
     assert_eq!(view["next_offset"], 1);
     assert_eq!(view["eof"], true);
     assert_eq!(view["revision"], output["revision"]);
+}
+
+#[test]
+fn builtin_versions_read_exec_and_search_projections() {
     assert_eq!(
         contract("file-read")["contract"],
         "orchestral.builtin-file-read-model-output/v2"
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v1"
+        "orchestral.builtin-exec-model-output/v2"
+    );
+    assert_eq!(
+        contract("text-search")["contract"],
+        "orchestral.builtin-text-search-model-output/v3"
+    );
+    assert_eq!(
+        contract("file-search")["contract"],
+        "orchestral.builtin-file-search-model-output/v1"
     );
 }
 
@@ -159,12 +171,67 @@ fn builtin_model_exec_keeps_streams_exit_and_polling_facts() {
         assert_eq!(view[field], running[field], "{field}");
     }
     assert!(view.get("exit_code").is_none());
+    assert!(view["next"].as_str().unwrap().contains("write_stdin"));
+    let summary = exec_summary(&running, 256).unwrap();
+    assert!(summary.starts_with("session_id=17 running."));
+    assert!(summary.contains("write_stdin") && summary.contains("Dropped 1024 bytes"));
     let mut failure = output.clone();
     failure["exit_code"] = json!(1);
     assert_eq!(exec(&failure), failure);
     let mut inconsistent = running.clone();
     inconsistent["exit_code"] = json!(0);
     assert_eq!(exec(&inconsistent), inconsistent);
+    assert!(exec_summary(&inconsistent, 256).is_none());
+}
+
+fn completed_command(stdout: &str) -> Value {
+    json!({
+        "stdout": stdout, "stderr": "", "exit_code": 0,
+        "alive": false, "wall_time_seconds": 0.25, "truncated": false,
+        "dropped_bytes": 0, "sandbox_backend": "existing_session",
+    })
+}
+
+#[test]
+fn zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture() {
+    let empty = "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out";
+    let output = completed_command(&format!("{empty}\n{empty}\n"));
+    let view = exec(&output);
+    assert_eq!(view["exit_code"], 0);
+    assert_eq!(view["stdout"], output["stdout"]);
+    assert!(view["test_notice"].as_str().unwrap().contains("zero tests"));
+    assert!(exec_summary(&output, 256).unwrap().contains("zero tests"));
+    assert!(output.get("test_notice").is_none());
+
+    let positive = "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out";
+    for text in [
+        format!("{empty}\n{positive}"),
+        format!("{positive}\n{empty}"),
+    ] {
+        let mixed = completed_command(&text);
+        assert!(exec(&mixed).get("test_notice").is_none());
+        assert!(!exec_summary(&mixed, 512).unwrap().contains("zero tests"));
+    }
+    let mut truncated = output;
+    truncated["truncated"] = json!(true);
+    truncated["dropped_bytes"] = json!(5);
+    assert!(exec(&truncated).get("test_notice").is_none());
+    assert!(!exec_summary(&truncated, 256)
+        .unwrap()
+        .contains("zero tests"));
+}
+
+#[test]
+fn process_preview_uses_host_status_and_preserves_unicode_log_tails() {
+    let mut output = completed_command(&format!("{}\nexit_code=0", "读".repeat(1000)));
+    output["exit_code"] = json!(7);
+    output["stderr"] = json!(format!("{}\n构建失败", "错".repeat(1000)));
+    let preview = exec_summary(&output, 200).unwrap();
+    assert!(preview.starts_with("exit_code=7."));
+    assert!(preview.contains("exit_code=0") && preview.contains("构建失败"));
+    assert!(preview.chars().count() <= 200);
+    output["unexpected"] = json!(true);
+    assert!(exec_summary(&output, 200).is_none());
 }
 
 #[test]
@@ -236,6 +303,20 @@ fn builtin_model_search_keeps_matches_partial_reasons_and_warnings() {
     let mut changed_match = output.clone();
     changed_match["matches"][0]["warning"] = json!("new producer fact");
     assert_eq!(search(&invocation, &changed_match, true), changed_match);
+
+    let mut plain = output;
+    let hit = &mut plain["matches"][0];
+    hit["context_before"] = json!([]);
+    hit["preview_truncated"] = json!(false);
+    let compact = search(&invocation, &plain, true);
+    let hit = &compact["matches"][0];
+    assert!(hit.get("context_before").is_none());
+    assert!(hit.get("preview_truncated").is_none());
+    assert_eq!(hit["context_after"], json!(["after\t"]));
+    assert_eq!(hit["preview"], plain["matches"][0]["preview"]);
+    assert_eq!(hit["match_start_byte"], 1);
+    assert_eq!(hit["match_end_byte"], 4);
+    assert_eq!(plain["matches"][0]["context_before"], json!([]));
 }
 
 #[test]
@@ -256,4 +337,64 @@ fn builtin_model_unknown_and_error_shapes_are_identity() {
         assert_eq!(mutation(&invocation, &output), output);
         assert_eq!(search(&invocation, &output, true), output);
     }
+}
+
+#[test]
+fn plain_text_matches_share_columns_without_losing_order_or_positions() {
+    let invocation = invocation("orchestral/text_search/v1");
+    let paths = ["a.rs", "a.rs", "b.rs", "a.rs"];
+    let matches = paths.into_iter().enumerate().map(|(i,path)|json!({
+        "path":path,"line_number":i+1,"column":2,"match_start_byte":3,"match_end_byte":6,
+        "preview":"文集\t\r\n", "preview_truncated":false, "context_before":[],"context_after":[],
+    })).collect::<Vec<_>>();
+    let mut output = json!({
+        "workspace":"/root","root":".","matches":matches,"count":4,
+        "completeness":"partial","partial_reasons":["result_limit"],
+        "warnings":["warning"],"refinement":"narrow search",
+        "stats":{"scanned_entries":3,"considered_files":3,"searched_files":2,
+            "scanned_bytes":68,"skipped_binary_files":0,"skipped_unreadable_files":1}
+    });
+    let view = search(&invocation, &output, true);
+    assert_eq!(
+        view["match_columns"],
+        json!([
+            "line_number",
+            "column",
+            "match_start_byte",
+            "match_end_byte",
+            "preview"
+        ])
+    );
+    let groups = view["matches"].as_array().unwrap();
+    assert_eq!(groups.len(), 3);
+    let mut position = 0;
+    for group in groups {
+        for row in group["rows"].as_array().unwrap() {
+            let source = &output["matches"][position];
+            assert_eq!(group["path"], source["path"]);
+            assert_eq!(row.as_array().unwrap().len(), 5);
+            for (index, key) in view["match_columns"].as_array().unwrap().iter().enumerate() {
+                assert_eq!(row[index], source[key.as_str().unwrap()]);
+            }
+            position += 1;
+        }
+    }
+    assert_eq!(position, paths.len());
+    for key in ["completeness", "partial_reasons", "warnings", "refinement"] {
+        assert_eq!(view[key], output[key]);
+    }
+    assert_eq!(view["stats"]["skipped_unreadable_files"], 1);
+    output["matches"][2]["context_before"] = json!(["before"]);
+    output["matches"][1]["context_after"] = json!(["after"]);
+    let rich = search(&invocation, &output, true);
+    assert_eq!(rich["match_columns"][5], "context_before");
+    assert_eq!(rich["match_columns"][6], "context_after");
+    assert_eq!(rich["matches"][1]["rows"][0][5], json!(["before"]));
+    assert_eq!(rich["matches"][0]["rows"][1][6], json!(["after"]));
+    assert_eq!(rich["matches"][0]["rows"][0][6], json!([]));
+    output["matches"][2]["preview_truncated"] = json!(true);
+    let clipped = search(&invocation, &output, true);
+    assert!(clipped.get("match_columns").is_none());
+    assert_eq!(clipped["matches"][2]["preview_truncated"], true);
+    assert_eq!(clipped["matches"][2]["context_before"], json!(["before"]));
 }

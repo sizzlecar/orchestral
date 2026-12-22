@@ -165,6 +165,13 @@ pub trait GuardedToolExecutor: Send + Sync {
         output.clone()
     }
 
+    /// Optional deterministic preview of a validated output that will be stored
+    /// as an artifact. This is model guidance only, never verification evidence.
+    /// Version changes together with the producer's model output contract.
+    fn artifact_summary(&self, _output: &serde_json::Value, _max_chars: usize) -> Option<String> {
+        None
+    }
+
     /// Version the model view separately from execution and output schemas.
     fn model_output_contract(&self) -> serde_json::Value {
         serde_json::json!({ "contract": "orchestral.model-output/identity/v1" })
@@ -2645,11 +2652,12 @@ async fn normalize_completed_outcome(
             retryable: false,
         };
     };
-    let summary = summarize_tool_output(
-        &output,
-        bytes.len() as u64,
-        artifact_store.summary_max_chars,
-    );
+    let max_chars = artifact_store.summary_max_chars;
+    let summary = executor
+        .artifact_summary(&output, max_chars)
+        .map(|summary| summary.chars().take(max_chars).collect::<String>())
+        .filter(|summary| !summary.trim().is_empty())
+        .unwrap_or_else(|| summarize_tool_output(&output, bytes.len() as u64, max_chars));
     match artifact_store
         .spill(invocation, bytes, summary, inline_max_bytes, cancellation)
         .await

@@ -165,6 +165,7 @@ const FILE_READ_OUTPUT_RESERVE_BYTES: usize = 2 * 1024;
 #[derive(Debug, Clone)]
 pub struct GuardedFileReadExecutor {
     workspaces: GuardedWorkspaceSet,
+    default_page_bytes: Option<u64>,
 }
 
 impl GuardedFileReadExecutor {
@@ -179,7 +180,15 @@ impl GuardedFileReadExecutor {
     {
         Ok(Self {
             workspaces: GuardedWorkspaceSet::new(primary, additional)?,
+            default_page_bytes: None,
         })
+    }
+
+    /// Prefer a whole-line page that fits the Host's inline model budget when
+    /// the caller omits the line limit. Explicit ranges retain spill behavior.
+    pub fn with_default_page_budget(mut self, bytes: Option<u64>) -> Self {
+        self.default_page_bytes = bytes;
+        self
     }
 }
 
@@ -198,7 +207,8 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
     }
 
     fn planning_contract(&self) -> Value {
-        json!({ "contract": "orchestral.file-read-planner/v2", "complete_read_evidence": true })
+        json!({ "contract": "orchestral.file-read-planner/v3", "complete_read_evidence": true,
+            "default_page_bytes": self.default_page_bytes })
     }
 
     fn complete_file_read(
@@ -395,24 +405,29 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
                 return failed("file_read_failed", error.to_string(), false)
             }
         };
+        let mut output = json!({
+            "workspace": workspace.selector(),
+            "path": target.display(),
+            "revision": revision,
+            "content": page.content,
+            "content_digest": Digest::sha256(page.content.as_bytes()),
+            "start_line": start_line,
+            "end_line": page.end_line,
+            "next_offset": page.next_offset,
+            "eof": page.eof,
+            "truncated": !page.truncation_reasons.is_empty(),
+            "truncation_reasons": page.truncation_reasons,
+            "truncated_line_numbers": page.truncated_line_numbers,
+            "file_size_bytes": metadata.len(),
+            "scanned_bytes": page.scanned_bytes,
+        });
+        if execution.invocation.arguments.get("limit").is_none() {
+            if let Some(budget) = self.default_page_bytes {
+                fit_default_file_page(&mut output, budget);
+            }
+        }
         ToolOutcome::Completed {
-            output: json!({
-                "workspace": workspace.selector(),
-                "path": target.display(),
-                "revision": revision,
-                "content": page.content,
-                "content_digest": Digest::sha256(page.content.as_bytes()),
-                "start_line": start_line,
-                "end_line": page.end_line,
-                "next_offset": page.next_offset,
-                "eof": page.eof,
-                "truncated": !page.truncation_reasons.is_empty(),
-                "truncation_reasons": page.truncation_reasons,
-                "truncated_line_numbers": page.truncated_line_numbers,
-                "file_size_bytes": metadata.len(),
-                "scanned_bytes": page.scanned_bytes,
-            })
-            .into(),
+            output: output.into(),
         }
     }
 }
@@ -469,7 +484,7 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
                         "type": "integer",
                         "minimum": 1,
                         "maximum": MAX_FILE_READ_LINES,
-                        "description": "Line limit (default 400)."
+                        "description": "Line limit (default up to 400, sized for inline output)."
                     }
                 },
                 "additionalProperties": false
@@ -511,6 +526,55 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
         idempotency: ToolIdempotency::Pure,
         concurrency: ToolConcurrency::ParallelSafe,
     }
+}
+
+// Size the model representation, including JSON escapes and continuation
+// metadata. Never split a line merely to stay inline. A single oversized line
+// or an already clipped excerpt uses the ordinary artifact path.
+fn fit_default_file_page(output: &mut Value, budget: u64) {
+    if !output["truncated_line_numbers"]
+        .as_array()
+        .unwrap()
+        .is_empty()
+    {
+        return;
+    }
+    let mut view = super::model_output::file_read_fields(output);
+    let size = |v: &Value| serde_jcs::to_vec(v).map_or(u64::MAX, |bytes| bytes.len() as u64);
+    if size(&view) <= budget {
+        return;
+    }
+    let content = output["content"].as_str().unwrap();
+    view["content"] = json!("");
+    view["eof"] = json!(false);
+    view["truncated"] = json!(true);
+    view["truncation_reasons"] = json!(["byte_limit"]);
+    // The original end and next line numbers bound their shorter replacements.
+    let mut remaining = budget.saturating_sub(size(&view));
+    let mut bytes = 0;
+    let mut lines = 0;
+    for line in content.split_inclusive('\n') {
+        let encoded = serde_json::to_vec(line).expect("valid UTF-8 string");
+        let Some(left) = remaining.checked_sub((encoded.len() - 2) as u64) else {
+            break;
+        };
+        remaining = left;
+        bytes += line.len();
+        lines += 1;
+    }
+    if lines == 0 || bytes == content.len() {
+        return;
+    }
+    let next = output["start_line"].as_u64().unwrap() + lines;
+    let prefix = &content[..bytes];
+    let digest = Digest::sha256(prefix.as_bytes());
+    output["content"] = json!(prefix);
+    output["content_digest"] = json!(digest);
+    output["end_line"] = json!(next - 1);
+    output["next_offset"] = json!(next);
+    output["eof"] = view["eof"].take();
+    output["truncated"] = view["truncated"].take();
+    output["truncation_reasons"] = view["truncation_reasons"].take();
 }
 
 #[derive(Debug)]

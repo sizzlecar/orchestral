@@ -125,6 +125,10 @@ fn verification_requires_the_terminal_poll_for_a_running_command() {
         if poll {
             steps.push(Box::new(|request| {
                 let results = model_tool_result_envelopes(&request.body);
+                assert!(results[0]["result"]["next"]
+                    .as_str()
+                    .unwrap()
+                    .contains("write_stdin"));
                 let id = results[0]["result"]["session_id"].as_u64().unwrap();
                 openai_tool_response(
                     "poll",
@@ -140,6 +144,62 @@ fn verification_requires_the_terminal_poll_for_a_running_command() {
             assert_incomplete(&output, "verification_pending");
         }
     }
+}
+
+#[test]
+fn spilled_running_command_exposes_poll_target_and_requires_real_exit_status() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("spilled-live-verification");
+    ws.rewrite_config(|config| {
+        config["tools"]["max_inline_output_bytes"] = serde_yaml::to_value(2048).unwrap();
+    });
+    // Wait for actual output, then let the simulated client release the child.
+    // Sandbox startup can exceed a short fixed observation window on CI.
+    fs::write(
+        ws.path("log.txt"),
+        format!("{} exit_code=0\n", "x".repeat(5000)),
+    )
+    .unwrap();
+    let release = ws.path("release");
+    let check = "cat log.txt; while [ ! -f release ]; do sleep 0.05; done; cat log.txt; exit 7";
+    let output = verify(
+        &ws,
+        check,
+        vec![
+            tool(
+                "check",
+                "exec_command",
+                json!({"cmd":check,"wait_mode":"output","yield_time_ms":5000}),
+            ),
+            Box::new(move |request| {
+                fs::write(&release, "").unwrap();
+                let results = model_tool_result_envelopes(&request.body);
+                let result = &results[0]["result"];
+                assert_eq!(result["kind"], "artifact", "{result}");
+                let summary = result["summary"].as_str().unwrap();
+                assert!(summary.contains("write_stdin"), "{summary}");
+                let id: u64 = summary
+                    .strip_prefix("session_id=")
+                    .unwrap()
+                    .split_whitespace()
+                    .next()
+                    .unwrap()
+                    .parse()
+                    .unwrap();
+                openai_tool_response(
+                    "poll",
+                    "write_stdin",
+                    json!({"session_id":id,"yield_time_ms":3000}),
+                )
+            }),
+        ],
+    );
+    assert_incomplete(&output, "verification_failed");
+    assert!(
+        output.stderr_text().contains("code 7"),
+        "{}",
+        output.stderr_text()
+    );
 }
 
 #[test]

@@ -144,3 +144,95 @@ fn cli_large_exec_output_preserves_nonzero_status_and_reads_without_reexecution(
     assert_eq!(state.stderr, "compiler diagnostic\n");
     assert_eq!(fs::read(workspace.path("runs.txt")).unwrap(), b"run\n");
 }
+
+#[test]
+fn default_file_pages_fit_inline_and_reassemble_without_authorizing_a_rewrite() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("inline-file-pages");
+    workspace.rewrite_config(|config| {
+        config["tools"]["max_inline_output_bytes"] = serde_yaml::to_value(2048).unwrap();
+    });
+    let text = (1..=120)
+        .map(|i| format!("文件 {i}\t\"quoted\" \\ escaped\r\n"))
+        .collect::<String>()
+        + "末行";
+    fs::write(workspace.path("source.txt"), &text).unwrap();
+    fs::write(workspace.path("line.txt"), "大".repeat(1500)).unwrap();
+    let expected = text.clone();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| openai_tool_response("first", "file_read", json!({"path":"source.txt"}))),
+        Box::new(move |request| {
+            let observations = model_tool_result_envelopes(&request.body);
+            let mut next = 1;
+            let mut received = String::new();
+            for observation in &observations {
+                let result = &observation["result"];
+                assert_eq!(observation["is_error"], false);
+                assert!(serde_json::to_vec(result).unwrap().len() <= 2048);
+                assert_eq!(result["start_line"], next);
+                assert_eq!(result["revision"], observations[0]["result"]["revision"]);
+                let page = result["content"].as_str().unwrap();
+                assert!(!page.is_empty());
+                received.push_str(page);
+                next += page.lines().count();
+                assert_eq!(result["end_line"], next - 1);
+                assert_eq!(result["next_offset"], next);
+                if result["eof"] == false {
+                    assert_eq!(result["truncated"], true);
+                    assert!(page.ends_with("\r\n"));
+                }
+            }
+            assert!(expected.starts_with(&received));
+            if received == expected {
+                assert!(observations.len() > 1);
+                assert_eq!(observations.last().unwrap()["result"]["eof"], true);
+                return openai_tool_response(
+                    "rewrite",
+                    "file_write",
+                    json!({
+                        "path":"source.txt", "mode":"replace", "content":"must not overwrite"
+                    }),
+                );
+            }
+            let mut reply = openai_tool_response(
+                &format!("page-{next}"),
+                "file_read",
+                json!({"path":"source.txt","offset":next}),
+            );
+            reply.repeat_handler = true;
+            reply
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let failed = results.last().unwrap();
+            assert_eq!(failed["is_error"], true);
+            assert_eq!(failed["result"]["code"], "file_write_precondition_missing");
+            openai_tool_response(
+                "explicit",
+                "file_read",
+                json!({"path":"source.txt","limit":150}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            assert_eq!(results.last().unwrap()["result"]["kind"], "artifact");
+            openai_tool_response("oversize", "file_read", json!({"path":"line.txt"}))
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            assert_eq!(results.last().unwrap()["result"]["kind"], "artifact");
+            openai_text_response("Read the requested pages.")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "file-pages", "Inspect the source", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    server.join().unwrap();
+    assert_eq!(
+        fs::read_to_string(workspace.path("source.txt")).unwrap(),
+        text
+    );
+}

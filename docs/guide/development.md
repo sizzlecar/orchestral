@@ -144,9 +144,11 @@ JSON reports, prompts, patches, process logs and available session journals go t
 temporary directory, or `--output PATH`. Validation and actual Agent results are separate;
 unrun attempts, timeouts, constraints and infrastructure errors remain visible. Repairs
 are independently checked even after an Agent error or timeout; those attempts still
-fail the overall completion criterion. Reported
-committed-request token usage is deduplicated; unmeasured cost and human corrections are
-`null`. Workspaces/build outputs are removed after use unless `--keep-workspaces` is selected
+fail the overall completion criterion. Each attempt keeps Orchestral session journals under
+`session-journals/`, preserving both the original flat layout and `sessions/<shard>/`.
+`model_usage` counts each committed model request once across both layouts. Requests that
+never reached the journal need separate provider telemetry. Unmeasured cost and human
+corrections are `null`. Workspaces/build outputs are removed after use unless `--keep-workspaces` is selected
 for candidate workspaces. Reports and acceptance records are local artifacts, not source files.
 
 ## Current boundaries
