@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import exercises
+from exercise_stage import reconcile
 from exercises import HOLDOUT, holdout, limits, plan, practice, sha
 from score import read_lines, tally
 from workspace_trace import events
@@ -88,6 +89,7 @@ def collect(root, folder=None):
     rows, missing, clients = [], [], {}
     seen, versions, sessions = set(), set(), set()
     contract = None
+    billed = []
     for name, rep, client in planned:
         attempt = root / f"{name}-{rep}-{client}"
         meter = attempt / "meter"
@@ -128,6 +130,10 @@ def collect(root, folder=None):
         usage = tally(meter, len(turns), contract["model"], seen)
         versions.update(usage["versions"])
         logs = [read_lines(meter / f"turn-{i}.jsonl") for i in range(1, len(turns) + 1)]
+        for log in logs:
+            billed.extend(
+                r for r in sorted(log, key=lambda r: r["index"]) if "reserved_usd" in r
+            )
         rows.append(
             {
                 "task": name,
@@ -149,6 +155,26 @@ def collect(root, folder=None):
         and len(versions) == 1
         and not any(r["usage"]["issues"] for r in rows)
     )
+    if complete and "campaign" in meta:
+        campaign = meta["campaign"]
+        if (root / "stop.json").exists():
+            complete = False
+        else:
+            if (
+                contract["model"] != campaign["model"]
+                or clients != campaign["clients"]
+                or len(billed) > campaign["max_requests"]
+                or campaign["guard"]
+                != sha(Path(__file__).with_name("exercise_stage.py"))
+                or any(
+                    sha(root / f"config-{n}.yaml") != value
+                    for n, value in campaign["config"].items()
+                )
+            ):
+                raise ValueError("campaign drift")
+            actual = reconcile(root / "ledger.jsonl", billed, campaign["usd_cap"])
+            if abs(actual - sum(r["usage"]["usd"] for r in rows)) > 1e-8:
+                raise ValueError("campaign total differs from ledger")
     return {
         "scope": "Metering and selected behavior only. Delivery does not establish task success.",
         "plan_digest": sha(root / "plan.json"),

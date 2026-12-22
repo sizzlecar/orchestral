@@ -14,6 +14,7 @@ import time
 import uuid
 from pathlib import Path
 
+from exercise_stage import DRAIN, Campaign, Stop
 from native import CLIENTS
 from score import tally
 from workspace_trace import events
@@ -229,7 +230,9 @@ def archive_sessions(root, output):
         copy.write_bytes(file.read_bytes())
 
 
-def attempt(task, folder, output, settings, client, config, launch=run_client):
+def attempt(
+    task, folder, output, settings, client, config, launch=run_client, *, campaign=None
+):
     output.mkdir()
     home = output / "home"
     home.mkdir()
@@ -267,12 +270,14 @@ def attempt(task, folder, output, settings, client, config, launch=run_client):
                 session,
                 prompt,
             ]
+            if campaign:
+                campaign.before(settings, seconds, len(prompts) - i + 1)
             turn = launch(argv, root, logs, home, seconds)
             if turn["timed_out"] or turn["output_limit"]:
                 # Outside the client deadline. Only the meter is allowed to drain.
                 cleanup = output / "meter" / f"turn-{i}.cleanup"
                 if (output / "meter").exists():
-                    end = time.monotonic() + 31
+                    end = time.monotonic() + DRAIN
                     while not cleanup.exists() and time.monotonic() < end:
                         time.sleep(0.1)
             if client == "orch":
@@ -294,6 +299,8 @@ def attempt(task, folder, output, settings, client, config, launch=run_client):
             elif turn["exit_code"] != 0 or turn["output_limit"]:
                 result["status"] = "agent_error"
             save(output / "result.json", result)
+            if campaign:
+                campaign.settle(output / "meter", i)
             if result["status"] != "pending_review":
                 break
     return result
@@ -317,7 +324,9 @@ def main():
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--settings", type=Path)
     parser.add_argument("--long-settings", type=Path)
+    parser.add_argument("--metered-stage-seconds", type=int)
     options = parser.parse_args()
+    start = time.monotonic()
     os.umask(0o077)
     cases = dict(practice.TASKS)
     if options.holdout:
@@ -328,17 +337,15 @@ def main():
     output = options.output.resolve()
     output.mkdir()
     schedule = plan(selected, options.repetitions)
-    save(
-        output / "plan.json",
-        {
-            "order": schedule,
-            "tasks": sha(practice.HERE / "tasks.json"),
-            "holdout": HOLDOUT if options.holdout else None,
-            "driver": sha(Path(__file__)),
-            "limits": {t["id"]: limits(t) for t in selected},
-        },
-    )
+    meta = {
+        "order": schedule,
+        "tasks": sha(practice.HERE / "tasks.json"),
+        "holdout": HOLDOUT if options.holdout else None,
+        "driver": sha(Path(__file__)),
+        "limits": {t["id"]: limits(t) for t in selected},
+    }
     if not options.live:
+        save(output / "plan.json", meta)
         for task in selected:
             with tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp).resolve() / "workspace"
@@ -353,24 +360,17 @@ def main():
     # PyYAML is already pinned in the Harbor environment. Never load client YAML.
     import yaml
 
-    configs = {}
-    identities = set()
-    model = None
-    for task in selected:
-        _, requests, tokens = limits(task)
+    if len({t["id"][0] for t in selected}) != 1:
+        parser.error("run B and D in separate campaigns")
+    settings_by_limit = {}
+    for requests in {limits(t)[1] for t in selected}:
         settings = options.long_settings if requests == 96 else options.settings
         if not settings:
             parser.error("missing metering settings")
-        settings = settings.resolve(strict=True)
-        opts = json.loads(settings.read_text())
-        if opts["limits"] != [requests, tokens] or set(opts["identities"]) != set(
-            CLIENTS
-        ):
-            parser.error("inconsistent client limits or roster")
-        identities.add(json.dumps([opts["model"], opts["identities"]], sort_keys=True))
-        if len(identities) > 1:
-            parser.error("client or model drift")
-        model = opts["model"]
+        settings_by_limit[requests] = settings.resolve(strict=True)
+    campaign = Campaign(settings_by_limit, options.metered_stage_seconds, start=start)
+    configs = {}
+    for requests in settings_by_limit:
         config = output / f"config-{requests}.yaml"
         cfg = yaml.safe_load(
             (practice.REPO / "configs/orchestral.cli.yaml").read_text()
@@ -379,19 +379,58 @@ def main():
         cfg["tools"]["exec"]["allow_host_execution"] = False
         cfg["skills"]["enabled"] = cfg["mcp"]["enabled"] = False
         config.write_text(yaml.safe_dump(cfg))
-        configs[task["id"]] = (settings, config)
+        configs[requests] = config
+    meta["campaign"] = {
+        "seconds": options.metered_stage_seconds,
+        "started": time.time(),
+        "model": campaign.model,
+        "clients": campaign.identities,
+        "usd_cap": campaign.cap,
+        "settings": {n: sha(p) for n, p in settings_by_limit.items()},
+        "config": {n: sha(p) for n, p in configs.items()},
+        "guard": sha(HERE / "exercise_stage.py"),
+        "max_requests": sum(
+            len(cases[name]["turns"]) * limits(cases[name])[1]
+            for name, _, _ in schedule
+        ),
+    }
+    save(output / "plan.json", meta)
     seen = set()
-    for name, rep, client in schedule:
-        directory = output / f"{name}-{rep}-{client}"
-        settings, config = configs[name]
-        result = attempt(
-            cases[name], options.holdout, directory, settings, client, config
+    completed = 0
+    try:
+        for position, (name, rep, client) in enumerate(schedule):
+            task = cases[name]
+            seconds, requests, _ = limits(task)
+            campaign.admit(
+                seconds, len(task["turns"]), len(CLIENTS) - position % len(CLIENTS)
+            )
+            directory = output / f"{name}-{rep}-{client}"
+            result = attempt(
+                task,
+                options.holdout,
+                directory,
+                settings_by_limit[requests],
+                client,
+                configs[requests],
+                campaign=campaign,
+            )
+            result["usage"] = tally(
+                directory / "meter", len(result["turns"]), campaign.model, seen
+            )
+            save(directory / "result.json", result)
+            print(name, rep, client, result["status"], flush=True)
+            if result["usage"]["issues"]:
+                raise Stop("incomplete usage")
+            completed += 1
+    except (Stop, OSError, ValueError) as exc:
+        save(
+            output / "stop.json",
+            {"completed": completed, "planned": len(schedule), "reason": str(exc)},
         )
-        result["usage"] = tally(directory / "meter", len(result["turns"]), model, seen)
-        save(directory / "result.json", result)
-        print(name, rep, client, result["status"], flush=True)
-        if result["usage"]["issues"]:
-            raise SystemExit("metering incomplete, stop before next attempt")
+        raise SystemExit("campaign stopped: " + str(exc)) from exc
+    finally:
+        if campaign.ledger.exists():
+            shutil.copyfile(campaign.ledger, output / "ledger.jsonl")
 
 
 if __name__ == "__main__":

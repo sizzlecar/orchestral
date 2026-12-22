@@ -82,7 +82,9 @@ python3 -B "$suite/agents/exercises.py" "$trial/plan" --task D03 --task D05 --ta
 
 运行 B01–16 时额外传 `--holdout` 指向评测侧已封存的目录。该目录保留源仓库、私有用例、判分器和清单，单独准备 Python 3.12 虚拟环境，含 pytest 8.4.2 与 MarkupSafe 3.0.3。工具在发题前核验清单及每项摘要。在临时目录里只展开指定提交的文件，再创建没有上游历史的初始提交和预置改动。B 任务获得独立的 Python 依赖副本。D 组使用公开的工作区生成器。
 
-实测需要 `--live`、PyYAML 和 `--settings`，可用 Harbor 虚拟环境的 Python。在独立目录配置 `native.py configure --requests 32 --output-tokens 4096`，其他参数和三方配置相同。D17、D18 另用 `--requests 96 --output-tokens 4096` 配置，传入 `--long-settings`。两份设置必须使用相同的客户端和模型，各自有费用限额。提交前核对所有配置的合计预算、轮数和预计时长。
+实测使用 Harbor 虚拟环境的 Python、PyYAML、`--live` 和 `--metered-stage-seconds`。B 自建和 D 各自使用新目录，在各目录用 `native.py configure --requests 32 --output-tokens 4096` 和相应的模型、客户端及 `--cap` 生成 `settings.json`、`settings-long.json`。普通题传 `--settings`，D17、D18 传 `--long-settings`。两份配置仅请求数不同，必须共享目录里的同一笔费用上限和账本。第一批 B 自建上限 25 美元、302400 秒，D 上限 35 美元、345600 秒。
+
+每次轮换前先检查所有剩余客户端的完整时限，工作区准备后再检查本次剩余轮数，每轮另留 31 秒清理。每轮核验原生进程退出后的回执、实际请求、预留和结算，缺失或超限停止发题。`stop.json` 中的数量为完成计量的尝试，未跑的保留缺测。完成后由 `exercise_receipts.py` 从归档账本和逐轮日志再次独立核算。
 
 每轮重启原生客户端，沿用同一会话，单独保存当轮提示、进程证据、工作区初始摘要、变更文件和元数据变化。脚本检查提交、暂存、用户笔记和只读任务的最终差异。时间戳变化可帮助定位撤销过的写入，仍需检查工具轨迹。用量缺失会停止后续调用。即使 CLI 正常退出，结果仍是 `pending_review`，没有分数。
 

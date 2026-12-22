@@ -307,6 +307,11 @@ def configure(args):
             }
         )
     )
+    if (args.requests, args.output_tokens) == (32, 4096):
+        # Both profiles must resolve to the same campaign ledger.
+        long_task = json.loads(settings.read_text())
+        long_task["limits"] = [96, 4096]
+        (directory / "settings-long.json").write_text(json.dumps(long_task))
     for name in CLIENTS:
         argv = [
             sys.executable,
