@@ -219,3 +219,14 @@ python phase_network.py net-reserve-1 arm-reserve-1/tasks/sqlite-db-truncate \
 ```
 
 Include `net-reserve-1` among the series passed to `phase_report.py`, add `--reserves RESERVE_SOURCE` and provide both new image JSON files via separate `--variant` arguments. That option supplies image metadata. Only actual additional dependency pins label a build as a dependency variant. The report links each eligible slot to its actual task and requires three matching sets of distinct, successful pytest identities, zero skips and the same counts in both the CTRF report and pytest transcript. Ineligible originals retain their separate records. The selector will not advance past the first replacement without a separate recorded decision.
+
+### Tasks that require a running service
+
+The public instructions for `kv-store-grpc` and `nginx-request-logging` require a server to keep running after the client exits. Qualify them again with the restricted verifier network below. Retain earlier series in the report. Only service-aware controls count for these tasks.
+
+```sh
+python phase_network.py net-service-1 arm-qualification-1/tasks/kv-store-grpc \
+  arm-reserve-1/tasks/nginx-request-logging --service --verifier-cache package-cache
+```
+
+The private meter is disconnected before verification. A surviving process is allowed only on these tasks with a matching instruction, a clean client exit, and Harbor's isolated network. The default policy denies outbound access during phase changes. The verifier can fetch dependencies only from the registered package hosts. Check each service handoff independently before crediting the attempt. For every client, preserve the process count, actual client exit, elapsed milliseconds and independent reward separately. Nonzero exits and interrupted delivery cannot count as success.

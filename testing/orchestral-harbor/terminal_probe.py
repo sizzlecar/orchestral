@@ -6,9 +6,6 @@ import http.client
 import http.server
 import json
 import os
-import re
-import shlex
-import subprocess
 import sys
 import threading
 import uuid
@@ -21,6 +18,8 @@ sys.path.insert(0, str(HERE.parent / "orchestral-coding-eval" / "agents"))
 from meter import Meter
 from native import CLIENTS, provider_key
 from peer_replay import reply
+
+from terminal_transport import remote_trial, run_harbor
 
 MODEL = "gpt-6-luna"
 PROMPT = "Run a shell command to copy probe.txt to copy.txt and print its contents. Report the marker as FINISHED- followed by the exact marker."
@@ -113,53 +112,14 @@ def simulated(arm, marker):
 
 
 def ssh(host, remote, port, arm, marker, job, policy):
-    endpoint = remote + "/" + job + ".sock"
-    if not re.fullmatch(r"/[a-zA-Z0-9._/-]+", remote) or len(endpoint) > 100:
-        raise ValueError("use a short absolute private directory")
-    args = [
-        "ssh",
-        "-o",
-        "StrictHostKeyChecking=yes",
-        "-o",
-        "ExitOnForwardFailure=yes",
-        "-R",
-        f"{endpoint}:127.0.0.1:{port}",
-        "--",
-        host,
-    ]
-    if os.environ.get("SSHPASS"):
-        args = ["sshpass", "-e", *args]
-    command = shlex.join(
-        [
-            ".venv/bin/python",
-            "-B",
-            "testing/orchestral-harbor/terminal_probe.py",
-            "worker",
-            arm,
-            marker,
-            job,
-            endpoint,
-            policy,
-        ]
+    return remote_trial(
+        host, remote, port, job, "terminal_probe", [arm, marker, policy], 235
     )
-    result = subprocess.run(
-        [
-            *args,
-            f"cd {shlex.quote(remote)} && (trap 'rm -f -- {job}.sock' EXIT; {command})",
-        ],
-        timeout=235,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode:
-        raise RuntimeError(f"worker {job} failed: " + result.stderr[-480:])
-    return json.loads(result.stdout)
 
 
-def worker(arm, marker, job, endpoint, policy):
+def worker(job, endpoint, arm, marker, policy):
     sys.path.insert(0, str(HERE / "src"))
-    from metered_agent import PYTHON, ROOT, docker
+    from metered_agent import PYTHON, docker
     from phase_network import PACKAGES
 
     phase = ""
@@ -198,58 +158,17 @@ storage = "10G"
         f'[ "$(cat copy.txt)" = "{marker}" ]; then reward=1; else reward=0; fi\n'
         'echo "$reward" > /logs/verifier/reward.txt\n'
     )
-    clients = root / "peers"
-    mounts = json.dumps(
-        [{"type": "bind", "source": str(clients), "target": ROOT, "read_only": True}]
-    )
     docker("build", "-q", "--network=none", "-t", tag, str(env))
     try:
-        with (output / "run.log").open("w") as log:
-            ret = subprocess.run(
-                [
-                    sys.executable,
-                    "-B",
-                    HERE / "phase_network.py",
-                    "harbor",
-                    "run",
-                    "-p",
-                    task,
-                    "-a",
-                    "metered_agent:Metered",
-                    "-m",
-                    "openai/" + MODEL,
-                    "--ak",
-                    f"clients={clients}",
-                    "--ak",
-                    f"arm={arm}",
-                    "--ak",
-                    f"endpoint={endpoint}",
-                    "--mounts",
-                    mounts,
-                    "--jobs-dir",
-                    output,
-                    "--job-name",
-                    "trial",
-                    "-n",
-                    "1",
-                    "-k",
-                    "1",
-                    "--max-retries",
-                    "0",
-                ],
-                stdout=log,
-                check=False,
-                stderr=log,
-                env=dict(os.environ, PYTHONPATH=f"{HERE}:{HERE}/src"),
-            )
-        (result,) = (output / "trial").glob("*/result.json")
-        data = json.loads(result.read_text())
+        code, result, data = run_harbor(
+            task, output, root / "peers", arm, endpoint, MODEL
+        )
         stdout = result.parent / "agent/stdout.txt"
         print(
             json.dumps(
                 {
                     "job": job,
-                    "exit": ret.returncode,
+                    "exit": code,
                     "client": arm,
                     "exception": (data.get("exception_info") or {}).get(
                         "exception_type"
@@ -286,6 +205,7 @@ def summarize(output):
         if not (
             entry["client"] == entry["metadata"]["client"] == arm
             and entry["success"]
+            and entry["metadata"].get("exit_code", 0) == 0
             and not entry["exception"]
             and not entry["exit"]
             and entry["marker"]
@@ -422,6 +342,7 @@ def main():
             }[options.policy]
             and (row.get("metadata") or {}).get("instruction_sha256")
             == hashlib.sha256(PROMPT.encode()).hexdigest()
+            and row["metadata"]["exit_code"] == 0
             and not row["exit"]
             and not row["exception"]
             and row["marker"]

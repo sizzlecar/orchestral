@@ -92,9 +92,64 @@ class MeteredTests(unittest.IsolatedAsyncioTestCase):
             patch.object(adapter, "docker") as docker,
         ):
             context = SimpleNamespace()
-            await agent.run("task", SimpleNamespace(), context)
+            await agent.run(
+                "task",
+                SimpleNamespace(
+                    exec=AsyncMock(return_value=SimpleNamespace(return_code=0))
+                ),
+                context,
+            )
             docker.assert_not_called()
             self.assertEqual(context.metadata["package_hosts"], [])
+
+    async def test_nonzero_client_exit_is_preserved_for_independent_grading(self):
+        agent = self.make()
+        agent.task, agent.network, agent.image = "task", "container:owned", "fixture"
+        agent.argv = ["binary"]
+        agent.variables["HOME"] = "/tmp/client"
+        env = SimpleNamespace(
+            exec=AsyncMock(return_value=SimpleNamespace(return_code=12))
+        )
+        context = SimpleNamespace()
+        with (
+            patch.object(adapter, "bridge", return_value=nullcontext()),
+            patch.object(adapter, "check_phase", return_value=[]),
+            patch.object(adapter, "pids", return_value={"init"}),
+        ):
+            await agent.run("instruction", env, context)
+        self.assertEqual(context.metadata["exit_code"], 12)
+        self.assertGreater(context.metadata["elapsed_ms"], 0)
+
+    async def test_service_handoff_requires_matching_locked_instructions_and_clean_exit(
+        self,
+    ):
+        agent = self.make()
+        agent.task, agent.network, agent.image = "task", "container:owned", "fixture"
+        agent.argv = ["binary"]
+        agent.variables["HOME"] = "/tmp/client"
+        agent.contract = {
+            "name": "kv-store-grpc",
+            "instruction_sha256": adapter.hashlib.sha256(b"run").hexdigest(),
+        }
+        env = SimpleNamespace(
+            exec=AsyncMock(return_value=SimpleNamespace(return_code=0))
+        )
+        with (
+            patch.object(adapter, "bridge", return_value=nullcontext()),
+            patch.object(adapter, "check_phase", return_value=phase_network.PACKAGES),
+            patch.object(
+                adapter, "pids", side_effect=[{"init"}, {"init", "server"}] * 2
+            ),
+        ):
+            with self.assertRaises(ValueError):
+                await agent.run("other", env, SimpleNamespace())
+            env.exec.assert_not_awaited()
+            context = SimpleNamespace()
+            await agent.run("run", env, context)
+            self.assertEqual(context.metadata["handoff_processes"], 1)
+            env.exec.return_value = SimpleNamespace(return_code=1)
+            with self.assertRaises(RuntimeError):
+                await agent.run("run", env, SimpleNamespace())
 
     async def test_cancellation_before_verification_and_no_network_for_orphans(self):
         for orphan in (False, True):
@@ -118,7 +173,11 @@ class MeteredTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(
                     RuntimeError if orphan else asyncio.CancelledError
                 ):
-                    await agent.run("do work", object(), SimpleNamespace())
+                    await agent.run(
+                        "do work",
+                        SimpleNamespace(exec=agent.exec_as_agent),
+                        SimpleNamespace(),
+                    )
                 cancel.assert_awaited_once()
                 if orphan:
                     docker.assert_not_called()
@@ -201,6 +260,32 @@ class MeteredTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cfg["agent"].pop("allowed_hosts"), phase_network.PACKAGES)
         self.assertEqual(cfg, tomllib.loads(original))
         self.assertEqual((fixture / "task.toml").read_text(), original)
+
+    def test_normal_verifier_network_does_not_qualify_a_service(self):
+        for name in phase_network.SERVICE_VERIFIERS:
+            fixture = self.root / name
+            fixture.mkdir()
+            (fixture / "task.toml").write_text("[agent]\n[verifier]\n[environment]\n")
+            for service in (False, True):
+                target = self.root / str(service) / name
+                prepared = phase_network.prepare(fixture, target, service=service)
+                path = self.root / "frozen.json"
+                path.write_text(
+                    json.dumps(
+                        {
+                            "task_dir": str(target),
+                            "name": name,
+                            "tree": prepared["built"],
+                        }
+                    )
+                )
+                if service:
+                    self.assertEqual(adapter.execution_contract(path)["name"], name)
+                else:
+                    with self.assertRaisesRegex(ValueError, "unqualified"):
+                        adapter.execution_contract(path)
+        with self.assertRaises(ValueError):
+            phase_network.service_policy("cancel-async-tasks")
 
     def test_reject_missing_or_duplicate_oracles(self):
         paths = []

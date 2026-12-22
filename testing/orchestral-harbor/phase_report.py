@@ -7,7 +7,7 @@ from pathlib import Path
 
 from harbor.publisher.packager import Packager
 
-from phase_network import archive_options, policy_for
+from phase_network import SERVICE_VERIFIERS, archive_options, policy_for, service_policy
 from qualification_report import check
 from qualify_terminal import oracle_exit, tree_hash
 from verifier_evidence import reference_tests
@@ -31,7 +31,7 @@ def failed_control(path, name):
     }
 
 
-def validate_lock(path, target, digest, cache=None):
+def validate_lock(path, target, digest, cache=None, *, clients=None):
     lock = read(path.with_name("lock.json"))
     config = read(path)["config"]
     environment = config["environment"]
@@ -63,7 +63,19 @@ def validate_lock(path, target, digest, cache=None):
         or environment["type"] != "docker"
         or environment["extra_allowed_hosts"]
         or environment["extra_docker_compose"]
-        or environment["mounts"]
+        or (environment["mounts"] or [])
+        != (
+            [
+                {
+                    "type": "bind",
+                    "source": str(clients),
+                    "target": "/opt/clients",
+                    "read_only": True,
+                }
+            ]
+            if clients
+            else []
+        )
         or environment["kwargs"]
         or environment["force_build"]
         or any(
@@ -98,7 +110,7 @@ def report(source, baseline, folders, variants, reserves=None):
     reserved = Path(__file__).with_name("terminal-reserve.json")
     replacements = read(reserved)[0]["tasks"]
     extra = {t["name"]: t for t in replacements}
-    rows, failures = [], []
+    rows, failures, pending = [], [], []
     seen = set()
     for root in folders:
         root = root.resolve()
@@ -107,6 +119,9 @@ def report(source, baseline, folders, variants, reserves=None):
             if name not in definitions and (not reserves or name not in extra):
                 raise ValueError("unexpected terminal task")
             policy = policy_for(name)
+            service = control.get("service") or {}
+            if service and service != service_policy(name):
+                raise ValueError("unexpected verifier or handoff policy")
             (build,) = [b for b in builds if b["built"] == control["source"]]
             trials = control["trials"]
             cache = control.get("verifier_cache")
@@ -136,9 +151,13 @@ def report(source, baseline, folders, variants, reserves=None):
                     }
                 )
                 continue
-            if (name, build["id"]) in seen:
+            if len(paths) < 3:
+                pending.append({"task": name, "trials": len(paths)})
+                continue
+            identity = (name, build["id"], bool(service))
+            if identity in seen:
                 raise ValueError("duplicate environment")
-            seen.add((name, build["id"]))
+            seen.add(identity)
             row = check(
                 source if name in definitions else reserves,
                 definitions.get(name) or extra[name],
@@ -146,6 +165,7 @@ def report(source, baseline, folders, variants, reserves=None):
                 {**build, "built": control["built"]},
                 paths,
                 policy=policy,
+                service=service,
             )
             row.update(
                 test_runs=reference_tests([path.parent for path in paths]),
@@ -153,9 +173,15 @@ def report(source, baseline, folders, variants, reserves=None):
                 source_build=control["source"],
                 lock_digest=digest,
                 verifier_cache=cache,
+                service=service,
+                eligible=bool(
+                    row["clean_execution"]
+                    and not row["variant"]
+                    and (name not in SERVICE_VERIFIERS or service)
+                ),
             )
             rows.append(row)
-    clean = {r["task"] for r in rows if r["clean_execution"] and not r["variant"]}
+    clean = {r["task"] for r in rows if r["eligible"]}
     slots = select_slots(definitions, replacements, clean)
     return {
         "reserve_sha256": hashlib.sha256(reserved.read_bytes()).hexdigest(),
@@ -166,6 +192,7 @@ def report(source, baseline, folders, variants, reserves=None):
         "clean_tasks": sorted(clean),
         "outstanding": sorted(definitions.keys() - slots.keys()),
         "failed_series": failures,
+        "pending_series": pending,
         "tasks": rows,
     }
 

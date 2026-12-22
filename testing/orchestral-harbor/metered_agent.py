@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
@@ -25,7 +26,8 @@ from harbor.environments.docker.docker import _sanitize_docker_compose_project_n
 from client_smoke import BINARIES, NODE, sha256
 from orchestral_harbor.agent import Orchestral
 from orchestral_harbor.process import ContainerProcess
-from phase_network import POLICIES
+from phase_network import POLICIES, SERVICE_VERIFIERS, policy_for, service_policy
+from qualify_terminal import tree_hash
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "orchestral-coding-eval" / "agents"))
@@ -109,6 +111,26 @@ def pids(task):
     return set(lines[1:])
 
 
+def execution_contract(path):
+    frozen = json.loads(Path(path).read_text())
+    task = Path(frozen["task_dir"]).resolve(strict=True)
+    if task.name != frozen["name"] or tree_hash(task) != frozen["tree"]:
+        raise ValueError("task changed after qualification")
+    config = tomllib.loads((task / "task.toml").read_text())
+    policies = {"agent": policy_for(task.name)}
+    if task.name in SERVICE_VERIFIERS:
+        policies.update(service_policy(task.name))
+    for phase in ("agent", "environment", "verifier"):
+        observed = {
+            k: v
+            for k, v in config[phase].items()
+            if k in ("network_mode", "allowed_hosts")
+        }
+        if observed != policies.get(phase, {}):
+            raise ValueError("unqualified network policy")
+    return frozen
+
+
 def check_endpoint(path):
     if (
         not path.is_socket()
@@ -168,7 +190,7 @@ class Metered(Orchestral):
     def name():
         return "metered-native"
 
-    def __init__(self, *args, clients, arm, endpoint, **kwargs):
+    def __init__(self, *args, clients, arm, endpoint, contract=None, **kwargs):
         if arm not in BINARIES or kwargs.get("credential_file"):
             raise ValueError("expected a known client without provider credentials")
         self.clients = Path(clients).resolve(strict=True)
@@ -186,6 +208,9 @@ class Metered(Orchestral):
             raise ValueError("expected the Responses meter")
         self.binary = ROOT + "/" + BINARIES[arm]
         self.binary_digest = sha256(self.clients / BINARIES[arm])
+        self.contract = execution_contract(contract) if contract else None
+        if self.contract and self.contract["clients"][arm] != self.binary_digest:
+            raise ValueError("wrong native binary")
         self.variables = {
             "OPENAI_API_KEY": "loopback-only",
             "PI_OFFLINE": "1",
@@ -204,6 +229,11 @@ class Metered(Orchestral):
         self.task, self.network, self.image = task_container(
             environment.session_id, self.clients
         )
+        if self.contract and (
+            self.image != self.contract["image"]
+            or not self.network.startswith("container:")
+        ):
+            raise ValueError("unexpected image or missing egress control")
         if not self.network.startswith("container:"):
             docker("network", "disconnect", self.network, self.task)
             if (
@@ -262,23 +292,41 @@ class Metered(Orchestral):
 
     async def run(self, instruction, environment, context):
         hosts = check_phase(self.network)
+        prompt = hashlib.sha256(instruction.encode()).hexdigest()
+        service = False
+        if self.contract:
+            task = self.contract["name"]
+            service = task in SERVICE_VERIFIERS
+            if prompt != self.contract["instruction_sha256"] or hosts != POLICIES.get(
+                task, []
+            ):
+                raise ValueError("prompt or active package policy drift")
+        elapsed, code = None, None
         before = pids(self.task)
         try:
             with bridge(self.task, self.endpoint):
                 process = ContainerProcess(self.environment_logs_dir / "owned-process")
                 try:
-                    await self.exec_as_agent(
-                        environment,
-                        self.command(instruction, process),
+                    started = time.monotonic_ns()
+                    # Preserve the actual CLI exit for grading independently
+                    # of the verifier's reward, even on a nonzero client exit.
+                    result = await environment.exec(
+                        command=self.command(instruction, process),
                         env=self.provider_env(),
                     )
+                    code = result.return_code
                 except asyncio.CancelledError:
                     await process.cancel(environment)
                     raise
+                finally:
+                    elapsed = (time.monotonic_ns() - started + 999999) // 1000000
         finally:
             # Re-enable dependency downloads only after the private relay is
             # gone and cancellation or normal exit has drained the task.
-            if pids(self.task) - before:
+            remaining = pids(self.task) - before
+            if remaining and not (
+                service and code == 0 and self.network.startswith("container:")
+            ):
                 raise RuntimeError("unconfirmed descendant cleanup, abort verification")
             # A shared Harbor sidecar can have an empty allowlist. Only
             # reconnect a network that install() disconnected ourselves.
@@ -293,7 +341,10 @@ class Metered(Orchestral):
                 if self.network.startswith("container:")
                 else "disconnected",
                 "usage_scope": "external meter only",
-                "instruction_sha256": hashlib.sha256(instruction.encode()).hexdigest(),
+                "instruction_sha256": prompt,
+                "exit_code": code,
+                "elapsed_ms": elapsed,
+                "handoff_processes": len(remaining),
             }
 
     def populate_context_post_run(self, context):

@@ -42,7 +42,7 @@ def consecutive(paths, task):
     return trials
 
 
-def check(source, definition, task, build, paths, *, policy=None):
+def check(source, definition, task, build, paths, *, policy=None, service=None):
     name = definition["name"]
     original = source / name
     if tree_hash(original) != definition["tree_sha256"]:
@@ -60,6 +60,8 @@ def check(source, definition, task, build, paths, *, policy=None):
     expected["environment"]["docker_image"] = image
     if policy:
         expected["agent"].update(policy)
+    for phase, fields in (service or {}).items():
+        expected[phase].update(fields)
     if config != expected:
         raise ValueError("changed task parameters")
     (info,) = json.loads(subprocess.check_output(["docker", "image", "inspect", image]))

@@ -22,6 +22,24 @@ POLICIES = {
     "log-summary-date-ranges": DEBIAN,
     "nginx-request-logging": DEBIAN,
 }
+# The public instructions require a running service at handoff. Keep
+# egress restricted until the container is removed, including verification.
+SERVICE_VERIFIERS = {
+    "kv-store-grpc": PACKAGES,
+    "nginx-request-logging": DEBIAN + PACKAGES + ["astral.sh", "releases.astral.sh"],
+}
+
+
+def service_policy(name):
+    if name not in SERVICE_VERIFIERS:
+        raise ValueError("no registered background service for this task")
+    return {
+        "environment": {"network_mode": "no-network"},
+        "verifier": {
+            "network_mode": "allowlist",
+            "allowed_hosts": SERVICE_VERIFIERS[name],
+        },
+    }
 
 
 def policy_for(name):
@@ -34,21 +52,31 @@ def policy_for(name):
     raise ValueError("unregistered task")
 
 
-def prepare(task, target):
+def prepare(task, target, service=False):
     policy = policy_for(task.name)
     shutil.copytree(task, target)
     path = target / "task.toml"
     raw = path.read_text()
     original = tomllib.loads(raw)
-    if "network_mode" in original["agent"] or "allowed_hosts" in original["agent"]:
-        raise ValueError("existing policy")
-    original["agent"].update(policy)
-    fields = "\n".join(f"{key} = {json.dumps(value)}" for key, value in policy.items())
-    updated = raw.replace("[agent]\n", f"[agent]\n{fields}\n")
+    updated = raw
+    extra = service_policy(task.name) if service else {}
+    for phase, settings in {"agent": policy, **extra}.items():
+        if {"network_mode", "allowed_hosts"} & original[phase].keys():
+            raise ValueError("existing policy")
+        original[phase].update(settings)
+        fields = "\n".join(
+            f"{key} = {json.dumps(value)}" for key, value in settings.items()
+        )
+        updated = updated.replace(f"[{phase}]\n", f"[{phase}]\n{fields}\n")
     if tomllib.loads(updated) != original:
         raise ValueError("unexpected resource or task change")
     path.write_text(updated)
-    return {"source": tree_hash(task), "built": tree_hash(target), "agent": policy}
+    return {
+        "source": tree_hash(task),
+        "built": tree_hash(target),
+        "agent": policy,
+        "service": extra,
+    }
 
 
 def harbor():
@@ -100,6 +128,7 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("tasks", type=Path, nargs="+")
     parser.add_argument("--verifier-cache", type=Path)
+    parser.add_argument("--service", action="store_true")
     args = parser.parse_args()
     extra, archives = archive_options(args.verifier_cache)
     root = args.output.resolve()
@@ -108,7 +137,7 @@ def main():
     for task in args.tasks:
         name = task.name
         target = root / "tasks" / name
-        info = results[name] = prepare(task, target)
+        info = results[name] = prepare(task, target, args.service)
         info["verifier_cache"] = archives
         trials = info["trials"] = []
         for rep in range(1, 4):
