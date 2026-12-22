@@ -85,7 +85,7 @@ impl Report {
                 "repairs_verified": self.attempts.iter().filter(|attempt| attempt.verification.as_ref().is_some_and(|v| v.passed)).count(),
                 "agent_wall_time_p95_ms": p95,
                 "per_task": per_task.into_iter().map(|(task, (attempts, passed))| serde_json::json!({"task": task, "attempts": attempts, "passed": passed})).collect::<Vec<_>>(),
-                "pass_rate": if self.attempts.is_empty() { None } else { Some(passed as f64 / self.attempts.len() as f64) },
+                "pass_rate": if self.attempts.is_empty() || self.attempts.len() != self.planned_attempts || counts.contains_key("infrastructure_error") { None } else { Some(passed as f64 / self.planned_attempts as f64) },
                 "validated_tasks": self.validations.iter().filter(|v| v["valid"] == true).count(),
                 "note": "Controlled seeded regressions in one repository; validation runs are not agent task successes. Cost and human corrections are unknown unless measured."
             }),

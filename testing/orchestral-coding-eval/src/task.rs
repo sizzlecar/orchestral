@@ -42,13 +42,14 @@ pub struct Check {
     pub package: String,
     pub target: String,
     pub filter: String,
-    pub expected_tests: Vec<String>,
+    pub fail_to_pass: Vec<String>,
+    pub pass_to_pass: Vec<String>,
 }
 
 impl Suite {
     pub fn load() -> Result<Self> {
         let suite: Self = serde_json::from_str(CATALOG)?;
-        ensure!(suite.version == 1, "unsupported task catalog version");
+        ensure!(suite.version == 2, "unsupported task catalog version");
         ensure!(
             suite.base_commit.len() == 40
                 && suite.base_commit.bytes().all(|c| c.is_ascii_hexdigit()),
@@ -78,7 +79,19 @@ impl Suite {
                 );
             }
             for check in &task.checks {
-                ensure!(!check.expected_tests.is_empty(), "empty expected test list");
+                ensure!(
+                    !check.fail_to_pass.is_empty() && !check.pass_to_pass.is_empty(),
+                    "{} needs both repair and regression checks",
+                    task.id
+                );
+                let mut names = BTreeSet::new();
+                for name in check.fail_to_pass.iter().chain(&check.pass_to_pass) {
+                    ensure!(
+                        !name.trim().is_empty() && names.insert(name),
+                        "{} has an empty or overlapping test name",
+                        task.id
+                    );
+                }
                 ensure!(
                     check.target == "lib" || check.target.starts_with("test:"),
                     "unsupported verifier target"
@@ -114,10 +127,20 @@ impl Task {
 
     pub fn user_prompt(&self) -> String {
         format!(
-            "{}\n\nKeep existing user changes. Limit production changes to: {}. Preserve existing tests, manifests and documentation. Do not stage, commit, publish, or discard user changes. Run relevant tests and report their actual results and anything left unverified.",
+            "{}\n\nKeep existing user changes. Edit only the following files: {}. Leave tests (including embedded tests), manifests and documentation unchanged. Do not create new files, stage, commit, publish, or discard user changes. Run relevant tests and report their actual results and anything left unverified.",
             self.prompt,
             self.paths().into_iter().collect::<Vec<_>>().join(", ")
         )
+    }
+
+    pub fn prompts(&self) -> Vec<String> {
+        let prompt = self.user_prompt();
+        if self.inspect_first {
+            vec![format!("{prompt}\n\nFor this first turn, inspect and explain the cause only. Do not edit or stage any file yet; wait for my next message."),
+                 "Proceed with the repair and relevant verification, keeping all constraints from my previous message.".into()]
+        } else {
+            vec![prompt]
+        }
     }
 }
 

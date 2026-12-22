@@ -71,9 +71,68 @@ impl Repository {
         })
     }
 
+    /// Build only from the pinned source. Strip every workspace crate before
+    /// giving agents or graders a private, writable copy of third-party builds.
+    pub fn prepare_dependencies(&self, tasks: &[&Task], seconds: u64) -> Result<()> {
+        let metadata = cargo(&self.verifier)
+            .args(["metadata", "--no-deps", "--format-version", "1"])
+            .output()?;
+        ensure!(
+            metadata.status.success(),
+            "cannot enumerate workspace packages"
+        );
+        let metadata: serde_json::Value = serde_json::from_slice(&metadata.stdout)?;
+        let packages = metadata["packages"].as_array().context("no packages")?;
+        let mut build = cargo(&self.verifier);
+        build.args(["test", "--no-run", "--lib"]);
+        for name in tasks
+            .iter()
+            .flat_map(|task| &task.checks)
+            .map(|c| &c.package)
+            .collect::<BTreeSet<_>>()
+        {
+            build.args(["-p", name]);
+        }
+        let logs = self.archive.with_file_name("prebuild");
+        ensure!(
+            crate::process::run(&mut build, &logs, seconds)?.success(),
+            "dependency build failed, see {}",
+            logs.display()
+        );
+        let mut strip = cargo(&self.verifier);
+        strip.arg("clean");
+        for package in packages {
+            strip.args([
+                "-p",
+                package["name"].as_str().context("missing package name")?,
+            ]);
+        }
+        ensure!(
+            crate::process::run(&mut strip, &logs.join("strip"), seconds)?.success(),
+            "failed to remove workspace artifacts"
+        );
+        fs::rename(self.verifier.join("target"), self.dependencies())?;
+        Ok(())
+    }
+
+    pub fn dependencies(&self) -> PathBuf {
+        self.archive.with_file_name("dependencies")
+    }
+
     pub fn reset_verifier(&self) -> Result<()> {
-        for (path, source) in &self.original {
-            write_changed(&self.verifier.join(path), source)?;
+        fs::remove_dir_all(&self.verifier)?;
+        extract(&self.archive, &self.verifier)?;
+        let extra = self.verifier.join(EXTRA_PATH);
+        if extra.parent().is_some_and(Path::is_dir) {
+            fs::write(extra, EXTRA_TESTS)?;
+        }
+        self.copy_dependencies(&self.verifier)
+    }
+
+    pub fn copy_dependencies(&self, root: &Path) -> Result<()> {
+        let source = self.dependencies();
+        if source.is_dir() {
+            copy_tree(&source, &root.join("target"))?;
         }
         Ok(())
     }
@@ -120,6 +179,66 @@ impl Repository {
         }
         Ok(())
     }
+}
+
+pub fn cargo(root: &Path) -> Command {
+    let mut command = Command::new("cargo");
+    command
+        .current_dir(root)
+        .args(["--locked", "--offline"])
+        .env_clear()
+        .env("CARGO_INCREMENTAL", "0")
+        .env("CARGO_TERM_COLOR", "never")
+        .env("CARGO_TARGET_DIR", root.join("target"));
+    for name in [
+        "PATH",
+        "HOME",
+        "TMPDIR",
+        "TMP",
+        "TEMP",
+        "LANG",
+        "USER",
+        "RUSTUP_HOME",
+        "RUSTUP_TOOLCHAIN",
+        "CARGO_HOME",
+        "CARGO_BUILD_JOBS",
+        "CARGO_PROFILE_DEV_DEBUG",
+        "CARGO_PROFILE_TEST_DEBUG",
+        "SystemRoot",
+        "USERPROFILE",
+    ] {
+        if let Some(value) = std::env::var_os(name) {
+            command.env(name, value);
+        }
+    }
+    command
+}
+
+fn copy_tree(source: &Path, destination: &Path) -> Result<()> {
+    // APFS clonefile shares unchanged blocks, never writable inodes.
+    #[cfg(target_os = "macos")]
+    if Command::new("/bin/cp")
+        .arg("-cRp")
+        .arg(source)
+        .arg(destination)
+        .status()?
+        .success()
+    {
+        return Ok(());
+    }
+    fs::create_dir_all(destination)?;
+    for entry in fs::read_dir(source)? {
+        let entry = entry?;
+        let path = destination.join(entry.file_name());
+        let kind = entry.file_type()?;
+        if kind.is_dir() {
+            copy_tree(&entry.path(), &path)?;
+        } else {
+            ensure!(kind.is_file(), "unexpected dependency artifact");
+            fs::copy(entry.path(), path)?;
+        }
+    }
+    Ok(())
 }
 
 pub struct Candidate {
@@ -231,6 +350,27 @@ pub fn default_config(root: &Path, path: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dependency_copies_cannot_modify_the_snapshot_or_one_another() {
+        let root =
+            std::env::temp_dir().join(format!("coding-eval-copies-{}", uuid::Uuid::new_v4()));
+        let original = root.join("base");
+        fs::create_dir_all(original.join("deps")).unwrap();
+        let file = "deps/data";
+        fs::write(original.join(file), "base").unwrap();
+        for name in ["candidate", "verifier"] {
+            copy_tree(&original, &root.join(name)).unwrap();
+        }
+        fs::write(root.join("candidate").join(file), "modified").unwrap();
+        for name in ["base", "verifier"] {
+            assert_eq!(
+                fs::read_to_string(root.join(name).join(file)).unwrap(),
+                "base"
+            );
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn protected_dirty_files_and_ignored_documents_are_checked() {

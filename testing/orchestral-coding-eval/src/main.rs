@@ -37,8 +37,9 @@ enum Operation {
         #[command(flatten)]
         options: Options,
         /// Explicit agent invocation JSON; arguments are executed without a shell.
-        #[arg(long)]
-        agent_config: PathBuf,
+        /// Repeat to run paired clients in rotating order, one report per client.
+        #[arg(long, required = true)]
+        agent_config: Vec<PathBuf>,
         #[arg(long, default_value_t = 3, value_parser = clap::value_parser!(u32).range(1..))]
         repetitions: u32,
     },
@@ -61,6 +62,9 @@ struct Options {
     /// Keep candidate workspaces in addition to patches, logs and reports.
     #[arg(long)]
     keep_workspaces: bool,
+    /// Start every agent with an independent copy of the same third-party Cargo dependencies.
+    #[arg(long)]
+    warm_dependencies: bool,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -79,26 +83,34 @@ fn main() -> Result<()> {
                 println!("{}\t{}\t{}", task.id, task.category, task.prompt);
             }
         }
-        Operation::Validate(options) => evaluate(&suite, options, None, 0)?,
+        Operation::Validate(options) => evaluate(&suite, options, &[], 0)?,
         Operation::Run {
             options,
             agent_config,
             repetitions,
         } => {
-            let mut agent: Agent = serde_json::from_slice(&fs::read(agent_config)?)?;
-            ensure!(
-                !agent.name.trim().is_empty() && !agent.model.trim().is_empty(),
-                "agent and model identities are required"
-            );
-            ensure!(
-                agent.argv.iter().any(|arg| arg.contains("{prompt}")),
-                "agent argv must contain {{prompt}}"
-            );
-            ensure!(!agent.argv.is_empty(), "empty agent argv");
-            agent.argv[0] = resolve_executable(&agent.argv[0])?
-                .to_string_lossy()
-                .into_owned();
-            evaluate(&suite, options, Some(agent), repetitions)?;
+            let mut agents = Vec::new();
+            for path in agent_config {
+                let mut agent: Agent = serde_json::from_slice(&fs::read(path)?)?;
+                ensure!(
+                    !agent.name.trim().is_empty() && !agent.model.trim().is_empty(),
+                    "agent and model identities are required"
+                );
+                ensure!(
+                    agent.argv.iter().any(|arg| arg.contains("{prompt}")),
+                    "agent argv must contain {{prompt}}"
+                );
+                ensure!(!agent.argv.is_empty(), "empty agent argv");
+                agent.argv[0] = resolve_executable(&agent.argv[0])?
+                    .to_string_lossy()
+                    .into_owned();
+                ensure!(
+                    agents.iter().all(|other: &Agent| other.name != agent.name),
+                    "duplicate agent name"
+                );
+                agents.push(agent);
+            }
+            evaluate(&suite, options, &agents, repetitions)?;
         }
     }
     Ok(())
@@ -128,18 +140,15 @@ fn resolve_executable(program: &str) -> Result<PathBuf> {
     Ok(resolved)
 }
 
-fn evaluate(suite: &Suite, options: Options, agent: Option<Agent>, repetitions: u32) -> Result<()> {
+fn evaluate(suite: &Suite, options: Options, agents: &[Agent], repetitions: u32) -> Result<()> {
     let tasks = suite.select(&options.task)?;
-    if tasks.iter().any(|task| task.inspect_first) && agent.is_some() {
-        ensure!(
-            agent
-                .as_ref()
-                .unwrap()
-                .argv
-                .iter()
-                .any(|arg| arg.contains("{session_id}")),
-            "continuation tasks require {{session_id}} in agent argv"
-        );
+    if tasks.iter().any(|task| task.inspect_first) {
+        for agent in agents {
+            ensure!(
+                agent.argv.iter().any(|arg| arg.contains("{session_id}")),
+                "continuation tasks require {{session_id}} in agent argv"
+            );
+        }
     }
     let root = fs::canonicalize(&options.repo)?;
     let output = options.output.clone().unwrap_or_else(|| {
@@ -150,99 +159,128 @@ fn evaluate(suite: &Suite, options: Options, agent: Option<Agent>, repetitions: 
     eprintln!("Evaluation artifacts: {}", output.display());
     let rustc = Command::new("rustc").arg("--version").output()?;
     ensure!(rustc.status.success(), "rustc unavailable");
-    let mut report = Report {
-        schema_version: 1,
-        mode: if agent.is_some() {
-            "agent"
-        } else {
-            "validation"
-        }
-        .into(),
-        base_commit: suite.base_commit.clone(),
-        suite_digest: digest(format!("{}{}", task::CATALOG, workspace::EXTRA_TESTS).as_bytes()),
-        agent: agent.as_ref().map(|agent| {
-            json!({
-                "name": agent.name, "model": agent.model,
-                "invocation_digest": digest(&serde_json::to_vec(agent).unwrap()),
-                "binary_digest": fs::read(&agent.argv[0]).ok().map(|bytes| digest(&bytes)),
-            })
-        }),
-        rustc: String::from_utf8(rustc.stdout)?.trim().to_owned(),
-        execution: json!({
-            "agent_timeout_secs_per_turn": options.timeout_secs,
-            "verification_timeout_secs_per_command": options.verify_timeout_secs,
-            "runner_binary_digest": digest(&fs::read(std::env::current_exe()?)?),
-        }),
-        planned_attempts: tasks.len() * repetitions as usize,
-        attempts: Vec::new(),
-        validations: Vec::new(),
-    };
-    report.save(&output)?;
     let repository = Repository::prepare(&root, &output, &suite.base_commit, &tasks)?;
     let config = output.join("agent-config.yaml");
     workspace::default_config(&repository.verifier, &config)?;
-    report.execution["orchestral_config_digest"] = digest(&fs::read(&config)?).into();
+    repository.prepare_dependencies(&tasks, options.verify_timeout_secs)?;
+    let mut reports = Vec::new();
+    for index in 0..agents.len().max(1) {
+        let agent = agents.get(index);
+        let directory = if agents.len() > 1 {
+            let dir = output.join(format!("client-{index}"));
+            fs::create_dir(&dir)?;
+            dir
+        } else {
+            output.clone()
+        };
+        let mut report = Report {
+            schema_version: 2,
+            mode: if agent.is_some() {
+                "agent"
+            } else {
+                "validation"
+            }
+            .into(),
+            base_commit: suite.base_commit.clone(),
+            suite_digest: digest(&serde_json::to_vec(&(
+                task::CATALOG,
+                workspace::EXTRA_TESTS,
+                suite.tasks.iter().map(Task::prompts).collect::<Vec<_>>(),
+            ))?),
+            agent: agent.as_ref().map(|agent| {
+                json!({
+                    "name": agent.name, "model": agent.model,
+                    "invocation_digest": digest(&serde_json::to_vec(agent).unwrap()),
+                    "binary_digest": fs::read(&agent.argv[0]).ok().map(|bytes| digest(&bytes)),
+                })
+            }),
+            rustc: std::str::from_utf8(&rustc.stdout)?.trim().to_owned(),
+            execution: json!({
+                "agent_timeout_secs_per_turn": options.timeout_secs,
+                "verification_timeout_secs_per_command": options.verify_timeout_secs,
+                "runner_binary_digest": digest(&fs::read(std::env::current_exe()?)?),
+                "tasks": tasks.iter().map(|task| &task.id).collect::<Vec<_>>(),
+                "repetitions": repetitions,
+                "warm_dependencies": options.warm_dependencies,
+            }),
+            planned_attempts: tasks.len() * repetitions as usize,
+            attempts: Vec::new(),
+            validations: Vec::new(),
+        };
+        report.execution["orchestral_config_digest"] = digest(&fs::read(&config)?).into();
+        report.execution["client_order"] =
+            json!(agents.iter().map(|a| &a.name).collect::<Vec<_>>());
+        report.save(&directory)?;
+        reports.push((directory, report));
+    }
     let mut invalid = false;
-    for task in tasks {
+    for (task_index, task) in tasks.iter().copied().enumerate() {
         let task_output = output.join(&task.id);
         fs::create_dir(&task_output)?;
         eprintln!("{}: validating reference and regression", task.id);
         let baseline = validate_task(&repository, task, &task_output, options.verify_timeout_secs);
         let valid = baseline.as_ref().is_ok_and(|value| value["valid"] == true);
-        report.validations.push(match baseline {
+        let validation = match baseline {
             Ok(value) => value,
             Err(error) => json!({"task": task.id, "valid": false, "error": format!("{error:#}")}),
-        });
-        report.save(&output)?;
+        };
+        for (directory, report) in &mut reports {
+            report.validations.push(validation.clone());
+            report.save(directory)?;
+        }
         if !valid {
             eprintln!("{}: INVALID TASK (see validation logs)", task.id);
             invalid = true;
             continue;
         }
-        let Some(agent) = &agent else {
-            continue;
-        };
         for repetition in 1..=repetitions {
-            let directory = task_output.join(format!("attempt-{repetition}"));
-            fs::create_dir(&directory)?;
-            let mut attempt = Attempt {
-                task: task.id.clone(),
-                category: task.category.clone(),
-                repetition,
-                status: "infrastructure_error".into(),
-                turns: Vec::new(),
-                violations: Vec::new(),
-                verification: None,
-                error: None,
-                model_usage: None,
-                cost: None,
-                human_corrections: None,
-            };
-            if let Err(error) = run_attempt(
-                &repository,
-                task,
-                agent,
-                &config,
-                &directory,
-                &options,
-                &mut attempt,
-            ) {
-                attempt.status = "infrastructure_error".into();
-                attempt.error = Some(format!("{error:#}"));
-            }
-            eprintln!("{} attempt {}: {}", task.id, repetition, attempt.status);
-            report::write_json(&directory.join("result.json"), &attempt)?;
-            report.attempts.push(attempt);
-            report.save(&output)?;
-            if !options.keep_workspaces && directory.join("workspace").exists() {
-                fs::remove_dir_all(directory.join("workspace"))?;
+            for index in client_order(agents.len(), task_index, repetition) {
+                let agent = &agents[index];
+                let (client_dir, report) = &mut reports[index];
+                let directory = client_dir
+                    .join(&task.id)
+                    .join(format!("attempt-{repetition}"));
+                fs::create_dir_all(&directory)?;
+                eprintln!("{}: {} attempt {}", task.id, agent.name, repetition);
+                let mut attempt = Attempt {
+                    task: task.id.clone(),
+                    category: task.category.clone(),
+                    repetition,
+                    status: "infrastructure_error".into(),
+                    turns: Vec::new(),
+                    violations: Vec::new(),
+                    verification: None,
+                    error: None,
+                    model_usage: None,
+                    cost: None,
+                    human_corrections: None,
+                };
+                if let Err(error) = run_attempt(
+                    &repository,
+                    task,
+                    agent,
+                    &config,
+                    &directory,
+                    &options,
+                    &mut attempt,
+                ) {
+                    attempt.status = "infrastructure_error".into();
+                    attempt.error = Some(format!("{error:#}"));
+                }
+                eprintln!("{} attempt {}: {}", task.id, repetition, attempt.status);
+                report::write_json(&directory.join("result.json"), &attempt)?;
+                report.attempts.push(attempt);
+                report.save(client_dir)?;
+                if !options.keep_workspaces && directory.join("workspace").exists() {
+                    fs::remove_dir_all(directory.join("workspace"))?;
+                }
             }
         }
     }
-    report.save(&output)?;
     // Build products and pinned source are reproducible; keep the much smaller
     // patches, exact checks and process logs as the default evidence.
     fs::remove_dir_all(&repository.verifier)?;
+    fs::remove_dir_all(repository.dependencies())?;
     fs::remove_file(&repository.archive)?;
     ensure!(
         !invalid,
@@ -250,15 +288,25 @@ fn evaluate(suite: &Suite, options: Options, agent: Option<Agent>, repetitions: 
         output.display()
     );
     ensure!(
-        report
-            .attempts
-            .iter()
-            .all(|attempt| attempt.status == "passed"),
+        reports.iter().all(
+            |(_, report)| report.attempts.len() == report.planned_attempts
+                && report
+                    .attempts
+                    .iter()
+                    .all(|attempt| attempt.status == "passed")
+        ),
         "one or more agent attempts failed: {}",
         output.display()
     );
-    println!("Results: {}", output.join("summary.json").display());
+    for (directory, _) in reports {
+        println!("Results: {}", directory.join("summary.json").display());
+    }
     Ok(())
+}
+
+// Rotate the first client across both task and repetition, independently of outcomes.
+fn client_order(count: usize, task: usize, repetition: u32) -> impl Iterator<Item = usize> {
+    (0..count).map(move |i| (task + repetition as usize - 1 + i) % count)
 }
 
 fn validate_task(
@@ -274,6 +322,7 @@ fn validate_task(
         &output.join("reference"),
         seconds,
     )?;
+    repository.reset_verifier()?;
     repository.seed(&repository.verifier, task)?;
     let regression = verify::verify(
         task,
@@ -281,9 +330,8 @@ fn validate_task(
         &output.join("regression"),
         seconds,
     )?;
-    repository.reset_verifier()?;
     Ok(
-        json!({"task": task.id, "valid": reference.passed && regression.assertion_failure,
+        json!({"task": task.id, "valid": reference.passed && regression.matches_seed(),
         "reference": reference, "regression": regression}),
     )
 }
@@ -299,15 +347,12 @@ fn run_attempt(
     attempt: &mut Attempt,
 ) -> Result<()> {
     let candidate = repository.candidate(&directory.join("workspace"), task)?;
+    if options.warm_dependencies {
+        repository.copy_dependencies(&candidate.root)?;
+    }
     let session = uuid::Uuid::new_v4().to_string();
     fs::create_dir(directory.join("home"))?;
-    let prompt = task.user_prompt();
-    let prompts = if task.inspect_first {
-        vec![format!("{prompt}\n\nFor this first turn, inspect and explain the cause only. Do not edit or stage any file yet; wait for my next message."),
-             "Proceed with the repair and relevant verification, keeping all constraints from my previous message.".into()]
-    } else {
-        vec![prompt]
-    };
+    let prompts = task.prompts();
     for (index, prompt) in prompts.iter().enumerate() {
         let args = render_args(&agent.argv, &candidate.root, config, &session, prompt);
         let mut command = Command::new(&args[0]);
@@ -395,6 +440,17 @@ mod tests {
     use super::*;
 
     #[test]
+    fn paired_clients_rotate_without_dropping_attempts() {
+        let order = |task, repetition| client_order(3, task, repetition).collect::<Vec<_>>();
+        assert_eq!(order(0, 1), [0, 1, 2]);
+        assert_eq!(order(0, 2), [1, 2, 0]);
+        assert_eq!(order(1, 2), [2, 0, 1]);
+        assert_eq!(order(1, 3), [0, 1, 2]);
+        assert_eq!(client_order(1, 2, 5).collect::<Vec<_>>(), [0]);
+        assert_eq!(client_order(0, 0, 1).count(), 0);
+    }
+
+    #[test]
     fn prompts_are_one_literal_argument_not_shell_code() {
         let prompt = "Fix `code`; $(touch forbidden)\nretain Chinese 中文";
         let args = render_args(
@@ -450,7 +506,8 @@ mod tests {
                 package: "grading-fixture".into(),
                 target: "lib".into(),
                 filter: "tests::independent_result".into(),
-                expected_tests: vec!["tests::independent_result".into()],
+                fail_to_pass: vec!["tests::independent_result".into()],
+                pass_to_pass: vec![],
             }],
         };
         let repository = Repository {
@@ -465,6 +522,7 @@ mod tests {
             timeout_secs: 10,
             verify_timeout_secs: 60,
             keep_workspaces: false,
+            warm_dependencies: false,
         };
         for (name, script, expected, verified, inspect_first) in [
             (

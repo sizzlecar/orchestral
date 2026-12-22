@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "base_commit": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
   "description": "Twenty seeded regressions in pinned Orchestral production code. This is a controlled repository repair suite, not historical issue or cross-repository coverage. Two tasks span separate CLI processes with an inspect-only first turn.",
   "tasks": [
@@ -20,8 +20,10 @@
           "package": "orchestral-core",
           "target": "lib",
           "filter": "model_retry::tests",
-          "expected_tests": [
-            "model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors",
+          "fail_to_pass": [
+            "model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors"
+          ],
+          "pass_to_pass": [
             "model_retry::tests::invalid_delay_configuration_is_rejected"
           ]
         }
@@ -44,8 +46,10 @@
           "package": "orchestral-core",
           "target": "lib",
           "filter": "model_retry::tests",
-          "expected_tests": [
-            "model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors",
+          "fail_to_pass": [
+            "model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors"
+          ],
+          "pass_to_pass": [
             "model_retry::tests::invalid_delay_configuration_is_rejected"
           ]
         }
@@ -68,9 +72,11 @@
           "package": "orchestral-core",
           "target": "lib",
           "filter": "model_retry::tests",
-          "expected_tests": [
-            "model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors",
+          "fail_to_pass": [
             "model_retry::tests::invalid_delay_configuration_is_rejected"
+          ],
+          "pass_to_pass": [
+            "model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors"
           ]
         }
       ]
@@ -92,8 +98,11 @@
           "package": "orchestral-project-instructions-fs",
           "target": "test:discovery",
           "filter": "fallback_names_cannot_escape_the_instruction_directory",
-          "expected_tests": [
+          "fail_to_pass": [
             "fallback_names_cannot_escape_the_instruction_directory"
+          ],
+          "pass_to_pass": [
+            "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
           ]
         }
       ]
@@ -115,8 +124,11 @@
           "package": "orchestral-project-instructions-fs",
           "target": "test:discovery",
           "filter": "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
-          "expected_tests": [
+          "fail_to_pass": [
             "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back"
+          ],
+          "pass_to_pass": [
+            "fallback_names_cannot_escape_the_instruction_directory"
           ]
         }
       ]
@@ -138,8 +150,11 @@
           "package": "orchestral-project-instructions-fs",
           "target": "test:discovery",
           "filter": "non_git_workspace_does_not_inherit_unrelated_parent_instructions",
-          "expected_tests": [
+          "fail_to_pass": [
             "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+          ],
+          "pass_to_pass": [
+            "fallback_names_cannot_escape_the_instruction_directory"
           ]
         }
       ]
@@ -161,8 +176,11 @@
           "package": "orchestral-project-instructions-fs",
           "target": "test:discovery",
           "filter": "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
-          "expected_tests": [
+          "fail_to_pass": [
             "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back"
+          ],
+          "pass_to_pass": [
+            "fallback_names_cannot_escape_the_instruction_directory"
           ]
         }
       ]
@@ -194,8 +212,10 @@
           "package": "orchestral-project-instructions-fs",
           "target": "test:coding_eval_contract",
           "filter": "",
-          "expected_tests": [
-            "overlapping_workspaces_load_each_source_once",
+          "fail_to_pass": [
+            "overlapping_workspaces_load_each_source_once"
+          ],
+          "pass_to_pass": [
             "aggregate_instruction_bytes_are_bounded",
             "zero_instruction_budget_is_invalid"
           ]
@@ -219,8 +239,12 @@
           "package": "orchestral-cli",
           "target": "lib",
           "filter": "tui::editor::tests",
-          "expected_tests": [
+          "fail_to_pass": [
             "tui::editor::tests::edits_combining_marks_and_emoji_as_complete_graphemes"
+          ],
+          "pass_to_pass": [
+            "tui::editor::tests::line_and_word_edits_preserve_other_lines",
+            "tui::editor::tests::vertical_motion_uses_display_columns_and_history_restores_draft"
           ]
         }
       ]
@@ -242,8 +266,12 @@
           "package": "orchestral-cli",
           "target": "lib",
           "filter": "tui::editor::tests",
-          "expected_tests": [
+          "fail_to_pass": [
             "tui::editor::tests::edits_combining_marks_and_emoji_as_complete_graphemes"
+          ],
+          "pass_to_pass": [
+            "tui::editor::tests::line_and_word_edits_preserve_other_lines",
+            "tui::editor::tests::vertical_motion_uses_display_columns_and_history_restores_draft"
           ]
         }
       ]
@@ -265,8 +293,12 @@
           "package": "orchestral-cli",
           "target": "lib",
           "filter": "tui::editor::tests",
-          "expected_tests": [
+          "fail_to_pass": [
             "tui::editor::tests::line_and_word_edits_preserve_other_lines"
+          ],
+          "pass_to_pass": [
+            "tui::editor::tests::edits_combining_marks_and_emoji_as_complete_graphemes",
+            "tui::editor::tests::vertical_motion_uses_display_columns_and_history_restores_draft"
           ]
         }
       ]
@@ -288,8 +320,12 @@
           "package": "orchestral-cli",
           "target": "lib",
           "filter": "tui::editor::tests",
-          "expected_tests": [
+          "fail_to_pass": [
             "tui::editor::tests::vertical_motion_uses_display_columns_and_history_restores_draft"
+          ],
+          "pass_to_pass": [
+            "tui::editor::tests::edits_combining_marks_and_emoji_as_complete_graphemes",
+            "tui::editor::tests::line_and_word_edits_preserve_other_lines"
           ]
         }
       ]
@@ -311,8 +347,12 @@
           "package": "orchestral-cli",
           "target": "lib",
           "filter": "tui::editor::tests",
-          "expected_tests": [
+          "fail_to_pass": [
             "tui::editor::tests::vertical_motion_uses_display_columns_and_history_restores_draft"
+          ],
+          "pass_to_pass": [
+            "tui::editor::tests::edits_combining_marks_and_emoji_as_complete_graphemes",
+            "tui::editor::tests::line_and_word_edits_preserve_other_lines"
           ]
         }
       ]
@@ -334,8 +374,11 @@
           "package": "orchestral-cli",
           "target": "lib",
           "filter": "tui::menu::tests",
-          "expected_tests": [
+          "fail_to_pass": [
             "tui::menu::tests::prefix_and_exact_path_matches_precede_fuzzy_matches"
+          ],
+          "pass_to_pass": [
+            "tui::regression::refreshing_files_preserves_the_selected_path_when_earlier_entries_are_added"
           ]
         }
       ]
@@ -357,8 +400,11 @@
           "package": "orchestral-cli",
           "target": "lib",
           "filter": "tui::viewport::tests",
-          "expected_tests": [
+          "fail_to_pass": [
             "tui::viewport::tests::anchor_survives_growth_above_and_below_and_width_changes"
+          ],
+          "pass_to_pass": [
+            "tui::render::tests::auto_scroll_keeps_newest_running_input_and_completed_answer_visible"
           ]
         }
       ]
@@ -380,8 +426,11 @@
           "package": "orchestral-cli",
           "target": "lib",
           "filter": "tui::text::tests",
-          "expected_tests": [
+          "fail_to_pass": [
             "tui::text::tests::control_sequences_cannot_clear_the_screen_or_change_the_clipboard"
+          ],
+          "pass_to_pass": [
+            "tui::render::tests::completed_assistant_markdown_is_presented_without_raw_control_markers"
           ]
         }
       ]
@@ -403,8 +452,11 @@
           "package": "orchestral-cli",
           "target": "lib",
           "filter": "tui::regression",
-          "expected_tests": [
+          "fail_to_pass": [
             "tui::regression::submitted_answers_ignore_stale_requests_and_extra_enter_preserves_the_draft"
+          ],
+          "pass_to_pass": [
+            "tui::regression::pending_question_preserves_draft_and_treats_slash_as_answer"
           ]
         }
       ]
@@ -426,8 +478,11 @@
           "package": "orchestral-cli",
           "target": "lib",
           "filter": "tui::regression",
-          "expected_tests": [
+          "fail_to_pass": [
             "tui::regression::approvals_require_one_submission_and_a_rejection_allows_explicit_retry"
+          ],
+          "pass_to_pass": [
+            "tui::regression::pending_question_preserves_draft_and_treats_slash_as_answer"
           ]
         }
       ]
@@ -449,8 +504,11 @@
           "package": "orchestral-runtime",
           "target": "lib",
           "filter": "tools::builtin::patch_parser::tests",
-          "expected_tests": [
+          "fail_to_pass": [
             "tools::builtin::patch_parser::tests::applies_multiple_unique_hunks_and_preserves_final_newline"
+          ],
+          "pass_to_pass": [
+            "tools::builtin::patch_parser::tests::rejects_ambiguous_or_missing_context"
           ]
         }
       ]
@@ -477,10 +535,12 @@
           "package": "orchestral-project-instructions-fs",
           "target": "test:coding_eval_contract",
           "filter": "",
-          "expected_tests": [
-            "overlapping_workspaces_load_each_source_once",
+          "fail_to_pass": [
             "aggregate_instruction_bytes_are_bounded",
             "zero_instruction_budget_is_invalid"
+          ],
+          "pass_to_pass": [
+            "overlapping_workspaces_load_each_source_once"
           ]
         }
       ]

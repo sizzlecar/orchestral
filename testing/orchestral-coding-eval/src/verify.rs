@@ -1,12 +1,11 @@
 use std::fs;
 use std::path::Path;
-use std::process::Command;
 
 use anyhow::Result;
 use serde::Serialize;
 
 use crate::process::{run, ProcessResult};
-use crate::task::Task;
+use crate::task::{Check, Task};
 
 #[derive(Debug, Serialize)]
 pub struct Verification {
@@ -18,36 +17,47 @@ pub struct Verification {
 #[derive(Debug, Serialize)]
 pub struct CheckResult {
     pub process: ProcessResult,
-    pub expected_tests: Vec<String>,
+    pub fail_to_pass: Vec<String>,
+    pub pass_to_pass: Vec<String>,
     pub missing_tests: Vec<String>,
     pub failed_tests: Vec<String>,
+}
+
+impl Verification {
+    /// A seed must fail every designated repair test and keep every control green.
+    pub fn matches_seed(&self) -> bool {
+        !self.commands.is_empty()
+            && self.commands.iter().all(|result| {
+                result.process.exit_code == Some(101)
+                    && !result.process.timed_out
+                    && !result.process.output_limit
+                    && !result.fail_to_pass.is_empty()
+                    && result.failed_tests == result.fail_to_pass
+                    && result.missing_tests == result.fail_to_pass
+            })
+    }
 }
 
 pub fn verify(task: &Task, workspace: &Path, output: &Path, seconds: u64) -> Result<Verification> {
     let mut commands = Vec::new();
     for (index, check) in task.checks.iter().enumerate() {
         let logs = output.join(index.to_string());
-        let mut command = Command::new("cargo");
-        command.args(["test", "--offline", "--locked", "-p", &check.package]);
+        let mut command = crate::workspace::cargo(workspace);
+        command.args(["test", "-p", &check.package]);
         if check.target == "lib" {
             command.arg("--lib");
         } else {
             command.args(["--test", check.target.strip_prefix("test:").unwrap()]);
         }
+        let cases = check.fail_to_pass.iter().chain(&check.pass_to_pass);
         command
             .arg(&check.filter)
             .args(["--", "--test-threads=1"])
-            .current_dir(workspace)
-            .env("CARGO_INCREMENTAL", "0")
-            .env("CARGO_TERM_COLOR", "never")
-            .env_remove("RUSTFLAGS")
-            .env_remove("RUSTDOCFLAGS")
-            .env_remove("RUSTC_WRAPPER")
-            .env_remove("RUSTC_WORKSPACE_WRAPPER")
-            .env_remove("CARGO_TARGET_DIR");
+            // Keep the original module-wide coverage and also select cross-module controls.
+            .args(cases.filter(|name| !name.contains(&check.filter)));
         let process = run(&mut command, &logs, seconds)?;
         let stdout = fs::read_to_string(logs.join("stdout.txt"))?;
-        commands.push(classify(process, &check.expected_tests, &stdout));
+        commands.push(classify(process, check, &stdout));
     }
     Ok(Verification {
         passed: commands
@@ -60,9 +70,10 @@ pub fn verify(task: &Task, workspace: &Path, output: &Path, seconds: u64) -> Res
     })
 }
 
-fn classify(process: ProcessResult, expected: &[String], stdout: &str) -> CheckResult {
+fn classify(process: ProcessResult, check: &Check, stdout: &str) -> CheckResult {
+    let expected = check.fail_to_pass.iter().chain(&check.pass_to_pass);
     let missing_tests = expected
-        .iter()
+        .clone()
         .filter(|name| {
             !stdout
                 .lines()
@@ -70,18 +81,24 @@ fn classify(process: ProcessResult, expected: &[String], stdout: &str) -> CheckR
         })
         .cloned()
         .collect();
-    let failed_tests = expected
-        .iter()
-        .filter(|name| {
-            stdout
-                .lines()
-                .any(|line| line == format!("test {name} ... FAILED"))
-        })
-        .cloned()
-        .collect();
+    let mut failed_tests = stdout
+        .lines()
+        .filter_map(|line| line.strip_prefix("test ")?.strip_suffix(" ... FAILED"))
+        .map(str::to_owned)
+        .collect::<Vec<_>>();
+    // Include unexpected failures in broad module filters, independent of
+    // the order in which libtest happens to print the cases.
+    failed_tests.sort_by_key(|name| {
+        check
+            .fail_to_pass
+            .iter()
+            .position(|n| n == name)
+            .unwrap_or(usize::MAX)
+    });
     CheckResult {
         process,
-        expected_tests: expected.to_vec(),
+        fail_to_pass: check.fail_to_pass.clone(),
+        pass_to_pass: check.pass_to_pass.clone(),
         missing_tests,
         failed_tests,
     }
@@ -102,7 +119,13 @@ mod tests {
 
     #[test]
     fn zero_selected_tests_and_compile_errors_are_not_successful_checks() {
-        let names = vec!["independent_check".into()];
+        let names = Check {
+            package: "fixture".into(),
+            target: "lib".into(),
+            filter: String::new(),
+            fail_to_pass: vec!["independent_check".into()],
+            pass_to_pass: vec![],
+        };
         assert_eq!(
             classify(process(0), &names, "running 0 tests\ntest result: ok.")
                 .missing_tests
@@ -119,7 +142,34 @@ mod tests {
         );
         assert_eq!(
             classify(process(101), &names, "test independent_check ... FAILED\n").failed_tests,
-            names
+            names.fail_to_pass
         );
+    }
+
+    #[test]
+    fn seed_requires_all_failures_and_a_passing_control() {
+        let check = Check {
+            package: "fixture".into(),
+            target: "lib".into(),
+            filter: String::new(),
+            fail_to_pass: vec!["one".into(), "two".into()],
+            pass_to_pass: vec!["control".into()],
+        };
+        let matches = |log: &str| {
+            Verification {
+                passed: false,
+                assertion_failure: true,
+                commands: vec![classify(process(101), &check, log)],
+            }
+            .matches_seed()
+        };
+        let failures = "test one ... FAILED\ntest two ... FAILED\n";
+        assert!(matches(&format!("{failures}test control ... ok")));
+        assert!(!matches(failures));
+        assert!(!matches(&format!("{failures}test control ... FAILED")));
+        assert!(!matches(&format!(
+            "{failures}test control ... ok\ntest extra ... FAILED"
+        )));
+        assert!(!matches("test one ... FAILED\ntest control ... ok"));
     }
 }
