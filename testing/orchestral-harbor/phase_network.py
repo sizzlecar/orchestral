@@ -1,6 +1,7 @@
-"""Prepare an allowlisted agent phase and run Harbor using mirrored pinned base images."""
+"""Restrict the agent phase and run Harbor using mirrored pinned base images."""
 
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
@@ -9,7 +10,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-from qualify_terminal import tree_hash
+from qualify_terminal import oracle_exit, tree_hash
 
 PACKAGES = ["pypi.org", "files.pythonhosted.org"]
 SOURCES = ["github.com", "codeload.github.com"]
@@ -22,17 +23,23 @@ POLICIES = {
 }
 
 
+def policy_for(name):
+    if name in POLICIES:
+        return {"network_mode": "allowlist", "allowed_hosts": POLICIES[name]}
+    suite = json.loads(Path(__file__).with_name("terminal-tasks.json").read_text())
+    if name not in {t["name"] for t in suite[0]["tasks"]}:
+        raise ValueError("unregistered task")
+    return {"network_mode": "no-network"}
+
+
 def prepare(task, target):
-    name = task.name
-    if name not in POLICIES:
-        raise ValueError("no package downloads configured")
+    policy = policy_for(task.name)
     shutil.copytree(task, target)
     path = target / "task.toml"
     raw = path.read_text()
     original = tomllib.loads(raw)
     if "network_mode" in original["agent"] or "allowed_hosts" in original["agent"]:
         raise ValueError("existing policy")
-    policy = {"network_mode": "allowlist", "allowed_hosts": POLICIES[name]}
     original["agent"].update(policy)
     fields = "\n".join(f"{key} = {json.dumps(value)}" for key, value in policy.items())
     updated = raw.replace("[agent]\n", f"[agent]\n{fields}\n")
@@ -67,11 +74,32 @@ def harbor():
         app()
 
 
+def archive_options(cache):
+    if cache is None:
+        return [], None
+    from verifier_cache import ARCHIVES, verify_cache
+
+    cache = cache.resolve(strict=True)
+    verify_cache(cache)
+    module = Path(__file__).with_name("verifier_cache.py")
+    return [
+        "--verifier",
+        "verifier_cache:CachedDownloads",
+        "--verifier-kwarg",
+        f"cache={cache}",
+    ], {
+        "files": ARCHIVES,
+        "module_sha256": hashlib.sha256(module.read_bytes()).hexdigest(),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("tasks", type=Path, nargs="+")
+    parser.add_argument("--verifier-cache", type=Path)
     args = parser.parse_args()
+    extra, archives = archive_options(args.verifier_cache)
     root = args.output.resolve()
     root.mkdir()
     results = {}
@@ -79,6 +107,7 @@ def main():
         name = task.name
         target = root / "tasks" / name
         info = results[name] = prepare(task, target)
+        info["verifier_cache"] = archives
         trials = info["trials"] = []
         for rep in range(1, 4):
             job = f"{name}-{rep}"
@@ -104,6 +133,7 @@ def main():
                         root / "jobs",
                         "--job-name",
                         job,
+                        *extra,
                     ],
                     stdout=log,
                     stderr=log,
@@ -118,7 +148,20 @@ def main():
                 and (data.get("verifier_result") or {}).get("rewards")
                 == {"reward": 1.0}
             )
-            trials.append({"job": job, "pass": ok})
+            code = (
+                oracle_exit(paths[0])
+                if len(paths) == 1 and (paths[0].parent / "agent/oracle.txt").is_file()
+                else None
+            )
+            ok = ok and code == 0
+            trials.append(
+                {
+                    "job": job,
+                    "pass": ok,
+                    "oracle_exit": code,
+                    "reward": (data.get("verifier_result") or {}).get("rewards"),
+                }
+            )
             print(job, ok, flush=True)
             (root / "controls.json").write_text(json.dumps(results, indent=2))
             if not ok:

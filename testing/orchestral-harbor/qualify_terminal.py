@@ -35,7 +35,7 @@ OEWN_URL = "https://huggingface.co/datasets/pimpalgaonkar/terminalbench-sqlite-d
 OEWN_SHA256 = "89eab7555b6b86a74b8e0ee5a7db7beec0b2575a45cd2b22fe132eae79f5ad5a"
 
 
-def build(source, output, task, pin=None, cached_oewn=None):
+def build(source, output, task, pin=None, cached_oewn=None, apt_pins=()):
     name = task["name"]
     original = source / name
     target = output / "tasks" / name
@@ -54,7 +54,10 @@ def build(source, output, task, pin=None, cached_oewn=None):
             raise ValueError("unexpected database source")
         with (env / "oewn.sqlite").open("xb") as dest:
             dest.write(cached_oewn.read_bytes())
-        if hashlib.sha256((env / "oewn.sqlite").read_bytes()).hexdigest() != OEWN_SHA256:
+        if (
+            hashlib.sha256((env / "oewn.sqlite").read_bytes()).hexdigest()
+            != OEWN_SHA256
+        ):
             raise ValueError("cached database differs from the pinned LFS object")
         pinned = pinned.replace(fetch, "COPY oewn.sqlite /app/oewn.sqlite")
     if pin:
@@ -65,6 +68,18 @@ def build(source, output, task, pin=None, cached_oewn=None):
         pinned += (
             f"\nRUN echo '{pin}' > /opt/evaluation-constraints.txt\n"
             "ENV PIP_CONSTRAINT=/opt/evaluation-constraints.txt\n"
+        )
+    if apt_pins:
+        if not all(
+            re.fullmatch(r"[a-z0-9][a-z0-9.+-]+=[0-9][a-zA-Z0-9.:~+-]*", item)
+            for item in apt_pins
+        ) or len({item.split("=")[0] for item in apt_pins}) != len(apt_pins):
+            raise ValueError("expected unique versioned Debian packages")
+        pinned += (
+            "\nRUN apt-get update && DEBIAN_FRONTEND=noninteractive "
+            "apt-get install -y --no-install-recommends "
+            + " ".join(apt_pins)
+            + " && rm -rf /var/lib/apt/lists/*\n"
         )
     config = target / "task.toml"
     old = tomllib.loads(config.read_text())
@@ -101,6 +116,7 @@ def build(source, output, task, pin=None, cached_oewn=None):
     result = {
         "cached_oewn_sha256": OEWN_SHA256 if cached_oewn else None,
         "pip_pin": pin,
+        "apt_pins": list(apt_pins),
         "image": tag,
         "id": metadata["Id"],
         "base": BASES[base],
@@ -109,6 +125,15 @@ def build(source, output, task, pin=None, cached_oewn=None):
     }
     (output / f"{name}.image.json").write_text(json.dumps(result, indent=2))
     return target
+
+
+def oracle_exit(result):
+    # Harbor 0.22 only creates exit-code.txt for non-zero script exits.
+    agent = result.parent / "agent"
+    if not (agent / "oracle.txt").is_file():
+        raise ValueError("missing Oracle execution log")
+    code = agent / "exit-code.txt"
+    return int(code.read_text()) if code.is_file() else 0
 
 
 def oracle(harbor, output, path, job):
@@ -141,9 +166,12 @@ def oracle(harbor, output, path, job):
     ok = not data.get("exception_info") and (data.get("verifier_result") or {}).get(
         "rewards"
     ) == {"reward": 1.0}
+    code = oracle_exit(result)
     return {
         "job": job,
-        "pass": ok,
+        "pass": ok and code == 0,
+        "oracle_exit": code,
+        "reward": (data.get("verifier_result") or {}).get("rewards"),
         "result": hashlib.sha256(result.read_bytes()).hexdigest(),
     }
 
@@ -159,6 +187,7 @@ def main():
         help="one explicit dependency pin for a separate environment variant",
     )
     parser.add_argument("--cached-oewn", type=Path)
+    parser.add_argument("--apt-pin", action="append", default=[])
     parser.add_argument("--build-only", action="store_true")
     args = parser.parse_args()
     tasks = json.loads(Path(__file__).with_name("terminal-tasks.json").read_text())[0][
@@ -168,7 +197,7 @@ def main():
         parser.error("unknown task")
     if args.cached_oewn and args.task != ["query-optimize"]:
         parser.error("--cached-oewn requires --task query-optimize")
-    if args.pip_pin and len(args.task or []) != 1:
+    if (args.pip_pin or args.apt_pin) and len(args.task or []) != 1:
         parser.error("a pinned environment must select exactly one task")
     output = args.output.resolve()
     output.mkdir()
@@ -179,7 +208,9 @@ def main():
             continue
         entry = results[name] = {"trials": [], "qualified": False}
         try:
-            target = build(args.source, output, task, args.pip_pin, args.cached_oewn)
+            target = build(
+                args.source, output, task, args.pip_pin, args.cached_oewn, args.apt_pin
+            )
             entry["built"] = True
             if not args.build_only:
                 for i in range(1, 4):

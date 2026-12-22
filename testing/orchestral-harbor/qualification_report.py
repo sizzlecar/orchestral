@@ -9,7 +9,7 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 
-from qualify_terminal import tree_hash
+from qualify_terminal import oracle_exit, tree_hash
 
 
 def receipt(path, task):
@@ -22,6 +22,7 @@ def receipt(path, task):
     ):
         raise ValueError(f"unqualified {task}")
     return {
+        "oracle_exit": oracle_exit(path),
         "start": data["started_at"],
         "end": data["finished_at"],
         "reward": data["verifier_result"]["rewards"]["reward"],
@@ -41,7 +42,7 @@ def consecutive(paths, task):
     return trials
 
 
-def check(source, definition, task, build, paths):
+def check(source, definition, task, build, paths, *, policy=None):
     name = definition["name"]
     original = source / name
     if tree_hash(original) != definition["tree_sha256"]:
@@ -57,6 +58,8 @@ def check(source, definition, task, build, paths):
     expected = tomllib.loads((original / "task.toml").read_text())
     image = config["environment"]["docker_image"]
     expected["environment"]["docker_image"] = image
+    if policy:
+        expected["agent"].update(policy)
     if config != expected:
         raise ValueError("changed task parameters")
     (info,) = json.loads(subprocess.check_output(["docker", "image", "inspect", image]))
@@ -72,12 +75,14 @@ def check(source, definition, task, build, paths):
         build = dict(**expected_build, base=None, pip_pin=None)
     if any(build[key] != value for key, value in expected_build.items()):
         raise ValueError(f"build drift for {name}")
+    trials = consecutive(paths, name)
     return {
         "task": name,
         "environment": build,
-        "variant": bool(build.get("pip_pin")),
+        "variant": bool(build.get("pip_pin") or build.get("apt_pins")),
+        "clean_execution": all(t["oracle_exit"] == 0 for t in trials),
         "verifier_sha256": tree_hash(task / "tests"),
-        "trials": consecutive(paths, name),
+        "trials": trials,
     }
 
 

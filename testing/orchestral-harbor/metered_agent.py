@@ -94,6 +94,8 @@ def check_phase(network):
         "allowlist: /opt/egress-sidecar/allowlist.txt",
     ]:
         raise RuntimeError("expected active agent-phase network restrictions")
+    if lines[2:] == ["(empty: deny all controlled TCP egress)"]:
+        return []
     hosts = [line.split()[-1] for line in lines[2:]]
     if hosts not in POLICIES.values():
         raise RuntimeError("unexpected package host list")

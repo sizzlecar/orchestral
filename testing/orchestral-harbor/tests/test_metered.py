@@ -144,6 +144,17 @@ class MeteredTests(unittest.IsolatedAsyncioTestCase):
             "mode: controlled egress\nallowlist: /opt/egress-sidecar/allowlist.txt\n"
         )
         packages = "1 pypi.org\n2 files.pythonhosted.org"
+        with patch.object(
+            adapter,
+            "docker",
+            return_value=prefix + "(empty: deny all controlled TCP egress)",
+        ):
+            self.assertEqual(adapter.check_phase("container:net"), [])
+        self.assertEqual(
+            phase_network.policy_for("query-optimize"), {"network_mode": "no-network"}
+        )
+        with self.assertRaises(ValueError):
+            phase_network.policy_for("not-a-task")
         with patch.object(adapter, "docker", return_value=prefix + packages):
             self.assertEqual(
                 adapter.check_phase("container:net"), phase_network.PACKAGES
@@ -176,6 +187,9 @@ class MeteredTests(unittest.IsolatedAsyncioTestCase):
 
     def test_reject_missing_or_duplicate_oracles(self):
         paths = []
+        agent = self.root / "agent"
+        agent.mkdir()
+        (agent / "oracle.txt").write_text("done")
         for i in range(3):
             path = self.root / f"{i}.json"
             data = {
@@ -188,6 +202,9 @@ class MeteredTests(unittest.IsolatedAsyncioTestCase):
             path.write_text(json.dumps(data))
             paths.append(path)
         self.assertEqual(len(qualification_report.consecutive(paths, "case")), 3)
+        (agent / "exit-code.txt").write_text("127")
+        rows = qualification_report.consecutive(paths, "case")
+        self.assertEqual({(r["reward"], r["oracle_exit"]) for r in rows}, {(1, 127)})
         for bad in [paths[:2], [*paths[:2], paths[0]]]:
             with self.assertRaises(ValueError):
                 qualification_report.consecutive(bad, "case")

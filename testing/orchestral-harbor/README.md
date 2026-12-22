@@ -176,3 +176,29 @@ The adapter checks the single Compose service and read-only client mount, discon
 To test the Harbor package allowlist with the same synthetic task, add `--packages`. The adapter inspects the Docker Compose network owner and checks the active Harbor policy before launching a client. This needs the Harbor 0.22 network helper images. The local launcher uses their upstream digests through a registry mirror, without changing the installed Harbor code. Reconcile local receipts with `python terminal_probe.py summarize "$new_results_dir"`. This checks response identities, estimated charges, the copied file, the marker and the instruction digest before export.
 
 For the three package-dependent tasks run `python phase_network.py NEW_OUTPUT TASK_PATH [TASK_PATH ...]` on the Docker host against qualified task copies. Each new copy changes only the agent-phase network policy. PyPI, the Git source and Debian are enabled only for the corresponding reference programs. The verifier keeps its original network settings. Use these same copies and policy when comparing agents. Keep a failed or incomplete control out of the main table.
+
+### Restricted reference controls and download failures
+
+For the five remaining tasks, `phase_network.py` sets Harbor's agent phase to `no-network`. Use the exact task copy for subsequent trials. For all eight tasks keep the verifier settings and original timeouts. A positive reference needs three consecutive rewards of 1 and a clean Oracle exit in each trial. Harbor 0.22 records a nonzero script exit in `agent/exit-code.txt` even when the reward is 1. The launcher and receipt checker also require an Oracle log. A modified dependency set is reported separately.
+
+The stock ARM64 git-multibranch build lacks tmux. The Oracle's final command exits 127. To test the impact of adding the missing tool, build an explicitly labeled alternate image.
+
+```sh
+python qualify_terminal.py orchestral-terminal arm-git-tmux --task git-multibranch \
+  --apt-pin libevent-core-2.1-7t64=2.1.12-stable-9ubuntu2.3 \
+  --apt-pin libutempter0=1.2.1-3build1 --apt-pin tmux=3.4-1ubuntu0.3 --build-only
+```
+
+On this host the verifier occasionally failed to download the upstream uv or Python release before running any tests. For a separate transport check pass `--verifier-cache PATH` to `phase_network.py`. Place only the following unmodified upstream archives in PATH, keeping the relative paths in `verifier_cache.ARCHIVES`. The fixed SHA-256 values come from the [uv release checksum](https://github.com/astral-sh/uv/releases/download/0.9.5/uv-aarch64-unknown-linux-gnu.tar.gz.sha256) and [Python release checksums](https://github.com/astral-sh/python-build-standalone/releases/download/20251014/SHA256SUMS).
+
+- [uv 0.9.5](https://github.com/astral-sh/uv/releases/download/0.9.5/uv-aarch64-unknown-linux-gnu.tar.gz)
+- [CPython 3.13.9](https://github.com/astral-sh/python-build-standalone/releases/download/20251014/cpython-3.13.9%2B20251014-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz)
+
+The verifier adapter uploads these files only after agent exit and sets the upstream installer's download location and uv's Python mirror for that verification. It invokes Harbor's normal verifier with the original tests, reward parsing and deadlines. Other packaging traffic still depends on the network. Match this mode for all compared clients of a given task.
+
+Reconcile the original ARM64 build manifest and the restricted series using the same private workspace on the host that holds the Docker images. Include failed series. Supply metadata for each new build with `--variant`. An interrupted series, a missing lock, a modified package or a changed resource setting cannot establish qualification.
+
+```sh
+python phase_report.py orchestral-terminal receipts.json net-1 net-2 net-tmux net-tmux-2 net-cached-2 \
+  --variant arm-git-tmux/git-multibranch.image.json > restricted.json
+```

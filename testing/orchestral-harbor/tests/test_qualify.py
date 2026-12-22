@@ -44,6 +44,18 @@ class QualificationTest(unittest.TestCase):
                 builder.build(self.root, self.out, self.meta, cached_oewn=self.asset)
             docker.assert_not_called()
 
+    def test_missing_execution_log_is_not_a_clean_oracle(self):
+        with self.assertRaisesRegex(ValueError, "missing Oracle"):
+            builder.oracle_exit(self.root / "result.json")
+
+    def test_versioned_package_override_cannot_inject_build_commands(self):
+        with patch.object(builder.subprocess, "run") as docker:
+            with self.assertRaisesRegex(ValueError, "versioned Debian"):
+                builder.build(
+                    self.root, self.out, self.meta, apt_pins=["tmux=3.4 && date"]
+                )
+            docker.assert_not_called()
+
     def test_only_fixed_numeric_package_versions_accepted(self):
         with patch.object(builder.subprocess, "run") as docker:
             with self.assertRaisesRegex(ValueError, "numeric"):
