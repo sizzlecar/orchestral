@@ -103,6 +103,7 @@ pub(super) fn stage_interrupted_model_recovery(
             )
             .await?;
         }
+        effect_guard::record_lost_processes(&inner, &stored.registration.request).await?;
         checkpoint_store
             .append(
                 &confirmation_run_id,

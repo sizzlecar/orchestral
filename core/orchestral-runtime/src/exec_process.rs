@@ -251,6 +251,8 @@ struct PipeSession {
     stderr: Arc<SharedOutput>,
     stop_readers: CancellationToken,
     process_group_id: Option<u32>,
+    #[cfg(unix)]
+    group_guard: AsyncMutex<Option<Child>>,
     #[cfg(windows)]
     job: crate::windows_process_job::ProcessJob,
 }
@@ -272,7 +274,8 @@ impl PipeSession {
             .stdout(std::process::Stdio::piped())
             .stderr(std::process::Stdio::piped())
             .kill_on_drop(true);
-        isolate_process_group(&mut command, spec.backend_starts_new_session);
+        #[cfg(unix)]
+        let group_guard = supervise_process_group(&mut command, spec.backend_starts_new_session)?;
         let mut child = command
             .spawn()
             .map_err(|error| ExecProcessError::Io(error.to_string()))?;
@@ -290,6 +293,12 @@ impl PipeSession {
                 )));
             }
         };
+        #[cfg(unix)]
+        let process_group_id = group_guard
+            .as_ref()
+            .and_then(Child::id)
+            .or_else(|| child.id());
+        #[cfg(not(unix))]
         let process_group_id = child.id();
         let stdin = child.stdin.take();
         let stdout = child
@@ -312,6 +321,8 @@ impl PipeSession {
             stderr: stderr_buffer,
             stop_readers,
             process_group_id,
+            #[cfg(unix)]
+            group_guard: AsyncMutex::new(group_guard),
             #[cfg(windows)]
             job,
         }))
@@ -856,6 +867,17 @@ impl ProcessSupervisor {
         if let Ok(mut sessions) = self.sessions.lock() {
             sessions.remove(&(run_id.clone(), session_id));
         }
+        // A normal, fully drained exit may have intentionally left a
+        // detached background job. Disarm the guard before closing its pipe.
+        #[cfg(unix)]
+        if let ManagedProcess::Pipe(process) = &session.process {
+            if let Some(mut guard) = process.group_guard.lock().await.take() {
+                if let Some(mut input) = guard.stdin.take() {
+                    let _ = input.write_all(b"\n").await;
+                }
+                let _ = guard.wait().await;
+            }
+        }
         if let ManagedProcess::Pty { process_id } = session.process {
             let pty = self.pty.clone();
             let run_id = run_id.clone();
@@ -1033,20 +1055,43 @@ fn exit_status_code(status: &ExitStatus) -> i32 {
     status.code().unwrap_or(-1)
 }
 
+/// Start the group leader before the command. The only writer of its private
+/// pipe belongs to this Host. Even SIGKILL closes that writer, so the leader
+/// can stop its own group without looking up a potentially reused PID.
+/// No command text, workspace directory, or user environment enters the guard.
 #[cfg(unix)]
-fn isolate_process_group(command: &mut Command, backend_starts_new_session: bool) {
-    if !backend_starts_new_session {
-        command.process_group(0);
+fn supervise_process_group(
+    command: &mut Command,
+    backend_starts_new_session: bool,
+) -> Result<Option<Child>, ExecProcessError> {
+    if backend_starts_new_session {
+        // Bubblewrap creates a new session and sets --die-with-parent.
+        return Ok(None);
     }
+    let guard = Command::new("/bin/sh")
+        .args(["-c", "IFS= read -r line || kill -KILL 0"])
+        .env_clear()
+        .current_dir("/")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .process_group(0)
+        .spawn()
+        .map_err(|error| {
+            ExecProcessError::Io(format!("could not supervise exec group: {error}"))
+        })?;
+    let group = guard
+        .id()
+        .and_then(|id| i32::try_from(id).ok())
+        .ok_or_else(|| ExecProcessError::Io("exec group leader has no process ID".to_owned()))?;
+    command.process_group(group);
+    Ok(Some(guard))
 }
-
-#[cfg(not(unix))]
-fn isolate_process_group(_command: &mut Command, _backend_starts_new_session: bool) {}
 
 #[cfg(unix)]
 fn terminate_process_group(process_group_id: Option<u32>) {
     if let Some(process_group_id) = process_group_id.filter(|id| *id <= i32::MAX as u32) {
-        // SAFETY: the child is the leader of a fresh process group/session.
+        // SAFETY: the guard or sandbox owns a dedicated process group.
         unsafe {
             libc::kill(-(process_group_id as i32), libc::SIGKILL);
         }

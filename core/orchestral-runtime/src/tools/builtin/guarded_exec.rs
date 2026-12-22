@@ -24,6 +24,8 @@ use crate::tools::shell_sandbox::{sandbox_command, SandboxNetworkAccess, ShellSa
 
 use super::support::canonical_roots;
 
+pub(crate) const EXEC_COMMAND_ID: &str = "orchestral/exec_command/v2";
+pub(crate) const WRITE_STDIN_ID: &str = "orchestral/write_stdin/v2";
 pub const GUARDED_EXEC_SANDBOX_PROFILE: &str = "orchestral.exec_command.v1";
 const DEFAULT_SANDBOX_PERMISSION: &str = "use_default";
 const REQUIRE_ESCALATED_PERMISSION: &str = "require_escalated";
@@ -964,7 +966,7 @@ fn build_exec_command_descriptor(
         properties.remove("justification");
     }
     ToolDescriptor {
-        tool_id: ToolId::new("orchestral/exec_command/v2"),
+        tool_id: ToolId::new(EXEC_COMMAND_ID),
         model_schema: ModelToolSchema {
             name: "exec_command".to_owned(),
             description: format!("{}{} {}", if sandboxed_execution_enabled && !host_execution_available {
@@ -1023,7 +1025,7 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
     apply_exec_restriction(&mut restriction);
     let effect_scopes = restricted_exec_effects(&restriction);
     ToolDescriptor {
-        tool_id: ToolId::new("orchestral/write_stdin/v2"),
+        tool_id: ToolId::new(WRITE_STDIN_ID),
         model_schema: ModelToolSchema {
             name: "write_stdin".to_owned(),
             description: concat!(

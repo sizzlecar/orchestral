@@ -962,6 +962,7 @@ const RECOVERY_SKILL_INSTRUCTIONS: &str =
     "RECOVERY SKILL: preserve the durable load result exactly once.";
 
 struct ApprovalLoopModel {
+    batch: bool,
     rounds: AtomicUsize,
     expect_allowed: bool,
 }
@@ -2237,45 +2238,48 @@ impl ModelBackend for ApprovalLoopModel {
         let round = self.rounds.fetch_add(1, Ordering::SeqCst);
         let request_id = request.request_id;
         if round == 0 {
-            return Ok(Box::pin(stream::iter([
-                Ok(ModelStreamEvent {
-                    request_id: request_id.clone(),
-                    event_id: ModelEventId::new("approval-tool-start"),
-                    sequence: 1,
-                    payload: ModelEvent::ToolCallStart {
-                        call_id: ModelToolCallId::new("approval-echo-call"),
-                        name: "echo".to_owned(),
+            let mut events = Vec::new();
+            for id in ["approval-echo-call", "unstarted-echo"]
+                .into_iter()
+                .take(if self.batch { 2 } else { 1 })
+            {
+                for payload in [
+                    ModelEvent::ToolCallStart {
+                        call_id: ModelToolCallId::new(id),
+                        name: "echo".into(),
                         extensions: Default::default(),
                     },
-                }),
-                Ok(ModelStreamEvent {
-                    request_id: request_id.clone(),
-                    event_id: ModelEventId::new("approval-tool-arguments"),
-                    sequence: 2,
-                    payload: ModelEvent::ToolCallArgumentsDelta {
-                        call_id: ModelToolCallId::new("approval-echo-call"),
-                        delta: r#"{"value":"approved value"}"#.to_owned(),
+                    ModelEvent::ToolCallArgumentsDelta {
+                        call_id: ModelToolCallId::new(id),
+                        delta: r#"{"value":"approved value"}"#.into(),
                     },
-                }),
-                Ok(ModelStreamEvent {
-                    request_id: request_id.clone(),
-                    event_id: ModelEventId::new("approval-tool-end"),
-                    sequence: 3,
-                    payload: ModelEvent::ToolCallEnd {
-                        call_id: ModelToolCallId::new("approval-echo-call"),
+                    ModelEvent::ToolCallEnd {
+                        call_id: ModelToolCallId::new(id),
                     },
-                }),
-                Ok(ModelStreamEvent {
-                    request_id,
-                    event_id: ModelEventId::new("approval-tool-finish"),
-                    sequence: 4,
-                    payload: ModelEvent::Finish {
-                        reason: ModelFinishReason::ToolCalls,
-                    },
-                }),
-            ])));
+                ] {
+                    let sequence = events.len() as u64 + 1;
+                    events.push(Ok(ModelStreamEvent {
+                        request_id: request_id.clone(),
+                        event_id: ModelEventId::new(format!("approval-tool-{sequence}")),
+                        sequence,
+                        payload,
+                    }));
+                }
+            }
+            events.push(Ok(ModelStreamEvent {
+                request_id,
+                event_id: ModelEventId::new("approval-tool-finish"),
+                sequence: events.len() as u64 + 1,
+                payload: ModelEvent::Finish {
+                    reason: ModelFinishReason::ToolCalls,
+                },
+            }));
+            return Ok(Box::pin(stream::iter(events)));
         }
-
+        if self.batch {
+            assert!(request.messages.iter().any(|message| message.content.iter().any(|item| matches!(item,
+                ModelContent::ToolResult {call_id,result,is_error:true} if call_id.as_str()=="unstarted-echo" && result["code"]=="batch_interrupted"))));
+        }
         assert!(request.messages.iter().any(|message| {
             message.role == ModelRole::Tool
                 && message.content.iter().any(|content| match content {
@@ -4035,15 +4039,22 @@ async fn committed_input_tool_exchange_recovers_before_private_loop_boundary() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn durable_pending_approval_reattaches_to_a_replacement_provider() {
-    run_pending_approval_recovery(true).await;
+    run_pending_approval_recovery(true, false).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn durable_pending_approval_can_be_denied_after_recovery() {
-    run_pending_approval_recovery(false).await;
+    run_pending_approval_recovery(false, false).await;
 }
 
-async fn run_pending_approval_recovery(allow: bool) {
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn interrupted_batch_reattaches_only_the_open_approval() {
+    for allow in [true, false] {
+        run_pending_approval_recovery(allow, true).await;
+    }
+}
+
+async fn run_pending_approval_recovery(allow: bool, batch: bool) {
     const SIGNING_KEY: &[u8] = b"0123456789abcdef0123456789abcdef";
     let run_id = RunId::new("pending-approval-recovery-run");
     let session_id = AgentSessionId::new("pending-approval-recovery-session");
@@ -4070,6 +4081,7 @@ async fn run_pending_approval_recovery(allow: bool) {
             Arc::new(ApprovalLoopModel {
                 rounds: AtomicUsize::new(0),
                 expect_allowed: allow,
+                batch,
             }),
             config.clone(),
             durable_approval_runtime(SIGNING_KEY, &bounds, effect_journal.clone(), tool.clone()),
@@ -4153,6 +4165,7 @@ async fn run_pending_approval_recovery(allow: bool) {
     let replacement_model = Arc::new(ApprovalLoopModel {
         rounds: AtomicUsize::new(1),
         expect_allowed: allow,
+        batch,
     });
     let replacement_provider = Arc::new(
         InternalGenericAgentProvider::new_with_tools_approval_and_session_journal(
@@ -4324,6 +4337,7 @@ async fn run_accepted_approval_recovery(allow: bool) {
             Arc::new(ApprovalLoopModel {
                 rounds: AtomicUsize::new(0),
                 expect_allowed: allow,
+                batch: false,
             }),
             config.clone(),
             durable_approval_runtime(SIGNING_KEY, &bounds, effect_journal.clone(), tool.clone()),
@@ -4444,6 +4458,7 @@ async fn run_accepted_approval_recovery(allow: bool) {
     let replacement_model = Arc::new(ApprovalLoopModel {
         rounds: AtomicUsize::new(1),
         expect_allowed: allow,
+        batch: false,
     });
     let replacement_provider = Arc::new(
         InternalGenericAgentProvider::new_with_tools_approval_and_session_journal(
@@ -4562,6 +4577,7 @@ async fn run_durable_approval_resolution_recovery(allow: bool) {
             Arc::new(ApprovalLoopModel {
                 rounds: AtomicUsize::new(0),
                 expect_allowed: allow,
+                batch: false,
             }),
             config.clone(),
             durable_approval_runtime(SIGNING_KEY, &bounds, effect_journal.clone(), tool.clone()),
@@ -4703,6 +4719,7 @@ async fn run_durable_approval_resolution_recovery(allow: bool) {
     let replacement_model = Arc::new(ApprovalLoopModel {
         rounds: AtomicUsize::new(1),
         expect_allowed: allow,
+        batch: false,
     });
     let replacement_provider = Arc::new(
         InternalGenericAgentProvider::new_with_tools_approval_and_session_journal(
@@ -4836,6 +4853,7 @@ async fn run_committed_approval_exchange_recovery(allow: bool) {
             Arc::new(ApprovalLoopModel {
                 rounds: AtomicUsize::new(0),
                 expect_allowed: allow,
+                batch: false,
             }),
             config.clone(),
             durable_approval_runtime(SIGNING_KEY, &bounds, effect_journal.clone(), tool.clone()),
@@ -4973,6 +4991,7 @@ async fn run_committed_approval_exchange_recovery(allow: bool) {
     let replacement_model = Arc::new(ApprovalLoopModel {
         rounds: AtomicUsize::new(1),
         expect_allowed: allow,
+        batch: false,
     });
     let replacement_provider = Arc::new(
         InternalGenericAgentProvider::new_with_tools_approval_and_session_journal(
@@ -8925,6 +8944,7 @@ async fn run_approval_case(allow: bool) {
     let model = Arc::new(ApprovalLoopModel {
         rounds: AtomicUsize::new(0),
         expect_allowed: allow,
+        batch: false,
     });
     let provider = Arc::new(
         InternalGenericAgentProvider::new_with_tools_approval_and_session_journal(

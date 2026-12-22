@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) struct RecoveryDispatch {
+    pub(super) batch: Option<recovery_batch::Batch>,
     pub(super) inner: Arc<GenericInner>,
     pub(super) request: AgentStartRequest,
     pub(super) user_message: ModelMessage,
@@ -16,6 +17,7 @@ pub(super) struct RecoveryDispatch {
 
 pub(super) fn spawn_recovered_continuation(dispatch: RecoveryDispatch) {
     let RecoveryDispatch {
+        batch,
         inner,
         request,
         user_message,
@@ -81,6 +83,7 @@ pub(super) fn spawn_recovered_continuation(dispatch: RecoveryDispatch) {
                     committed_response,
                     resolved_response,
                     session_exchange_committed,
+                    batch,
                     response,
                 )
                 .await;
@@ -116,6 +119,7 @@ pub(super) fn spawn_recovered_continuation(dispatch: RecoveryDispatch) {
                     committed_response,
                     resolved_response,
                     session_exchange_committed,
+                    batch,
                     response,
                 )
                 .await;

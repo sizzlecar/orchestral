@@ -173,6 +173,7 @@ pub(super) async fn resume_observed_tool(
         call,
         arguments,
         guarded,
+        None,
     )
     .await;
 }
@@ -194,9 +195,10 @@ pub(super) async fn continue_observed_tool(
     call: GenericObservedToolCall,
     arguments: serde_json::Value,
     guarded: GuardedToolResult,
+    batch: Option<recovery_batch::Batch>,
 ) {
     let run_id = request.run.spec.run_id.clone();
-    let (result, is_error, retained_artifacts) = match guarded {
+    let (result, is_error, mut retained_artifacts) = match guarded {
         GuardedToolResult::ApprovalRequired { binding, .. } => {
             emit_failure(
                 &inner,
@@ -287,8 +289,10 @@ pub(super) async fn continue_observed_tool(
             (result, is_error, retained_artifacts)
         }
     };
-    let (assistant_message, tool_message) =
+    let mut messages =
         observed_tool_exchange_messages(&observation, &call, &arguments, &result, is_error);
+    recovery_batch::expand(batch.as_ref(), &mut messages, &mut retained_artifacts);
+    let (assistant_message, tool_message) = messages;
     if let Err(failure) = append_session_event(
         &inner,
         AgentSessionEventDraft {
@@ -609,6 +613,7 @@ pub(super) async fn resume_observed_input(
     committed_response: Option<InputResponse>,
     resolved_response: Option<InputResponse>,
     session_exchange_committed: bool,
+    batch: Option<recovery_batch::Batch>,
     response: Option<oneshot::Receiver<InputResponse>>,
 ) {
     let run_id = request.run.spec.run_id.clone();
@@ -661,9 +666,12 @@ pub(super) async fn resume_observed_input(
             return;
         }
     };
-    let (assistant_message, tool_message) =
-        observed_input_exchange_messages(&observation, &call, &arguments, &result);
     if !session_exchange_committed {
+        let mut messages =
+            observed_input_exchange_messages(&observation, &call, &arguments, &result);
+        let mut retained_artifacts = Vec::new();
+        recovery_batch::expand(batch.as_ref(), &mut messages, &mut retained_artifacts);
+        let (assistant_message, tool_message) = messages;
         if let Err(failure) = append_session_event(
             &inner,
             AgentSessionEventDraft {
@@ -677,7 +685,7 @@ pub(super) async fn resume_observed_input(
                     request_id: model_request_id,
                     assistant: assistant_message.clone(),
                     tool: tool_message.clone(),
-                    retained_artifacts: Vec::new(),
+                    retained_artifacts,
                     usage: observation.usage,
                 },
             },

@@ -7,6 +7,8 @@ pub(crate) use model_assisted::collect_summary_usage;
 pub mod observed_prefix;
 mod placement;
 mod pressure;
+mod repeated_reads;
+pub(crate) use repeated_reads::ends_with_exchange;
 mod soft_attempts;
 mod summary_continuation;
 
@@ -182,6 +184,7 @@ impl AgentSessionContextEngine {
             &request.current_run_id,
             &request.allowed_skill_digests,
         )?;
+        repeated_reads::compact(&mut groups);
         let input_budget = request
             .max_context_tokens
             .saturating_sub(request.reserved_output_tokens);

@@ -25,6 +25,7 @@ pub use self::guarded_exec::{
     workspace_write_stdin_descriptor, CommandEnvironmentSnapshot, GuardedExecCommandExecutor,
     GuardedWriteStdinExecutor, GUARDED_EXEC_SANDBOX_PROFILE,
 };
+pub(crate) use self::guarded_exec::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
 pub use self::guarded_goal::{
     guarded_goal_update_descriptor, parse_goal_command, GuardedGoalUpdateExecutor,
     ParsedGoalCommand, SessionGoalRegistry, SessionGoalStatus, SessionGoalView,

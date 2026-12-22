@@ -7,7 +7,7 @@ pub(super) struct ToolBatchRequest {
     pub(super) run_skills: Option<Arc<SkillRuntime>>,
     pub(super) round: u64,
     pub(super) model_request_id: ModelRequestId,
-    pub(super) observations: crate::tool_runtime::ModelToolObservations,
+    pub(super) observations: Option<crate::tool_runtime::ModelToolObservations>,
     pub(super) parsed_calls: Vec<(PendingModelToolCall, serde_json::Value)>,
     pub(super) cancellation: CancellationToken,
     pub(super) yield_requested: CancellationToken,
@@ -54,30 +54,31 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
         .iter()
         .map(|(call, _)| ToolCallId::new(call.call_id.as_str()))
         .collect::<Vec<_>>();
-    let observations = if let Some(tools) = inner.tools.as_ref() {
-        match tools
-            .runtime
-            .freeze_model_observations(&run_id, &observations, &pending_calls)
-            .await
-        {
-            Ok(observations) => observations,
-            Err(error) => {
-                emit_failure(
-                    &inner,
-                    &request,
-                    &user_message,
-                    agent_failure(
-                        "tool_observation_unavailable",
-                        format!("Tool read evidence could not be verified: {error:?}"),
-                        false,
-                    ),
-                );
-                return ToolBatchExecution::Terminal;
+    let observations =
+        if let (Some(tools), Some(observations)) = (inner.tools.as_ref(), observations) {
+            match tools
+                .runtime
+                .freeze_model_observations(&run_id, &observations, &pending_calls)
+                .await
+            {
+                Ok(observations) => observations,
+                Err(error) => {
+                    emit_failure(
+                        &inner,
+                        &request,
+                        &user_message,
+                        agent_failure(
+                            "tool_observation_unavailable",
+                            format!("Tool read evidence could not be verified: {error:?}"),
+                            false,
+                        ),
+                    );
+                    return ToolBatchExecution::Terminal;
+                }
             }
-        }
-    } else {
-        crate::tool_runtime::FrozenToolObservations::default()
-    };
+        } else {
+            crate::tool_runtime::FrozenToolObservations::default()
+        };
     let mut supporting_event_ids = Vec::new();
     let mut tool_results = Vec::with_capacity(parsed_calls.len());
     let mut retained_artifacts = BTreeMap::<String, ArtifactRefWithDigest>::new();
