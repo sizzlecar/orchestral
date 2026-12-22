@@ -21,6 +21,32 @@ def decision(index, **kwargs):
 
 
 class LaunchTests(unittest.TestCase):
+    def test_records_a_structural_difference_without_saving_private_arguments(self):
+        args = {
+            "cmd": "unknown private command",
+            "workdir": "private",
+            "tty": True,
+            "yield_time_ms": 500,
+        }
+        label, detail = probe.explain(
+            {
+                "status": "completed",
+                "output": [
+                    {
+                        "type": "function_call",
+                        "name": "exec_command",
+                        "arguments": json.dumps(args),
+                    }
+                ],
+            }
+        )
+        self.assertEqual(label, "other")
+        self.assertNotIn("private", json.dumps(detail))
+        self.assertEqual(detail["requested_ms"], 500)
+        self.assertFalse(detail["workdir_ok"])
+        self.assertTrue(detail["tty"])
+        self.assertIsNone(detail["command"])
+
     def test_isolates_context_instructions_from_the_tool_schema(self):
         tools = [{"name": "exec_command", "description": probe.HINTS["implicit"]}]
         old, new = [

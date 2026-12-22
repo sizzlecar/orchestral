@@ -15,7 +15,7 @@ HINTS = {
 }
 GUIDANCE = {
     "tool": "",
-    "system": "For foreground commands set yield_time_ms=60000 unless requested otherwise. Reserve short waits for interaction or concurrent work.",
+    "system": "Honor requested wait times and terminal settings. Use tty only for terminal interaction. For commands that must finish before proceeding, set yield_time_ms=60000 unless the user specifies otherwise.",
 }
 CASES = (
     (
@@ -132,6 +132,46 @@ def classify(data):
     return "other", None
 
 
+def explain(data):
+    """Record safe structural reasons even for an unrecognized launch."""
+    label, ms = classify(data)
+    calls = [v for v in data.get("output", []) if v["type"] == "function_call"]
+    detail = {
+        "effective_ms": ms,
+        "single_exec": len(calls) == 1 and calls[0]["name"] == "exec_command",
+    }
+    if not detail["single_exec"]:
+        return label, detail
+    try:
+        args = json.loads(calls[0]["arguments"])
+    except (TypeError, KeyError, ValueError):
+        return label, detail
+    if not isinstance(args, dict):
+        return label, detail
+    mode = args.get("wait_mode", "default")
+    window = args.get("yield_time_ms")
+    detail.update(
+        command=next((name for name, cmd, _ in CASES if args.get("cmd") == cmd), None),
+        workdir_ok=args.get("workdir", ".") in (".", "/workspace", "/workspace/"),
+        tty=args.get("tty") is True,
+        stdin_open=args.get("stdin_open") is True,
+        mode=mode if mode in ("output", "completion", "default") else None,
+        requested_ms=window if type(window) is int else None,
+        extra_fields=len(
+            set(args)
+            - {
+                "cmd",
+                "workdir",
+                "tty",
+                "max_output_tokens",
+                "yield_time_ms",
+                "wait_mode",
+            }
+        ),
+    )
+    return label, detail
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -164,7 +204,7 @@ def main():
             for (k, a), v in prompts.items()
         },
     }
-    probe.execute(args, plan, prompts, classify, "effective_ms")
+    probe.execute(args, plan, prompts, explain, "observation")
 
 
 if __name__ == "__main__":
