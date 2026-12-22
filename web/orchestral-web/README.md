@@ -36,6 +36,13 @@ them chronologically. Earlier Runs are loaded on demand with the reading positio
 preserved. Run event streams remain complete for correct protocol reduction.
 
 For external sessions, the browser connects to live updates after the snapshot.
+The native history cursor sets the reading boundary. A finished Host Run
+whose anchor is outside the loaded history waits for its page. Active inputs
+and steers stay visible while the provider catches up.
+On phones, an opening page with fewer than two messages fetches one adjacent
+page in the background. Scrolling up near the top loads an earlier page and
+preserves the visible message position. **加载更早记录** remains available for
+short pages and manual retries.
 Hosts advertising `X-Orchestral-Event-Batch` serve up to 12 terminal journals
 per authenticated `POST /api/v1/agent-session/events`. Missing, mismatched,
 and over-budget pages fall back to individual reads.

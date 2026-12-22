@@ -37,6 +37,13 @@ const AGENT_OBSERVER_MAX_BACKOFF_MS: u32 = 30_000;
 const AGENT_RECONCILE_DEBOUNCE_MS: u32 = 120;
 const MAX_ARTIFACT_BYTES: u64 = 64 * 1024 * 1024;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum HistoryLoad {
+    Explicit,
+    Scroll,
+    SparseOpening,
+}
+
 struct RequestResolutionRoute {
     connector_id: Option<String>,
     session_target: Option<(String, String)>,
@@ -1198,6 +1205,9 @@ impl AppController {
         // and subscription. Do not block live output on older Run journals.
         if session.connector_id.is_some() {
             self.resume_live_transport_for_selection(initial_observer_errors);
+            if initial_observer_errors == 0 && !platform::restoring_position(self.timeline_scope) {
+                self.schedule_phone_history(HistoryLoad::SparseOpening);
+            }
         }
         let (history, current): (Vec<_>, Vec<_>) = run_ids.into_iter().partition(|id| {
             batch_limit > 1
@@ -1345,7 +1355,25 @@ impl AppController {
             .await;
     }
 
-    pub async fn load_earlier_agent_history(mut self) {
+    fn schedule_phone_history(self, trigger: HistoryLoad) {
+        if !platform::focus_layout() || !platform::is_document_visible() || !platform::is_online() {
+            return;
+        }
+        let Some(visit) = platform::timeline_navigation(self.timeline_scope) else {
+            return;
+        };
+        self.spawn(async move {
+            if platform::timeline_navigation(self.timeline_scope) == Some(visit) {
+                self.load_history_page(trigger).await;
+            }
+        });
+    }
+
+    pub async fn load_earlier_agent_history(self) {
+        self.load_history_page(HistoryLoad::Explicit).await;
+    }
+
+    async fn load_history_page(mut self, trigger: HistoryLoad) {
         if !platform::is_online() {
             self.notice("当前离线，恢复连接后再加载记录", "warning");
             return;
@@ -1360,7 +1388,9 @@ impl AppController {
             .filter(|session| session.connector_id.is_none())
             .cloned();
         if let Some(session) = builtin_session {
-            self.load_earlier_builtin_history(session).await;
+            if trigger == HistoryLoad::Explicit {
+                self.load_earlier_builtin_history(session).await;
+            }
             return;
         }
         let Some((session_key, connector_id, session_id, run_id, cursor, filling_gap)) = ({
@@ -1370,6 +1400,18 @@ impl AppController {
                 let run_id = session.history_run_id()?;
                 let run = state.runs.get(&run_id)?;
                 if run.history_loading_earlier {
+                    return None;
+                }
+                // Automatic reads only extend the contiguous prefix. A real
+                // gap belongs to its own button, possibly far below the top.
+                if trigger != HistoryLoad::Explicit && !run.history_gaps.is_empty() {
+                    return None;
+                }
+                // A byte-bounded page can contain little besides tool output.
+                // Fetch one adjacent page without delaying live updates.
+                if trigger == HistoryLoad::SparseOpening
+                    && (run.messages.len() >= 2 || run.history_pagination_started)
+                {
                     return None;
                 }
                 Some((
@@ -1407,7 +1449,9 @@ impl AppController {
             Ok((detail, _, _)) => {
                 let still_selected =
                     self.state.read().sessions.selected_id.as_deref() == Some(session_key.as_str());
-                let anchor = still_selected
+                let preserve_reader = trigger != HistoryLoad::SparseOpening
+                    || !platform::timeline_should_follow(self.timeline_scope);
+                let anchor = (still_selected && preserve_reader)
                     .then(|| platform::timeline_scroll_anchor(self.timeline_scope, navigation))
                     .flatten();
                 if anchor.is_some() {
@@ -3617,6 +3661,9 @@ impl AppController {
 
     pub fn update_timeline_scroll_state(mut self) {
         let scrolled_away = !platform::timeline_should_follow(self.timeline_scope);
+        if scrolled_away && platform::take_history_gesture(self.timeline_scope) {
+            self.schedule_phone_history(HistoryLoad::Scroll);
+        }
         if self.state.peek().ui.timeline_scrolled_away != scrolled_away {
             self.state.write().ui.timeline_scrolled_away = scrolled_away;
         }

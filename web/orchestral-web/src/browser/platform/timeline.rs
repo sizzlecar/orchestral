@@ -9,6 +9,7 @@ use wasm_bindgen::{closure::Closure, JsCast};
 use web_sys::{Element, Event, HtmlElement, MutationObserver, ResizeObserver};
 
 const FOLLOW_EDGE_PX: i32 = 24;
+const HISTORY_EDGE_PX: i32 = 160;
 
 thread_local! {
     static VIEWPORTS: RefCell<BTreeMap<String, Rc<TimelineViewport>>> = const { RefCell::new(BTreeMap::new()) };
@@ -42,6 +43,7 @@ struct TimelineViewport {
     following: Cell<bool>,
     navigation: Cell<u64>,
     last_top: Cell<i32>,
+    gesture_start_top: Cell<Option<i32>>,
     anchor_pending: Cell<bool>,
     anchor: RefCell<Option<TimelineScrollAnchor>>,
     frame: Cell<Option<i32>>,
@@ -104,6 +106,11 @@ impl TimelineViewport {
                     let upward_wheel = event
                         .dyn_ref::<web_sys::WheelEvent>()
                         .is_some_and(|event| event.delta_y() < 0.0);
+                    if event.type_() == "touchstart" || upward_wheel {
+                        viewport
+                            .gesture_start_top
+                            .set(Some(viewport.last_top.get()));
+                    }
                     let upward_key =
                         event
                             .dyn_ref::<web_sys::KeyboardEvent>()
@@ -140,6 +147,7 @@ impl TimelineViewport {
 
                 navigation: Cell::new(0),
                 last_top: Cell::new(0),
+                gesture_start_top: Cell::new(None),
                 anchor_pending: Cell::new(false),
                 anchor: RefCell::new(None),
                 frame: Cell::new(None),
@@ -315,6 +323,7 @@ impl TimelineViewport {
             // bottom without another touchstart after a prepend. Layout writes
             // already updated last_top, so only a subsequent movement wins.
             if top > previous && near_end(&element) && !self.following.replace(true) {
+                self.gesture_start_top.set(None);
                 self.anchor.borrow_mut().take();
                 self.navigation.set(self.navigation.get().wrapping_add(1));
                 self.schedule();
@@ -371,6 +380,7 @@ pub fn set_timeline_follow(scope: &str, follow: bool) {
         if let Some(viewport) = slots.borrow().get(scope) {
             viewport.following.set(follow);
             if follow {
+                viewport.gesture_start_top.set(None);
                 viewport.restoring.borrow_mut().take();
                 viewport.anchor_pending.set(false);
                 viewport.anchor.borrow_mut().take();
@@ -420,6 +430,28 @@ pub fn timeline_should_follow(scope: &str) -> bool {
             viewport.observe_scroll();
             viewport.following.get() && !viewport.anchor_pending.get()
         })
+    })
+}
+
+/// Consume at most one request per upward gesture. Layout changes and
+/// restoring a saved position must never walk through the history by themselves.
+pub fn take_history_gesture(scope: &str) -> bool {
+    VIEWPORTS.with(|slots| {
+        let slots = slots.borrow();
+        let Some(viewport) = slots.get(scope) else {
+            return false;
+        };
+        let top = viewport.last_top.get();
+        if top <= HISTORY_EDGE_PX
+            && viewport
+                .gesture_start_top
+                .get()
+                .is_some_and(|start| top < start)
+        {
+            viewport.gesture_start_top.set(None);
+            return true;
+        }
+        false
     })
 }
 

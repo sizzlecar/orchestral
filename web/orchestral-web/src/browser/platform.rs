@@ -10,7 +10,8 @@ mod viewport;
 pub use timeline::{
     begin_timeline_session, end_timeline_session, restore_timeline_scroll_anchor,
     restoring_position, save_timeline_position, scroll_timeline_to_end, set_timeline_follow,
-    timeline_is_near_end, timeline_navigation, timeline_scroll_anchor, timeline_should_follow,
+    take_history_gesture, timeline_is_near_end, timeline_navigation, timeline_scroll_anchor,
+    timeline_should_follow,
 };
 pub use viewport::{
     composer_focused, focus_composer, install_visual_viewport_sync, workspace_keyboard_open,
