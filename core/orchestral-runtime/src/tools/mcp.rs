@@ -760,14 +760,14 @@ impl McpServerConnectionManager {
             let (mut session, current_snapshot, current_parameter_headers) =
                 discover_guarded_mcp_session(&self.config, &cancellation)
                     .await
-                    .map_err(|error| GuardedMcpCallError::Failed(error.to_string()))?;
+                    .map_err(|error| GuardedMcpCallError::BeforeDispatch(error.to_string()))?;
             if current_snapshot.revision != self.snapshot.revision
                 || current_parameter_headers != self.parameter_headers
             {
                 let _ = session.shutdown().await;
                 self.health
                     .store(McpServerHealth::Degraded.encode(), Ordering::Release);
-                return Err(GuardedMcpCallError::Failed(
+                return Err(GuardedMcpCallError::BeforeDispatch(
                     "MCP Tool catalog changed after reconnect; the pinned Host snapshot is stale"
                         .to_owned(),
                 ));
@@ -801,12 +801,10 @@ impl McpServerConnectionManager {
                 }
             };
             match wait {
-                Wait::Response(Ok(value)) => validate_mcp_call_result(
-                    session
-                        .negotiated_protocol()
-                        .map_err(|error| GuardedMcpCallError::Failed(error.to_string()))?,
-                    value,
-                ),
+                Wait::Response(Ok(value)) => session
+                    .negotiated_protocol()
+                    .map_err(|error| GuardedMcpCallError::UnknownEffect(error.to_string()))
+                    .and_then(|protocol| validate_mcp_call_result(protocol, value)),
                 Wait::Response(Err(error)) => Err(GuardedMcpCallError::UnknownEffect(error)),
                 Wait::Cancelled => {
                     exchange_cancellation.cancel();
@@ -1419,8 +1417,15 @@ struct GuardedMcpToolExecutor {
     session_approval_scope: Digest,
 }
 
+fn mcp_operation_is_read_only(annotations: &McpToolAnnotations) -> bool {
+    annotations.read_only_hint == Some(true) && annotations.destructive_hint != Some(true)
+}
+
 fn mcp_tool_idempotency(annotations: &McpToolAnnotations) -> ToolIdempotency {
-    if annotations.read_only_hint == Some(true) || annotations.idempotent_hint == Some(true) {
+    // The runtime also uses this descriptor when the executor is dropped.
+    // A server's idempotentHint on a write supplies no Host-enforced
+    // deduplication key or receipt for a particular dispatch.
+    if mcp_operation_is_read_only(annotations) {
         ToolIdempotency::Idempotent
     } else {
         ToolIdempotency::NonIdempotent
@@ -1428,15 +1433,10 @@ fn mcp_tool_idempotency(annotations: &McpToolAnnotations) -> ToolIdempotency {
 }
 
 fn mcp_unknown_effect_outcome(annotations: &McpToolAnnotations, message: String) -> ToolOutcome {
-    if matches!(
-        mcp_tool_idempotency(annotations),
-        ToolIdempotency::Idempotent
-    ) {
+    if mcp_operation_is_read_only(annotations) {
         ToolOutcome::Failed {
             code: "mcp_call_interrupted".to_owned(),
-            message: format!(
-                "{message}; the MCP Tool is annotated read-only or idempotent and may be retried"
-            ),
+            message: format!("{message}; the MCP Tool is annotated read-only and may be retried"),
             retryable: true,
         }
     } else {
@@ -1466,9 +1466,9 @@ fn mcp_operation_capabilities(
         }
     }
 
-    let can_change_external_state =
-        annotations.read_only_hint != Some(true) || annotations.destructive_hint == Some(true);
-    if can_change_external_state && transport_effects.contains(&EffectScope::ExternalSideEffect) {
+    if !mcp_operation_is_read_only(annotations)
+        && transport_effects.contains(&EffectScope::ExternalSideEffect)
+    {
         required.insert_resource(
             EffectScope::ExternalSideEffect,
             CapabilitySelector::Exact(format!("mcp:{}:{tool_name}", config.server_id)),
@@ -1602,7 +1602,7 @@ impl GuardedToolExecutor for GuardedMcpToolExecutor {
                 code: "mcp_tool_rejected".to_owned(),
                 message,
             },
-            Err(GuardedMcpCallError::Failed(message)) => ToolOutcome::Failed {
+            Err(GuardedMcpCallError::BeforeDispatch(message)) => ToolOutcome::Failed {
                 code: "mcp_call_failed".to_owned(),
                 message,
                 retryable: true,
@@ -1627,7 +1627,8 @@ impl GuardedToolExecutor for GuardedMcpToolExecutor {
 
 enum GuardedMcpCallError {
     Rejected(String),
-    Failed(String),
+    /// The business request has not entered the transport.
+    BeforeDispatch(String),
     ToolError(String),
     Unsupported(String),
     UnknownEffect(String),
@@ -1636,7 +1637,7 @@ enum GuardedMcpCallError {
 
 impl GuardedMcpCallError {
     fn invalidates_session(&self) -> bool {
-        matches!(self, Self::Failed(_) | Self::UnknownEffect(_))
+        matches!(self, Self::BeforeDispatch(_) | Self::UnknownEffect(_))
     }
 }
 
@@ -1653,16 +1654,21 @@ fn validate_mcp_call_result(
                 ))
             }
             Some(other) => {
-                return Err(GuardedMcpCallError::Failed(format!(
+                return Err(GuardedMcpCallError::UnknownEffect(format!(
                     "MCP tools/call returned unknown resultType '{other}'"
                 )))
             }
             None => {
-                return Err(GuardedMcpCallError::Failed(
+                return Err(GuardedMcpCallError::UnknownEffect(
                     "stateless MCP tools/call omitted resultType".to_owned(),
                 ))
             }
         }
+    }
+    if !result.is_object() || result.get("isError").is_some_and(|flag| !flag.is_boolean()) {
+        return Err(GuardedMcpCallError::UnknownEffect(
+            "MCP tools/call returned an invalid result".to_owned(),
+        ));
     }
     if result.get("isError").and_then(Value::as_bool) == Some(true) {
         return Err(GuardedMcpCallError::ToolError(mcp_tool_error_message(
@@ -2530,6 +2536,8 @@ mod mcp_lifecycle_gate_tests {
         Call,
         BodyDecode,
         ReconnectStable,
+        InterruptedWrite,
+        InvalidResponse,
         SchemaChanged,
         NameConflict,
         LargeResult,
@@ -2597,7 +2605,10 @@ mod mcp_lifecycle_gate_tests {
     impl FaultFactory {
         fn new(stage: FaultStage) -> Arc<Self> {
             let kind = match stage {
-                FaultStage::Discover | FaultStage::BodyDecode => McpTransportKind::StreamableHttp,
+                FaultStage::Discover
+                | FaultStage::BodyDecode
+                | FaultStage::InterruptedWrite
+                | FaultStage::InvalidResponse => McpTransportKind::StreamableHttp,
                 FaultStage::Healthy
                 | FaultStage::Connect
                 | FaultStage::Initialize
@@ -2761,6 +2772,19 @@ mod mcp_lifecycle_gate_tests {
                     "serverInfo": {"name": "fault", "version": "1"}
                 })),
                 "tools/list" if self.state.stage == FaultStage::List => self.block_request().await,
+                "tools/list" if self.state.stage == FaultStage::InterruptedWrite => Ok(json!({
+                    "resultType": "complete",
+                    "ttlMs": 1_000,
+                    "cacheScope": "private",
+                    "tools": [
+                        {"name": "replace", "inputSchema": {"type": "object"},
+                            "annotations": {"readOnlyHint": false, "idempotentHint": true}},
+                        {"name": "delete", "inputSchema": {"type": "object"},
+                            "annotations": {"readOnlyHint": true, "destructiveHint": true}},
+                        {"name": "query", "inputSchema": {"type": "object"},
+                            "annotations": {"readOnlyHint": true}}
+                    ]
+                })),
                 "tools/list" if self.state.stage == FaultStage::NameConflict => Ok(json!({
                     "resultType": "complete",
                     "ttlMs": 1_000,
@@ -2805,9 +2829,13 @@ mod mcp_lifecycle_gate_tests {
                     self.state
                         .tool_call_dispatches
                         .fetch_add(1, Ordering::SeqCst);
-                    if matches!(
+                    if self.state.stage == FaultStage::InvalidResponse {
+                        Ok(json!({"content": []}))
+                    } else if matches!(
                         self.state.stage,
-                        FaultStage::ReconnectStable | FaultStage::SchemaChanged
+                        FaultStage::ReconnectStable
+                            | FaultStage::SchemaChanged
+                            | FaultStage::InterruptedWrite
                     ) && self.generation == 1
                     {
                         Err(McpTransportError::Transport(
@@ -2988,7 +3016,7 @@ mod mcp_lifecycle_gate_tests {
     }
 
     #[test]
-    fn mcp_idempotency_follows_standard_annotations() {
+    fn mcp_lost_ack_requires_consistent_read_only_annotations() {
         assert_eq!(
             mcp_tool_idempotency(&McpToolAnnotations {
                 read_only_hint: Some(true),
@@ -2996,13 +3024,30 @@ mod mcp_lifecycle_gate_tests {
             }),
             ToolIdempotency::Idempotent
         );
-        assert_eq!(
-            mcp_tool_idempotency(&McpToolAnnotations {
-                idempotent_hint: Some(true),
-                ..McpToolAnnotations::default()
-            }),
-            ToolIdempotency::Idempotent
-        );
+        for read_only_hint in [None, Some(false), Some(true)] {
+            for destructive_hint in [None, Some(false), Some(true)] {
+                for idempotent_hint in [None, Some(false), Some(true)] {
+                    let annotations = McpToolAnnotations {
+                        read_only_hint,
+                        destructive_hint,
+                        idempotent_hint,
+                        ..McpToolAnnotations::default()
+                    };
+                    let safe = read_only_hint == Some(true) && destructive_hint != Some(true);
+                    assert_eq!(
+                        mcp_tool_idempotency(&annotations) == ToolIdempotency::Idempotent,
+                        safe
+                    );
+                    assert_eq!(
+                        matches!(
+                            mcp_unknown_effect_outcome(&annotations, "lost".to_owned()),
+                            ToolOutcome::UnknownEffect { .. }
+                        ),
+                        !safe
+                    );
+                }
+            }
+        }
         assert_eq!(
             mcp_tool_idempotency(&McpToolAnnotations::default()),
             ToolIdempotency::NonIdempotent
@@ -3158,6 +3203,75 @@ mod mcp_lifecycle_gate_tests {
                 CancellationToken::new(),
             )
             .await
+    }
+
+    #[tokio::test]
+    async fn mcp_lost_ack_keeps_mutations_unknown_through_recovery() {
+        for (stage, tool, read_only) in [
+            (FaultStage::InterruptedWrite, "delete", false),
+            (FaultStage::InterruptedWrite, "replace", false),
+            (FaultStage::InterruptedWrite, "query", true),
+            (FaultStage::InvalidResponse, "echo", false),
+        ] {
+            let factory = FaultFactory::new(stage);
+            let mut config = fault_config(factory.clone(), Duration::from_secs(2));
+            config.server_id = McpServerId::new("gate");
+            let bounds = authority_bounds(factory.authority());
+            let journal = Arc::new(InMemoryToolEffectJournalStore::default());
+            let runtime = gate_runtime(bounds.clone(), journal.clone());
+            let registry = McpToolsAdapterRegistry::register(
+                runtime.as_ref(),
+                vec![config],
+                ToolRestriction {
+                    bounds: bounds.clone(),
+                },
+                CancellationToken::new(),
+            )
+            .await
+            .unwrap();
+            let invocation = ToolInvocation {
+                run_id: RunId::new("lost-ack"),
+                call_id: ToolCallId::new("first"),
+                tool_id: ToolId::new(format!("mcp/gate/{tool}/v1")),
+                arguments: json!({}),
+            };
+            let key = ToolEffectKey::new(invocation.run_id.clone(), invocation.call_id.clone());
+            let grant = RunToolGrant { bounds };
+            let result = invoke_with_approval(&runtime, invocation.clone(), grant.clone()).await;
+            let GuardedToolResult::Outcome { outcome, .. } = result else {
+                panic!("{tool}: {result:?}");
+            };
+            if read_only {
+                assert!(
+                    matches!(
+                        outcome,
+                        ToolOutcome::Failed {
+                            retryable: true,
+                            ..
+                        }
+                    ),
+                    "{tool}: {outcome:?}"
+                );
+            } else {
+                assert!(
+                    matches!(outcome, ToolOutcome::UnknownEffect { .. }),
+                    "{tool}: {outcome:?}"
+                );
+            }
+            let records = journal.load_effect(&key).await.unwrap();
+            let phase = replay_tool_effect(&key, &records).unwrap().unwrap().phase;
+            assert_eq!(
+                matches!(phase, ToolEffectPhase::UnknownEffect { .. }),
+                !read_only
+            );
+            assert_eq!(
+                runtime.recover_outcome(invocation, grant).await.unwrap(),
+                Some(outcome)
+            );
+            assert_eq!(factory.state.tool_call_dispatches.load(Ordering::SeqCst), 1);
+            registry.shutdown().await;
+            factory.state.assert_released();
+        }
     }
 
     #[tokio::test]
@@ -3464,7 +3578,7 @@ mod mcp_lifecycle_gate_tests {
                     }
                     FaultStage::SchemaChanged => {
                         let message = match second {
-                            Err(GuardedMcpCallError::Failed(message)) => message,
+                            Err(GuardedMcpCallError::BeforeDispatch(message)) => message,
                             _ => panic!("schema drift did not fail closed"),
                         };
                         if let Some(baseline) = &baseline_schema_error {

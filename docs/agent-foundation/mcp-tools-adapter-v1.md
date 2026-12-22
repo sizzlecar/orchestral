@@ -38,11 +38,13 @@ Host-composed stdio or Streamable HTTP transport
 2. 模型看不到 command、环境、approval 或 policy 字段，也不能扩大 ToolGrant。
 3. 一个 stdio server 的多个 Tool 共用一个受控进程；异常连接被杀死并 reap。HTTP 没有协议 session，每个请求独立 POST。
 4. 重连必须重新 discovery；transport binding、协议版本或任一 input/output schema digest 改变时拒绝调用。
-5. 调用 dispatch 后取消、超时或断线记为 `UnknownEffect`，不自动 replay，不接受迟到结果；stdio 发送取消通知，HTTP 关闭当前 response stream。
+5. 可能写入的工具在派发后遇到取消、超时、断线或无法确认完成的回执时，保留 `UnknownEffect`。恢复时不得自动重发，也不接受迟到结果。stdio 发送取消通知，HTTP 关闭当前响应流。
 6. stdio 子进程清空继承环境，只注入 Host 明确配置的键值。
 7. HTTP endpoint、credential reference 和 `Network/SecretRead` effect 必须同时落入 Host policy；redirect 与环境代理关闭，credential 明文不进入 authority/debug/snapshot。
 8. HTTP `x-mcp-header` 只接受沿 `properties` 静态可达的 string/integer/boolean；无效 annotation 只剔除对应 Tool，不能生成任意 header。
 9. 超过 Host inline 阈值的结果由统一 Tool Runtime spill；MCP adapter 不能自行生成或绕过 Artifact 引用。
+
+只有固定快照声明 `readOnlyHint=true` 且没有 `destructiveHint=true` 时，才按只读操作处理。适配器可将这类操作的传输中断报告为可重试，实际执行仍受原有授权、取消和预算限制。`idempotentHint` 无法证明写操作是否已经执行，也无法替代服务端去重。该规则依赖已配置服务如实声明只读属性，无法保证其他客户端或服务端只执行一次。
 
 最小调用不直接使用 MCP client API：Host 按下方配置构建 transport，发现出的 Tool 会注册为
 普通 `ToolDescriptor`；Agent 仍只调用 `AgentToolRuntime::invoke`。这保证 stdio 与 HTTP 不会
