@@ -41,11 +41,24 @@ def walk(root):
         yield key, kind, info
 
 
+def access_only(before, after):
+    # st_ctime changes on chmod, xattrs and utimes, even if restored.
+    # A read can advance st_atime and emit a lone Darwin NOTE_ATTRIB.
+    return (
+        before.st_atime_ns != after.st_atime_ns
+        and before.st_ctime_ns == after.st_ctime_ns
+        and before.st_mtime_ns == after.st_mtime_ns
+        and before[:7] == after[:7]  # mode, inode, dev, links, uid, gid, size
+        and before.st_flags == after.st_flags
+    )
+
+
 class WorkspaceTrace:
     def __init__(self, root):
         self.root = root
         self.resources = ExitStack()
         self.nodes = {}
+        self.initial = {}
         self.finished = False
 
     def __enter__(self):
@@ -62,7 +75,8 @@ class WorkspaceTrace:
                 flags = os.O_SYMLINK if kind == "symlink" else os.O_NOFOLLOW
                 fd = os.open(self.root / key, flags | os.O_EVTONLY)
                 self.resources.callback(os.close, fd)
-                if not os.path.samestat(info, os.fstat(fd)):
+                self.initial[fd] = os.fstat(fd)
+                if not os.path.samestat(info, self.initial[fd]):
                     raise RuntimeError("changed during enrollment")
                 self.nodes[fd] = (key, kind)
                 mask = sum(
@@ -92,17 +106,24 @@ class WorkspaceTrace:
             raise RuntimeError("trace already collected")
         self.finished = True
         changes = []
+        reads = []
         for event in self.queue.control(None, len(self.nodes), 0):
             key, kind = self.nodes[event.ident]
             flags = [name for name, bit in self.bits.items() if event.fflags & bit]
             if not flags or "REVOKE" in flags or event.flags & select.KQ_EV_ERROR:
                 raise RuntimeError("workspace observation interrupted")
+            if flags == ["ATTRIB"] and access_only(
+                self.initial[event.ident], os.fstat(event.ident)
+            ):
+                reads.append(key)
+                continue
             changes.append({"path": key, "kind": kind, "flags": flags})
         if self.queue.control(None, 1, 0):
             raise RuntimeError("workspace still changing after exit")
         entries = json.dumps(sorted(self.nodes.values())).encode()
         return {
-            "method": "darwin-vnode-v1",
+            "method": "darwin-vnode-v2",
+            "access_time_updates": sorted(reads),
             "excluded_contents": list(SCRATCH),
             "enrolled": len(self.nodes),
             "tree_sha256": hashlib.sha256(entries).hexdigest(),
@@ -124,7 +145,11 @@ def events(directory, turn):
     receipt = json.loads(payload)
     if (
         hashlib.sha256(payload).hexdigest() != session.get("workspace_sha256")
-        or receipt["method"] != "darwin-vnode-v1"
+        or receipt["method"] not in {"darwin-vnode-v1", "darwin-vnode-v2"}
+        or (
+            receipt["method"] == "darwin-vnode-v2"
+            and not isinstance(receipt["access_time_updates"], list)
+        )
         or receipt["excluded_contents"] != list(SCRATCH)
         or type(receipt["enrolled"]) is not int
         or receipt["enrolled"] < 1 + len(SCRATCH)
