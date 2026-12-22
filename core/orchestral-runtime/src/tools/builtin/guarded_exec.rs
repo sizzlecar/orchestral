@@ -213,7 +213,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
-            "contract": "orchestral.exec-command-operation-planner/v7",
+            "contract": "orchestral.exec-command-operation-planner/v8",
             "sandboxed_execution_enabled": self.sandboxed_execution_enabled,
             "shell": self.shell,
             "pipeline_exit_status": self.pipeline_exit_status,
@@ -316,11 +316,8 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             ));
         };
         let classification = classify_command(cmd);
-        let interactive = invocation
-            .arguments
-            .get("tty")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
+        let interactive =
+            invocation.arguments["tty"] == true || invocation.arguments["stdin_open"] == true;
         let strictly_read_only = classification.read_only && !interactive;
         let mut required_capabilities = CapabilityRequest::from_effects(BTreeSet::from([
             EffectScope::Process,
@@ -592,12 +589,13 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             .get("tty")
             .and_then(Value::as_bool)
             .unwrap_or(false);
-        let mode = match wait_mode(&execution.invocation.arguments, tty, false) {
+        let stdin_open = execution.invocation.arguments["stdin_open"] == true;
+        let mode = match wait_mode(&execution.invocation.arguments, tty, stdin_open) {
             Ok(mode) => mode,
             Err(outcome) => return outcome,
         };
         let classification = classify_command(cmd);
-        let strictly_read_only = classification.read_only && !tty;
+        let strictly_read_only = classification.read_only && !tty && !stdin_open;
         let expected_risk = if classification.destructive {
             ToolOperationRisk::Destructive
         } else if host_execution || classification.network {
@@ -683,18 +681,26 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
         let wait = command_wait(&execution.invocation.arguments, bounds.max_timeout_ms, mode);
         let max_output_bytes =
             output_byte_limit(&execution.invocation.arguments, bounds.max_output_bytes);
+        let stdin = if stdin_open {
+            std::process::Stdio::piped()
+        } else {
+            std::process::Stdio::null()
+        };
         let session_id = match self
             .manager
-            .spawn(ExecSpawnSpec {
-                run_id: execution.invocation.run_id.clone(),
-                program,
-                args,
-                cwd,
-                environment,
-                tty,
-                backend_starts_new_session,
-                operation: execution.operation.clone(),
-            })
+            .spawn_with_stdin(
+                ExecSpawnSpec {
+                    run_id: execution.invocation.run_id.clone(),
+                    program,
+                    args,
+                    cwd,
+                    environment,
+                    tty,
+                    backend_starts_new_session,
+                    operation: execution.operation.clone(),
+                },
+                stdin,
+            )
             .await
         {
             Ok(session_id) => session_id,
@@ -950,6 +956,7 @@ fn build_exec_command_descriptor(
             "cmd": { "type": "string", "minLength": 1 },
             "workdir": { "type": "string", "minLength": 1 },
             "tty": { "type": "boolean" },
+            "stdin_open": { "type": "boolean", "description": "Keep non-TTY stdin open for later input. Default closed." },
             "wait_mode": wait_mode_schema(),
             "yield_time_ms": { "type": "integer", "minimum": 1 },
             "max_output_tokens": { "type": "integer", "minimum": 1 },
@@ -994,7 +1001,7 @@ fn build_exec_command_descriptor(
                     ""
                 },
                 concat!(
-                    "Defaults: wait for exit (60s), or output for TTY (10s). ",
+                    "Defaults: wait for exit (60s), or output for tty/controlled input (10s). ",
                     "Keep the default wait for validation commands. ",
                     "Poll session_id with write_stdin until exit. stdout/stderr share a budget, ",
                     "keeping both ends. Avoid output filters that mask failures."
@@ -1031,7 +1038,7 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
         model_schema: ModelToolSchema {
             name: "write_stdin".to_owned(),
             description: concat!(
-                "Send chars or omit for a poll. Returns new output and final status on exit. ",
+                "Send chars to tty/stdin_open or omit for a poll. Returns new output and final status on exit. ",
                 "Non-TTY polls wait for completion (60s), TTY/input for output. ",
                 "Use long polls for slow commands. Input may be undelivered if already exited."
             )

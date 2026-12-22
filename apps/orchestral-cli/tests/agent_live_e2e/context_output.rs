@@ -236,3 +236,54 @@ fn default_file_pages_fit_inline_and_reassemble_without_authorizing_a_rewrite() 
         text
     );
 }
+
+#[test]
+fn ordinary_commands_see_eof_but_explicit_pipes_accept_later_input() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("command-stdin");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            openai_tool_response(
+                "closed",
+                "exec_command",
+                json!({"cmd": "if read item; then exit 1; fi; printf pipeline | cat", "yield_time_ms": 5000}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let output = &results.last().unwrap()["result"];
+            assert_eq!(output["exit_code"], 0, "{output}");
+            assert_eq!(output["stdout"], "pipeline");
+            openai_tool_response(
+                "open",
+                "exec_command",
+                json!({"cmd": "printf ready; read item && printf 'got:%s' \"$item\"", "stdin_open": true}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let output = &results.last().unwrap()["result"];
+            assert_eq!(output["alive"], true, "{output}");
+            assert_eq!(output["stdout"], "ready");
+            openai_tool_response(
+                "input",
+                "write_stdin",
+                json!({"session_id":output["session_id"],"chars":"payload\n","wait_mode":"completion"}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let output = &results.last().unwrap()["result"];
+            assert_eq!(output["exit_code"], 0, "{output}");
+            assert_eq!(output["stdout"], "got:payload");
+            openai_text_response("Done")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "process-stdin", "Check input", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 4);
+}

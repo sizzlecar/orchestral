@@ -395,8 +395,13 @@ restarts; existing Run directories from another Host or a crash are never silent
 SDK Hosts must include `ProcessSupervisor::runtime_temp_root()` in the Host/Run/exec Tool
 filesystem read/write grants. File Tools retain their workspace-only restrictions.
 
+Ordinary commands start with standard input connected to the null device. Shell pipelines
+and explicit redirections still work. Set `tty: true` for a terminal or `stdin_open: true`
+to send input through a pipe using `write_stdin`. Both options default to waiting for output
+on the first call.
+
 Process waits support `wait_mode: "completion"` to collect output until exit or the observation
-deadline, and `wait_mode: "output"` to return after a short pause in output. Non-TTY commands
+deadline, and `wait_mode: "output"` to return after a short pause in output. Non-interactive commands
 and empty non-TTY `write_stdin` polls default to completion mode with a window of up to
 60 seconds per call. TTY sessions and input writes default to output mode,
 with up to 10 seconds for an initial command and 5 seconds for a subsequent poll. Host bounds
