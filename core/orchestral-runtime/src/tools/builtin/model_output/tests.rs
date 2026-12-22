@@ -125,7 +125,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v2"
+        "orchestral.builtin-exec-model-output/v3"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -171,9 +171,12 @@ fn builtin_model_exec_keeps_streams_exit_and_polling_facts() {
         assert_eq!(view[field], running[field], "{field}");
     }
     assert!(view.get("exit_code").is_none());
-    assert!(view["next"].as_str().unwrap().contains("write_stdin"));
+    let next = view["next"].as_str().unwrap();
+    assert!(next.contains(r#"write_stdin({"session_id":17,"wait_mode":"completion"})"#));
+    assert!(next.contains("omit yield_time_ms"));
     let summary = exec_summary(&running, 256).unwrap();
     assert!(summary.starts_with("session_id=17 running."));
+    assert!(summary.contains(next));
     assert!(summary.contains("write_stdin") && summary.contains("Dropped 1024 bytes"));
     let mut failure = output.clone();
     failure["exit_code"] = json!(1);

@@ -4160,6 +4160,14 @@ fn spawn_fixture_http_server_with_models(
     handlers: Vec<FixtureHttpHandler>,
     models: Option<FixtureHttpHandler>,
 ) -> (String, JoinHandle<Vec<CapturedHttpRequest>>) {
+    spawn_fixture_http_server_with_timeout(handlers, models, Duration::from_secs(35))
+}
+
+fn spawn_fixture_http_server_with_timeout(
+    handlers: Vec<FixtureHttpHandler>,
+    models: Option<FixtureHttpHandler>,
+    timeout: Duration,
+) -> (String, JoinHandle<Vec<CapturedHttpRequest>>) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("bind local HTTP fixture");
     listener
         .set_nonblocking(true)
@@ -4171,7 +4179,7 @@ fn spawn_fixture_http_server_with_models(
         for handler in handlers {
             loop {
                 assert!(
-                    started.elapsed() < Duration::from_secs(35),
+                    started.elapsed() < timeout,
                     "local HTTP fixture exceeded its original request deadline"
                 );
                 let mut stream = loop {
@@ -4179,7 +4187,7 @@ fn spawn_fixture_http_server_with_models(
                         Ok((stream, _)) => break stream,
                         Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
                             assert!(
-                                started.elapsed() < Duration::from_secs(35),
+                                started.elapsed() < timeout,
                                 "local HTTP fixture did not receive every expected request"
                             );
                             thread::sleep(Duration::from_millis(10));

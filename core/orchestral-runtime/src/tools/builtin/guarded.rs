@@ -184,8 +184,8 @@ impl GuardedFileReadExecutor {
         })
     }
 
-    /// Prefer a whole-line page that fits the Host's inline model budget when
-    /// the caller omits the line limit. Explicit ranges retain spill behavior.
+    /// Fit ordinary pages and partial ranges within the Host's inline budget.
+    /// An explicit complete read may still be retrieved as a single artifact.
     pub fn with_default_page_budget(mut self, bytes: Option<u64>) -> Self {
         self.default_page_bytes = bytes;
         self
@@ -421,9 +421,16 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
             "file_size_bytes": metadata.len(),
             "scanned_bytes": page.scanned_bytes,
         });
-        if execution.invocation.arguments.get("limit").is_none() {
+        // A line limit is an upper bound. Spilling a partial range would add a
+        // second byte cursor on top of the line cursor. Preserve the complete
+        // read path so the model can still obtain full-file edit evidence.
+        let explicit_complete = execution.invocation.arguments.get("limit").is_some()
+            && start_line == 1
+            && page.eof
+            && page.truncation_reasons.is_empty();
+        if !explicit_complete {
             if let Some(budget) = self.default_page_bytes {
-                fit_default_file_page(&mut output, budget);
+                fit_file_page(&mut output, budget);
             }
         }
         ToolOutcome::Completed {
@@ -484,7 +491,7 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
                         "type": "integer",
                         "minimum": 1,
                         "maximum": MAX_FILE_READ_LINES,
-                        "description": "Line limit (default up to 400, sized for inline output)."
+                        "description": "Maximum lines (default 400). Pages may be shorter. Continue at next_offset."
                     }
                 },
                 "additionalProperties": false
@@ -531,7 +538,7 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
 // Size the model representation, including JSON escapes and continuation
 // metadata. Never split a line merely to stay inline. A single oversized line
 // or an already clipped excerpt uses the ordinary artifact path.
-fn fit_default_file_page(output: &mut Value, budget: u64) {
+fn fit_file_page(output: &mut Value, budget: u64) {
     if !output["truncated_line_numbers"]
         .as_array()
         .unwrap()
