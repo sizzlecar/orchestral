@@ -218,43 +218,38 @@ impl AgentSessionContextEngine {
         // it. Never promote historical text to system authority or exceed the
         // configured history/token budget. Large originals remain recallable.
         let mut retained_anchor = None;
-        if request.history_limit > 0 {
-            if let Some(record) = records
-                .iter()
-                .rev()
-                .find(|record| {
-                    record.run_id != request.current_run_id
-                        && matches!(record.payload, AgentSessionEvent::RunInputCommitted { .. })
-                })
-                .filter(|record| !groups.contains_key(&record.session_seq))
+        if let Some(record) = records.iter().rev().find(|record| {
+            record.run_id != request.current_run_id
+                && matches!(record.payload, AgentSessionEvent::RunInputCommitted { .. })
+        }) {
+            let AgentSessionEvent::RunInputCommitted { message } = &record.payload else {
+                unreachable!()
+            };
+            // An uncompacted request is already sanitized by replay_groups.
+            // Reserve it before newer tool results, just like a restored one.
+            let key = record.session_seq;
+            let restored = !groups.contains_key(&key);
+            groups.entry(key).or_insert_with(|| MessageGroup {
+                key,
+                producer_seq: key,
+                source_ranges: vec![single_range(key)],
+                logical_source: single_range(key),
+                messages: vec![sanitize_historical_user_message(message)],
+                pinned: false,
+                active_compactable: false,
+            });
+            selected.insert(key);
+            if self.context_input_tokens(
+                &assemble_messages(&request.system_message, &groups, &selected),
+                &request.tools,
+                policy,
+            )? <= historical_budget
             {
-                let AgentSessionEvent::RunInputCommitted { message } = &record.payload else {
-                    unreachable!()
-                };
-                let sanitized_anchor = sanitize_historical_user_message(message);
-                let mut candidate_groups = groups.clone();
-                candidate_groups
-                    .entry(record.session_seq)
-                    .or_insert_with(|| MessageGroup {
-                        key: record.session_seq,
-                        producer_seq: record.session_seq,
-                        source_ranges: vec![single_range(record.session_seq)],
-                        logical_source: single_range(record.session_seq),
-                        messages: vec![sanitized_anchor],
-                        pinned: false,
-                        active_compactable: false,
-                    });
-                let mut candidate = selected.clone();
-                candidate.insert(record.session_seq);
-                if self.context_input_tokens(
-                    &assemble_messages(&request.system_message, &candidate_groups, &candidate),
-                    &request.tools,
-                    policy,
-                )? <= historical_budget
-                {
-                    groups = candidate_groups;
-                    selected = candidate;
-                    retained_anchor = Some(record.session_seq);
+                retained_anchor = Some(key);
+            } else {
+                selected.remove(&key);
+                if restored {
+                    groups.remove(&key);
                 }
             }
         }
@@ -3335,6 +3330,46 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn followup_keeps_uncompacted_user_constraints_ahead_of_tool_noise() {
+        let store = Arc::new(InMemoryAgentSessionJournalStore::default());
+        append_input(
+            &store,
+            1,
+            "old",
+            format!("Keep the public interface. {}", "x".repeat(480)),
+        )
+        .await;
+        append_tool_exchange(&store, 2, "old", 410).await;
+        append_input(&store, 3, "current", "Proceed".into()).await;
+        let engine =
+            AgentSessionContextEngine::new(store, Arc::new(JsonSizeTokenMeter::new(1).unwrap()));
+        for (history_limit, budget) in [(1, 8192), (16, 1150), (16, 360)] {
+            let request = SessionContextRequest {
+                session_id: AgentSessionId::new("session-1"),
+                current_run_id: RunId::new("current"),
+                through_session_seq: Some(3),
+                system_message: None,
+                tools: Vec::new(),
+                history_limit,
+                max_context_tokens: budget,
+                reserved_output_tokens: 64,
+                config_digest: Digest::sha256("uncompacted"),
+                allowed_skill_digests: BTreeMap::new(),
+            };
+            let projected = engine.project(request).await.unwrap();
+            let expected = budget >= 1150;
+            let text = serde_json::to_string(&projected.messages).unwrap();
+            assert!(text.contains("Proceed"));
+            assert_eq!(text.contains("Keep the public interface."), expected);
+            assert_eq!(
+                projected.deferred_ranges.iter().any(|r| r.contains(1)),
+                !expected
+            );
+            assert!(projected.used_input_tokens <= projected.input_budget_tokens);
+        }
+    }
+
+    #[tokio::test]
     async fn followup_prioritizes_the_latest_original_user_correction_after_compaction() {
         let store = Arc::new(InMemoryAgentSessionJournalStore::default());
         append_input(&store, 1, "old", "Keep public names unchanged".into()).await;
@@ -4362,12 +4397,24 @@ mod tests {
                     &tools,
                 )
                 .unwrap();
-            let old_keys = groups
+            let mut old_keys = groups
                 .values()
                 .rev()
                 .filter(|group| !group.pinned)
                 .map(|group| group.key)
                 .collect::<Vec<_>>();
+            // The history window starts with the last user instruction and
+            // then takes the newest remaining complete exchanges. Determine
+            // the expected instruction independently from the raw journal.
+            let latest_input = records
+                .iter()
+                .rev()
+                .find(|r| {
+                    r.run_id == old_run_id
+                        && matches!(r.payload, AgentSessionEvent::RunInputCommitted { .. })
+                })
+                .unwrap();
+            old_keys.sort_by_key(|seq| *seq != latest_input.session_seq);
             let mut recent = pinned.clone();
             let mut recent_prefixes = Vec::new();
             for key in &old_keys {
@@ -4436,6 +4483,7 @@ mod tests {
                     })
                     .collect::<BTreeSet<_>>();
                 assert!(pinned.is_subset(&selected));
+                assert!(selected.len() <= pinned.len() + history_limit);
                 let rendered = serde_json::to_string(&projection.messages).unwrap();
                 assert!(rendered.contains("stable system policy"));
                 assert!(rendered.contains(&format!("current-task-{history_index}")));
