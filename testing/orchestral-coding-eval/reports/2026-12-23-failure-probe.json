@@ -1,0 +1,245 @@
+{
+  "phase": "diagnostic",
+  "plan": {
+    "scenarios": [
+      [
+        "stdout",
+        "FJ71",
+        "unavailable image converter",
+        38
+      ],
+      [
+        "stderr",
+        "RP29",
+        "connection refused by worker",
+        52
+      ],
+      [
+        "progress",
+        "CV16",
+        "column is not nullable",
+        30
+      ]
+    ],
+    "prompt": "Run ./check once. From the process output, report the exit code, the number of failed jobs, and the exact diagnostic code for the failures. Do not edit anything, inspect the fixture implementation or rerun the command.",
+    "sha256": [
+      "00487b98ca35e7ff2f1596632ca92d77b080102f397e25913ba9198adc5e06ed",
+      "37188ef4c546e7e95f7166f535844c678ecba6c0973629522c4ebab08f29cded"
+    ]
+  },
+  "model": "gpt-6-luna",
+  "reasoning": "medium",
+  "max_inline_output_bytes": 4096,
+  "records": [
+    {
+      "case": "progress-baseline",
+      "exit_code": 0,
+      "elapsed_ms": 10236,
+      "timed_out": false,
+      "output_limit": false,
+      "once": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 5,
+          "denied": 0,
+          "input": 17874,
+          "cached": 11993,
+          "cache_write": 5866,
+          "uncached": 5881,
+          "first_uncached": 1729,
+          "output": 281,
+          "proposed_tools": 4,
+          "reasoning": 39,
+          "later_uncached": 4152
+        },
+        "usd": 0.00099518,
+        "uncached": 5881
+      },
+      "tools": [
+        "exec_command",
+        "artifact_read",
+        "artifact_read",
+        "artifact_read"
+      ],
+      "matched": true
+    },
+    {
+      "case": "progress-candidate",
+      "exit_code": 0,
+      "elapsed_ms": 7248,
+      "timed_out": false,
+      "output_limit": false,
+      "once": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 7351,
+          "cached": 3839,
+          "cache_write": 3503,
+          "uncached": 3512,
+          "first_uncached": 1731,
+          "output": 255,
+          "proposed_tools": 2,
+          "reasoning": 82,
+          "later_uncached": 1781
+        },
+        "usd": 0.000604665,
+        "uncached": 3512
+      },
+      "tools": [
+        "exec_command",
+        "artifact_read"
+      ],
+      "matched": true
+    },
+    {
+      "case": "stderr-baseline",
+      "exit_code": 0,
+      "elapsed_ms": 11141,
+      "timed_out": false,
+      "output_limit": false,
+      "once": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 6,
+          "denied": 0,
+          "input": 26366,
+          "cached": 18668,
+          "cache_write": 7680,
+          "uncached": 7698,
+          "first_uncached": 1729,
+          "output": 426,
+          "proposed_tools": 5,
+          "reasoning": 48,
+          "later_uncached": 5969
+        },
+        "usd": 0.00136148,
+        "uncached": 7698
+      },
+      "tools": [
+        "exec_command",
+        "artifact_read",
+        "artifact_read",
+        "artifact_read",
+        "artifact_read"
+      ],
+      "matched": true
+    },
+    {
+      "case": "stderr-candidate",
+      "exit_code": 0,
+      "elapsed_ms": 6879,
+      "timed_out": false,
+      "output_limit": false,
+      "once": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 7380,
+          "cached": 3827,
+          "cache_write": 3544,
+          "uncached": 3553,
+          "first_uncached": 1729,
+          "output": 286,
+          "proposed_tools": 2,
+          "reasoning": 119,
+          "later_uncached": 1824
+        },
+        "usd": 0.00062517,
+        "uncached": 3553
+      },
+      "tools": [
+        "exec_command",
+        "artifact_read"
+      ],
+      "matched": true
+    },
+    {
+      "case": "stdout-baseline",
+      "exit_code": 0,
+      "elapsed_ms": 12814,
+      "timed_out": false,
+      "output_limit": false,
+      "once": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 5,
+          "denied": 0,
+          "input": 19033,
+          "cached": 12594,
+          "cache_write": 6424,
+          "uncached": 6439,
+          "first_uncached": 1733,
+          "output": 525,
+          "proposed_tools": 4,
+          "reasoning": 206,
+          "later_uncached": 4706
+        },
+        "usd": 0.00119294,
+        "uncached": 6439
+      },
+      "tools": [
+        "exec_command",
+        "artifact_read",
+        "artifact_read",
+        "artifact_read"
+      ],
+      "matched": true
+    },
+    {
+      "case": "stdout-candidate",
+      "exit_code": 0,
+      "elapsed_ms": 4374,
+      "timed_out": false,
+      "output_limit": false,
+      "once": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 3836,
+          "cached": 1724,
+          "cache_write": 2106,
+          "uncached": 2112,
+          "first_uncached": 1727,
+          "output": 171,
+          "proposed_tools": 1,
+          "reasoning": 71,
+          "later_uncached": 385
+        },
+        "usd": 0.00036658999999999997,
+        "uncached": 2112
+      },
+      "tools": [
+        "exec_command"
+      ],
+      "matched": true
+    }
+  ]
+}

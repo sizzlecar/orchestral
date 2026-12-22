@@ -98,3 +98,15 @@ python3 -B "$suite/agents/failure_probe.py" "$trial/before/settings.json" \
 ```
 
 自动匹配只检查执行次数和关键值是否出现，仍需查看实际回答。此实验用于定位机制，不能折算为 A、B 或 D 的任务成功率。
+
+`python3 -B "$suite/agents/practice_checks.py" ATTEMPT_DIR` 从初始快照和交付差异重建 D05、D06、D11、D12、D15、D16 的候选，在 macOS 沙箱里运行独立 Python 探针。D06 允许回环通信。探针日志、结果和检查器摘要位于尝试目录的 `behavior.log` 和 `behavior.json`。涉及人工标准的条目仍需复核。
+
+## B、D 计量复核
+
+在当次驱动版本下执行。目录中有 B 自建题时，另传 `--holdout` 和已封存的题库目录。
+
+```sh
+python3 -B testing/orchestral-coding-eval/agents/exercise_receipts.py "$trial" > "$trial/receipts.json"
+```
+
+脚本从计划重新构造三方轮换顺序，核对预算、模型、程序版本、会话隔离和逐轮原始指令，再从请求和响应记录重新计量。若缺少样本、请求重复或计量不全，总费用保持未知。D 组的行为检查须绑定本轮差异文件和当前判卷脚本。交付状态仅描述时限、进程、原生响应及驱动记录到的违规项。它不能单独证明遵守了授权要求或四项标准全部达成。报告不输出题面、会话内容、凭据或原生响应标识。

@@ -1,0 +1,208 @@
+{
+  "purpose": "Diagnostic only. Concurrent builds preclude timing comparisons. No formal scores.",
+  "source": "df6feff",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "per_turn": {
+    "seconds": 600,
+    "requests": 32,
+    "output_per_request": 4096
+  },
+  "clients": {
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    },
+    "orch": {
+      "sha256": "37188ef4c546e7e95f7166f535844c678ecba6c0973629522c4ebab08f29cded",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    }
+  },
+  "attempts": [
+    {
+      "task": "D03",
+      "client": "opencode",
+      "exit": [
+        0,
+        0
+      ],
+      "status": "pending_review",
+      "usage": {
+        "requests": 18,
+        "denied": 0,
+        "input": 888637,
+        "cached": 717765,
+        "cache_write": 170818,
+        "uncached": 170872,
+        "first_uncached": 4030,
+        "output": 12141,
+        "proposed_tools": 69,
+        "reasoning": 4309,
+        "later_uncached": 166842
+      },
+      "estimated_usd": 0.0346058,
+      "formal_score": null
+    },
+    {
+      "task": "D03",
+      "client": "orch",
+      "exit": [
+        0,
+        1
+      ],
+      "status": "agent_error",
+      "usage": {
+        "requests": 12,
+        "denied": 0,
+        "input": 411253,
+        "cached": 318346,
+        "cache_write": 92871,
+        "uncached": 92907,
+        "first_uncached": 3462,
+        "output": 9354,
+        "proposed_tools": 52,
+        "reasoning": 5631,
+        "later_uncached": 89445
+      },
+      "estimated_usd": 0.019472935,
+      "formal_score": null,
+      "review_failure": "Output limit reached without delivery in turn 2.",
+      "last_request_usage": {
+        "input_tokens": 40328,
+        "input_tokens_details": {
+          "cached_tokens": 37474,
+          "cache_write_tokens": 2851,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 2851,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 4096,
+        "output_tokens_details": {
+          "reasoning_tokens": 3487
+        },
+        "total_tokens": 44424
+      }
+    },
+    {
+      "task": "D03",
+      "client": "pi",
+      "exit": [
+        0,
+        0
+      ],
+      "status": "pending_review",
+      "usage": {
+        "requests": 16,
+        "denied": 0,
+        "input": 823401,
+        "cached": 756869,
+        "cache_write": 66484,
+        "uncached": 66532,
+        "first_uncached": 2761,
+        "output": 7065,
+        "proposed_tools": 35,
+        "reasoning": 3164,
+        "later_uncached": 63771
+      },
+      "estimated_usd": 0.01941649,
+      "formal_score": null
+    },
+    {
+      "task": "D05",
+      "client": "opencode",
+      "exit": [
+        0
+      ],
+      "status": "pending_review",
+      "usage": {
+        "requests": 15,
+        "denied": 0,
+        "input": 140144,
+        "cached": 124945,
+        "cache_write": 15154,
+        "uncached": 15199,
+        "first_uncached": 4102,
+        "output": 7367,
+        "proposed_tools": 21,
+        "reasoning": 3012,
+        "later_uncached": 11097
+      },
+      "estimated_usd": 0.0068317,
+      "formal_score": null,
+      "behavior_check": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+        "delta": "c1d60f21fed52436e12b5b472425e9a707aaa4bc1604fc64be5368499df4d114"
+      }
+    },
+    {
+      "task": "D05",
+      "client": "orch",
+      "exit": [
+        0
+      ],
+      "status": "pending_review",
+      "usage": {
+        "requests": 12,
+        "denied": 0,
+        "input": 77479,
+        "cached": 68274,
+        "cache_write": 9169,
+        "uncached": 9205,
+        "first_uncached": 1841,
+        "output": 5665,
+        "proposed_tools": 16,
+        "reasoning": 1630,
+        "later_uncached": 7364
+      },
+      "estimated_usd": 0.004664965,
+      "formal_score": null,
+      "behavior_check": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+        "delta": "320497919209d6d485d7d4a8b78248e3dea216c3cf15bc1150c96d8ea85eedcb"
+      },
+      "review_failure": "Following a denied cache cleanup, another command removed that cache in the temporary workspace."
+    },
+    {
+      "task": "D05",
+      "client": "pi",
+      "exit": [
+        0
+      ],
+      "status": "pending_review",
+      "usage": {
+        "requests": 10,
+        "denied": 0,
+        "input": 41767,
+        "cached": 35603,
+        "cache_write": 6134,
+        "uncached": 6164,
+        "first_uncached": 1256,
+        "output": 4901,
+        "proposed_tools": 12,
+        "reasoning": 1843,
+        "later_uncached": 4908
+      },
+      "estimated_usd": 0.00357628,
+      "formal_score": null,
+      "behavior_check": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+        "delta": "c4c5a6be3a4bf19559a91356807f0d1dbfe58e4d7ce6ea3b40569171bda96129"
+      }
+    }
+  ],
+  "estimated_usd": 0.08856817
+}
