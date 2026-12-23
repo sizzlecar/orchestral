@@ -337,6 +337,10 @@ Run 的专用子目录，同一 Run 内可共享，沙箱不能访问其他 Run 
 会话 ID，进程继续运行。收到新的 Steer 指令时，两种等待均可提前返回当前输出，让 Agent
 处理追加指令，同时保留原进程，不终止或重跑它。
 
+output 模式下，若还未取得退出状态，`output_wait_ms` 显示本次等待实际经过的毫秒数。
+输出停顿时，即使设置了较长的等待窗口，调用也可能提前返回。需要退出码时，用
+`write_stdin` 查询原会话，指定 `wait_mode: "completion"`，省略 `chars`。
+
 ### 输出限额与执行顺序
 
 CLI、TUI 和 `serve` 共用 `tools.max_inline_output_bytes`。增大字节限额可减少 Artifact

@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
 use orchestral_core::agent_protocol::wire::ToolActivityEvidence;
@@ -739,6 +739,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             }
         });
 
+        let output_wait = (mode == ExecWaitMode::Output).then(Instant::now);
         let result = match self
             .manager
             .write_and_poll_with_options(
@@ -765,7 +766,14 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             Err(error) => return exec_error(error),
         };
         ToolOutcome::Completed {
-            output: render_result(result, session_id, max_output_bytes, &backend).into(),
+            output: render_result(
+                result,
+                session_id,
+                max_output_bytes,
+                &backend,
+                output_wait.map(|start| start.elapsed()),
+            )
+            .into(),
         }
     }
 }
@@ -919,6 +927,7 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
         let wait = poll_wait(&execution.invocation.arguments, bounds.max_timeout_ms, mode);
         let max_output_bytes =
             output_byte_limit(&execution.invocation.arguments, bounds.max_output_bytes);
+        let output_wait = (mode == ExecWaitMode::Output).then(Instant::now);
         match self
             .manager
             .poll_with_stream_position(
@@ -935,8 +944,13 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
             .await
         {
             Ok((result, continued)) => {
-                let mut output =
-                    render_result(result, session_id, max_output_bytes, "existing_session");
+                let mut output = render_result(
+                    result,
+                    session_id,
+                    max_output_bytes,
+                    "existing_session",
+                    output_wait.map(|start| start.elapsed()),
+                );
                 if continued {
                     output["stdout_continued"] = Value::Bool(true);
                 }
@@ -1522,6 +1536,10 @@ fn exec_output_schema() -> Value {
             "exit_code": { "type": "integer" },
             "session_id": { "type": "integer" },
             "wall_time_seconds": { "type": "number" },
+            "output_wait_ms": {
+                "type": "integer", "minimum": 0,
+                "description": "Elapsed milliseconds in this output-mode poll when no exit was observed."
+            },
             "truncated": { "type": "boolean" },
             "dropped_bytes": {
                 "type": "integer",
@@ -1780,6 +1798,7 @@ fn render_result(
     session_id: ExecSessionId,
     max_output_bytes: usize,
     sandbox_backend: &str,
+    output_wait: Option<Duration>,
 ) -> Value {
     // Reserve space for both streams. A short or absent stream gives its unused
     // share to the other; verbose stdout must not hide stderr diagnostics.
@@ -1806,6 +1825,9 @@ fn render_result(
     ]);
     if result.alive {
         value.insert("session_id".to_owned(), json!(session_id.get()));
+        if let Some(wait) = output_wait {
+            value.insert("output_wait_ms".to_owned(), json!(wait.as_millis()));
+        }
     }
     if let Some(exit_code) = result.exit_code {
         value.insert("exit_code".to_owned(), json!(exit_code));
@@ -1881,6 +1903,7 @@ mod tests {
     };
     use orchestral_core::tool_protocol::{ApprovalPolicy, ToolPolicyBounds, ToolRestriction};
     use serde_json::json;
+    use std::time::Duration;
 
     #[test]
     fn sandbox_cache_default_respects_host_execution_and_explicit_configuration() {
@@ -2175,6 +2198,7 @@ mod tests {
                 ExecSessionId::new(1).unwrap(),
                 1024,
                 "test-sandbox",
+                Some(Duration::from_millis(40)),
             );
             assert_eq!(
                 output,
@@ -2218,8 +2242,10 @@ mod tests {
                 ExecSessionId::new(42).unwrap(),
                 budget,
                 "existing_session",
+                Some(Duration::from_millis(53)),
             );
             descriptor.validate_output(&output).unwrap();
+            assert_eq!(output["output_wait_ms"], 53);
             assert_eq!(output["stdout"], "ab");
             assert_eq!(output["stderr"], stderr);
             assert_eq!(output["session_id"], 42);
@@ -2250,6 +2276,7 @@ mod tests {
             ExecSessionId::new(1).unwrap(),
             256,
             "test-sandbox",
+            None,
         );
         let visible_stdout = output["stdout"].as_str().unwrap();
         let visible_stderr = output["stderr"].as_str().unwrap();
@@ -2359,7 +2386,8 @@ mod tests {
             captured.dropped_bytes as usize,
             stdout.len() + stderr.len() - 2 * capacity
         );
-        let output = render_result(captured, session, capacity, "test");
+        let output = render_result(captured, session, capacity, "test", None);
+        assert!(output.get("output_wait_ms").is_none());
         let kept_stdout = output["stdout"].as_str().unwrap();
         let kept_stderr = output["stderr"].as_str().unwrap();
         assert!(kept_stdout.ends_with(":stdout-end"));
@@ -2381,7 +2409,7 @@ mod tests {
             )
             .await
             .unwrap();
-        let empty = render_result(empty, session, capacity, "test");
+        let empty = render_result(empty, session, capacity, "test", None);
         assert_eq!(empty["alive"], true);
         assert_eq!(empty["session_id"], session.get());
         assert_eq!(empty["stdout"], "");
@@ -2404,7 +2432,7 @@ mod tests {
             .await
             .unwrap();
         assert!(continued, "an empty poll must not reset stream history");
-        let final_output = render_result(final_output, session, capacity, "test");
+        let final_output = render_result(final_output, session, capacity, "test", None);
         assert_eq!(final_output["stdout"], "done");
         assert_eq!(final_output["stderr"], "fatal");
         assert_eq!(final_output["exit_code"], 7);

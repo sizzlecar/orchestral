@@ -485,6 +485,89 @@ fn truncated_tool_recovery_stops_at_one_correction_or_the_run_limit() {
 }
 
 #[test]
+fn output_wait_reports_the_current_observation_window_before_completion() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("progress-pauses");
+    let second = ws.path("second");
+    let release = ws.path("release");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            reply(
+                call(
+                    "launch",
+                    "exec_command",
+                    json!({
+                        "cmd":"printf one >&2; while [ ! -f second ]; do sleep 0.05; done; printf two >&2; while [ ! -f release ]; do sleep 0.05; done; exit 7",
+                        "wait_mode":"output", "yield_time_ms":60000
+                    }),
+                ),
+                true,
+            )
+        }),
+        Box::new(move |req| {
+            fs::write(&second, "").unwrap();
+            let part = req.body["input"].as_array().unwrap().last().unwrap();
+            let start = tool_content::decode_tool_envelope(part["output"].as_str().unwrap());
+            reply(
+                call(
+                    "progress",
+                    "write_stdin",
+                    json!({
+                        "session_id":start["result"]["session_id"], "wait_mode":"output","yield_time_ms":60000
+                    }),
+                ),
+                false,
+            )
+        }),
+        Box::new(move |req| {
+            fs::write(&release, "").unwrap();
+            let part = req.body["input"].as_array().unwrap().last().unwrap();
+            let poll = tool_content::decode_tool_envelope(part["output"].as_str().unwrap());
+            reply(
+                call(
+                    "finish",
+                    "write_stdin",
+                    json!({
+                        "session_id":poll["result"]["session_id"], "wait_mode":"completion","yield_time_ms":60000
+                    }),
+                ),
+                false,
+            )
+        }),
+        Box::new(|_| reply(text("done", "CHECK_FAILED"), false)),
+    ]);
+    ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+    let output = run_to_completion(
+        local_default_agent_command(&ws, "progress-pauses", "Check exit status", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 4);
+    let results: Vec<_> = requests[1..]
+        .iter()
+        .map(|req| {
+            let part = req.body["input"].as_array().unwrap().last().unwrap();
+            tool_content::decode_tool_envelope(part["output"].as_str().unwrap())["result"].clone()
+        })
+        .collect();
+    for (result, stream) in results[..2].iter().zip(["one", "two"]) {
+        assert_eq!(result["alive"], true);
+        assert_eq!(result["stderr"], stream);
+        assert!(
+            result["output_wait_ms"]
+                .as_u64()
+                .is_some_and(|ms| ms < 60000),
+            "{result}"
+        );
+        assert!(result["next"].as_str().unwrap().contains("pause"));
+    }
+    assert_eq!(results[0]["session_id"], results[1]["session_id"]);
+    assert_eq!(results[2]["exit_code"], 7);
+    assert!(results[2].get("output_wait_ms").is_none());
+}
+
+#[test]
 fn pending_exit_remains_visible_after_an_unrelated_exchange() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("process-observations");
