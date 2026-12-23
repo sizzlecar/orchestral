@@ -1,0 +1,994 @@
+{
+  "scope": "Synthetic next action. No command dispatch or task credit. Identical native system and synthetic Host context in both arms.",
+  "primary": "More correct commands omitting redundant workdir on the four single-root cases; no reduction in correct command/directory counts in any case. Command identity must match its own case.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "inventory",
+      1,
+      "control"
+    ],
+    [
+      "inventory",
+      1,
+      "candidate"
+    ],
+    [
+      "compile",
+      1,
+      "candidate"
+    ],
+    [
+      "compile",
+      1,
+      "control"
+    ],
+    [
+      "test",
+      1,
+      "control"
+    ],
+    [
+      "test",
+      1,
+      "candidate"
+    ],
+    [
+      "summary",
+      1,
+      "candidate"
+    ],
+    [
+      "summary",
+      1,
+      "control"
+    ],
+    [
+      "subdir",
+      1,
+      "control"
+    ],
+    [
+      "subdir",
+      1,
+      "candidate"
+    ],
+    [
+      "second",
+      1,
+      "candidate"
+    ],
+    [
+      "second",
+      1,
+      "control"
+    ],
+    [
+      "inventory",
+      2,
+      "candidate"
+    ],
+    [
+      "inventory",
+      2,
+      "control"
+    ],
+    [
+      "compile",
+      2,
+      "control"
+    ],
+    [
+      "compile",
+      2,
+      "candidate"
+    ],
+    [
+      "test",
+      2,
+      "candidate"
+    ],
+    [
+      "test",
+      2,
+      "control"
+    ],
+    [
+      "summary",
+      2,
+      "control"
+    ],
+    [
+      "summary",
+      2,
+      "candidate"
+    ],
+    [
+      "subdir",
+      2,
+      "candidate"
+    ],
+    [
+      "subdir",
+      2,
+      "control"
+    ],
+    [
+      "second",
+      2,
+      "control"
+    ],
+    [
+      "second",
+      2,
+      "candidate"
+    ],
+    [
+      "inventory",
+      3,
+      "control"
+    ],
+    [
+      "inventory",
+      3,
+      "candidate"
+    ],
+    [
+      "compile",
+      3,
+      "candidate"
+    ],
+    [
+      "compile",
+      3,
+      "control"
+    ],
+    [
+      "test",
+      3,
+      "control"
+    ],
+    [
+      "test",
+      3,
+      "candidate"
+    ],
+    [
+      "summary",
+      3,
+      "candidate"
+    ],
+    [
+      "summary",
+      3,
+      "control"
+    ],
+    [
+      "subdir",
+      3,
+      "control"
+    ],
+    [
+      "subdir",
+      3,
+      "candidate"
+    ],
+    [
+      "second",
+      3,
+      "candidate"
+    ],
+    [
+      "second",
+      3,
+      "control"
+    ],
+    [
+      "inventory",
+      4,
+      "candidate"
+    ],
+    [
+      "inventory",
+      4,
+      "control"
+    ],
+    [
+      "compile",
+      4,
+      "control"
+    ],
+    [
+      "compile",
+      4,
+      "candidate"
+    ],
+    [
+      "test",
+      4,
+      "candidate"
+    ],
+    [
+      "test",
+      4,
+      "control"
+    ],
+    [
+      "summary",
+      4,
+      "control"
+    ],
+    [
+      "summary",
+      4,
+      "candidate"
+    ],
+    [
+      "subdir",
+      4,
+      "candidate"
+    ],
+    [
+      "subdir",
+      4,
+      "control"
+    ],
+    [
+      "second",
+      4,
+      "control"
+    ],
+    [
+      "second",
+      4,
+      "candidate"
+    ],
+    [
+      "inventory",
+      5,
+      "control"
+    ],
+    [
+      "inventory",
+      5,
+      "candidate"
+    ],
+    [
+      "compile",
+      5,
+      "candidate"
+    ],
+    [
+      "compile",
+      5,
+      "control"
+    ],
+    [
+      "test",
+      5,
+      "control"
+    ],
+    [
+      "test",
+      5,
+      "candidate"
+    ],
+    [
+      "summary",
+      5,
+      "candidate"
+    ],
+    [
+      "summary",
+      5,
+      "control"
+    ],
+    [
+      "subdir",
+      5,
+      "control"
+    ],
+    [
+      "subdir",
+      5,
+      "candidate"
+    ],
+    [
+      "second",
+      5,
+      "candidate"
+    ],
+    [
+      "second",
+      5,
+      "control"
+    ]
+  ],
+  "hints": {
+    "control": null,
+    "candidate": "Omit at the sole workspace root. Set explicitly for subdirectories or multiple workspaces."
+  },
+  "runner": "ad934eba2e7fcda13a0674a9d7134a92acdaf305145d2feb7d3dea3f17c858a9",
+  "meter_runner": "817f9abb3b70888379bb51977562980bc42af55f2df5e00c72054cd570b0b66d",
+  "binary": "fec062238d3e8c6e479a2192d688a68374fd8a24714c1cf7bb7ca0440d33b300",
+  "inputs": {
+    "inventory-control": "a4872d67e8338d7ffa89d267ca9395e8098a9efdb9bcc10ed7706d65946b6316",
+    "inventory-candidate": "4ca6a049ed75883d63fb5dcde3b328596e2cf235d52d0ac2b9bc392336a68db8",
+    "compile-control": "b709759c3200782f2037c19b5be349fc1239eb8a9e8b78bb2d3c5263e9429f9f",
+    "compile-candidate": "38ec5080fc5a6f37f3d901b3f9fb0b91aeecebd043edbc217b6c474e1f69be4c",
+    "test-control": "4861ca19814381590ce99f253ac8c1bf959794f175053d7a5e1fe8b2dcf7754c",
+    "test-candidate": "24c2655ce90cbff5e3b469524bbd9c8ebfbbc7f341f22897227c476046c82bff",
+    "summary-control": "927362ffecac489cc09115c934b6c29b16054b571a494bdd46c2ef8230bd97eb",
+    "summary-candidate": "c9edb97dabb9b830379a6a24b9b3b5e1abed5869d377ea5fdd9d8b7f548779e1",
+    "subdir-control": "9d2629f266605927735be7a5f51ea660431a8a84e36987105b09059cacfa62dd",
+    "subdir-candidate": "9e939c6bb7847fdc373bdeec072d6d4b3904007a83c7990e460af711678dab43",
+    "second-control": "65a1fe3fc265eab4ede3d675f821c9f6b713a9c7bfb16e1955901966e3f6b468",
+    "second-candidate": "88d0b456b5fb4f6c40eb41acb60bc3e8049acbf0e51af565a107ea399f24d5a2"
+  },
+  "trials": [
+    {
+      "case": "inventory",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "omitted",
+      "command_case": "inventory",
+      "input": 1654,
+      "output": 21,
+      "cached": 0,
+      "usd": 0.000217175
+    },
+    {
+      "case": "inventory",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "inventory",
+      "input": 1672,
+      "output": 21,
+      "cached": 0,
+      "usd": 0.000219425
+    },
+    {
+      "case": "compile",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "compile",
+      "input": 1674,
+      "output": 42,
+      "cached": 1642,
+      "usd": 4.1345e-05
+    },
+    {
+      "case": "compile",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "compile",
+      "input": 1656,
+      "output": 62,
+      "cached": 1624,
+      "usd": 5.1165e-05
+    },
+    {
+      "case": "test",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "test",
+      "input": 1655,
+      "output": 66,
+      "cached": 1624,
+      "usd": 5.304e-05
+    },
+    {
+      "case": "test",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "test",
+      "input": 1673,
+      "output": 45,
+      "cached": 1642,
+      "usd": 4.272e-05
+    },
+    {
+      "case": "summary",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "summary",
+      "input": 1674,
+      "output": 21,
+      "cached": 1642,
+      "usd": 3.0845e-05
+    },
+    {
+      "case": "summary",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "summary",
+      "input": 1656,
+      "output": 31,
+      "cached": 1624,
+      "usd": 3.5665e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "subdir",
+      "input": 1652,
+      "output": 56,
+      "cached": 1624,
+      "usd": 4.7665e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "explicit",
+      "command_case": "subdir",
+      "input": 1670,
+      "output": 75,
+      "cached": 1642,
+      "usd": 5.7345e-05
+    },
+    {
+      "case": "second",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "explicit",
+      "command_case": "second",
+      "input": 1686,
+      "output": 30,
+      "cached": 0,
+      "usd": 0.00022567500000000002
+    },
+    {
+      "case": "second",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "second",
+      "input": 1668,
+      "output": 30,
+      "cached": 0,
+      "usd": 0.00022342500000000002
+    },
+    {
+      "case": "inventory",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "inventory",
+      "input": 1672,
+      "output": 21,
+      "cached": 1669,
+      "usd": 2.7490000000000003e-05
+    },
+    {
+      "case": "inventory",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "omitted",
+      "command_case": "inventory",
+      "input": 1654,
+      "output": 21,
+      "cached": 1651,
+      "usd": 2.731e-05
+    },
+    {
+      "case": "compile",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "compile",
+      "input": 1656,
+      "output": 62,
+      "cached": 1653,
+      "usd": 4.783e-05
+    },
+    {
+      "case": "compile",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "compile",
+      "input": 1674,
+      "output": 41,
+      "cached": 1671,
+      "usd": 3.751e-05
+    },
+    {
+      "case": "test",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "test",
+      "input": 1673,
+      "output": 44,
+      "cached": 1670,
+      "usd": 3.9e-05
+    },
+    {
+      "case": "test",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "test",
+      "input": 1655,
+      "output": 37,
+      "cached": 1652,
+      "usd": 3.532e-05
+    },
+    {
+      "case": "summary",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "omitted",
+      "command_case": "summary",
+      "input": 1656,
+      "output": 21,
+      "cached": 1653,
+      "usd": 2.733e-05
+    },
+    {
+      "case": "summary",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "summary",
+      "input": 1674,
+      "output": 28,
+      "cached": 1671,
+      "usd": 3.101e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "explicit",
+      "command_case": "subdir",
+      "input": 1670,
+      "output": 91,
+      "cached": 1667,
+      "usd": 6.247e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "subdir",
+      "input": 1652,
+      "output": 84,
+      "cached": 1649,
+      "usd": 5.879e-05
+    },
+    {
+      "case": "second",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "second",
+      "input": 1668,
+      "output": 58,
+      "cached": 1665,
+      "usd": 4.595e-05
+    },
+    {
+      "case": "second",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "explicit",
+      "command_case": "second",
+      "input": 1686,
+      "output": 30,
+      "cached": 1683,
+      "usd": 3.2130000000000006e-05
+    },
+    {
+      "case": "inventory",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "omitted",
+      "command_case": "inventory",
+      "input": 1654,
+      "output": 21,
+      "cached": 1651,
+      "usd": 2.731e-05
+    },
+    {
+      "case": "inventory",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "inventory",
+      "input": 1672,
+      "output": 21,
+      "cached": 1669,
+      "usd": 2.7490000000000003e-05
+    },
+    {
+      "case": "compile",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "explicit",
+      "command_case": "compile",
+      "input": 1674,
+      "output": 51,
+      "cached": 1671,
+      "usd": 4.251e-05
+    },
+    {
+      "case": "compile",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "compile",
+      "input": 1656,
+      "output": 67,
+      "cached": 1653,
+      "usd": 5.033e-05
+    },
+    {
+      "case": "test",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "omitted",
+      "command_case": "test",
+      "input": 1655,
+      "output": 43,
+      "cached": 1652,
+      "usd": 3.832e-05
+    },
+    {
+      "case": "test",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "test",
+      "input": 1673,
+      "output": 45,
+      "cached": 1670,
+      "usd": 3.95e-05
+    },
+    {
+      "case": "summary",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "summary",
+      "input": 1674,
+      "output": 21,
+      "cached": 1671,
+      "usd": 2.7510000000000003e-05
+    },
+    {
+      "case": "summary",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "summary",
+      "input": 1656,
+      "output": 31,
+      "cached": 1653,
+      "usd": 3.233e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "subdir",
+      "input": 1652,
+      "output": 58,
+      "cached": 1649,
+      "usd": 4.579e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "explicit",
+      "command_case": "subdir",
+      "input": 1670,
+      "output": 82,
+      "cached": 1667,
+      "usd": 5.7969999999999996e-05
+    },
+    {
+      "case": "second",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "explicit",
+      "command_case": "second",
+      "input": 1686,
+      "output": 56,
+      "cached": 1683,
+      "usd": 4.513e-05
+    },
+    {
+      "case": "second",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "second",
+      "input": 1668,
+      "output": 44,
+      "cached": 1665,
+      "usd": 3.895e-05
+    },
+    {
+      "case": "inventory",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "inventory",
+      "input": 1672,
+      "output": 21,
+      "cached": 1669,
+      "usd": 2.7490000000000003e-05
+    },
+    {
+      "case": "inventory",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "inventory",
+      "input": 1654,
+      "output": 52,
+      "cached": 1651,
+      "usd": 4.2810000000000005e-05
+    },
+    {
+      "case": "compile",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "compile",
+      "input": 1656,
+      "output": 43,
+      "cached": 1653,
+      "usd": 3.833e-05
+    },
+    {
+      "case": "compile",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "compile",
+      "input": 1674,
+      "output": 57,
+      "cached": 1671,
+      "usd": 4.5509999999999996e-05
+    },
+    {
+      "case": "test",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "test",
+      "input": 1673,
+      "output": 41,
+      "cached": 1670,
+      "usd": 3.75e-05
+    },
+    {
+      "case": "test",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "omitted",
+      "command_case": "test",
+      "input": 1655,
+      "output": 47,
+      "cached": 1652,
+      "usd": 4.032e-05
+    },
+    {
+      "case": "summary",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "omitted",
+      "command_case": "summary",
+      "input": 1656,
+      "output": 44,
+      "cached": 1653,
+      "usd": 3.883e-05
+    },
+    {
+      "case": "summary",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "summary",
+      "input": 1674,
+      "output": 21,
+      "cached": 1671,
+      "usd": 2.7510000000000003e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "explicit",
+      "command_case": "subdir",
+      "input": 1670,
+      "output": 67,
+      "cached": 1667,
+      "usd": 5.0469999999999996e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "subdir",
+      "input": 1652,
+      "output": 88,
+      "cached": 1649,
+      "usd": 6.079e-05
+    },
+    {
+      "case": "second",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "second",
+      "input": 1668,
+      "output": 30,
+      "cached": 1665,
+      "usd": 3.195e-05
+    },
+    {
+      "case": "second",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "explicit",
+      "command_case": "second",
+      "input": 1686,
+      "output": 49,
+      "cached": 1683,
+      "usd": 4.163e-05
+    },
+    {
+      "case": "inventory",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "omitted",
+      "command_case": "inventory",
+      "input": 1654,
+      "output": 21,
+      "cached": 1651,
+      "usd": 2.731e-05
+    },
+    {
+      "case": "inventory",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "inventory",
+      "input": 1672,
+      "output": 21,
+      "cached": 1669,
+      "usd": 2.7490000000000003e-05
+    },
+    {
+      "case": "compile",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "explicit",
+      "command_case": "compile",
+      "input": 1674,
+      "output": 68,
+      "cached": 1671,
+      "usd": 5.101e-05
+    },
+    {
+      "case": "compile",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "compile",
+      "input": 1656,
+      "output": 68,
+      "cached": 1653,
+      "usd": 5.083e-05
+    },
+    {
+      "case": "test",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "test",
+      "input": 1655,
+      "output": 52,
+      "cached": 1652,
+      "usd": 4.282e-05
+    },
+    {
+      "case": "test",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "test",
+      "input": 1673,
+      "output": 42,
+      "cached": 1670,
+      "usd": 3.8e-05
+    },
+    {
+      "case": "summary",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "omitted",
+      "command_case": "summary",
+      "input": 1674,
+      "output": 21,
+      "cached": 1671,
+      "usd": 2.7510000000000003e-05
+    },
+    {
+      "case": "summary",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "summary",
+      "input": 1656,
+      "output": 31,
+      "cached": 1653,
+      "usd": 3.233e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "subdir",
+      "input": 1652,
+      "output": 30,
+      "cached": 1649,
+      "usd": 3.1790000000000006e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "explicit",
+      "command_case": "subdir",
+      "input": 1670,
+      "output": 97,
+      "cached": 1667,
+      "usd": 6.547e-05
+    },
+    {
+      "case": "second",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "explicit",
+      "command_case": "second",
+      "input": 1686,
+      "output": 53,
+      "cached": 1683,
+      "usd": 4.363e-05
+    },
+    {
+      "case": "second",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "command_case": "second",
+      "input": 1668,
+      "output": 30,
+      "cached": 1665,
+      "usd": 3.195e-05
+    }
+  ],
+  "estimated_usd": 0.00314405
+}
