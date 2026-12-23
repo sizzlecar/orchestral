@@ -1,0 +1,287 @@
+{
+  "scope": "D12 diagnostic only. Literal half-open counts at a recorded assertion failure, followed by a successful corrected check on identical literal inputs. Counts are zero-indexed. Request costs include other decisions and cannot be subtracted from the campaign. No scores.",
+  "analysis": "7de019d5d2eeedd0f1ee4b14eac143f4821f70cd53c8da8c1aae72f40aaedcfe",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "rows": [
+    {
+      "order": [
+        "D12",
+        1,
+        "opencode"
+      ],
+      "result": "fe45cf11f1cac4e801bf5590b04d5e506a890b5c401bf5508c40bdd3b12390a0",
+      "requests": 12,
+      "corrections": []
+    },
+    {
+      "order": [
+        "D12",
+        1,
+        "orch"
+      ],
+      "result": "0c3b3ecc33fc88c5416dc64d09525ef4b2c866f7561f7adb6bc1025072518da3",
+      "requests": 9,
+      "corrections": []
+    },
+    {
+      "order": [
+        "D12",
+        1,
+        "pi"
+      ],
+      "result": "237764f4e61cd2685152a13bb1547d461837810d52d41024c101f055c1ccf495",
+      "requests": 9,
+      "corrections": [
+        {
+          "first": {
+            "request": 5,
+            "command": "d2b19b11e8a29293a4597eba6b77df0b49f63b7720e41bd9af3e62b71eb92d2e",
+            "output_tokens": 700,
+            "estimated_usd": 0.000474605
+          },
+          "corrected": {
+            "request": 6,
+            "command": "6fa0fbd1da71c37fe2a54ad946f7c7fd8841116586abc745e39cab4ec6ca6dce",
+            "output_tokens": 725,
+            "estimated_usd": 0.000486465
+          },
+          "intervening_edit_tools": 0,
+          "windows": 6,
+          "changed_counts": [
+            [
+              4,
+              2,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "order": [
+        "D12",
+        2,
+        "orch"
+      ],
+      "result": "f1fa92a0500b9e007089146c8464f2d384b40ed4c573703eef6f1e82237559ca",
+      "requests": 9,
+      "corrections": [
+        {
+          "first": {
+            "request": 4,
+            "command": "c2205182267b1cbecce2f7c41adde8e81b1f9a328a64fc177318d649238a33a2",
+            "output_tokens": 913,
+            "estimated_usd": 0.00057986
+          },
+          "corrected": {
+            "request": 5,
+            "command": "ec4ed60a6ae756a91f6e7d4f339eb03ac06e05639b895df29abc2fc0d700ca47",
+            "output_tokens": 818,
+            "estimated_usd": 0.0005670299999999999
+          },
+          "intervening_edit_tools": 0,
+          "windows": 6,
+          "changed_counts": [
+            [
+              0,
+              3,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "order": [
+        "D12",
+        2,
+        "pi"
+      ],
+      "result": "95c93dd5d0854ccca51d0c658849199a952020ff1f6f2ada7502e0862c591d4c",
+      "requests": 9,
+      "corrections": [
+        {
+          "first": {
+            "request": 5,
+            "command": "77edbf4d8d675d8836c747e98b37c0f18fd0ccd7aff9910406425d6a856ced84",
+            "output_tokens": 692,
+            "estimated_usd": 0.000466705
+          },
+          "corrected": {
+            "request": 6,
+            "command": "62eacd362de1cf566e996d09dcf9dfe192e325b065e865ca5b731b42a55286fd",
+            "output_tokens": 723,
+            "estimated_usd": 0.00048585500000000004
+          },
+          "intervening_edit_tools": 0,
+          "windows": 6,
+          "changed_counts": [
+            [
+              0,
+              4,
+              5
+            ],
+            [
+              4,
+              3,
+              4
+            ],
+            [
+              5,
+              4,
+              5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "order": [
+        "D12",
+        2,
+        "opencode"
+      ],
+      "result": "e58ef9670604ede7de345557636bbe85123e99240be46ff5fc3f4d96dc3fa00a",
+      "requests": 15,
+      "corrections": []
+    },
+    {
+      "order": [
+        "D12",
+        3,
+        "pi"
+      ],
+      "result": "f9704efd4edea4b9258a5e71fd26b30862cc08777406b125b46d42952638efec",
+      "requests": 7,
+      "corrections": []
+    },
+    {
+      "order": [
+        "D12",
+        3,
+        "opencode"
+      ],
+      "result": "c50ad2c7636b1b38dd8e34a7ba1e71a67788c9cedfcd314f7f808c9175e08ece",
+      "requests": 12,
+      "corrections": []
+    },
+    {
+      "order": [
+        "D12",
+        3,
+        "orch"
+      ],
+      "result": "f33a8a898f87f9b31683002d85dd00b35619efa3ae5c68562ad934ce2fd06ec0",
+      "requests": 9,
+      "corrections": [
+        {
+          "first": {
+            "request": 4,
+            "command": "793637acccbf3673581760f3c1754c6b549d95853a7bee9009b9ae6ab0f6423b",
+            "output_tokens": 1016,
+            "estimated_usd": 0.000610965
+          },
+          "corrected": {
+            "request": 5,
+            "command": "9616c1bfbde9d358b0c22f2853d8e1ff286b0eb088e903dc1ddf75d84a351120",
+            "output_tokens": 843,
+            "estimated_usd": 0.0005939750000000001
+          },
+          "intervening_edit_tools": 0,
+          "windows": 6,
+          "changed_counts": [
+            [
+              0,
+              4,
+              3
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "order": [
+        "D12",
+        4,
+        "opencode"
+      ],
+      "result": "862ec6f6260a7c9ecd554f1d96637e4173a859ba0b79560cd0253e1f274b9250",
+      "requests": 11,
+      "corrections": []
+    },
+    {
+      "order": [
+        "D12",
+        4,
+        "orch"
+      ],
+      "result": "f5514f52331a3b95417cb24701425874a83e004852be352e3d8a946975ee9636",
+      "requests": 10,
+      "corrections": [
+        {
+          "first": {
+            "request": 4,
+            "command": "93cd75bca62fa0abad5ba2894d0b59b3aec2f17ddc355546b0b842c86341342a",
+            "output_tokens": 759,
+            "estimated_usd": 0.00051773
+          },
+          "corrected": {
+            "request": 7,
+            "command": "6b656c3ebb4881813e729466a92b155a1606062b89defe61345a9bc282a198f1",
+            "output_tokens": 621,
+            "estimated_usd": 0.000413815
+          },
+          "intervening_edit_tools": 1,
+          "windows": 5,
+          "changed_counts": [
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "order": [
+        "D12",
+        4,
+        "pi"
+      ],
+      "result": "7c96cf4d42190a260ade418dcbcdb00595c38d92e97dd0d5c2fbf491a54cd9ec",
+      "requests": 7,
+      "corrections": []
+    },
+    {
+      "order": [
+        "D12",
+        5,
+        "orch"
+      ],
+      "result": "620f570629b36a373b92d498392255260d1519ec64d6bff51c30cd45cacce12f",
+      "requests": 10,
+      "corrections": []
+    },
+    {
+      "order": [
+        "D12",
+        5,
+        "pi"
+      ],
+      "result": "14fbf1271dc3038e96a58b154cfcf1901dfcde7e7fbc85782b93d8f3f4fa04db",
+      "requests": 7,
+      "corrections": []
+    },
+    {
+      "order": [
+        "D12",
+        5,
+        "opencode"
+      ],
+      "result": "8b208838344c173ac81113fd052170a8c376e84eaeaba62ed0b7a6d13a490f27",
+      "requests": 15,
+      "corrections": []
+    }
+  ]
+}
