@@ -1,22 +1,88 @@
 use super::*;
 
 #[test]
+fn invalid_command_directory_offers_recovery_without_executing_in_another_root() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("invalid-command-directory");
+    fs::write(workspace.path("marker"), "primary").unwrap();
+    let missing = workspace.path("missing");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(move |_| {
+            openai_tool_response(
+                "bad-directory",
+                "exec_command",
+                json!({"cmd":"echo changed > marker", "workdir":missing}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let error = &results[0]["result"];
+            assert_eq!(error["code"], "exec_workdir_invalid", "{results:?}");
+            let message = error["message"].as_str().unwrap();
+            assert!(
+                message.contains("missing") && message.contains("Omit workdir"),
+                "{message}"
+            );
+            openai_tool_response("retry", "exec_command", json!({"cmd":"cat marker"}))
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            assert_completed_exec_result(&results[1]["result"]);
+            assert_eq!(results[1]["result"]["stdout"], "primary");
+            openai_text_response("done")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(
+            &workspace,
+            "directory-error",
+            "Inspect the marker.",
+            true,
+            true,
+        ),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert_eq!(
+        fs::read_to_string(workspace.path("marker")).unwrap(),
+        "primary"
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 3);
+}
+
+#[test]
 fn omitted_command_directory_does_not_inherit_the_previous_launch() {
     let _guard = local_e2e_guard();
-    for additional in [false, true] {
-        let workspace = TestWorkspace::new("command-directory");
-        let other = TestWorkspace::new("command-secondary");
+    for (additional, relative) in [(false, false), (true, false), (true, true)] {
+        // The policy set sorts the additional root before the primary.
+        let workspace = TestWorkspace::new("z-command-directory");
+        let other = TestWorkspace::new("a-command-secondary");
         fs::create_dir_all(workspace.path("web")).unwrap();
+        fs::create_dir_all(other.path("web")).unwrap();
         fs::write(workspace.path("marker"), "primary").unwrap();
         fs::write(workspace.path("web/marker"), "nested").unwrap();
         fs::write(other.path("marker"), "secondary").unwrap();
+        fs::write(other.path("web/marker"), "secondary-nested").unwrap();
         let path = if additional {
             fs::canonicalize(&other.root).unwrap()
         } else {
             "web".into()
         };
         let (endpoint, server) = spawn_fixture_http_server(vec![
-            Box::new(move |_| {
+            Box::new(move |request| {
+                let exec = request.body["tools"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|tool| tool["function"]["name"] == "exec_command")
+                    .unwrap();
+                let hint = &exec["function"]["parameters"]["properties"]["workdir"]["description"];
+                assert_eq!(
+                    hint.as_str()
+                        .is_some_and(|s| s.contains("primary workspace")),
+                    additional
+                );
                 openai_tool_response(
                     "explicit",
                     "exec_command",
@@ -30,12 +96,19 @@ fn omitted_command_directory_does_not_inherit_the_previous_launch() {
                     results[0]["result"]["stdout"],
                     if additional { "secondary" } else { "nested" }
                 );
-                openai_tool_response("default", "exec_command", json!({"cmd":"cat marker"}))
+                let mut args = json!({"cmd":"cat marker"});
+                if relative {
+                    args["workdir"] = json!("web");
+                }
+                openai_tool_response("default", "exec_command", args)
             }),
-            Box::new(|request| {
+            Box::new(move |request| {
                 let results = model_tool_result_envelopes(&request.body);
                 assert_eq!(results[1]["result"]["exit_code"], 0, "{results:?}");
-                assert_eq!(results[1]["result"]["stdout"], "primary");
+                assert_eq!(
+                    results[1]["result"]["stdout"],
+                    if relative { "nested" } else { "primary" }
+                );
                 openai_text_response("done")
             }),
         ]);

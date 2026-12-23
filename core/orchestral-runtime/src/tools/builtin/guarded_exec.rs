@@ -92,6 +92,7 @@ fn default_python_cache(
 #[derive(Clone)]
 pub struct GuardedExecCommandExecutor {
     manager: Arc<ProcessSupervisor>,
+    primary_workspace: Option<PathBuf>,
     shell: PathBuf,
     pipeline_exit_status: ShellPipelineExitStatus,
     runtime_readable_roots: Vec<PathBuf>,
@@ -134,6 +135,7 @@ impl GuardedExecCommandExecutor {
             .collect::<BTreeSet<_>>();
         Ok(Self {
             manager,
+            primary_workspace: None,
             shell,
             pipeline_exit_status: ShellPipelineExitStatus::default(),
             runtime_readable_roots: roots.into_iter().collect(),
@@ -142,6 +144,14 @@ impl GuardedExecCommandExecutor {
             sandboxed_execution_enabled: true,
             full_access: false,
         })
+    }
+
+    /// Bind omitted and relative workdirs to the Host's canonical primary
+    /// workspace. This grants no access. Without a binding, multiple writable
+    /// roots require an explicit absolute workdir.
+    pub fn with_primary_workspace(mut self, primary: PathBuf) -> Self {
+        self.primary_workspace = Some(primary);
+        self
     }
 
     /// Restrict this executor to explicit, approved Host execution when false.
@@ -308,7 +318,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             } else {
                 match resolve_workdir(
                     invocation.arguments.get("workdir"),
-                    &readable_roots,
+                    self.primary_workspace.as_deref(),
                     &writable_roots,
                 ) {
                     Ok(cwd) => (false, Some(cwd), None),
@@ -581,15 +591,15 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             Err(message) => return rejected("exec_write_root_invalid", message),
         };
         let cwd = match if host_execution {
-            resolve_host_workdir(
+            resolve_command_directory(
                 execution.invocation.arguments.get("workdir"),
-                &readable_roots,
+                self.primary_workspace.as_deref(),
                 &writable_roots,
             )
         } else {
             resolve_workdir(
                 execution.invocation.arguments.get("workdir"),
-                &readable_roots,
+                self.primary_workspace.as_deref(),
                 &writable_roots,
             )
             .map_err(WorkdirResolutionError::into_message)
@@ -1582,74 +1592,55 @@ impl WorkdirResolutionError {
 
 fn resolve_workdir(
     value: Option<&Value>,
-    readable_roots: &[PathBuf],
+    primary: Option<&Path>,
     writable_roots: &[PathBuf],
 ) -> Result<PathBuf, WorkdirResolutionError> {
-    let base = writable_roots
-        .first()
-        .or_else(|| readable_roots.first())
-        .ok_or_else(|| {
-            WorkdirResolutionError::Invalid("no workspace root is available".to_owned())
-        })?;
-    let requested = match value {
-        Some(Value::String(path)) if !path.trim().is_empty() => {
-            let path = Path::new(path);
-            if path.is_absolute() {
-                path.to_path_buf()
-            } else {
-                base.join(path)
-            }
-        }
-        Some(_) => {
-            return Err(WorkdirResolutionError::Invalid(
-                "workdir must be a non-empty string".to_owned(),
-            ));
-        }
-        None => base.clone(),
-    };
-    let cwd = std::fs::canonicalize(&requested).map_err(|error| {
-        WorkdirResolutionError::Invalid(format!(
-            "resolve workdir '{}': {error}",
-            requested.display()
-        ))
-    })?;
-    if !cwd.is_dir() {
-        return Err(WorkdirResolutionError::Invalid(format!(
-            "workdir is not a directory: {}",
-            cwd.display()
-        )));
-    }
+    let cwd = resolve_command_directory(value, primary, writable_roots)
+        .map_err(WorkdirResolutionError::Invalid)?;
     if !writable_roots.iter().any(|root| cwd.starts_with(root)) {
         return Err(WorkdirResolutionError::Outside(cwd));
     }
     Ok(cwd)
 }
 
-fn resolve_host_workdir(
+fn resolve_command_directory(
     value: Option<&Value>,
-    readable_roots: &[PathBuf],
+    primary: Option<&Path>,
     writable_roots: &[PathBuf],
 ) -> Result<PathBuf, String> {
-    let base = writable_roots
-        .first()
-        .or_else(|| readable_roots.first())
-        .ok_or_else(|| "no workspace root is available".to_owned())?;
+    // Policy roots describe authority, not preference. Never change the
+    // implicit target when a grant is narrowed or a root is added.
+    let base = || match (primary, writable_roots) {
+        (Some(path), roots) if roots.iter().any(|root| root == path) => Ok(path),
+        (Some(_), _) => Err("primary workspace is unavailable under the current policy"),
+        (None, [only]) => Ok(only.as_path()),
+        (None, []) => Err("no workspace root is available"),
+        (None, _) => Err("multiple workspace roots without a primary: specify an absolute workdir"),
+    };
     let requested = match value {
         Some(Value::String(path)) if !path.trim().is_empty() => {
             let path = Path::new(path);
             if path.is_absolute() {
                 path.to_path_buf()
             } else {
-                base.join(path)
+                base()?.join(path)
             }
         }
         Some(_) => return Err("workdir must be a non-empty string".to_owned()),
-        None => base.clone(),
+        None => base()?.to_owned(),
+    };
+    let hint = if value.is_some() && base().is_ok() {
+        " Omit workdir only for the default workspace. Relative paths start there on each call. For another workspace use its exact path."
+    } else {
+        ""
     };
     let cwd = std::fs::canonicalize(&requested)
-        .map_err(|error| format!("resolve workdir '{}': {error}", requested.display()))?;
+        .map_err(|error| format!("resolve workdir '{}': {error}.{hint}", requested.display()))?;
     if !cwd.is_dir() {
-        return Err(format!("workdir is not a directory: {}", cwd.display()));
+        return Err(format!(
+            "workdir is not a directory: {}.{hint}",
+            cwd.display()
+        ));
     }
     Ok(cwd)
 }
@@ -1904,6 +1895,36 @@ mod tests {
     use orchestral_core::tool_protocol::{ApprovalPolicy, ToolPolicyBounds, ToolRestriction};
     use serde_json::json;
     use std::time::Duration;
+
+    #[test]
+    fn command_directory_does_not_retarget_when_the_primary_is_removed() {
+        use super::{resolve_command_directory, resolve_workdir, WorkdirResolutionError};
+
+        let primary = std::env::current_dir().unwrap().canonicalize().unwrap();
+        let other = primary.parent().unwrap().to_owned();
+        let roots = [other.clone(), primary.clone()];
+        for value in [None, Some(&json!("."))] {
+            assert_eq!(
+                resolve_command_directory(value, Some(&primary), &roots).unwrap(),
+                primary
+            );
+            assert!(resolve_command_directory(value, None, &roots).is_err());
+            assert!(matches!(
+                resolve_workdir(value, Some(&primary), &roots[..1]),
+                Err(WorkdirResolutionError::Invalid(_))
+            ));
+            assert_eq!(resolve_workdir(value, None, &roots[1..]).unwrap(), primary);
+        }
+        let explicit = json!(other);
+        assert_eq!(
+            resolve_workdir(Some(&explicit), None, &roots).unwrap(),
+            other
+        );
+        assert!(matches!(
+            resolve_workdir(Some(&explicit), Some(&primary), &roots[1..]),
+            Err(WorkdirResolutionError::Outside(path)) if path == other
+        ));
+    }
 
     #[test]
     fn sandbox_cache_default_respects_host_execution_and_explicit_configuration() {
