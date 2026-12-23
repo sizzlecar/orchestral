@@ -293,18 +293,7 @@ impl GuardedToolExecutor for GuardedTextSearchExecutor {
         let case_sensitive = bool_argument(&execution, "case_sensitive", true);
         let matcher = match compile_text_matcher(pattern, literal, case_sensitive) {
             Ok(matcher) => matcher,
-            Err(mut message) => {
-                if !literal {
-                    message.push_str("\nNo search ran. For one exact string use literal=true.");
-                    if let Some(candidate) = escaped_pattern(pattern, case_sensitive) {
-                        message.push_str(
-                            " If the marked punctuation is literal, keep your scope and other options and retry with this pattern.\n",
-                        );
-                        message.push_str(&json!({"pattern": candidate}).to_string());
-                    }
-                }
-                return rejected("text_search_pattern_invalid", message);
-            }
+            Err(message) => return rejected("text_search_pattern_invalid", message),
         };
         let include = execution
             .invocation
@@ -1033,33 +1022,6 @@ fn compile_text_matcher(
         .map_err(|error| error.to_string())
 }
 
-// Offer one local edit at a parser-reported byte offset. A suggestion must compile
-// with the actual search engine. Never retry or change search semantics here.
-fn escaped_pattern(pattern: &str, case_sensitive: bool) -> Option<String> {
-    use regex_syntax::ast::{parse::Parser, ErrorKind};
-
-    if pattern.len() > 256 || pattern.chars().any(char::is_control) {
-        return None;
-    }
-    let error = Parser::new().parse(pattern).err()?;
-    let start = error.span().start.offset;
-    let (index, delimiter) = match error.kind() {
-        ErrorKind::ClassUnclosed => (start, b'['),
-        ErrorKind::GroupUnclosed => (start, b'('),
-        ErrorKind::GroupUnopened => (start, b')'),
-        ErrorKind::RepetitionCountUnclosed => (start, b'{'),
-        ErrorKind::RepetitionCountDecimalEmpty => (start.checked_sub(1)?, b'{'),
-        _ => return None,
-    };
-    if pattern.as_bytes().get(index) != Some(&delimiter) {
-        return None;
-    }
-    let mut candidate = pattern.to_owned();
-    candidate.insert(index, '\\');
-    compile_text_matcher(&candidate, false, case_sensitive).ok()?;
-    Some(candidate)
-}
-
 fn preview_match(line: &str, match_start: usize, match_end: usize) -> (String, bool) {
     let total_chars = line.chars().count();
     if total_chars <= MAX_PREVIEW_CHARS {
@@ -1264,26 +1226,6 @@ fn failed(code: &'static str, message: impl Into<String>, retryable: bool) -> To
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn pattern_suggestions_are_local_bounded_and_compile_with_the_same_engine() {
-        assert_eq!(escaped_pattern("val)", true).as_deref(), Some(r"val\)"));
-        assert_eq!(escaped_pattern("β{", true).as_deref(), Some(r"β\{"));
-        assert_eq!(
-            escaped_pattern(r"ok\(|next(", true).as_deref(),
-            Some(r"ok\(|next\(")
-        );
-        for pattern in [
-            r"ok\(",
-            "((two-open",
-            "a{1,?}",
-            r"(?=unsupported)",
-            "line\nbreak(",
-            &format!("{}(", "x".repeat(256)),
-        ] {
-            assert_eq!(escaped_pattern(pattern, true), None, "{pattern:?}");
-        }
-    }
 
     fn fixture_file(contents: &[u8]) -> PathBuf {
         let path =
