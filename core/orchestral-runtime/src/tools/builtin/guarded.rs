@@ -198,6 +198,10 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
         super::model_output::contract("file-read")
     }
 
+    fn artifact_summary(&self, output: &Value, max_chars: usize) -> Option<String> {
+        super::model_output::file_snapshot_summary(output, max_chars)
+    }
+
     fn project_model_output(
         &self,
         invocation: &orchestral_core::tool_protocol::ToolInvocation,

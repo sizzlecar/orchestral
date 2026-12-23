@@ -63,6 +63,8 @@ SDK 仍保留 `guarded_artifact_read_descriptor` 和 `GuardedArtifactReadExecuto
 
 `artifact_read` 返回的 `next_offset` 用于下一页，`complete=true` 表示读到末尾；负数 offset 或非正数 max_bytes 被拒绝，不能静默重置到起点。模型不必重跑产生结果的原始工具。
 
+内置 `file_read` 的 v3 模型输出在完整文件转存时优先报告原文件的行数和 UTF-8 字节数。外层 `byte_size` 仍表示所存 JSON 的字节数。摘要空间足够时会说明两种读取方式。查询多行文件的局部内容可重新按行读当前版本，文件可能已经变化。读取原快照则按字节读取 Artifact。单行文件省略按行缩小范围的提示。截断或局部结果沿用通用预览。摘要本身不构成整文件写入证据。
+
 文件完整读取结果被转存后，运行时仅在当前模型请求中同时存在原始引用和覆盖完整内容的已提交页时，才能恢复该次 file_read 的版本证据。每页必须由显式实现 `GuardedToolExecutor::artifact_read_observation` 的执行器声明，且与 Effect Journal 中的结果及模型可见投影匹配；重组字节必须符合原引用的大小、SHA-256 和 canonical JSON，并再次通过原生产者的输出 schema/完整读取判定。缺页、改写、错误结果、其他 Run 的记录或当前批次尚未观察的结果不能授权替换。页的重复和乱序不改变已证明的内容。
 
 这项证据不会扩大写权限，也不会刷新已经准备或执行的 file_write 版本前提；重启后从原有日志重建，重放不重新执行原命令或文件写入。

@@ -119,6 +119,9 @@ async fn complete_pages(scope: Option<TestSessionScope>) {
     else {
         panic!("expected stored read: {result:?}")
     };
+    assert!(artifact.summary.starts_with("Stored file snapshot"));
+    assert!(artifact.summary.contains("120 lines"));
+    assert!(artifact.summary.chars().count() <= 80);
     if let Some(scope) = &scope {
         scope.commit("session", "run", "read", &artifact).await;
     }

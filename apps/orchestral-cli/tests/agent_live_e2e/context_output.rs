@@ -314,12 +314,42 @@ fn default_file_pages_fit_inline_and_reassemble_without_authorizing_a_rewrite() 
         }),
         Box::new(|request| {
             let results = model_tool_result_envelopes(&request.body);
-            assert_eq!(results.last().unwrap()["result"]["kind"], "artifact");
+            let stored = &results.last().unwrap()["result"];
+            assert_eq!(stored["kind"], "artifact");
+            let summary = stored["summary"].as_str().unwrap();
+            assert!(summary.contains("121 lines") && summary.contains("file_read"));
+            assert!(summary.contains("artifact_read") && summary.contains("next_offset"));
+            openai_tool_response(
+                "targeted",
+                "file_read",
+                json!({"path":"source.txt","offset":121,"limit":1}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let last = &results.last().unwrap()["result"];
+            assert_eq!(last["content"], "末行");
+            assert_eq!(last["start_line"], 121);
+            assert_eq!(last["eof"], true);
+            openai_tool_response(
+                "after-snapshot",
+                "file_write",
+                json!({"path":"source.txt","mode":"replace","content":"must not overwrite"}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let failed = results.last().unwrap();
+            assert_eq!(failed["is_error"], true);
+            assert_eq!(failed["result"]["code"], "file_write_precondition_missing");
             openai_tool_response("oversize", "file_read", json!({"path":"line.txt"}))
         }),
         Box::new(|request| {
             let results = model_tool_result_envelopes(&request.body);
-            assert_eq!(results.last().unwrap()["result"]["kind"], "artifact");
+            let stored = &results.last().unwrap()["result"];
+            assert_eq!(stored["kind"], "artifact");
+            let summary = stored["summary"].as_str().unwrap();
+            assert!(summary.contains("artifact_read") && !summary.contains("file_read"));
             openai_text_response("Read the requested pages.")
         }),
     ]);
