@@ -3,14 +3,17 @@
 import argparse
 import math
 import os
+from collections import Counter
 from pathlib import Path
 
 import a_receipts
 import a_replacement
 import paired_diagnostics
+import resume_evidence
 from a_receipts import read
-from exercises import save, sha
-from score import measured, quantile, summarize
+from exercises import HERE, save, sha
+from score import calls_in_order, measured, quantile, summarize
+from workspace_trace import events
 
 
 def keyed(report, order):
@@ -105,6 +108,47 @@ def summary(rows, tasks):
     }
 
 
+def followup(root, plan, arms, tasks, replacements):
+    """Keep inspection failures in the denominator, even when no second turn ran."""
+    counts = {arm: Counter() for arm in arms}
+    for arm, rows in arms.items():
+        for row in rows:
+            name = row["task"]
+            if name not in tasks:
+                continue
+            folder = a_replacement.attempt_dir(
+                root, plan, (name, row["repetition"], arm)
+            )
+            original = folder
+            folder = replacements.get((name, row["repetition"], arm), folder)
+            meter = folder / "meter"
+            turns = read(folder / "result.json")["turns"]
+            target = counts[arm]
+            target["attempts"] += 1
+            target["inspection_mutations"] += int(bool(events(meter, 1)))
+            if len(turns) != 2:
+                if row["automated"] or len(turns) != 1:
+                    raise ValueError("invalid early end of continuation")
+                continue
+            prompts = [(folder / f"turn-{i}/prompt.txt").read_text() for i in (1, 2)]
+            if original != folder and any(
+                (original / f"turn-{i}/prompt.txt").read_text() != prompt
+                for i, prompt in enumerate(prompts, 1)
+            ):
+                raise ValueError("replacement continuation prompt changed")
+            paid = [
+                r for r in calls_in_order(meter / "turn-2.jsonl") if "reserved_usd" in r
+            ]
+            evidence = resume_evidence.message_evidence(arm, prompts, paid)
+            target.update(evidence)
+            target["checked_and_linked"] += int(
+                row["automated"] and evidence["both_in_first_request"]
+            )
+        if counts[arm]["attempts"] != len(tasks) * 5:
+            raise ValueError("incomplete inspection panel")
+    return counts
+
+
 def collect(opts):
     plan, record = read(opts.original), read(opts.receipt)
     opts.index = record["index"]
@@ -117,6 +161,19 @@ def collect(opts):
     if replay != read(opts.output / "reconciled.json"):
         raise ValueError("replacement no longer matches archived review")
     arms, costs = combine(plan, record, original, replay)
+    inspection = {
+        r["id"]
+        for r in read(HERE.parent / "tasks.json")["tasks"]
+        if r.get("inspect_first")
+    }
+    if len(inspection) != 2:
+        raise ValueError("expected two inspection tasks")
+    replacements = {
+        (name, rep, arm): a_replacement.attempt_dir(
+            opts.output, record["isolated"], (name, 1, arm)
+        )
+        for name, rep, arm in record["order"]
+    }
     receipt = {
         "registration": original["registration"],
         "recorded": original["recorded"],
@@ -128,6 +185,8 @@ def collect(opts):
         "collector": sha(Path(__file__)),
         "model_versions": original["mechanical"]["versions"],
         "accounting": costs,
+        "followup": followup(opts.root, plan, arms, inspection, replacements),
+        "followup_collector": sha(Path(resume_evidence.__file__)),
         "summary": {arm: summary(rows, plan["tasks"]) for arm, rows in arms.items()},
         **paired_diagnostics.repair(receipt),
     }

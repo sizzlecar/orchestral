@@ -1,6 +1,6 @@
 {
   "scope": "Local B follow-up panel. Both prompts verified by digest in user messages. Tool-free requests and compactions counted independently. No semantic or release verdict.",
-  "collector": "fce8436bc0185361ea24826a86f8f1d990ed7cdf16f5d7f20667e6c97cab76b3",
+  "collector": "f1219a345181ecb840ab52b07efb03d4b2b7d0839753e7cd62ceab722ec7071d",
   "local": "8ea1d205e507de9ca21dad66de53b1f7031a42245e9ed6cce6c4368e9a56ea74",
   "clients": {
     "orch": {

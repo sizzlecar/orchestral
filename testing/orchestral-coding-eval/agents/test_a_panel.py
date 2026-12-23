@@ -1,12 +1,18 @@
 import importlib.util
+import json
+import tempfile
 import unittest
 from copy import deepcopy
+from pathlib import Path
+from unittest.mock import patch
 
 if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires evaluation virtualenv")
 
 from a_campaign import rotation
-from a_panel import combine, summary
+from a_panel import combine, followup, summary
+from exercises import save
+from meter import digest
 
 
 def row(rep, passed, requests):
@@ -123,3 +129,50 @@ class PanelTests(unittest.TestCase):
         self.plan["usd_cap"] = 0.20
         with self.assertRaisesRegex(ValueError, "charges"):
             self.merge()
+
+    @patch("a_panel.events", return_value=[])
+    def test_continuation_uses_new_receipts_but_keeps_early_failures(self, _events):
+        rows = [row(i, i != 2, 1) for i in range(1, 6)]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            extra = root / "replacement"
+            for rep in range(1, 7):
+                folder = (
+                    extra if rep == 6 else root / f"jobs/client-0/task/attempt-{rep}"
+                )
+                (folder / "meter").mkdir(parents=True)
+                save(folder / "result.json", {"turns": [{}] if rep == 2 else [{}, {}]})
+                if rep == 2:
+                    continue
+                for turn, text in enumerate(["inspect", "apply"], 1):
+                    prompt = folder / f"turn-{turn}/prompt.txt"
+                    prompt.parent.mkdir()
+                    prompt.write_text(text)
+                if rep == 5:
+                    continue
+                (folder / "meter/turn-2.jsonl").write_text(
+                    json.dumps(
+                        {
+                            "index": 1,
+                            "tool_bytes": 5,
+                            "reserved_usd": 0,
+                            "continuity": True,
+                            "current_prompt": True,
+                            "user_digests": [digest("inspect"), digest("apply")],
+                        }
+                    )
+                    + "\n"
+                )
+            args = (
+                root,
+                self.plan,
+                {"orch": rows},
+                {"task"},
+                {("task", 5, "orch"): extra},
+            )
+            result = followup(*args)["orch"]
+            self.assertEqual(result["attempts"], 5)
+            self.assertEqual(result["checked_and_linked"], 4)
+            (extra / "turn-2/prompt.txt").write_text("changed")
+            with self.assertRaisesRegex(ValueError, "prompt changed"):
+                followup(*args)

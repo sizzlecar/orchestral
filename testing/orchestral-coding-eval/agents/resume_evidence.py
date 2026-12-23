@@ -5,10 +5,10 @@ import os
 from collections import Counter
 from pathlib import Path
 
+import meter as registered_meter
 from exercise_receipts import read
 from exercise_stage import match_registration
 from exercises import HOLDOUT, save, sha
-from meter import digest, quoted_argument
 from score import calls_in_order, check_turn, tally
 from workspace_trace import events
 
@@ -23,8 +23,11 @@ def message_evidence(client, prompts, rows):
     for prompt in prompts:
         forms = {prompt}
         if client == "opencode":
-            forms.update((quoted_argument(prompt), '"' + prompt + '"'))
-        expected.append({digest(text) for text in forms})
+            forms.add('"' + prompt + '"')
+            # Only the later observer registered escaped argv quotes.
+            if hasattr(registered_meter, "quoted_argument"):
+                forms.add(registered_meter.quoted_argument(prompt))
+        expected.append({registered_meter.digest(text) for text in forms})
     if expected[0] & expected[1]:
         raise ValueError("indistinguishable instructions")
 
