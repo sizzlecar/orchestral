@@ -11,7 +11,7 @@ pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 6,
         "text-search" => 5,
-        "file-read" => 2,
+        "file-read" => 3,
         _ => 1,
     };
     json!({ "contract": format!("orchestral.builtin-{kind}-model-output/v{version}") })
@@ -68,6 +68,14 @@ fn workspace(invocation: &ToolInvocation, output: &Value, view: &mut Map<String,
 }
 
 pub(super) fn file_read(_invocation: &ToolInvocation, output: &Value) -> Value {
+    if valid_file_read(output) {
+        file_read_fields(output)
+    } else {
+        output.clone()
+    }
+}
+
+fn valid_file_read(output: &Value) -> bool {
     if !shape(
         output,
         &[
@@ -88,7 +96,7 @@ pub(super) fn file_read(_invocation: &ToolInvocation, output: &Value) -> Value {
         ],
         &[],
     ) {
-        return output.clone();
+        return false;
     }
     let content = output["content"].as_str().unwrap();
     let truncated = output["truncated"].as_bool().unwrap();
@@ -101,13 +109,41 @@ pub(super) fn file_read(_invocation: &ToolInvocation, output: &Value) -> Value {
                 .unwrap()
                 .is_empty())
     {
-        return output.clone();
+        return false;
     }
     let complete = output["start_line"] == 1 && output["eof"] == true && !truncated;
-    if complete && output["file_size_bytes"].as_u64() != Some(content.len() as u64) {
-        return output.clone();
+    !complete || output["file_size_bytes"].as_u64() == Some(content.len() as u64)
+}
+
+// A stored snapshot has a byte cursor over canonical JSON. A new line-range
+// read sees the live file, which may already be at a different revision.
+pub(super) fn file_snapshot_summary(output: &Value, max_chars: usize) -> Option<String> {
+    if !valid_file_read(output)
+        || output["start_line"] != 1
+        || output["eof"] != true
+        || output["truncated"] != false
+    {
+        return None;
     }
-    file_read_fields(output)
+    let content = output["content"].as_str()?;
+    let lines = content.split_inclusive('\n').count();
+    if output["end_line"] != lines || output["next_offset"] != lines + 1 {
+        return None;
+    }
+    let bytes = content.len();
+    let unit = if lines == 1 { "line" } else { "lines" };
+    let mut summary = format!("Stored file snapshot ({lines} {unit}, {bytes} bytes).");
+    let range = " For part of the current file, use file_read with a line offset and small limit.";
+    let stored = " For the original snapshot, use artifact_read from byte 0 and follow next_offset until complete.";
+    if lines > 1 && summary.len() + range.len() <= max_chars {
+        summary.push_str(range);
+    }
+    if summary.len() + stored.len() <= max_chars {
+        summary.push_str(stored);
+    }
+    // All generated text is ASCII. No file text or path enters the guidance.
+    summary.truncate(max_chars);
+    Some(summary)
 }
 
 pub(super) fn file_read_fields(output: &Value) -> Value {

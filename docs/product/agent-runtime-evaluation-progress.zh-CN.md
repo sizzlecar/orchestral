@@ -1458,3 +1458,13 @@ PYTHONPATH="$analysis" python3 -B -m last_step_panel "$trials" "$registration" "
 按[请求分项](../../testing/orchestral-coding-eval/reports/2026-12-23-a-request-mix.json)的 `arms.*.by_response.before_edit` 复算。A 组首次提议专用编辑前的其他工具请求，Orch 214 笔，Pi 219 笔。未缓存输入分别为 259,505 和 182,223 token，输出分别为 41,433 和 28,037 token。该阶段请求次数较少，单笔平均未缓存输入约 1,213 对 832，输出约 194 对 128。
 
 按每家全部尝试的该项费用除以各自自动成功次数（97 与 100），每成功一次差 0.000202523 美元。按[计价快照](../../testing/orchestral-coding-eval/agents/meter.py)拆开，缓存写入占该项差额 52.65%，缓存读取占 11.11%，非推理输出占 21.24%，推理输出占 15.00%，普通输入不足 0.01%。缓存写入是未缓存输入的子集，先扣除再计算普通输入费用。这个拆分能指导检查工具结果长度和参数冗余，无法单独确定系统提示的影响。
+
+### 大文件快照与上下文压缩的区别
+
+A 组 100 次 Orch 尝试中，原始 Session 记录共 110 条用户输入、713 次工具交换、108 条输出，没有会话压缩提交。两次完整读取 52,628 字节文件后返回了 54,989 字节的 JSON 快照引用，均发生在同一道题。随后共 4 次 `artifact_read`，其中一次引用错误。对应四条回复各自的下一笔模型请求合计 23,781 个未缓存输入 token，包含其他上下文开销。不能由此推算节省量。
+
+旧版返回通用 JSON 开头。新版在摘要内说明文件的行数、原文件字节数和当前文件局部读取方式，并保留原快照按字节续读。摘要不再含完整文件开头的预览。CLI 的大文件测试连续 5 次通过，读取末行后尝试整文件覆盖仍被拒绝。工具输出单测 16 项、受控检查集成测试 29 项、CLI 上下文输出 5 项通过，另有 2 项私有检索记录回放未执行。格式和运行时、CLI 的严格 Clippy 通过。两组正在进行的整题对照均未使用这项改动，尚未证明费用或交付改善。
+
+### 压缩与跨进程续聊证据
+
+当前代码重新执行 `cargo test -p orchestral-runtime --lib session_context::`、`cargo test -p orchestral-runtime --test session_recall` 和 `cargo test -p orchestral-cli --test agent_live_e2e context_reliability::`，分别通过 90、4、5 项。另有 2 项私有记录测量未执行。CLI 用本地固定响应验证至少两次活动记录压缩，重启后用 4 次回查找回成功写入和失败读取，写入只发生一次。固定模型脚本指定了回查动作，不能证明真实模型会主动找回遗漏。首批 D 的 100 份 Orch 末轮日志也没有压缩提交，不能用两组短题推断压缩可靠性。B 的 9 次活动压缩见[续聊汇总](../../testing/orchestral-coding-eval/reports/2026-12-23-b-resume-evidence.json)，按事件计数，没有独立的压缩前后配对成功率。

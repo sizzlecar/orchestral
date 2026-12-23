@@ -118,10 +118,43 @@ fn builtin_model_read_keeps_empty_file_eof_and_revision() {
 }
 
 #[test]
+fn file_snapshot_guidance_distinguishes_line_ranges_from_stored_bytes() {
+    use crate::tool_runtime::GuardedToolExecutor;
+    use crate::tools::builtin::GuardedFileReadExecutor;
+    let executor = GuardedFileReadExecutor::new(std::env::temp_dir()).unwrap();
+    let output = read_output();
+    let snapshot = executor.artifact_summary(&output, 512).unwrap();
+    assert!(snapshot.contains("3 lines"));
+    assert!(snapshot.contains(&format!("{} bytes", output["file_size_bytes"])));
+    assert!(snapshot.contains("file_read") && snapshot.contains("offset"));
+    assert!(snapshot.contains("artifact_read") && snapshot.contains("next_offset"));
+    assert!(!snapshot.contains("读取"));
+    for cap in [1, 36, 80, 128, 512] {
+        let short = executor.artifact_summary(&output, cap).unwrap();
+        assert!(short.chars().count() <= cap);
+        assert!(snapshot.starts_with(&short));
+    }
+
+    for (field, bad) in [
+        ("start_line", json!(2)),
+        ("eof", json!(false)),
+        ("truncated", json!(true)),
+        ("file_size_bytes", json!(1000)),
+        ("end_line", json!(4)),
+        ("content_digest", json!("bad")),
+        ("unknown", json!("preserve future fields")),
+    ] {
+        let mut other = output.clone();
+        other[field] = bad;
+        assert!(executor.artifact_summary(&other, 512).is_none(), "{field}");
+    }
+}
+
+#[test]
 fn builtin_versions_read_exec_and_search_projections() {
     assert_eq!(
         contract("file-read")["contract"],
-        "orchestral.builtin-file-read-model-output/v2"
+        "orchestral.builtin-file-read-model-output/v3"
     );
     assert_eq!(
         contract("exec")["contract"],
