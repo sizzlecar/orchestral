@@ -19,7 +19,7 @@ use crate::exec_process::{
     ExecPollResult, ExecProcessError, ExecSessionId, ExecSessionStatus, ExecSpawnSpec,
     ExecWaitMode, ExecWaitOptions, ProcessSupervisor,
 };
-use crate::tool_runtime::{GuardedToolExecution, GuardedToolExecutor};
+use crate::tool_runtime::{GuardedToolExecution, GuardedToolExecutor, ToolArtifactStore};
 use crate::tools::shell_sandbox::{sandbox_command, SandboxNetworkAccess, ShellSandboxPolicy};
 
 use super::support::canonical_roots;
@@ -92,6 +92,7 @@ fn default_python_cache(
 #[derive(Clone)]
 pub struct GuardedExecCommandExecutor {
     manager: Arc<ProcessSupervisor>,
+    output_budget: ProcessOutputBudget,
     primary_workspace: Option<PathBuf>,
     shell: PathBuf,
     pipeline_exit_status: ShellPipelineExitStatus,
@@ -105,6 +106,54 @@ pub struct GuardedExecCommandExecutor {
 #[derive(Clone)]
 pub struct GuardedWriteStdinExecutor {
     manager: Arc<ProcessSupervisor>,
+    output_budget: ProcessOutputBudget,
+}
+
+/// Keep model-requested paging separate from the Host's capture ceiling.
+/// Direct SDK executors without a configured store retain bounded head/tail.
+#[derive(Clone, Copy, Default)]
+struct ProcessOutputBudget {
+    archive_capacity: u64,
+}
+
+impl ProcessOutputBudget {
+    fn with_store(store: &ToolArtifactStore) -> Self {
+        // A JSON escape can require six bytes per source byte. Reserve room
+        // for both streams' metadata before relying on a stored page.
+        let archive_capacity = if store.inline_output_limit().is_some() {
+            store.max_artifact_bytes().saturating_sub(1024) / 6
+        } else {
+            0
+        };
+        Self { archive_capacity }
+    }
+
+    fn inline_limit(self, invocation: &ToolInvocation) -> Option<std::num::NonZeroU64> {
+        let bytes = invocation.arguments["max_output_tokens"]
+            .as_u64()?
+            .saturating_mul(4);
+        // Tiny budgets cannot reliably fit a reference plus process status.
+        if bytes < 1024 || bytes >= self.archive_capacity {
+            return None;
+        }
+        std::num::NonZeroU64::new(bytes)
+    }
+
+    fn capture(self, invocation: &ToolInvocation, maximum: Option<u64>) -> usize {
+        let Some(limit) = self.inline_limit(invocation) else {
+            return output_byte_limit(&invocation.arguments, maximum);
+        };
+        let host_limit = maximum.unwrap_or_else(|| limit.get().max(64 * 1024));
+        usize::try_from(host_limit.min(self.archive_capacity).max(1)).unwrap_or(usize::MAX)
+    }
+
+    fn contract(self) -> Value {
+        let mut contract = super::model_output::contract("exec");
+        if self.archive_capacity != 0 {
+            contract["paged_capture_bytes"] = json!(self.archive_capacity);
+        }
+        contract
+    }
 }
 
 impl GuardedExecCommandExecutor {
@@ -135,6 +184,7 @@ impl GuardedExecCommandExecutor {
             .collect::<BTreeSet<_>>();
         Ok(Self {
             manager,
+            output_budget: ProcessOutputBudget::default(),
             primary_workspace: None,
             shell,
             pipeline_exit_status: ShellPipelineExitStatus::default(),
@@ -144,6 +194,13 @@ impl GuardedExecCommandExecutor {
             sandboxed_execution_enabled: true,
             full_access: false,
         })
+    }
+
+    /// Enable paged command output. Use the same store as the registering
+    /// runtime and expose its session-scoped artifact reader to the model.
+    pub fn with_output_artifacts(mut self, store: &ToolArtifactStore) -> Self {
+        self.output_budget = ProcessOutputBudget::with_store(store);
+        self
     }
 
     /// Bind omitted and relative workdirs to the Host's canonical primary
@@ -224,14 +281,27 @@ impl GuardedExecCommandExecutor {
 
 impl GuardedWriteStdinExecutor {
     pub fn new(manager: Arc<ProcessSupervisor>) -> Self {
-        Self { manager }
+        Self {
+            manager,
+            output_budget: ProcessOutputBudget::default(),
+        }
+    }
+
+    /// Enable paged observations using the registering runtime's artifact store.
+    pub fn with_output_artifacts(mut self, store: &ToolArtifactStore) -> Self {
+        self.output_budget = ProcessOutputBudget::with_store(store);
+        self
     }
 }
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedExecCommandExecutor {
     fn model_output_contract(&self) -> Value {
-        super::model_output::contract("exec")
+        self.output_budget.contract()
+    }
+
+    fn inline_output_budget(&self, invocation: &ToolInvocation) -> Option<std::num::NonZeroU64> {
+        self.output_budget.inline_limit(invocation)
     }
 
     fn project_model_output(&self, _invocation: &ToolInvocation, output: &Value) -> Value {
@@ -711,8 +781,9 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
         }
         environment.insert("TMPPREFIX".to_owned(), format!("{runtime_temp}/zsh"));
         let wait = command_wait(&execution.invocation.arguments, bounds.max_timeout_ms, mode);
-        let max_output_bytes =
-            output_byte_limit(&execution.invocation.arguments, bounds.max_output_bytes);
+        let max_output_bytes = self
+            .output_budget
+            .capture(&execution.invocation, bounds.max_output_bytes);
         let stdin = if stdin_open {
             std::process::Stdio::piped()
         } else {
@@ -791,7 +862,11 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 #[async_trait]
 impl GuardedToolExecutor for GuardedWriteStdinExecutor {
     fn model_output_contract(&self) -> Value {
-        super::model_output::contract("exec")
+        self.output_budget.contract()
+    }
+
+    fn inline_output_budget(&self, invocation: &ToolInvocation) -> Option<std::num::NonZeroU64> {
+        self.output_budget.inline_limit(invocation)
     }
 
     fn project_model_output(&self, _invocation: &ToolInvocation, output: &Value) -> Value {
@@ -935,8 +1010,9 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
             Err(outcome) => return outcome,
         };
         let wait = poll_wait(&execution.invocation.arguments, bounds.max_timeout_ms, mode);
-        let max_output_bytes =
-            output_byte_limit(&execution.invocation.arguments, bounds.max_output_bytes);
+        let max_output_bytes = self
+            .output_budget
+            .capture(&execution.invocation, bounds.max_output_bytes);
         let output_wait = (mode == ExecWaitMode::Output).then(Instant::now);
         match self
             .manager
@@ -1895,6 +1971,38 @@ mod tests {
     use orchestral_core::tool_protocol::{ApprovalPolicy, ToolPolicyBounds, ToolRestriction};
     use serde_json::json;
     use std::time::Duration;
+
+    #[test]
+    fn paged_capture_respects_host_and_store_bounds_and_legacy_fallbacks() {
+        use orchestral_core::agent_protocol::wire::RunId;
+        use orchestral_core::tool_protocol::{ToolCallId, ToolId, ToolInvocation};
+        let paged = super::ProcessOutputBudget {
+            archive_capacity: 8192,
+        };
+        let legacy = super::ProcessOutputBudget::default();
+        let mut call = ToolInvocation {
+            run_id: RunId::new("run"),
+            call_id: ToolCallId::new("command"),
+            tool_id: ToolId::new("exec_command"),
+            arguments: json!({}),
+        };
+        assert_eq!(paged.capture(&call, None), 65536);
+        for tokens in [1, 255, 2048, u64::MAX] {
+            call.arguments["max_output_tokens"] = json!(tokens);
+            assert!(paged.inline_limit(&call).is_none());
+            assert_eq!(
+                paged.capture(&call, Some(16384)),
+                legacy.capture(&call, Some(16384))
+            );
+        }
+        call.arguments["max_output_tokens"] = json!(256);
+        assert_eq!(paged.inline_limit(&call).unwrap().get(), 1024);
+        assert_eq!(paged.capture(&call, Some(512)), 512);
+        assert_eq!(paged.capture(&call, Some(16384)), 8192);
+        assert_eq!(paged.capture(&call, None), 8192);
+        assert!(legacy.inline_limit(&call).is_none());
+        assert_eq!(legacy.capture(&call, Some(16384)), 1024);
+    }
 
     #[test]
     fn command_directory_does_not_retarget_when_the_primary_is_removed() {
