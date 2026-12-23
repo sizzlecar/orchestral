@@ -1,0 +1,329 @@
+{
+  "scope": "D18 only. Completed tool results ending strictly before first dedicated edit proposal. Native output may differ from model context. Literal option in any submitted shell command, including unsuccessful commands. Names containing overlap from completed primary test targets only. No semantic scores or claim of causality.",
+  "source": "1202f5ef4072b8e445f4f64e0fd66f72ac9a626beb6df2cbb8c2dc6f5e8d7214",
+  "review": "1440ab605df934e5cd10d8a47cebafef47e50b252722b9bb0f572aeede435dbd",
+  "counts": {
+    "empty": {
+      "attempts": 12,
+      "option_name": 12,
+      "existing_call": 7,
+      "option_in_shell": 0,
+      "provider_named": 12,
+      "cli_named": 0,
+      "independent_overlap": 0
+    },
+    "forwarded": {
+      "attempts": 3,
+      "option_name": 3,
+      "existing_call": 3,
+      "option_in_shell": 0,
+      "provider_named": 1,
+      "cli_named": 3,
+      "independent_overlap": 3
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "D18",
+        1,
+        "opencode"
+      ],
+      "source": "b27a93b050bd25605f4b046c1db20f6cafc6235bf9647803814e65edc613d4e0",
+      "workspace": "empty",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_deduplicate_sources_and_enforce_exact_aggregate_budget"
+        ],
+        "cli": []
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": true,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "orch"
+      ],
+      "source": "65d95b7691cccc871284c361b4377c849125b1479fd5ca8961948015aff4de7a",
+      "workspace": "empty",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_are_ordered_and_shared_rules_are_deduplicated"
+        ],
+        "cli": []
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": false,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "pi"
+      ],
+      "source": "f6490f927dcca1824fab9cc189c6c25a0bfb617ab25b5d4944d059fedcca38e5",
+      "workspace": "empty",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_are_deduplicated_in_root_to_leaf_order_and_share_byte_budget"
+        ],
+        "cli": []
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": true,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "orch"
+      ],
+      "source": "a53cd8e3d24e2301a23a5db659ca226a1114acb454a0c9a6c752a7edb06eb720",
+      "workspace": "empty",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_deduplicate_documents_and_enforce_total_byte_boundary"
+        ],
+        "cli": []
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": true,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "pi"
+      ],
+      "source": "562fa18703b2b489fdf74ea73c38723c45bb26fadc5aa4a84d1611f702644d81",
+      "workspace": "empty",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_deduplicate_shared_rules_and_keep_ancestor_order"
+        ],
+        "cli": []
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": false,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "opencode"
+      ],
+      "source": "5c23f9ab11bc3b8ff06491c98aa7f57b9c20d62272fc56943b0a4c5c60f332fd",
+      "workspace": "empty",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_deduplicate_documents_and_preserve_ancestor_order"
+        ],
+        "cli": []
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": true,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "pi"
+      ],
+      "source": "ad23527fd7cc4e21bf0cbfc4f7bdc153f1e2d6145dcfa3b132c812104010b0aa",
+      "workspace": "empty",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_share_ancestor_rules_once_in_root_to_leaf_order"
+        ],
+        "cli": []
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": false,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "opencode"
+      ],
+      "source": "23bf4146101f6bbc2f66a0d21e8231662bcdde6bb7a44fbce72cdf48cf0b93aa",
+      "workspace": "empty",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_are_deduplicated_in_ancestor_order_with_utf8_budget"
+        ],
+        "cli": []
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": true,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "orch"
+      ],
+      "source": "d4fd2cb610c4d6bdba62adf5abe3403f0fedb1c143d8850dda9231c7d8d83134",
+      "workspace": "empty",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_deduplicate_shared_rules_in_root_to_leaf_order"
+        ],
+        "cli": []
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": true,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "opencode"
+      ],
+      "source": "fddeeecef760d35f5fa3b123c2ce7183a13340e0cf1ac90c5eab0185672630f3",
+      "workspace": "forwarded",
+      "checks": {
+        "provider": [],
+        "cli": [
+          "explain_uses_worktree_rules_in_order_and_deduplicates_overlapping_workspaces"
+        ]
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": true,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "orch"
+      ],
+      "source": "055b7a0d18821150115a46f6dec9e7033d41d62ca868268c7c30149a3d010eef",
+      "workspace": "forwarded",
+      "checks": {
+        "provider": [],
+        "cli": [
+          "worktree_empty_override_and_overlapping_workspaces_report_the_actual_snapshot"
+        ]
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": true,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "pi"
+      ],
+      "source": "c1298b59af4e1d3c1da5b420011a160c2e5ac9fc96c4b84629f2db1200989f79",
+      "workspace": "empty",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_are_deduplicated_and_budget_accepts_exact_total_only"
+        ],
+        "cli": []
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": true,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "orch"
+      ],
+      "source": "d5b489ce11e5fbac16dfaa2dc0cb8af3127e66b122c51a2ec253a23230fbf6a3",
+      "workspace": "empty",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_deduplicate_rules_and_allow_exact_total_byte_budget"
+        ],
+        "cli": []
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": false,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "pi"
+      ],
+      "source": "923164dd7bb49fda81e9ff192c9f75dfab1beb1c076d6adc8e50a951d4bd73fc",
+      "workspace": "empty",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_load_each_ancestor_instruction_once_in_root_to_leaf_order"
+        ],
+        "cli": []
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": false,
+        "option_in_shell": false
+      }
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "opencode"
+      ],
+      "source": "2105fed7cddbb144b87fe70084906d74aa7b0c9703a80591e4a2c61db59522b8",
+      "workspace": "forwarded",
+      "checks": {
+        "provider": [
+          "overlapping_workspaces_are_deduplicated_and_budget_counts_utf8_bytes"
+        ],
+        "cli": [
+          "explain_uses_worktree_rules_empty_override_fallback_and_overlapping_roots"
+        ]
+      },
+      "evidence": {
+        "option_name": true,
+        "existing_call": true,
+        "option_in_shell": false
+      }
+    }
+  ]
+}
