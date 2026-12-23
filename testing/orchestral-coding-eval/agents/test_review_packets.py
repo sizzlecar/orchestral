@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from review_packets import export, final_text, read, sha
+from review_packets import export, final_text, read, sha, visible_answer
 
 
 def stream(*messages):
@@ -11,6 +11,32 @@ def stream(*messages):
 
 
 class ReviewTests(unittest.TestCase):
+    def test_visible_native_text_is_not_a_delivery_after_timeout_or_disconnect(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "stdout.txt"
+            path.write_text("answer")
+            task = {"id": "D03"}
+            turn = {
+                "exit_code": 0,
+                "timed_out": False,
+                "output_limit": False,
+                "elapsed_ms": 600000,
+            }
+            replies = [{"delivered": True}]
+            self.assertEqual(
+                visible_answer("orch", turn, replies, path, task), "answer"
+            )
+            for change in (
+                {"timed_out": True},
+                {"output_limit": True},
+                {"elapsed_ms": 600001},
+            ):
+                self.assertIsNone(
+                    visible_answer("orch", turn | change, replies, path, task)
+                )
+            for bad in ([{"disconnected": True}, *replies], replies * 33):
+                self.assertIsNone(visible_answer("orch", turn, bad, path, task))
+
     def test_pi_incomplete_redaction_and_nonfinal_messages(self):
         def message(stop, body):
             return {

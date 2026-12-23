@@ -11,9 +11,18 @@ import secrets
 from pathlib import Path
 
 from exercise_receipts import delivered, read
-from exercises import practice, save, sha
+from exercises import limits, practice, save, sha
 from native_evidence import final_text
-from score import calls_in_order, tally
+from score import calls_in_order, tally, turn_delivered
+
+
+def visible_answer(client, turn, rows, output, task):
+    seconds, requests, _ = limits(task)
+    if len(rows) > requests or not turn_delivered(
+        client, turn, rows, output.parent, seconds
+    ):
+        return None
+    return final_text(client, output.read_text())
 
 
 def collect(root, cases, order, clients, model):
@@ -49,10 +58,7 @@ def collect(root, cases, order, clients, model):
             output = folder / f"turn-{i}" / "stdout.txt"
             digests.append(sha(output))
             rows = calls_in_order(meter / f"turn-{i}.jsonl")
-            visible = rows and rows[-1].get("delivered") and turn["exit_code"] == 0
-            answer = final_text(actual, output.read_text()) if visible else ""
-            if visible and not answer:
-                raise ValueError("claimed delivery without visible final text")
+            answer = visible_answer(actual, turn, rows, output, task)
             transcript.append(
                 {"prompt": practice.prompt(task, i), "answer": answer or None}
             )
@@ -75,41 +81,41 @@ def export(entries, target):
     save(target / "private-index.json", index)
 
 
+def entries(root):
+    meta = read(root / "plan.json")
+    if meta.get("holdout") is not None:
+        raise ValueError("keep sealed tasks out of public review tooling")
+    if "cases" in meta:
+        from redraft_study import PANELS, schedule
+
+        cases = PANELS[meta.get("panel", "original")]
+
+        if meta["cases"] != cases or meta["order"] != [
+            list(row) for row in schedule(cases)
+        ]:
+            raise ValueError("inconsistent development design")
+        return collect(root, cases, meta["order"], meta["clients"], meta["model"])
+    from exercise_receipts import collect as reconcile
+
+    audit = reconcile(root)
+    if not audit["metering_complete"]:
+        raise ValueError("incomplete receipts")
+    return collect(
+        root,
+        practice.TASKS,
+        meta["order"],
+        audit["clients"],
+        audit["contract"]["model"],
+    )
+
+
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    meta = read(args.root / "plan.json")
-    if "cases" in meta:
-        from redraft_study import PANELS, schedule
-
-        cases = PANELS[meta["panel"]]
-
-        if meta["cases"] != cases or meta["order"] != [
-            list(row) for row in schedule(cases)
-        ]:
-            raise ValueError("inconsistent development design")
-        entries = collect(
-            args.root, cases, meta["order"], meta["clients"], meta["model"]
-        )
-    else:
-        from exercise_receipts import collect as reconcile
-
-        if meta.get("holdout") is not None:
-            raise ValueError("keep sealed tasks out of public review tooling")
-        audit = reconcile(args.root)
-        if not audit["metering_complete"]:
-            raise ValueError("incomplete receipts")
-        first, *_ = meta["order"]
-        model = read(args.root / "-".join(map(str, first)) / "meter/manifest.json")[
-            "model"
-        ]
-        entries = collect(
-            args.root, practice.TASKS, meta["order"], audit["clients"], model
-        )
-    export(entries, args.output)
+    export(entries(args.root), args.output)
 
 
 if __name__ == "__main__":

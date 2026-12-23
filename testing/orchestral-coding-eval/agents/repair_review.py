@@ -13,7 +13,7 @@ from review_packets import export
 from score import calls_in_order
 
 
-def turn(folder, client, index, process, targets):
+def turn(folder, client, index, process, targets, *, inspections=False):
     logs = folder / f"turn-{index}"
     meter = folder / "meter" / f"turn-{index}.jsonl"
     stdout = logs / "stdout.txt"
@@ -60,6 +60,32 @@ def turn(folder, client, index, process, targets):
         for a in actions
         if a.tool in EDITS
     ]
+    if inspections:
+        kinds = {
+            "read": "read",
+            "file_read": "read",
+            "grep": "search",
+            "text_search": "search",
+            "glob": "find",
+            "file_search": "find",
+            "ls": "list",
+        }
+        packet["inspections"] = [
+            {
+                "kind": kinds[a.tool],
+                "start": order[a.start],
+                "end": order.get(a.end),
+                "error": a.error,
+                "path": a.args.get("path", a.args.get("filePath")),
+                **{
+                    k: a.args[k]
+                    for k in ("offset", "limit", "pattern", "include")
+                    if k in a.args
+                },
+            }
+            for a in actions
+            if a.tool in kinds
+        ]
     packet["proposed"] = proposed
     packet["recorded_results"] = evidence["tool_results"]
     return packet, {"raw": raw, "proposed": proposed, "trace": evidence}
