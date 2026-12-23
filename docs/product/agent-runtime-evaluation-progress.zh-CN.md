@@ -885,3 +885,16 @@ Orch 一次改错了模块。另外四次在目标文件的测试模块之前分
 | D12 | 52.276 秒 | 28.611 秒 | 70.426 秒 |
 
 这两题各 5 次合计，Orch 请求 108 次、计量时长 474.950 秒，Pi 91 次、331.280 秒。Orch 只请求 write_stdin 的 7 次合计 20.070 秒，无法解释全部差距。计量时长可能与命令执行重叠。复算时在 agents 目录使用 `python3 -B performance_review.py "$root" "$registration" "$probes" "$output" D11`，D12 同理。已保留逐份结果和日志摘要。
+
+### 公开工程组收集完成
+
+[300 次原始交付与计量核对](../../testing/orchestral-coding-eval/reports/2026-12-23-d-collection.json)覆盖 275 次留存与 25 次续跑。逐项验证客户端、模型、工具来源、原生会话唯一性、轮次输入和预算。390 轮中实际执行 389 轮。Orch 的 D19 第五次在第二轮失败，保留原记录，第三轮不补跑。按时限内正常交付统计，Orch 95/100、Pi 92/100、OpenCode 95/100。正确性需独立验收，尚不能用这组数字比较成功率。
+
+本组共有 5,575 次上游请求，已结算 5,573 次，按登记单价估算 4.570661115 美元。D18 第四次 Orch 的两笔请求没有服务端标识，仍保留 0.072096 美元预算，总费用未知。计入前期及作废请求后的总预算占用为 5,935 次、4.937288865 美元。不能用已结算部分声明完整费用达标。
+
+复算时在冻结的 fdcc902 检出进入 agents 目录，将新版 agents 目录作为最后一个模块搜索路径，以冻结版本加载旧驱动、计量器和登记源文件。下列命令只读取原始目录，输出文件必须为新路径。
+
+```sh
+python3 -B -c 'import runpy,sys; sys.path.append(sys.argv.pop(1)); runpy.run_module("d_collection",run_name="__main__")' \
+  "$new_agents" "$root" "$registration" "$continuation" "$output"
+```

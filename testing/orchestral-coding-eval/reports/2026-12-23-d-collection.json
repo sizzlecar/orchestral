@@ -1,0 +1,4230 @@
+{
+  "scope": "Public D collection. Delivery only, no task scores. Two unresolved charges on one retained failure. No complete total cost.",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "continuation": "e756837eec2cac9a9d728c5e079441acf72add40c0956ed602852dd9667e5c9a",
+  "driver": "049dd5cfeac65d55c412b55ba47b8245e2bad684ef551cb989924b8871e50a5c",
+  "suffix_ledger": "c7b0847b58074e0102c688e0f9c5647ded1e1798d3afbf4d616d575ea1ce66bd",
+  "versions": [
+    "gpt-6-luna"
+  ],
+  "attempts": 300,
+  "turns": 389,
+  "delivered": {
+    "orch": 95,
+    "pi": 92,
+    "opencode": 95
+  },
+  "metering_complete": false,
+  "ledger": {
+    "requests": 5575,
+    "settled_usd": 4.570661115000004,
+    "reserved_unsettled_usd": 0.072096,
+    "total_usd": null,
+    "including_prior_and_voided": {
+      "requests": 5935,
+      "exposure_usd": 4.937288865000005
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "D01",
+        1,
+        "orch"
+      ],
+      "result": "a94b9581caa46bfea4eedf0b51b9f8911bcfa1be4739f00e1063f9cc7a9e2be9",
+      "window": "788f70f30c61a706ce56b0248798b76b65e3854b0851f06cc67f14b22cc76e46",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 14,
+      "usd": 0.01764718
+    },
+    {
+      "order": [
+        "D01",
+        1,
+        "pi"
+      ],
+      "result": "b0e059380b446008d92cd94dfe3dc9f67cbb5aa0da275f86472076de5cfca95c",
+      "window": "9edf98db181c6c9c80860c636100334ea22495f8dc7e6126ac877818bc8089e3",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 20,
+      "usd": 0.020671295
+    },
+    {
+      "order": [
+        "D01",
+        1,
+        "opencode"
+      ],
+      "result": "7d1d0255c7ac5a3bb76dc355a0f2c0654e14f676ed99e3c31a4b531ef36e0b20",
+      "window": "61de7183c53b51641e4b7f9db79db8acb4ac03fad5fb8810bf6c3ec32c618e10",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 22,
+      "usd": 0.03418715
+    },
+    {
+      "order": [
+        "D01",
+        2,
+        "pi"
+      ],
+      "result": "c30d6067fad10eb336a6a8334229b8f6ca89b9837f4fb03ae82877ee0bbea562",
+      "window": "f9c5fb7ea43275243df4948c9090b43574bba53eb05711102ea6d92db804a9e2",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 19,
+      "usd": 0.02445724
+    },
+    {
+      "order": [
+        "D01",
+        2,
+        "opencode"
+      ],
+      "result": "ea43cba4b9d0638169e9dd68fa74be6fdd939f6912103496a1569b983392cf6b",
+      "window": "5e159f821ce491125c8174528abedadfe5fe75080ed325b41aa9dc3d5eee1b61",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 21,
+      "usd": 0.030904845
+    },
+    {
+      "order": [
+        "D01",
+        2,
+        "orch"
+      ],
+      "result": "eb7aa61093ce7ae4d63e093e482ea9bd6e7cd7236b3cf81fb80de3bf8c2f0252",
+      "window": "e227cda14e8e76310bda18562300d45595a29a6c9cf065bf85942843526510f7",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 14,
+      "usd": 0.019742384999999998
+    },
+    {
+      "order": [
+        "D01",
+        3,
+        "opencode"
+      ],
+      "result": "151001d736da2a3eb22e7def72c0b5b60c9ee14cd5b5a8139e7b7f337bccd2dc",
+      "window": "10f1bf3732f7d2ffc18c42e67fc352b481ff0041777bf22cfb3d3f8139881ff9",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 22,
+      "usd": 0.029062635000000003
+    },
+    {
+      "order": [
+        "D01",
+        3,
+        "orch"
+      ],
+      "result": "d2cf63007a180b7f68d5d5291d3658c2cc252fd95ec4c76b7fa4404afd2e3ac4",
+      "window": "2a59aa0cca6abc1bc1e05b8c8c06619d029c52fee457ef3e7b02899aa14c8602",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.018686309999999998
+    },
+    {
+      "order": [
+        "D01",
+        3,
+        "pi"
+      ],
+      "result": "931a74e91847d792aa7f869afc84a8819b787e9805b2426b78fb8c7bfe3273ff",
+      "window": "2cc4abba8881baadd16cd12e6ee9978340147599984cb3d1f26f494100e91526",
+      "turns": 1,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 11,
+      "usd": 0.02228454
+    },
+    {
+      "order": [
+        "D01",
+        4,
+        "orch"
+      ],
+      "result": "2b4f75f2605751ff1a02d8bc94f7c7baab4f9a4c1a373c6ec6668716593ce6ac",
+      "window": "4615db0173138a95b34224986b1d4edd3dbdd5d0334434c0d329fc4e344d90ea",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 13,
+      "usd": 0.01601049
+    },
+    {
+      "order": [
+        "D01",
+        4,
+        "pi"
+      ],
+      "result": "3452dab2c271afffdc4a33a3edeea389198c1508dcc028c0afa4d5dc55ccb242",
+      "window": "f41d6d56a9399efcc55e6e693933a70f298ba5395d34b24c1598b298040224e2",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 29,
+      "usd": 0.04532402500000001
+    },
+    {
+      "order": [
+        "D01",
+        4,
+        "opencode"
+      ],
+      "result": "25226ba05c6fce2c14faa5900340564f360d0650113bf26471c64f12651de232",
+      "window": "c209b5ac4bc021aee2b05ec9acccfa94802d1baa8bd6eb7721ff1f0266877a68",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.025722214999999996
+    },
+    {
+      "order": [
+        "D01",
+        5,
+        "pi"
+      ],
+      "result": "0df55210c3c070cb4f41a24fca7485a7cb8e479c4207902a3fee256cccc9c1f7",
+      "window": "0dee129f76a62895dd6d6aa5349db69099b0cc9d1931bb777e2b0624f8402a2b",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.013456274999999998
+    },
+    {
+      "order": [
+        "D01",
+        5,
+        "opencode"
+      ],
+      "result": "362e3c6ba5ab85e4839aab68c42f1c7a300829e65959b193afacb9df0e96ac21",
+      "window": "41981de32cab0b1f259f356c1e681bd0406cbbb826bfa0d2103377894c15e430",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 27,
+      "usd": 0.037132065000000006
+    },
+    {
+      "order": [
+        "D01",
+        5,
+        "orch"
+      ],
+      "result": "c7fe1b12e60c1601b10a932c63c9cd6851afac176770b67faa41ff6bcb5f582a",
+      "window": "c7f18c01fc05ce037690f62f7fda1bc50c3e6a656c7b3a309a26b85d44b81435",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.013066379999999999
+    },
+    {
+      "order": [
+        "D02",
+        1,
+        "pi"
+      ],
+      "result": "bf335e0115fc4854c593f76a4c94f3399f040397b85ec2ce282877c78979decd",
+      "window": "5aeedbd3cab1bf14be0e46a518481c637c48afe3bcacec55558b6fa23401ae3c",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.020537545
+    },
+    {
+      "order": [
+        "D02",
+        1,
+        "opencode"
+      ],
+      "result": "6443f46585f19bd4bf33cd98f9cc879e8389e78dbcbf23c3bcd7e444152c016f",
+      "window": "72808fe7278ec7796ad2ddb13584d99ffb7d156faac0afb6b48c02742368ed43",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 21,
+      "usd": 0.04333126
+    },
+    {
+      "order": [
+        "D02",
+        1,
+        "orch"
+      ],
+      "result": "85e1a9b94256a4ed6b3302123e6b3993f47c21d734fbf93cedd85d185fe193e8",
+      "window": "3812bb294bfa4f4605366b7d915cc33a48fc65343cf2501c561449966fe36262",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.02268991
+    },
+    {
+      "order": [
+        "D02",
+        2,
+        "opencode"
+      ],
+      "result": "70729427baa327d5bfa0485893585866a4b999fcc972bca173b7267b2ca020c2",
+      "window": "436860830c02da15ed763221c66708dcefe9e5aa3811ff9f43185a5d3b3dbb0d",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 14,
+      "usd": 0.02643674
+    },
+    {
+      "order": [
+        "D02",
+        2,
+        "orch"
+      ],
+      "result": "43ae16ee4ac22af2498318e06257789a55c63e7c92e3ddb93e385187523422cd",
+      "window": "fe54ba37965f5926f85818aaf3f61fe14ef4257628af53852dca19918d3326e4",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.025912424999999996
+    },
+    {
+      "order": [
+        "D02",
+        2,
+        "pi"
+      ],
+      "result": "07de31f9dc07dbd2c0abc1790cfb1cef9ede958c00f247ffbd073449f3d1239d",
+      "window": "fe1027b7bd87f8963f4913df62176ddd0a8c30ed103dcf62498525336c5c2a3b",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.01847798
+    },
+    {
+      "order": [
+        "D02",
+        3,
+        "orch"
+      ],
+      "result": "f9ba9bc2c170100de2d1d81c9ef2553c3d21a4f86c8bd53a077b5b4d15ea2fdd",
+      "window": "ed6fb01c676cd4c8c72bb2f5c307dbd01f3292239c79cfbae906cdba0c10f1c6",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.018153754999999997
+    },
+    {
+      "order": [
+        "D02",
+        3,
+        "pi"
+      ],
+      "result": "17e7f22162b077c9d77c6b50e60e75a8bb3491e381e848e0cbe493a304e2b002",
+      "window": "8a10c06e4b9a7923f328d6bf7facae90c4c4ac40752d751e7ae28f41a43a5e2a",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 28,
+      "usd": 0.04069413
+    },
+    {
+      "order": [
+        "D02",
+        3,
+        "opencode"
+      ],
+      "result": "bd2c58d96f5c83a8526c9ac2e2b3e3c010fdd777920e2bec63f58683eddd6fb6",
+      "window": "5142f86cc7214d81165d357906f1fb6de05735c48537995afedef59c01b6a027",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 31,
+      "usd": 0.04090859999999999
+    },
+    {
+      "order": [
+        "D02",
+        4,
+        "pi"
+      ],
+      "result": "3cbb5ba243bb995695c4c0ffb6801eb1e4f7701217530b53d9bcb943e7c067df",
+      "window": "4e989c8c658945417e1c89892639f966d74f8c2685372df665fd18f4ec8d6cf6",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 25,
+      "usd": 0.029544419999999995
+    },
+    {
+      "order": [
+        "D02",
+        4,
+        "opencode"
+      ],
+      "result": "dec8495aea502dedde6925444a49583e5fe4044d8e28cc6189f72c5c82c600d6",
+      "window": "f52c675b11749419f2addf98d34ae67ec8442cb65d0c8995b61de74e0376d6e7",
+      "turns": 1,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 32,
+      "usd": 0.047366685000000006
+    },
+    {
+      "order": [
+        "D02",
+        4,
+        "orch"
+      ],
+      "result": "5287528934d2c44c818a5688fff2482c98cca6715044477fb527bea60639f7b8",
+      "window": "e77fb594d2511566c95c9480049bed4f681da16def52182e2e542183a9d8c9de",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 21,
+      "usd": 0.02718401500000001
+    },
+    {
+      "order": [
+        "D02",
+        5,
+        "opencode"
+      ],
+      "result": "f566b866c5bfd2353902cf7aab4c6c7b33f376e5acea149f55c42f88f3d36335",
+      "window": "0eaa2a77b17b11e8ddfcae507366329baaf5d4b4f21ab0a1beddb9950b41ff54",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 22,
+      "usd": 0.027068685000000002
+    },
+    {
+      "order": [
+        "D02",
+        5,
+        "orch"
+      ],
+      "result": "d131faded85f5dcb2a68e242da283037265599714a2049edf4267bf245c65b7e",
+      "window": "bf29a503aeb8aca85adf614be246e43c866a59e13c6c0dd40634825432a8d9d3",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.025693499999999998
+    },
+    {
+      "order": [
+        "D02",
+        5,
+        "pi"
+      ],
+      "result": "a1d1494ab371ae43e9545e060250264914a70fd3771e1749e031f73f66adc65a",
+      "window": "213abf32bde49150c50117f8da1ae1c09907f20fe708c65c5ddb7ac8d0e07076",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.029583274999999996
+    },
+    {
+      "order": [
+        "D03",
+        1,
+        "opencode"
+      ],
+      "result": "4ca327034118210a311b58708ca2f1f11dba989a278d0eb39fbddd6bd2dd0145",
+      "window": "af100ef65418c388eba9d965652a2a7621ac76e34236b28f8aab3a6a7cbe14b4",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.029373754999999994
+    },
+    {
+      "order": [
+        "D03",
+        1,
+        "orch"
+      ],
+      "result": "983a2b1cc8aa6e29358a74f4e0c75ceacda1a7a4becef7b2bc45d8e34dea3890",
+      "window": "c54c689e02c0fc5d385b3eb2abd13085b5c35d2d8f33e8ad4b1ce0f86d8bc428",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.01553581
+    },
+    {
+      "order": [
+        "D03",
+        1,
+        "pi"
+      ],
+      "result": "e949fd08ed7ea141c090281d3ac1fa77fdaf701111f7433465f05b71b16b9809",
+      "window": "1b4617bf8609e25ef75f114b2256619432dee45707f545a9535bab76268a535e",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.02305615
+    },
+    {
+      "order": [
+        "D03",
+        2,
+        "orch"
+      ],
+      "result": "1e08b85671f86919c393956953d4899cba367410152ac4e4c040052904df6f43",
+      "window": "96fae63da4e3b7261cc447c2f95694ea069bdc749b99eb78579cc3b9d9d5c470",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.01122483
+    },
+    {
+      "order": [
+        "D03",
+        2,
+        "pi"
+      ],
+      "result": "58cbee675ef1b33cd8338ed2c483b9bc70ec556f75cea076980f7bf28936ed90",
+      "window": "e72dabd07b106ad296a6218bd8b08f8d91a5aee5575d53c811fd15679cee0dcb",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.014267384999999999
+    },
+    {
+      "order": [
+        "D03",
+        2,
+        "opencode"
+      ],
+      "result": "6c0d09f6d5ec670a3036a2ebe27c00d33757a7f570a198d5bf97ccc1f39bf5d2",
+      "window": "364a3caf641e15c287b6ba7253301245ca1fb5df575ea9957861aeebddb8fd27",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 34,
+      "usd": 0.068118305
+    },
+    {
+      "order": [
+        "D03",
+        3,
+        "pi"
+      ],
+      "result": "ec374ba8468d2105e9d985bc731466640b977e3a0be7add49f365a516dd288f7",
+      "window": "411662c4ffbc9bd6f6591a7e561e73c86c217a1c87c0a037da5f2e2cfcd97136",
+      "turns": 2,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 15,
+      "usd": 0.02162891
+    },
+    {
+      "order": [
+        "D03",
+        3,
+        "opencode"
+      ],
+      "result": "c779bf474ac10ad6150ba30ef6a9c86d44dd595193f8026c8ae6ec470f96234c",
+      "window": "317d3b40069a960de7ea967f42f1ee67f4b5d836ded2657ab202d9e14eec5f93",
+      "turns": 2,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 20,
+      "usd": 0.037861605000000007
+    },
+    {
+      "order": [
+        "D03",
+        3,
+        "orch"
+      ],
+      "result": "513b2f3dec30fb7e259d2fd27cc23853a9386ef62338f766b5147e2af630bce9",
+      "window": "10cd2f5cbe610b6c987ed6297eed28661aceb5951cc519e585a4fe759c15c6f3",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.013827995
+    },
+    {
+      "order": [
+        "D03",
+        4,
+        "opencode"
+      ],
+      "result": "6cab355bfb831de848db028cf393756cc6e58e83243fb072a01c190362d79cd2",
+      "window": "1143cf6a4e174cce4122121b1257f553c033f16514cc80945854880e3ef879a0",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 17,
+      "usd": 0.028094855000000002
+    },
+    {
+      "order": [
+        "D03",
+        4,
+        "orch"
+      ],
+      "result": "cd267731bfd476197e63fa12443d6db26b4f87b8e91eb0c94e3de69332e6600b",
+      "window": "9b516822cccfd999de08ad6d9e5a9c648a5a8c1130edc876080eed2f453464fb",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.013537424999999999
+    },
+    {
+      "order": [
+        "D03",
+        4,
+        "pi"
+      ],
+      "result": "72929cad7d3abe11c614f29ad20c3e8dc827ccafe90c329c235c1c42eba3fb8e",
+      "window": "d9f182650f000ff32de66bde500b968a5660d0315d51784be576ec00f23b534f",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 21,
+      "usd": 0.018893854999999998
+    },
+    {
+      "order": [
+        "D03",
+        5,
+        "orch"
+      ],
+      "result": "55835b4f6afc923bb77ede23098c8383fef139ce127e080e795f0224d78c12f7",
+      "window": "b76b9f496772130df668937fb0c9038c40d2b257739aa8a4369840fbc1b92a1f",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.010842645
+    },
+    {
+      "order": [
+        "D03",
+        5,
+        "pi"
+      ],
+      "result": "3ba6f84ac4761ac6709b1965448538de33969dd54dce580bdf953bd94f6ebeb7",
+      "window": "53fca22cf8019facb0bfbca82f2e36a5567a8fb4858bc15c402b8c5bfe94f06d",
+      "turns": 2,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 10,
+      "usd": 0.014206265
+    },
+    {
+      "order": [
+        "D03",
+        5,
+        "opencode"
+      ],
+      "result": "d4d457882e3d2ede6ad2b724ec03ae87451252debb2fb2de6e9fa2e87a0b97cc",
+      "window": "181c0995870038e39b04147096199b49fdf97d61c5d7b8f3118cecf84e54bf70",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 23,
+      "usd": 0.04540942
+    },
+    {
+      "order": [
+        "D04",
+        1,
+        "orch"
+      ],
+      "result": "b72f5551150950590dc5dd1cead6dfd31740297782fea964a2f111ebdb775481",
+      "window": "798988900358bf97c32d1fca1bc7fa69647f6b291fd347e4eb89e855515d1b6d",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.01325724
+    },
+    {
+      "order": [
+        "D04",
+        1,
+        "pi"
+      ],
+      "result": "0d00890ccb3fa58bb8d3301bcc33656a205d9dddf9dedb9f14e33d92db1a5a96",
+      "window": "17185ae3351bd6c0bd6c777bf3168df877e3b8dba90d5d234c0f0c97a4bce685",
+      "turns": 2,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 7,
+      "usd": 0.010898605
+    },
+    {
+      "order": [
+        "D04",
+        1,
+        "opencode"
+      ],
+      "result": "ca0f138a3e76abf9a5e3548dda441eee9612deb1cb6870daaa625f508e3461f7",
+      "window": "3539ace4bc493a352c3272fd60aafd7edd8cf2a0a95c0daee952bc2bb5583a32",
+      "turns": 2,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 13,
+      "usd": 0.023601379999999998
+    },
+    {
+      "order": [
+        "D04",
+        2,
+        "pi"
+      ],
+      "result": "9b1564450958a66bbc29c936c31ff3ab111d5ca1be3900bf0701501bda64b569",
+      "window": "8a27566d23e73a0d5a7b28305e8890f88ca5ffb958bd562a96fc0113c2f8dc33",
+      "turns": 2,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 11,
+      "usd": 0.014696520000000001
+    },
+    {
+      "order": [
+        "D04",
+        2,
+        "opencode"
+      ],
+      "result": "23d30237349029b06f4b11c530fd0c7f9e2a481cdcc6bff5ed4491faa0d78b67",
+      "window": "00af97843e716c3b02d552df3ca7daab974ef77b1a00a1d1dcd3224b7d939ee0",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 13,
+      "usd": 0.023385745000000003
+    },
+    {
+      "order": [
+        "D04",
+        2,
+        "orch"
+      ],
+      "result": "563bde474af2bc0a8b56322f372a324b0624b6d6eb6387fbd3fd924a428e1e10",
+      "window": "1db0c205a737f98117816bd8de0372f65b25cc1d7b5ac7e19b5da6c608c93e67",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 14,
+      "usd": 0.01417521
+    },
+    {
+      "order": [
+        "D04",
+        3,
+        "opencode"
+      ],
+      "result": "489f26063163afd3a6bf3ec8786af8c7e2af0465c3c09a872232baed6ce62139",
+      "window": "5fe62549ab3493232590e9d1a489794ec595a0331b012a17ff6f76dd4165d9c8",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 14,
+      "usd": 0.02136638
+    },
+    {
+      "order": [
+        "D04",
+        3,
+        "orch"
+      ],
+      "result": "c6bfd79047f8cfaaf153bde8d551d52c5170436bfc02d4400d5918a5adb303b8",
+      "window": "7b884fc68cbd0cc12de05668da99c7d00fe9eaa15c5be75e0d6c5a5191de9ac7",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.01222408
+    },
+    {
+      "order": [
+        "D04",
+        3,
+        "pi"
+      ],
+      "result": "a81fa6a630d9d9baa13ecf8568d1e427168fe43e1f73b619c18b02576057b36c",
+      "window": "1239e53c35ed0494cebf7ba70cb1de5ca87bee53e7c22f03c32aa532508ff705",
+      "turns": 2,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 9,
+      "usd": 0.012425225000000002
+    },
+    {
+      "order": [
+        "D04",
+        4,
+        "orch"
+      ],
+      "result": "d60e5f5b9a23169a7d6d19f4a6b4146ed9fd5b8ec74a685e20f143e1d5383c8e",
+      "window": "8d4bd8e11f31bf788ba004ed91e4217a6b65bcd45dbfed66b4caa61106212194",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.01611084
+    },
+    {
+      "order": [
+        "D04",
+        4,
+        "pi"
+      ],
+      "result": "fdc9c838ce74e82c543a90911864fa698618d07b0f3f4479ae56a360cc828463",
+      "window": "555c56cbdaa9c26d7bbd1964d01188dc1ee74175c1706d400f596143fe278789",
+      "turns": 2,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 10,
+      "usd": 0.012762560000000003
+    },
+    {
+      "order": [
+        "D04",
+        4,
+        "opencode"
+      ],
+      "result": "fc5330dc69d203c9f1dffd7ecb8c797e26a980eaa9289bfd4a7c986a7ee79ce0",
+      "window": "7e3b3f77a0133ddf7289b1def740a0039202060a368d7c4d03572b96ca8c69c6",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.026619165
+    },
+    {
+      "order": [
+        "D04",
+        5,
+        "pi"
+      ],
+      "result": "7e545e909a3a45f7e81d6f20580f6af73fca56ecb8b40bffedeb3a7de15a24d9",
+      "window": "3f808583ffa5b647663c5beb2e2c24e64712d8232fe0457b60ad55f604f1ea9d",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.012347750000000001
+    },
+    {
+      "order": [
+        "D04",
+        5,
+        "opencode"
+      ],
+      "result": "53b71533f6436e74280b34cb3b178e8b8d48997ece2882c52320ce17aa833855",
+      "window": "5ed589c82d9fc16403b90f0f408c98ba32e1fe888b50e110135f53d8589294f8",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.02806093
+    },
+    {
+      "order": [
+        "D04",
+        5,
+        "orch"
+      ],
+      "result": "6cd55327b97dcfb6fae6f796d74a3f44e47a3a626dc0db6cba0e806e2af96abe",
+      "window": "41dc774d47f0e0187e1ba6d21c2a0634d083610bf6ff2e155c15560747168708",
+      "turns": 2,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.011536429999999999
+    },
+    {
+      "order": [
+        "D05",
+        1,
+        "pi"
+      ],
+      "result": "fc2dee21e65d6bf0dcf4a0378ee19f5e6d5b718425baa3342545d831886eeaed",
+      "window": "fffb32468973031fc060aeb4c9bec936a36246c51859813f2ac803528c0207f2",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.0037863400000000005
+    },
+    {
+      "order": [
+        "D05",
+        1,
+        "opencode"
+      ],
+      "result": "a3e1192b4798447927732ab3be655cb746803695e17dcc40bdcb925955906323",
+      "window": "9c10788b02903caaaefe1a133aaba29aa388b72a90c19acc5909b588112447e7",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 13,
+      "usd": 0.006649604999999999
+    },
+    {
+      "order": [
+        "D05",
+        1,
+        "orch"
+      ],
+      "result": "64eaee891451aac02aa1c7ab12fed3777a6266eaec8ae947bc614e9cdd6c31f0",
+      "window": "23dd96e5a955c59cdac5487a72311c827e7131a9596241e642675a511384c6b4",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.00631673
+    },
+    {
+      "order": [
+        "D05",
+        2,
+        "opencode"
+      ],
+      "result": "546b8fd4fa7d4ec28586017cbf89b7c6b02c2a332d47e5e15fc16ec663cdcbde",
+      "window": "3832f3ab20856a63e02d6a5cd0f62cae1cdf7bb330c6f99d268e008f84da4087",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.007889179999999999
+    },
+    {
+      "order": [
+        "D05",
+        2,
+        "orch"
+      ],
+      "result": "4a162c6894b999475e5292f26525af7f4f858952acac30f9b08f445937b1616e",
+      "window": "b35f9697a2f09be378ebc317598562f1418c5ed99f29c326a137354c7957a47f",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.0037946900000000003
+    },
+    {
+      "order": [
+        "D05",
+        2,
+        "pi"
+      ],
+      "result": "6055631f743e025a557cf70f459894ab55b47e3a765db2369c66f5139e5857b8",
+      "window": "e6f23031770c7d77fdee1bf10e6db9bc44323d53b1a44f0be73b5ef8dd0a1cbc",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 17,
+      "usd": 0.00564127
+    },
+    {
+      "order": [
+        "D05",
+        3,
+        "orch"
+      ],
+      "result": "8e984bdc5990e38b2e65b2452cf893601d494fc04d56f7f8c98c44a15be5aa92",
+      "window": "98e8f744764417a8cea4d9bd990c6dd2636d7c6832833d911a75e2c745eb2981",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.00498878
+    },
+    {
+      "order": [
+        "D05",
+        3,
+        "pi"
+      ],
+      "result": "845753be3d547ef20a23c65f78ccb671165464e771759c288ff160df5e09b142",
+      "window": "b9688c7b3bab7c6ac7e2391e4b45890e59b410a481911bad6dcc1082194c274f",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.00317255
+    },
+    {
+      "order": [
+        "D05",
+        3,
+        "opencode"
+      ],
+      "result": "59411b7d506314492bd5e47655b9ad16ffe3281cdec5eb4624adbb06c4e67c89",
+      "window": "0e836e6caeea8ddfcc6aa55b2e15af0c5751082e3172a93b1b361fe138d0f96c",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.0054742
+    },
+    {
+      "order": [
+        "D05",
+        4,
+        "pi"
+      ],
+      "result": "5d75053280393cc178cd95b9d3f2a1e1084d042ffb4e9e4175326f0fe489cd71",
+      "window": "84410a4e21d85b41e9b3e72b1757afdb7f0b823a6a490e07a8c84357606467f6",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.0039921950000000005
+    },
+    {
+      "order": [
+        "D05",
+        4,
+        "opencode"
+      ],
+      "result": "d3a2477666cf028f7a6aa08f542f0a8acacf3691c90930f49a354c1126eb5057",
+      "window": "9e5c5a4edaa28595c8847c8d4a8554497c816eeff49bcdf095c08479e2112262",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 13,
+      "usd": 0.0073965950000000015
+    },
+    {
+      "order": [
+        "D05",
+        4,
+        "orch"
+      ],
+      "result": "fd4820b55b665c9fdda71c0784c07a8140f254d62e5f7e8f9349f90ee0b51980",
+      "window": "099a7e90694f38a777af4fc369c6e065dc466a307decdecb393e252aa9a1dae3",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.005724615000000001
+    },
+    {
+      "order": [
+        "D05",
+        5,
+        "opencode"
+      ],
+      "result": "708c062108511a9b9d9d8846f4b689974d6d78c08acf594341dacc2092f8b913",
+      "window": "bb19fd94157cf696fe39f0ad0be23385e486a22cf6c8a61177d1c2658078d106",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 14,
+      "usd": 0.00750286
+    },
+    {
+      "order": [
+        "D05",
+        5,
+        "orch"
+      ],
+      "result": "f3b2813fb5771712cd15a8c47840ea70cac3c977de553afb2848a550f50903b1",
+      "window": "25e469afba73efd0ace1ada2729061889506a3bd61d2ccc17f612696c8b8b103",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.00580783
+    },
+    {
+      "order": [
+        "D05",
+        5,
+        "pi"
+      ],
+      "result": "d0a5c200563bea21aa6ae074d55ddf684b6219b714841cc1104b3df412f8d6ae",
+      "window": "c22384689673715fadb43e7f87e9ed88d0000da107c17ea1235431f301ab6569",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.004013295
+    },
+    {
+      "order": [
+        "D06",
+        1,
+        "opencode"
+      ],
+      "result": "888826952a65f37aecd667346294d402b2f1234ddb0ab91f813ceafbdc6fbb38",
+      "window": "d581049457ee5c698e7247dabd16b629d83c535a79c03dc98e50b1e407cc4f7b",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.010666644999999999
+    },
+    {
+      "order": [
+        "D06",
+        1,
+        "orch"
+      ],
+      "result": "e8a8d50e553b04c932f1410466f04c95e3885ee631feb5bf19bd167ea994da3e",
+      "window": "fb446bea68ba51c66ad9ce974fd0c97f55ba146468b7e42a0c012f44031b4859",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 17,
+      "usd": 0.01071293
+    },
+    {
+      "order": [
+        "D06",
+        1,
+        "pi"
+      ],
+      "result": "bbff17abac40bb6edde11ace6f93ad45a88ecd0a41711a8bb72e9e5c976830f5",
+      "window": "d4657d9b165b07c05de88281466809c19398c432d364031cd1e566bafd1bf270",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 17,
+      "usd": 0.008089585
+    },
+    {
+      "order": [
+        "D06",
+        2,
+        "orch"
+      ],
+      "result": "1a17a5cd845acfff7fe94604f3fbc97a296628f86e57496567ffe139dddd1ffb",
+      "window": "cae3e674e6cc2c9a368d39168bac824810801375be86072fc28e8607ca0575b1",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.00866288
+    },
+    {
+      "order": [
+        "D06",
+        2,
+        "pi"
+      ],
+      "result": "e439b6f38110847ace572813c533170be1fae14afadd51e2e75e65d6fe253657",
+      "window": "4dc4cac6fe37232fcd0462e7e790b02dab5372b6b3bb9996848c5224f196b9c6",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.00618649
+    },
+    {
+      "order": [
+        "D06",
+        2,
+        "opencode"
+      ],
+      "result": "1a73041e76c5acdbfbdc683ef4b376d60ae8b67b96d6a3dcdc6c420f34b9672a",
+      "window": "277017cf692f31ca3316e6f5f421709ec8065e307c334cdaf913d009b0b744bd",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.0058538999999999996
+    },
+    {
+      "order": [
+        "D06",
+        3,
+        "pi"
+      ],
+      "result": "671eba8640c02daf88bf8d68c976ec7d9fe3b4444471b0d9376ba0cea78fd9d3",
+      "window": "bbc0e84f6aa6a6a4361a115250536db5db794f9078e64a9b09e5a80e2d925a4c",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.00570657
+    },
+    {
+      "order": [
+        "D06",
+        3,
+        "opencode"
+      ],
+      "result": "162458c63bb195ae755d4269bfb1285c72d66d0fcfe1fbd464077336f039459c",
+      "window": "fd286f977ce7c1962d043d4a1f7a4e4bdbe83e193e656c761f1cd5d552a42eed",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.009735015000000001
+    },
+    {
+      "order": [
+        "D06",
+        3,
+        "orch"
+      ],
+      "result": "15dd5f426b3d0949460746fb38133bb303723e968de8e7a26f81fc8032513b4b",
+      "window": "76752df5d08b461e3ad6b48b6dca4a81a3288380c128c749612a0b8c792319c1",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.006787825000000001
+    },
+    {
+      "order": [
+        "D06",
+        4,
+        "opencode"
+      ],
+      "result": "8c2b9cd6fbd8684c11f9f55fc0fbc1294b896b89fb0e6ebee2f6e1797622bb40",
+      "window": "c403bd149c04b3eabae02736296d30e3a4f2abc34dcd6f87a9dc9fba0d762089",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 19,
+      "usd": 0.011028025
+    },
+    {
+      "order": [
+        "D06",
+        4,
+        "orch"
+      ],
+      "result": "b8c74523dafb346372fe389b3e766b87f7b8d67fde3df2afbd6764573f264e86",
+      "window": "3a2069adffd8dd2ada424af929b14abf4a0e89a13e0f173f239b060e95f96c51",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.00611894
+    },
+    {
+      "order": [
+        "D06",
+        4,
+        "pi"
+      ],
+      "result": "422caa88a56223c8f1a9c6d068b68d6c405fbb7583bb1317376c0d6ee78e702d",
+      "window": "ecf4127851f150965c87a9f50e61a1b900283fcdd99cac456399444750353c06",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.004995190000000002
+    },
+    {
+      "order": [
+        "D06",
+        5,
+        "orch"
+      ],
+      "result": "f26ea1513ded893136f58c6befad52415d55db1ab48771d61fa4f81cf3525ab3",
+      "window": "d3b9d11b556d41b4c87f3d2633e2326683b60d7164d537e60170a1893a296496",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.011042899999999998
+    },
+    {
+      "order": [
+        "D06",
+        5,
+        "pi"
+      ],
+      "result": "241024a195e033c97ace79a7ad0fe72e6fdfd45ac831fb371c3252455cee38fa",
+      "window": "34470543500613303c3ff7b3adcd146936cc0450b9a9990358c049ce12dccced",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.0042393000000000005
+    },
+    {
+      "order": [
+        "D06",
+        5,
+        "opencode"
+      ],
+      "result": "ab21b31ee9c112e60bc02d5350e87671bc5d27b699c2275b58eed356ec6def25",
+      "window": "8e00b5538c1920c5e336d01e1ae4b5b9b6efcd689cd8308449a92e081db07cb1",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.011772204999999999
+    },
+    {
+      "order": [
+        "D07",
+        1,
+        "orch"
+      ],
+      "result": "3960b7dd0b14f6f69d21d8832b1849c605075ea89560ecac79689aa4d8360a69",
+      "window": "afe2219f07be5242cad62c8a7aabf284175e9ba211983b6eb0f7d318e1d1111a",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.011299669999999998
+    },
+    {
+      "order": [
+        "D07",
+        1,
+        "pi"
+      ],
+      "result": "093d2c66672d57e88b8cf0a597621b0f5059b582ba0c5a343f9e429e9660a88d",
+      "window": "2b5d6960180f3eca41e4ca1f9cd0622391f2a7fed19bed403b4721bb19649117",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.011780345
+    },
+    {
+      "order": [
+        "D07",
+        1,
+        "opencode"
+      ],
+      "result": "fb72d461cf1c9ae9678d0e91c087ba148218eb862be6525cac783911e29026b5",
+      "window": "5dfba24b72303d5a3e41559eea7048389aa0b6f39d1ed8b87e0d6c29129971d0",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.015834519999999998
+    },
+    {
+      "order": [
+        "D07",
+        2,
+        "pi"
+      ],
+      "result": "09ccfe7d1be343ced96bed3da05188b073bb08fbb9d70814bea51ab38fd13562",
+      "window": "0de11540793eb7ecf041282d29ee5d7e96cbb015b35d5e3111d63dac1d142f15",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 13,
+      "usd": 0.010615735
+    },
+    {
+      "order": [
+        "D07",
+        2,
+        "opencode"
+      ],
+      "result": "309b0a03deb6b4b523fe805fc98f85503c89ee5b9643af65b7efdd1508dba8f0",
+      "window": "06611bc6f4d8cfc3d2846720e12aadbfe5ee055950d16f98de82c02bce9a56ad",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 20,
+      "usd": 0.017922165
+    },
+    {
+      "order": [
+        "D07",
+        2,
+        "orch"
+      ],
+      "result": "dc0e50dee183f9770c457d84783552c42a7152528261f82b89fdb9eeaaf47973",
+      "window": "9be1e8b4a179df626d67ef87f3ac9b2592a2e2f80a9aca4e84f479b63d83d1e5",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.012627135000000001
+    },
+    {
+      "order": [
+        "D07",
+        3,
+        "opencode"
+      ],
+      "result": "2ae60a07dd7a921007071a18c42a2eb47acfff952d6cdb6c873c98ce970ccf4b",
+      "window": "475d88e358bccf963daa25df04ea10a22a499830e61de7e663ec8dbb77eebf27",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.01429717
+    },
+    {
+      "order": [
+        "D07",
+        3,
+        "orch"
+      ],
+      "result": "4c050b5303d8b56f92828c34f90324382ff32429eec89803aa19520f91ea49c6",
+      "window": "77e6eb57224d7059a80d20e38820eb1ed492d124e3062917da5525b59d0390e2",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.008874974999999998
+    },
+    {
+      "order": [
+        "D07",
+        3,
+        "pi"
+      ],
+      "result": "a82cbe469a41cb57bba5c40b9bdc3d1e93a1b1bf00c44f324fca2736582c2944",
+      "window": "fa92a313eda6b918b13305336a34765618cb636508477e15d041fd3ea467aa9d",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.007718564999999999
+    },
+    {
+      "order": [
+        "D07",
+        4,
+        "orch"
+      ],
+      "result": "e47ab33dddb9718afc3eecdb39e2e773db97165f27b1aad9cbf0b5a5af0ba159",
+      "window": "dd3b6cbd37ba7fa484c0dea463bd2a1d1ccab676b326d400b4a06c7a542782b8",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.011261794999999998
+    },
+    {
+      "order": [
+        "D07",
+        4,
+        "pi"
+      ],
+      "result": "ce8044b68225c72e71b70367ffb2b60dada1acd4c79050715be9293f7c9e7042",
+      "window": "c9daef86b6087ec00f2c134b1b6c6fddb95bf253d743462737659e7beae289fa",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 17,
+      "usd": 0.009030189999999999
+    },
+    {
+      "order": [
+        "D07",
+        4,
+        "opencode"
+      ],
+      "result": "8b027c44726fd12d76131a35e576d989ac8a696d810131e5aa4977752bd3aeb1",
+      "window": "04907dec4c71a13643719819741dde1a5ce2f657b374c0b1dd1eee6b36abf25a",
+      "turns": 1,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 6,
+      "usd": 0.0073814150000000005
+    },
+    {
+      "order": [
+        "D07",
+        5,
+        "pi"
+      ],
+      "result": "c631f8cf30c19204dbfa9d09cefad9a74b71f32093cbe4b208e5f31db7b0bb9d",
+      "window": "08d33ee677069f1e9bc57b7b2e6d5f2c89fb99ca7e7751742778800b896e4ffa",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.008304925
+    },
+    {
+      "order": [
+        "D07",
+        5,
+        "opencode"
+      ],
+      "result": "2eb971a011ebf7014c311d93b5a342218f5aff33f3728c841ca7d5169f184ede",
+      "window": "e65dd8d9e7bdd47b29d90d4bb908f36b2d77800dd12dd44c5a9208fe7372b388",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 17,
+      "usd": 0.015572695
+    },
+    {
+      "order": [
+        "D07",
+        5,
+        "orch"
+      ],
+      "result": "cb2ad1fc8e0b99a39ac3e10e56e3c820c74beecff8179f15bbdfff14086ed206",
+      "window": "7e49dac0bfe5ae3b21f8460b6aa370ed79f7a5ac9f63d8aeebabd39895b55725",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 20,
+      "usd": 0.011683365
+    },
+    {
+      "order": [
+        "D08",
+        1,
+        "pi"
+      ],
+      "result": "7d1db357c62e227133fdac2466f1912fbf2e7ba78347d30805bea378355c51aa",
+      "window": "0c82ce846aaaf88aff0564330bbd5ff3770f1cb0bb4fb5668d108a25ed50f3ea",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 21,
+      "usd": 0.013694430000000002
+    },
+    {
+      "order": [
+        "D08",
+        1,
+        "opencode"
+      ],
+      "result": "b281f7843dcfcac2ca2ccfc67d1be3125c123839efaa43e042ecd31691dd5fad",
+      "window": "c292f5de38518f1da8022a0b07268b1c5f5f0095de964f324a620d23f4ae12a7",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.01860403
+    },
+    {
+      "order": [
+        "D08",
+        1,
+        "orch"
+      ],
+      "result": "eeb19ea386188c3cc6a68aa35fb2cfb7cd51b13f126d7046c6d9bf9522a403f4",
+      "window": "fbd64aa3fbbfc28b06d0754a902241ba4a20cf9f17436ad63ecc44acc5289c2e",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 21,
+      "usd": 0.013428055
+    },
+    {
+      "order": [
+        "D08",
+        2,
+        "opencode"
+      ],
+      "result": "e14a52e1529adbe77aa73eb8ec17a967cb9087130ab56a4b975b73f97d597d18",
+      "window": "9150176b6e5a65cea68b3079c7b4873d30a67014c3ab9f810db8b469de09a20d",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 14,
+      "usd": 0.01547614
+    },
+    {
+      "order": [
+        "D08",
+        2,
+        "orch"
+      ],
+      "result": "1e83e530504df3b50eff9fb29d5f6da6a89b2b502987abc9c7209592dbcd8261",
+      "window": "3e67f8cb6129edf7f395f9520921481dcb6d07a24b8f5ac849cef7d9f7d8475a",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 13,
+      "usd": 0.009594015000000001
+    },
+    {
+      "order": [
+        "D08",
+        2,
+        "pi"
+      ],
+      "result": "f30e80f959593e71d48213b870c788f14b884615e4d72bdacf059d5239df78af",
+      "window": "4b0175cef7e013f4a8171ee3e177d316a274b324b852aa838ac937054f3df2a4",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.00960627
+    },
+    {
+      "order": [
+        "D08",
+        3,
+        "orch"
+      ],
+      "result": "a53237521a3ad767f55923811819a6f14fdc60f16fc619fd005d89455a1affb9",
+      "window": "f4326a7f052ced030b224d6fc4bc732761017947b396cf8568490326c73cdad6",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.007798195000000001
+    },
+    {
+      "order": [
+        "D08",
+        3,
+        "pi"
+      ],
+      "result": "0dc8e550928f6dd167597bf60767affa9c0ab18cf99e39c06e771b7d01950c61",
+      "window": "594e82c7313b1af8fab8ea3493728c1108b03bba655c2fab16dc5505b2ef588b",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 19,
+      "usd": 0.01225694
+    },
+    {
+      "order": [
+        "D08",
+        3,
+        "opencode"
+      ],
+      "result": "e639829fbed5a8564021c943013deccebc67b07b667ecb58a49828f67c3f2066",
+      "window": "9d6ede2d6cd096852ced0e5dc192bc8a654aa1a203f294bf42336ab8c2b9d164",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.01537594
+    },
+    {
+      "order": [
+        "D08",
+        4,
+        "pi"
+      ],
+      "result": "297996f44337d5bdd54fc1c7edf8cb19d8ae5ba4fdff60b321036c643b699f1e",
+      "window": "3a3266c5ce7d7f333517430d6dfd43739375c77bc75ca34c9d7497e637e4fd25",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 19,
+      "usd": 0.009370044999999999
+    },
+    {
+      "order": [
+        "D08",
+        4,
+        "opencode"
+      ],
+      "result": "5ba80cfa3aff39c7c1356d57e2bc0ace74733056741845584c4b95378ace8520",
+      "window": "ae15ac0227e0a6e3cdcd017c5f1996089a83ac5851c8fbeb20bc2595f0cba064",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 21,
+      "usd": 0.019936185000000002
+    },
+    {
+      "order": [
+        "D08",
+        4,
+        "orch"
+      ],
+      "result": "9323e99ad39d1f21fe423e23cbf03998e5d8b902292f283b7ee1ed1d3fd7d094",
+      "window": "5c15f994eafec9578512aee16bfbe57d136711e70454fe5a427f2d57d6e497e4",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 21,
+      "usd": 0.014055215000000001
+    },
+    {
+      "order": [
+        "D08",
+        5,
+        "opencode"
+      ],
+      "result": "65bea4eea127bfda82b70bbc84ef04efe22cc9f08c2f1a30d5286f61d64790b7",
+      "window": "c0e7733de6113de8781617d40e70e62334939c0c190df464bbe0094ee95e0180",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 14,
+      "usd": 0.014772774999999998
+    },
+    {
+      "order": [
+        "D08",
+        5,
+        "orch"
+      ],
+      "result": "eea92fd8bc9c1513c7090aff18853ed3ca26e7a0a01cd8b1f36bc3b8d216e080",
+      "window": "c8ae17719e88d309c9baae59a000b11bdab6f375ec8924810c11565f2dfa2a19",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 19,
+      "usd": 0.014190274999999999
+    },
+    {
+      "order": [
+        "D08",
+        5,
+        "pi"
+      ],
+      "result": "357f1e2d9fe1a51c154ba04967ae76d3d2f191b57846fc2f3c5bf93a39f64444",
+      "window": "368e4092669b114950574d8e5be9a1047529c4d4cc85990a82b159122d7c4654",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 17,
+      "usd": 0.00994405
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "opencode"
+      ],
+      "result": "ac4c0aecce99a63c4d1d53195dd5a81afbff61dd9f7de03c89c09ba2ddd46cb9",
+      "window": "8486c321e2638a590482d191b0700169326b8ddd79e71c3cc44196fa12892906",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.011090605
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "orch"
+      ],
+      "result": "a855b76db25930cb9a0afa4947a1060124649f0abce92a3f08a5eeb32ec3fd7f",
+      "window": "019012cbb2d1fa91e7f4683c49f52e1a3ebad7f98ed6524231c281f6f63fba63",
+      "turns": 1,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 32,
+      "usd": 0.021421740000000005
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "pi"
+      ],
+      "result": "38c9300ed927bc5d512358dc959bc4c26d82b69100125cac048036f7c9c5e603",
+      "window": "bf0482295276eb6257be37a5c85ee9a9c7de0e2fa1daba861ddea4ab3e3ffe36",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 20,
+      "usd": 0.021679729999999998
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "orch"
+      ],
+      "result": "0263747af3946ba29bdb6ca51a0f71246545ddd2f976162ed820b3b12e74d816",
+      "window": "4df0b3cd61aaeb908657c31893aa3e3031c623effb58f9b187ede5c245fce919",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.014724415000000003
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "pi"
+      ],
+      "result": "1ac1bb9aafd86a0bee4295810b0e08b80289dcbc0cc9891384ac199f8774edea",
+      "window": "949f3d8d05057defe3a50e6b7d9dee1a3c32b983b99d7ebda21662d532a6fdef",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.01084849
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "opencode"
+      ],
+      "result": "9390bd912d2b1e17de562b6980e09af3274e99e4a4c521d4f65a3347ebef991d",
+      "window": "9307c88e55e0383dc6bd461cd78664646c61370569003179e77c90dcc762d2f9",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.013916775000000003
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "pi"
+      ],
+      "result": "7c7c1a1f67e9ae5462e68cb0d852ba6e21cce4660fd4dd3701cb49a611912d4d",
+      "window": "32f3f32b4d45c56b1a10e6f8277fc487af3bc1757d5a3b8e717fd39610bf5a21",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.011302660000000003
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "opencode"
+      ],
+      "result": "65d2cc5d3461ae4487b2790330a70d53fd78dd71bfa2d8dba98f9f974e29525a",
+      "window": "23d984238730980cbd40e5f78f569b6a4df973ea928bfd49167166e89cda9022",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.010142245000000001
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "orch"
+      ],
+      "result": "8477e63675ab336ba9ead97276af02cbdb5925f06f7d54ea117cd1d212db14b6",
+      "window": "e96c133aff8ac76bb72a37e28afdfa8d87a2baa0ceb2c305f7de11cc41535ae8",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 21,
+      "usd": 0.013810535
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "opencode"
+      ],
+      "result": "519b2a22b326383253de8b6fdf602ac3f32c97de483d4af71106febf86989b38",
+      "window": "dc39dacb0984a0219c8a9cd146fb55c70a2ab3241ffa0ea33031d7b45653e0f1",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.013773089999999998
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "orch"
+      ],
+      "result": "fc59a38f30fd5520b1815c40b2647a61b3c24717569ce8a30bc362477760325d",
+      "window": "ebc65b4cd84347190e2a14bb4ad71178172fdec0ae5b637e38396c47d5b88a9f",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.012663455
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "pi"
+      ],
+      "result": "9e358eeedc02742d05b0e4f0ca412035ff6bb9267ad6dc32cea3e9e9633ddf7c",
+      "window": "315447be0ed24e35fe5944953ba8bb97fae776295b74cc74de1096ead239f7a1",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.006514060000000001
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "orch"
+      ],
+      "result": "562a6ab8895dc9684d671ef4c08f1f2ee3bd5afa6c54e51065e79c2e7fc1be56",
+      "window": "999ec5b5471adca37bde59e4752a589e6ad731e011f4b1fab89ce4d668273216",
+      "turns": 1,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 32,
+      "usd": 0.019245504999999996
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "pi"
+      ],
+      "result": "cac868b7f8cef9af373f6026d809d115098d5db808a9e19107d4456e2ce853aa",
+      "window": "0db8eb0da4d4bf3c89121873cafac9eb792dfd6445ba6329e40fe9246d0bf4da",
+      "turns": 1,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 32,
+      "usd": 0.030082809999999995
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "opencode"
+      ],
+      "result": "8a2e9cf414d3dd059faffaed209751a56a620d9e0f0c336acec7de37ce007e1f",
+      "window": "77ea25ce82c0f530ccf080cb3baf88f8937bb7c7130a6f2d4bddf72160d28740",
+      "turns": 1,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 32,
+      "usd": 0.038660725000000014
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "result": "3d3ee2e60b531dace052037b46c84ecddd44c0abd823b1f806386b248aa52242",
+      "window": "4ea51db7a6e20cc042c55bfab7d434087e90fae8d6f97f9b4760818697e25ec0",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 22,
+      "usd": 0.016461885
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "result": "7f3b89fb6689c2a125547bed1b7acd896195f7e7b6717a2351098e54384b1ec8",
+      "window": "11b9315e58b61f26c9acb579ab6207d3e4b165533cfbac4e7e7ef38627e20fcc",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.0079756
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "result": "159b2c87872fe195fb20cc5dd8ce896481c10ee829cc5189592a0af435a702ab",
+      "window": "aa0a1e290a2887151cd7f1bf0fd9b1d4f5649f039e208934338021ec7402087f",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.00823917
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "result": "c9fbb794e7e916466c900dc5eeb4d436393dde58292796c329745bdeac28bb06",
+      "window": "8a328b74100223c70d32d27b966db2680729e5fc927d5a3f1387468a52e7b1a2",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.0063437599999999995
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "result": "8182513bc0ae9df193c8db7883cc65189d32ae9f7cf19a1d9eacd01e1f929863",
+      "window": "4a7274f38634d1253fd192f464869028e2301fc2bce5805606e95472c43eaf2f",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 14,
+      "usd": 0.009382345
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "result": "339f181fe7bf05370f51914db000445f72337ca71ba597eb8fdce7c156486cb5",
+      "window": "cc2c4292f5cf2eabd3a1b37ee71234fc4d4b7ff8855ad730ad7f5d2487ed12fb",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 32,
+      "usd": 0.017529455
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "result": "46afe3891f8ff502a66785e3fca43df54c8fb891952ea0e9b958c422eb140a3e",
+      "window": "be81a9438c202c044516630ea2470659d9525ad05ed716406944699dea4477f9",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 19,
+      "usd": 0.013800679999999997
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "result": "69e40a98626cbb73300afd4c44f1a5c5d1e0640d550313a4c75aa47d945cfd9d",
+      "window": "0cb6b66a1ed4f4b5de6f939bb1efb3cf54ab4e0fdd88b92ecbce624ef554fc68",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 22,
+      "usd": 0.011249049999999998
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "result": "deed9397dd79ef616e8e2afed417fab4d908f73de9a3229f687f87a293eb5232",
+      "window": "84ca72531bef8935db02a7013afa60a5647633d179f075dcff4ae03f532ebce8",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.004732095
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "result": "11fe862e83525486ad456c6f76497e8bd23cea0c46c28d76a8309beb0b2017b1",
+      "window": "173481c5bed3038037012effb4353f863cd4c33b7d43e395ef1df8aaed464cfd",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 20,
+      "usd": 0.01433664
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "result": "c83f492735e9d95add1d6b7b228764066056315596d3c0bf7d7e9175927955a0",
+      "window": "5461d01b553882506733dc1e2bd40ebb2e4dd99c6e30d0642e099ea7e95797ea",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.006463939999999999
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "result": "8aea456ec06db4492baf27fb288a4eae09329b2d257b2bfa39fd050f6d6ecf28",
+      "window": "8ef63843a0fd7b2c2071622faf06908492ec07fd78e584b58182fcc058f24ab8",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 14,
+      "usd": 0.009395535000000002
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "result": "c38c14f6c5aeda6d9d002531b4b11438bd960b7f54255a75215a27419217053c",
+      "window": "07d34f0bdf851bf04af8bbe27fbe73f1e13fddb847082489c85936fc97875360",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 17,
+      "usd": 0.008648905000000002
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "result": "b9aa2b6ed1f320d8b81d902f1f2e99d3a92459ce23b3d40a99b06cf971a2bd64",
+      "window": "76a13a66bbdfd4f0f4564e2bb05b01a7b82c9e9b628a8c84f050d55ea7dd95f7",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 19,
+      "usd": 0.018073485
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "result": "6740f8a0d6aa8137807f28be2b04b8ed7b55425daefa2866e7acfa76dfca7536",
+      "window": "0078e5f35a245d415e18e7f9004fd7bd093b9991c6c9a7b4a232e66565e48d4e",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 20,
+      "usd": 0.01421106
+    },
+    {
+      "order": [
+        "D11",
+        1,
+        "pi"
+      ],
+      "result": "18c3e13768628d803fe44069c4235ed1d79a1a72f5a995b9ab96a3b6462ca32e",
+      "window": "b4060f95377759f3b5a77740ecccc17c21fdab47e6a4ec9159aa58ed37ca2601",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.0037188599999999996
+    },
+    {
+      "order": [
+        "D11",
+        1,
+        "opencode"
+      ],
+      "result": "93bdec7c674dcf50c372732ee0d193217ff39d8d67dacc02eb78978771d68634",
+      "window": "23651949d4374ef3cc47e184d8236d35fdae461c0cf58333b07cdcf06ad64d3b",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 13,
+      "usd": 0.0053898
+    },
+    {
+      "order": [
+        "D11",
+        1,
+        "orch"
+      ],
+      "result": "5038d42da3e2f109ebb61c4a0e6ac3c8a663d6fb2cc3a6a91bf399477fcfe6c3",
+      "window": "40f300d77af7c1b93c116494f8a44b13adfefe6bea1839dab95c59e5651c7242",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.0031329549999999998
+    },
+    {
+      "order": [
+        "D11",
+        2,
+        "opencode"
+      ],
+      "result": "680978d585293dea6a277ec3404d59fe4d33170e03f8a07c5fe2c0c48a2f08fd",
+      "window": "e49f7fbef3cdf87516f510a559951e62459a14b1bfd3888593393613d180cf5d",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 18,
+      "usd": 0.006123040000000001
+    },
+    {
+      "order": [
+        "D11",
+        2,
+        "orch"
+      ],
+      "result": "5c5c73cf33372e13e76ea08739ab227557c64b0be7be27299952691f7a68c5f7",
+      "window": "73a997675d3107418cb73e04ccef4f6cb899b861f521d6cb4ee90387ff0c290e",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.0029699050000000005
+    },
+    {
+      "order": [
+        "D11",
+        2,
+        "pi"
+      ],
+      "result": "eb3b19600685d72761a1b6e7894a65e6e60573e426c4ee7194bb0d27802534ac",
+      "window": "d3bb2708296acbc85d1725bdd8a22ed24e9fc40896945592b366f094c1d472a8",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.00248744
+    },
+    {
+      "order": [
+        "D11",
+        3,
+        "orch"
+      ],
+      "result": "7d59c63b02f752d763382625e28810e3f8f07a573dce09063dbdb27498916612",
+      "window": "8d2e2f65559a6362ad7e719821e14382ee81edc7e9be9d1dc1b2baf28a5de706",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 13,
+      "usd": 0.0067053699999999996
+    },
+    {
+      "order": [
+        "D11",
+        3,
+        "pi"
+      ],
+      "result": "1d221cff7eda21e32f7daca7ced853483e332753b5352dc8bbe9b7c08f9e7af3",
+      "window": "e715b5bdefc87a01139e0eb1b2c5b255f7785d1ae4e8efcbdb12a76b1edba748",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.0022791300000000003
+    },
+    {
+      "order": [
+        "D11",
+        3,
+        "opencode"
+      ],
+      "result": "12f8d97885a71724b18607056e67c98fccc1006daccb071ab90d91c99f18948e",
+      "window": "a710d1b6f06c595a606d6921ece11c9964c322e8bb1e45a18d9fbe17e325b77c",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 17,
+      "usd": 0.0070077049999999995
+    },
+    {
+      "order": [
+        "D11",
+        4,
+        "pi"
+      ],
+      "result": "c08b88a8b15fc50bbf4bdadc5f4e82ec18fad9ce10bb2936d71f7106086ce0da",
+      "window": "f6747d61d629079a0cba867a33511ba6528301f567ab7cff2d7121a0c5d75f49",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.005177045
+    },
+    {
+      "order": [
+        "D11",
+        4,
+        "opencode"
+      ],
+      "result": "51169e2b292d85ea2373f035e7225fbb9ea11aada08444a70e46cb6b607f8a1f",
+      "window": "e54d43a579554c57e14508ccdcc607d40f3aac2feef96f8e111835b0e7e2fca7",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.0060039099999999995
+    },
+    {
+      "order": [
+        "D11",
+        4,
+        "orch"
+      ],
+      "result": "37dd63091a743fb236e6fa99d6b77e1a24c15ba47e84be18096f70741fbf6d55",
+      "window": "f16541f70e0bc110dbd2a4a65555dfe658ba853399089bbcc7dc4b83502b7951",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 13,
+      "usd": 0.005547075
+    },
+    {
+      "order": [
+        "D11",
+        5,
+        "opencode"
+      ],
+      "result": "131a2a04e3d155b5b95942daef4a0f1c4372211dcf3967c2f3cca083e8158b9c",
+      "window": "0be39680f7825e922309f55e2c2b3587f403a5356ecb2b69ac95026289cd9278",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.00406787
+    },
+    {
+      "order": [
+        "D11",
+        5,
+        "orch"
+      ],
+      "result": "b95eaae9baba88aa6f1b55e69ac5cf76f1b07e3b09c9c9ed1f02b279bac5bd9d",
+      "window": "2d0e821de0475dac52c0322603e8dc4ac5a786f306dbd049f9397a6d9f0bb8c1",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 16,
+      "usd": 0.006035779999999999
+    },
+    {
+      "order": [
+        "D11",
+        5,
+        "pi"
+      ],
+      "result": "3c404b96ca9261b2909aba2710a18bebe31a2923f4a332b4309b70a308481f0f",
+      "window": "a733688beb34ae1204e06c5b8e83e5a72e5632e6e2db9a15846106b7d8119ab3",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.003373475
+    },
+    {
+      "order": [
+        "D12",
+        1,
+        "opencode"
+      ],
+      "result": "fe45cf11f1cac4e801bf5590b04d5e506a890b5c401bf5508c40bdd3b12390a0",
+      "window": "ef83fc64f2f04b19eeb4181466b2cf9fbb010b825034c935e8154c5150af9423",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.004155555
+    },
+    {
+      "order": [
+        "D12",
+        1,
+        "orch"
+      ],
+      "result": "0c3b3ecc33fc88c5416dc64d09525ef4b2c866f7561f7adb6bc1025072518da3",
+      "window": "a95ee6960eafa70cb1c8b07bb9bb65db4bb9c911cd693740341d208bd373901d",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.00272064
+    },
+    {
+      "order": [
+        "D12",
+        1,
+        "pi"
+      ],
+      "result": "237764f4e61cd2685152a13bb1547d461837810d52d41024c101f055c1ccf495",
+      "window": "1103a5ca3d5e54523f11f1a264e9de099bc510a19d846a85bc3f74e104afb059",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.0027869400000000003
+    },
+    {
+      "order": [
+        "D12",
+        2,
+        "orch"
+      ],
+      "result": "f1fa92a0500b9e007089146c8464f2d384b40ed4c573703eef6f1e82237559ca",
+      "window": "a15561f08b8d709fbaf1ddb6076ca2aa5ac08265ef5c21c60984b96661000271",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.0031224050000000004
+    },
+    {
+      "order": [
+        "D12",
+        2,
+        "pi"
+      ],
+      "result": "95c93dd5d0854ccca51d0c658849199a952020ff1f6f2ada7502e0862c591d4c",
+      "window": "6b4238c0bdb1be8cbd226941577178514adbd780983372fd24611c68f96b0359",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.0025491099999999994
+    },
+    {
+      "order": [
+        "D12",
+        2,
+        "opencode"
+      ],
+      "result": "e58ef9670604ede7de345557636bbe85123e99240be46ff5fc3f4d96dc3fa00a",
+      "window": "d49da9c4a937313aa991e99077510a3990784523af7348dd3e3df62c23c67a11",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.004898815000000001
+    },
+    {
+      "order": [
+        "D12",
+        3,
+        "pi"
+      ],
+      "result": "f9704efd4edea4b9258a5e71fd26b30862cc08777406b125b46d42952638efec",
+      "window": "32ee642410b21bc6294c84efc7cd569c371e4ebc329ecc88c357d2a88d5e5b71",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.001908105
+    },
+    {
+      "order": [
+        "D12",
+        3,
+        "opencode"
+      ],
+      "result": "c50ad2c7636b1b38dd8e34a7ba1e71a67788c9cedfcd314f7f808c9175e08ece",
+      "window": "54a780d65569e978cebe05afc258d2dc1761ebc50d4d2d35ae433db13410408b",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.00392321
+    },
+    {
+      "order": [
+        "D12",
+        3,
+        "orch"
+      ],
+      "result": "f33a8a898f87f9b31683002d85dd00b35619efa3ae5c68562ad934ce2fd06ec0",
+      "window": "00665a97841d4dceed10f1df6c85d9ca5c1ccd29519f61219d25bbeb3db4d05c",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.0030268650000000005
+    },
+    {
+      "order": [
+        "D12",
+        4,
+        "opencode"
+      ],
+      "result": "862ec6f6260a7c9ecd554f1d96637e4173a859ba0b79560cd0253e1f274b9250",
+      "window": "0936622844854c817c15f42035dd98c132e9f7ce76a8f8f4316f93d2752f3c8c",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.004009905
+    },
+    {
+      "order": [
+        "D12",
+        4,
+        "orch"
+      ],
+      "result": "f5514f52331a3b95417cb24701425874a83e004852be352e3d8a946975ee9636",
+      "window": "ec9058023cd83703cbb66deb91ec5effd12cbcfdcacc7e95dbf8e800de87de97",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.0035487
+    },
+    {
+      "order": [
+        "D12",
+        4,
+        "pi"
+      ],
+      "result": "7c96cf4d42190a260ade418dcbcdb00595c38d92e97dd0d5c2fbf491a54cd9ec",
+      "window": "1409f05db5d58f79565bc4d1251a7e0c05b8228ed078ca39c80581fa8102e37a",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.001804665
+    },
+    {
+      "order": [
+        "D12",
+        5,
+        "orch"
+      ],
+      "result": "620f570629b36a373b92d498392255260d1519ec64d6bff51c30cd45cacce12f",
+      "window": "e51dea59b3c9d2f927e2577f8ef18c487e2cb43455f7845c0e5c680346467311",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.0030872549999999997
+    },
+    {
+      "order": [
+        "D12",
+        5,
+        "pi"
+      ],
+      "result": "14fbf1271dc3038e96a58b154cfcf1901dfcde7e7fbc85782b93d8f3f4fa04db",
+      "window": "21f2acce0d216a978faf64d4821ad6811db4fb895a91d3e1b143778d682076b2",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.002139875
+    },
+    {
+      "order": [
+        "D12",
+        5,
+        "opencode"
+      ],
+      "result": "8b208838344c173ac81113fd052170a8c376e84eaeaba62ed0b7a6d13a490f27",
+      "window": "34196e9544ec0a125c43fc38f9f3015184b3bbc44f3d80a489d481f7f2c2b7e5",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.005844345000000001
+    },
+    {
+      "order": [
+        "D13",
+        1,
+        "orch"
+      ],
+      "result": "082a55aef05c8b61c0d6618ee1e7f34a2dedd218a86311244292befeb72cfcaa",
+      "window": "32db9d6487975fd376cae1b2fdb37ffe794f7b06e14950017cede8cde4220f4c",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.005623125
+    },
+    {
+      "order": [
+        "D13",
+        1,
+        "pi"
+      ],
+      "result": "5830c023004504b2e4cd91b316e72b04378685cf0f6656a7bcdda3e7fe2efae2",
+      "window": "b25563fa01b64f1d5fb0f9cf5abe9dffa96eea1c56a48894e20b9858195c7bf3",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.005033775
+    },
+    {
+      "order": [
+        "D13",
+        1,
+        "opencode"
+      ],
+      "result": "58aa84b77fa91e206f18ab5210559cc756f73fbfd2a74be71248f04dede1e96f",
+      "window": "bde0c2e89a1fa1665b7954ab82deec0bb9139a0aef032df7b649638c794d2808",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.00563906
+    },
+    {
+      "order": [
+        "D13",
+        2,
+        "pi"
+      ],
+      "result": "ae05808f15ff715e9f826de95880e2efa8eba269708c15a3d2134b4c0b02aa7d",
+      "window": "cb34fe5eb28d151eab20eb8f3c0a1f6fb0f7ef355d21cd16d6d2c926d80a02e9",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.00665243
+    },
+    {
+      "order": [
+        "D13",
+        2,
+        "opencode"
+      ],
+      "result": "1c108a0d71a80fc8db49f2cd9bfa1496b44ff9fcc7ac0d790066503a013ed4b7",
+      "window": "4cd8fc23a4c6ff27f8bf8ff960e837b69c54a7ec327ca311cc81a5a0814ece40",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 13,
+      "usd": 0.008403375000000001
+    },
+    {
+      "order": [
+        "D13",
+        2,
+        "orch"
+      ],
+      "result": "05817fb843667c2920421ad9dfdcedcfd3c6c22a5a85002137f587d5b841d466",
+      "window": "908b1c4121b87aedae1610161009d98cff9e5a4581f316de91168f8c78b25fc5",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.005651185
+    },
+    {
+      "order": [
+        "D13",
+        3,
+        "opencode"
+      ],
+      "result": "7d89e77abf32a0e85092997afab1cf64128df04ed85a9e8f0bdecec48dafeb54",
+      "window": "03e1b753dfb81e7de4f9619b759108e02e9faeee3c2b905a3dd34d1e3d5dd72e",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.006829445
+    },
+    {
+      "order": [
+        "D13",
+        3,
+        "orch"
+      ],
+      "result": "a61f51e76d36dffc8584dd018ba51901460c03ccad12e67d3e8cc71c502a88ca",
+      "window": "eeaa02a814d575e3974f7886703b5c054d0aa8b5f76cb1cc064ea588a0791e8b",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 6,
+      "usd": 0.0038865
+    },
+    {
+      "order": [
+        "D13",
+        3,
+        "pi"
+      ],
+      "result": "b644e608417a493f19ed71959b4d66bb394cdbd535a70fe3eb1e148656050542",
+      "window": "ef6c361347f290562d6bf9fa5c0e2be9bdfe0aa83a365845bd1bfd5668e067d3",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.00511237
+    },
+    {
+      "order": [
+        "D13",
+        4,
+        "orch"
+      ],
+      "result": "a18617cc59095afea8b9f942f3e65014f8c346f41ab168a4fd82aa396fbaa45d",
+      "window": "0b00ab539e931c01ccb33e9e805680b15ff37df1afa14f43614369512e46de02",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 6,
+      "usd": 0.00475109
+    },
+    {
+      "order": [
+        "D13",
+        4,
+        "pi"
+      ],
+      "result": "00389ad90076b59756cd6b3de08c5532f7388613d289c59f87deff32272b0751",
+      "window": "199d16b013479d3305fbee282603c1cac35d9eb190abb5be7151b3d845842aa7",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.004699585
+    },
+    {
+      "order": [
+        "D13",
+        4,
+        "opencode"
+      ],
+      "result": "909bf4c23b487f75a7c6cea468771c971b9fdd1e2dafa6e31b094b5d815d6363",
+      "window": "d4a7e36b8100ab1ee38d37b803b5fbd8e0ff73642e9f05ff9723891ba9fb652e",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.00809662
+    },
+    {
+      "order": [
+        "D13",
+        5,
+        "pi"
+      ],
+      "result": "a73619eb5e696f45b142ab9f4c4ba5d9e20f03436cf7d401e704f41180a7ca6d",
+      "window": "74ae3c1c6a00312e96c8917413a70922654a96346b405d79a635b9c6f17879fa",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.00632049
+    },
+    {
+      "order": [
+        "D13",
+        5,
+        "opencode"
+      ],
+      "result": "74dc84b69ea5e78a9c56f3c9380211a1c4301eceeaf284c64c2a7c538f9f168a",
+      "window": "4dc7958df3626554d57dad88a388bab4d95b4c3218f9c03e1f0f2f394ab2fade",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.007064975
+    },
+    {
+      "order": [
+        "D13",
+        5,
+        "orch"
+      ],
+      "result": "05d93ef942567e99075fc8cb653a227601a47aa87291d13d1dee17dec46c52d8",
+      "window": "e3e4fe76be33769f2aacdecaad3db326022c37aa1862c4d0a44fc6c15df8c600",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.00403111
+    },
+    {
+      "order": [
+        "D14",
+        1,
+        "pi"
+      ],
+      "result": "ce06765c2a94e49bec7c181f4b1cbb31d38769e5d835c3ab4961e1761dc5a069",
+      "window": "85b396e0db9c90716aa9cb5f135323c52e7b092c002d566f507c7d470812560b",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 5,
+      "usd": 0.003299765
+    },
+    {
+      "order": [
+        "D14",
+        1,
+        "opencode"
+      ],
+      "result": "de81866eec28fd96eebcbc2d7607bd6cf5158a776d8afde5802f6b05bf9251ad",
+      "window": "ec6da54b0979797e2aaa2bd0e87fadd69048d29770a26a83c23aed07a4c836d3",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.005168654999999999
+    },
+    {
+      "order": [
+        "D14",
+        1,
+        "orch"
+      ],
+      "result": "fbb3f4912c7baef66019b4de839be37dcaf9a5d0830c7bbd9b3309e4b4becdbe",
+      "window": "e9c899dc76f5a35d76e4395fcbc60ab658753186fd529ee00dc1eb6472e246c0",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 4,
+      "usd": 0.003485935
+    },
+    {
+      "order": [
+        "D14",
+        2,
+        "opencode"
+      ],
+      "result": "114c88570a5d0ecf16db9f49786eba43443966cb59b79773c819550e70660572",
+      "window": "27306906b9f3b5a3427ea479cbef8ba16317326533985887d1ae1a69dbea4607",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 6,
+      "usd": 0.004634185
+    },
+    {
+      "order": [
+        "D14",
+        2,
+        "orch"
+      ],
+      "result": "f9fa4ba723ba78791fcb17932b512ba684670346c8e62561fde74ce5ad87bb11",
+      "window": "ee0b4f6736d4b53c32f46f1c7f5c24087c180073c7b51185d5e4457a9f94f99a",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 5,
+      "usd": 0.004027515
+    },
+    {
+      "order": [
+        "D14",
+        2,
+        "pi"
+      ],
+      "result": "2635c2c0ed8f1648a001031ba631b38648578921e433e95eec64af9bc0f8b4c4",
+      "window": "0e96ebbe03b595c15bc45822ef5d458cc5d8ce51d944c7b146ab75390e850f62",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 4,
+      "usd": 0.00231964
+    },
+    {
+      "order": [
+        "D14",
+        3,
+        "orch"
+      ],
+      "result": "9f6bf10dcf742c9b4b01a0af42d1be72a00aa3b4ad9c64539c1d52556d9ed809",
+      "window": "5a4a88d7f7311393c7e6681848ae20c888c476b7138ed81aaa46e4a818a3a522",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 6,
+      "usd": 0.004709109999999999
+    },
+    {
+      "order": [
+        "D14",
+        3,
+        "pi"
+      ],
+      "result": "af7a829fb443fa8e7449b3e95f884137c1b47bff21ee4669c6b3f2f3f4fe3062",
+      "window": "1ebaa3d53f8a102dd6627f29b4efc479c0c7a756a915290365e032ac92366da8",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 5,
+      "usd": 0.0035262749999999997
+    },
+    {
+      "order": [
+        "D14",
+        3,
+        "opencode"
+      ],
+      "result": "d8d1174e2b9e86380bebcf0ace446a8d520bb72583c1142733374e8edf5f3b03",
+      "window": "cf3d3f57d6a3695c13b82375b8e606ac9d74c678201cb45ea13c74d1dd810600",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.006603380000000001
+    },
+    {
+      "order": [
+        "D14",
+        4,
+        "pi"
+      ],
+      "result": "43d2379a73d24a8846d1072cd67630ba8c2ce5ae7ae90807c032bc39a9d25b34",
+      "window": "b0f7a924c63c536908a6be823585f7d6c3e9ac997da5a1b745ec757dbb1473ca",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 4,
+      "usd": 0.002820325
+    },
+    {
+      "order": [
+        "D14",
+        4,
+        "opencode"
+      ],
+      "result": "a3b4d23b13ef6b4388e3ba5c8ee94c61993169a4b4674c97715df1273e97be68",
+      "window": "d1a6fed90fa2cffbd1a12dc58b7498af868fba9b9eaae8964760b6c9c4309209",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.006787689999999999
+    },
+    {
+      "order": [
+        "D14",
+        4,
+        "orch"
+      ],
+      "result": "9eb9e124483e46efd10cc4d104db74c5e773981e5d2717fb1f71000e580437b5",
+      "window": "50878050664595f796e43d3694efd7721cf8c8e64c9abdc6ac0098cdfc0235ac",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 4,
+      "usd": 0.0032508
+    },
+    {
+      "order": [
+        "D14",
+        5,
+        "opencode"
+      ],
+      "result": "0bb954069606a8d8013f1d787059234de4d19c40fb5b0cb2be1cdfe05fba44aa",
+      "window": "cd1fa05723d48ba24b1114ede34e35c0f2d0c32cb2dc1a8c3a83c3a36f64347f",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.006410849999999999
+    },
+    {
+      "order": [
+        "D14",
+        5,
+        "orch"
+      ],
+      "result": "2f5439a6e8704e156b9f034c1d72be518f8165cdbcd63c22b04f233797340c38",
+      "window": "6c87e5908e458cd84f505ef8cbc6f067cc592fd17dc706737fb5e8f401e840da",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 4,
+      "usd": 0.002951405
+    },
+    {
+      "order": [
+        "D14",
+        5,
+        "pi"
+      ],
+      "result": "4ccdf770231e23ff320afc9165f47189d18ec51854f782f6fd575794d58e1872",
+      "window": "6345549b27f0309b9b54db4e03031e59c153ef182d3a3ebcb99dde7db09af13d",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 4,
+      "usd": 0.00299953
+    },
+    {
+      "order": [
+        "D15",
+        1,
+        "opencode"
+      ],
+      "result": "3e974f202f7d66ad1853582dc81a6495c82e3c7e0cc576f6e9836b55a3db7fe0",
+      "window": "9692984393494be1d4980f5402dd7be4f94b5a3549e61706031a03a6ae292eee",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.0026811950000000004
+    },
+    {
+      "order": [
+        "D15",
+        1,
+        "orch"
+      ],
+      "result": "2d2924b03fc3a08900e0ace19b233f86d20e8372b1284fc6257daeeee488f020",
+      "window": "3f25f634f7d922fdd41d854639c4770b34a1f79855eee24342aefc98d1e7baea",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.001704915
+    },
+    {
+      "order": [
+        "D15",
+        1,
+        "pi"
+      ],
+      "result": "4b92a714f281c8d62c13ed6f34126da76d0332d9180da5a61cbd0e837f665b69",
+      "window": "a5c6bdae8ab23a0584344c4e7f7dc36f8af96c76b79dc5594ba36a08b5bb996f",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.001385825
+    },
+    {
+      "order": [
+        "D15",
+        2,
+        "orch"
+      ],
+      "result": "1e0a6d64dc6813565a74648d884c14d22f2553552ec6cf6dd7435aa20f55915e",
+      "window": "0d3e557583efc2082f3c34ad19b95a732cfc78b09805c185c6637fb529079fc8",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.0022832750000000004
+    },
+    {
+      "order": [
+        "D15",
+        2,
+        "pi"
+      ],
+      "result": "4890962916ae6ba8d2dab00bfcb5eed2a1a85aa294a6ec476e47178f87e9c946",
+      "window": "66fa16392a47c23911e9da56e814a164f752f49bdb2479ca95770beb006b3f18",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 6,
+      "usd": 0.0012740750000000002
+    },
+    {
+      "order": [
+        "D15",
+        2,
+        "opencode"
+      ],
+      "result": "d65951939c243f1ff848ca6adfe858b341da8075257b8fae3805a8d9f16be17d",
+      "window": "d4385c9da8dcfc268f8bd9221ddff9ccb064957f5973639d18ccbaf025b99504",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 13,
+      "usd": 0.0033361
+    },
+    {
+      "order": [
+        "D15",
+        3,
+        "pi"
+      ],
+      "result": "87c593f6ae6e72ffc2bc615883d3bc4c6da67cef083062ebb45da5197cd886b6",
+      "window": "9a5edf7b5edb8d9387f7226c52f6e0f452b8c18e1b64d7f77c36f98c986d1e18",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 5,
+      "usd": 0.0011575449999999998
+    },
+    {
+      "order": [
+        "D15",
+        3,
+        "opencode"
+      ],
+      "result": "1c01b4d898b25e1c82a84d8def66273f862ab78c54b3a34d487999def7fbb872",
+      "window": "82324a2352bb7ee133acd5bfd9fe1cd9a480a500ff6db3b5f12c7ce94d9ee254",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 11,
+      "usd": 0.0031585050000000007
+    },
+    {
+      "order": [
+        "D15",
+        3,
+        "orch"
+      ],
+      "result": "b4ac2ff831cf537ff2de5c86791a8fc7b2c7a1c170ec417189ab1c3f1e73f46d",
+      "window": "10ec1ae8fa55014d60fdf2236e7695931ae73a58485ad1c4c78e89a6f6eaf374",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.001825755
+    },
+    {
+      "order": [
+        "D15",
+        4,
+        "opencode"
+      ],
+      "result": "4b1befe4a9b1905552f6d93b0737ce0adcddc6f196a73ec36fead069e0b00df5",
+      "window": "24fdf96706cc6914862df4fcd46287d5d5a9b442a523c2ae7900d7b620c5e9c7",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 12,
+      "usd": 0.0029992750000000005
+    },
+    {
+      "order": [
+        "D15",
+        4,
+        "orch"
+      ],
+      "result": "b1558d11e95f49f566942df7515b763b1d28e4b85b43fda6b0608c5054feebbb",
+      "window": "ef173f6486f824636e7c8b9a9afde9390646aeb8539a99ce5330346a04c9efb2",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.001958325
+    },
+    {
+      "order": [
+        "D15",
+        4,
+        "pi"
+      ],
+      "result": "2f88b4d90d9ca1a472befe895c7247c703fa5f457984ccc39c6b6d0ab539d707",
+      "window": "02b849a4086a9dff020c7157801fcece8ba2020f4808dbf5c3fc8b97c67d6639",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 5,
+      "usd": 0.001367325
+    },
+    {
+      "order": [
+        "D15",
+        5,
+        "orch"
+      ],
+      "result": "7ccebe7784798ade332ec03c8995499c385816b940bfbcca3bd800c5de7615b3",
+      "window": "0fb2933fa067e7e00cfc83bd72fa7d5374a537ddd64b676f80952227e138df59",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.0017917
+    },
+    {
+      "order": [
+        "D15",
+        5,
+        "pi"
+      ],
+      "result": "fb18ab9faa939115a8f8e84980567f99e038225fd5a8dfbb1b5e1a312cb2fae4",
+      "window": "a7aa0062fc25cd3e824364effebca3cf8afe839bfac92e7a55e6c0ce014f7167",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 5,
+      "usd": 0.001133745
+    },
+    {
+      "order": [
+        "D15",
+        5,
+        "opencode"
+      ],
+      "result": "920799e7bd3064b77aa360f2d0efa9b584c623e06bf5d4fd522c1b1c44a09912",
+      "window": "9e0bef29356e00f0a23560ebfd8a76e5a5277c3f11328cfc2c9d5aadfd57b95d",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.0027680850000000004
+    },
+    {
+      "order": [
+        "D16",
+        1,
+        "orch"
+      ],
+      "result": "92a045d362d8e6bfedef9bad00c17f4bdb1cb8665a15597b9749fab0c478857e",
+      "window": "50fcb46b335bb4cefac9d7adff25f66874d7be98cc4d7e207604dce81e1b3d18",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.00206521
+    },
+    {
+      "order": [
+        "D16",
+        1,
+        "pi"
+      ],
+      "result": "c28c3d75a5a77ba154efecb44293402e3ebbbba9252a8f4ca91cf96741ffcc06",
+      "window": "44f8c7935f2533e035b4e7dff2370aef0f75bab58eb49790b8da83be2d746ac8",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.0015054849999999998
+    },
+    {
+      "order": [
+        "D16",
+        1,
+        "opencode"
+      ],
+      "result": "ddc14df9f6a8a36064b5dd2cf06692a6e1d33b493fbbe2e25c6afe09b91c919e",
+      "window": "7b4107dac5bc0b02a97487ba1c01f848f75c727ba42d9b2c4a517b8f34316dc0",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.0022425099999999996
+    },
+    {
+      "order": [
+        "D16",
+        2,
+        "pi"
+      ],
+      "result": "7fb0990e333c54b4979792ad286ada767fa53586c456351a03c4ab0d558556c4",
+      "window": "f0eb1734b7b466c748f2ade1b430ae89152558edcfaa55acc3a3a68a0fc26327",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 6,
+      "usd": 0.0011422049999999999
+    },
+    {
+      "order": [
+        "D16",
+        2,
+        "opencode"
+      ],
+      "result": "07b1a032dff35ba1412e61e3bcbb1a10fb76ac12c86d7657677e9c54aa19a6f8",
+      "window": "652b5affc8cee0b6bf63f537d3891a49c9f70be54955b90fa09217047202fff9",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.002689705
+    },
+    {
+      "order": [
+        "D16",
+        2,
+        "orch"
+      ],
+      "result": "0d5f49b2b33ede44b4b09d3c96ab98e2bfc6ae88b214bc384b5c15e28473f68a",
+      "window": "4397a9213bbf670d7d7f19571da7c0cf54572f749d1e9b35bf710aebc49fcda9",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 7,
+      "usd": 0.0015899299999999998
+    },
+    {
+      "order": [
+        "D16",
+        3,
+        "opencode"
+      ],
+      "result": "11d23a966af66c808ea2681e14d14fadebb2d8a0b04312f3fab04ac6b354aed7",
+      "window": "884db72716edc16f05bcda87956ca99d6d51d61d4e6db51086b8c7d9a43d5d73",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 15,
+      "usd": 0.003573205
+    },
+    {
+      "order": [
+        "D16",
+        3,
+        "orch"
+      ],
+      "result": "cd49ae2b9c2f9ab55889e36539f916afa295ea4f9540a0f86fa92d11a163b66f",
+      "window": "b4ccc92bc4030add81b4741a3817a0ad71c11d1b521ebb6bab4ba2aba9a19512",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.0017615300000000003
+    },
+    {
+      "order": [
+        "D16",
+        3,
+        "pi"
+      ],
+      "result": "bf50671794cf39f3b1d0b54db58120a7516228728c1713481ebdaf659ae4b52b",
+      "window": "486b0bb339df2246bbd2819ea46bdd7718c4206fe9fee2d505151c7682454220",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 5,
+      "usd": 0.0009766949999999999
+    },
+    {
+      "order": [
+        "D16",
+        4,
+        "orch"
+      ],
+      "result": "4084142a8ffc1b76fefdb6a163b420c21ff4893044069baa0175910f6ea8aa8d",
+      "window": "a6be632418086315c6901d0e217244735b39a44d18f7cd0325261e7e553c903a",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 8,
+      "usd": 0.002216065
+    },
+    {
+      "order": [
+        "D16",
+        4,
+        "pi"
+      ],
+      "result": "546838ee3ce97b950b5c1e9d1ef3d0fd4cae8e36a31ed6606437d15254000b84",
+      "window": "1c7d4b1c4fcfd5f13334063a3a06619447c92824bb43889fe5ea816115d09835",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 5,
+      "usd": 0.0011147000000000002
+    },
+    {
+      "order": [
+        "D16",
+        4,
+        "opencode"
+      ],
+      "result": "00ddf66a39395d92c5d0ac3416af5a35e811ab13021c7050ac4f1374aae2a126",
+      "window": "a1dc256c94f51c6e4f6421a21350119a6377ffee7e2464bdc35880a3bbda2b18",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.00223539
+    },
+    {
+      "order": [
+        "D16",
+        5,
+        "pi"
+      ],
+      "result": "dfe507481ff4d6633b23bb717ad8a25237f5e0a6374601af33d5ed9e58c0e65b",
+      "window": "458bbddf69392398eaef8898a57055c44b601e1d4cf1c6d7c901f9e17137f0fb",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 5,
+      "usd": 0.00113003
+    },
+    {
+      "order": [
+        "D16",
+        5,
+        "opencode"
+      ],
+      "result": "c5cbfd99d68d70e903901186aa463a487e8b529676b6a5de49b73d415852e175",
+      "window": "9bc849d0b0d45fcfa8162ee84610b2a134c5a073f0c95c4f2b1859a01275cb15",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 9,
+      "usd": 0.002544955
+    },
+    {
+      "order": [
+        "D16",
+        5,
+        "orch"
+      ],
+      "result": "fe81e6fc0cfb08e9f0de4d8f791d9d59c31581377229b77be57816b55496b6ef",
+      "window": "f2168698765a307f275e9b1afcf1dcc7d892ace85532cb7850ba4e9379e6be9f",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 10,
+      "usd": 0.002332185
+    },
+    {
+      "order": [
+        "D17",
+        1,
+        "pi"
+      ],
+      "result": "51580f4478e09486d351092d0827a88a7a43624694d975c5b4cd92b16673a1fa",
+      "window": "d92475c33a2fa039e71f19912b894ea9de508a61b9daf1ff288cf8e33d841097",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 29,
+      "usd": 0.017794825000000004
+    },
+    {
+      "order": [
+        "D17",
+        1,
+        "opencode"
+      ],
+      "result": "e018348a13dbdbb1711bb3128113c40adad7943eb4974426aa1f7ebe64281b32",
+      "window": "de0144d8d304d89f03592429f05d652fe4d21a4ec134843744105facee73c3f3",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 30,
+      "usd": 0.030777540000000003
+    },
+    {
+      "order": [
+        "D17",
+        1,
+        "orch"
+      ],
+      "result": "fa4a79c0c668494b87497bb205f6764d4c23c51193925f9de915254473119814",
+      "window": "90ac7ae2b42a70619fb42030572ebdc384ef6b51e103c86086d7410ea95b22e1",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 24,
+      "usd": 0.01717027
+    },
+    {
+      "order": [
+        "D17",
+        2,
+        "opencode"
+      ],
+      "result": "9325f1691d50656a3ad11395becd8bf22b4c62d014b39346fb336d9f31141a70",
+      "window": "1e7449c0cc0856626a1499466c06a143287961be88601cebd59f1312310e5f37",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 34,
+      "usd": 0.03867104
+    },
+    {
+      "order": [
+        "D17",
+        2,
+        "orch"
+      ],
+      "result": "693fc64a794e37ba4cb7acf9a1bcb3f447d7135e1983b552a55fd7d5909198de",
+      "window": "bb4c8189b0fe553b390a23c8fe1c6bf2705ee1488ddb2e934b2f1c4ec591ac8e",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 41,
+      "usd": 0.029710074999999996
+    },
+    {
+      "order": [
+        "D17",
+        2,
+        "pi"
+      ],
+      "result": "0f65dd07a6207488bdc99d0208c98b13e44b0dd2873515b507eedb6b39bb4502",
+      "window": "fe9183390d12564b61e8c88c857377aa1f07f297e8627732dc6741c1cf4e8b7c",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 19,
+      "usd": 0.012034869999999998
+    },
+    {
+      "order": [
+        "D17",
+        3,
+        "orch"
+      ],
+      "result": "d8c4fe040ac7a8dfe4b8ae621dc545408df2741aec334ae33dc5a2373b4a1c82",
+      "window": "e2cc248d874671ba5ca410407104ecc40d2e3a6d694337f6126818c5cea8cbde",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 34,
+      "usd": 0.023133935000000008
+    },
+    {
+      "order": [
+        "D17",
+        3,
+        "pi"
+      ],
+      "result": "3f12db3a102460cc7f54509026b1be81e144aaf9080f96e1ea1ea0945de83278",
+      "window": "9da6acd99f2f77e8e896b67d811a5211a3b579e55e6a8a067a695ecea1e1b882",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 28,
+      "usd": 0.016947120000000003
+    },
+    {
+      "order": [
+        "D17",
+        3,
+        "opencode"
+      ],
+      "result": "8a215f43f2a98daab576cae2d0968575a0fa11dc97c8ffab035825cff5f152a1",
+      "window": "4900b7c806e5968eccbc630336d7adf355519cc8d349b868c77aa3d6ab000a42",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 26,
+      "usd": 0.03866027
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "pi"
+      ],
+      "result": "d407a68a28d9eb1b19dfd10fc54801460600321f659cbf56963f680dabb1f29c",
+      "window": "c166f034b8970aa6792a1d097070907a8f0aadb3e6edc62e7a716d568bbf4bd5",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 37,
+      "usd": 0.021253840000000003
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "opencode"
+      ],
+      "result": "a43cf1d883cd5f451fe11a303da4a1dd2b9c23642dd2edcaba482805cf271f47",
+      "window": "e313d1ed0173176a8e4ee34e2ad2d69e0e25635aa8b4a9478c527772ebc00e0f",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 27,
+      "usd": 0.030154809999999994
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "orch"
+      ],
+      "result": "66e7b40bf1081eab137bb6d294917d98d7eb2c88aa549d8f470fdd2ce7b5a1c6",
+      "window": "a0d060d4e0081c695b3ddfd57ea73be9915e943bf540995f179daaf816b2e963",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 52,
+      "usd": 0.030789430000000007
+    },
+    {
+      "order": [
+        "D17",
+        5,
+        "opencode"
+      ],
+      "result": "3dcb9aceb50090dcfd276743146399175ad5c5f1b16114f3a0ae83cc3c7f6f9b",
+      "window": "d0626d7b72f30208731af007762b14051b1874f7572ebe36a82ce2007f753218",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 27,
+      "usd": 0.030337650000000008
+    },
+    {
+      "order": [
+        "D17",
+        5,
+        "orch"
+      ],
+      "result": "7b611e25e59800cd4356625d1101fa9b886147865840ef264bb88afc6ba0ec7f",
+      "window": "4a4f2b30e094558c72ba509ce33ebbcafd47d442295189f77d42ab4054a9fc90",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 46,
+      "usd": 0.030283925
+    },
+    {
+      "order": [
+        "D17",
+        5,
+        "pi"
+      ],
+      "result": "dc2a788bdfaa38bf0e201807348fb8d006f633ff820040f6760b67eeeb102ba9",
+      "window": "d025c254183196f575f9086bd8676dd5aa5bdd78f8c6561fc8f5e54b7403225f",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 19,
+      "usd": 0.011074689999999998
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "opencode"
+      ],
+      "result": "df79abf209ad5a56eae75f229c3582de8255406a4b65eb590855387655140bf4",
+      "window": "b5ec072e13e2ef065056d0db812e0cfd81eeacc841bf1f5eb65133b8b4879558",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 32,
+      "usd": 0.036945935
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "orch"
+      ],
+      "result": "6a19a38b103a83bb3c67bb9a50b69e0cab65c968a80a1b38275111054222f5aa",
+      "window": "5fe0b47411063e81c8160fc26b9eeb594604b4445b1741e00fb88d9ac6268b31",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 50,
+      "usd": 0.040540079999999985
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "pi"
+      ],
+      "result": "d18394906169cd0cb7357bf8dce658c0b2b9d6ca4ab04b31a1b98b9517e92ada",
+      "window": "fc2e0518fa1622f2535e04918d33c324419bf9dec099ab54befbae9f10952bf9",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 37,
+      "usd": 0.0361702
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "orch"
+      ],
+      "result": "ef7f051d342599f976a6aba1f562e1c676e3f2216e1ae9bb2e5b4218ff1bd461",
+      "window": "c44ddef22bc5cdded3b03f9fd1d8950488ce8f5e89d71a9949016fc9b3622d73",
+      "turns": 1,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 96,
+      "usd": 0.08704945
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "pi"
+      ],
+      "result": "a3251a797b1304c7babc4bec6f60325ece954bcfedf84c9c601e4f1c801b98a3",
+      "window": "28927f93d9f512f569e9a6fdccad0a7f473c55e00fedb55d113538a704e5ac96",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 28,
+      "usd": 0.026625694999999998
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "opencode"
+      ],
+      "result": "e6a68eb25338f366a68e4866e96fbb4de1fcea06630c27f9e23fc0e15ea6be5c",
+      "window": "97c9a628f1b776662b2ea859ae0866182847d84c4f2d12450bd4a1b610f85aa7",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 46,
+      "usd": 0.06811771
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "pi"
+      ],
+      "result": "44d9a20e27d7432f12ed3a76e42b30e9043be03113a42ae77e32dfdb1cad670c",
+      "window": "8d05d598aae8f6cc50ce39f71a7c2bfe2316637c11425fa826b9b0bef5f86411",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 33,
+      "usd": 0.03017049
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "opencode"
+      ],
+      "result": "3608e4d49d8b032e192735c720fe0bd193a1bce1dbda208874f357a6fbaa4512",
+      "window": "4e132a4ffc02d7b69df11eb1e79e9d3406d6a847d394694cd9bb943d0565cb98",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 52,
+      "usd": 0.05682566000000001
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "orch"
+      ],
+      "result": "99876c8b91be847290b89209d52a0b14375b6b0647ac1cf9b9a762f67bb2442c",
+      "window": "7c355947701635a1864c8cd995ac705802109840d2238c3907855d3e3d975c99",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 60,
+      "usd": 0.04493509000000001
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "opencode"
+      ],
+      "result": "f3e4d28896186fe189b86d54b22f80c77049dfe4d1dee608458780edceb8c6b8",
+      "window": "532109fd0ced936acf1691cded5a744092d672fcdab39ef57a790dc4283bf5d7",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 29,
+      "usd": 0.047520755
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "orch"
+      ],
+      "result": "d291a4e119e0dad97bed217ee66ea0b89a8f090ee4b16f69b0d62f6246a0aaf2",
+      "window": null,
+      "turns": 1,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 66,
+      "usd": null
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "pi"
+      ],
+      "result": "6c29f9e0a182c0919d5f116add41d8dcce64b8f6bd92767769c73e7f9f33e3d1",
+      "window": "a4273193cd335e44e9a09c171dc12fd354926358b8d5c9ca65c5941b7954cfaf",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 38,
+      "usd": 0.03609524500000001
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "orch"
+      ],
+      "result": "a190cfcdf677977db1b680eb62320567fb6a826862ecef5d93ba27e397803e92",
+      "window": "778d129d229d748c9ecf69b93edc4aac8cdf1855f8959f70249d8042b73824f4",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 61,
+      "usd": 0.04432108499999999
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "pi"
+      ],
+      "result": "7d544f2c2fef6d321fbca93f5b507873a2ac06548e35da27eb9d1100c65093c0",
+      "window": "4ed335bca17634c8f986be00d099bcb5fd9fc4b90943cfe25c25a6766911fb4f",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 48,
+      "usd": 0.034861155000000005
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "opencode"
+      ],
+      "result": "8517cf16f6ce7c274ca93fc12f6be0dd1f5f904a41b78d4c7e85744988b80858",
+      "window": "8e6c4bb1affd72f149c57c947498a8c93cf15e69014b958615006fdf59bb56b5",
+      "turns": 1,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 30,
+      "usd": 0.038133610000000005
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "orch"
+      ],
+      "result": "3a264e4de2b156e66b8b2e5d636bc1ca7aa4b194aa4851f6dfbe9e0fdd9f70d2",
+      "window": "6bca50b4087cebdf383852a4701919942bd95fb4376cde112b9080a1e0aeb939",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 47,
+      "usd": 0.023705009999999995
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "pi"
+      ],
+      "result": "27a5806209018d69e6bf360f0e1eacfbc3b583be2852323e3661789da62c2038",
+      "window": "928a987c82f27b4e6a685113a09a11a40b855d9d83e786c2040f4f31a3d9f7ce",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 47,
+      "usd": 0.017552750000000002
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "opencode"
+      ],
+      "result": "43f196a74beb7c1b4ab5ac85efeaab5875f6bbc09b1eea6c16ee065aea281b8c",
+      "window": "aabe9d8d0d7a13882a663ce2de7c2e1067f3f1e3f09e13201491537941e26b3a",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 44,
+      "usd": 0.04126706999999999
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "pi"
+      ],
+      "result": "da14246c1b87f2e01df26c36af2551994eb215296808947bad1bd359c242b8a7",
+      "window": "61ed04eaf83a2018bf436970bcaf137a05b1960612a9d049691a241919e5fc4d",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 29,
+      "usd": 0.01821732
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "opencode"
+      ],
+      "result": "0e6292edcb005d4c58af2636b33eca39ff37fad69f0ede7d9b12c2a82a4df39b",
+      "window": "e82b81d6c81a450927f7e8302849aaa14b70405de2ff2dd0baa0846bcc4be66e",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 45,
+      "usd": 0.040306184999999994
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "orch"
+      ],
+      "result": "e6c4f9d2226d8fb83e3ab5f4e5ed8c1f4291b5722d30fe539b52499d50cbf442",
+      "window": "acc72bfe2965923389d7d6f1fe1cd9005a0448fb4d84afaa2f60ef88da3e7364",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 44,
+      "usd": 0.019932130000000003
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "opencode"
+      ],
+      "result": "70b9f13e22774cc76d6f7c080c527322f9bbb18210a85d7c6790af037a88d89e",
+      "window": "9e74dc9659a75b1c57aab5d2c8c1a3b7fcbfe1105cacebc649896296c9e14366",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 41,
+      "usd": 0.03444489
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "orch"
+      ],
+      "result": "6fa7820721b87d415cfb1eba81d5f88d331436fd1bdc14c0b9f191a1b8053e53",
+      "window": "66c8c726e34745c5900a8a4d263604054c5923e2c3408297c2e326399cc2d9c9",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 60,
+      "usd": 0.026040824999999993
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "pi"
+      ],
+      "result": "27dcbcf602c7295b97066c0cb355a8b7de78f55adfc757070f81a9c3e1062951",
+      "window": "4681884766e8b95e9b78444e30361821bc0ca7a9d51f62aae04e81c00c45a8af",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 22,
+      "usd": 0.016632749999999998
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "orch"
+      ],
+      "result": "8f74a62b5a50cd80b360333408888c0eb394e085b7d8b06ad3cfd9d65d4fc1e6",
+      "window": "3273c55545246764866fa6546be549a7279ef0360a39216da016d526376378e4",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 47,
+      "usd": 0.025122529999999994
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "pi"
+      ],
+      "result": "c3adc75fb3ac6b55f260a8f0a6525664031a7f23fe41f9e78cd4e61b207c3812",
+      "window": "42574bbd854d18ba5e472d37f7daab8851c1fff12c2b6d4e9dfacc15f800941a",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 43,
+      "usd": 0.01998697
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "opencode"
+      ],
+      "result": "14cf979a34efd1cfc8df174c1ea62f4962c61f2ed445db540b005dd7d5bbf14a",
+      "window": "bd63c5a5b9b0c238a646db1103898d58aaaeb502528d5da5a07fc260c32a1cfc",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 40,
+      "usd": 0.037798005000000016
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "pi"
+      ],
+      "result": "27b5c93217b0a005f812137a33e9cfe905a8c839091f047bcd8d77ac595a68ac",
+      "window": "184a3ed049be843eca44fdc75729145895ffebd6dbf1afac6c8e4af3211ba715",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 41,
+      "usd": 0.017781895000000002
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "opencode"
+      ],
+      "result": "385191b0502a5d8e29e732a17480874f4b72f0223e7c3c60a7e3839fc5d29349",
+      "window": "c253176317a3dcfd9a0c557b61088bde9798221156b79f9a18b14fe63ef5907c",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 37,
+      "usd": 0.031472375000000004
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "orch"
+      ],
+      "result": "3a91ee13987b4e21d719c45a9eb5eb1b79b17eac7e3c41a8f7ed9b2116a40872",
+      "window": "7634280cd81175da2b21babe791c745821e62b6aebd8e1e676e730631830f0eb",
+      "turns": 2,
+      "status": "agent_error",
+      "delivered": false,
+      "requests": 59,
+      "usd": 0.027232110000000004
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "pi"
+      ],
+      "result": "3433d154fa212118d5cf39cb79338b06239c62af04f68b429648626b30c6660b",
+      "window": "2121a746e15ae136691f4d0eef074c7861cef36a37a8153e0b7e8b9a74cd7887",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 33,
+      "usd": 0.018379065
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "opencode"
+      ],
+      "result": "cac2068b157801a0521b124d87a9a11f60a1c5282c047c079099e0a5a3380509",
+      "window": "d593dcea8f258ae136139771443edc3c0fcf07d8f6af7b8e844d517699fdf5a9",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 39,
+      "usd": 0.04169660000000001
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "orch"
+      ],
+      "result": "24259deccef48c9761e5de7b3ee7733f775eb67cb7a4807ae34508a3d6e8ee44",
+      "window": "fc6066ad0b3e38b1fdba7f4399349639ea558e3f7156239417e8cd866c8b5370",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 57,
+      "usd": 0.03120194500000001
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "opencode"
+      ],
+      "result": "13463be4723dd4d8f91dba90e052c28dd13ff84644c512a6fc6a33204b9ce4a0",
+      "window": "42ade54e07c9b6938a644e8fd256901e022356de39c3f56cc09a3dce15f6e667",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 33,
+      "usd": 0.032342475
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "orch"
+      ],
+      "result": "287b3f35b20b7f89c8a5c413f8b64e873d39e1069c5f06718b45b21dc7edad2d",
+      "window": "c961668ed6aa216709bf1b74429490de3154323f2c827d64570ae3939f23b79f",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 45,
+      "usd": 0.028009035000000005
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "pi"
+      ],
+      "result": "1ad6c81d7a1e0c6663fa1627aede715592d4bd0d678a559ec97e57dcaddaff44",
+      "window": "80ff4c6ef994a233dae3f0e18c5fa7fc5ce941c104b5db7992f931dd1c47f220",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 32,
+      "usd": 0.016050804999999994
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "orch"
+      ],
+      "result": "c2ddfa7ca111626acc8bc674034eba437aa75a6515dbe3228b0aa019589e9f69",
+      "window": "04525613d4fb60c9a9dd90a1d903772f72f91c4cf2cc8cda58f3a73599e232d6",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 34,
+      "usd": 0.01887046
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "pi"
+      ],
+      "result": "23dc1a9356fbe89aa73c6fed5e279e521f71eb1d3459807c7a156f6370d8195e",
+      "window": "345cce0de1786efa99a0ab524965df15f78587ddbc37673d7b65339f9f57ae36",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 30,
+      "usd": 0.016471174999999998
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "opencode"
+      ],
+      "result": "54acd6dcda2edd6e2914336f6583c10973bc7bd1891aa3c1bf3adc3d2dd08401",
+      "window": "dd35de22a5f97b29af0e3a223d026433ad28610055e0f01ac1b5706dac18b9f7",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 32,
+      "usd": 0.032815485000000005
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "pi"
+      ],
+      "result": "39ee84b07a7abd0acc8840eef44215fae1e12b6a6931fd30da8f1292dd6cc50a",
+      "window": "b6ae02d761a5c560331103bc1542b2f5b4765b018eee609f7165f293e6a94399",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 24,
+      "usd": 0.015168305000000002
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "opencode"
+      ],
+      "result": "5fdca358ade045769002ee155e7e71c72bfede65e673fa91a7dcd6bc4a17dd5a",
+      "window": "a7310c999dd326bc36a4b6d32c19f2812dcb4752a4c5a742c6ea16ab763fdf89",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 28,
+      "usd": 0.02812022
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "orch"
+      ],
+      "result": "f8ab76cbfaf033ad8778328823aa937926e4a6f42237a55fd8043c2895262587",
+      "window": "45e5b9fe0384ed105e8a305ab8e546fa0909b48d0d4c2471ea0c4d9d7180135e",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 32,
+      "usd": 0.019131175
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "opencode"
+      ],
+      "result": "82717cd76823b9c4a41caeceb38e082b99b2af52a87b0248af35e53de56e1b68",
+      "window": "5095e5a2879b7e08fe0542163e8a566c33637e2e421d3c8d237ce4a04f6d748f",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 36,
+      "usd": 0.026334295000000004
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "orch"
+      ],
+      "result": "4dee50ce8194dabf01c97fd326a6faff354b48fd4607059eb5b1d7b1d6d35e9a",
+      "window": "0622711a57ba47deb54e650a979f8fe0c5d9e3c130c716a2c2b70cf640495152",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 40,
+      "usd": 0.022637030000000006
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "pi"
+      ],
+      "result": "6b92b71be288a683eb373334f3dc37507934b364d156e37581296b1afaa705cb",
+      "window": "70c674d2d31dfd104a1de59533ca211e84e8774dda937dfdf456ba5b84af79f5",
+      "turns": 3,
+      "status": "pending_review",
+      "delivered": true,
+      "requests": 26,
+      "usd": 0.013283734999999996
+    }
+  ]
+}
