@@ -1,0 +1,48 @@
+{
+  "scope": "Stage A first 14 tasks, deferring the complete task affected by a registered compiler incident. Preliminary deliveries and independent checks only. All costs include failures. Pending claim, behavior and ledger review. Pairwise timing in the separate rounds report.",
+  "registration": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd",
+  "incident": "16b5290bb9bcded1f954389797c03fff4d2de437b0b68ea9424b39972ac20faa",
+  "tasks": [
+    "completion-match-ranking",
+    "editor-display-column",
+    "editor-grapheme-backspace",
+    "editor-grapheme-forward",
+    "history-draft-cursor",
+    "instructions-empty-override",
+    "instructions-non-git-scope",
+    "instructions-overlap-dedup",
+    "instructions-path-validation",
+    "instructions-worktree-boundary",
+    "retry-backoff-cap",
+    "retry-error-classification",
+    "retry-invalid-configuration"
+  ],
+  "per_arm": 65,
+  "all_three": 59,
+  "arms": {
+    "orch": {
+      "normal_and_verified": 64,
+      "all_five": 12,
+      "usd_all": 0.126342875,
+      "usd_per_delivered_verified": 0.0019741074,
+      "requests": 485,
+      "uncached": 397152
+    },
+    "pi": {
+      "normal_and_verified": 65,
+      "all_five": 13,
+      "usd_all": 0.09736011,
+      "usd_per_delivered_verified": 0.0014978478,
+      "requests": 391,
+      "uncached": 351771
+    },
+    "opencode": {
+      "normal_and_verified": 60,
+      "all_five": 8,
+      "usd_all": 0.213805555,
+      "usd_per_delivered_verified": 0.0035634259,
+      "requests": 654,
+      "uncached": 798581
+    }
+  }
+}

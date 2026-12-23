@@ -4,6 +4,9 @@ import argparse
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from a_receipts import validate_checks
+from a_replacement import attempt_dir, proof
+from a_replacement import group as rotation_group
 from action_trace import EDITS, executions, load
 from exercise_receipts import read
 from exercises import save, sha
@@ -85,17 +88,41 @@ def processes(actions):
     return counts
 
 
-def inspect(root, registration, checkpoint):
+def selected_tasks(root, plan, digest, count, incident):
+    """Defer the entire task until its registered replacement has closed."""
+    tasks = plan["tasks"]
+    if incident:
+        record = read(incident)
+        index = record["index"]
+        order = rotation_group(plan, index)
+        folders = [attempt_dir(root, plan, entry) for entry in order]
+        if (
+            record["original"] != digest
+            or record["order"] != order
+            or record["original_results"] != [sha(f / "result.json") for f in folders]
+            or record["evidence"] != proof(folders[index % 3])
+        ):
+            raise ValueError("unconfirmed compiler incident")
+        tasks = [t for t in tasks if t != order[0][0]]
+    return tasks[:count]
+
+
+def inspect(root, registration, checkpoint, incident=None):
     plan = read(registration)
     ref = read(checkpoint)
-    tasks = plan["tasks"][: len(ref["tasks"])]
+    digest = sha(registration)
+    tasks = selected_tasks(root, plan, digest, len(ref["tasks"]), incident)
+    catalog = Path(__file__).resolve().parents[1] / "tasks.json"
     if (
         plan != read(root / "plan.json")
-        or ref["registration"] != sha(registration)
+        or ref["registration"] != digest
+        or ref.get("incident") != (sha(incident) if incident else None)
+        or sha(catalog) != plan["catalog"]
         or sorted(tasks) != ref["tasks"]
         or set(plan["clients"]) != set(ref["arms"])
     ):
         raise ValueError("unregistered tasks")
+    specs = {t["id"]: t for t in read(catalog)["tasks"]}
     attempts = collect(root / "jobs")["attempts"]
     data = {}
     times = {}
@@ -114,9 +141,19 @@ def inspect(root, registration, checkpoint):
             path = folder / name / f"attempt-{rep}"
             if read(path / "meter/manifest.json")["binary"] != plan["clients"][arm]:
                 raise ValueError("different binary")
+            result = read(path / "result.json")
+            check = result["verification"]
+            if (result["task"], result["repetition"], result["status"]) != (
+                name,
+                rep,
+                record["status"],
+            ) or bool(
+                check and validate_checks(specs[name], check, path / "verification")
+            ) != record["patch"]:
+                raise ValueError("verification disagrees with report")
             if record["automated"]:
                 times[arm][name, rep] = record["ms"]
-            for turn in range(1, len(read(path / "result.json")["turns"]) + 1):
+            for turn in range(1, len(result["turns"]) + 1):
                 actions = load(path, arm, turn)
                 rows = calls_in_order(path / "meter" / f"turn-{turn}.jsonl")
                 proc.update(processes(actions))
@@ -128,8 +165,14 @@ def inspect(root, registration, checkpoint):
                     if group == "poll_only":
                         batches[str(len(batch))] += 1
         expected = ref["arms"][arm]
+        complete = {(t, n) for t in tasks for n in range(1, 6)}
         if (
-            len(paid) != expected["requests"]
+            not complete <= index.keys()
+            or sum(index[k]["usage"]["uncached"] for k in complete)
+            != expected["uncached"]
+            or sum(all((t, n) in times[arm] for n in range(1, 6)) for t in tasks)
+            != expected["all_five"]
+            or len(paid) != expected["requests"]
             or len(times[arm]) != expected["normal_and_verified"]
             or round(sum(r["estimated_usd"] for r in paid), 9) != expected["usd_all"]
         ):
@@ -154,6 +197,7 @@ def inspect(root, registration, checkpoint):
     return {
         "scope": "A prefix, diagnostic only. Matched tool names in native order. Edit means dedicated editing tool. Empty process polls are counted separately from mixed requests and typed input. Request durations overlap process execution. The pairwise timings use mechanically verified deliveries pending review.",
         "registration": sha(registration),
+        **({"incident": sha(incident)} if incident else {}),
         "checkpoint": sha(checkpoint),
         "collector": sha(Path(__file__)),
         "arms": data,
@@ -165,5 +209,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("root", "registration", "checkpoint", "output"):
         parser.add_argument(key, type=Path)
+    parser.add_argument("--incident", type=Path)
     opt = parser.parse_args()
-    save(opt.output, inspect(opt.root, opt.registration, opt.checkpoint))
+    save(opt.output, inspect(opt.root, opt.registration, opt.checkpoint, opt.incident))

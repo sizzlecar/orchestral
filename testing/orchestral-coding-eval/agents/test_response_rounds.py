@@ -1,15 +1,68 @@
 import importlib.util
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires evaluation virtualenv")
 
+from a_replacement import DISK_FAILURE, attempt_dir
 from action_trace import Action
+from exercises import sha
 from greenfield_suffix import balance, metrics
-from response_rounds import matched, phase, processes
+from response_rounds import matched, phase, processes, selected_tasks
 
 
 class RequestEvidence(unittest.TestCase):
+    def test_defers_all_repetitions_only_for_the_proven_rotation(self):
+        clients = ["pi", "orch", "opencode"]
+        order = [["y", 3, c] for c in clients]
+        plan = {"clients": clients, "order": order, "tasks": ["x", "y", "z"]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            incident = root / "incident.json"
+            receipts = []
+            for step in order:
+                folder = attempt_dir(root, plan, step)
+                folder.mkdir(parents=True)
+                result = folder / "result.json"
+                result.write_text(
+                    json.dumps(
+                        {
+                            "status": "verification_failed",
+                            "verification": {
+                                "passed": False,
+                                "commands": [{"process": {"exit_code": 101}}],
+                            },
+                        }
+                    )
+                )
+                receipts.append(sha(result))
+            log = attempt_dir(root, plan, order[1]) / "verification/0/stderr.txt"
+            log.parent.mkdir(parents=True)
+            log.write_text(DISK_FAILURE + "\n")
+            incident.write_text(
+                json.dumps(
+                    {
+                        "original": "locked",
+                        "order": order,
+                        "index": 1,
+                        "original_results": receipts,
+                        "evidence": sha(log),
+                    }
+                )
+            )
+            self.assertEqual(selected_tasks(root, plan, "locked", 2, None), ["x", "y"])
+            self.assertEqual(
+                selected_tasks(root, plan, "locked", 2, incident), ["x", "z"]
+            )
+            with self.assertRaises(ValueError):
+                selected_tasks(root, plan, "other", 2, incident)
+            result.write_text("{}")
+            with self.assertRaises(ValueError):
+                selected_tasks(root, plan, "locked", 2, incident)
+
     def test_unsettled_charge_keeps_delivery_and_voids_only_affected_cost_comparisons(
         self,
     ):
