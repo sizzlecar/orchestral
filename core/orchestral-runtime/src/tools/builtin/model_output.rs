@@ -10,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 7,
-        "text-search" => 5,
+        "text-search" => 6,
         "file-read" => 4,
         "mutation" | "patch-with-parents" => 2,
         _ => 1,
@@ -440,6 +440,99 @@ pub(super) fn mutation(invocation: &ToolInvocation, output: &Value) -> Value {
     Value::Object(view)
 }
 
+// In dense results a line can be returned both as a match and as context
+// for its neighbors. Keep the positions and both context lengths so every
+// original window can be reconstructed. Never join non-adjacent file groups.
+fn numbered_context(hits: &[Value]) -> Option<Map<String, Value>> {
+    // Skip sparse results before allocating any extra line storage.
+    if !hits.windows(2).any(|pair| {
+        let [a, b] = pair else { return false };
+        let overlap = a["context_after"].as_array().unwrap().len()
+            + b["context_before"].as_array().unwrap().len();
+        a["path"] == b["path"]
+            && a["line_number"]
+                .as_u64()
+                .unwrap()
+                .abs_diff(b["line_number"].as_u64().unwrap())
+                <= overlap as u64
+    }) {
+        return None;
+    }
+    let mut files = Vec::new();
+    for group in hits.chunk_by(|a, b| a["path"] == b["path"]) {
+        let mut lines = std::collections::BTreeMap::new();
+        let mut tests = Vec::new();
+        let mut last = 0;
+        for hit in group {
+            let number = hit["line_number"].as_u64()?;
+            let before = hit["context_before"].as_array()?;
+            let after = hit["context_after"].as_array()?;
+            let start = number.checked_sub(before.len() as u64)?;
+            if start == 0 || number <= last {
+                return None;
+            }
+            last = number;
+            if let Some(test) = hit.get("nearby_test") {
+                tests.push(test.clone());
+            }
+            for (offset, text) in before
+                .iter()
+                .chain([&hit["preview"]])
+                .chain(after)
+                .enumerate()
+            {
+                let index = start.checked_add(offset as u64)?;
+                let (prior, span) = lines.entry(index).or_insert((text, None));
+                if *prior != text {
+                    return None;
+                }
+                if index == number {
+                    *span = Some(json!([
+                        hit["column"],
+                        hit["match_start_byte"],
+                        hit["match_end_byte"],
+                        before.len(),
+                        after.len()
+                    ]));
+                }
+            }
+        }
+        let rows: Vec<_> = lines
+            .into_iter()
+            .map(|(n, (text, span))| {
+                let mut row = vec![Value::from(n), text.clone()];
+                if let Some(span) = span {
+                    row.push(span);
+                }
+                Value::Array(row)
+            })
+            .collect();
+        let mut file = select(&group[0], &["path"]);
+        file.insert("lines".into(), Value::Array(rows));
+        if !tests.is_empty() {
+            file.insert("nearby_tests".into(), Value::Array(tests));
+        }
+        files.push(Value::Object(file));
+    }
+    let mut view = Map::new();
+    view.insert(
+        "line_columns".into(),
+        json!(["line_number", "text", "match_if_present"]),
+    );
+    view.insert(
+        "match_columns".into(),
+        json!([
+            "column",
+            "match_start_byte",
+            "match_end_byte",
+            "lines_before",
+            "lines_after"
+        ]),
+    );
+    view.insert("matches".into(), Value::Array(files));
+    Some(view)
+}
+
 // Combine adjacent hits only, preserving result order even for repeated
 // paths. Keep clipped previews in the named form with their warning.
 fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
@@ -516,8 +609,19 @@ fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
             groups.push(Value::Object(file));
         }
     }
-    view.insert("match_columns".into(), json!(columns));
-    view.insert("matches".into(), Value::Array(groups));
+    let mut projected = Map::new();
+    projected.insert("match_columns".into(), json!(columns));
+    projected.insert("matches".into(), Value::Array(groups));
+    if !wide && columns.len() > 5 {
+        if let Some(compact) = numbered_context(hits) {
+            // Both representations contain only validated JSON values.
+            let original = serde_json::to_vec(&projected).unwrap().len();
+            if serde_json::to_vec(&compact).unwrap().len() * 10 <= original * 9 {
+                projected = compact;
+            }
+        }
+    }
+    view.extend(projected);
 }
 
 pub(super) fn search(invocation: &ToolInvocation, output: &Value, text_matches: bool) -> Value {
