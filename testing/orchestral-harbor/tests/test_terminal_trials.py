@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import terminal_parallel as parallel
 import terminal_schedule as design
 import terminal_trials as runner
 
@@ -169,6 +170,38 @@ class TrialTests(unittest.TestCase):
             for phase, usd in [("reserve", 0.04), ("settle", amount)]:
                 print(json.dumps({"id": job, "phase": phase, "usd": usd}), file=ledger)
         return folder
+
+    def test_task_workers_keep_rotations_and_reconcile_actual_interleaving(self):
+        record = parallel.layout(self.plan, self.key, 3)
+        with self.assertRaises(ValueError):
+            parallel.layout(self.plan, self.key, 2)
+        self.assertEqual(len(record["lanes"]), 8)
+        self.assertEqual([len(lane) for lane in record["lanes"]], [15] * 8)
+        # Exercise the complete parallel audit using fresh local fixture receipts.
+        record["serial"] = 0
+        runner.write(self.root / "handoff.json", record)
+        for lane in reversed(record["lanes"]):
+            for i in lane:
+                folder = self.add_result(i)
+                runner.write(
+                    folder / "window.json",
+                    {
+                        "index": i,
+                        "plan": self.key,
+                        "start_ns": i * 3,
+                        "end_ns": i * 3 + 1,
+                    },
+                )
+                self.assertGreater(parallel.check_charges(folder, 8), 0)
+        ledger = self.root / "ledger.jsonl"
+        original = ledger.read_bytes()
+        result = parallel.audit(self.root, self.plan, self.key, record)
+        self.assertEqual(result["requests"], 120)
+        self.assertEqual(result["ledger_sha256"], runner.sha256(ledger))
+        self.assertEqual(original, ledger.read_bytes())
+        ledger.write_bytes(original.split(b"\n", 1)[1])
+        with self.assertRaises(ValueError):
+            parallel.audit(self.root, self.plan, self.key, record)
 
     def test_exit_and_verification_are_separate_even_with_full_reward(self):
         self.add_result(0)
