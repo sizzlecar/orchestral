@@ -11,7 +11,7 @@ pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 7,
         "text-search" => 5,
-        "file-read" => 3,
+        "file-read" => 4,
         "mutation" | "patch-with-parents" => 2,
         _ => 1,
     };
@@ -151,7 +151,7 @@ pub(super) fn file_read_fields(output: &Value) -> Value {
     // These are continuation facts, including for a complete or empty file.
     // Keep the workspace and revision so later reads and compaction do not
     // combine the same relative path from different workspaces or revisions.
-    Value::Object(select(
+    let mut view = select(
         output,
         &[
             "workspace",
@@ -166,7 +166,13 @@ pub(super) fn file_read_fields(output: &Value) -> Value {
             "truncation_reasons",
             "truncated_line_numbers",
         ],
-    ))
+    );
+    // Report the source size on unfinished pages without turning bytes
+    // scanned (which may include read-ahead) into a continuation cursor.
+    if output["eof"] == false {
+        view.insert("file_size_bytes".into(), output["file_size_bytes"].clone());
+    }
+    Value::Object(view)
 }
 
 fn valid_exec(output: &Value) -> bool {

@@ -260,6 +260,8 @@ fn default_file_pages_fit_inline_and_reassemble_without_authorizing_a_rewrite() 
                 assert_eq!(result["end_line"], next - 1);
                 assert_eq!(result["next_offset"], next);
                 if result["eof"] == false {
+                    assert_eq!(result["file_size_bytes"], expected.len());
+                    assert!(result.get("scanned_bytes").is_none());
                     assert_eq!(result["truncated"], true);
                     assert!(page.ends_with("\r\n"));
                 }

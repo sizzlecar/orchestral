@@ -558,6 +558,8 @@ fn fit_file_page(output: &mut Value, budget: u64) {
     let content = output["content"].as_str().unwrap();
     view["content"] = json!("");
     view["eof"] = json!(false);
+    // Splitting a previously complete read adds the partial-page size field.
+    view["file_size_bytes"] = output["file_size_bytes"].clone();
     view["truncated"] = json!(true);
     view["truncation_reasons"] = json!(["byte_limit"]);
     // The original end and next line numbers bound their shorter replacements.
