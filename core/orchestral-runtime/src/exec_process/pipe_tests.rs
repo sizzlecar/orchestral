@@ -97,6 +97,64 @@ fn completion_options(duration: Duration) -> ExecWaitOptions {
     }
 }
 
+#[tokio::test(start_paused = true)]
+async fn pipe_waits_only_wake_for_relevant_changes() {
+    for (mode, progress) in [
+        (ExecWaitMode::Completion, false),
+        (ExecWaitMode::Output, false),
+        (ExecWaitMode::Completion, true),
+    ] {
+        let stdout = SharedOutput::new(128);
+        let stderr = SharedOutput::new(128);
+        let lifecycle = SessionLifecycle::running();
+        let options = ExecWaitOptions {
+            mode,
+            ..completion_options(Duration::from_secs(60))
+        };
+        let cancellation = CancellationToken::new();
+        let wait = poll_pipe_output(
+            &stdout,
+            &stderr,
+            &lifecycle,
+            Instant::now(),
+            &options,
+            &cancellation,
+        );
+        tokio::pin!(wait);
+        let mut polls = 0;
+        let observed = std::future::poll_fn(|cx| {
+            polls += 1;
+            wait.as_mut().poll(cx)
+        });
+        let stdout = stdout.clone();
+        let stderr = stderr.clone();
+        let lifecycle = lifecycle.clone();
+        let finish = tokio::spawn(async move {
+            for _ in 0..10 {
+                tokio::time::sleep(Duration::from_millis(100)).await;
+                if progress {
+                    stdout.push(b".");
+                }
+            }
+            stderr.push(b"last line");
+            stderr.close();
+            stdout.close();
+            lifecycle
+                .transition(ExecSessionStatus::Exited { exit_code: 12 })
+                .unwrap();
+        });
+        let result = observed.await.unwrap();
+        finish.await.unwrap();
+        assert_eq!(result.stdout, if progress { ".........." } else { "" });
+        assert_eq!(result.stderr, "last line");
+        assert_eq!(result.exit_code, Some(12));
+        assert_eq!(
+            polls, 2,
+            "only the initial poll and final wakeup are needed"
+        );
+    }
+}
+
 #[tokio::test]
 async fn output_pause_after_exit_waits_for_the_last_pipe_reader() {
     for delay_stderr in [true, false] {

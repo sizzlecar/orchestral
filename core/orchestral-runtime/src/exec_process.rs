@@ -408,6 +408,11 @@ async fn poll_pipe_output(
         if cancellation.is_cancelled() {
             return Err(ExecProcessError::Cancelled);
         }
+        // Create each listener before inspecting its state. notify_waiters
+        // reaches existing Notified futures even before their first poll.
+        let out_changed = stdout.changed.notified();
+        let err_changed = stderr.changed.notified();
+        let status_changed = lifecycle.changed.notified();
         let status = lifecycle.status()?;
         let exit_code = match &status {
             ExecSessionStatus::Running => None,
@@ -427,29 +432,32 @@ async fn poll_pipe_output(
         if exit_code.is_some() && stdout_state.1 && stderr_state.1 {
             break exit_code;
         }
-        if options.yield_requested.is_cancelled()
-            || started.elapsed() >= wait
-            // A quiet interval suggests an interactive prompt only while the
-            // process is running. Once it exits, let both readers finish
-            // within the remaining observation window.
-            || (exit_code.is_none()
-                && options.mode == ExecWaitMode::Output
-                && (stdout_state.2 || stderr_state.2)
-                && last_change.elapsed() >= settle)
+        let remaining = wait.saturating_sub(started.elapsed());
+        // Only a running, interactive observation needs a quiet-period timer.
+        // After exit both readers get the remaining window to drain.
+        let pause = if exit_code.is_none()
+            && options.mode == ExecWaitMode::Output
+            && (stdout_state.2 || stderr_state.2)
         {
+            remaining.min(settle.saturating_sub(last_change.elapsed()))
+        } else {
+            remaining
+        };
+        if options.yield_requested.is_cancelled() || pause.is_zero() {
             // Exit alone is not a terminal observation: stdout/stderr
             // readers may still own bytes that have not reached the buffers.
             // Keep this session addressable across deadlines and yields.
             break None;
         }
-        let remaining = wait.saturating_sub(started.elapsed());
-        let pause = remaining.min(Duration::from_millis(20));
+        // Readers accumulate progress independently. A completion wait only
+        // needs stream notifications once exit is known and EOF is pending.
+        let watch_streams = options.mode == ExecWaitMode::Output || exit_code.is_some();
         tokio::select! {
             _ = cancellation.cancelled() => return Err(ExecProcessError::Cancelled),
             _ = options.yield_requested.cancelled() => {},
-            _ = stdout.changed.notified() => {},
-            _ = stderr.changed.notified() => {},
-            _ = lifecycle.changed.notified() => {},
+            _ = out_changed, if watch_streams => {},
+            _ = err_changed, if watch_streams => {},
+            _ = status_changed => {},
             _ = tokio::time::sleep(pause) => {},
         }
     };
@@ -1010,6 +1018,54 @@ fn transition_session(
     Ok(changed)
 }
 
+// A pipe child supports async exit notification. Coalesce output bursts for
+// the UI independently, so a quiet child needs neither polling nor previews.
+async fn watch_pipe(
+    process: &PipeSession,
+    session: &ManagedSession,
+    key: &SessionKey,
+    pty: &PtyProcessManager,
+    events: &broadcast::Sender<ExecSessionEvent>,
+) -> Result<Option<i32>, String> {
+    let closed = session.lifecycle.changed.notified();
+    if session
+        .lifecycle
+        .status()
+        .map_err(|e| e.to_string())?
+        .is_terminal()
+    {
+        return Ok(None);
+    }
+    // close/close_run transition the lifecycle before taking the child
+    // lock. Dropping the wait future releases that lock for termination.
+    let exit = async { process.child.lock().await.wait().await };
+    tokio::pin!(closed, exit);
+    let mut previous = (0, 0);
+    let mut next_preview = tokio::time::Instant::now();
+    loop {
+        let out_changed = process.stdout.changed.notified();
+        let err_changed = process.stderr.changed.notified();
+        let current = (
+            process.stdout.snapshot().map_or(0, |s| s.0),
+            process.stderr.snapshot().map_or(0, |s| s.0),
+        );
+        tokio::select! {
+            biased;
+            _ = &mut closed => return Ok(None),
+            status = &mut exit => {
+                return status.map(|s| Some(exit_status_code(&s))).map_err(|e| e.to_string());
+            }
+            _ = out_changed, if current == previous => {},
+            _ = err_changed, if current == previous => {},
+            _ = tokio::time::sleep_until(next_preview), if current != previous => {
+                previous = current;
+                publish_session_event(events, key, session, pty);
+                next_preview = tokio::time::Instant::now() + PROCESS_WATCH_INTERVAL;
+            }
+        }
+    }
+}
+
 fn spawn_exit_watcher(
     key: SessionKey,
     session: ManagedSession,
@@ -1026,20 +1082,19 @@ fn spawn_exit_watcher(
             {
                 return;
             }
-            let (output_gen, _) = session_recent_output(&key.0, &session, &pty);
-            if output_gen != last_output_gen {
-                last_output_gen = output_gen;
-                publish_session_event(&events, &key, &session, &pty);
-            }
             let observed = match &session.process {
-                ManagedProcess::Pipe(process) => process
-                    .child
-                    .lock()
-                    .await
-                    .try_wait()
-                    .map(|status| status.map(|status| exit_status_code(&status)))
-                    .map_err(|error| error.to_string()),
+                ManagedProcess::Pipe(process) => {
+                    match watch_pipe(process, &session, &key, &pty, &events).await {
+                        Ok(None) => return,
+                        result => result,
+                    }
+                }
                 ManagedProcess::Pty { process_id } => {
+                    let (output_gen, _) = session_recent_output(&key.0, &session, &pty);
+                    if output_gen != last_output_gen {
+                        last_output_gen = output_gen;
+                        publish_session_event(&events, &key, &session, &pty);
+                    }
                     let pty = pty.clone();
                     let run_id = key.0.clone();
                     let process_id = process_id.clone();
