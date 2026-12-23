@@ -3,9 +3,11 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
-from exercises import plan
-from parallel_exercises import Worker
+from exercise_stage import Stop
+from exercises import plan, practice
+from parallel_exercises import Worker, repository_revision
 from parallel_schedule import chronological, streams
 
 
@@ -32,6 +34,28 @@ def events(order):
 
 
 class ParallelScheduleTests(unittest.TestCase):
+    def test_archive_from_nested_directory_rejected_before_admission(self):
+        root = practice.REPO
+        revision = practice.git(root, "rev-parse", "HEAD").decode().strip()
+        self.assertEqual(repository_revision(root, revision), revision)
+        with self.assertRaisesRegex(ValueError, "root"):
+            repository_revision(practice.HERE, revision)
+
+    def test_previous_charges_and_concurrent_exposure_consume_remaining_budget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            campaign = Mock(
+                ledger=Path(tmp) / "ledger.jsonl", cap=1.0, model="gpt-6-luna"
+            )
+            worker = Worker(campaign, {"usd": 0.1, "requests": 5}, 2, 7)
+            worker.before(None, 10, 1)
+            campaign.ledger.write_text(json.dumps({"id": "first", "usd": 0.1}))
+            with self.assertRaises(Stop):
+                worker.before(None, 10, 1)
+            worker.limit = 10
+            worker.prior["usd"] = 0.9
+            with self.assertRaises(Stop):
+                worker.before(None, 10, 1)
+
     def test_original_within_task_order_and_repetitions(self):
         for group, n in [("B", 16), ("D", 20)]:
             order = plan([{"id": f"{group}{i + 1:02}"} for i in range(n)], 5)

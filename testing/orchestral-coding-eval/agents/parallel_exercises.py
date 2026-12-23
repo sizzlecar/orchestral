@@ -12,20 +12,82 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import exercises
-from exercise_stage import Campaign, Stop, match_registration, stage_contract
+from exercise_stage import Campaign, Stop, match_registration, reconcile, stage_contract
 from exercises import holdout, limits, practice, save, sha, verify_stage_files
+from meter import reservation
 from parallel_schedule import streams
 from score import read_lines, tally
+
+
+def repository_revision(repo, revision):
+    # git archive silently scopes the output to the current subdirectory.
+    prefix = practice.git(repo, "rev-parse", "--show-prefix").strip()
+    commit = (
+        practice.git(repo, "rev-parse", "--verify", revision + "^{commit}")
+        .decode()
+        .strip()
+    )
+    if prefix or commit != revision:
+        raise ValueError(
+            "the source checkout must be the root of the pinned repository"
+        )
+    return commit
+
+
+def prior_exposure(folder, registered, spec):
+    old = json.loads((folder / "plan.json").read_text())
+    if (
+        match_registration(old, registered) != spec["registration"]
+        or not (folder / "parallel-stop.json").is_file()
+    ):
+        raise ValueError("missing stopped campaign or mismatched registration")
+    calls = [
+        r
+        for f in folder.glob("*/meter/turn-*.jsonl")
+        for r in read_lines(f)
+        if "reserved_usd" in r
+    ]
+    ledger = folder / "ledger.jsonl"
+    reservations = [r["id"] for r in read_lines(ledger) if r["phase"] == "reserve"]
+    index = {c["id"]: c for c in calls}
+    if len(calls) != len(index) or set(index) != set(reservations):
+        raise ValueError("unmatched prior charges")
+    cost = reconcile(ledger, [index[k] for k in reservations], spec["usd_cap"])
+    return {
+        "ledger": sha(ledger),
+        "requests": len(calls),
+        "usd": cost,
+        "started": old["campaign"]["started"],
+    }
 
 
 class Worker:
     """Delegate admission and client execution to the original driver."""
 
-    def __init__(self, campaign):
+    def __init__(self, campaign, prior=None, headroom=0, limit=0):
         self.campaign = campaign
+        self.prior, self.headroom, self.limit = prior, headroom, limit
 
     def before(self, settings, seconds, turns):
         self.campaign.before(settings, seconds, turns)
+        if self.prior:
+            # Allow the worst case for every in-flight worker before admitting
+            # another turn. The native meter also enforces its shared hard cap.
+            charges = {}
+            if self.campaign.ledger.exists():
+                with self.campaign.ledger.open() as stream:
+                    fcntl.flock(stream, fcntl.LOCK_SH)
+                    charges = {r["id"]: r["usd"] for r in map(json.loads, stream)}
+            if (
+                self.prior["requests"] + len(charges) + self.headroom > self.limit
+                or self.prior["usd"]
+                + sum(charges.values())
+                + self.headroom * reservation(self.campaign.model, 4096)
+                > self.campaign.cap
+            ):
+                raise Stop(
+                    "insufficient remaining campaign budget after infrastructure loss"
+                )
 
     def settle(self, meter, turn):
         # The native meter locks the shared ledger for every admission. Other
@@ -104,6 +166,16 @@ def execute(options):
         "runner": sha(Path(__file__)),
         "schedule": sha(Path(__file__).with_name("parallel_schedule.py")),
     }
+    if not options.holdout:
+        layout["repository"] = repository_revision(
+            practice.REPO, practice.SUITE["revision"]
+        )
+    if options.voided:
+        prior = prior_exposure(options.voided, registered, spec)
+        if not 0 < prior["started"] <= wall:
+            raise ValueError("invalid prior start")
+        campaign.deadline -= wall - prior["started"]
+        layout["voided_exposure"] = prior
     if not options.live:
         print(json.dumps(layout, indent=2))
         return
@@ -119,7 +191,12 @@ def execute(options):
     stopped = threading.Event()
 
     def run_lane(positions):
-        guard = Worker(campaign)
+        guard = Worker(
+            campaign,
+            layout.get("voided_exposure"),
+            len(lanes) * max(settings),
+            spec["max_requests"],
+        )
         seen = set()
         try:
             for i in positions:
@@ -128,6 +205,8 @@ def execute(options):
                 verify_stage_files(meta, root)
                 name, rep, client = order[i]
                 task = cases[name]
+                if task.get("fixture") == "repo":
+                    repository_revision(practice.REPO, layout["repository"])
                 seconds, requests, _ = limits(task)
                 campaign.admit(seconds, len(task["turns"]), 3 - i % 3)
                 output = root / f"{name}-{rep}-{client}"
@@ -194,6 +273,11 @@ if __name__ == "__main__":
     for arg in ("output", "registered", "stage_a", "settings"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--holdout", type=Path)
+    parser.add_argument(
+        "--voided",
+        type=Path,
+        help="retain the charges and deadline of an independently confirmed infrastructure loss",
+    )
     parser.add_argument(
         "--live", type=Path, help="previously generated task assignment"
     )
