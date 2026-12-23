@@ -427,7 +427,11 @@ async fn poll_pipe_output(
         }
         if options.yield_requested.is_cancelled()
             || started.elapsed() >= wait
-            || (options.mode == ExecWaitMode::Output
+            // A quiet interval suggests an interactive prompt only while the
+            // process is running. Once it exits, let both readers finish
+            // within the remaining observation window.
+            || (exit_code.is_none()
+                && options.mode == ExecWaitMode::Output
                 && (stdout_state.2 || stderr_state.2)
                 && last_change.elapsed() >= settle)
         {

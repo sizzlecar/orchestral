@@ -70,6 +70,49 @@ fn completion_options(duration: Duration) -> ExecWaitOptions {
 }
 
 #[tokio::test]
+async fn output_pause_after_exit_waits_for_the_last_pipe_reader() {
+    for delay_stderr in [true, false] {
+        let stop = CancellationToken::new();
+        let (tail, release) = gated_output(b"tail", &stop);
+        let ready = SharedOutput::new(1024);
+        ready.push(b"ready");
+        ready.close();
+        let (stdout, stderr) = if delay_stderr {
+            (ready, tail)
+        } else {
+            (tail, ready)
+        };
+        let lifecycle = exited_lifecycle();
+        let options = ExecWaitOptions {
+            mode: ExecWaitMode::Output,
+            ..completion_options(Duration::from_secs(2))
+        };
+        let result = poll_pipe_output(
+            &stdout,
+            &stderr,
+            &lifecycle,
+            Instant::now(),
+            &options,
+            &stop,
+        );
+        tokio::pin!(result);
+        // Hold one reader beyond the interactive quiet interval. The process
+        // has already exited, so partial output cannot be a prompt for input.
+        assert!(
+            tokio::time::timeout(Duration::from_millis(125), &mut result)
+                .await
+                .is_err()
+        );
+        release.send(()).unwrap();
+        let result = result.await.unwrap();
+        assert_eq!(result.exit_code, Some(7));
+        assert!(!result.alive);
+        assert_eq!(result.stdout, if delay_stderr { "ready" } else { "tail" });
+        assert_eq!(result.stderr, if delay_stderr { "tail" } else { "ready" });
+    }
+}
+
+#[tokio::test]
 async fn pipe_exit_waits_for_both_readers_across_poll_deadlines() {
     let stop = CancellationToken::new();
     let (stdout, release_stdout) = gated_output(b"stdout tail", &stop);
