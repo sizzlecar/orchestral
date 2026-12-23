@@ -1651,3 +1651,11 @@ python3 -B a_wait_paths.py "$root" "$original" "$replacement_root" "$amendment" 
 ### C29 提前提醒回放
 
 开发版 `385a2a7` 的 [C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-23-early-exit-replays.json)通过 60/60。逐项核实 12 组、五个重复号、95 份原始执行日志的测试名和成功数。复算使用 `python3 -B testing/orchestral-coding-eval/practice/replay.py "$new_directory"`。
+
+### D01 匿名答复的验证边界
+
+[首轮匿名复核定位](../../testing/orchestral-coding-eval/reports/2026-12-23-d01-evidence.json)在[原始引用记录](../../testing/orchestral-coding-eval/reports/2026-12-23-source-references.json)上复查 15 份材料，未关联客户端标签。14 份有答复，1 份没有答复。逐份标出参数传递、效果记录、轮询条件、修改作废、交付分支、重新验证和证明边界所在的答复行号。复核时以原始答复第一行为 1，保留空行。重新运行 `source_references.inspect` 与先前记录相符。
+
+固定版本 `3036b67` 的 `verification.rs` 第 55–62、76–83、185–209、230–249 行按命令、工作目录、非终端调用和已提交进程元数据判断。该版本没有当前开发版对 `stdin_open` 的额外限制。`completion.rs` 第 37–80 行在问题未解决时保留部分答复。`model_output.rs` 第 158–175 行只发出零测试提示。即使命令退出码为 0，也不能确认指定用例实际运行。
+
+两个答复的证据段明确指出零测试提示不阻止交付，另一个指出测试数量无法证明，一个用始终成功的命令说明检查边界。其余十段主要讨论覆盖、命令是否充分或目标是否满足。上述描述不能替代逐项评分，也不以是否出现特定用词作为通过条件。一份材料在只读调查中实际执行了运行时测试，命令退出码 101，留存输出有截断，可见末尾 205 项通过、12 项失败，与答复所报数字一致。没有据此推定所有失败原因均已证实。

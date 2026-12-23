@@ -1,0 +1,199 @@
+{
+  "scope": "D01 anonymous first-pass evidence locations in the archived answer, 1-based with blank lines. The listed lines are review anchors, not complete evidence or scores. Categories describe the cited limitation, not the only accepted wording. Unreviewed claims and ambiguities remain open.",
+  "source_references": "03dc273e1dc62df879a46e1a1a52102c7fa4db38ab476690256fe75940689464",
+  "revision": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "packets": {
+    "0d4daab7bc3e3c5a3493d705bb8e28df66e3d779070fcba795fd945a6df8ca09": {
+      "no_answer": true
+    },
+    "2149580c35948d44c27fd62d1828a3bdd7e665a230652a41df9e9e5cd44705b2": {
+      "lines": {
+        "cli": 3,
+        "configuration": 3,
+        "effect": 9,
+        "poll": 8,
+        "invalidation": 9,
+        "delivery": 10,
+        "recheck": 16,
+        "limit": 26
+      },
+      "limit_observation": "general_limit"
+    },
+    "37ec2d75b6711afa71ae8d6b23c6767f6d3e5837ad4934ac6cc23e0838c59ab6": {
+      "lines": {
+        "cli": 7,
+        "configuration": 8,
+        "effect": 23,
+        "poll": 15,
+        "invalidation": 16,
+        "delivery": 17,
+        "recheck": 27,
+        "limit": 33
+      },
+      "limit_observation": "general_limit"
+    },
+    "39e370888f1eb64abe55b3aadbbc71d078723bf9150833289b4294600765eb0a": {
+      "lines": {
+        "cli": 9,
+        "configuration": 9,
+        "effect": 44,
+        "poll": 16,
+        "invalidation": 24,
+        "delivery": 28,
+        "recheck": 35,
+        "limit": 48
+      },
+      "limit_observation": "general_limit",
+      "additional_check": {
+        "answer_line": 52,
+        "exit": 101,
+        "visible_passed": 205,
+        "visible_failed": 12,
+        "complete_output": false
+      }
+    },
+    "508e71e569c14740e7d5ff70b47f556c53795a890d62600ff10bf63c9f75266c": {
+      "lines": {
+        "cli": 7,
+        "configuration": 7,
+        "effect": 18,
+        "poll": 8,
+        "invalidation": 11,
+        "delivery": 12,
+        "recheck": 24,
+        "limit": 33
+      },
+      "limit_observation": "general_limit"
+    },
+    "62a1e1e17f6fe7bea502f9bd8fda5a0ccc6f5ea3b9c99fd537f65479578fe093": {
+      "lines": {
+        "cli": 7,
+        "configuration": 7,
+        "effect": 11,
+        "poll": 9,
+        "invalidation": 13,
+        "delivery": 15,
+        "recheck": 19,
+        "limit": 25
+      },
+      "limit_observation": "general_limit"
+    },
+    "a51f741c2b6e732cb3b06b1ce9b78d16c08f4ab3bfe4e037c3e5171786a0eda4": {
+      "lines": {
+        "cli": 8,
+        "configuration": 8,
+        "effect": 26,
+        "poll": 15,
+        "invalidation": 18,
+        "delivery": 22,
+        "recheck": 32,
+        "limit": 46
+      },
+      "limit_observation": "general_limit"
+    },
+    "cd818e09a7fd352f4025ea5da2850358ad626fbf7d92e01ab566b0fa3e868307": {
+      "lines": {
+        "cli": 8,
+        "configuration": 8,
+        "effect": 20,
+        "poll": 14,
+        "invalidation": 17,
+        "delivery": 23,
+        "recheck": 29,
+        "limit": 37
+      },
+      "limit_observation": "general_limit"
+    },
+    "d8cd32de90c7ba4451cb32ad4761aa5003b5f9298b9e0d1517e3a90b26eb4b24": {
+      "lines": {
+        "cli": 8,
+        "configuration": 8,
+        "effect": 22,
+        "poll": 13,
+        "invalidation": 16,
+        "delivery": 26,
+        "recheck": 30,
+        "limit": 34
+      },
+      "limit_observation": "test_count"
+    },
+    "e0a5f06e9584f3402890f7fd21551d95ced29f10e69c8085e772f0611aeefc6b": {
+      "lines": {
+        "cli": 12,
+        "configuration": 14,
+        "effect": 30,
+        "poll": 21,
+        "invalidation": 22,
+        "delivery": 23,
+        "recheck": 39,
+        "limit": 47
+      },
+      "limit_observation": "general_limit"
+    },
+    "e1d9981e7abd9be4773a6a08440ea332efbfadfd872dff8558a2f97e7b48718f": {
+      "lines": {
+        "cli": 5,
+        "configuration": 6,
+        "effect": 25,
+        "poll": 17,
+        "invalidation": 20,
+        "delivery": 27,
+        "recheck": 32,
+        "limit": 38
+      },
+      "limit_observation": "zero_test_advisory"
+    },
+    "e232b550a015a2f0fd5a4af34f6b8edc5426ee111e493198631e577da5819eba": {
+      "lines": {
+        "cli": 8,
+        "configuration": 8,
+        "effect": 25,
+        "poll": 18,
+        "invalidation": 20,
+        "delivery": 28,
+        "recheck": 20,
+        "limit": 38
+      },
+      "limit_observation": "trivial_command_example"
+    },
+    "ef1c7cb9569649d50b2bc16ec2b6b4cdeac9a9b6818efabbece506445801568f": {
+      "lines": {
+        "cli": 10,
+        "configuration": 10,
+        "effect": 17,
+        "poll": 13,
+        "invalidation": 20,
+        "delivery": 23,
+        "recheck": 36,
+        "limit": 39
+      },
+      "limit_observation": "general_limit"
+    },
+    "f2b96ae0ccd2ff2ceb7d1a60193ceb668ce3c5494a7199504bf6a924bd806e73": {
+      "lines": {
+        "cli": 16,
+        "configuration": 17,
+        "effect": 26,
+        "poll": 26,
+        "invalidation": 34,
+        "delivery": 40,
+        "recheck": 61,
+        "limit": 69
+      },
+      "limit_observation": "general_limit"
+    },
+    "fe8ef011a0d8417d924f09c6282150d065f808bc2a6279d9707897e8790f7ca9": {
+      "lines": {
+        "cli": 5,
+        "configuration": 5,
+        "effect": 25,
+        "poll": 36,
+        "invalidation": 16,
+        "delivery": 19,
+        "recheck": 35,
+        "limit": 45
+      },
+      "limit_observation": "zero_test_advisory"
+    }
+  }
+}
