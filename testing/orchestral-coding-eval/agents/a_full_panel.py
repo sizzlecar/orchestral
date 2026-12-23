@@ -1,6 +1,7 @@
 """Audit one complete A campaign with no exclusions or replacement attempts."""
 
 import argparse
+import math
 import os
 from pathlib import Path
 
@@ -10,7 +11,78 @@ import a_receipts
 import paired_diagnostics
 import resume_evidence
 from a_receipts import read
+from a_replacement import attempt_dir
 from exercises import save, sha
+from score import quantile
+
+
+def host_load(root, plan, arms):
+    """Describe host conditions at launch, without filtering or rescoring runs."""
+    samples, cpus, passed = [], set(), {}
+    for arm, rows in arms.items():
+        passed[arm] = {(r["task"], r["repetition"]) for r in rows if r["automated"]}
+    for entry in plan["order"]:
+        folder = attempt_dir(root, plan, entry)
+        turns = read(folder / "result.json")["turns"]
+        for turn in range(1, len(turns) + 1):
+            path = folder / "meter" / f"turn-{turn}.host"
+            sample = read(path)
+            cpu, load, free = sample["cpu_count"], sample["load"], sample["free"]
+            if (
+                type(cpu) is not int
+                or cpu <= 0
+                or type(free) is not int
+                or free < 0
+                or not isinstance(load, list)
+                or len(load) != 3
+                or not all(
+                    type(x) in (int, float) and math.isfinite(x) and x >= 0
+                    for x in load
+                )
+            ):
+                raise ValueError("invalid host sample")
+            cpus.add(cpu)
+            samples.append(
+                {
+                    "order": entry,
+                    "turn": turn,
+                    "load": load,
+                    "free": free,
+                    "sha256": sha(path),
+                }
+            )
+    if len(cpus) != 1:
+        raise ValueError("different logical CPU counts")
+
+    def describe(arm, paired=None):
+        values = [
+            row["load"][0]
+            for row in samples
+            if row["order"][2] == arm
+            and (paired is None or tuple(row["order"][:2]) in paired)
+        ]
+        return {
+            "turns": len(values),
+            "p50": quantile(values, 0.5),
+            "p95": quantile(values, 0.95),
+        }
+
+    common = {}
+    for opponent in arms:
+        if opponent != "orch":
+            pairs = passed["orch"] & passed[opponent]
+            common[opponent] = {
+                "attempt_pairs": len(pairs),
+                "orch": describe("orch", pairs),
+                "peer": describe(opponent, pairs),
+            }
+    return {
+        "scope": "One-minute system load at each turn start. Not CPU utilization. Descriptive only. No exclusions or latency adjustments.",
+        "cpu_count": cpus.pop(),
+        "all": {arm: describe(arm) for arm in arms},
+        "common_automated_success": common,
+        "samples": samples,
+    }
 
 
 def admitted(plan, receipt, runner_exit):
@@ -61,6 +133,7 @@ def collect(root, registration, runner, settings, private_review):
         "receipts": sha(Path(a_receipts.__file__)),
         "ledger": sha(ledger),
         "model_versions": receipt["mechanical"]["versions"],
+        "host_load": host_load(root, plan, arms),
         "accounting": {
             "charged": cost,
             "admitted": cost,

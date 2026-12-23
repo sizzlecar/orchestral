@@ -10,7 +10,7 @@ if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires evaluation virtualenv")
 
 from a_campaign import rotation
-from a_full_panel import admitted
+from a_full_panel import admitted, host_load
 from a_panel import combine, followup, review_attempts, summary
 from exercises import save
 from meter import digest
@@ -109,6 +109,39 @@ class PanelTests(unittest.TestCase):
         for code in (0, -1, True, None):
             with self.assertRaisesRegex(ValueError, "runner exit"):
                 admitted(self.plan, receipt, code)
+
+    def test_load_includes_failures_and_every_followup_without_changing_pairs(self):
+        arms, _ = admitted(self.plan, self.complete_receipt(), 1)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for i, rows in enumerate(arms.values()):
+                for row in rows:
+                    rep = row["repetition"]
+                    folder = root / f"jobs/client-{i}/task/attempt-{rep}"
+                    (folder / "meter").mkdir(parents=True)
+                    save(folder / "result.json", {"turns": [{}, {}]})
+                    for n in (1, 2):
+                        path = folder / "meter" / f"turn-{n}.host"
+                        save(
+                            path, {"cpu_count": 8, "load": [rep * n, 2, 1], "free": 10}
+                        )
+            stats = host_load(root, self.plan, arms)
+            self.assertEqual(len(stats["samples"]), 30)
+            self.assertEqual(stats["all"]["orch"]["p95"], 10)
+            common = stats["common_automated_success"]["pi"]
+            self.assertEqual(common["attempt_pairs"], 4)
+            self.assertEqual(common["peer"]["turns"], 8)
+            self.assertEqual(common["orch"]["p95"], 8)
+            path.unlink()
+            with self.assertRaises(FileNotFoundError):
+                host_load(root, self.plan, arms)
+            save(path, {"cpu_count": 4, "load": [5, 2, 1], "free": 10})
+            with self.assertRaisesRegex(ValueError, "CPU"):
+                host_load(root, self.plan, arms)
+            path.unlink()
+            save(path, {"cpu_count": 8, "load": [-5, 2, 1], "free": 10})
+            with self.assertRaisesRegex(ValueError, "invalid host"):
+                host_load(root, self.plan, arms)
 
     def test_unamended_rejects_replacements_gaps_and_wrong_charges(self):
         for key, value in (("requests", 14), ("estimated_usd", 0.14), ("recorded", 14)):
