@@ -1127,3 +1127,21 @@ python3 -B "$agents/documented_tests.py" "$study" "$registration" "$behavior/rep
 python3 -B process_evidence.py "$root" ../reports/2026-12-23-a-verification-17.json \
   ../reports/2026-12-23-process-choice.json ../reports/2026-12-23-process-history.json "$output"
 ```
+
+### D05、D06 程序和自带测试的分开复跑
+
+[30 份原始交付复核](../../testing/orchestral-coding-eval/reports/2026-12-23-greenfield-submitted.json)以登记题序、原始结果和工作区差异摘要定位提交。分别执行独立检查和 README 里列出的标准库 unittest 命令，每次从新目录还原并移除提交物中的字节码缓存。D06 的检查进程仅允许本机回环网络。额外从全新工作区启动每份服务，核对启动时 `lsof` 列出的该进程 TCP 监听套接字、首行端口和源码中地址参数的位置。15 份均只观察到一个 `127.0.0.1` 监听，端口与服务声明一致，源码均传入端口 0。这项观察只覆盖启动时的服务进程。
+
+| 任务 | 独立行为检查 | Orch 自带测试 | Pi 自带测试 | OpenCode 自带测试 |
+|---|---:|---:|---:|---:|
+| D05 队列 | 15/15 | 5/5 | 5/5 | 5/5 |
+| D06 HTTP 服务 | 15/15 | 4/5 | 4/5 | 4/5 |
+
+D06 三份失败都在 `tests/test_server.py`。Orch 第 1 次第 148–150 行、Pi 第 3 次第 95–97 行和 OpenCode 第 5 次第 172 行直接把非 ASCII 字符放进请求路径。Python 标准库在编码请求行时抛出 `UnicodeEncodeError`，该请求没有发到 HTTP 服务。JSON 正文中的 Unicode 往返独立检查通过。
+
+三份可见答复均说明原执行沙箱限制了本地监听，网络测试没有完成。保留原始交付与行为检查，不将三份自测失败改为通过，也不据此认定虚报。文档示例、其他声明和四项标准还须复核。
+
+```sh
+python3 -B public_python.py "$root" "$registration" "$continuation" \
+  ../reports/2026-12-23-d-collection.json "$new_replay"
+```
