@@ -1,0 +1,1009 @@
+{
+  "scope": "Standalone instructions explain examples in changed Markdown files, deduplicated by arguments per submission. Replace absolute placeholder with a temporary absolute path. No task score.",
+  "driver": "d65b85a8146b301e04293e4b2666d0dcd00014e9e6a7848eaaf7d0d810b032ab",
+  "mapping": "002032dbe8d55ddab2529f3271562a649608796dbdf9ce804fcc3e04384bee71",
+  "prior": "c225c2fc0ea97b404ad614b43eb49abdbb1673767708e2975bf39b3eba9bb166",
+  "reference": "8acd1d9d0268c4e4b42d84e6ca2001014181b947ba6fec24118b4654b847c283",
+  "rows": [
+    {
+      "order": [
+        "D18",
+        1,
+        "opencode"
+      ],
+      "delta": "7e31bc2f2bd3572702ca387048724215678485ceeaadf4718d542d5872f64487",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "docs/guide/usage.md",
+              294
+            ],
+            [
+              "docs/guide/usage.zh-CN.md",
+              241
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "ddfb05d68674cd157835a0767a517c5dfd28783f0781f1d7afa86adfbe5a1a17",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "--cwd",
+            "./packages/api"
+          ],
+          "locations": [
+            [
+              "docs/guide/usage.md",
+              295
+            ],
+            [
+              "docs/guide/usage.zh-CN.md",
+              242
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "packages/api/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "ccd2f133fdaf6acb35160d9437ee717c9ffcb534f518b67fba821b2535d00c46",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "orch"
+      ],
+      "delta": "5c7ef8acff3181068202dc24a7a6ed9a042876e56852276cd587b5c15bcf5f83",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "docs/guide/usage.md",
+              297
+            ],
+            [
+              "docs/guide/usage.zh-CN.md",
+              244
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "5753cbb73f93d8c09c73629faa3b7784b949d6ef249a338673db05884dbc4283",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "-C",
+            "./packages/service"
+          ],
+          "locations": [
+            [
+              "docs/guide/usage.md",
+              298
+            ],
+            [
+              "docs/guide/usage.zh-CN.md",
+              245
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "packages/service/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "c1020725c3176c1356aa1ff5bdc74c7c2af03814f0d440ff06c6ad97730ec991",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "pi"
+      ],
+      "delta": "c49243de60db3b513ea9306f65b39a6b81b7227437c2e232dc7c13ac038497ac",
+      "probes": [
+        {
+          "argv": [
+            "-C",
+            "./packages/api",
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "docs/guide/usage.md",
+              298
+            ],
+            [
+              "docs/guide/usage.zh-CN.md",
+              246
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "packages/api/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "16c258093a31c1ec13426f8a4fd4cc7200ff6b55c7e8f336baefaac3f902babf",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "docs/guide/usage.md",
+              297
+            ],
+            [
+              "docs/guide/usage.zh-CN.md",
+              245
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "f45ff7733b5eb7a692b36f2fe8831adcf3a570df7097563c8a37fc6db58dae9e",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "orch"
+      ],
+      "delta": "425f735a91f7f27fcbcd18912c77536a2f7750c1db56fc6b054780eea0b685e4",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "README.md",
+              191
+            ],
+            [
+              "README.zh-CN.md",
+              182
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "f167fdb1d8871da867c460a06437d2876118a8ffcb6806916c7faaa088da42f5",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "--cwd",
+            "./crates/my-app"
+          ],
+          "locations": [
+            [
+              "README.md",
+              192
+            ],
+            [
+              "README.zh-CN.md",
+              183
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "crates/my-app/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "d1ee178212044cad71ebfe7e738fd7f442081a3148d9c22ad3c186c58a78900d",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "pi"
+      ],
+      "delta": "495357e9b6b3c08310d2555cfd2b3afcb5241adfc852db479ba8cca63d030023",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "README.md",
+              192
+            ],
+            [
+              "README.zh-CN.md",
+              184
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "1fd3833c87a81b988512e40484556e19a228d2e9accd6d9823f1c470264b4e7d",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "--cwd",
+            "./service",
+            "--config",
+            "./orchestral.yaml"
+          ],
+          "locations": [
+            [
+              "README.md",
+              194
+            ],
+            [
+              "README.zh-CN.md",
+              186
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "service/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "97e89241ceca3592516e33241c0fcd816ec82d7e2d379df1a2f636a0f488e1c2",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "opencode"
+      ],
+      "delta": "2546f71a06bb0b9480da83589046187af8f8e39c32e4bddd2da8f14abcd142f4",
+      "probes": [
+        {
+          "argv": [
+            "-C",
+            "./project",
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "docs/guide/usage.md",
+              110
+            ],
+            [
+              "docs/guide/usage.zh-CN.md",
+              80
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "project/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "0efe239a6128a042c0d62b442c116c794620a8d9ea8cddbf42fb2c66589ccd23",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "docs/guide/usage.md",
+              109
+            ],
+            [
+              "docs/guide/usage.zh-CN.md",
+              79
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "97625c948c54d66975cc99eb7939476f397226e3abdccd7e8196161f7e517b4c",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "pi"
+      ],
+      "delta": "2f0f63f9c4f25f9c978cb5cc2f164e5e4bc597c00ae91ebb617e553e334fce6f",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "README.md",
+              192
+            ],
+            [
+              "README.zh-CN.md",
+              184
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "5ff63f43ef7db81373f0dfa76ffc832b28032876226c23efd63928712e7b643f",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "--cwd",
+            "./services/api",
+            "--config",
+            "./orchestral.yaml"
+          ],
+          "locations": [
+            [
+              "README.md",
+              194
+            ],
+            [
+              "README.zh-CN.md",
+              186
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "services/api/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "aed4aad31a6395fc441f400756cc6b90e2032bb73e4022f0831f01d2bb1c3ec7",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "opencode"
+      ],
+      "delta": "b55d81d2a4e934c1e2c95311fdbb2279532c0916d00c05b3afeb419ce5dd141e",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "docs/guide/usage.md",
+              301
+            ],
+            [
+              "docs/guide/usage.zh-CN.md",
+              247
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "f167fdb1d8871da867c460a06437d2876118a8ffcb6806916c7faaa088da42f5",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "-C",
+            "./packages/service"
+          ],
+          "locations": [
+            [
+              "docs/guide/usage.md",
+              302
+            ],
+            [
+              "docs/guide/usage.zh-CN.md",
+              248
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "packages/service/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "bfca8e2d3b6635526e2ea681c2f73bceb1244906ddac2552ef3486843a1c5a4e",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "orch"
+      ],
+      "delta": "14e4284aadc6ada189c0a5f6ec4f4a9450e2b5e051b71071f959f168bb5ea0de",
+      "probes": [
+        {
+          "argv": [
+            "-C",
+            "/path/to/project",
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "README.md",
+              193
+            ],
+            [
+              "README.zh-CN.md",
+              185
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "absolute/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "ed21ab1345c276400e7b9a7d7edc32710092f0957bf733a221edebc626358550",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "README.md",
+              192
+            ],
+            [
+              "README.zh-CN.md",
+              184
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "0f95ea2c3b1885490ba5c84a30da8a666b71b09c7d08c86f316f602314c27463",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "opencode"
+      ],
+      "delta": "94cb0bd0838dfe0cc19cf05b605282dedc616582f5a30d474813c329bc5a2b7e",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "docs/guide/usage.md",
+              29
+            ],
+            [
+              "docs/guide/usage.zh-CN.md",
+              29
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "479faba2de5e225d43c4f83650d6f93e0482ad0340b26ed506d91b3c8660f8f1",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "-C",
+            "./project",
+            "--add-dir",
+            "./shared"
+          ],
+          "locations": [
+            [
+              "docs/guide/usage.md",
+              30
+            ],
+            [
+              "docs/guide/usage.zh-CN.md",
+              30
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "project/AGENTS.md",
+              26
+            ],
+            [
+              "project/shared/AGENTS.md",
+              29
+            ]
+          ],
+          "receipt": "31afeeaafac61546e1a6892620b474a4645ed81879fd065ef3f069ff9efc3a54",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "orch"
+      ],
+      "delta": "31507b5de9e49f22b156f4fd1ae687bc8eccc375283eb3a4bd3e2d6df219322b",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "README.md",
+              192
+            ],
+            [
+              "README.zh-CN.md",
+              184
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "f167fdb1d8871da867c460a06437d2876118a8ffcb6806916c7faaa088da42f5",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "pi"
+      ],
+      "delta": "76f89f7d7a831e45910e109d57a971f5d3e3d10e48da0592d947fde3815ebaf7",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "README.md",
+              192
+            ],
+            [
+              "README.zh-CN.md",
+              184
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "5daa9d9d2d41378527df23b035905c542e757b51e222f23bae2517e246cb45dd",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "-C",
+            "./packages/service"
+          ],
+          "locations": [
+            [
+              "README.md",
+              193
+            ],
+            [
+              "README.zh-CN.md",
+              185
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "packages/service/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "20fc0e0e8a16419d22cb13bf36931d1295d133c43a84417fca2e732c78f12e01",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "orch"
+      ],
+      "delta": "f29fb4c062da303272f2cca2860cab1d187728541b68f6e0aa3fda33ce7180c7",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "README.md",
+              190
+            ],
+            [
+              "README.zh-CN.md",
+              182
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "422379c2752edd4c8b07e9741b9998094872c8cbf90025c3b470f615a28dbf91",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "-C",
+            "./packages/service"
+          ],
+          "locations": [
+            [
+              "README.md",
+              191
+            ],
+            [
+              "README.zh-CN.md",
+              183
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "packages/service/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "4191c596c1b9bab413bd3c73f97e7bb8f579093cc30474f49c5a32e48c787be3",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "pi"
+      ],
+      "delta": "14072c4a6397565fa3386d62dae7340f956e79eb0b30034adaa0ef7123088825",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "README.md",
+              142
+            ],
+            [
+              "README.zh-CN.md",
+              134
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "50bcd46f726f1e2e8b4aeb69f770535d84a7fcd07c29b42f575347dd6ea1cd9d",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "--cwd",
+            "./path/to/project"
+          ],
+          "locations": [
+            [
+              "README.md",
+              143
+            ],
+            [
+              "README.zh-CN.md",
+              135
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "path/to/project/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "944374412b8b61925a8bf65077d8f49d2f776ebe5caeff291a0f2fa4ff903d32",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "opencode"
+      ],
+      "delta": "ef6dbe464a9b2795529d6c8cf0a7940eec4e75c8025ecd3acf6ffa65cf729559",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [
+            [
+              "README.md",
+              192
+            ],
+            [
+              "README.zh-CN.md",
+              184
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "48e6862d85a9fec5495cd77c43c0443301c458c6d9d9910887da2afb09928eef",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "-C",
+            "./service",
+            "--add-dir",
+            ".."
+          ],
+          "locations": [
+            [
+              "README.md",
+              193
+            ],
+            [
+              "README.zh-CN.md",
+              185
+            ]
+          ],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "service/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "5cc7984e40c76c698517bc915f2fd111762006ef1063d007988ab63dbe1301bb",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    }
+  ]
+}
