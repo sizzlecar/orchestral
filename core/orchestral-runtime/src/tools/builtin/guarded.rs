@@ -16,7 +16,7 @@ use orchestral_core::tool_protocol::{
     ToolIdempotency, ToolOutcome, ToolRestriction,
 };
 use serde_json::{json, Value};
-use tokio::io::{AsyncBufReadExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use tokio::process::{Child, Command};
 use tokio::time::timeout;
 
@@ -157,6 +157,7 @@ fn validate_program_alias(alias: &str) -> Result<(), String> {
 }
 
 const DEFAULT_FILE_READ_LINES: usize = 400;
+const DEFAULT_FILE_READ_TAIL_BYTES: u64 = 1024;
 const MAX_FILE_READ_LINES: usize = 2_000;
 const MAX_FILE_READ_LINE_BYTES: usize = 64 * 1024;
 const MAX_FILE_READ_SCAN_BYTES: usize = 32 * 1024 * 1024;
@@ -211,7 +212,7 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
     }
 
     fn planning_contract(&self) -> Value {
-        json!({ "contract": "orchestral.file-read-planner/v3", "complete_read_evidence": true,
+        json!({ "contract": "orchestral.file-read-planner/v4", "complete_read_evidence": true,
             "default_page_bytes": self.default_page_bytes })
     }
 
@@ -341,14 +342,12 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
                 "file_read offset is a 1-indexed line number and must be at least 1",
             );
         }
-        let line_limit = execution
+        let requested_lines = execution
             .invocation
             .arguments
             .get("limit")
             .and_then(Value::as_u64)
-            .and_then(|value| usize::try_from(value).ok())
-            .unwrap_or(DEFAULT_FILE_READ_LINES)
-            .min(MAX_FILE_READ_LINES);
+            .and_then(|value| usize::try_from(value).ok());
         let metadata = tokio::select! {
             biased;
             _ = execution.cancellation.cancelled() => return ToolOutcome::Cancelled,
@@ -372,7 +371,8 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
         let page = match read_file_page(
             BufReader::new(file),
             start_line,
-            line_limit,
+            requested_lines,
+            metadata.len(),
             host_limit,
             &execution.cancellation,
         )
@@ -495,7 +495,7 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
                         "type": "integer",
                         "minimum": 1,
                         "maximum": MAX_FILE_READ_LINES,
-                        "description": "Maximum lines (default 400). Pages may be shorter. Continue at next_offset."
+                        "description": "Maximum lines. If omitted, read 400 lines plus a final tail up to 1 KiB. Pages may be shorter. Continue at next_offset."
                     }
                 },
                 "additionalProperties": false
@@ -613,10 +613,14 @@ enum FilePageError {
 async fn read_file_page(
     mut reader: BufReader<tokio::fs::File>,
     start_line: usize,
-    line_limit: usize,
+    requested_lines: Option<usize>,
+    file_bytes: u64,
     content_budget: usize,
     cancellation: &tokio_util::sync::CancellationToken,
 ) -> Result<FilePage, FilePageError> {
+    let line_limit = requested_lines
+        .unwrap_or(DEFAULT_FILE_READ_LINES)
+        .min(MAX_FILE_READ_LINES);
     let mut content = String::new();
     let mut line_number = 1_usize;
     let mut end_line = start_line.saturating_sub(1);
@@ -684,6 +688,36 @@ async fn read_file_page(
             result = reader.fill_buf() => result.map_err(FilePageError::Io)?.is_empty(),
         };
         eof = at_eof;
+        // Avoid a separate page for a short suffix. Metadata alone cannot
+        // establish EOF. Read at most one byte beyond the expected tail to
+        // detect growth and never clip a line to fit this optional extension.
+        let remaining = file_bytes.saturating_sub(scanned_bytes as u64);
+        if !eof
+            && requested_lines.is_none()
+            && reasons.is_empty()
+            && (1..=DEFAULT_FILE_READ_TAIL_BYTES).contains(&remaining)
+            && remaining <= content_budget.saturating_sub(content.len()) as u64
+            && file_bytes < MAX_FILE_READ_SCAN_BYTES as u64
+        {
+            let mut bytes = Vec::new();
+            let mut tail = reader.take(remaining + 1);
+            let read = tokio::select! {
+                biased;
+                _ = cancellation.cancelled() => return Err(FilePageError::Cancelled),
+                result = tail.read_to_end(&mut bytes) => result.map_err(FilePageError::Io)?,
+            };
+            scanned_bytes += read;
+            if read as u64 == remaining {
+                if let Ok(suffix) = std::str::from_utf8(&bytes) {
+                    let lines = suffix.lines().count();
+                    if selected_lines + lines <= MAX_FILE_READ_LINES {
+                        content.push_str(suffix);
+                        end_line += lines;
+                        eof = true;
+                    }
+                }
+            }
+        }
         if !eof && selected_lines == line_limit && !stopped_after_partial_line {
             reasons.insert("line_limit");
         }
