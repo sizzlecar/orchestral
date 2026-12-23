@@ -1,0 +1,316 @@
+{
+  "scope": "Public A mechanical outcomes only, no rescheduled attempts. Shared failing checks are a sensitivity grouping, not proof of independent sources. Intervals descriptive only. Success metrics are differences, other amounts are ratios relative to each peer.",
+  "registration": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd",
+  "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+  "planned": 20,
+  "per_arm": 70,
+  "groups": [
+    [
+      "completion-match-ranking"
+    ],
+    [
+      "editor-display-column",
+      "history-draft-cursor"
+    ],
+    [
+      "editor-grapheme-backspace",
+      "editor-grapheme-forward"
+    ],
+    [
+      "editor-line-local-delete"
+    ],
+    [
+      "instructions-empty-override",
+      "instructions-worktree-boundary"
+    ],
+    [
+      "instructions-non-git-scope"
+    ],
+    [
+      "instructions-overlap-dedup"
+    ],
+    [
+      "instructions-path-validation"
+    ],
+    [
+      "retry-backoff-cap",
+      "retry-error-classification"
+    ],
+    [
+      "retry-invalid-configuration"
+    ]
+  ],
+  "receipts": {
+    "orch": "75ea32d4edcbd6d39b06052428b2a133f96a5710440901e8cb97a77abda1e04e",
+    "pi": "98770676c6636e5fcf5802a9a495e6f63323178f39cd9e1cb2c23ea5c0b88f3b",
+    "opencode": "c8b476b845627f84ffcc9bf0d95e19e0df9c12188f10af802b00dbdb5bb1c89d"
+  },
+  "collectors": {
+    "a_sensitivity.py": "a8dc1f5f7dd17aae14f98ea704378867f9faeaa928fb6c69f331f2efab8a5ce4",
+    "paired_diagnostics.py": "98549137bf7107282913668b41a36aa5d0706f28fcd55bbac4e8e3d10fdb7590",
+    "command_costs.py": "8ec8d05f82a6326e3ed8ebd6dfd268370b370a40b013b96d6d5c94c1d0e14d85",
+    "score.py": "f36cd43786c21f1dd9a9bfe97bee56f95e3af52fe8f1145f9eb4f769673243fb"
+  },
+  "bootstrap": {
+    "unit": "source within stratum",
+    "seed": 20261223,
+    "draws": 10000,
+    "sources": 10
+  },
+  "peers": {
+    "pi": {
+      "common": 69,
+      "covered_tasks": 14,
+      "sample_size_only": {
+        "p50": true,
+        "p95": false
+      },
+      "wins_ties_losses": [
+        0,
+        13,
+        1
+      ],
+      "metrics": {
+        "pass@1": {
+          "point": -0.014285714285714282,
+          "interval_95": [
+            -0.04999999999999999,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            -0.04285714285714285,
+            0.0
+          ],
+          "by_task_undefined": 0
+        },
+        "pass^3": {
+          "point": -0.04285714285714286,
+          "interval_95": [
+            -0.15,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            -0.12857142857142856,
+            0.0
+          ],
+          "by_task_undefined": 0
+        },
+        "pass@3": {
+          "point": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": true,
+          "by_task_95": [
+            0.0,
+            0.0
+          ],
+          "by_task_undefined": 0
+        },
+        "half": {
+          "point": -0.05714285714285714,
+          "interval_95": [
+            -0.12307692307692306,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            -0.12857142857142856,
+            0.0
+          ],
+          "by_task_undefined": 0
+        },
+        "usd": {
+          "point": 1.2909660273579688,
+          "interval_95": [
+            1.0840896188796776,
+            1.573756299957461
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            1.1042994674215514,
+            1.537772780263885
+          ],
+          "by_task_undefined": 0
+        },
+        "uncached": {
+          "point": 1.0888468870289474,
+          "interval_95": [
+            0.804035319479426,
+            1.5742430150517477
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            0.8353326826264768,
+            1.493289047167148
+          ],
+          "by_task_undefined": 0
+        },
+        "local/p50": {
+          "point": 1.185216633521775,
+          "interval_95": [
+            0.9544115418932341,
+            1.6752770262758032
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            0.9831798256415308,
+            1.5530712605760713
+          ],
+          "by_task_undefined": 0
+        },
+        "local/p95": {
+          "point": 1.0778144587450649,
+          "interval_95": [
+            0.9556891895011427,
+            1.1868273557350735
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            0.9490379725377183,
+            1.3271264915868852
+          ],
+          "by_task_undefined": 0
+        }
+      }
+    },
+    "opencode": {
+      "common": 63,
+      "covered_tasks": 14,
+      "sample_size_only": {
+        "p50": true,
+        "p95": false
+      },
+      "wins_ties_losses": [
+        5,
+        9,
+        0
+      ],
+      "metrics": {
+        "pass@1": {
+          "point": 0.07142857142857141,
+          "interval_95": [
+            0.015384615384615382,
+            0.12857142857142853
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            0.028571428571428564,
+            0.12857142857142853
+          ],
+          "by_task_undefined": 0
+        },
+        "pass^3": {
+          "point": 0.21428571428571427,
+          "interval_95": [
+            0.04615384615384615,
+            0.3857142857142857
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            0.08571428571428572,
+            0.3857142857142857
+          ],
+          "by_task_undefined": 0
+        },
+        "pass@3": {
+          "point": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": true,
+          "by_task_95": [
+            0.0,
+            0.0
+          ],
+          "by_task_undefined": 0
+        },
+        "half": {
+          "point": 0.1285714285714286,
+          "interval_95": [
+            0.04285714285714285,
+            0.23333333333333336
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            0.05714285714285713,
+            0.2285714285714286
+          ],
+          "by_task_undefined": 0
+        },
+        "usd": {
+          "point": 0.5501769968061229,
+          "interval_95": [
+            0.47797570873085354,
+            0.6213733614037391
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            0.4879869612024528,
+            0.6132614034859221
+          ],
+          "by_task_undefined": 0
+        },
+        "uncached": {
+          "point": 0.4653899258094388,
+          "interval_95": [
+            0.40214956771785404,
+            0.5360374337950286
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            0.41384697206376053,
+            0.5223976886945845
+          ],
+          "by_task_undefined": 0
+        },
+        "local/p50": {
+          "point": 0.839958056165416,
+          "interval_95": [
+            0.7546829781636412,
+            1.064966208851101
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            0.748708478459057,
+            1.059119646431615
+          ],
+          "by_task_undefined": 0
+        },
+        "local/p95": {
+          "point": 0.9076641307410538,
+          "interval_95": [
+            0.7872131702091673,
+            1.0396208959077413
+          ],
+          "undefined_draws": 0,
+          "degenerate": false,
+          "by_task_95": [
+            0.7886588544039657,
+            1.1134300098971557
+          ],
+          "by_task_undefined": 0
+        }
+      }
+    }
+  }
+}
