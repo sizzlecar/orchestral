@@ -4,6 +4,7 @@
 //! approval, effect journaling, and cancellation remain Host-owned.
 
 mod file_edit;
+mod parents;
 pub use file_edit::{guarded_file_edit_descriptor, GuardedFileEditExecutor};
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -461,6 +462,7 @@ impl GuardedToolExecutor for GuardedFileWriteExecutor {
 #[derive(Debug, Clone)]
 pub struct GuardedApplyPatchExecutor {
     workspaces: MutationWorkspaceSet,
+    create_parents: bool,
 }
 
 impl GuardedApplyPatchExecutor {
@@ -475,18 +477,58 @@ impl GuardedApplyPatchExecutor {
     {
         Ok(Self {
             workspaces: MutationWorkspaceSet::new(primary, additional)?,
+            create_parents: false,
         })
+    }
+
+    /// Allow Add File to create missing parent directories when the operation
+    /// has exact write authority for each of them. Register with `descriptor`.
+    pub fn with_parent_creation(mut self) -> Self {
+        self.create_parents = true;
+        self
+    }
+
+    /// Match the advertised effects and output schema to this Host's policy.
+    pub fn descriptor(&self, restriction: ToolRestriction) -> ToolDescriptor {
+        let mut descriptor = guarded_apply_patch_descriptor(restriction);
+        if self.create_parents {
+            descriptor
+                .model_schema
+                .description
+                .push_str(" Add File creates missing parent directories.");
+            descriptor.output_schema["properties"]["created_directories"] =
+                json!({"type": "array", "items": {"type": "string"}});
+        }
+        descriptor
     }
 
     pub fn workspace(&self) -> &Path {
         &self.workspaces.primary().root
+    }
+
+    fn summary(&self, parsed: &ParsedPatch, workspace: &MutationWorkspace) -> String {
+        let mut summary = format!(
+            "{} in workspace '{}'",
+            parsed_patch_summary(parsed),
+            workspace.selector
+        );
+        if self.create_parents && parsed.operations.iter().any(|op| {
+            matches!(op, PatchOperation::Add { path, .. } if path.relative().components().count() > 1)
+        }) {
+            summary.push_str(" (including missing parent directories)");
+        }
+        summary
     }
 }
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedApplyPatchExecutor {
     fn model_output_contract(&self) -> Value {
-        super::model_output::contract("mutation")
+        super::model_output::contract(if self.create_parents {
+            "patch-with-parents"
+        } else {
+            "mutation"
+        })
     }
 
     fn project_model_output(&self, invocation: &ToolInvocation, output: &Value) -> Value {
@@ -494,6 +536,9 @@ impl GuardedToolExecutor for GuardedApplyPatchExecutor {
     }
 
     fn planning_contract(&self) -> Value {
+        if self.create_parents {
+            return json!({ "contract": "orchestral.apply-patch-planner/v3" });
+        }
         json!({ "contract": "orchestral.apply-patch-planner/v2" })
     }
 
@@ -517,8 +562,8 @@ impl GuardedToolExecutor for GuardedApplyPatchExecutor {
     fn plan_operation(
         &self,
         invocation: &ToolInvocation,
-        _descriptor: &ToolDescriptor,
-        _effective_policy: &orchestral_core::tool_protocol::EffectiveToolPolicy,
+        descriptor: &ToolDescriptor,
+        effective_policy: &orchestral_core::tool_protocol::EffectiveToolPolicy,
     ) -> Result<ToolOperationPlan, ToolOutcome> {
         let patch = invocation
             .arguments
@@ -553,15 +598,28 @@ impl GuardedToolExecutor for GuardedApplyPatchExecutor {
                 risk = ToolOperationRisk::Destructive;
             }
         }
+        if self.create_parents {
+            if descriptor.output_schema["properties"]
+                .get("created_directories")
+                .is_none()
+            {
+                return Err(rejected(
+                    "patch_descriptor_invalid",
+                    "register the Host's patch descriptor for directory creation",
+                ));
+            }
+            parents::request(
+                &parsed,
+                &workspace.root,
+                effective_policy,
+                &mut required_capabilities,
+            )?;
+        }
         Ok(ToolOperationPlan {
             required_capabilities,
             risk,
             session_approval_scope: None,
-            summary: format!(
-                "{} in workspace '{}'",
-                parsed_patch_summary(&parsed),
-                workspace.selector
-            ),
+            summary: self.summary(&parsed, workspace),
         })
     }
 
@@ -578,11 +636,7 @@ impl GuardedToolExecutor for GuardedApplyPatchExecutor {
         let Ok(workspace) = self.workspaces.select(invocation) else {
             return "Apply a patch to an unknown workspace".to_owned();
         };
-        format!(
-            "{} in workspace '{}'",
-            parsed_patch_summary(&parsed),
-            workspace.selector
-        )
+        self.summary(&parsed, workspace)
     }
 
     async fn execute(&self, execution: GuardedToolExecution) -> ToolOutcome {
@@ -609,8 +663,16 @@ impl GuardedToolExecutor for GuardedApplyPatchExecutor {
             Ok(roots) => roots,
             Err(error) => return error.into_outcome(0),
         };
-        let prepared = match prepare_patch(workspace.dir.as_ref(), &workspace.root, &roots, parsed)
-        {
+        let permissions = self
+            .create_parents
+            .then_some(&execution.operation.required_capabilities);
+        let mut prepared = match prepare_patch(
+            workspace.dir.as_ref(),
+            &workspace.root,
+            &roots,
+            parsed,
+            permissions,
+        ) {
             Ok(prepared) => prepared,
             Err(error) => return error.into_outcome(0),
         };
@@ -621,23 +683,43 @@ impl GuardedToolExecutor for GuardedApplyPatchExecutor {
             return error.into_outcome(0);
         }
 
+        let mut directories = BTreeMap::new();
         let mut output = Vec::with_capacity(prepared.len());
-        for (index, change) in prepared.iter().enumerate() {
+        for (index, change) in prepared.iter_mut().enumerate() {
             if execution.cancellation.is_cancelled() {
+                if index > 0 {
+                    return ToolOutcome::UnknownEffect {
+                        message: format!("patch cancelled after {index} file change(s)"),
+                    };
+                }
                 return ToolOutcome::Cancelled;
             }
-            if let Err(error) = commit_change(change) {
+            if let Err(error) =
+                parents::materialize(change, &mut directories).and_then(|()| commit_change(change))
+            {
+                if !directories.is_empty() {
+                    return ToolOutcome::UnknownEffect {
+                        message: format!(
+                            "patch created {} directory(s), committed {index} file change(s): {}",
+                            directories.len(),
+                            error.message
+                        ),
+                    };
+                }
                 return error.into_outcome(index);
             }
             output.push(change.output());
         }
+        let mut result = json!({
+            "workspace": workspace.selector,
+            "changed_files": output.len(),
+            "changes": output,
+        });
+        if !directories.is_empty() {
+            result["created_directories"] = json!(directories.keys().collect::<Vec<_>>());
+        }
         ToolOutcome::Completed {
-            output: json!({
-                "workspace": workspace.selector,
-                "changed_files": output.len(),
-                "changes": output,
-            })
-            .into(),
+            output: result.into(),
         }
     }
 }
@@ -959,6 +1041,7 @@ enum PreparedChange {
     Add {
         path: PatchPath,
         target: CapabilityTarget,
+        missing: PathBuf,
         after: Vec<u8>,
     },
     Update {
@@ -1038,20 +1121,29 @@ fn prepare_patch(
     workspace: &Path,
     roots: &EffectiveRoots,
     patch: ParsedPatch,
+    permissions: Option<&CapabilityRequest>,
 ) -> Result<Vec<PreparedChange>, MutationError> {
     let mut prepared = Vec::with_capacity(patch.operations.len());
     for operation in patch.operations {
         let path = operation.path();
-        let target = resolve_target(workspace_dir, workspace, roots, path)?;
+        let allow = if matches!(operation, PatchOperation::Add { .. }) {
+            permissions
+        } else {
+            None
+        };
+        let (target, missing) = resolve_patch_target(workspace_dir, workspace, roots, path, allow)?;
         let change = match operation {
             PatchOperation::Add { path, content } => {
-                require_absent_file(&target)?;
+                if missing.as_os_str().is_empty() {
+                    require_absent_file(&target)?;
+                }
                 if content.len() > MAX_RESULTING_FILE_BYTES {
                     return Err(file_too_large(path.display(), content.len()));
                 }
                 PreparedChange::Add {
                     path,
                     target,
+                    missing,
                     after: content.into_bytes(),
                 }
             }
@@ -1106,6 +1198,9 @@ fn recheck_preconditions(prepared: &[PreparedChange]) -> Result<(), MutationErro
     for change in prepared {
         let target = change.target();
         match change {
+            PreparedChange::Add { missing, .. } if !missing.as_os_str().is_empty() => {
+                parents::require_still_missing(target, missing)?;
+            }
             PreparedChange::Add { .. } => require_absent_file(target)?,
             PreparedChange::Update { before, .. } | PreparedChange::Delete { before, .. } => {
                 let (current, _) = read_regular_text(target)?;
@@ -1127,6 +1222,16 @@ fn resolve_target(
     roots: &EffectiveRoots,
     path: &PatchPath,
 ) -> Result<CapabilityTarget, MutationError> {
+    resolve_patch_target(workspace_dir, workspace, roots, path, None).map(|(target, _)| target)
+}
+
+fn resolve_patch_target(
+    workspace_dir: &Dir,
+    workspace: &Path,
+    roots: &EffectiveRoots,
+    path: &PatchPath,
+    permissions: Option<&CapabilityRequest>,
+) -> Result<(CapabilityTarget, PathBuf), MutationError> {
     let relative = path.relative();
     let name = relative
         .file_name()
@@ -1139,42 +1244,58 @@ fn resolve_target(
         MutationError::rejected("patch_path_invalid", "patch target has no parent directory")
     })?;
     roots.authorize(&workspace.join(parent_relative))?;
-    let parent = open_parent_dir_no_symlinks(workspace_dir, parent_relative, path.display())?;
-    match parent.symlink_metadata(&name) {
-        Ok(metadata) if metadata.is_symlink() => {
-            return Err(MutationError::rejected(
-                "patch_path_escape",
-                format!("patch target '{}' is a symbolic link", path.display()),
-            ))
-        }
-        Ok(_) => {}
-        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
-        Err(error) => {
-            return Err(MutationError::failed(
-                "patch_metadata_failed",
-                format!("inspect '{}': {error}", path.display()),
-            ))
+    let (parent, missing) =
+        open_parent_dir_no_symlinks(workspace_dir, parent_relative, path.display())?;
+    if !missing.as_os_str().is_empty() {
+        parents::authorize(
+            workspace,
+            parent_relative,
+            &missing,
+            path.display(),
+            roots,
+            permissions,
+        )?;
+    } else {
+        match parent.symlink_metadata(&name) {
+            Ok(metadata) if metadata.is_symlink() => {
+                return Err(MutationError::rejected(
+                    "patch_path_escape",
+                    format!("patch target '{}' is a symbolic link", path.display()),
+                ))
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => {
+                return Err(MutationError::failed(
+                    "patch_metadata_failed",
+                    format!("inspect '{}': {error}", path.display()),
+                ))
+            }
         }
     }
-    Ok(CapabilityTarget {
-        parent,
-        name,
-        display: path.display().to_owned(),
-    })
+    Ok((
+        CapabilityTarget {
+            parent,
+            name,
+            display: path.display().to_owned(),
+        },
+        missing,
+    ))
 }
 
 fn open_parent_dir_no_symlinks(
     workspace_dir: &Dir,
     parent_relative: &Path,
     display: &str,
-) -> Result<Dir, MutationError> {
+) -> Result<(Dir, PathBuf), MutationError> {
     let mut parent = workspace_dir.try_clone().map_err(|error| {
         MutationError::failed(
             "patch_workspace_failed",
             format!("clone workspace directory capability: {error}"),
         )
     })?;
-    for component in parent_relative.components() {
+    let mut components = parent_relative.components();
+    while let Some(component) = components.next() {
         let component = component.as_os_str();
         match parent.symlink_metadata(component) {
             Ok(metadata) if metadata.is_symlink() => {
@@ -1191,10 +1312,7 @@ fn open_parent_dir_no_symlinks(
             }
             Ok(_) => {}
             Err(error) if error.kind() == io::ErrorKind::NotFound => {
-                return Err(MutationError::rejected(
-                    "patch_parent_missing",
-                    format!("parent directory for '{display}' does not exist"),
-                ))
+                return Ok((parent, Path::new(component).join(components.as_path())))
             }
             Err(error) => {
                 return Err(MutationError::failed(
@@ -1203,14 +1321,14 @@ fn open_parent_dir_no_symlinks(
                 ))
             }
         }
-        parent = parent.open_dir(component).map_err(|error| {
+        parent = parents::open(&parent, Path::new(component)).map_err(|error| {
             MutationError::rejected(
                 "patch_path_escape",
                 format!("open parent directory for '{display}' safely: {error}"),
             )
         })?;
     }
-    Ok(parent)
+    Ok((parent, PathBuf::new()))
 }
 
 fn require_absent_file(target: &CapabilityTarget) -> Result<(), MutationError> {
@@ -1289,7 +1407,20 @@ fn read_regular_text(target: &CapabilityTarget) -> Result<(Vec<u8>, Permissions)
 
 fn commit_change(change: &PreparedChange) -> Result<(), MutationError> {
     match change {
-        PreparedChange::Add { target, after, .. } => atomic_write(target, after, None, true),
+        PreparedChange::Add {
+            target,
+            after,
+            missing,
+            ..
+        } => {
+            if !missing.as_os_str().is_empty() {
+                return Err(MutationError::rejected(
+                    "patch_parent_missing",
+                    "unresolved patch parent",
+                ));
+            }
+            atomic_write(target, after, None, true)
+        }
         PreparedChange::Update {
             target,
             after,
@@ -1584,7 +1715,7 @@ mod tests {
             "*** Begin Patch\n*** Add File: nested/created.txt\n+inside capability\n*** End Patch",
         )
         .unwrap();
-        let prepared = prepare_patch(&workspace_dir, &root, &roots, patch).unwrap();
+        let prepared = prepare_patch(&workspace_dir, &root, &roots, patch, None).unwrap();
 
         std::fs::rename(root.join("nested"), root.join("detached")).unwrap();
         std::os::unix::fs::symlink(&outside, root.join("nested")).unwrap();
