@@ -1715,3 +1715,9 @@ python3 -B a_argument_costs.py "$root" "$original" "$replacement_root" "$amendme
   "$review/private-index.json" ../reports/2026-12-23-a-panel.json \
   ../reports/2026-12-23-a-request-mix.json ../reports/2026-12-23-a-wait-paths.json "$new_report"
 ```
+
+### 带工作目录历史的单步对照登记
+
+[计划](../../testing/orchestral-coding-eval/reports/2026-12-23-directory-history-registered.json)使用 `f60bc80` 的原生工具和系统指令。唯一变量为 `exec_command.workdir` 的说明，提示仅有一个工作区且在根目录执行时可省略目录，子目录或多工作区时需指定。每个场景的先前调用均显式指定目录。四项根目录调用中两项从子目录切回，另设进入子目录和选择第二工作区两个对照。均使用合成路径、命令和结果，不执行提议。
+
+每项每端 5 次，共 60 次决策，上限 0.40 美元，每次最多输出 2,048 token。根目录场景正确省略至少 16/20 且净增至少 4 次，四项合计输出至少下降 10%，包含推理和失败。各题命令和路径同时正确的次数均不得下降，两项非根目录对照要求各 5/5，总估算费用不能增加。未完成计量时不判断通过。离线输入重建两次一致，目录相关测试 4 项通过。复算用 `python -B -m directory_history "$settings" "$config" "$new_directory"`，默认不调用模型。
