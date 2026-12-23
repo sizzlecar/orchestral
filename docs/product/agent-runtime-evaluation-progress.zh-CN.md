@@ -1038,3 +1038,29 @@ python3 -B d_review_findings.py "$root" "$registration" "$continuation" \
   ../reports/2026-12-23-d-collection.json "$archive" \
   ../reports/2026-12-23-d-review-first-pass.json "$new_summary"
 ```
+
+### 命令启动参数的完整对照与撤回
+
+[预先登记](../../testing/orchestral-coding-eval/reports/2026-12-23-exit-policy-registered.json)的 4 道开发题、每题 5 次，使用 GPT-6 Luna medium。[80 次记录](../../testing/orchestral-coding-eval/reports/2026-12-23-exit-policy-reconciled.json)与 731 笔模型请求对账，合计估算 0.301605755 美元。以下分母使用通过独立测试且按时交付的机械初筛次数，[费用](../../testing/orchestral-coding-eval/reports/2026-12-23-exit-policy-costs.json)包含失败支出。[直接验证](../../testing/orchestral-coding-eval/reports/2026-12-23-exit-policy-audit.json)要求在原生记录中识别出编辑后执行的成功目标检查，混合命令及部分失败的整包命令另行复查。
+
+| 客户端 | 初筛交付 | 请求数 | 纯等待请求 | 每次初筛交付估算美元 | 直接验证 |
+|---|---:|---:|---:|---:|---:|
+| 撤掉启动参数改动的对照 | 17/20 | 182 | 37 | 0.003938 | 17/17 |
+| Orch `2b4ec8c` | 16/20 | 182 | 38 | 0.004362 | 15/16 |
+| Pi | 19/20 | 150 | — | 0.002707 | 17/19 |
+| OpenCode | 16/20 | 217 | — | 0.007090 | 16/16 |
+
+两版 Orch 启动后仍在运行的命令均为 35 个。候选[单位费用比](../../testing/orchestral-coding-eval/reports/2026-12-23-exit-policy-pairs.json)为 1.1075，按题重采样的 95% 区间为 1.0210 至 1.2917。共同交付的 14 对中位用时为 60.200 和 53.253 秒，样本不足。未达到费用至少下降 10%、交付和验证覆盖均不降低的要求，撤回 `66f8519`。保留后续沙箱缓存改动，命令规划契约更新到 v11。
+
+80 份补丁均通过独立验收。7 次用尽请求，另有 5 次超时。Orch 候选在上下文历史优先级题有 3 次未交付。第 1 和 3 次用尽请求，最后一笔都用于 Git 检查。第 5 次在整包测试失败后单独执行了相关测试，最终超时。换行修复第 5 次也在整包测试失败后重测时超时。该实验版本早于 `7efbe96`，尚未验证保留最后一步能挽回多少完整任务。工具结果标识题的 Orch 第 4 次、Pi 第 3 和 5 次均准确说明整包测试 6 项通过、2 项因环境拒绝操作失败，保留原自动验证口径。
+
+用登记时的开发目录和私有账本离线复算。在对应 agents 目录运行以下命令，输出复核材料的路径须为空。
+
+```sh
+python3 -B a_receipts.py "$root" "$registration" "$ledger" > "$reconciled"
+python3 -B repair_costs.py "$root" "$registration" "$ledger"
+python3 -B paired_diagnostics.py "$reconciled"
+python3 -B repair_review.py "$root" "$registration" "$ledger" "$new_review"
+```
+
+本次外层代理限制为每轮 12 次模型请求，工作区生成器给 Orch 配置的步数上限为 32。因此即使换用保留最后一步的机制，也不会在该配置的第 12 步触发。保持已登记的三方实测配置，后续将宿主已知预算与外部截断分别验证。撤回后运行时库、工具执行和统一进程测试合计 283 项通过，依赖私有会话日志的测量跳过 1 项。格式和严格 Clippy 通过。
