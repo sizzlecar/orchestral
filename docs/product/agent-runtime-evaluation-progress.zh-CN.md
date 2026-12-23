@@ -4,6 +4,12 @@
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a` 产品代码、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 次采集已结束。A 组自动通过分别为 97、100、90 次，每家共 100 次。Orch 相对 Pi 每成功费用高 30.0%，共同成功中位耗时高 15.7%。B 组有待判轮次，D 组的约束和正确性复核未完成。0.6.0 只做过[发布演练](#候选版本与发布准备)。
 
+## 12 月 24 日 05 时 31 分 · 第二轮 A 组完成十五题
+
+[首轮](../../testing/orchestral-coding-eval/reports/2026-12-24-a-pre-fifteen-costs.json)和[第二轮](../../testing/orchestral-coding-eval/reports/2026-12-24-a-post-fifteen-costs.json)的相同 15 题各收齐 225 次。Orch 两轮自动通过均为 74/75，Pi 均为 75/75，OpenCode 从 68/75 到 73/75。Orch 每成功一次相对 Pi 的估算费用从高 20.7% 变为高 30.9%，未缓存输入从高 2.5% 变为高 9.9%。共同成功耗时中位数从高 14.1% 变为高 12.1%。第二轮对 OpenCode 的估算费用低 40.4%，中位耗时低 16.3%。低优先级离线工作有重叠，耗时作观察。两轮的请求费用、验证数据各复算两遍，待完成内容和约束复核。
+
+第二轮第 15 题 Orch 5/5，两次使用全部 12 笔模型请求，均交付并通过独立验证。两次都执行了整包测试，报告绑定本地 HTTP 端口失败。第 4 次在整包失败后，先后对两个二进制目标运行同一测试，分别退出 101、退出 0 但运行零项。随后读取入口文件，改为库测试后实际通过一项。OpenCode 第 2 次第 5 笔响应达到 2,048 输出 token，工具调用中止，未交付。第 3 次独立验证未通过。保留两次失败。第二轮前 15 题 Orch 的 562 笔请求有 84 笔仅查询进程状态，占与 Pi 总估算费用差的 42.8%。冻结程序未使用后续会话读写改动。
+
 ## 12 月 24 日 05 时 09 分 · 第二轮 A 组完成十四题
 
 按同一批 14 题、每家每题 5 次复算[首轮费用](../../testing/orchestral-coding-eval/reports/2026-12-24-a-pre-fourteen-costs.json)和[第二轮费用](../../testing/orchestral-coding-eval/reports/2026-12-24-a-post-fourteen-costs.json)。两轮 Orch 自动通过均为 69/70，Pi 均为 70/70，OpenCode 从 64/70 到 70/70。第二轮相对 OpenCode 每成功一次的估算费用低 39.4%，共同成功耗时中位数低 16.5%。内容与约束仍待复核。
@@ -2599,3 +2605,5 @@ Orch 的 19 次尝试在收到端口错误后还有 71 笔模型请求，其中 
 两版使用同一份 `session_projection.rs`，设置 `ORCH_PROJECTION_TRACES` 指向同一私有文件清单，运行 `cargo test --offline --locked -p orchestral-agent-journal-fs --test session_projection -- --ignored --exact replay_session_projection --nocapture`。计时从读文件开始，含校验和组装上下文，排除输出比对。本机同时进行 A 组测量，数字仅用于定位本地开销，不能推算 Agent 端到端收益。
 
 三项新增保护测试各 5/5。核心库 106、文件日志 11、运行时库 266、Generic Agent 89、受控检查 31、会话回查 4 项通过。另执行了默认忽略的私有日志追加、投影和重复读取三项，未重跑五项需要单独数据的工具输出及搜索投影回放。工作区格式和三包全目标严格 Clippy 通过。
+
+`9f1e61c` 的 [C 组复测](../../testing/orchestral-coding-eval/reports/2026-12-24-session-projection-replays.json)完成 60/60，逐条核对 12 题的 5 个重复号和 95 份具名日志，含压缩后重启、回查授权和未知副作用保护。运行前后核对 15 个关联源文件摘要。
