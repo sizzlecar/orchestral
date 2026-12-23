@@ -15,7 +15,7 @@ from phase_report import validate_lock
 from qualify_terminal import oracle_exit, tree_hash
 from terminal_schedule import HERE, fingerprint, sha256, sources, validate
 from terminal_trials import write
-from verifier_cache import ARCHIVES, wheel_manifest
+from verifier_cache import verifier_downloads
 from verifier_evidence import verifier_evidence
 
 # Oracle-only transport, separate from the verifier cache and all client runs.
@@ -92,7 +92,7 @@ def amended(original, key, cache):
         raise ValueError("unexpected runtime or harness change")
     inventory["sources"] = current
     updated["verifier_transport"] = {
-        "files": {**ARCHIVES, **wheel_manifest()},
+        "files": verifier_downloads(),
         "module_sha256": current["verifier_cache.py"],
     }
     for task in inventory["qualified"].values():
@@ -100,7 +100,7 @@ def amended(original, key, cache):
     # Deterministic per original trial and cache so a second invocation cannot
     # produce new identities for the same replacement.
     nonce = hashlib.sha256(
-        json.dumps([key, current, wheel_manifest()], sort_keys=True).encode()
+        json.dumps([key, current, verifier_downloads()], sort_keys=True).encode()
     ).hexdigest()
     updated["nonce"] = nonce[:32]
     validate(updated)

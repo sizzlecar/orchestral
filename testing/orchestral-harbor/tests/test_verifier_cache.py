@@ -1,4 +1,6 @@
 import hashlib
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -39,18 +41,50 @@ class CacheTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(cache.wheel_manifest()), 24)
         (self.root / "wheels").mkdir()
         expected = {"wheels/check.whl": hashlib.sha256(b"locked").hexdigest()}
+        installer = {"uv-installer.sh": hashlib.sha256(b"release").hexdigest()}
         with (
             patch.object(cache, "ARCHIVES", {}),
+            patch.object(cache, "INSTALLER", installer),
             patch.object(cache, "wheel_manifest", return_value=expected),
         ):
             with self.assertRaises(ValueError):
                 cache.verify_cache(self.root)
             path = self.root / "wheels/check.whl"
             path.write_bytes(b"locked")
-            self.assertEqual(cache.verify_cache(self.root), expected)
+            with self.assertRaises(ValueError):
+                cache.verify_cache(self.root)
+            script = self.root / "uv-installer.sh"
+            script.write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                cache.verify_cache(self.root)
+            script.write_bytes(b"release")
+            self.assertEqual(cache.verify_cache(self.root), expected | installer)
             path.write_bytes(b"wrong")
             with self.assertRaises(ValueError):
                 cache.verify_cache(self.root)
+
+    def test_only_the_pinned_installer_is_mirrored(self):
+        mirror = self.root / "curl"
+        mirror.write_text(cache.CURL_MIRROR)
+        mirror.chmod(0o755)
+        script = self.root / "uv-installer.sh"
+        script.write_bytes(b"release")
+
+        def download(url):
+            return subprocess.run(
+                ["curl", "-q", "--proto", "=file", "-LsSf", url],
+                env={**os.environ, "PATH": f"{self.root}:/usr/bin:/bin"},
+                check=False,
+                capture_output=True,
+                timeout=5,
+            )
+
+        url = "https://astral.sh/uv/0.9.5/install.sh"
+        self.assertEqual(download(url).stdout, script.read_bytes())
+        self.assertEqual(download(mirror.as_uri()).stdout, mirror.read_bytes())
+        self.assertNotEqual(download(url + "?different").returncode, 0)
+        script.unlink()
+        self.assertNotEqual(download(url).returncode, 0)
 
     def test_every_lock_is_resolvable_on_both_worker_interpreters(self):
         releases = Path(cache.__file__).parent / "verifier-releases"
@@ -79,18 +113,25 @@ class CacheTests(unittest.IsolatedAsyncioTestCase):
         instance.wheels = True
         instance.cache = self.root
         instance.environment = AsyncMock()
+        instance.environment.exec.return_value.return_code = 0
+        instance.environment.exec.return_value.stdout = "/usr/bin:/bin"
 
         async def capture(source_path, target_path):
-            self.assertEqual(source_path.read_text(), "no-index = true\n")
+            if source_path.name == "curl":
+                self.assertTrue(source_path.stat().st_mode & 0o001)
+                self.assertEqual(source_path.read_text(), cache.CURL_MIRROR)
+            else:
+                self.assertEqual(source_path.read_text(), "no-index = true\n")
             self.assertTrue(source_path.stat().st_mode & 0o004)
             target = instance.environment.upload_dir.call_args.kwargs["target_dir"]
-            self.assertEqual(target_path, target + "/uv.toml")
+            self.assertEqual(target_path, target + "/" + source_path.name)
 
         instance.environment.upload_file.side_effect = capture
 
         async def check():
             target = instance.environment.upload_dir.call_args.kwargs["target_dir"]
-            instance.environment.upload_file.assert_awaited_once()
+            self.assertEqual(instance.environment.upload_file.await_count, 2)
+            self.assertEqual(instance.override_env["PATH"], target + ":/usr/bin:/bin")
             self.assertEqual(
                 instance.override_env["UV_CONFIG_FILE"], target + "/uv.toml"
             )
@@ -105,6 +146,19 @@ class CacheTests(unittest.IsolatedAsyncioTestCase):
 
         with patch.object(Verifier, "verify", side_effect=check):
             self.assertEqual(await instance.verify(), "verified")
+        self.assertEqual(instance.override_env, {})
+
+    async def test_missing_executable_fails_before_verification(self):
+        instance = object.__new__(cache.CachedDownloads)
+        instance.override_env = {}
+        instance.wheels = True
+        instance.cache = self.root
+        instance.environment = AsyncMock()
+        instance.environment.exec.return_value.return_code = 1
+        with patch.object(Verifier, "verify") as upstream:
+            with self.assertRaises(ValueError):
+                await instance.verify()
+            upstream.assert_not_awaited()
         self.assertEqual(instance.override_env, {})
 
     async def test_config_upload_failure_cannot_fall_back_to_the_registry(self):

@@ -293,6 +293,8 @@ PY
 The replacement worker uses the same images, CPU and memory limits, client distribution and task definitions. In a separate private worker root, prepare the two verified release archives described above. From the Harbor adapter directory, add the pinned AArch64 wheels to that cache and compare against the published manifest. The four files retain the selected PyPI digests from the resolved platform locks. No source builds or unpinned downloads are accepted.
 
 ```bash
+curl -fsSL https://astral.sh/uv/0.9.5/install.sh -o "$CACHE/uv-installer.sh"
+echo "8402ab80d2ef54d7044a71ea4e4e1e8db3b20c87c7bffbc30bff59f1e80ebbd5  $CACHE/uv-installer.sh" | sha256sum -c -
 "$PY" -B verifier_wheels.py "$CACHE/wheels" \
   --target verifier-releases/base.txt 13 36 \
   --target verifier-releases/http.txt 13 36 \
@@ -304,7 +306,7 @@ The replacement worker uses the same images, CPU and memory limits, client distr
 cmp verifier-wheels.json "$WORK/wheel-digests.json"
 ```
 
-The installer receives an isolated copy after agent execution. The original test script still controls package selection, runs pytest and assigns the reward. No extra directory is mounted for a client. Run the following on the new worker with the original metering sources frozen at the registered revision. The first invocation uses the local Oracle with no model calls. Repeating it without the flag checks the receipts without starting more containers.
+The installer digest matches the upstream 0.9.5 release asset. After the agent exits, only the verifier receives a private copy and a curl wrapper. The wrapper sends the exact pinned installer URL to that file and preserves curl options and exit status. Every other URL is passed through unchanged. The original test script controls package selection, runs pytest and assigns the reward. No extra directory is mounted for a client. Run the following on the new worker with the original metering sources frozen at the registered revision. The first invocation uses the local Oracle with no model calls. Repeating it without the flag checks the receipts without starting more containers.
 
 ```bash
 .venv/bin/python -B "$H/terminal_controls.py" "$ORIGINAL/plan-$KEY.json" "$CACHE" "$CONTROLS" "$KEY" --live
