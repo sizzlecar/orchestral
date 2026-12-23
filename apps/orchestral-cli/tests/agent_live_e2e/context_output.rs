@@ -1,6 +1,62 @@
 use super::*;
 
 #[test]
+fn omitted_command_directory_does_not_inherit_the_previous_launch() {
+    let _guard = local_e2e_guard();
+    for additional in [false, true] {
+        let workspace = TestWorkspace::new("command-directory");
+        let other = TestWorkspace::new("command-secondary");
+        fs::create_dir_all(workspace.path("web")).unwrap();
+        fs::write(workspace.path("marker"), "primary").unwrap();
+        fs::write(workspace.path("web/marker"), "nested").unwrap();
+        fs::write(other.path("marker"), "secondary").unwrap();
+        let path = if additional {
+            fs::canonicalize(&other.root).unwrap()
+        } else {
+            "web".into()
+        };
+        let (endpoint, server) = spawn_fixture_http_server(vec![
+            Box::new(move |_| {
+                openai_tool_response(
+                    "explicit",
+                    "exec_command",
+                    json!({"cmd":"cat marker","workdir":path}),
+                )
+            }),
+            Box::new(move |request| {
+                let results = model_tool_result_envelopes(&request.body);
+                assert_eq!(results[0]["result"]["exit_code"], 0, "{results:?}");
+                assert_eq!(
+                    results[0]["result"]["stdout"],
+                    if additional { "secondary" } else { "nested" }
+                );
+                openai_tool_response("default", "exec_command", json!({"cmd":"cat marker"}))
+            }),
+            Box::new(|request| {
+                let results = model_tool_result_envelopes(&request.body);
+                assert_eq!(results[1]["result"]["exit_code"], 0, "{results:?}");
+                assert_eq!(results[1]["result"]["stdout"], "primary");
+                openai_text_response("done")
+            }),
+        ]);
+        workspace.configure_local_openai(&endpoint);
+        let mut command = local_default_agent_command(
+            &workspace,
+            "directory-default",
+            "Read the two markers.",
+            true,
+            true,
+        );
+        if additional {
+            command.arg("--add-dir").arg(&other.root);
+        }
+        let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+        assert!(output.status.success(), "{}", output.stderr_text());
+        assert_eq!(server.join().unwrap().len(), 3);
+    }
+}
+
+#[test]
 #[ignore = "runtime evaluation requires ripgrep in PATH"]
 fn search_without_explicit_paths_reads_the_workspace_without_polling() {
     let _guard = local_e2e_guard();
