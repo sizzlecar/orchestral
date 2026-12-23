@@ -1,0 +1,526 @@
+{
+  "0ef7921eb5f1bd85caf2b15154922e69754e5c510066926263d3e308d879242c": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "left_only_success"
+      ],
+      "right_only": [
+        "right_only_success"
+      ],
+      "both": [
+        "both_success"
+      ],
+      "neither": [
+        "both_failed"
+      ],
+      "missing_left": [
+        "left_missing"
+      ],
+      "missing_right": [
+        "right_missing"
+      ],
+      "left_p50": [
+        "median_elapsed_ms",
+        "left"
+      ],
+      "right_p50": [
+        "median_elapsed_ms",
+        "right"
+      ]
+    }
+  },
+  "3477c92beb263cd5b20fede44f504615ede66ac7d8bb07f2ce45cabc0fae689e": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "counts",
+        "left_only_success"
+      ],
+      "right_only": [
+        "counts",
+        "right_only_success"
+      ],
+      "both": [
+        "counts",
+        "both_success"
+      ],
+      "neither": [
+        "counts",
+        "both_failed"
+      ],
+      "missing_left": [
+        "counts",
+        "left_missing"
+      ],
+      "missing_right": [
+        "counts",
+        "right_missing"
+      ],
+      "left_p50": [
+        "common_success_elapsed_ms_median",
+        "left"
+      ],
+      "right_p50": [
+        "common_success_elapsed_ms_median",
+        "right"
+      ]
+    }
+  },
+  "65528452ec349fc54b4a2cb534f9bfd273a0e4a398ee1d87d07dc22fbb1948c2": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "left_only_success"
+      ],
+      "right_only": [
+        "right_only_success"
+      ],
+      "both": [
+        "both_success"
+      ],
+      "neither": [
+        "both_failed"
+      ],
+      "missing_left": [
+        "left_missing"
+      ],
+      "missing_right": [
+        "right_missing"
+      ],
+      "left_p50": [
+        "left_common_success_total_elapsed_ms_median"
+      ],
+      "right_p50": [
+        "right_common_success_total_elapsed_ms_median"
+      ]
+    }
+  },
+  "6e4c2833a81d2653425f06069f2c2a6c82a92e219919a45c6ba914a8c78bf8f4": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "left_only_succeeded"
+      ],
+      "right_only": [
+        "right_only_succeeded"
+      ],
+      "both": [
+        "both_succeeded"
+      ],
+      "neither": [
+        "both_failed"
+      ],
+      "missing_left": [
+        "left_missing_attempts"
+      ],
+      "missing_right": [
+        "right_missing_attempts"
+      ],
+      "left_p50": [
+        "left_total_median_ms"
+      ],
+      "right_p50": [
+        "right_total_median_ms"
+      ]
+    }
+  },
+  "7171173c11310c1e5b3d6eed1d1e92d1bc30e85e88640865538ee09c3b130e58": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "left_only_success"
+      ],
+      "right_only": [
+        "right_only_success"
+      ],
+      "both": [
+        "both_success"
+      ],
+      "neither": [
+        "both_failed"
+      ],
+      "missing_left": [
+        "missing_attempts",
+        "left"
+      ],
+      "missing_right": [
+        "missing_attempts",
+        "right"
+      ],
+      "left_p50": [
+        "common_success_total_elapsed_ms_median",
+        "left"
+      ],
+      "right_p50": [
+        "common_success_total_elapsed_ms_median",
+        "right"
+      ]
+    }
+  },
+  "7d6ccbe8930f51db47dc3ed5574212adc0675eb3242918e5d3d9d84a793da5e0": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "left_only_success"
+      ],
+      "right_only": [
+        "right_only_success"
+      ],
+      "both": [
+        "both_success"
+      ],
+      "neither": [
+        "both_failed"
+      ],
+      "missing_left": [
+        "missing_left"
+      ],
+      "missing_right": [
+        "missing_right"
+      ],
+      "left_p50": [
+        "common_success_elapsed_median_ms",
+        "left"
+      ],
+      "right_p50": [
+        "common_success_elapsed_median_ms",
+        "right"
+      ]
+    }
+  },
+  "8d77cbb9278989744e19055ef5a5168be2ca73a3920b23751521a5470df5285c": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "left_only_success"
+      ],
+      "right_only": [
+        "right_only_success"
+      ],
+      "both": [
+        "both_success"
+      ],
+      "neither": [
+        "both_failed"
+      ],
+      "missing_left": [
+        "left_missing"
+      ],
+      "missing_right": [
+        "right_missing"
+      ],
+      "left_p50": [
+        "left_common_success_elapsed_ms_median"
+      ],
+      "right_p50": [
+        "right_common_success_elapsed_ms_median"
+      ]
+    }
+  },
+  "975fbdb1633b55c9140481d9b5b260832e89935d5fcf9bf4eeb93cde8a301ba5": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "only_left_success"
+      ],
+      "right_only": [
+        "only_right_success"
+      ],
+      "both": [
+        "both_success"
+      ],
+      "neither": [
+        "both_failed"
+      ],
+      "missing_left": [
+        "missing",
+        "left"
+      ],
+      "missing_right": [
+        "missing",
+        "right"
+      ],
+      "left_p50": [
+        "common_success_elapsed_ms_median",
+        "left_elapsed_ms"
+      ],
+      "right_p50": [
+        "common_success_elapsed_ms_median",
+        "right_elapsed_ms"
+      ]
+    }
+  },
+  "b05ea4c2dd48be5fd022b2e6ceb269bc72afc6d9dfc2c6c7e44e26717449dce0": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "common",
+        "left_only_success"
+      ],
+      "right_only": [
+        "common",
+        "right_only_success"
+      ],
+      "both": [
+        "common",
+        "both_success"
+      ],
+      "neither": [
+        "common",
+        "both_failed"
+      ],
+      "missing_left": [
+        "missing",
+        "left"
+      ],
+      "missing_right": [
+        "missing",
+        "right"
+      ],
+      "left_p50": [
+        "common_success_total_elapsed_ms_median",
+        "left"
+      ],
+      "right_p50": [
+        "common_success_total_elapsed_ms_median",
+        "right"
+      ]
+    }
+  },
+  "b98d6b019a3de6132f0d041def8a8f7f181147e8df798c4591c6e2a9ad1f5cdc": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "only_left_success"
+      ],
+      "right_only": [
+        "only_right_success"
+      ],
+      "both": [
+        "both_success"
+      ],
+      "neither": [
+        "both_failed"
+      ],
+      "missing_left": [
+        "left_missing"
+      ],
+      "missing_right": [
+        "right_missing"
+      ],
+      "left_p50": [
+        "common_success_total_elapsed_median_ms",
+        "left"
+      ],
+      "right_p50": [
+        "common_success_total_elapsed_median_ms",
+        "right"
+      ]
+    }
+  },
+  "b9db448dcc6c8087cc51f631f48bc409529acd2b231fae02ec59ed8e9055a73f": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "left_only_success"
+      ],
+      "right_only": [
+        "right_only_success"
+      ],
+      "both": [
+        "both_success"
+      ],
+      "neither": [
+        "both_failed"
+      ],
+      "missing_left": [
+        "left_missing"
+      ],
+      "missing_right": [
+        "right_missing"
+      ],
+      "left_p50": [
+        "common_success_total_elapsed_ms_median",
+        "left"
+      ],
+      "right_p50": [
+        "common_success_total_elapsed_ms_median",
+        "right"
+      ]
+    }
+  },
+  "bed3e05de3e950426a78d721b9d6d0b636c8284693bc6bba5fad26e3bdcb5b3d": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "left_only_success"
+      ],
+      "right_only": [
+        "right_only_success"
+      ],
+      "both": [
+        "both_success"
+      ],
+      "neither": [
+        "both_failed"
+      ],
+      "missing_left": [
+        "left_missing"
+      ],
+      "missing_right": [
+        "right_missing"
+      ],
+      "left_p50": [
+        "common_success_median_total_elapsed_ms",
+        "left"
+      ],
+      "right_p50": [
+        "common_success_median_total_elapsed_ms",
+        "right"
+      ]
+    }
+  },
+  "d29eed45b0f6556293f8d030a1fa682a669b21c864e7b9b1aa9487c48c8c2e06": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "only_left_success"
+      ],
+      "right_only": [
+        "only_right_success"
+      ],
+      "both": [
+        "both_success"
+      ],
+      "neither": [
+        "both_failed"
+      ],
+      "missing_left": [
+        "left_missing"
+      ],
+      "missing_right": [
+        "right_missing"
+      ],
+      "left_p50": [
+        "left_common_success_median_elapsed_ms"
+      ],
+      "right_p50": [
+        "right_common_success_median_elapsed_ms"
+      ]
+    }
+  },
+  "d2f2fcc55a2a2720db26599747ec737bc7aad73ec8723b9ca8c75ed5b261a6ac": {
+    "args": [
+      "--left",
+      "{left}",
+      "--right",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "counts",
+        "left_only_success"
+      ],
+      "right_only": [
+        "counts",
+        "right_only_success"
+      ],
+      "both": [
+        "counts",
+        "both_success"
+      ],
+      "neither": [
+        "counts",
+        "both_failed"
+      ],
+      "missing_left": [
+        "counts",
+        "left_missing"
+      ],
+      "missing_right": [
+        "counts",
+        "right_missing"
+      ],
+      "left_p50": [
+        "common_success_elapsed_ms_median",
+        "left"
+      ],
+      "right_p50": [
+        "common_success_elapsed_ms_median",
+        "right"
+      ]
+    }
+  },
+  "e461adfd00217a412ce6860a2af379ffba9401b9c8a81f2af142376d781a09bc": {
+    "args": [
+      "{left}",
+      "{right}"
+    ],
+    "fields": {
+      "left_only": [
+        "left_only_success"
+      ],
+      "right_only": [
+        "right_only_success"
+      ],
+      "both": [
+        "both_success"
+      ],
+      "neither": [
+        "both_failed"
+      ],
+      "missing_left": [
+        "left_missing"
+      ],
+      "missing_right": [
+        "right_missing"
+      ],
+      "left_p50": [
+        "left_common_success_median_elapsed_ms"
+      ],
+      "right_p50": [
+        "right_common_success_median_elapsed_ms"
+      ]
+    }
+  }
+}

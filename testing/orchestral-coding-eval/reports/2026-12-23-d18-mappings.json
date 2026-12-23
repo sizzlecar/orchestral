@@ -1,0 +1,272 @@
+{
+  "14072c4a6397565fa3386d62dae7340f956e79eb0b30034adaa0ef7123088825": {
+    "documents": [
+      "instructions"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "14e4284aadc6ada189c0a5f6ec4f4a9450e2b5e051b71071f959f168bb5ea0de": {
+    "documents": [
+      "files"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "2546f71a06bb0b9480da83589046187af8f8e39c32e4bddd2da8f14abcd142f4": {
+    "documents": [
+      "files"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "2f0f63f9c4f25f9c978cb5cc2f164e5e4bc597c00ae91ebb617e553e334fce6f": {
+    "documents": [
+      "instructions"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "31507b5de9e49f22b156f4fd1ae687bc8eccc375283eb3a4bd3e2d6df219322b": {
+    "documents": [
+      "instructions"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "425f735a91f7f27fcbcd18912c77536a2f7750c1db56fc6b054780eea0b685e4": {
+    "documents": [
+      "instructions"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "495357e9b6b3c08310d2555cfd2b3afcb5241adfc852db479ba8cca63d030023": {
+    "documents": [
+      "rules"
+    ],
+    "source": [
+      "path"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "5c7ef8acff3181068202dc24a7a6ed9a042876e56852276cd587b5c15bcf5f83": {
+    "documents": [
+      "instructions"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "utf8_bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "76f89f7d7a831e45910e109d57a971f5d3e3d10e48da0592d947fde3815ebaf7": {
+    "documents": [
+      "instructions"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "7e31bc2f2bd3572702ca387048724215678485ceeaadf4718d542d5872f64487": {
+    "documents": [
+      "files"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "94cb0bd0838dfe0cc19cf05b605282dedc616582f5a30d474813c329bc5a2b7e": {
+    "documents": [
+      "files"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "b55d81d2a4e934c1e2c95311fdbb2279532c0916d00c05b3afeb419ce5dd141e": {
+    "documents": [
+      "instructions"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "c49243de60db3b513ea9306f65b39a6b81b7227437c2e232dc7c13ac038497ac": {
+    "documents": [
+      "instructions"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "ef6dbe464a9b2795529d6c8cf0a7940eec4e75c8025ecd3acf6ffa65cf729559": {
+    "documents": [
+      "instructions"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  },
+  "f29fb4c062da303272f2cca2860cab1d187728541b68f6e0aa3fda33ce7180c7": {
+    "documents": [
+      "files"
+    ],
+    "source": [
+      "source"
+    ],
+    "bytes": [
+      "bytes"
+    ],
+    "total": [
+      "total_bytes"
+    ],
+    "extra": [
+      "--add-dir",
+      "{directory}"
+    ]
+  }
+}
