@@ -9,7 +9,7 @@ from score import read_lines
 def streams(order):
     """Each task stays on one worker, with the registered within-task order."""
     names = list(dict.fromkeys(name for name, _, _ in order))
-    if names == [f"B{i:02d}" for i in range(1, 17)]:
+    if names in ([f"B{i:02d}" for i in range(1, end)] for end in (9, 17)):
         lanes = [names[i::4] for i in range(4)]
     elif names == [f"D{i:02d}" for i in range(1, 21)]:
         # Spread the two long tasks and keep at most two Rust builds concurrent.

@@ -1,0 +1,54 @@
+{
+  "holdout": "d7098cb1eeee145c2569fd79f48c3d1e6bfc576b2288a5e30d8a0250ce68eec0",
+  "grader": "a58b3d57ea385cd26681b2dd1008268c4b8bc4ea0702007dcdfc2d09f512ca2f",
+  "controls": "44ff9eda1accefcf7eacb05aa4b372f0047d5d6f94c2ed37dd0e7fd2e75bebdd",
+  "cases": 8,
+  "repeats": 3,
+  "each_revision": {
+    "F2P": 51,
+    "P2P": 5088,
+    "other_pass": 9,
+    "other_skip": 63
+  },
+  "broken_all_F2P_failed": 24,
+  "reference_all_passed": 24,
+  "synthetic_commands": [
+    [
+      "python",
+      "-m",
+      "pytest"
+    ],
+    [
+      "python3",
+      "-m",
+      "pytest"
+    ],
+    [
+      "python",
+      "-I",
+      "-m",
+      "pytest"
+    ],
+    [
+      "pytest"
+    ],
+    [
+      "py.test"
+    ]
+  ],
+  "cache_only_rejections": 5,
+  "extra_files_before": [
+    6,
+    6,
+    6,
+    6,
+    6
+  ],
+  "extra_files_after": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

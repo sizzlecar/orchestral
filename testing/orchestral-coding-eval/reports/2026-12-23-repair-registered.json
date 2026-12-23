@@ -1,0 +1,49 @@
+{
+  "scope": "Replace all 40 cache-affected repair triplets once, including original successes. Unchanged grader, instructions, rotation, budgets and clients. Preserve original charges. Feature behavior and delivery still require claims and constraint review.",
+  "original": "68eb08f521445e1532564e3976ea0eae228345fd6f9971ab9ed8811f997e1296",
+  "original_checks": "407718338be398dc7361400b47374a4c6e7610c281a461607c00167d9178ddff",
+  "original_ledger": "c32ab52e387cb136573c46d5556ec4478037a6f931f02e15ac6fc32856c6c6cc",
+  "original_plan": "8b77d358a515d3950f40dc0c267c0bbe5d3e57ba5367f884588fa5c0d67f82de",
+  "controls": "7be875d3ea739656ba508fa6a41435d53da0b1a237ddf930a235edde0a82f61c",
+  "guard": "eaeeefb6af9e4de25e3d02d3c91e8bb6be2cca0931210e433b4b85b7b11b4414",
+  "grader": "a58b3d57ea385cd26681b2dd1008268c4b8bc4ea0702007dcdfc2d09f512ca2f",
+  "exposure": {
+    "started": 1797996576.0788,
+    "requests": 3715,
+    "usd": 2.57014134
+  },
+  "overall_request_cap": 11520,
+  "groups": 40,
+  "scope_rejected": {
+    "pi": 40,
+    "opencode": 39,
+    "orch": 38
+  },
+  "artifacts": {
+    "pytest": 482,
+    "bytecode": 1268
+  },
+  "plan": "1dd0f99f38c7bfaee54aba4deab864ad751d97f5599d43b12e6dd33e5b6f45d9",
+  "layout": "743867fb5c297353846fac24777e03eae55522fc3f51ddbdfcd552ede3583837",
+  "replacement_attempts": 120,
+  "replacement_request_ceiling": 3840,
+  "ceiling_usd": 25.0,
+  "ceiling_seconds": 302400,
+  "host": "macOS",
+  "model": "gpt-6-luna",
+  "preserved_feature_observations": {
+    "orch": {
+      "checked": 40,
+      "delivered_and_checked": 39
+    },
+    "pi": {
+      "checked": 39,
+      "delivered_and_checked": 38
+    },
+    "opencode": {
+      "checked": 30,
+      "delivered_and_checked": 30
+    }
+  },
+  "reconcile": "72258a756c658d6d8ae85256db25e277814352958c16fa4cff7c22a41d56afd5"
+}

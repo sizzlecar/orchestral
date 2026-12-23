@@ -139,8 +139,26 @@ def execute(options):
 
     cap, hours = CAPS["B_local" if options.holdout else "D"]
     recovery = spec.get("continuation")
+    repair = spec.get("cache_replacement")
     retained = set()
-    if recovery:
+    launch = exercises.run_client
+    if repair or options.cache_replacement:
+        import repair_panel
+
+        if (
+            not repair
+            or not options.cache_replacement
+            or options.resume
+            or options.voided
+            or recovery
+            or repair_panel.amendment(
+                *options.cache_replacement, options.holdout, options.stage_a
+            )
+            != meta
+        ):
+            raise ValueError("different repair replacement registration")
+        launch = repair_panel.launch
+    elif recovery:
         from observer_continuation import amendment, restore
 
         if not options.resume or options.voided:
@@ -183,10 +201,10 @@ def execute(options):
         layout["repository"] = repository_revision(
             practice.REPO, practice.SUITE["revision"]
         )
-    if options.voided or recovery:
+    if options.voided or recovery or repair:
         prior = (
-            recovery["exposure"]
-            if recovery
+            (recovery or repair)["exposure"]
+            if recovery or repair
             else prior_exposure(options.voided, registered, spec)
         )
         if not 0 < prior["started"] <= wall:
@@ -199,10 +217,14 @@ def execute(options):
     if sys.platform != "darwin" or json.loads(options.live.read_text()) != layout:
         raise ValueError("unexpected host or task assignment")
     root.mkdir()
+    if repair:
+        repair_panel.claim(options.cache_replacement[0], spec["registration"])
     for n in settings:
         config = f"config-{n}.yaml"
         shutil.copyfile(registered.parent / config, root / config)
-    spec["started"] = recovery["exposure"]["started"] if recovery else wall
+    spec["started"] = (
+        (recovery or repair)["exposure"]["started"] if recovery or repair else wall
+    )
     save(root / "plan.json", meta)
     save(root / "parallel.json", layout)
     if recovery:
@@ -221,7 +243,7 @@ def execute(options):
             campaign,
             layout.get("voided_exposure"),
             len(lanes) * max(settings),
-            spec["max_requests"],
+            repair["overall_request_cap"] if repair else spec["max_requests"],
         )
         seen = set()
         try:
@@ -253,6 +275,7 @@ def execute(options):
                     settings[requests],
                     client,
                     root / f"config-{requests}.yaml",
+                    launch=launch,
                     campaign=guard,
                 )
                 record.update(end_ns=time.monotonic_ns(), load_end=os.getloadavg())
@@ -292,6 +315,8 @@ def execute(options):
     report = collect(root, options.holdout, registered)
     if not report["metering_complete"]:
         raise Stop("unreconciled campaign")
+    if repair:
+        repair_panel.total_exposure(meta, report)
     save(root / "reconciled.json", report)
 
 
@@ -301,6 +326,12 @@ if __name__ == "__main__":
     for arg in ("output", "registered", "stage_a", "settings"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--holdout", type=Path)
+    parser.add_argument(
+        "--cache-replacement",
+        type=Path,
+        nargs=3,
+        metavar=("PRIOR_ROOT", "PRIOR_PLAN", "PRIVATE_CHECKS"),
+    )
     parser.add_argument(
         "--resume", type=Path, nargs=2, metavar=("STOPPED_ROOT", "ORIGINAL_PLAN")
     )
