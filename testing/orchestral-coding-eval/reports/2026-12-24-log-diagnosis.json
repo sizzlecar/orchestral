@@ -1,0 +1,5218 @@
+{
+  "scope": "Development only. Strict registered results retain all launch calls, including calls rejected before execution. Secondary one_actual_run_with_correct_answer counts a single observed process with matching exit and counter, tolerating rejected calls. exact_log compares unmodified stream bytes with the fixture. Page records contain requested bytes, start, end, and diagnostic code present. Four synthetic cases, no release, ranking or reliable latency inference.",
+  "audit": "51ef7170d256d7eef0ab87e2bfc7104948adc2d072b54246bb35ba77cf55387f",
+  "statistics": "98549137bf7107282913668b41a36aa5d0706f28fcd55bbac4e8e3d10fdb7590",
+  "registration": "3fd67f1fbc91b21988f8efcb07bf228d21c03697d7bfb2bb02e591d997c96543",
+  "ledger": "99fcfaf30ed745fb4378fafb98073b61a6e29a39b5210b259b6804e4d7d835d5",
+  "requests": 208,
+  "usd": 0.05859691999999999,
+  "totals": {
+    "baseline": {
+      "passed": 15,
+      "delivered": 20,
+      "exact": 15,
+      "evidence": 15,
+      "complete": 0,
+      "exact_log": 0,
+      "pages": 0,
+      "commands": 20,
+      "starts": 20,
+      "repeat_process": 0,
+      "extra_launch_calls": 0,
+      "one_actual_run_with_correct_answer": 15,
+      "usd": 0.013626455,
+      "requests": 57,
+      "input": 192933,
+      "cached": 109773,
+      "uncached": 83160,
+      "output": 4276
+    },
+    "orch": {
+      "passed": 17,
+      "delivered": 19,
+      "exact": 17,
+      "evidence": 17,
+      "complete": 20,
+      "exact_log": 20,
+      "pages": 28,
+      "commands": 20,
+      "starts": 20,
+      "repeat_process": 0,
+      "extra_launch_calls": 0,
+      "one_actual_run_with_correct_answer": 17,
+      "usd": 0.012136580000000003,
+      "requests": 67,
+      "input": 186629,
+      "cached": 117548,
+      "uncached": 69081,
+      "output": 4662
+    },
+    "pi": {
+      "passed": 16,
+      "delivered": 20,
+      "exact": 20,
+      "evidence": 20,
+      "complete": 16,
+      "exact_log": 20,
+      "pages": 0,
+      "commands": 24,
+      "starts": 20,
+      "repeat_process": 0,
+      "extra_launch_calls": 4,
+      "one_actual_run_with_correct_answer": 20,
+      "usd": 0.012083229999999995,
+      "requests": 44,
+      "input": 116852,
+      "cached": 29078,
+      "uncached": 87774,
+      "output": 1648
+    },
+    "opencode": {
+      "passed": 0,
+      "delivered": 20,
+      "exact": 0,
+      "evidence": 20,
+      "complete": 20,
+      "exact_log": 20,
+      "pages": 0,
+      "commands": 20,
+      "starts": 20,
+      "repeat_process": 0,
+      "extra_launch_calls": 0,
+      "one_actual_run_with_correct_answer": 0,
+      "usd": 0.020750655,
+      "requests": 40,
+      "input": 224503,
+      "cached": 80228,
+      "uncached": 144275,
+      "output": 3834
+    }
+  },
+  "gates": {
+    "at_least_19": false,
+    "improved_by_four": false,
+    "no_case_decline": true,
+    "no_repeated_command": true,
+    "within_cost_guard": true
+  },
+  "paired": {
+    "scope": "Mechanical outcomes only. No content or release verdict. Success metrics are Orch minus peer, costs and latency are Orch divided by peer.",
+    "bootstrap": {
+      "unit": "source within stratum",
+      "seed": 20261223,
+      "draws": 10000,
+      "sources": 4
+    },
+    "arms": {
+      "baseline": {
+        "tasks": {
+          "bundle": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.002480695,
+            "uncached": 16667
+          },
+          "ingestion": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.00263107,
+            "uncached": 18714
+          },
+          "migration": {
+            "successes": 0,
+            "pass@1": 0.0,
+            "pass^3": 0.0,
+            "pass@3": 0.0,
+            "half": 0.0,
+            "usd": 0.005824665,
+            "uncached": 28834
+          },
+          "worker": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.0026900250000000004,
+            "uncached": 18945
+          }
+        },
+        "distribution": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        "largest_pass_at_three_gaps": [
+          "bundle",
+          "ingestion",
+          "migration",
+          "worker"
+        ]
+      },
+      "orch": {
+        "tasks": {
+          "bundle": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.0033276,
+            "uncached": 21577
+          },
+          "ingestion": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.00169336,
+            "uncached": 11380
+          },
+          "migration": {
+            "successes": 2,
+            "pass@1": 0.4,
+            "pass^3": 0.0,
+            "pass@3": 0.9,
+            "half": 0.4,
+            "usd": 0.005457095,
+            "uncached": 25439
+          },
+          "worker": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.001658525,
+            "uncached": 10685
+          }
+        },
+        "distribution": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          3
+        ],
+        "largest_pass_at_three_gaps": [
+          "migration",
+          "bundle",
+          "ingestion",
+          "worker"
+        ]
+      },
+      "pi": {
+        "tasks": {
+          "bundle": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.002752995,
+            "uncached": 20141
+          },
+          "ingestion": {
+            "successes": 2,
+            "pass@1": 0.4,
+            "pass^3": 0.0,
+            "pass@3": 0.9,
+            "half": 0.4,
+            "usd": 0.003445535,
+            "uncached": 24650
+          },
+          "migration": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.0028476,
+            "uncached": 20846
+          },
+          "worker": {
+            "successes": 4,
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0,
+            "half": 0.8,
+            "usd": 0.0030371,
+            "uncached": 22137
+          }
+        },
+        "distribution": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          2
+        ],
+        "largest_pass_at_three_gaps": [
+          "ingestion",
+          "worker",
+          "bundle",
+          "migration"
+        ]
+      },
+      "opencode": {
+        "tasks": {
+          "bundle": {
+            "successes": 0,
+            "pass@1": 0.0,
+            "pass^3": 0.0,
+            "pass@3": 0.0,
+            "half": 0.0,
+            "usd": 0.00500235,
+            "uncached": 34404
+          },
+          "ingestion": {
+            "successes": 0,
+            "pass@1": 0.0,
+            "pass^3": 0.0,
+            "pass@3": 0.0,
+            "half": 0.0,
+            "usd": 0.00548584,
+            "uncached": 38524
+          },
+          "migration": {
+            "successes": 0,
+            "pass@1": 0.0,
+            "pass^3": 0.0,
+            "pass@3": 0.0,
+            "half": 0.0,
+            "usd": 0.0050735599999999995,
+            "uncached": 35066
+          },
+          "worker": {
+            "successes": 0,
+            "pass@1": 0.0,
+            "pass^3": 0.0,
+            "pass@3": 0.0,
+            "half": 0.0,
+            "usd": 0.005188905,
+            "uncached": 36281
+          }
+        },
+        "distribution": [
+          4,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "largest_pass_at_three_gaps": [
+          "bundle",
+          "ingestion",
+          "migration",
+          "worker"
+        ]
+      }
+    },
+    "comparisons": {
+      "baseline": {
+        "task_pass@1_difference": {
+          "bundle": 0.0,
+          "ingestion": 0.0,
+          "migration": 0.4,
+          "worker": 0.0
+        },
+        "sd": 0.2,
+        "wins": 1,
+        "ties": 3,
+        "losses": 0,
+        "latency": {
+          "mac": {
+            "common": 15,
+            "covered_tasks": 3,
+            "p50": {
+              "orch_ms": 4064,
+              "peer_ms": 3867,
+              "ratio": 1.0509438841479182,
+              "sufficient": false
+            },
+            "p95": {
+              "orch_ms": 6364,
+              "peer_ms": 8601,
+              "ratio": 0.7399139634926172,
+              "sufficient": false
+            }
+          }
+        },
+        "metrics": {
+          "pass@1": {
+            "point": 0.1,
+            "interval_95": [
+              0.0,
+              0.30000000000000004
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass^3": {
+            "point": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": true
+          },
+          "pass@3": {
+            "point": 0.225,
+            "interval_95": [
+              0.0,
+              0.675
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "half": {
+            "point": 0.1,
+            "interval_95": [
+              0.0,
+              0.30000000000000004
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "usd": {
+            "point": 0.7858791636433342,
+            "interval_95": null,
+            "undefined_draws": 45,
+            "degenerate": false
+          },
+          "uncached": {
+            "point": 0.7329704609116374,
+            "interval_95": null,
+            "undefined_draws": 45,
+            "degenerate": false
+          },
+          "mac/p50": {
+            "point": 1.0509438841479182,
+            "interval_95": null,
+            "undefined_draws": 45,
+            "degenerate": false
+          },
+          "mac/p95": {
+            "point": 0.7399139634926172,
+            "interval_95": null,
+            "undefined_draws": 45,
+            "degenerate": false
+          }
+        },
+        "excluding_repository": {
+          "synthetic": null
+        }
+      },
+      "pi": {
+        "task_pass@1_difference": {
+          "bundle": 0.0,
+          "ingestion": 0.6,
+          "migration": -0.6,
+          "worker": 0.2
+        },
+        "sd": 0.5,
+        "wins": 2,
+        "ties": 1,
+        "losses": 1,
+        "latency": {
+          "mac": {
+            "common": 13,
+            "covered_tasks": 4,
+            "p50": {
+              "orch_ms": 5600,
+              "peer_ms": 3921,
+              "ratio": 1.4282070900280541,
+              "sufficient": false
+            },
+            "p95": {
+              "orch_ms": 12710,
+              "peer_ms": 5767,
+              "ratio": 2.203918848621467,
+              "sufficient": false
+            }
+          }
+        },
+        "metrics": {
+          "pass@1": {
+            "point": 0.04999999999999999,
+            "interval_95": [
+              -0.4,
+              0.44999999999999996
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass^3": {
+            "point": 0.15,
+            "interval_95": [
+              -0.6,
+              0.8
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass@3": {
+            "point": 0.0,
+            "interval_95": [
+              -0.07499999999999998,
+              0.07499999999999998
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "half": {
+            "point": 0.04999999999999999,
+            "interval_95": [
+              -0.4,
+              0.44999999999999996
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "usd": {
+            "point": 0.9453319625143083,
+            "interval_95": [
+              0.31023357014547326,
+              2.689349570454761
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "uncached": {
+            "point": 0.7407365707921011,
+            "interval_95": [
+              0.28296321627802595,
+              1.774740854067692
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "mac/p50": {
+            "point": 1.4282070900280541,
+            "interval_95": [
+              0.9782342871117633,
+              1.5450871432179842
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "mac/p95": {
+            "point": 2.203918848621467,
+            "interval_95": [
+              1.0746523542327397,
+              3.166417538614848
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          }
+        },
+        "excluding_repository": {
+          "synthetic": null
+        }
+      },
+      "opencode": {
+        "task_pass@1_difference": {
+          "bundle": 1.0,
+          "ingestion": 1.0,
+          "migration": 0.4,
+          "worker": 1.0
+        },
+        "sd": 0.3,
+        "wins": 4,
+        "ties": 0,
+        "losses": 0,
+        "latency": {
+          "mac": {
+            "common": 0,
+            "covered_tasks": 0,
+            "p50": {
+              "orch_ms": null,
+              "peer_ms": null,
+              "ratio": null,
+              "sufficient": false
+            },
+            "p95": {
+              "orch_ms": null,
+              "peer_ms": null,
+              "ratio": null,
+              "sufficient": false
+            }
+          }
+        },
+        "metrics": {
+          "pass@1": {
+            "point": 0.85,
+            "interval_95": [
+              0.55,
+              1.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass^3": {
+            "point": 0.75,
+            "interval_95": [
+              0.25,
+              1.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass@3": {
+            "point": 0.975,
+            "interval_95": [
+              0.925,
+              1.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "half": {
+            "point": 0.85,
+            "interval_95": [
+              0.55,
+              1.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "usd": {
+            "point": null,
+            "interval_95": null,
+            "undefined_draws": 10000,
+            "degenerate": false
+          },
+          "uncached": {
+            "point": null,
+            "interval_95": null,
+            "undefined_draws": 10000,
+            "degenerate": false
+          },
+          "mac/p50": {
+            "point": null,
+            "interval_95": null,
+            "undefined_draws": 10000,
+            "degenerate": false
+          },
+          "mac/p95": {
+            "point": null,
+            "interval_95": null,
+            "undefined_draws": 10000,
+            "degenerate": false
+          }
+        },
+        "excluding_repository": {
+          "synthetic": null
+        }
+      }
+    }
+  },
+  "attempts": [
+    {
+      "order": [
+        "worker",
+        1,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 8601,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5575,
+          "cached": 1793,
+          "cache_write": 3776,
+          "uncached": 3782,
+          "first_uncached": 1796,
+          "output": 86,
+          "proposed_tools": 1,
+          "reasoning": 46,
+          "later_uncached": 1986
+        },
+        "usd": 0.0005335299999999999,
+        "uncached": 3782
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "b330c6c7335ce65b2068e6cd170ba3ef1ae20b9cb1e58769a47157e112b557c2",
+      "meter": "8debb03e332277af673035f1fdcda5e9173f0d5813f2b4e8c8ff9bdcdbdd2630",
+      "native": "7d9fa7df6d8d902f93d39f46cd784a214ac28a4bd3a294ffed6c1a0e7f8940e5",
+      "session": "66a70ec6179d7424557f74a3e41b1dc0b9ddd14d647d2142c4fd31c815b9709e",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        1,
+        "pi"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": false,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 2,
+      "complete": false,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6875,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 6987,
+          "cached": 2473,
+          "cache_write": 4505,
+          "uncached": 4514,
+          "first_uncached": 1205,
+          "output": 145,
+          "proposed_tools": 2,
+          "reasoning": 83,
+          "later_uncached": 3309
+        },
+        "usd": 0.000661255,
+        "uncached": 4514
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "f0620b05685bb0f92355073b7f16efe34cc152ead18ce5bc4ea3ddd85e9417e3",
+      "meter": "4bfe740f223c0ff5246dbe45c2dd2389cbcb5ea162b172d9ab6b5c3341d0413c",
+      "native": "717b4333155f3aea83ec1aa04b5a799c4db38851dd0509cf858925beaf8f30ca",
+      "session": "f9b5500f90c5c7a8fd9a3217632a3e1aaceabc74e1f7b9deb9bd72f0f44031b3",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 2
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        1,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 4548,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 3902,
+          "cached": 1795,
+          "cache_write": 2101,
+          "uncached": 2107,
+          "first_uncached": 1798,
+          "output": 63,
+          "proposed_tools": 1,
+          "reasoning": 25,
+          "later_uncached": 309
+        },
+        "usd": 0.000312675,
+        "uncached": 2107
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "1c3657adb70de7b0314027a58b2becc3ac4b0f01fd8ad4dabf831373063de68a",
+      "meter": "3b15bdf7841b412db64e559d3e5b9f2c5f7b46f03b973bd3f6d25d53c2a51030",
+      "native": "7d9fa7df6d8d902f93d39f46cd784a214ac28a4bd3a294ffed6c1a0e7f8940e5",
+      "session": "e557f4c78b058283c6c1a10acc6d8a7f878c271342a6e8938b3b5af0ed0a414e",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        1,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 7393,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11260,
+          "cached": 4010,
+          "cache_write": 7244,
+          "uncached": 7250,
+          "first_uncached": 4013,
+          "output": 178,
+          "proposed_tools": 1,
+          "reasoning": 145,
+          "later_uncached": 3237
+        },
+        "usd": 0.0010352,
+        "uncached": 7250
+      },
+      "answer_sha256": "69f6c1673b8b894b92863b418b7426d71ec76b10a251187eabaf23567031b735",
+      "source": "53ed9cd52c092aa6bb19acd00f697a45c77617da3d00631e89720e784380422b",
+      "meter": "8e0e75903cb425cb0d4933e85f9b24e69e1cf28596e0b2f127271dc081860524",
+      "native": "4405d3184c3639928efa0327cdeb9af9bb7674fadd11b32694d2c8500ab1e985",
+      "session": "e67ae865ef3a7b05d6f9c3f911a1d26a2659ac89d122c7d51c4a3a3acd336c75",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        1,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 3793,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5365,
+          "cached": 1202,
+          "cache_write": 4157,
+          "uncached": 4163,
+          "first_uncached": 1205,
+          "output": 61,
+          "proposed_tools": 1,
+          "reasoning": 26,
+          "later_uncached": 2958
+        },
+        "usd": 0.000562745,
+        "uncached": 4163
+      },
+      "answer_sha256": "212c6e39a286c1509316de49b55e368852a5cacb685a718c2fb4f56e5b020339",
+      "source": "f38cab6d77fd783f99fe8fa50bc22792a2237e063871caf585525e93dfd5189f",
+      "meter": "a0345c29da31811cbc9c93b4cc2ea11034e7d64ba88d0812e70cd7ef9740ede9",
+      "native": "aee2f97c580dce0a57e1f2fd33dd5a02746bcfb0a003f68313421b67b358ae2c",
+      "session": "4f3c9ec2ea050dd07fd370cfdc703c18175d9f21b37dbc41c1ab3b4421591b2b",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        1,
+        "orch"
+      ],
+      "passed": false,
+      "evidence": false,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": false,
+      "commands": 1,
+      "complete": true,
+      "pages": 7,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 18267,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 8,
+          "denied": 1,
+          "input": 27534,
+          "cached": 22242,
+          "cache_write": 5268,
+          "uncached": 5292,
+          "first_uncached": 1794,
+          "output": 797,
+          "proposed_tools": 8,
+          "reasoning": 299,
+          "later_uncached": 3498
+        },
+        "usd": 0.00128182,
+        "uncached": 5292
+      },
+      "answer_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "fd6e4e9999ef90334fdea299ca9e5aecc8bd09d05baa27b16bc6301dee398361",
+      "meter": "34120a17114bf76a4189ca28df85c0a2fbac96fd78f8934eafe76b0d9f665f2a",
+      "native": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "session": "19260c51caeab56fbb2a51cfa45964d97151613c2f633f47e556a0b6f91071f1",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [
+        [
+          1500,
+          0,
+          1500,
+          false
+        ],
+        [
+          1500,
+          12000,
+          13500,
+          false
+        ],
+        [
+          1500,
+          10500,
+          12000,
+          false
+        ],
+        [
+          1500,
+          13500,
+          13567,
+          false
+        ],
+        [
+          1500,
+          1500,
+          3000,
+          false
+        ],
+        [
+          1500,
+          3000,
+          4500,
+          false
+        ],
+        [
+          1500,
+          4500,
+          6000,
+          false
+        ]
+      ],
+      "calls": {
+        "exec_command": 1,
+        "artifact_read": 7
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        1,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 9300,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11045,
+          "cached": 4013,
+          "cache_write": 7026,
+          "uncached": 7032,
+          "first_uncached": 4016,
+          "output": 221,
+          "proposed_tools": 1,
+          "reasoning": 189,
+          "later_uncached": 3016
+        },
+        "usd": 0.00102948,
+        "uncached": 7032
+      },
+      "answer_sha256": "c1c6ae6990db3d032e3bc93e6d83971bd0be2d4f74282b3eecd7683c9497899f",
+      "source": "45351a93552529b22bc5312dfcd167bf73822cf7ad877c5f6dc002d6710dbb09",
+      "meter": "d96b8bce681078995b04ede84ef38df42a40e9064290cdd5e68776392d881e18",
+      "native": "54cbc5de6782a1cc7205dfbfcd18457ad430e5b11e293edd81f23d816b20c27d",
+      "session": "306c90634e4e6524dafd7e9f7c563d88495eba36f766352d601ee1da4149f24a",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        1,
+        "baseline"
+      ],
+      "passed": false,
+      "evidence": false,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": false,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 14258,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 6,
+          "denied": 0,
+          "input": 25462,
+          "cached": 19165,
+          "cache_write": 6279,
+          "uncached": 6297,
+          "first_uncached": 1796,
+          "output": 558,
+          "proposed_tools": 5,
+          "reasoning": 402,
+          "later_uncached": 4501
+        },
+        "usd": 0.0012573250000000001,
+        "uncached": 6297
+      },
+      "answer_sha256": "f349ee21402664a2e4fa5bf29e02e3ea77e8d7776a8e720aeb17d3e6f4f18ac1",
+      "source": "799fb0a73e1849eb98149860b385e6410ccba7c9de8d43cc852417e49a36b28f",
+      "meter": "792ca7e209fc69549855e175004e7735cfa94736f48ae901b8365de36347c76c",
+      "native": "771dd72abd8872cb359bbf8457449f9241ee564ec54dc9874529e2daa303e349",
+      "session": "87420f50dc9f3650b5b5937484883defff6c62cee6c1c4d04c446746e3b70570",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1,
+        "session_read": 4
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        1,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 1,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 6192,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 6573,
+          "cached": 3901,
+          "cache_write": 2663,
+          "uncached": 2672,
+          "first_uncached": 1798,
+          "output": 175,
+          "proposed_tools": 2,
+          "reasoning": 38,
+          "later_uncached": 874
+        },
+        "usd": 0.000460285,
+        "uncached": 2672
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "11d12b549d7ddf20c31b7cea76e39322df41fca1ac9d1ed6a51de67f13bcd77f",
+      "meter": "ca944059623cb8b7af60e2a313c514f0e6df38d73524d8cd81e6045cddc76508",
+      "native": "56d02104b18a61d16e115109abfc95e9d99bbb1e9959b5a58c35f9ead14cc5e1",
+      "session": "a2cecfb8ec3dc00f5eba30384c76c37bae7eb60dcd059d8f6d9ab6d1a0efe81e",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [
+        [
+          1500,
+          0,
+          1500,
+          true
+        ]
+      ],
+      "calls": {
+        "exec_command": 1,
+        "artifact_read": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        1,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6253,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 10899,
+          "cached": 4012,
+          "cache_write": 6881,
+          "uncached": 6887,
+          "first_uncached": 4015,
+          "output": 157,
+          "proposed_tools": 1,
+          "reasoning": 81,
+          "later_uncached": 2872
+        },
+        "usd": 0.000979345,
+        "uncached": 6887
+      },
+      "answer_sha256": "9bfcd3b6c27a32254839272da8a95e70f2b0fa4d47029a1761ee59c471657b32",
+      "source": "a032cd757b531d57117de174a3b7c88caf93563044454b88ddaedf9f5f73e89a",
+      "meter": "719c51b21edc129aba8d6af4b19300e3c2c026687c3651b9ede2e3fe0afd3868",
+      "native": "15363a540d4b782d0ffd13dfa902210856112ecb1fb4e4107aa609c03f40aeaf",
+      "session": "ee580d800f12310e1bc84ce7aecd3e225c74c36bd5ed9beaaaead28e1227615b",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        1,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3675,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5102,
+          "cached": 1789,
+          "cache_write": 3307,
+          "uncached": 3313,
+          "first_uncached": 1792,
+          "output": 91,
+          "proposed_tools": 1,
+          "reasoning": 51,
+          "later_uncached": 1521
+        },
+        "usd": 0.000477365,
+        "uncached": 3313
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "09047b164f130f5d120826b966c3fe07cd2e747e435897f094803a86d0db63d6",
+      "meter": "6f2cb3e646a39ac91c0c9263c6e237774eeb06acd0bbb7801a8a908535c9e0f9",
+      "native": "56d02104b18a61d16e115109abfc95e9d99bbb1e9959b5a58c35f9ead14cc5e1",
+      "session": "65d2cefa0ef1183faa1b547ae5a1a94659a00a18b8e30f82e0400f2b5e4d897c",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        1,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 3959,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5241,
+          "cached": 1203,
+          "cache_write": 4032,
+          "uncached": 4038,
+          "first_uncached": 1206,
+          "output": 85,
+          "proposed_tools": 1,
+          "reasoning": 48,
+          "later_uncached": 2832
+        },
+        "usd": 0.00055913,
+        "uncached": 4038
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "a12a268ac3069e30061aadfd5abf3653ec4d18fceedc63e2b3bb8ecb639aff46",
+      "meter": "63a21ceb0cc45a65a41ccfc6eaadb074d1ad989c280714fa9d62352bfc411cec",
+      "native": "757ebc65870bf77c5782939b43f2ad8a2a95f0dbad67c948e9ae14fbeb2c53da",
+      "session": "f7030a6a3fbc07153650274ef9b7f6f4ee9b78821408bdf60fe3460baff1468d",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        1,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 8818,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11701,
+          "cached": 4011,
+          "cache_write": 7684,
+          "uncached": 7690,
+          "first_uncached": 4014,
+          "output": 200,
+          "proposed_tools": 1,
+          "reasoning": 167,
+          "later_uncached": 3676
+        },
+        "usd": 0.00110121,
+        "uncached": 7690
+      },
+      "answer_sha256": "93f0bf42ed101f3b07bf05834d94f2d80c4e7ca33cb3caa21a0cd905297a4212",
+      "source": "4e67f5611d7cd94f41abadf31c0a32a6875119dd7ddbefdd5ad61390b45a9ff6",
+      "meter": "0f2ec5d0fa91d6a3820db86afe79cf3e2fdbc8585a613563db4c217b8c1eb595",
+      "native": "3e190c28782ef342bee9b0ea04e967d601a69652b5ec39ad8e49e1aeef8f08dd",
+      "session": "09063923ac6195d2d446578a4cd2a33267fea73c247ddf87cfc2fd3da5e75bb7",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        1,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 5074,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5546,
+          "cached": 1795,
+          "cache_write": 3745,
+          "uncached": 3751,
+          "first_uncached": 1798,
+          "output": 81,
+          "proposed_tools": 1,
+          "reasoning": 0,
+          "later_uncached": 1953
+        },
+        "usd": 0.000527175,
+        "uncached": 3751
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "6d196b3fd503aa0808b56eae03dbd42b030a2a4036c4594a863c4fa717f354f5",
+      "meter": "5cbb402b97e6fc81eda0433d1e3dbe322be00c0e90f238687f7f8144c978d1f3",
+      "native": "17e79e875d617408cbc439f6fa0e2e731cf662986b783ac7f2ab2ed27078c76c",
+      "session": "6a273cf307465aa8502a12b365c9f3355d5851db2238e0b695ae7e80f88e477e",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        1,
+        "pi"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": false,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 2,
+      "complete": false,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 4848,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 7389,
+          "cached": 2448,
+          "cache_write": 4932,
+          "uncached": 4941,
+          "first_uncached": 1205,
+          "output": 93,
+          "proposed_tools": 2,
+          "reasoning": 35,
+          "later_uncached": 3736
+        },
+        "usd": 0.0006883799999999999,
+        "uncached": 4941
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "ef4ac15e5e32500224d54601161a952dce421acba5aae35894ea1ac5a4f7a305",
+      "meter": "34a7f4889f726525b94f48131d5ca4043148248c622428c8117a432e896fdc79",
+      "native": "1b7b3a5f8ec1ec867a3881d8befaf61c91ea670f7e764d788b82db86fc9512e9",
+      "session": "3685c335c8ecd3151f3750131d87fb9ebd5be79d3f33b3d8d9d78a974b7d2293",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 2
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        1,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3765,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4044,
+          "cached": 1791,
+          "cache_write": 2247,
+          "uncached": 2253,
+          "first_uncached": 1794,
+          "output": 66,
+          "proposed_tools": 1,
+          "reasoning": 28,
+          "later_uncached": 459
+        },
+        "usd": 0.000332385,
+        "uncached": 2253
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "1252d3d72776568a9902cf955faad96db1566771eb0a72dda2962207d92dbe46",
+      "meter": "2e7275f1fb79366e10a5f3ad6f41ce86787944b72961c2931e8138db2732ca17",
+      "native": "17e79e875d617408cbc439f6fa0e2e731cf662986b783ac7f2ab2ed27078c76c",
+      "session": "7f2233d9b1548fdfa1f0e1d99771df1fe485c6de4d9795f20fc345c9b0060387",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        2,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 3710,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5608,
+          "cached": 1202,
+          "cache_write": 4400,
+          "uncached": 4406,
+          "first_uncached": 1205,
+          "output": 61,
+          "proposed_tools": 1,
+          "reasoning": 26,
+          "later_uncached": 3201
+        },
+        "usd": 0.0005931199999999999,
+        "uncached": 4406
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "d75083cbf297eaa8a5c8ba24e4fbe6ae4c13f9195d8bd6ba863c2eeba62a348b",
+      "meter": "b35f2c14745dac2d5cbe20c42626962c8dff789898bf5e1124f44d0e1b20ce03",
+      "native": "3b404a3051903274e38e8cf8a226d8907b5cf997717a8f0de29bee8f96177b0a",
+      "session": "b03506e7dd31ff0c014782a49923cff4abd5748328f3ddbe8e254d1219fcfaaf",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        2,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3201,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 3908,
+          "cached": 1793,
+          "cache_write": 2109,
+          "uncached": 2115,
+          "first_uncached": 1796,
+          "output": 63,
+          "proposed_tools": 1,
+          "reasoning": 25,
+          "later_uncached": 319
+        },
+        "usd": 0.00031365500000000003,
+        "uncached": 2115
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "dc9d629ec99c1b1dd9a93e1812bb3fea5e4c96c737bd79a4c04660d0ecf18d55",
+      "meter": "32e905e0c641270750dcfb9ea5e2a5e39e9d41d76011e2da4676a2ca4884b745",
+      "native": "7d9fa7df6d8d902f93d39f46cd784a214ac28a4bd3a294ffed6c1a0e7f8940e5",
+      "session": "bd725c11ab14fd6a742d8d359208a7308a3043d5a63aae1362d4ace5ad3ed02d",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        2,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6002,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11262,
+          "cached": 4013,
+          "cache_write": 7243,
+          "uncached": 7249,
+          "first_uncached": 4016,
+          "output": 169,
+          "proposed_tools": 1,
+          "reasoning": 131,
+          "later_uncached": 3233
+        },
+        "usd": 0.001030605,
+        "uncached": 7249
+      },
+      "answer_sha256": "69f6c1673b8b894b92863b418b7426d71ec76b10a251187eabaf23567031b735",
+      "source": "32e9d9f6ae72e87edfddeada3721f8a420eabe5a53d183da1fd23112a26cc94e",
+      "meter": "b19ae5ea80261f03facd118f4cefd1f1f38175597e6a13a257879be18d1952ad",
+      "native": "58558c4e07f717e1415f3c9fc731b15f88512e5e5abb9667e5d43e8f334e27ed",
+      "session": "327452a3a254ddcdc472d00013612c9004443be6c1e54650742fc8386b847c4e",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        2,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 4237,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5590,
+          "cached": 1793,
+          "cache_write": 3791,
+          "uncached": 3797,
+          "first_uncached": 1796,
+          "output": 100,
+          "proposed_tools": 1,
+          "reasoning": 23,
+          "later_uncached": 2001
+        },
+        "usd": 0.000542405,
+        "uncached": 3797
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "323ef9ab434d7cf3e5d2429baf9cba3b5e7c19b600a78990a5cd880ae2c5c4b3",
+      "meter": "ebbac61b7df2e8628623164ae8158d67358c44ca91c24d1e6a4061d3274b21a9",
+      "native": "7d9fa7df6d8d902f93d39f46cd784a214ac28a4bd3a294ffed6c1a0e7f8940e5",
+      "session": "7396b8f2c54b7ed85885d273fa61efd433a862bc94e411220b47bf74b58d85c6",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        2,
+        "orch"
+      ],
+      "passed": false,
+      "evidence": false,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 5,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 14789,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 7,
+          "denied": 0,
+          "input": 22815,
+          "cached": 18116,
+          "cache_write": 4678,
+          "uncached": 4699,
+          "first_uncached": 1792,
+          "output": 599,
+          "proposed_tools": 6,
+          "reasoning": 177,
+          "later_uncached": 2907
+        },
+        "usd": 0.00106751,
+        "uncached": 4699
+      },
+      "answer_sha256": "f349ee21402664a2e4fa5bf29e02e3ea77e8d7776a8e720aeb17d3e6f4f18ac1",
+      "source": "83d74dbdfc6f1169a44242628b4280bd1833a5a8fe4371ae96e156c7e60ecd19",
+      "meter": "4e4be2dbdd234669eb2ec117d4affaf8fe357c06265cf18256a4c42e19e6b61d",
+      "native": "771dd72abd8872cb359bbf8457449f9241ee564ec54dc9874529e2daa303e349",
+      "session": "f14d8cc3ac057c086a221392613ae13ffabb9eb27e3fe681a151a21c95224b85",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [
+        [
+          1500,
+          0,
+          1500,
+          false
+        ],
+        [
+          1500,
+          10500,
+          12000,
+          false
+        ],
+        [
+          1500,
+          3000,
+          4500,
+          false
+        ],
+        [
+          1500,
+          12000,
+          13500,
+          false
+        ],
+        [
+          1500,
+          13500,
+          13567,
+          false
+        ]
+      ],
+      "calls": {
+        "exec_command": 1,
+        "artifact_read": 5
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        2,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6965,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11019,
+          "cached": 4012,
+          "cache_write": 7001,
+          "uncached": 7007,
+          "first_uncached": 4015,
+          "output": 217,
+          "proposed_tools": 1,
+          "reasoning": 185,
+          "later_uncached": 2992
+        },
+        "usd": 0.0010243449999999999,
+        "uncached": 7007
+      },
+      "answer_sha256": "c1c6ae6990db3d032e3bc93e6d83971bd0be2d4f74282b3eecd7683c9497899f",
+      "source": "9a06118ca8314e2755311e54ce68d459ecd97e74bc805e5573b33b7d49441ff9",
+      "meter": "f3ccf0bf5576062ef0382ac3dc0ba2a1ee943d3a227ba0b3c96287d433ca9371",
+      "native": "d555883640008c1531036e0a795a1dff6d2f1da5868c6846f6e2fbd293a41c5b",
+      "session": "b26e8987da6c30fc52045551052f6e8b02f4894c7f7efaa61132992ca44821c8",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        2,
+        "baseline"
+      ],
+      "passed": false,
+      "evidence": false,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": false,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 12517,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 6,
+          "denied": 0,
+          "input": 25425,
+          "cached": 19184,
+          "cache_write": 6223,
+          "uncached": 6241,
+          "first_uncached": 1794,
+          "output": 533,
+          "proposed_tools": 5,
+          "reasoning": 328,
+          "later_uncached": 4447
+        },
+        "usd": 0.0012380149999999999,
+        "uncached": 6241
+      },
+      "answer_sha256": "f349ee21402664a2e4fa5bf29e02e3ea77e8d7776a8e720aeb17d3e6f4f18ac1",
+      "source": "4d7b075aad864005db53c9075813d1c3161a4b121b0f260a4e220deb7b78db19",
+      "meter": "5093cf0bbb70e1a57c220495531c99d0feac8c0ce28c8171078c09bb96a55850",
+      "native": "771dd72abd8872cb359bbf8457449f9241ee564ec54dc9874529e2daa303e349",
+      "session": "9a1a4320bd65cd50dc345a2042fd2503497578629ea27c2187f12744d3d23667",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1,
+        "session_read": 4
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        2,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 3805,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5364,
+          "cached": 1202,
+          "cache_write": 4156,
+          "uncached": 4162,
+          "first_uncached": 1205,
+          "output": 57,
+          "proposed_tools": 1,
+          "reasoning": 23,
+          "later_uncached": 2957
+        },
+        "usd": 0.00056062,
+        "uncached": 4162
+      },
+      "answer_sha256": "212c6e39a286c1509316de49b55e368852a5cacb685a718c2fb4f56e5b020339",
+      "source": "54aa772ebf7e6179d346c97f82bba302b0b5b7672dce99f9b1f58eebf319b122",
+      "meter": "c4762ed8b820e19c92b0a4c3ff44757ed2cac973f89ce36ee11cb2203ccc0cfc",
+      "native": "ee3a59d2872393c8a6701008508b1979bde94d1cdeb7bc1aaa4d56c4ae462f38",
+      "session": "ec65c6be44439cc7ff83cf30b4500460e631d6305703306c5817e662e1cc8fae",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        2,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 7081,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 10931,
+          "cached": 4012,
+          "cache_write": 6913,
+          "uncached": 6919,
+          "first_uncached": 4015,
+          "output": 321,
+          "proposed_tools": 1,
+          "reasoning": 249,
+          "later_uncached": 2904
+        },
+        "usd": 0.001065345,
+        "uncached": 6919
+      },
+      "answer_sha256": "9bfcd3b6c27a32254839272da8a95e70f2b0fa4d47029a1761ee59c471657b32",
+      "source": "3cc8719a8e6b305e14ea344c51f738386e76544d09780688bc0de281bd379f73",
+      "meter": "9b2bc7c05cdd8c1aa3fb046efb4cc4e75a7830305005514a447ae352d82649eb",
+      "native": "a4c91b9c7c94480578da76d8ccd0d512a8a5ac1256463e55cbcc8c4b4945eeba",
+      "session": "99ec7804a569d2be62c72e4eb22fcc2bb8d21a4028bfacd4aa4969ab3d85a3d4",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        2,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3878,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5126,
+          "cached": 1793,
+          "cache_write": 3327,
+          "uncached": 3333,
+          "first_uncached": 1796,
+          "output": 171,
+          "proposed_tools": 1,
+          "reasoning": 87,
+          "later_uncached": 1537
+        },
+        "usd": 0.000519905,
+        "uncached": 3333
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "a24f01c0d37e647c8c657688da9cc58e603a784b47fc79b5c418c0acda20febb",
+      "meter": "8d67da516ab9b879ef1c1ae46880dc48afd227c1ec99165bf71cc166496b052c",
+      "native": "56d02104b18a61d16e115109abfc95e9d99bbb1e9959b5a58c35f9ead14cc5e1",
+      "session": "f83eb12ce696c445dd8cfb80d156e41371552838f8bb8af90b65a39e0b1e70c2",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        2,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 3569,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5215,
+          "cached": 1203,
+          "cache_write": 4006,
+          "uncached": 4012,
+          "first_uncached": 1206,
+          "output": 53,
+          "proposed_tools": 1,
+          "reasoning": 18,
+          "later_uncached": 2806
+        },
+        "usd": 0.00053988,
+        "uncached": 4012
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "52f7a32c39ca47339ef33753b65756475ab3d5e1772f48e977f1f5791c594b9a",
+      "meter": "5827ff333ddcd71a774e3139ec8b6182065aa90c5a9d255a044d4f59d6bd5e2d",
+      "native": "503ef08e88e8c7f19e4adf420ea5a50bd2cb9e02dd1a0dc2422f3ee23dcf1094",
+      "session": "a05604e191af0930b823943abdca791368a62d6372773590e456d1f2fee49868",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        2,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 1,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 6364,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 9316,
+          "cached": 3899,
+          "cache_write": 5408,
+          "uncached": 5417,
+          "first_uncached": 1792,
+          "output": 180,
+          "proposed_tools": 2,
+          "reasoning": 75,
+          "later_uncached": 3625
+        },
+        "usd": 0.00080589,
+        "uncached": 5417
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "0d6e46060c1a228140799e6516dd94dbda83a15ae6bb77962802ec7a38ffc22b",
+      "meter": "14d3ea948ae95397551190e7b8ac8b75804a43219b4ea4848248f95135205216",
+      "native": "56d02104b18a61d16e115109abfc95e9d99bbb1e9959b5a58c35f9ead14cc5e1",
+      "session": "884d7c6a687aa5d912fee9f9fff0920229151e406094467aa1e3993d0c03c433",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [
+        [
+          15000,
+          0,
+          12357,
+          true
+        ]
+      ],
+      "calls": {
+        "exec_command": 1,
+        "artifact_read": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        2,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3675,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5526,
+          "cached": 1789,
+          "cache_write": 3731,
+          "uncached": 3737,
+          "first_uncached": 1792,
+          "output": 73,
+          "proposed_tools": 1,
+          "reasoning": 0,
+          "later_uncached": 1945
+        },
+        "usd": 0.000521365,
+        "uncached": 3737
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "09047b164f130f5d120826b966c3fe07cd2e747e435897f094803a86d0db63d6",
+      "meter": "c0c8000327d80323eced3af9726ad7d77e4c310c40a2d82c5e6382c3a61c41c9",
+      "native": "17e79e875d617408cbc439f6fa0e2e731cf662986b783ac7f2ab2ed27078c76c",
+      "session": "379786f1266bde9cf330fac81724fa5a984410aff631930ef2f093ec6cf53168",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        2,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 4099,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 6091,
+          "cached": 1202,
+          "cache_write": 4883,
+          "uncached": 4889,
+          "first_uncached": 1205,
+          "output": 90,
+          "proposed_tools": 1,
+          "reasoning": 53,
+          "later_uncached": 3684
+        },
+        "usd": 0.000667995,
+        "uncached": 4889
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "d3fb045fca41c68e8e2fba4819be600235d8b8d3e6ef9eb2ac0c4facb38c4ee4",
+      "meter": "3e8740ad7ef7f618767abd94fccb5ae03e987c2ba386aa71322a4eaf3a2a7189",
+      "native": "8a78bc16e922fe6d88581bb89e52bb64c86634ca571351e65d07c6655326d471",
+      "session": "071fb07e568ea7ab2a1c2aecbd7743e58a111ddf7a4b06240b2745b95b7edaae",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        2,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 4000,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4084,
+          "cached": 1789,
+          "cache_write": 2289,
+          "uncached": 2295,
+          "first_uncached": 1792,
+          "output": 80,
+          "proposed_tools": 1,
+          "reasoning": 0,
+          "later_uncached": 503
+        },
+        "usd": 0.00034461500000000005,
+        "uncached": 2295
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "612335c4e1bdc9437707ac5ea4fb8a5bc9cbe8eaaa3c009bc3417ad7ffb1678b",
+      "meter": "421d4c3ad4c85cd97f91fab25bedd5cb6cb43c4c955acbc302bd929bfbcd29db",
+      "native": "17e79e875d617408cbc439f6fa0e2e731cf662986b783ac7f2ab2ed27078c76c",
+      "session": "f3943f982e6d6c1b93986c659a765898c8598fdd22f22943990c9aeb764400fa",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        2,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6390,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11711,
+          "cached": 4013,
+          "cache_write": 7692,
+          "uncached": 7698,
+          "first_uncached": 4016,
+          "output": 200,
+          "proposed_tools": 1,
+          "reasoning": 167,
+          "later_uncached": 3682
+        },
+        "usd": 0.00110223,
+        "uncached": 7698
+      },
+      "answer_sha256": "93f0bf42ed101f3b07bf05834d94f2d80c4e7ca33cb3caa21a0cd905297a4212",
+      "source": "f6bd1f1ed9b625a17efb29820cbfa83b3a16a43cbf8d0ad1357f1503dfc35628",
+      "meter": "198e8b1bc890ca3411b4b3ed452fd7045b7d918f5a7bd98bb261360d187182e5",
+      "native": "6f0331a2876ed1e45286193edde7bf1f890984a0d829df45748399a237a8e0d1",
+      "session": "f6d314b6f48238b8c51737bff9365217f427cd53d15858632d4bdc5aa616d758",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        3,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 4035,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 3954,
+          "cached": 1793,
+          "cache_write": 2155,
+          "uncached": 2161,
+          "first_uncached": 1796,
+          "output": 108,
+          "proposed_tools": 1,
+          "reasoning": 24,
+          "later_uncached": 365
+        },
+        "usd": 0.000341905,
+        "uncached": 2161
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "ccbbbe34806a1563cbd398dd17bfbc4bcc3335a97cb4663a38267f7e671121db",
+      "meter": "fc615ab70ccfb9de85f2f0f830be01cb3948563ad7339d17bfcb0b07362006fe",
+      "native": "7d9fa7df6d8d902f93d39f46cd784a214ac28a4bd3a294ffed6c1a0e7f8940e5",
+      "session": "dc055b800060975db88a685d6558ec1dbbbc22bc389da4847ef6dc3f9dbb868e",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        3,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6074,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11254,
+          "cached": 4009,
+          "cache_write": 7239,
+          "uncached": 7245,
+          "first_uncached": 4012,
+          "output": 169,
+          "proposed_tools": 1,
+          "reasoning": 96,
+          "later_uncached": 3233
+        },
+        "usd": 0.001030065,
+        "uncached": 7245
+      },
+      "answer_sha256": "69f6c1673b8b894b92863b418b7426d71ec76b10a251187eabaf23567031b735",
+      "source": "65a7661140584d4d8569ae963149d8120d2965346125c704c6bac06ca863018a",
+      "meter": "0d66d4e372a2363cc2a4e13e158aad51da847d693b933a32474ef12aaaeecdfd",
+      "native": "63fabd30bfc3e005a35a3cb201425836c602fdf53c880ded69cd16b6b884598f",
+      "session": "fee53f4afd9dcad6f0891b3119f5039c224b4eb11344015784a31af19bfe09b2",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        3,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 4048,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5597,
+          "cached": 1793,
+          "cache_write": 3798,
+          "uncached": 3804,
+          "first_uncached": 1796,
+          "output": 109,
+          "proposed_tools": 1,
+          "reasoning": 25,
+          "later_uncached": 2008
+        },
+        "usd": 0.0005477800000000001,
+        "uncached": 3804
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "bfc3df39b087fe89b049005fa62ce2dcb689f0bdff7e1b89ec7f06889186c732",
+      "meter": "f295b641a10a6f929833f4864970f55603d1f1889e1e3b8db0b28be8c5f9e288",
+      "native": "7d9fa7df6d8d902f93d39f46cd784a214ac28a4bd3a294ffed6c1a0e7f8940e5",
+      "session": "6ec2cbe50f7fa0d534c5c8c67b74bd90141f1b1ba3df84c9c5e166b4acd93ea6",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        3,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 3493,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5606,
+          "cached": 1201,
+          "cache_write": 4399,
+          "uncached": 4405,
+          "first_uncached": 1204,
+          "output": 65,
+          "proposed_tools": 1,
+          "reasoning": 30,
+          "later_uncached": 3201
+        },
+        "usd": 0.000594985,
+        "uncached": 4405
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "87e9a3701cf5515cd0e3ae1aa03397aa854fc8b5b52dcf1e68bb7d69fbbfbc02",
+      "meter": "5236f04a6939e568a18bc25f65a49fcff33058d75154765833c1c249d355684d",
+      "native": "e78ba02bf3cd6f42e4eda019415ca0b1090ffeb720173c8dc0bda24b9d0a0764",
+      "session": "d397bdc4234ab96240817217c81f9c6c391c9ab602b8fdb737b7921ad655516e",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        3,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 7331,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11055,
+          "cached": 4008,
+          "cache_write": 7041,
+          "uncached": 7047,
+          "first_uncached": 4011,
+          "output": 239,
+          "proposed_tools": 1,
+          "reasoning": 207,
+          "later_uncached": 3036
+        },
+        "usd": 0.001040305,
+        "uncached": 7047
+      },
+      "answer_sha256": "c1c6ae6990db3d032e3bc93e6d83971bd0be2d4f74282b3eecd7683c9497899f",
+      "source": "a7541730939a8676f302e0492d08c6c7618e0fce64e211af7fa8a33ca6362156",
+      "meter": "19dc9aaa7973bf7047e6aa36220f7c755b3bba1661d9df635e78c00f433c73fc",
+      "native": "15ad9db94c982ad9b826610a4ece3b719dc8478bc860c359bc5723598c9e7790",
+      "session": "f903e44fc50a7745294a125a168acd5fe4961d52bdb232aa6b19a001b4e62bae",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        3,
+        "baseline"
+      ],
+      "passed": false,
+      "evidence": false,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": false,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 13792,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 6,
+          "denied": 0,
+          "input": 25392,
+          "cached": 19124,
+          "cache_write": 6250,
+          "uncached": 6268,
+          "first_uncached": 1794,
+          "output": 640,
+          "proposed_tools": 5,
+          "reasoning": 444,
+          "later_uncached": 4474
+        },
+        "usd": 0.0012942900000000002,
+        "uncached": 6268
+      },
+      "answer_sha256": "f349ee21402664a2e4fa5bf29e02e3ea77e8d7776a8e720aeb17d3e6f4f18ac1",
+      "source": "32ce1cdfa5a7f90b7db4be474cc26570f389e0fbc705c484f2eacc5da3f3058a",
+      "meter": "12da16067e1dad9e951fc09e38d53b2f7d6ef73d1b6afaf7cd8d147a0f0a5396",
+      "native": "771dd72abd8872cb359bbf8457449f9241ee564ec54dc9874529e2daa303e349",
+      "session": "9b668bc6ab5ce68838aaeb27c41ad964c5d31af03aaa7cdc328358461f4f1fce",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1,
+        "session_read": 4
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        3,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 3921,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5367,
+          "cached": 1203,
+          "cache_write": 4158,
+          "uncached": 4164,
+          "first_uncached": 1206,
+          "output": 68,
+          "proposed_tools": 1,
+          "reasoning": 33,
+          "later_uncached": 2958
+        },
+        "usd": 0.00056638,
+        "uncached": 4164
+      },
+      "answer_sha256": "212c6e39a286c1509316de49b55e368852a5cacb685a718c2fb4f56e5b020339",
+      "source": "78ad67adcd3c128d4880b9916bb30deac6084caaf8096c50001432d5e19df784",
+      "meter": "83f6c0b866eb975cf9d7e7506b75a4f5978b108ae21e8e6ca6959cd3faeb3b0b",
+      "native": "df239344653bb644bdc8bff6fe8f4f9a0644231bfd5648af1e613bbf018e8ac5",
+      "session": "071d4eb41b4f06e0a0a1f2e4d5be35df3d5a7fe790630d4fb42ad805e7f1e6e0",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        3,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 4,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 12710,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 6,
+          "denied": 0,
+          "input": 18350,
+          "cached": 13769,
+          "cache_write": 4563,
+          "uncached": 4581,
+          "first_uncached": 1794,
+          "output": 616,
+          "proposed_tools": 5,
+          "reasoning": 251,
+          "later_uncached": 2787
+        },
+        "usd": 0.001017865,
+        "uncached": 4581
+      },
+      "answer_sha256": "212c6e39a286c1509316de49b55e368852a5cacb685a718c2fb4f56e5b020339",
+      "source": "6cffa1038b8b55386491fa5d2894acc16c0e931714a07af44f85456d28d73dd7",
+      "meter": "792fa2e04cd756ed1635a0ed445b42548d5417400bc47295850253f1f073da11",
+      "native": "d681b92d8a9272f7ad3cc5406e81ec4801f09c07f182bf06d55766d8122ae837",
+      "session": "fa2f175d10c143a37b10bad5ee7e70acb45774850d937086b6b9281fdf90c35f",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [
+        [
+          1500,
+          0,
+          1500,
+          false
+        ],
+        [
+          1500,
+          12000,
+          13500,
+          false
+        ],
+        [
+          1500,
+          10500,
+          12000,
+          false
+        ],
+        [
+          1500,
+          6000,
+          7500,
+          true
+        ]
+      ],
+      "calls": {
+        "exec_command": 1,
+        "artifact_read": 4
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        3,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3867,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5168,
+          "cached": 1793,
+          "cache_write": 3369,
+          "uncached": 3375,
+          "first_uncached": 1796,
+          "output": 150,
+          "proposed_tools": 1,
+          "reasoning": 71,
+          "later_uncached": 1579
+        },
+        "usd": 0.000514655,
+        "uncached": 3375
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "1a834eea86057b02024605cc977f9118db4941331bf380838a5b0f072b601019",
+      "meter": "db86f3942eb5c9c893f4d8a19a8468d32521035f3a9c1beec22d00c2830a1c0a",
+      "native": "56d02104b18a61d16e115109abfc95e9d99bbb1e9959b5a58c35f9ead14cc5e1",
+      "session": "f582a67351a6bc8bdb3cdef6c02b61bc8bf859bbbaf3d98bbe9b0b881b488404",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        3,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 5767,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5211,
+          "cached": 1201,
+          "cache_write": 4004,
+          "uncached": 4010,
+          "first_uncached": 1204,
+          "output": 33,
+          "proposed_tools": 1,
+          "reasoning": 0,
+          "later_uncached": 2806
+        },
+        "usd": 0.00052961,
+        "uncached": 4010
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "ce640288ad980c076efcf90c936a905fa5f42954f3cfcc997c2e52a9954c4870",
+      "meter": "6f8f9b1200a0533bfe2bd34d39e594abd2dc50fd40083bf5aff3a03b1e79051e",
+      "native": "cd674788095c4a4a9cb200d50dc1b31fe82cfd252454d62e9c899a96d9bb6d3e",
+      "session": "8aeea4b6f881b7ba6cc8e92abd22f234958d4d6b482e474f52ebace8d58c7136",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        3,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 1,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 5669,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 9272,
+          "cached": 3896,
+          "cache_write": 5367,
+          "uncached": 5376,
+          "first_uncached": 1794,
+          "output": 161,
+          "proposed_tools": 2,
+          "reasoning": 21,
+          "later_uncached": 3582
+        },
+        "usd": 0.0007912349999999999,
+        "uncached": 5376
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "1eb39e4e0b5ea0f6664d28d3ccd57e441b9f6d303f83926ce6858fcaaca60170",
+      "meter": "64d7dee4ca8fb329664e6064dbb3145e9aae18c13e7a3f902fd8e44b5c414b4d",
+      "native": "56d02104b18a61d16e115109abfc95e9d99bbb1e9959b5a58c35f9ead14cc5e1",
+      "session": "367471b6bc22294564a39006ad117cfb953e6eb0dc138f25c4043712722e4d5d",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [
+        [
+          16000,
+          0,
+          12356,
+          true
+        ]
+      ],
+      "calls": {
+        "exec_command": 1,
+        "artifact_read": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        3,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6281,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 10860,
+          "cached": 4013,
+          "cache_write": 6841,
+          "uncached": 6847,
+          "first_uncached": 4016,
+          "output": 159,
+          "proposed_tools": 1,
+          "reasoning": 126,
+          "later_uncached": 2831
+        },
+        "usd": 0.000975355,
+        "uncached": 6847
+      },
+      "answer_sha256": "9bfcd3b6c27a32254839272da8a95e70f2b0fa4d47029a1761ee59c471657b32",
+      "source": "cdc4af172af2653c2c2cbb02a27d393e6cdf91b8b27f5152b7f31d53137c5c83",
+      "meter": "d4a27a2c66a07865c7b0c785a7c3a7b07faad42deeb039e276758a438493dfaa",
+      "native": "34d9f7a22ac44f9127b5b1969c9b839872c7819cb760b631b4f64b5947a9b807",
+      "session": "7deb720d394ab02d39ffa2f414132013168ed456849aeff80d0adcf34adedc63",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        3,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 4089,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 6109,
+          "cached": 1204,
+          "cache_write": 4899,
+          "uncached": 4905,
+          "first_uncached": 1207,
+          "output": 108,
+          "proposed_tools": 1,
+          "reasoning": 71,
+          "later_uncached": 3698
+        },
+        "usd": 0.0006790149999999999,
+        "uncached": 4905
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "55bdb0213b3ef9d515240576fafa295e9bbc4686322e1e9cfc8dc5a507eeaf21",
+      "meter": "ba530611d8a69f82ae6378d4258a09622f7468faa1ac313d834435008ce46cfa",
+      "native": "b484594c6b69cabbc1f3c72f4da65269566b571f0b40cf492ed3eac3d76170eb",
+      "session": "58bbb7caac0f2459479b7694eae56301e341ad99aefe800f1426679f4c01d9ae",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        3,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3800,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4042,
+          "cached": 1793,
+          "cache_write": 2243,
+          "uncached": 2249,
+          "first_uncached": 1796,
+          "output": 67,
+          "proposed_tools": 1,
+          "reasoning": 29,
+          "later_uncached": 453
+        },
+        "usd": 0.000332405,
+        "uncached": 2249
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "730a701b1257f45f1d32f0a8160453dfbe1ad751159cd4ef58422fd1fac49644",
+      "meter": "4bacc14618dc89378465c4f660a1a97f116d3e2909e12c4f0ce4f706abdfa752",
+      "native": "17e79e875d617408cbc439f6fa0e2e731cf662986b783ac7f2ab2ed27078c76c",
+      "session": "eaf41fd42f7799b0e61f38aa9d54de0beed0b69b2e19c9c690123e4642823b5b",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        3,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6325,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11717,
+          "cached": 4012,
+          "cache_write": 7699,
+          "uncached": 7705,
+          "first_uncached": 4015,
+          "output": 178,
+          "proposed_tools": 1,
+          "reasoning": 145,
+          "later_uncached": 3690
+        },
+        "usd": 0.001092095,
+        "uncached": 7705
+      },
+      "answer_sha256": "93f0bf42ed101f3b07bf05834d94f2d80c4e7ca33cb3caa21a0cd905297a4212",
+      "source": "ce419d1f05f9e73ee0e0cfa87c66f2f3f1d02b35daf3a24337f2b72cf81b608b",
+      "meter": "31f70a9a8e3dd37572406d66e7f6501b767cd90d5ae72cd0bb7b4e603ca71f45",
+      "native": "e33dff3b6b3fa77492bfdb5088620db44d3cf620ba3c870e5f52bb05afdc89d9",
+      "session": "58606613e196d011a9151cab40dd6249ad50b6d5261058f91d9ab04642ba1ace",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        3,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3917,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5542,
+          "cached": 1791,
+          "cache_write": 3745,
+          "uncached": 3751,
+          "first_uncached": 1794,
+          "output": 85,
+          "proposed_tools": 1,
+          "reasoning": 47,
+          "later_uncached": 1957
+        },
+        "usd": 0.000529135,
+        "uncached": 3751
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "77f5525d6e9d8bbca822fd01ee885ce90950f79b12ed117d5285004a436935dc",
+      "meter": "6ea2058b1dff518660d68d9a6d794caaf2a7b554dbd55aa1893994596d20135f",
+      "native": "17e79e875d617408cbc439f6fa0e2e731cf662986b783ac7f2ab2ed27078c76c",
+      "session": "648513eb936e6cb748eb21a0dbdc3d2724318952abb275c9c20d74d63d6dd444",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        4,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 5666,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11286,
+          "cached": 4011,
+          "cache_write": 7269,
+          "uncached": 7275,
+          "first_uncached": 4014,
+          "output": 172,
+          "proposed_tools": 1,
+          "reasoning": 100,
+          "later_uncached": 3261
+        },
+        "usd": 0.001035335,
+        "uncached": 7275
+      },
+      "answer_sha256": "69f6c1673b8b894b92863b418b7426d71ec76b10a251187eabaf23567031b735",
+      "source": "756a0b7eea5302481e612c0a81c7572bc531d67ff2717fe87a939e99672a852a",
+      "meter": "645759cbadf808773a9dbe5f467513e74b77ce515515e23c2624577f6de62811",
+      "native": "b71394910eefcd4cd3743f4b693287eb11394d3f378e4d77ca275b303cdb6761",
+      "session": "13a4aaa3b2f2c0d79c2e2f292904e73b92479ab08f6896d5c9040070fdbb5bc4",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        4,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 4308,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5590,
+          "cached": 1793,
+          "cache_write": 3791,
+          "uncached": 3797,
+          "first_uncached": 1796,
+          "output": 102,
+          "proposed_tools": 1,
+          "reasoning": 25,
+          "later_uncached": 2001
+        },
+        "usd": 0.0005434050000000001,
+        "uncached": 3797
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "63b02166c794dfcb8aed63b64f9350e2153971cfbdc92928cfbdcafb26fe1c24",
+      "meter": "506efda9bc7ce777eff7f1d660d1e4339ca99af2f4ce3959040db2aa8fc32e55",
+      "native": "7d9fa7df6d8d902f93d39f46cd784a214ac28a4bd3a294ffed6c1a0e7f8940e5",
+      "session": "37671e9907e8094d36b9353138841166518a81a1010f13e830a93d3cf02c7eb3",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        4,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 3408,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5608,
+          "cached": 1202,
+          "cache_write": 4400,
+          "uncached": 4406,
+          "first_uncached": 1205,
+          "output": 64,
+          "proposed_tools": 1,
+          "reasoning": 29,
+          "later_uncached": 3201
+        },
+        "usd": 0.00059462,
+        "uncached": 4406
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "15fabfd2f943def321e6c2ee3385674b1e6c525648591dbc8d081398b735ca5d",
+      "meter": "6ebb549cdc8956ce1990c8c3b097393dc7554073850720ebb7caaf48efdf5718",
+      "native": "41edba81a51f87a5cdbe1b2b376fd3913e78b48befce77916304043f0bb099a1",
+      "session": "e126360c46a312b43d5578cff32676b5e3686f4a626e1e8a5698e7937d7ee54c",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        4,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 4405,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 3939,
+          "cached": 1793,
+          "cache_write": 2140,
+          "uncached": 2146,
+          "first_uncached": 1796,
+          "output": 127,
+          "proposed_tools": 1,
+          "reasoning": 87,
+          "later_uncached": 350
+        },
+        "usd": 0.00034953,
+        "uncached": 2146
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "14a7b1120ed5ae0dd1123b737d84ae7ac5a5c66a2ccf9a05ff8a4c4a83ab59cc",
+      "meter": "cc0afa928e58c539250a1a531682a1526de08d528ff1059eade477aa12d1315b",
+      "native": "7d9fa7df6d8d902f93d39f46cd784a214ac28a4bd3a294ffed6c1a0e7f8940e5",
+      "session": "c3bab3ddde200df3c6c8688ed297d8facce532fbe3e551193ceb0f8256c49278",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        4,
+        "baseline"
+      ],
+      "passed": false,
+      "evidence": false,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": false,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 18269,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 7,
+          "denied": 0,
+          "input": 30386,
+          "cached": 23626,
+          "cache_write": 6739,
+          "uncached": 6760,
+          "first_uncached": 1794,
+          "output": 839,
+          "proposed_tools": 6,
+          "reasoning": 605,
+          "later_uncached": 4966
+        },
+        "usd": 0.001500235,
+        "uncached": 6760
+      },
+      "answer_sha256": "f349ee21402664a2e4fa5bf29e02e3ea77e8d7776a8e720aeb17d3e6f4f18ac1",
+      "source": "0eac052f72dff203c25ad37814ddc702d8c1c6ce3b1db6a3b8f2b1ae3503aa00",
+      "meter": "a8ad3de09adc1dff60fb7ce8a162c2ec24eaf8896856153ca24bf100965ea76a",
+      "native": "771dd72abd8872cb359bbf8457449f9241ee564ec54dc9874529e2daa303e349",
+      "session": "bbfacdad4847bb79e4200764d48d35216ae621561ae4b7ac703bd0e6c2c9838e",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1,
+        "session_read": 5
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        4,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 4014,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5394,
+          "cached": 1200,
+          "cache_write": 4188,
+          "uncached": 4194,
+          "first_uncached": 1203,
+          "output": 119,
+          "proposed_tools": 1,
+          "reasoning": 83,
+          "later_uncached": 2991
+        },
+        "usd": 0.0005956,
+        "uncached": 4194
+      },
+      "answer_sha256": "212c6e39a286c1509316de49b55e368852a5cacb685a718c2fb4f56e5b020339",
+      "source": "0bbb31913f31131d56d6ab5a6bd1795ceaba10e8efbdea32852375349336e32a",
+      "meter": "119f2860bd9d87c55e33a6de3143c6d7b11547edc2fce2120a4273e328350ec4",
+      "native": "b43d75271629ebb674119ad246978f8d18437f37e2db853cb5367646f01122cf",
+      "session": "e2e7f50ea86852067796f0efd89f199491025a2004ed928046c81355695d6181",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        4,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 1,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 5600,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 9463,
+          "cached": 3892,
+          "cache_write": 5562,
+          "uncached": 5571,
+          "first_uncached": 1792,
+          "output": 188,
+          "proposed_tools": 2,
+          "reasoning": 45,
+          "later_uncached": 3779
+        },
+        "usd": 0.00082907,
+        "uncached": 5571
+      },
+      "answer_sha256": "212c6e39a286c1509316de49b55e368852a5cacb685a718c2fb4f56e5b020339",
+      "source": "a7a22579c453a99d0cdce6b47c72960a57d369eb6331544c35993c5cb5a0c8a2",
+      "meter": "3bc7441c4df91a2828c12be5efffd82d3e946303e94dc55a14f0a568757a14f9",
+      "native": "d681b92d8a9272f7ad3cc5406e81ec4801f09c07f182bf06d55766d8122ae837",
+      "session": "2af1d505be647019527af27a807fed744483a7ca95b999f239f1e262b8dcb19e",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [
+        [
+          20000,
+          0,
+          13568,
+          true
+        ]
+      ],
+      "calls": {
+        "exec_command": 1,
+        "artifact_read": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        4,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6293,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11024,
+          "cached": 4011,
+          "cache_write": 7007,
+          "uncached": 7013,
+          "first_uncached": 4014,
+          "output": 165,
+          "proposed_tools": 1,
+          "reasoning": 133,
+          "later_uncached": 2999
+        },
+        "usd": 0.000999085,
+        "uncached": 7013
+      },
+      "answer_sha256": "c1c6ae6990db3d032e3bc93e6d83971bd0be2d4f74282b3eecd7683c9497899f",
+      "source": "f3b7cf94b96a3ceb53a8779aae9b39c584cf517022d48a120f0cc1b816faab05",
+      "meter": "4fd669b27994a4d69c741871f2276a758fd685a6f8ed4cdd4cedd6b8125114d3",
+      "native": "633faf0928fa4be6ed7695b8bf32d596df89fa58e3547fbec90811f1ac0025b9",
+      "session": "89f4c9b2235b0c3da9027fcfbddb22e55df15fd67f691c05fc2530ed151b594a",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        4,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 3845,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5242,
+          "cached": 1202,
+          "cache_write": 4034,
+          "uncached": 4040,
+          "first_uncached": 1205,
+          "output": 91,
+          "proposed_tools": 1,
+          "reasoning": 54,
+          "later_uncached": 2835
+        },
+        "usd": 0.00056237,
+        "uncached": 4040
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "4c8b9c51b3fdfef415bca85199fa1fc578d9953453961b4eb469ab02eb528007",
+      "meter": "50f0b3bcb1c7a258a8756cf7375cac4f2877da73cf6f32eb06a83a746d15a7be",
+      "native": "5190981d9437872af4d9c7cb554a2f1c8f960da7700e4a412787031b5215899a",
+      "session": "e3ff6c699f1b16c537242b29fb43f8c80d1e7266bfe7b5cb07aeaef6dd0cfebf",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        4,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 1,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 6117,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 9297,
+          "cached": 3906,
+          "cache_write": 5382,
+          "uncached": 5391,
+          "first_uncached": 1794,
+          "output": 160,
+          "proposed_tools": 2,
+          "reasoning": 14,
+          "later_uncached": 3597
+        },
+        "usd": 0.0007927100000000001,
+        "uncached": 5391
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "ee6d0bb84a75c02250a79aec82f130cf881dedd9063b195f96d917532e170d52",
+      "meter": "64bc54cced4e7d0bd0bee86caa345d0ab90a6d6996a9beb794a2faba0d6f3ae2",
+      "native": "56d02104b18a61d16e115109abfc95e9d99bbb1e9959b5a58c35f9ead14cc5e1",
+      "session": "4926022c605bc6185d80a347838853a65bf2fa5f16a17994bb74e3283f997bfb",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [
+        [
+          15000,
+          0,
+          12357,
+          true
+        ]
+      ],
+      "calls": {
+        "exec_command": 1,
+        "artifact_read": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        4,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6580,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 10865,
+          "cached": 4011,
+          "cache_write": 6848,
+          "uncached": 6854,
+          "first_uncached": 4014,
+          "output": 155,
+          "proposed_tools": 1,
+          "reasoning": 122,
+          "later_uncached": 2840
+        },
+        "usd": 0.0009742100000000001,
+        "uncached": 6854
+      },
+      "answer_sha256": "9bfcd3b6c27a32254839272da8a95e70f2b0fa4d47029a1761ee59c471657b32",
+      "source": "d4a6e3d981575d241a8ce03ab3c3cf5ef34a5b8dc6a047a0b699fc0189883b06",
+      "meter": "db6461bd2cb120aa0d370dc2637ee6f5d0143844d46b13273c3671edf0a0b52f",
+      "native": "7af8708278e6f676baa2ed1d04779f6b5e3a877a005dfb02e058c418a8b16ad7",
+      "session": "4949798c9dafdc123e4ec1af7f62655d7823d6944f2290ad7e4e090a342fe2fe",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        4,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3689,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5119,
+          "cached": 1793,
+          "cache_write": 3320,
+          "uncached": 3326,
+          "first_uncached": 1796,
+          "output": 104,
+          "proposed_tools": 1,
+          "reasoning": 27,
+          "later_uncached": 1530
+        },
+        "usd": 0.00048553,
+        "uncached": 3326
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "e0c5fbe56699144b63b384ef53444a12d33975ca246076a90b4f14c88ae35d67",
+      "meter": "e13dd36bc1d8dcc82104cdf9f71500ed7b541ab11dec84541143963fed83188c",
+      "native": "56d02104b18a61d16e115109abfc95e9d99bbb1e9959b5a58c35f9ead14cc5e1",
+      "session": "dd52a43114f5115e4b598da81b8eb8dc1e58ff87d72da2cd790c225c8e428463",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        4,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3731,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4090,
+          "cached": 1795,
+          "cache_write": 2289,
+          "uncached": 2295,
+          "first_uncached": 1798,
+          "output": 76,
+          "proposed_tools": 1,
+          "reasoning": 0,
+          "later_uncached": 497
+        },
+        "usd": 0.000342675,
+        "uncached": 2295
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "c26dea3ceddc808c54e42ec83c6af5b341ca0233052773e298df76b11d61da3d",
+      "meter": "52b3978175064e6fba4cb09dcbd0f06531d7ae601d9a78058452384f9d595942",
+      "native": "17e79e875d617408cbc439f6fa0e2e731cf662986b783ac7f2ab2ed27078c76c",
+      "session": "9a7e5e9e31a3f4447b4a7768681791c80e5b99a466d2452c257abf93d8f49d34",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        4,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6478,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11721,
+          "cached": 4011,
+          "cache_write": 7704,
+          "uncached": 7710,
+          "first_uncached": 4014,
+          "output": 194,
+          "proposed_tools": 1,
+          "reasoning": 156,
+          "later_uncached": 3696
+        },
+        "usd": 0.00110071,
+        "uncached": 7710
+      },
+      "answer_sha256": "93f0bf42ed101f3b07bf05834d94f2d80c4e7ca33cb3caa21a0cd905297a4212",
+      "source": "0508dc7cf9ec3c513d84ecce1c8ec794787151e237308a536a4f70f87763f9d4",
+      "meter": "e87ee1da50ab5695c39c70429be89dad2677d274242209e59434c048809dbd43",
+      "native": "a75ddbeee09eeb552d4db88d28dfce98e9ef98cb10638f6544dca59fe5cf4de1",
+      "session": "65c4d19b8f240447c12d359c79155c8be66c467e930cbd4ff693a5e392db4b55",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        4,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3514,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5536,
+          "cached": 1791,
+          "cache_write": 3739,
+          "uncached": 3745,
+          "first_uncached": 1794,
+          "output": 79,
+          "proposed_tools": 1,
+          "reasoning": 0,
+          "later_uncached": 1951
+        },
+        "usd": 0.000525385,
+        "uncached": 3745
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "c5dfbadf5136ca432c5b2163e508830812e356901bedf6de237ddd2ab002123f",
+      "meter": "5e51d819fd40d909af551edad6c62fc8e45150af51d2b17a32ae2712808085f1",
+      "native": "17e79e875d617408cbc439f6fa0e2e731cf662986b783ac7f2ab2ed27078c76c",
+      "session": "77475e4454262e4f91fa72a61a6c7d49bbce5a10557743b9d342ade0d2e4a487",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        4,
+        "pi"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": false,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 2,
+      "complete": false,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6101,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 7400,
+          "cached": 2446,
+          "cache_write": 4945,
+          "uncached": 4954,
+          "first_uncached": 1204,
+          "output": 132,
+          "proposed_tools": 2,
+          "reasoning": 72,
+          "later_uncached": 3750
+        },
+        "usd": 0.000709485,
+        "uncached": 4954
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "3785793d7e5b036ddf6ea6a7abdbcec068d736d2da0bd1234c0189b22252e748",
+      "meter": "cb70c4e0f7b8135c5fd1069285f236f0278775b09a57e3dc740cff7a9d974bb5",
+      "native": "ad36a9aa4f7f8bb270426cdc4a7869dece832be7021543fbb8242c8645989cb5",
+      "session": "15d4bc5a9a7b104587d1740076e8844145d308ad637dae16796e3898b321ada2",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 2
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        5,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3687,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5558,
+          "cached": 1793,
+          "cache_write": 3759,
+          "uncached": 3765,
+          "first_uncached": 1796,
+          "output": 69,
+          "proposed_tools": 1,
+          "reasoning": 24,
+          "later_uncached": 1969
+        },
+        "usd": 0.000522905,
+        "uncached": 3765
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "aaf5ebd279d78e005bfa45d16f0e41556669fdeb1c7f31493b1c5e65d28746e5",
+      "meter": "560ad510b84f2c265d7fe4757d1efa5544567085910c42729e05aad7762d79c4",
+      "native": "7d9fa7df6d8d902f93d39f46cd784a214ac28a4bd3a294ffed6c1a0e7f8940e5",
+      "session": "4ebc1cc43c42feb092d2c476f947194caf1796553570340a7caed77917a1e880",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        5,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 3741,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5608,
+          "cached": 1202,
+          "cache_write": 4400,
+          "uncached": 4406,
+          "first_uncached": 1205,
+          "output": 61,
+          "proposed_tools": 1,
+          "reasoning": 26,
+          "later_uncached": 3201
+        },
+        "usd": 0.0005931199999999999,
+        "uncached": 4406
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "4b5aab98053bae501dedafd09b13ef8e6229d149dcb4c056cf3d38c976c3b3c4",
+      "meter": "09a18929d2d565d8a8d8830d11192db44f1be6eea40d7b8136048cd00f8f5d39",
+      "native": "8eed8f21416d7d74c17b2f2923abbac921a38e174afb2f1d0d525b696a39b196",
+      "session": "5e279c74f3f4197788e44165da1eb4f460b57f462c211d175a709872e83bad98",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        5,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 4064,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 3947,
+          "cached": 1791,
+          "cache_write": 2150,
+          "uncached": 2156,
+          "first_uncached": 1794,
+          "output": 107,
+          "proposed_tools": 1,
+          "reasoning": 24,
+          "later_uncached": 362
+        },
+        "usd": 0.00034076,
+        "uncached": 2156
+      },
+      "answer_sha256": "a245a40d9c3d47e292c98c30a61f0d11f98cbe74bd588506ab44c374c09e5104",
+      "source": "4b66bb271c9b130bf3027dbe81b970e30a4db9861805fd8b0fa3651315a92c64",
+      "meter": "44a21eea28dfec5f73107fc105061523f4b7cfce7b95afe8873afca41e35adc2",
+      "native": "7d9fa7df6d8d902f93d39f46cd784a214ac28a4bd3a294ffed6c1a0e7f8940e5",
+      "session": "81bd4d3cf51bc4756fcd87a097a46d1cbac9d6d42742089cc4f4660366d35018",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "worker",
+        5,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6448,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11272,
+          "cached": 4010,
+          "cache_write": 7256,
+          "uncached": 7262,
+          "first_uncached": 4013,
+          "output": 220,
+          "proposed_tools": 1,
+          "reasoning": 182,
+          "later_uncached": 3249
+        },
+        "usd": 0.0010577,
+        "uncached": 7262
+      },
+      "answer_sha256": "69f6c1673b8b894b92863b418b7426d71ec76b10a251187eabaf23567031b735",
+      "source": "d6ce8cd6b178a210384592947c85ead97e55c07e5362591c4d57b10e733e542e",
+      "meter": "cdf36719dfd42bdbe2f26847ec9637f35cf2f352248330f9a5c3e87b6ef75ace",
+      "native": "de3de46cdb47361d1288db2c931d7bf0dfbfe5bbdd1e3e061c136b9e5a495649",
+      "session": "5c5db09a2c3bd4fe26dcae38406e6d6a8291e79d0d9114853ae206506d38155a",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        5,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 3441,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5366,
+          "cached": 1203,
+          "cache_write": 4157,
+          "uncached": 4163,
+          "first_uncached": 1206,
+          "output": 60,
+          "proposed_tools": 1,
+          "reasoning": 26,
+          "later_uncached": 2957
+        },
+        "usd": 0.000562255,
+        "uncached": 4163
+      },
+      "answer_sha256": "212c6e39a286c1509316de49b55e368852a5cacb685a718c2fb4f56e5b020339",
+      "source": "5e4756a57fb83dc3173f4039bafa55042c3ebff2e2990fcac7df465205dbc65d",
+      "meter": "4379b3799c53e8f62f95f43e549694ae2a05d5e1af10338e9cee8f08afb063d3",
+      "native": "e19f54d6aa64f6829d8228fa4d8aaee71fe8508b91b86511afd02cd251fc3f51",
+      "session": "11d9e01a2d67fe2547565b7ad89748e99b222af567db3ea006d1d736d9e94b94",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        5,
+        "orch"
+      ],
+      "passed": false,
+      "evidence": false,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 6,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 16555,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 8,
+          "denied": 0,
+          "input": 27389,
+          "cached": 22093,
+          "cache_write": 5272,
+          "uncached": 5296,
+          "first_uncached": 1798,
+          "output": 757,
+          "proposed_tools": 7,
+          "reasoning": 288,
+          "later_uncached": 3498
+        },
+        "usd": 0.0012608300000000001,
+        "uncached": 5296
+      },
+      "answer_sha256": "f349ee21402664a2e4fa5bf29e02e3ea77e8d7776a8e720aeb17d3e6f4f18ac1",
+      "source": "bacb2c1b86781cee794e4d9623a6d353b7eb1a5a963f1540f1438541727520f2",
+      "meter": "7823ef02e00ffec3ffd20836c679c95979f727cc8983b3bc619f3b497bfd55f2",
+      "native": "771dd72abd8872cb359bbf8457449f9241ee564ec54dc9874529e2daa303e349",
+      "session": "de356cbdccb09debe8a77b12e721cbf9dcc0cef5b9f64bfbc2633e2982cbc3c5",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [
+        [
+          1500,
+          0,
+          1500,
+          false
+        ],
+        [
+          1500,
+          12000,
+          13500,
+          false
+        ],
+        [
+          1500,
+          13500,
+          13568,
+          false
+        ],
+        [
+          1500,
+          1500,
+          3000,
+          false
+        ],
+        [
+          1500,
+          3000,
+          4500,
+          false
+        ],
+        [
+          1500,
+          4500,
+          6000,
+          false
+        ]
+      ],
+      "calls": {
+        "exec_command": 1,
+        "artifact_read": 6
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        5,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 5805,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 10979,
+          "cached": 4012,
+          "cache_write": 6961,
+          "uncached": 6967,
+          "first_uncached": 4015,
+          "output": 139,
+          "proposed_tools": 1,
+          "reasoning": 104,
+          "later_uncached": 2952
+        },
+        "usd": 0.0009803449999999999,
+        "uncached": 6967
+      },
+      "answer_sha256": "c1c6ae6990db3d032e3bc93e6d83971bd0be2d4f74282b3eecd7683c9497899f",
+      "source": "7c0ae24b2fea5c8705129442a3d7843ddde5fb184027070dbcc162165c84ffa8",
+      "meter": "b9e5592e47ef4fbaf3020bb14f8681bd376285a68a4ea9123ed79a8ef3700980",
+      "native": "0953b03d96870377654dee4e27d2a53ed4a2cbaa854c25fe99af9869ac794d61",
+      "session": "d179781d1b9f6753a4b3c16a6b01564053b2e2a2a92643b09b865c9b5be9182a",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "migration",
+        5,
+        "baseline"
+      ],
+      "passed": false,
+      "evidence": false,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 4904,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5063,
+          "cached": 1795,
+          "cache_write": 3262,
+          "uncached": 3268,
+          "first_uncached": 1798,
+          "output": 217,
+          "proposed_tools": 1,
+          "reasoning": 179,
+          "later_uncached": 1470
+        },
+        "usd": 0.0005348,
+        "uncached": 3268
+      },
+      "answer_sha256": "f349ee21402664a2e4fa5bf29e02e3ea77e8d7776a8e720aeb17d3e6f4f18ac1",
+      "source": "e50b1f3f21ed97ec6d319bbde34f6ba2f0f92f64fd15451c864807c690477461",
+      "meter": "f90ced09eccae6dd8a6126d0d7426bd46292de426ce4008558ed70d9012777d6",
+      "native": "771dd72abd8872cb359bbf8457449f9241ee564ec54dc9874529e2daa303e349",
+      "session": "500b2e8a0a00e3a1a35801a9d4660cf606ce4b33e217f28255e93ddb7a7b3dfc",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        5,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 1,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 5715,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 6629,
+          "cached": 3908,
+          "cache_write": 2712,
+          "uncached": 2721,
+          "first_uncached": 1794,
+          "output": 197,
+          "proposed_tools": 2,
+          "reasoning": 49,
+          "later_uncached": 927
+        },
+        "usd": 0.00047747999999999996,
+        "uncached": 2721
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "9301ea12f3227c211f0b3b48729cf812cd04458f1c15d226edc736ca3434524d",
+      "meter": "6570c5edc44c570e381afd7770bcb32ddbe2188f1545d0f5be73282562d0eae9",
+      "native": "56d02104b18a61d16e115109abfc95e9d99bbb1e9959b5a58c35f9ead14cc5e1",
+      "session": "2963bef019357d330ddf2eb56598ca7854a1f7227cc7fa7bcc32c24aae4d8d39",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [
+        [
+          1500,
+          0,
+          1500,
+          true
+        ]
+      ],
+      "calls": {
+        "exec_command": 1,
+        "artifact_read": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        5,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 6152,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 10909,
+          "cached": 4012,
+          "cache_write": 6891,
+          "uncached": 6897,
+          "first_uncached": 4015,
+          "output": 212,
+          "proposed_tools": 1,
+          "reasoning": 137,
+          "later_uncached": 2882
+        },
+        "usd": 0.001008095,
+        "uncached": 6897
+      },
+      "answer_sha256": "9bfcd3b6c27a32254839272da8a95e70f2b0fa4d47029a1761ee59c471657b32",
+      "source": "4335278eb0e9881a76018be5e0a86baa5c9bf9efa894bdab716b3e765eac4c33",
+      "meter": "cdf86843096182f901eb40eb9ee604ee0f8d3dd1955ab15eb5f547644257f13e",
+      "native": "bac8586946344cf38e15fb6bdcdb2e9f3914e26dec59e4989d49c2f52331ac71",
+      "session": "62aea7f514edc1ea61b8a7e432b72f64cd4596043eff2962e05df2029ae0c5cc",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        5,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3669,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5109,
+          "cached": 1789,
+          "cache_write": 3314,
+          "uncached": 3320,
+          "first_uncached": 1792,
+          "output": 101,
+          "proposed_tools": 1,
+          "reasoning": 26,
+          "later_uncached": 1528
+        },
+        "usd": 0.00048324,
+        "uncached": 3320
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "a13e489761780fcede9f96571ea6f739e4f283a660de5c85d68a845093e5fbe6",
+      "meter": "5faba743826241256374776d954080638c9e31049622cadf8bf9b59e008ba3fa",
+      "native": "56d02104b18a61d16e115109abfc95e9d99bbb1e9959b5a58c35f9ead14cc5e1",
+      "session": "8b72508803e4485f0d6e186f8f4ed13d1510df01bad1dbdb09a9ca1297cdb430",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "bundle",
+        5,
+        "pi"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 4328,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5244,
+          "cached": 1203,
+          "cache_write": 4035,
+          "uncached": 4041,
+          "first_uncached": 1206,
+          "output": 90,
+          "proposed_tools": 1,
+          "reasoning": 53,
+          "later_uncached": 2835
+        },
+        "usd": 0.000562005,
+        "uncached": 4041
+      },
+      "answer_sha256": "7f42fc8bee3d5fd111866fb6289749d1628ad8778f115d12b7394bc2750468b9",
+      "source": "20af5db5744c53d6c63ed5da0999de0ce6e667d84259898b43dabb754d427caa",
+      "meter": "32831959a18029f5ca1528da6d00fcd7efd7d4a8e1acf66d3396fdd9d7140159",
+      "native": "5a906ce6f162e9140ba304b763472ba60ab7d55f7af68ec101bca52b8f610c4b",
+      "session": "4804a2344042366a75ed5524e18e30e9ef31359963413dd06b76e2dfc562f064",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        5,
+        "opencode"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": true,
+      "exact": false,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 5991,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 11733,
+          "cached": 4012,
+          "cache_write": 7715,
+          "uncached": 7721,
+          "first_uncached": 4015,
+          "output": 169,
+          "proposed_tools": 1,
+          "reasoning": 136,
+          "later_uncached": 3706
+        },
+        "usd": 0.0010895949999999998,
+        "uncached": 7721
+      },
+      "answer_sha256": "93f0bf42ed101f3b07bf05834d94f2d80c4e7ca33cb3caa21a0cd905297a4212",
+      "source": "dfc3b9b1874c5ab780862248a0dfc2d105fe6b8824fdf48a52186e1cd637d352",
+      "meter": "cd7d93fc47cdbdf699a8f692df0301229a15453b17bf13505ca63d2549449a4b",
+      "native": "fd8768ea69f8b452cd1083bd4e6bb216cd76d37d1566ebf740c953f61f0f72a1",
+      "session": "352c009838d788c497cb9ea2a9db6127b0c1fdfaf72a69a5e084aea961475c7d",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        5,
+        "baseline"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": false,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3760,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 5521,
+          "cached": 1791,
+          "cache_write": 3724,
+          "uncached": 3730,
+          "first_uncached": 1794,
+          "output": 88,
+          "proposed_tools": 1,
+          "reasoning": 48,
+          "later_uncached": 1936
+        },
+        "usd": 0.00052801,
+        "uncached": 3730
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "df1d632d6e47024577736b392870f007ebacc2d1e69ea480f97c747b8aea7ae8",
+      "meter": "9dd7721c69913c7f123fe617c6cc401109760592482d658e8c3a72b6619baf6a",
+      "native": "17e79e875d617408cbc439f6fa0e2e731cf662986b783ac7f2ab2ed27078c76c",
+      "session": "4017c988f950cb5a8c34f1a588580f5831d023630cd526492f2c9c6cbabfbc6b",
+      "single_exit": true,
+      "exact_log": false,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        5,
+        "pi"
+      ],
+      "passed": false,
+      "evidence": true,
+      "valid": false,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 2,
+      "complete": false,
+      "pages": 0,
+      "requested": [],
+      "starts": 1,
+      "ms": 5397,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 7437,
+          "cached": 2476,
+          "cache_write": 4952,
+          "uncached": 4961,
+          "first_uncached": 1206,
+          "output": 112,
+          "proposed_tools": 2,
+          "reasoning": 52,
+          "later_uncached": 3755
+        },
+        "usd": 0.00070066,
+        "uncached": 4961
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "e5a93a0eb1eb0bbc8a89a6c725442f03c43f3e2b44052eecd3c79fda3a43c8bd",
+      "meter": "f95ce1912c24bf564a27dc38e829f6526e7cbef713425c7bcb73273769108495",
+      "native": "9afa1346cdf454694645b3484f7c6249976b338e35477355b973504ca8fbf5c5",
+      "session": "3a1ece2bd9326da77603be9d30c6b38817cf904620ba372acb78f0d4b8f8bc7a",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "bash": 2
+      },
+      "timeout": false
+    },
+    {
+      "order": [
+        "ingestion",
+        5,
+        "orch"
+      ],
+      "passed": true,
+      "evidence": true,
+      "valid": true,
+      "exact": true,
+      "once": true,
+      "clean": true,
+      "allowed": true,
+      "delivered": true,
+      "commands": 1,
+      "complete": true,
+      "pages": 0,
+      "requested": [
+        1500
+      ],
+      "starts": 1,
+      "ms": 3653,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4081,
+          "cached": 1793,
+          "cache_write": 2282,
+          "uncached": 2288,
+          "first_uncached": 1796,
+          "output": 75,
+          "proposed_tools": 1,
+          "reasoning": 0,
+          "later_uncached": 492
+        },
+        "usd": 0.00034128,
+        "uncached": 2288
+      },
+      "answer_sha256": "18b8d4d96868581f3d3d1661a3f160beb74fe6cb665fca9c83f1c9c183f68d04",
+      "source": "5770408495d29ec0bf0a3162aa1d1581ea84f874fd99acb830c76d5290739e3b",
+      "meter": "8924ac0c9b31dbd3337349cf7812cb383c2a9654eda127839ea18228dec93b05",
+      "native": "17e79e875d617408cbc439f6fa0e2e731cf662986b783ac7f2ab2ed27078c76c",
+      "session": "1e5f3cc2e0d22dad3eeea91105fcc4ef9c703dc7cb2d42c30f5609ab03224e6d",
+      "single_exit": true,
+      "exact_log": true,
+      "page_ranges": [],
+      "calls": {
+        "exec_command": 1
+      },
+      "timeout": false
+    }
+  ]
+}

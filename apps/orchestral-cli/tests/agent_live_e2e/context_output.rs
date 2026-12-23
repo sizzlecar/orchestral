@@ -214,21 +214,27 @@ fn long_command_completes_on_one_default_poll_without_restarting() {
 #[derive(Default)]
 struct OutputObservation {
     artifact: Option<(Value, Vec<u8>)>,
+    pages: usize,
     stdout: String,
     stderr: String,
     completed: bool,
     call_sequence: usize,
 }
 
-fn read_page(artifact: &Value, offset: usize, ordinal: usize) -> FixtureHttpResponse {
-    let mut response = openai_tool_response(
-        &format!("read-output-{ordinal}"),
-        "artifact_read",
-        json!({
-            "artifact_ref":artifact["artifact"]["artifact_ref"],
-            "offset":offset, "max_bytes":64 * 1024,
-        }),
-    );
+fn read_page(
+    artifact: &Value,
+    offset: usize,
+    ordinal: usize,
+    limited: OutputLimit,
+) -> FixtureHttpResponse {
+    let mut args = json!({"artifact_ref":artifact["artifact"]["artifact_ref"],"offset":offset});
+    match limited {
+        OutputLimit::Host => args["max_bytes"] = json!(64 * 1024),
+        OutputLimit::Poll => args["max_bytes"] = json!(1536),
+        OutputLimit::Launch => {}
+    }
+    let mut response =
+        openai_tool_response(&format!("read-output-{ordinal}"), "artifact_read", args);
     response.repeat_handler = true;
     response
 }
@@ -325,18 +331,26 @@ fn check_stored_output(limited: OutputLimit) {
                 }
                 assert!(state.artifact.is_none());
                 state.artifact = Some((result.clone(), Vec::new()));
-                return read_page(result, 0, ordinal);
+                return read_page(result, 0, ordinal, limited);
+            }
+            if state.artifact.is_some() {
+                state.pages += 1;
             }
             let result = if let Some((artifact, bytes)) = &mut state.artifact {
                 assert_eq!(result["artifact_ref"], artifact["artifact"]["artifact_ref"]);
                 assert_eq!(result["digest"], artifact["artifact"]["digest"]);
                 assert_eq!(result["offset"], bytes.len());
                 let content = result["content"].as_str().unwrap();
+                match limited {
+                    OutputLimit::Launch => assert_eq!(result["complete"], true),
+                    OutputLimit::Poll => assert!(content.len() <= 1536),
+                    OutputLimit::Host => {}
+                }
                 bytes.extend_from_slice(content.as_bytes());
                 assert_eq!(result["next_offset"], bytes.len());
                 if result["complete"] != true {
                     assert!(!content.is_empty());
-                    return read_page(artifact, bytes.len(), ordinal);
+                    return read_page(artifact, bytes.len(), ordinal, limited);
                 }
                 assert_eq!(artifact["byte_size"], bytes.len());
                 let output = serde_json::from_slice::<Value>(bytes).unwrap();
@@ -391,6 +405,10 @@ fn check_stored_output(limited: OutputLimit) {
     let state = observation.lock().unwrap();
     assert!(state.completed);
     assert!(state.artifact.is_none());
+    match limited {
+        OutputLimit::Launch => assert_eq!(state.pages, 1),
+        OutputLimit::Host | OutputLimit::Poll => assert!(state.pages > 1),
+    }
     assert_eq!(state.stdout, expected_stdout);
     assert_eq!(state.stderr, "compiler diagnostic\n");
     assert_eq!(fs::read(workspace.path("runs.txt")).unwrap(), b"run\n");
