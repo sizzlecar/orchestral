@@ -797,7 +797,7 @@ async fn context_only_hunks_bound_one_ordered_update_and_preserve_other_text() {
 }
 
 #[tokio::test]
-async fn missing_hunk_shows_original_lines_without_committing_earlier_edits() {
+async fn missing_hunk_rejects_the_entire_batch_without_exposing_staged_or_original_text() {
     for (leading, hunk) in [
         ("", 1),
         ("@@\n-start\n+staged\n+staged again\n", 2),
@@ -808,7 +808,10 @@ async fn missing_hunk_shows_original_lines_without_committing_earlier_edits() {
         let source = "start\nprivate\n\tlet mode = \"active\";\n    preserve_status();\nprivate\n";
         std::fs::write(&path, source).unwrap();
         let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
-        let patch=format!("*** Begin Patch\n*** Add File: extra\n+new\n*** Update File: target\n{leading}@@\n-let mode = \"idle\";\n+let mode = \"done\";\n preserve_status();\n*** End Patch");
+        let patch = format!(
+            "*** Begin Patch\n*** Add File: extra\n+new\n*** Update File: target\n{leading}@@\n\
+             -let mode = \"idle\";\n+let mode = \"done\";\n preserve_status();\n*** End Patch"
+        );
         let result = invoke(&runtime, &bounds, "missing", &patch).await;
         let GuardedToolResult::Outcome {
             outcome: ToolOutcome::Rejected { code, message },
@@ -820,18 +823,10 @@ async fn missing_hunk_shows_original_lines_without_committing_earlier_edits() {
         assert_eq!(code, "patch_conflict");
         assert_eq!(std::fs::read_to_string(path).unwrap(), source);
         assert!(!workspace.path("extra").exists());
-        assert!(
-            message.contains(&format!("hunk {hunk}")) && message.contains("No files changed."),
-            "{message}"
-        );
-        assert!(!message.contains("private") && !message.contains("staged"));
-        let (_, lines) = message
-            .split_once("Original lines 3-4 (JSON): ")
-            .expect("original source location");
-        assert_eq!(
-            serde_json::from_str::<Vec<String>>(lines).unwrap(),
-            ["\tlet mode = \"active\";", "    preserve_status();"]
-        );
+        assert!(message.contains(&format!("hunk {hunk}")), "{message}");
+        for text in ["private", "staged", "active"] {
+            assert!(!message.contains(text), "{message}");
+        }
     }
 }
 
@@ -948,7 +943,6 @@ async fn replay_complete_update_batches_in_fresh_workspaces() {
     assert!(!batches.is_empty());
     let mut applied = 0;
     let mut refused = 0;
-    let mut hints = 0;
     for (index, batch) in batches.iter().enumerate() {
         let input = batch["input"].as_object().unwrap();
         assert!(!input.is_empty());
@@ -996,33 +990,6 @@ async fn replay_complete_update_batches_in_fresh_workspaces() {
                     ),
                     "batch {index}"
                 );
-                if let Some(hunk) = batch["hunk"].as_u64() {
-                    let GuardedToolResult::Outcome {
-                        outcome: ToolOutcome::Rejected { code, message },
-                        ..
-                    } = &result
-                    else {
-                        unreachable!()
-                    };
-                    assert_eq!(code, "patch_conflict");
-                    assert!(message.contains(&format!("update hunk {hunk} did not match")));
-                    if let Some((_, span)) = message.split_once("Original lines ") {
-                        let (range, body) = span.split_once(" (JSON): ").unwrap();
-                        let (first, last) = range.split_once('-').unwrap();
-                        let start = first.parse::<usize>().unwrap() - 1;
-                        let end = last.parse::<usize>().unwrap();
-                        let lines = serde_json::from_str::<Vec<String>>(body).unwrap();
-                        let file = input
-                            .iter()
-                            .find(|(path, _)| message.starts_with(&format!("'{path}':")))
-                            .unwrap()
-                            .1;
-                        let original: Vec<_> =
-                            file.as_str().unwrap().split_terminator('\n').collect();
-                        assert_eq!(lines, original[start..end]);
-                        hints += 1;
-                    }
-                }
                 refused += 1;
             }
             for (key, text) in expected.unwrap_or(input) {
@@ -1034,7 +1001,7 @@ async fn replay_complete_update_batches_in_fresh_workspaces() {
             }
         }
     }
-    println!("applied {applied}, refused {refused}, original line previews {hints}");
+    println!("applied {applied}, refused {refused}");
 }
 
 #[tokio::test]
