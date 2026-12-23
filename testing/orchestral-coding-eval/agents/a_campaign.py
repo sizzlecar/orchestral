@@ -275,14 +275,19 @@ def run(args):
         pending_exit=getattr(args, "pending_exit", False),
         last_step=getattr(args, "last_step", False),
     )
+    if args.live and (args.settings.parent / "ledger.jsonl").exists():
+        raise ValueError("use a fresh spending ledger")
+    compiled = subprocess.check_output(
+        [args.runner, "suite-digest"], text=True, timeout=15
+    ).strip()
+    if compiled != plan["suite"]:
+        raise ValueError("runner embedded suite differs from the selected catalog")
     if not args.live:
         print(json.dumps(plan, indent=2))
         return
     if args.output is None or plan != json.loads(args.live.read_text()):
         raise ValueError("output and identical preregistration required")
     _, _, paths = settings(args.settings, args.baseline)
-    if (args.settings.parent / "ledger.jsonl").exists():
-        raise ValueError("use a fresh spending ledger")
     output = args.output.resolve()
     if any((p / ".git").exists() for p in output.parents):
         raise ValueError("place the trial outside any Git checkout")

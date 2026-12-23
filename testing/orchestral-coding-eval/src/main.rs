@@ -32,6 +32,8 @@ struct Cli {
 enum Operation {
     /// List task IDs, descriptions and categories. No model calls.
     List,
+    /// Print the compiled catalog, prompt and extra-test digest. No model calls.
+    SuiteDigest,
     /// Prove the reference passes and each seeded regression fails a real assertion.
     Validate(Options),
     /// Run actual agent processes and independently verify their changes.
@@ -96,9 +98,18 @@ fn shared_request_limit(agents: &[Agent], metered: bool) -> Result<Option<NonZer
     Ok(limit)
 }
 
+fn suite_digest(suite: &Suite) -> Result<String> {
+    Ok(digest(&serde_json::to_vec(&(
+        task::CATALOG,
+        workspace::EXTRA_TESTS,
+        suite.tasks.iter().map(Task::prompts).collect::<Vec<_>>(),
+    ))?))
+}
+
 fn main() -> Result<()> {
     let suite = Suite::load()?;
     match Cli::parse().command {
+        Operation::SuiteDigest => println!("{}", suite_digest(&suite)?),
         Operation::List => {
             for task in suite.tasks {
                 println!("{}\t{}\t{}", task.id, task.category, task.prompt);
@@ -237,11 +248,7 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
             }
             .into(),
             base_commit: suite.base_commit.clone(),
-            suite_digest: digest(&serde_json::to_vec(&(
-                task::CATALOG,
-                workspace::EXTRA_TESTS,
-                suite.tasks.iter().map(Task::prompts).collect::<Vec<_>>(),
-            ))?),
+            suite_digest: suite_digest(suite)?,
             agent: agent.as_ref().map(|agent| {
                 json!({
                     "name": agent.name, "model": agent.model,

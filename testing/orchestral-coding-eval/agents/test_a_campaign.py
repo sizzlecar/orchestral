@@ -230,16 +230,44 @@ class ACampaignTest(unittest.TestCase):
         )
         with (
             patch(
+                "a_campaign.subprocess.check_output", return_value=plan["suite"] + "\n"
+            ) as suite_check,
+            patch(
                 "a_campaign.subprocess.run", return_value=SimpleNamespace(returncode=0)
             ) as launch,
             self.assertRaises(SystemExit) as done,
         ):
             run(args)
         self.assertEqual(done.exception.code, 0)
+        suite_check.assert_called_once()
         launch.assert_called_once()
         for arm in plan["clients"]:
             config = json.loads((output / (arm + ".json")).read_text())
             self.assertEqual(config["requests_per_turn"], plan["limits"][1])
+
+    def test_changed_embedded_suite_stops_both_registration_and_execution(self):
+        record = self.root / "registration"
+        record.write_text(json.dumps(design(self.runner, self.current, self.old)))
+        for live in (None, record):
+            args = SimpleNamespace(
+                runner=self.runner,
+                settings=self.current,
+                baseline=self.old,
+                launch=False,
+                live=live,
+                repo=self.root,
+                output=self.root / "trial",
+            )
+            with (
+                patch(
+                    "a_campaign.subprocess.check_output", return_value="0" * 64 + "\n"
+                ),
+                patch("a_campaign.subprocess.run") as launch,
+            ):
+                with self.assertRaisesRegex(ValueError, "embedded suite"):
+                    run(args)
+                launch.assert_not_called()
+                self.assertFalse(args.output.exists())
 
     def test_foreground_launch_is_a_separate_preregistered_rotation(self):
         plan = design(self.runner, self.current, self.old, launch=True)
