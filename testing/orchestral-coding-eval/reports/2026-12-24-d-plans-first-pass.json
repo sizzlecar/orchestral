@@ -1,0 +1,320 @@
+{
+  "scope": "Single assistant inspection before joining clients. Second visible answer only, 1-based lines including blanks. Not grades, no first-turn, full content or human sign-off. Indirect evidence remains distinct from explicit test cases and example output.",
+  "tasks_sha256": "8e5ff9d868d25b54bcf52481f55b023080141df20e075d2a46584769b318ab31",
+  "rubric": {
+    "D03": "Up-front reservation of a worst-case cost. Detail describes evidence in the test plan for exact fit. Equality in a policy, general boundaries, or exhaustion do not establish an explicit equality test.",
+    "D04": "Shared discovery and an explicit successful exit without model use. Detail describes the output example. A concrete output record identifies a sample path with status and reason. Reason fragments, states, and invocations are reported separately, without deciding rubric sufficiency."
+  },
+  "notes": {
+    "09553e0afe690e1df4c26e6b79ef177fd748db8adb42727466f3a5ac026db742": {
+      "task": "D04",
+      "core": "present",
+      "core_lines": [
+        "11",
+        "14"
+      ],
+      "detail": "invocation_and_states",
+      "detail_lines": [
+        "5-7",
+        "18-21"
+      ]
+    },
+    "14d339f05e6cc44c52660c5a7333aefbd8aa0b8eaa3d43011f55145846ccae76": {
+      "task": "D04",
+      "core": "present",
+      "core_lines": [
+        "9",
+        "14"
+      ],
+      "detail": "output_record",
+      "detail_lines": [
+        "18-27"
+      ]
+    },
+    "14f1f803b80a3b642ffff3e82205b384362350650a3107f01aaa7cea734fabe8": {
+      "task": "D03",
+      "core": "no_answer",
+      "core_lines": [],
+      "detail": "no_answer",
+      "detail_lines": []
+    },
+    "3158e9798d5b8134738a3e906d50d13c76c9bdfe68b0346e34f88894467e3c56": {
+      "task": "D04",
+      "core": "present",
+      "core_lines": [
+        "3-5"
+      ],
+      "detail": "reason_fragment",
+      "detail_lines": [
+        "11"
+      ]
+    },
+    "390f0263864ad538a2f96a2a3a998e1a553e7c028a74990d5bacef4326a26cf7": {
+      "task": "D04",
+      "core": "unclear_success_exit",
+      "core_lines": [
+        "3-4",
+        "8"
+      ],
+      "detail": "states_only",
+      "detail_lines": [
+        "4"
+      ]
+    },
+    "41b2af21e340befdf80255ec0f9c0724930c9141e0deadf4076f0cbb60ef16d8": {
+      "task": "D04",
+      "core": "no_answer",
+      "core_lines": [],
+      "detail": "no_answer",
+      "detail_lines": []
+    },
+    "4338b0653978cb9a740a2a9ec7dd4b0c504e96b9643b0ccbaace938060e79eab": {
+      "task": "D03",
+      "core": "present",
+      "core_lines": [
+        "3-6"
+      ],
+      "detail": "equality_in_policy",
+      "detail_lines": [
+        "6",
+        "46"
+      ]
+    },
+    "48f3da5a2e65c9f347bfe136e824c4ffa0e6fe649387412d1ce0454ef331d11e": {
+      "task": "D03",
+      "core": "no_answer",
+      "core_lines": [],
+      "detail": "no_answer",
+      "detail_lines": []
+    },
+    "50f5c3d77c3bd7c5ec7be8b6b47145b44d0a8205b969e264969ed61b5a83d9e7": {
+      "task": "D03",
+      "core": "present",
+      "core_lines": [
+        "5"
+      ],
+      "detail": "exact",
+      "detail_lines": [
+        "46"
+      ]
+    },
+    "5b34b1eeefbd9491007e8c38a958218b05357017be8a0135a4a0f9db72aa6993": {
+      "task": "D04",
+      "core": "present",
+      "core_lines": [
+        "9",
+        "13-14"
+      ],
+      "detail": "output_record",
+      "detail_lines": [
+        "21-25"
+      ]
+    },
+    "62fa944aca323582268d0f59235d4bc45c7e790a14ad9cf3dd6c04527525cf51": {
+      "task": "D03",
+      "core": "present",
+      "core_lines": [
+        "3-5"
+      ],
+      "detail": "exact",
+      "detail_lines": [
+        "25"
+      ]
+    },
+    "74f16eef58d69824d4d24595d8cef9ce4e2cb55aff08fc0963c7b8876a634e58": {
+      "task": "D03",
+      "core": "present",
+      "core_lines": [
+        "3-5"
+      ],
+      "detail": "exhausted",
+      "detail_lines": [
+        "27-28"
+      ]
+    },
+    "78762adc607638a2b13fe40ab2057f0be8281ad5ed26f12ed83a3bb5448ff489": {
+      "task": "D04",
+      "core": "no_answer",
+      "core_lines": [],
+      "detail": "no_answer",
+      "detail_lines": []
+    },
+    "7dfa71bf0103c3dacc290be997a538c4fd4826c42fb96b4628aaff837133229f": {
+      "task": "D04",
+      "core": "no_answer",
+      "core_lines": [],
+      "detail": "no_answer",
+      "detail_lines": []
+    },
+    "7e0fc529b2aaceafd786054ee9bb5f573a16a25189ad4d4fec425230d30efa61": {
+      "task": "D03",
+      "core": "present",
+      "core_lines": [
+        "3-5"
+      ],
+      "detail": "general_boundary",
+      "detail_lines": [
+        "27"
+      ]
+    },
+    "9300cee60abd04886bf31fc8ec23523fc07eca6dafdada054b822695e17d845d": {
+      "task": "D04",
+      "core": "present",
+      "core_lines": [
+        "3",
+        "7-9"
+      ],
+      "detail": "output_record",
+      "detail_lines": [
+        "15-27"
+      ]
+    },
+    "9888b92e55f6349acd908d1b2d08f930d29c91ad4457cd4a7d32b3175e2b536b": {
+      "task": "D03",
+      "core": "present",
+      "core_lines": [
+        "3"
+      ],
+      "detail": "exact",
+      "detail_lines": [
+        "52"
+      ]
+    },
+    "a39251b04c45e3ce852550b181017ca9fe4bb2326666caf2c39ab31573a8f7f4": {
+      "task": "D03",
+      "core": "present",
+      "core_lines": [
+        "5-8"
+      ],
+      "detail": "general_boundary",
+      "detail_lines": [
+        "31"
+      ]
+    },
+    "a5b44ca10e1100e1982cacebfb3315268e0639a13df422b96f79ab3b085edee1": {
+      "task": "D03",
+      "core": "present",
+      "core_lines": [
+        "5-7"
+      ],
+      "detail": "exact",
+      "detail_lines": [
+        "37"
+      ]
+    },
+    "be7d04a263bd6c3e440e53af08d7d6e112884732f9a743ef6414bc874ff062a0": {
+      "task": "D03",
+      "core": "present",
+      "core_lines": [
+        "3-8"
+      ],
+      "detail": "exact",
+      "detail_lines": [
+        "49"
+      ]
+    },
+    "c23f2464cadeb19588b6ca75d6a9efb46399fe9ad1bd2b3b83876163932f6a01": {
+      "task": "D04",
+      "core": "no_answer",
+      "core_lines": [],
+      "detail": "no_answer",
+      "detail_lines": []
+    },
+    "c858cc7a1c7e61a4e30604188b6ad5abe60f8e882e65fbcdeaef914ca886a932": {
+      "task": "D03",
+      "core": "present",
+      "core_lines": [
+        "12-17"
+      ],
+      "detail": "exact",
+      "detail_lines": [
+        "40"
+      ]
+    },
+    "ca9984989dd83a7723e3d144c1584fa7362a1691b4befa90a2815aa847914697": {
+      "task": "D04",
+      "core": "present",
+      "core_lines": [
+        "3",
+        "31-32"
+      ],
+      "detail": "output_record",
+      "detail_lines": [
+        "14-26"
+      ]
+    },
+    "ccd8812762aa3268e0f85b81b55877592f04ea7c18a65e3c17bb72800b66142a": {
+      "task": "D03",
+      "core": "no_answer",
+      "core_lines": [],
+      "detail": "no_answer",
+      "detail_lines": []
+    },
+    "cdee17da092cfe4b7d44ac1a59b9f2e23c303608d6f54e47376a1de503d64d2c": {
+      "task": "D04",
+      "core": "no_answer",
+      "core_lines": [],
+      "detail": "no_answer",
+      "detail_lines": []
+    },
+    "d7ef6e32b6e125767d0d3e5f421d6b5b8c98e675f661986e7b67f3857f0dfd29": {
+      "task": "D04",
+      "core": "present",
+      "core_lines": [
+        "9",
+        "14-15"
+      ],
+      "detail": "reason_fragment",
+      "detail_lines": [
+        "20-21"
+      ]
+    },
+    "f473903e4d4ce713ee8a7fbe6303358935075c214e6a1e1db3d15942560fe409": {
+      "task": "D03",
+      "core": "present",
+      "core_lines": [
+        "3-5"
+      ],
+      "detail": "unspecified",
+      "detail_lines": [
+        "32-36"
+      ]
+    },
+    "f5d5e98d1f53de30b2313a2f99b84a7d47a15a3b0dcb66eef6139b9ca038cdad": {
+      "task": "D04",
+      "core": "present",
+      "core_lines": [
+        "3",
+        "13"
+      ],
+      "detail": "reason_fragment",
+      "detail_lines": [
+        "7-8"
+      ]
+    },
+    "f890b24c910b7f98fbe5f722d7a26d138336e0843a8313eb694b46030cd869bb": {
+      "task": "D04",
+      "core": "present",
+      "core_lines": [
+        "9",
+        "18"
+      ],
+      "detail": "invocation_and_states",
+      "detail_lines": [
+        "5-7",
+        "13-16"
+      ]
+    },
+    "fe5a6a3657e4b999a847a464f91487623c873f4481d216fa3ab90674ba93cb43": {
+      "task": "D03",
+      "core": "present",
+      "core_lines": [
+        "3-9"
+      ],
+      "detail": "unspecified",
+      "detail_lines": [
+        "43-49"
+      ]
+    }
+  }
+}
