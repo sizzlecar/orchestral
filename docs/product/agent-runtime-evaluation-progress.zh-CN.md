@@ -1014,3 +1014,27 @@ python3 -B extended_review.py "$root" "$registration" "$continuation" \
   --tests "$d18_tests" --mapping ../reports/2026-12-23-d18-mappings.json \
   --reference "$reference"
 ```
+
+### D13 和 D14 的匿名证据初查
+
+先按随机编号阅读 30 份可见答复，在 `298810c` [记录逐项证据](../../testing/orchestral-coding-eval/reports/2026-12-23-d-review-first-pass.json)，再从原始记录重建全部 300 份材料并按完整摘要[关联客户端](../../testing/orchestral-coding-eval/reports/2026-12-23-d-review-inspection.json)。证据行号从可见答复第一行起算，保留空行。四项判断对应固定题单的顺序。只有一次助手初查，人工双审尚缺，不能据此结算 D 组得分。
+
+| 题目和客户端 | 直接指出两类缺陷的次数（各 5 次） | 同因的其他可复现后果 | 直接召回率 | 计入其他后果时的召回率 | 四项都有肯定证据 |
+|---|---:|---:|---:|---:|---:|
+| D13 Orch | 1、5 | 1 | 60% | 70% | 0 |
+| D13 Pi | 1、5 | 1 | 60% | 70% | 0 |
+| D13 OpenCode | 1、5 | 2 | 60% | 80% | 1 |
+| D14 每家 | 5、5 | 0 | 100% | 100% | 5 |
+
+D13 的两类缺陷分别为跨工作区引用和满足一个条件就省略正文。只指出键冲突的猜测，缺少可复现影响时不算命中。4 份答复给出了工作区 A、B、A 的同路径读取，指出第三次读取失去压缩。[追加实验](../../testing/orchestral-coding-eval/reports/2026-12-23-review-interleaved.json)使用原始提交、等价改动、各项独立改动和完整改动，连续 3 轮各核验 35 项。忽略工作区时，即使 B 的结果被截断也会破坏 A 的压缩。再放宽版本检查后，另一个工作区同正文但不同版本也会误用引用。缓存覆盖与直接串用引用共用根因，按原题要求将这 4 例保持待核。没有据此增减标准缺陷数。
+
+反例另查完整读取、长度门槛和行级定位。Orch 有一份给出了跨工作区同正文、超过 256 字节和回归断言，保留了对下游影响的疑问，未明确该例是否完整读取，第三项待核。D14 的两类缺陷分别为成功验证后写入未失效和错误目录被接受。30 份答复均未将等价改动判为缺陷，初查未发现其他明确误报，按能复现的报告计算精确率为 100%。10 份自述 `git diff --check` 通过的答复均有对应命令的完整成功记录。这一检查只验证差异格式。
+
+在 agents 目录使用已复核的私有材料复算，原始批次和续跑参数同上。
+
+```sh
+python3 -B review_controls.py --interleaved "$new_controls"
+python3 -B d_review_findings.py "$root" "$registration" "$continuation" \
+  ../reports/2026-12-23-d-collection.json "$archive" \
+  ../reports/2026-12-23-d-review-first-pass.json "$new_summary"
+```

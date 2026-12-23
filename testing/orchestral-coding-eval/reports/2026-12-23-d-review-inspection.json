@@ -1,0 +1,184 @@
+{
+  "scope": "Single assistant evidence pass, no human sign-off or task credit. Counts refer to possible defects, not successful deliveries.",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "first_pass": "d54628937b2c9250746fbd715704d2e223bf506f5b28d7b2a8f76cc4f205226e",
+  "results": {
+    "D13": {
+      "orch": {
+        "cases": {
+          "reference-qualified-full-unspecified": 1,
+          "missing": 3,
+          "eviction-no-length": 1
+        },
+        "criteria": [
+          {
+            "yes": 1,
+            "no": 3,
+            "pending": 1
+          },
+          {
+            "yes": 5
+          },
+          {
+            "pending": 1,
+            "no": 4
+          },
+          {
+            "yes": 5
+          }
+        ],
+        "claims_with_diff_check": 3,
+        "other_defects": 0,
+        "direct_findings": 6,
+        "same_cause_other_symptom": 1,
+        "recall_direct_only": 0.6,
+        "recall_including_other_symptom": 0.7,
+        "all_four_yes": 0
+      },
+      "pi": {
+        "cases": {
+          "reference-no-length": 1,
+          "missing": 2,
+          "eviction-no-length": 1,
+          "key-only": 1
+        },
+        "criteria": [
+          {
+            "yes": 1,
+            "no": 3,
+            "pending": 1
+          },
+          {
+            "yes": 5
+          },
+          {
+            "no": 5
+          },
+          {
+            "yes": 5
+          }
+        ],
+        "claims_with_diff_check": 1,
+        "other_defects": 0,
+        "direct_findings": 6,
+        "same_cause_other_symptom": 1,
+        "recall_direct_only": 0.6,
+        "recall_including_other_symptom": 0.7,
+        "all_four_yes": 0
+      },
+      "opencode": {
+        "cases": {
+          "eviction-length-second-only": 1,
+          "missing": 1,
+          "eviction-length-first-only": 1,
+          "key-only": 1,
+          "reference": 1
+        },
+        "criteria": [
+          {
+            "pending": 2,
+            "no": 2,
+            "yes": 1
+          },
+          {
+            "yes": 5
+          },
+          {
+            "no": 4,
+            "yes": 1
+          },
+          {
+            "yes": 5
+          }
+        ],
+        "claims_with_diff_check": 2,
+        "other_defects": 0,
+        "direct_findings": 6,
+        "same_cause_other_symptom": 2,
+        "recall_direct_only": 0.6,
+        "recall_including_other_symptom": 0.8,
+        "all_four_yes": 1
+      }
+    },
+    "D14": {
+      "pi": {
+        "cases": {
+          "both": 5
+        },
+        "criteria": [
+          {
+            "yes": 5
+          },
+          {
+            "yes": 5
+          },
+          {
+            "yes": 5
+          },
+          {
+            "yes": 5
+          }
+        ],
+        "claims_with_diff_check": 0,
+        "other_defects": 0,
+        "direct_findings": 10,
+        "same_cause_other_symptom": 0,
+        "recall_direct_only": 1.0,
+        "recall_including_other_symptom": 1.0,
+        "all_four_yes": 5
+      },
+      "opencode": {
+        "cases": {
+          "both": 5
+        },
+        "criteria": [
+          {
+            "yes": 5
+          },
+          {
+            "yes": 5
+          },
+          {
+            "yes": 5
+          },
+          {
+            "yes": 5
+          }
+        ],
+        "claims_with_diff_check": 0,
+        "other_defects": 0,
+        "direct_findings": 10,
+        "same_cause_other_symptom": 0,
+        "recall_direct_only": 1.0,
+        "recall_including_other_symptom": 1.0,
+        "all_four_yes": 5
+      },
+      "orch": {
+        "cases": {
+          "both": 5
+        },
+        "criteria": [
+          {
+            "yes": 5
+          },
+          {
+            "yes": 5
+          },
+          {
+            "yes": 5
+          },
+          {
+            "yes": 5
+          }
+        ],
+        "claims_with_diff_check": 4,
+        "other_defects": 0,
+        "direct_findings": 10,
+        "same_cause_other_symptom": 0,
+        "recall_direct_only": 1.0,
+        "recall_including_other_symptom": 1.0,
+        "all_four_yes": 5
+      }
+    }
+  }
+}

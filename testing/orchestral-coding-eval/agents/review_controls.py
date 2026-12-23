@@ -43,7 +43,7 @@ def tested_source(name, code):
     return code
 
 
-def inject(root):
+def inject(root, *, interleaved=False):
     """Compile all controls as distinct sibling modules in a single pristine test crate."""
     manifest, expected = {}, {}
     for name, (parent, probe, split, sanity, errors) in CASES.items():
@@ -67,6 +67,7 @@ def inject(root):
             "full": edits,
         }
         manifest[name] = {"probe_sha256": sha(probe), "sources": {}}
+        extra = HERE / "checks" / "review_interleaved.rs"
         for variant, selected in changes.items():
             code = practice.edited_sources({**task, "edits": selected}, root).get(
                 src, src.read_text()
@@ -78,8 +79,27 @@ def inject(root):
             if any(tested.count(after) != 1 for _, _, after in selected):
                 raise ValueError("edit outside the probed source")
             label = f"{name.lower()}_{variant}"
+            tests = probe.read_text()
+            if interleaved and name == "D13":
+                manifest[name]["extra_sha256"] = sha(extra)
+                # Third read compressed after full / partial intervening reads,
+                # then whether an equal body with a distinct revision is elided.
+                effects = {
+                    "first": (False, False, False),
+                    "full": (False, False, True),
+                }.get(variant, (True, True, False))
+                manifest[name].setdefault("interleaved", {})[variant] = effects
+                prefix, tail = tests.rsplit("}", 1)
+                if tail.strip():
+                    raise ValueError("unexpected read probe module")
+                tests = (
+                    prefix
+                    + f"    const EXPECTED_EFFECTS: (bool, bool, bool) = {str(effects).lower()};\n"
+                    + extra.read_text()
+                    + "}\n"
+                )
             with (directory / f"{label}.rs").open("x") as file:
-                file.write(tested + "\n" + probe.read_text())
+                file.write(tested + "\n" + tests)
             with module.open("a") as file:
                 # D14's original imports include journal types used only below the cutoff.
                 file.write(
@@ -87,6 +107,8 @@ def inject(root):
                 )
             prefix = f"{parent}::{label}::review_probe::"
             expected[prefix + sanity] = None
+            if interleaved and name == "D13":
+                expected[prefix + "interleaved_workspaces"] = None
             for side, (test, marker) in zip(
                 ("first", "second"), errors.items(), strict=True
             ):
@@ -109,14 +131,14 @@ def verify(code, output, expected):
     return dict(sorted(rows.items()))
 
 
-def run():
+def run(*, interleaved=False):
     with tempfile.TemporaryDirectory(prefix="orch-review-") as tmp:
         root = Path(tmp)
         archive = practice.git(
             practice.REPO, "archive", "--format=tar", practice.SUITE["revision"]
         )
         subprocess.run(["tar", "-xf", "-"], cwd=root, input=archive, check=True)
-        manifest, expected = inject(root)
+        manifest, expected = inject(root, interleaved=interleaved)
         env = dict(
             os.environ,
             CARGO_TARGET_DIR=str(root / "target"),
@@ -176,5 +198,6 @@ def run():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--interleaved", action="store_true")
     args = parser.parse_args()
-    save(args.report, run())
+    save(args.report, run(interleaved=args.interleaved))
