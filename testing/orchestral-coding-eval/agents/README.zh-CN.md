@@ -55,6 +55,16 @@ cargo test --offline --locked -p orchestral-runtime --test guarded_inspection \
 
 ## 配置三方
 
+新建批次时，每份调用模板的 `requests_per_turn` 都由同一份计量设置生成。带 `--metered-stage-seconds` 的 Rust 驱动要求所有客户端填写相同的正整数。驱动与原生启动器在请求前核对上限，报告保留该值。普通自定义命令可省略此字段，此时不会新增计量。已冻结的历史批次继续用各自登记的驱动复算。
+
+三家始终通过相同的外层计量代理。原生决策步数用于规划，另记在 `native_step_limits` 中。Orch 使用 `max_model_steps`，OpenCode 使用 `agent.build.steps`，两者取本轮请求上限。Pi 保留原生启动参数，配置值为 `null`。仅限制决策步数无法覆盖摘要、重试等全部请求。A 组此前生成的 32 步配置及旧版 OpenCode 设置保留在原批次，不混入新对照。
+
+本地核对使用 Harbor 环境中的 Python 与 PyYAML。传入原来的 32 步隔离配置和同一套客户端。脚本只向本地模拟接口发送固定的文件读取和末步答复，在客户端退出后主动多请求一次以核对外层拦截，无须供应商密钥。
+
+```bash
+python3 -B "$suite/agents/turn_budget_replay.py" "$settings" "$original_config" "$new_directory"
+```
+
 需要 Node、Pi、OpenCode、本机支持的 sandbox-exec 及独立的无敏感数据环境。传入真实的 CLI 可执行文件。示例兼容性试跑使用 Pi 1.11.0 和 OpenCode 1.19.6。程序调用三个 CLI 的 `--version` 并记录入口文件摘要。缓存首次安装所需依赖时不要开放评测工作区。
 
 ```bash

@@ -23,6 +23,20 @@ from workspace_trace import Milestones, WorkspaceTrace, events, record
 CLIENTS = ("orch", "pi", "opencode")
 
 
+def native_steps(peer, limit):
+    """Decision-step hints only. The loopback meter enforces the actual request budget."""
+    if peer not in CLIENTS or type(limit) is not int or limit <= 0:
+        raise ValueError("unknown native client or invalid request limit")
+    return None if peer == "pi" else limit
+
+
+def checked_steps(peer, limit):
+    runner = os.getenv("ORCH_EVAL_REQUESTS_PER_TURN")
+    if runner is not None and runner != str(limit):
+        raise ValueError("runner and meter request limits differ")
+    return native_steps(peer, limit)
+
+
 def provider_key():
     path = os.getenv("ORCH_EVAL_CREDENTIAL_FILE")
     if not path:
@@ -48,6 +62,8 @@ def client(
     resume,
     env,
     max_output,
+    *,
+    steps=None,
 ):
     if client_id == "orch":
         return [
@@ -137,7 +153,10 @@ def client(
                     "enabled_providers": ["local"],
                     "model": "local/" + model,
                     "small_model": "local/" + model,
-                    "agent": {"title": {"disable": True}},
+                    "agent": {
+                        "title": {"disable": True},
+                        **({"build": {"steps": steps}} if steps is not None else {}),
+                    },
                     "permission": {
                         "external_directory": "deny",
                         "webfetch": "deny",
@@ -361,7 +380,14 @@ def configure(args):
             "{prompt}",
         ]
         (directory / f"{name}.json").write_text(
-            json.dumps({"name": name, "model": args.model, "argv": argv})
+            json.dumps(
+                {
+                    "name": name,
+                    "model": args.model,
+                    "requests_per_turn": args.requests,
+                    "argv": argv,
+                }
+            )
         )
 
 
@@ -372,6 +398,7 @@ def launch(args):
 
 def invoke(args, tmp):
     options = json.loads(args.settings.read_text())
+    steps = checked_steps(args.name, options["limits"][0])
     tools = {name: Path(path) for name, path in options["tools"].items()}
     home = Path(os.environ["ORCHESTRAL_HOME"]).resolve(strict=True)
     root = Path.cwd()
@@ -397,6 +424,7 @@ def invoke(args, tmp):
         raise ValueError("executable changed since configuration")
     metadata = {
         "client": args.name,
+        "native_step_limit": steps,
         "binary": identity,
         "model": options["model"],
         "limits": options["limits"],
@@ -459,6 +487,7 @@ def invoke(args, tmp):
                 resume,
                 env,
                 options["limits"][1],
+                steps=steps,
             )
             if args.name != "orch":
                 cmd = sandbox(

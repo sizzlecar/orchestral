@@ -1410,3 +1410,21 @@ python3 -B b_scope_controls.py "$replacement_root" "$private_checks" \
 PYTHONPATH="$analysis" python3 -B -m pending_panel "$trials" "$registration" "$ledger" "$report"
 python3 -B -m repair_review "$trials" "$registration" "$ledger" "$private_review"
 ```
+
+### 外层请求上限与原生决策步数
+
+A 组首批三家每个用户轮次都受 12 次请求硬上限约束。Rust 评测器生成的 Orch 配置固定为 32 步，导致开发版即使支持保留最后一步，也无法在 12 次限额下按时触发。OpenCode 原配置没有传入步数。B 自建与 D 的 Orch 配置已按本轮额度生成。
+
+新建批次从原计量设置生成共同的每轮请求上限，登记原生步数，启动前检查各客户端是否一致。Orch 使用 `max_model_steps`，OpenCode 的 `build` 使用 `steps`，Pi 1.11.0 沿用原启动方式，原生步数记为空。三家外层上限都不变。只对新的批次生效。首批数据和已启动的进程退出实验继续使用冻结的配置与执行文件。
+
+[原生回放](../../testing/orchestral-coding-eval/reports/2026-12-23-native-turn-limits.json)使用 `17786f4`、Pi 1.11.0 和 OpenCode 1.19.6，共 50 份独立工作区，350 笔本地模拟响应。2 步和 12 步各做一组，每格 5 次。逐步核对全部先前文件的独立标记和最终答复。相同计量代理收到额外探测 50 次，全部在下一笔请求进入上游之前拦截，无新增预留。
+
+| 原生客户端 | 原配置末步表现 | 对齐后的末步表现，两种长度分别统计 |
+|---|---|---|
+| Orch | 仍可调用工具 | 仅最后一笔请求禁用工具，各 5/5 |
+| OpenCode | 没有步数提醒 | 仅最后一笔请求追加原生提醒，各 5/5。仍允许工具调用 |
+| Pi | 保持默认参数 | 仅保留这一组，各 5/5 取得完整读回及答复 |
+
+原调用模板在新增字段回归中失败。改动后 Rust 评测器 21 项、Python 评测脚本 298 项通过，评测器 Clippy 通过。原生模板生成后另做两次拒绝检查，1 秒总时限不足和单端改成 13 次都在启动客户端前失败。复现见[三方配置](../../testing/orchestral-coding-eval/agents/README.zh-CN.md#配置三方)。
+
+这项回放只检查传递、历史和硬上限。固定答复无法证明模型对原题的判断、用户约束和验证质量。尚未在新预算设置下重新跑整题。重试会提前使用请求额度，内部决策轮次与外层实际请求数仍须分别核对。

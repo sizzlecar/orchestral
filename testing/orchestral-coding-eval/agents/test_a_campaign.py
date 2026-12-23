@@ -35,6 +35,10 @@ class ACampaignTest(unittest.TestCase):
     def test_development_and_stage_use_separate_fixed_schedules(self):
         plan = design(self.runner, self.current, self.old)
         self.assertEqual(
+            plan["native_step_limits"],
+            {"baseline": 12, "orch": 12, "pi": None, "opencode": 12},
+        )
+        self.assertEqual(
             (len(plan["order"]), plan["turns"], plan["max_requests"]), (80, 100, 1200)
         )
         starts = [arm for _, _, arm in plan["order"][::4]]
@@ -164,6 +168,33 @@ class ACampaignTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "binary"):
                 run(args)
             launch.assert_not_called()
+
+    def test_launch_carries_registration_limit_to_every_invocation(self):
+        plan = design(self.runner, self.current, self.old)
+        registration = self.root / "registration"
+        registration.write_text(json.dumps(plan))
+        output = self.root / "study"
+        args = SimpleNamespace(
+            runner=self.runner,
+            settings=self.current,
+            baseline=self.old,
+            launch=False,
+            live=registration,
+            repo=self.root,
+            output=output,
+        )
+        with (
+            patch(
+                "a_campaign.subprocess.run", return_value=SimpleNamespace(returncode=0)
+            ) as launch,
+            self.assertRaises(SystemExit) as done,
+        ):
+            run(args)
+        self.assertEqual(done.exception.code, 0)
+        launch.assert_called_once()
+        for arm in plan["clients"]:
+            config = json.loads((output / (arm + ".json")).read_text())
+            self.assertEqual(config["requests_per_turn"], plan["limits"][1])
 
     def test_foreground_launch_is_a_separate_preregistered_rotation(self):
         plan = design(self.runner, self.current, self.old, launch=True)

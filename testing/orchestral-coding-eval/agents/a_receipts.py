@@ -6,6 +6,7 @@ from pathlib import Path
 
 from a_campaign import HERE, REPEATS, SUITE, rotation, sha
 from exercise_stage import reconcile
+from native import native_steps
 from score import calls_in_order, check_turn, stop_receipt, turn_delivered, turn_paths
 from score import collect as mechanical
 from workspace_trace import events
@@ -158,8 +159,14 @@ def _collect(root, registered, ledger, repetitions):
     plan = read(registered)
     jobs = root / "jobs"
     arms = list(plan["clients"])
+    limit = plan["limits"][1]
+    # Frozen v1 rotations recorded only the outer meter. They cannot be mixed
+    # with observations from runners that also set native step limits.
+    aligned = "native_step_limits" in plan
+    hints = {k: native_steps("orch" if k == "baseline" else k, limit) for k in arms}
     if (
         plan != read(root / "plan.json")
+        or (aligned and plan["native_step_limits"] != hints)
         or plan["suite"] != SUITE
         or plan["order"]
         != [row for row in rotation(plan["tasks"], arms) if row[1] <= repetitions]
@@ -185,7 +192,9 @@ def _collect(root, registered, ledger, repetitions):
             "cargo_config_digest": plan["native"]["cargo-config.toml"],
         }
         if (
-            report["suite_digest"] != plan["suite"]
+            ("requests_per_turn" in execution) != aligned
+            or (aligned and execution["requests_per_turn"] != limit)
+            or report["suite_digest"] != plan["suite"]
             or report["base_commit"] != plan["base"]
             or report["agent"]["name"] != arm
             or report["agent"]["model"] != plan["model"]
@@ -228,6 +237,8 @@ def _collect(root, registered, ledger, repetitions):
         manifest = read(state / "manifest.json")
         if (
             manifest["client"] != client
+            or ("native_step_limit" in manifest) != aligned
+            or (aligned and manifest["native_step_limit"] != hints[arm])
             or manifest["binary"] != plan["clients"][arm]
             or manifest["sources"] != plan["native"]
             or manifest.get("client_cargo_sha256") != plan.get("client_cargo_sha256")

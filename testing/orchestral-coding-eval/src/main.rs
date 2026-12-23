@@ -8,6 +8,7 @@ mod workspace;
 
 use std::collections::BTreeSet;
 use std::fs;
+use std::num::NonZeroU64;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -78,7 +79,21 @@ struct Options {
 struct Agent {
     name: String,
     model: String,
+    /// Turn limit enforced by the native meter, also exposed to the client
+    /// when it has a native decision-step budget.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    requests_per_turn: Option<NonZeroU64>,
     argv: Vec<String>,
+}
+
+fn shared_request_limit(agents: &[Agent], metered: bool) -> Result<Option<NonZeroU64>> {
+    let limit = agents.first().and_then(|agent| agent.requests_per_turn);
+    ensure!(!metered || limit.is_some(), "missing native request limit");
+    ensure!(
+        agents.iter().all(|agent| agent.requests_per_turn == limit),
+        "client request limits differ"
+    );
+    Ok(limit)
 }
 
 fn main() -> Result<()> {
@@ -152,6 +167,7 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
         !agents.is_empty() || options.metered_stage_seconds.is_none(),
         "metering requires agent runs"
     );
+    let requests = shared_request_limit(agents, options.metered_stage_seconds.is_some())?;
     let tasks = suite.select(&options.task)?;
     if tasks.iter().any(|task| task.inspect_first) {
         for agent in agents {
@@ -200,7 +216,7 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
     ensure!(rustc.status.success(), "rustc unavailable");
     let repository = Repository::prepare(&root, &output, &suite.base_commit, &tasks)?;
     let config = output.join("agent-config.yaml");
-    workspace::default_config(&repository.verifier, &config)?;
+    workspace::default_config(&repository.verifier, &config, requests)?;
     repository.prepare_dependencies(&tasks, verification)?;
     let mut reports = Vec::new();
     for index in 0..agents.len().max(1) {
@@ -237,6 +253,7 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
             execution: json!({
                 "agent_timeout_secs_per_turn": options.timeout_secs,
                 "metered_stage_seconds": options.metered_stage_seconds,
+                "requests_per_turn": requests,
                 "verification_timeout_secs_per_command": options.verify_timeout_secs,
                 "runner_binary_digest": digest(&fs::read(std::env::current_exe()?)?),
                 "tasks": tasks.iter().map(|task| &task.id).collect::<Vec<_>>(),
@@ -446,6 +463,11 @@ fn run_attempt(
             .current_dir(&candidate.root)
             .env("ORCHESTRAL_HOME", directory.join("home"))
             .env("CARGO_INCREMENTAL", "0");
+        if let Some(limit) = agent.requests_per_turn {
+            command.env("ORCH_EVAL_REQUESTS_PER_TURN", limit.to_string());
+        } else {
+            command.env_remove("ORCH_EVAL_REQUESTS_PER_TURN");
+        }
         #[cfg(unix)]
         command.env("CARGO_HOME", candidate.root.join("target/cargo-home"));
         let logs = directory.join(format!("turn-{}", index + 1));
@@ -556,6 +578,32 @@ fn render_args(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_invocation_carries_a_positive_shared_turn_limit() {
+        let base = json!({"name":"agent","model":"model","argv":["runner","{prompt}"]});
+        let parse = |requests: u64| {
+            let mut template = base.clone();
+            template["requests_per_turn"] = requests.into();
+            serde_json::from_value::<Agent>(template)
+        };
+        assert!(parse(0).is_err());
+        let agent = parse(7).expect("metered native invocation");
+        assert_eq!(
+            shared_request_limit(&[parse(7).unwrap(), parse(7).unwrap()], true).unwrap(),
+            NonZeroU64::new(7)
+        );
+        assert!(shared_request_limit(&[parse(7).unwrap(), parse(8).unwrap()], true).is_err());
+        assert_eq!(serde_json::to_value(agent).unwrap()["requests_per_turn"], 7);
+        let plain = serde_json::from_value::<Agent>(base.clone()).unwrap();
+        assert!(shared_request_limit(std::slice::from_ref(&plain), true).is_err());
+        assert_eq!(
+            shared_request_limit(std::slice::from_ref(&plain), false).unwrap(),
+            None
+        );
+        assert_eq!(serde_json::to_value(&plain).unwrap(), base);
+        assert!(shared_request_limit(&[parse(7).unwrap(), plain], false).is_err());
+    }
 
     #[test]
     fn paired_clients_rotate_without_dropping_attempts() {
@@ -702,6 +750,7 @@ mod tests {
             let agent = Agent {
                 name: name.into(),
                 model: "self-test-only".into(),
+                requests_per_turn: None,
                 argv: vec![
                     "/bin/sh".into(),
                     "-c".into(),

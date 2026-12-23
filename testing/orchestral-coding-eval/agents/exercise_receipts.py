@@ -8,6 +8,7 @@ import exercises
 from exercise_stage import match_registration, reconcile
 from exercises import HOLDOUT, holdout, limits, plan, practice, sha
 from long_progress import report
+from native import CLIENTS, native_steps
 from score import (
     calls_in_order,
     check_turn,
@@ -163,6 +164,15 @@ def collect(root, folder=None, registered=None):
         sessions.add(manifest["session"])
         if manifest["limits"] != meta["limits"][name][1:]:
             raise ValueError("different request or output ceiling")
+        if "native_step_limits" in campaign or "native_step_limit" in manifest:
+            requests = manifest["limits"][0]
+            hints = {k: native_steps(k, requests) for k in CLIENTS}
+            if (
+                campaign.get("native_step_limits", {}).get(str(requests)) != hints
+                or "native_step_limit" not in manifest
+                or manifest["native_step_limit"] != hints[client]
+            ):
+                raise ValueError("client step limit differs from registration")
         shared = {k: manifest[k] for k in ["model", "reasoning", "context", "sources"]}
         if contract_spec and (
             any(

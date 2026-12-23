@@ -242,7 +242,7 @@ def run(opts):
         "--output",
         out / "jobs",
         "--timeout-secs",
-        "165",
+        str(plan["limits"][0]),
         "--warm-dependencies",
         "--repetitions",
         "1",
@@ -258,6 +258,7 @@ def run(opts):
             {
                 "name": arm,
                 "model": plan["model"],
+                "requests_per_turn": plan["limits"][1],
                 "argv": [
                     sys.executable,
                     "-B",

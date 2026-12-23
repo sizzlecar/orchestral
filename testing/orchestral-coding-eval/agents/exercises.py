@@ -15,7 +15,7 @@ import uuid
 from pathlib import Path
 
 from exercise_stage import DRAIN, Campaign, Stop, match_registration, stage_contract
-from native import CLIENTS
+from native import CLIENTS, native_steps
 from score import tally
 from workspace_trace import events
 
@@ -437,6 +437,9 @@ def main():
         "usd_cap": campaign.cap,
         "settings": {n: sha(p) for n, p in settings_by_limit.items()},
         "config": {n: sha(p) for n, p in configs.items()},
+        "native_step_limits": {
+            str(n): {k: native_steps(k, n) for k in CLIENTS} for n in configs
+        },
         "guard": sha(HERE / "exercise_stage.py"),
         "max_requests": sum(
             len(cases[name]["turns"]) * limits(cases[name])[1]

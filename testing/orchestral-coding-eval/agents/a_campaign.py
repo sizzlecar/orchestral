@@ -9,8 +9,10 @@ import sys
 from pathlib import Path
 
 from exercises import HERE, save, sha
-from native import CLIENTS, cargo_profile
+from native import CLIENTS, cargo_profile, native_steps
 from stage_budget import CAPS, MODEL, REPEATS
+
+A_LIMITS = (165, 12, 2048)
 
 # Prespecified before any calls on the three transfer cases. Use catalog order
 # because Suite::select preserves it regardless of the order of command flags.
@@ -87,7 +89,7 @@ def settings(current, baseline):
     if (
         opts["model"] != MODEL
         or opts["cap"] != cap
-        or opts["limits"] != [12, 2048]
+        or opts["limits"] != list(A_LIMITS[1:])
         or set(opts["identities"]) != set(CLIENTS)
     ):
         raise ValueError("unexpected client or spending limits")
@@ -184,10 +186,13 @@ def design(
         "review": "verify actual evidence and assertions independently before task credit",
         "model": MODEL,
         "effort": "medium",
-        "limits": [165, 12, 2048],
+        "limits": list(A_LIMITS),
+        "native_step_limits": {
+            k: native_steps("orch" if k == "baseline" else k, A_LIMITS[1]) for k in arms
+        },
         "wall_seconds": seconds,
         "usd_cap": cap,
-        "max_requests": turns * 12,
+        "max_requests": turns * A_LIMITS[1],
         "turns": turns,
         "base": suite["base_commit"],
         "tasks": names,
@@ -282,7 +287,7 @@ def run(args):
         "--output",
         output / "jobs",
         "--timeout-secs",
-        "165",
+        str(plan["limits"][0]),
         "--warm-dependencies",
         "--repetitions",
         str(REPEATS),
@@ -299,6 +304,7 @@ def run(args):
             {
                 "name": arm,
                 "model": MODEL,
+                "requests_per_turn": plan["limits"][1],
                 "argv": [
                     sys.executable,
                     "-B",

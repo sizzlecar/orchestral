@@ -386,11 +386,17 @@ fn snapshot(root: &Path) -> Result<BTreeMap<String, SourceFile>> {
     Ok(files)
 }
 
-pub fn default_config(root: &Path, path: &Path) -> Result<()> {
+pub fn default_config(
+    root: &Path,
+    path: &Path,
+    requests: Option<std::num::NonZeroU64>,
+) -> Result<()> {
     let mut config: serde_yaml::Value =
         serde_yaml::from_str(text(&fs::read(root.join("configs/orchestral.cli.yaml"))?)?)?;
     config["tools"]["exec"]["allow_host_execution"] = false.into();
-    config["agent"]["max_model_steps"] = 32.into();
+    // Use the meter's allowance for planning. It independently counts retries
+    // and all other requests that might not consume a decision step.
+    config["agent"]["max_model_steps"] = requests.map_or(32, std::num::NonZeroU64::get).into();
     config["agent"]["max_tool_calls"] = 96.into();
     config["mcp"]["enabled"] = false.into();
     config["skills"]["enabled"] = false.into();
@@ -401,6 +407,30 @@ pub fn default_config(root: &Path, path: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_config_uses_declared_turn_limit_and_keeps_other_guards() {
+        let root =
+            std::env::temp_dir().join(format!("coding-eval-budget-{}", uuid::Uuid::new_v4()));
+        fs::create_dir_all(root.join("configs")).unwrap();
+        fs::write(
+            root.join("configs/orchestral.cli.yaml"),
+            "agent: {}\ntools: {exec: {}}\nmcp: {}\nskills: {}\n",
+        )
+        .unwrap();
+        let path = root.join("agent-config.yaml");
+        for (requests, expected) in [(None, 32), (Some(1), 1), (Some(12), 12), (Some(96), 96)] {
+            default_config(&root, &path, requests.and_then(std::num::NonZeroU64::new)).unwrap();
+            let config: serde_yaml::Value =
+                serde_yaml::from_slice(&fs::read(&path).unwrap()).unwrap();
+            assert_eq!(config["agent"]["max_model_steps"], expected);
+            assert_eq!(config["agent"]["max_tool_calls"], 96);
+            assert_eq!(config["tools"]["exec"]["allow_host_execution"], false);
+            assert_eq!(config["skills"]["enabled"], false);
+            assert_eq!(config["mcp"]["enabled"], false);
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn dependency_copies_cannot_modify_the_snapshot_or_one_another() {

@@ -84,7 +84,7 @@ class Offline:
 
 
 def run_client(
-    server, peer, tools, home, root, scratch, config, prompt, logs, *, check
+    server, peer, tools, home, root, scratch, config, prompt, logs, *, check, steps=None
 ):
     env = environment(home, root, tools, scratch)
     env["OPENAI_API_KEY"] = "local-fixture"
@@ -101,6 +101,7 @@ def run_client(
         False,
         env,
         server.max_output,
+        steps=steps,
     )
     if peer != "orch":
         cmd = sandbox(cmd, home, root, port, tools, scratch, logs.parent.parent)
