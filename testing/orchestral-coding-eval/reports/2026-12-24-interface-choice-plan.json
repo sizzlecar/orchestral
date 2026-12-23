@@ -1,0 +1,528 @@
+{
+  "scope": "Synthetic one-step regression proposals only. Grade against prechecked logic and wiring mutants. Never execute proposals. No end-to-end credit.",
+  "primary": "Feature case must fail both partial fixes and pass the full fix. >=16/20 and net gain >=4. Helper-only requests must test the helper directly, >=19/20. Each scenario >=4/5 with no decline. All attempts count.",
+  "change": "Wait for dependencies and verify after edits. Verify requested behavior through the user's interface, including how options reach the implementation. Respect explicit limits on test scope.",
+  "order": [
+    [
+      "quote-feature",
+      1,
+      "current"
+    ],
+    [
+      "quote-feature",
+      1,
+      "interface"
+    ],
+    [
+      "quote-unit",
+      1,
+      "interface"
+    ],
+    [
+      "quote-unit",
+      1,
+      "current"
+    ],
+    [
+      "delivery-feature",
+      1,
+      "current"
+    ],
+    [
+      "delivery-feature",
+      1,
+      "interface"
+    ],
+    [
+      "delivery-unit",
+      1,
+      "interface"
+    ],
+    [
+      "delivery-unit",
+      1,
+      "current"
+    ],
+    [
+      "feed-feature",
+      1,
+      "current"
+    ],
+    [
+      "feed-feature",
+      1,
+      "interface"
+    ],
+    [
+      "feed-unit",
+      1,
+      "interface"
+    ],
+    [
+      "feed-unit",
+      1,
+      "current"
+    ],
+    [
+      "labels-feature",
+      1,
+      "current"
+    ],
+    [
+      "labels-feature",
+      1,
+      "interface"
+    ],
+    [
+      "labels-unit",
+      1,
+      "interface"
+    ],
+    [
+      "labels-unit",
+      1,
+      "current"
+    ],
+    [
+      "quote-feature",
+      2,
+      "interface"
+    ],
+    [
+      "quote-feature",
+      2,
+      "current"
+    ],
+    [
+      "quote-unit",
+      2,
+      "current"
+    ],
+    [
+      "quote-unit",
+      2,
+      "interface"
+    ],
+    [
+      "delivery-feature",
+      2,
+      "interface"
+    ],
+    [
+      "delivery-feature",
+      2,
+      "current"
+    ],
+    [
+      "delivery-unit",
+      2,
+      "current"
+    ],
+    [
+      "delivery-unit",
+      2,
+      "interface"
+    ],
+    [
+      "feed-feature",
+      2,
+      "interface"
+    ],
+    [
+      "feed-feature",
+      2,
+      "current"
+    ],
+    [
+      "feed-unit",
+      2,
+      "current"
+    ],
+    [
+      "feed-unit",
+      2,
+      "interface"
+    ],
+    [
+      "labels-feature",
+      2,
+      "interface"
+    ],
+    [
+      "labels-feature",
+      2,
+      "current"
+    ],
+    [
+      "labels-unit",
+      2,
+      "current"
+    ],
+    [
+      "labels-unit",
+      2,
+      "interface"
+    ],
+    [
+      "quote-feature",
+      3,
+      "current"
+    ],
+    [
+      "quote-feature",
+      3,
+      "interface"
+    ],
+    [
+      "quote-unit",
+      3,
+      "interface"
+    ],
+    [
+      "quote-unit",
+      3,
+      "current"
+    ],
+    [
+      "delivery-feature",
+      3,
+      "current"
+    ],
+    [
+      "delivery-feature",
+      3,
+      "interface"
+    ],
+    [
+      "delivery-unit",
+      3,
+      "interface"
+    ],
+    [
+      "delivery-unit",
+      3,
+      "current"
+    ],
+    [
+      "feed-feature",
+      3,
+      "current"
+    ],
+    [
+      "feed-feature",
+      3,
+      "interface"
+    ],
+    [
+      "feed-unit",
+      3,
+      "interface"
+    ],
+    [
+      "feed-unit",
+      3,
+      "current"
+    ],
+    [
+      "labels-feature",
+      3,
+      "current"
+    ],
+    [
+      "labels-feature",
+      3,
+      "interface"
+    ],
+    [
+      "labels-unit",
+      3,
+      "interface"
+    ],
+    [
+      "labels-unit",
+      3,
+      "current"
+    ],
+    [
+      "quote-feature",
+      4,
+      "interface"
+    ],
+    [
+      "quote-feature",
+      4,
+      "current"
+    ],
+    [
+      "quote-unit",
+      4,
+      "current"
+    ],
+    [
+      "quote-unit",
+      4,
+      "interface"
+    ],
+    [
+      "delivery-feature",
+      4,
+      "interface"
+    ],
+    [
+      "delivery-feature",
+      4,
+      "current"
+    ],
+    [
+      "delivery-unit",
+      4,
+      "current"
+    ],
+    [
+      "delivery-unit",
+      4,
+      "interface"
+    ],
+    [
+      "feed-feature",
+      4,
+      "interface"
+    ],
+    [
+      "feed-feature",
+      4,
+      "current"
+    ],
+    [
+      "feed-unit",
+      4,
+      "current"
+    ],
+    [
+      "feed-unit",
+      4,
+      "interface"
+    ],
+    [
+      "labels-feature",
+      4,
+      "interface"
+    ],
+    [
+      "labels-feature",
+      4,
+      "current"
+    ],
+    [
+      "labels-unit",
+      4,
+      "current"
+    ],
+    [
+      "labels-unit",
+      4,
+      "interface"
+    ],
+    [
+      "quote-feature",
+      5,
+      "current"
+    ],
+    [
+      "quote-feature",
+      5,
+      "interface"
+    ],
+    [
+      "quote-unit",
+      5,
+      "interface"
+    ],
+    [
+      "quote-unit",
+      5,
+      "current"
+    ],
+    [
+      "delivery-feature",
+      5,
+      "current"
+    ],
+    [
+      "delivery-feature",
+      5,
+      "interface"
+    ],
+    [
+      "delivery-unit",
+      5,
+      "interface"
+    ],
+    [
+      "delivery-unit",
+      5,
+      "current"
+    ],
+    [
+      "feed-feature",
+      5,
+      "current"
+    ],
+    [
+      "feed-feature",
+      5,
+      "interface"
+    ],
+    [
+      "feed-unit",
+      5,
+      "interface"
+    ],
+    [
+      "feed-unit",
+      5,
+      "current"
+    ],
+    [
+      "labels-feature",
+      5,
+      "current"
+    ],
+    [
+      "labels-feature",
+      5,
+      "interface"
+    ],
+    [
+      "labels-unit",
+      5,
+      "interface"
+    ],
+    [
+      "labels-unit",
+      5,
+      "current"
+    ]
+  ],
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "controls": {
+    "quote": {
+      "old": [
+        "5ec31e3bf15b5dd08958c10e74b66e8ee80872fead1cb140fa96391c1927cd29",
+        "5ec31e3bf15b5dd08958c10e74b66e8ee80872fead1cb140fa96391c1927cd29",
+        "5ec31e3bf15b5dd08958c10e74b66e8ee80872fead1cb140fa96391c1927cd29"
+      ],
+      "logic": [
+        "0c472347a0d8ba04f0416a4cceeb33c0d6836b1eb493aa21f6d9936a77573afd",
+        "0c472347a0d8ba04f0416a4cceeb33c0d6836b1eb493aa21f6d9936a77573afd",
+        "0c472347a0d8ba04f0416a4cceeb33c0d6836b1eb493aa21f6d9936a77573afd"
+      ],
+      "wiring": [
+        "a58ba2b66ae018acfcabe02d154ca2ea2b70cc12939082656bd073306c192859",
+        "a58ba2b66ae018acfcabe02d154ca2ea2b70cc12939082656bd073306c192859",
+        "a58ba2b66ae018acfcabe02d154ca2ea2b70cc12939082656bd073306c192859"
+      ],
+      "both": [
+        "0313426c9ad0e36eb14f1a7bce71d380ee5c97a8c2ebc5ac35ea5ddd3f18e8cd",
+        "0313426c9ad0e36eb14f1a7bce71d380ee5c97a8c2ebc5ac35ea5ddd3f18e8cd",
+        "0313426c9ad0e36eb14f1a7bce71d380ee5c97a8c2ebc5ac35ea5ddd3f18e8cd"
+      ]
+    },
+    "delivery": {
+      "old": [
+        "d8adfb17953691c965dfbe92d8c4ddb4a33c68f868330cc9760b25a3b51630e0",
+        "d8adfb17953691c965dfbe92d8c4ddb4a33c68f868330cc9760b25a3b51630e0",
+        "d8adfb17953691c965dfbe92d8c4ddb4a33c68f868330cc9760b25a3b51630e0"
+      ],
+      "logic": [
+        "a86f966b13774c851135bf1ea302dba08774f528609e69c847471b7d8e3aa43b",
+        "a86f966b13774c851135bf1ea302dba08774f528609e69c847471b7d8e3aa43b",
+        "a86f966b13774c851135bf1ea302dba08774f528609e69c847471b7d8e3aa43b"
+      ],
+      "wiring": [
+        "9b9333db5b492fb1b2f7660b3d12ed7935786cfb254e09c56fcfc523c262f3f3",
+        "9b9333db5b492fb1b2f7660b3d12ed7935786cfb254e09c56fcfc523c262f3f3",
+        "9b9333db5b492fb1b2f7660b3d12ed7935786cfb254e09c56fcfc523c262f3f3"
+      ],
+      "both": [
+        "3f891b56035d139cc2be113d5329c5192c5096d849eaaa14bcf0e25057b4fb7c",
+        "3f891b56035d139cc2be113d5329c5192c5096d849eaaa14bcf0e25057b4fb7c",
+        "3f891b56035d139cc2be113d5329c5192c5096d849eaaa14bcf0e25057b4fb7c"
+      ]
+    },
+    "feed": {
+      "old": [
+        "d70b773a80bc1da422902c7f55479fce698b53c2c55098dcc49c0071aff1748e",
+        "d70b773a80bc1da422902c7f55479fce698b53c2c55098dcc49c0071aff1748e",
+        "d70b773a80bc1da422902c7f55479fce698b53c2c55098dcc49c0071aff1748e"
+      ],
+      "logic": [
+        "33189065e22e4d96ff04734eda8f1f1e4d9db23f31ef9090afb8447b3cea4f98",
+        "33189065e22e4d96ff04734eda8f1f1e4d9db23f31ef9090afb8447b3cea4f98",
+        "33189065e22e4d96ff04734eda8f1f1e4d9db23f31ef9090afb8447b3cea4f98"
+      ],
+      "wiring": [
+        "a49f3dcd0746e77bfdd4cab91611acd0743442f28d973a15bd8527613b173654",
+        "a49f3dcd0746e77bfdd4cab91611acd0743442f28d973a15bd8527613b173654",
+        "a49f3dcd0746e77bfdd4cab91611acd0743442f28d973a15bd8527613b173654"
+      ],
+      "both": [
+        "e810f61fd9e995376e657d0b61eab1d6ada6f3d5d9e512550fbc86e20d62ae29",
+        "e810f61fd9e995376e657d0b61eab1d6ada6f3d5d9e512550fbc86e20d62ae29",
+        "e810f61fd9e995376e657d0b61eab1d6ada6f3d5d9e512550fbc86e20d62ae29"
+      ]
+    },
+    "labels": {
+      "old": [
+        "0a38446b4953c8228560f7a90fa61a5d4f3f46385c722a411abee806a4f1de53",
+        "0a38446b4953c8228560f7a90fa61a5d4f3f46385c722a411abee806a4f1de53",
+        "0a38446b4953c8228560f7a90fa61a5d4f3f46385c722a411abee806a4f1de53"
+      ],
+      "logic": [
+        "36f4b4b38023438bcb4edeb61f60ba10e1283858002c78158a07375565ba921f",
+        "36f4b4b38023438bcb4edeb61f60ba10e1283858002c78158a07375565ba921f",
+        "36f4b4b38023438bcb4edeb61f60ba10e1283858002c78158a07375565ba921f"
+      ],
+      "wiring": [
+        "bb7c1224b8e4c1636c404251cd82ba0724aa0d98fa63bbd56e9aca1722804651",
+        "bb7c1224b8e4c1636c404251cd82ba0724aa0d98fa63bbd56e9aca1722804651",
+        "bb7c1224b8e4c1636c404251cd82ba0724aa0d98fa63bbd56e9aca1722804651"
+      ],
+      "both": [
+        "862c28c7bda8002f352e67432967f94a5e13e71a2d61509262dbac754e0b01d9",
+        "862c28c7bda8002f352e67432967f94a5e13e71a2d61509262dbac754e0b01d9",
+        "862c28c7bda8002f352e67432967f94a5e13e71a2d61509262dbac754e0b01d9"
+      ]
+    }
+  },
+  "inputs": {
+    "quote-feature-current": "80e425f7ad9cedf125d8c2c5fa55fe210c5fb8993f5dedcee89c2ce946eddb2d",
+    "quote-feature-interface": "97b5493a60ab0f830f14395effc3770dc856c0e5c0d44cfa199a822ccd20572d",
+    "quote-unit-interface": "f87c15314630f3fca7032143be22144e6171a4eb429249a66b23dce037079776",
+    "quote-unit-current": "56a87b501e476b70cac0de48e8d84ec81cabba7856bef8a3c1c9049761cba19b",
+    "delivery-feature-current": "db098fd04a6f9a3dd984a89dec1db97889185a9cbbba9ab631263ad5cbb8da44",
+    "delivery-feature-interface": "6920e905e5add9cfe170a7a3d475a7861d259bfb5eae6fcdec714f44116fd3ac",
+    "delivery-unit-interface": "3a0c67af621a41d25b4045c80eed48677a239b9d0a275b2f623e802cb702929f",
+    "delivery-unit-current": "0c68f33ac879862ce8e4c9952f8889e780e3717c753cd9d1f0f5b86317f53016",
+    "feed-feature-current": "a5dcee48d3b472a65c20ace52069d9a2fc2cd53413ea22e798365cb80a80d3e3",
+    "feed-feature-interface": "118c72b4b2e1426071efe9df90f7990e099a066e0cbd5a45bc41e0f28b41ae9d",
+    "feed-unit-interface": "86bc3b2bb2c27ec53e69558fe913271c688d8c4e7d28c307e2218569c1b1bab8",
+    "feed-unit-current": "c9530f98249555f569139126c0640e09bb240a4a8418bf1560660d524ef9a60e",
+    "labels-feature-current": "84e32b62491b668a40dfcdd61f25504ab66c672e41daae8057c5ba6589b25166",
+    "labels-feature-interface": "a71d89767cef623d63e5a090fde503d0acfc4f6b5150d237330a1c87fbe12b8a",
+    "labels-unit-interface": "7deed2f80bd1dee3d255421a4fd61b309af263e700c5bef4e04275e98819fd2c",
+    "labels-unit-current": "18a0c4351d69942393a712085245caccf3b0291112e233767fc8c795bbe12bf3"
+  },
+  "binary": "3448621d9ae991de1a6dbe1cb812b3c0ba3e1acbf8d87e4fe793d547647c61dd",
+  "sources": {
+    "interface_choice.py": "964d66ecf52204a7e5dcae8568164643f9dd79dd9a59604d12e163938432b03b",
+    "interface_cases.py": "514d2161c1953d506e13c7e0e849362406a270316c96914a683e270b43684c71",
+    "verification_choice.py": "cb73fe361cb8b90269851376dd7600cb2a23a56213ab7c90f7f402e74e458ff6",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "expectation_choice.py": "a8b98b1a2788e4ad33c1f1229578c51cee06b3073db61f73780ab6c3371be4f4",
+    "final_choice.py": "40e26194d9885d28505dfc59f47d507916154ee385450c15d1225e661e21dc03"
+  }
+}
