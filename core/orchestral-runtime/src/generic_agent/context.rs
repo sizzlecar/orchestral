@@ -142,6 +142,9 @@ impl<'a> RoundTools<'a> {
 
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct ModelContextBudget<'a> {
+    /// Recovery compares the last committed pair to its durable Tool effect.
+    /// A Started model request instead needs its exact original presentation.
+    pub(super) committed_history: bool,
     pub(super) final_instruction: Option<&'a str>,
     pub(super) remaining_input_tokens: Option<u64>,
     /// A smaller per-request capacity after a backend rejection, distinct
@@ -309,7 +312,8 @@ pub(super) async fn project_model_context(
     let mut previous_watermark = None;
     let mut history_compactions = 0;
     let mut tried_smaller_reserve = false;
-    let process_reminders = budget.final_instruction.is_none()
+    let process_reminders = !budget.committed_history
+        && budget.final_instruction.is_none()
         && inner.backend.descriptor().supports_tool_suppression()
         && supports_process_reminders(inner, model_definitions);
     loop {
@@ -582,6 +586,7 @@ pub(super) async fn project_model_messages(
         initial_input,
         through_session_seq,
         ModelContextBudget {
+            committed_history: true,
             final_instruction: None,
             remaining_input_tokens,
             input_capacity_tokens: recovery
