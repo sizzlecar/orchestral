@@ -334,6 +334,31 @@ def paired(orch, peer, plan):
     return result
 
 
+def comparison_identity(agent, identity, settings):
+    # A native decision limit is a client-specific hint. Bind it to the
+    # common metered budget before comparing the remaining manifest fields.
+    common = {k: v for k, v in identity.items() if k not in ("client", "binary")}
+    if "requests_per_turn" in settings or "native_step_limit" in identity:
+        from native import native_steps
+
+        peer = "orch" if agent == "baseline" else agent
+        limit = settings.get("requests_per_turn")
+        expected = native_steps(peer, limit)
+        if (
+            identity.get("client") != peer
+            or "native_step_limit" not in identity
+            or type(identity["native_step_limit"]) is not type(expected)
+            or identity["native_step_limit"] != expected
+            or not isinstance(identity.get("limits"), list)
+            or not identity["limits"]
+            or type(identity["limits"][0]) is not int
+            or identity["limits"][0] != limit
+        ):
+            raise ValueError("inconsistent client hint or request budget")
+        del common["native_step_limit"]
+    return common
+
+
 def collect(root):
     suite = json.loads(
         (Path(__file__).resolve().parent.parent / "tasks.json").read_text()
@@ -426,10 +451,10 @@ def collect(root):
         and len(
             {
                 json.dumps(
-                    {k: v for k, v in i.items() if k not in ("client", "binary")},
+                    comparison_identity(name, i, settings),
                     sort_keys=True,
                 )
-                for i in identities.values()
+                for name, i in identities.items()
             }
         )
         == 1
