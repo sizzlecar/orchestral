@@ -23,6 +23,8 @@ REGISTRATION = "0c5b5d529cf097c9a2cc1073ec519ee38657e85f0e882980128e49e35d156b50
 INSTANCE = "a2eee0dba4d6e2ea5622e9a819bce5e4cf12b1c6c94a508909576a528ba66451"
 LEDGER = "f60a9232624852dcfdd021ab6525366c3556cdae4f081c31505934be03ee0d4a"
 STOP = 77
+DISK_STOP = 90
+DISK_LEDGER = "e3a96f72495027d69078b7a395c44a89c14c10c9cefa3802a895ecebfde5e3b7"
 
 
 def balance(issued, ledger, cap, unknown):
@@ -64,6 +66,12 @@ def check(root, settings, registration, size):
         sha(registration) != REGISTRATION
         or sha(root / "plan.json") != INSTANCE
         or (size == STOP and sha(ledger) != LEDGER)
+        or (
+            size == DISK_STOP
+            and (
+                sha(ledger) != DISK_LEDGER or not (settings / "suffix.claim").is_file()
+            )
+        )
     ):
         raise ValueError("different campaign")
     plan = design(root)
@@ -75,7 +83,7 @@ def check(root, settings, registration, size):
     order = plan["order"]
     if (
         len(order) != 100
-        or size not in (STOP, len(order))
+        or size not in (STOP, DISK_STOP, len(order))
         or {
             p.name
             for p in root.iterdir()
@@ -128,11 +136,13 @@ def main():
     group = arg.add_mutually_exclusive_group()
     group.add_argument("--live", action="store_true")
     group.add_argument("--final", action="store_true")
+    arg.add_argument("--after-disk-stop", action="store_true")
     opts = arg.parse_args()
     root = opts.root.resolve()
     directory = opts.settings.resolve()
+    cursor = DISK_STOP if opts.after_disk_stop else STOP
     plan, seen, versions = check(
-        root, directory, opts.registration, 100 if opts.final else STOP
+        root, directory, opts.registration, 100 if opts.final else cursor
     )
     if not opts.live:
         return
@@ -140,10 +150,16 @@ def main():
         raise SystemExit("wrong platform")
     os.umask(0o077)
     # Single-use claim outside the trial tree protects a partially run suffix.
-    (directory / "suffix.claim").touch(exist_ok=False)
+    (directory / ("disk.claim" if opts.after_disk_stop else "suffix.claim")).touch(
+        exist_ok=False
+    )
     deadline = plan["started"] + plan["wall_seconds"]
-    for name, rep, arm in plan["order"][STOP:]:
-        if time.time() + 1280 > deadline or shutil.disk_usage(root).free < 2**30:
+    for name, rep, arm in plan["order"][cursor:]:
+        while (
+            shutil.disk_usage(root).free < 6 * 2**30 and time.time() + 1280 <= deadline
+        ):
+            time.sleep(15)
+        if time.time() + 1280 > deadline:
             raise SystemExit("insufficient remaining time or disk")
         old = arm == "baseline"
         settings = directory / ("baseline.json" if old else "settings.json")
