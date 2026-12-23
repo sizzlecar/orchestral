@@ -1,5 +1,6 @@
 use super::*;
 use orchestral_core::tool_protocol::{ToolCallId, ToolInvocation, ToolOutcome, ToolOutput};
+use orchestral_runtime::tools::guarded_apply_patch_descriptor;
 use orchestral_runtime::GuardedToolResult;
 use serde_json::json;
 
@@ -127,6 +128,29 @@ async fn cli_file_schema_projection_preserves_primary_and_additional_root_operat
                 CancellationToken::new(),
             )
         };
+        let mut patch = json!({"patch":"*** Begin Patch\n*** Add File: nested/unit/note.txt\n+ok\n*** End Patch"});
+        let selected = if additional.is_empty() {
+            &primary
+        } else {
+            patch["workspace"] = json!(std::fs::canonicalize(&shared).unwrap());
+            &shared
+        };
+        let result = invoke("create", "apply_patch", patch).await;
+        assert!(
+            matches!(
+                result,
+                GuardedToolResult::Outcome {
+                    outcome: ToolOutcome::Completed { .. },
+                    ..
+                }
+            ),
+            "{result:?}"
+        );
+        assert_eq!(
+            std::fs::read_to_string(selected.join("nested/unit/note.txt")).unwrap(),
+            "ok\n"
+        );
+        std::fs::remove_dir_all(selected.join("nested")).unwrap();
         let result = invoke("primary", "file_read", json!({"path":"same.txt"})).await;
         let GuardedToolResult::Outcome {
             outcome:

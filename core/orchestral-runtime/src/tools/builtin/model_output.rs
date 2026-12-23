@@ -313,7 +313,9 @@ pub(super) fn mutation(invocation: &ToolInvocation, output: &Value) -> Value {
             ("changed_files", unsigned),
             ("changes", Value::is_array),
         ],
-        &[],
+        &[("created_directories", |v| {
+            v.as_array().is_some_and(|a| a.iter().all(Value::is_string))
+        })],
     ) {
         return output.clone();
     }
@@ -355,7 +357,7 @@ pub(super) fn mutation(invocation: &ToolInvocation, output: &Value) -> Value {
             &["operation", "path", "bytes"],
         )));
     }
-    let mut view = select(output, &["changed_files"]);
+    let mut view = select(output, &["changed_files", "created_directories"]);
     view.insert("changes".to_owned(), Value::Array(projected));
     workspace(invocation, output, &mut view);
     Value::Object(view)

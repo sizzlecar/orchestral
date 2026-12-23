@@ -4,10 +4,10 @@ use std::sync::Arc;
 
 use orchestral_core::agent_protocol::wire::RunId;
 use orchestral_core::tool_protocol::{
-    ApprovalPolicy, EffectScope, EnvironmentPolicy, FilesystemPolicy, HostApprovalIssuer,
-    HostApprovalVerifier, HostToolPolicy, InMemoryApprovalCapabilityStore, NetworkPolicy,
-    ProcessPolicy, RunToolGrant, SandboxPolicy, ToolCallId, ToolId, ToolInvocation, ToolOutcome,
-    ToolOutput, ToolPolicyBounds, ToolRestriction,
+    ApprovalPolicy, CapabilitySelector, EffectScope, EnvironmentPolicy, FilesystemPolicy,
+    HostApprovalIssuer, HostApprovalVerifier, HostToolPolicy, InMemoryApprovalCapabilityStore,
+    NetworkPolicy, ProcessPolicy, RunToolGrant, SandboxPolicy, ToolCallId, ToolId, ToolInvocation,
+    ToolOutcome, ToolOutput, ToolPolicyBounds, ToolRestriction,
 };
 use orchestral_runtime::{
     tools::{
@@ -81,6 +81,21 @@ fn patch_runtime(
     GuardedToolRuntime<InMemoryApprovalCapabilityStore>,
     ToolPolicyBounds,
 ) {
+    patch_runtime_with_executor(
+        workspace,
+        approval,
+        GuardedApplyPatchExecutor::new(&workspace.root).unwrap(),
+    )
+}
+
+fn patch_runtime_with_executor(
+    workspace: &TestWorkspace,
+    approval: ApprovalPolicy,
+    executor: GuardedApplyPatchExecutor,
+) -> (
+    GuardedToolRuntime<InMemoryApprovalCapabilityStore>,
+    ToolPolicyBounds,
+) {
     let bounds = patch_bounds(&workspace.root, approval);
     let verifier =
         HostApprovalVerifier::new(SIGNING_KEY, InMemoryApprovalCapabilityStore::default()).unwrap();
@@ -93,10 +108,10 @@ fn patch_runtime(
     .unwrap();
     runtime
         .register(
-            guarded_apply_patch_descriptor(ToolRestriction {
+            executor.descriptor(ToolRestriction {
                 bounds: bounds.clone(),
             }),
-            Arc::new(GuardedApplyPatchExecutor::new(&workspace.root).unwrap()),
+            Arc::new(executor),
         )
         .unwrap();
     (runtime, bounds)
@@ -574,6 +589,176 @@ async fn one_patch_tool_adds_updates_and_deletes_without_shell() {
         "pub fn value() -> u32 {\n    2\n}\n"
     );
     assert!(!workspace.path("obsolete.txt").exists());
+}
+
+#[tokio::test]
+async fn nested_add_preflights_the_whole_batch_and_replays_without_more_writes() {
+    let workspace = TestWorkspace::new("nested-add");
+    let executor = GuardedApplyPatchExecutor::new(&workspace.root)
+        .unwrap()
+        .with_parent_creation();
+    let (runtime, bounds) =
+        patch_runtime_with_executor(&workspace, ApprovalPolicy::NotRequired, executor);
+    for (i, other) in [
+        "*** Update File: absent.txt\n@@\n-old\n+new",
+        "*** Add File: module\n+file",
+        "*** Delete File: module/src/absent.txt",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let patch =
+            format!("*** Begin Patch\n*** Add File: module/src/a.txt\n+a\n{other}\n*** End Patch");
+        let result = invoke(&runtime, &bounds, format!("conflict-{i}"), patch).await;
+        assert!(matches!(
+            result,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::Rejected { .. },
+                ..
+            }
+        ));
+        assert!(!workspace.path("module").exists());
+    }
+    let patch = "*** Begin Patch\n*** Add File: module/src/a.txt\n+a\n*** Add File: module/src/b.txt\n+b\n*** Add File: module/notes/intro.md\n+info\n*** End Patch";
+    let result = invoke(&runtime, &bounds, "nested", patch).await;
+    assert_eq!(completed(&result)["changed_files"], 3);
+    assert_eq!(
+        completed(&result)["created_directories"],
+        json!(["module", "module/notes", "module/src"])
+    );
+    assert_eq!(
+        std::fs::read_to_string(workspace.path("module/src/b.txt")).unwrap(),
+        "b\n"
+    );
+    std::fs::write(workspace.path("module/src/a.txt"), "user\n").unwrap();
+    let again = invoke(&runtime, &bounds, "nested", patch).await;
+    assert!(matches!(
+        again,
+        GuardedToolResult::Outcome { cached: true, .. }
+    ));
+    assert_eq!(
+        std::fs::read_to_string(workspace.path("module/src/a.txt")).unwrap(),
+        "user\n"
+    );
+}
+
+#[tokio::test]
+async fn directory_plan_requires_approval_for_exact_parents_and_file() {
+    let workspace = TestWorkspace::new("parent-approval");
+    let executor = GuardedApplyPatchExecutor::new(&workspace.root)
+        .unwrap()
+        .with_parent_creation();
+    let (runtime, bounds) =
+        patch_runtime_with_executor(&workspace, ApprovalPolicy::Required, executor);
+    let patch = "*** Begin Patch\n*** Add File: source/parts/item\n+ok\n*** End Patch";
+    let first = invoke(&runtime, &bounds, "approve", patch).await;
+    let GuardedToolResult::ApprovalRequired { binding, summary } = first else {
+        panic!("expected approval")
+    };
+    assert!(summary.contains("missing parent directories"));
+    assert!(!workspace.path("source").exists());
+    let expected: BTreeSet<_> = ["source", "source/parts", "source/parts/item"]
+        .map(|p| CapabilitySelector::Exact(workspace.path(p).to_string_lossy().into_owned()))
+        .into_iter()
+        .collect();
+    assert_eq!(
+        binding
+            .requested_capabilities
+            .resources_for(EffectScope::FilesystemWrite)
+            .cloned()
+            .collect::<BTreeSet<_>>(),
+        expected
+    );
+    let capability = HostApprovalIssuer::new(SIGNING_KEY)
+        .unwrap()
+        .issue(binding, i64::MAX)
+        .unwrap();
+    let result = runtime
+        .invoke(
+            invocation("approve", patch),
+            RunToolGrant { bounds },
+            Some(capability),
+            CancellationToken::new(),
+        )
+        .await;
+    completed(&result);
+    assert_eq!(
+        std::fs::read_to_string(workspace.path("source/parts/item")).unwrap(),
+        "ok\n"
+    );
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn nested_add_refuses_symlink_ancestors_and_limits_new_directories() {
+    let workspace = TestWorkspace::new("parent-denied");
+    let other = TestWorkspace::new("separate-root");
+    std::os::unix::fs::symlink(&other.root, workspace.path("linked")).unwrap();
+    let executor = GuardedApplyPatchExecutor::new(&workspace.root)
+        .unwrap()
+        .with_parent_creation();
+    let (runtime, bounds) =
+        patch_runtime_with_executor(&workspace, ApprovalPolicy::NotRequired, executor);
+    for (i, prefix) in ["linked/new/".to_owned(), "d/".repeat(65)]
+        .iter()
+        .enumerate()
+    {
+        let patch = format!("*** Begin Patch\n*** Add File: safe/not-created\n+ok\n*** Add File: {prefix}file\n+bad\n*** End Patch");
+        let result = invoke(&runtime, &bounds, format!("deny-{i}"), patch).await;
+        assert!(matches!(
+            result,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::Rejected { .. },
+                ..
+            }
+        ));
+        assert!(!workspace.path("safe").exists());
+        assert!(!workspace.path("d").exists());
+        assert!(!other.path("new").exists());
+    }
+}
+
+#[tokio::test]
+#[ignore = "requires a local file of independently decoded Add File batches"]
+async fn replay_captured_add_batches_in_fresh_workspaces() {
+    let source = std::env::var_os("ORCH_ADD_BATCHES").unwrap();
+    let batches: Vec<serde_json::Value> =
+        serde_json::from_slice(&std::fs::read(source).unwrap()).unwrap();
+    assert!(!batches.is_empty());
+    for batch in batches {
+        let patch = batch["patch"].as_str().unwrap();
+        let files = batch["files"].as_object().unwrap();
+        assert!(!files.is_empty());
+        for enabled in [false, true] {
+            for _ in 0..5 {
+                let workspace = TestWorkspace::new("captured-add");
+                let mut executor = GuardedApplyPatchExecutor::new(&workspace.root).unwrap();
+                if enabled {
+                    executor = executor.with_parent_creation();
+                }
+                let (runtime, bounds) =
+                    patch_runtime_with_executor(&workspace, ApprovalPolicy::NotRequired, executor);
+                let result = invoke(&runtime, &bounds, "replay", patch).await;
+                if enabled {
+                    let output = completed(&result);
+                    assert_eq!(output["changed_files"], files.len());
+                    for change in output["changes"].as_array().unwrap() {
+                        let name = change["path"].as_str().unwrap();
+                        assert_eq!(change["operation"], "add");
+                        assert_eq!(
+                            std::fs::read_to_string(workspace.path(name)).unwrap(),
+                            files[name].as_str().unwrap()
+                        );
+                    }
+                } else {
+                    assert!(
+                        matches!(result,GuardedToolResult::Outcome { outcome: ToolOutcome::Rejected {ref code,..},..} if code=="patch_parent_missing")
+                    );
+                    assert_eq!(std::fs::read_dir(&workspace.root).unwrap().count(), 0);
+                }
+            }
+        }
+    }
 }
 
 #[tokio::test]

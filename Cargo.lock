@@ -3857,6 +3857,7 @@ version = "0.5.0"
 dependencies = [
  "async-trait",
  "bytes",
+ "cap-primitives",
  "cap-std",
  "chrono",
  "futures-util",

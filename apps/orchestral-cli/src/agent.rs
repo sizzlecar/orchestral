@@ -52,19 +52,18 @@ use orchestral_model_openai::{
 use orchestral_runtime::api::AgentApi;
 use orchestral_runtime::session_history::JournalSessionHistory;
 use orchestral_runtime::tools::{
-    approved_host_exec_command_descriptor, guarded_apply_patch_descriptor,
-    guarded_artifact_read_v2_descriptor, guarded_file_edit_descriptor,
-    guarded_file_read_descriptor, guarded_file_search_descriptor, guarded_file_write_descriptor,
-    guarded_goal_update_descriptor, guarded_schedule_create_descriptor,
-    guarded_schedule_delete_descriptor, guarded_schedule_list_descriptor,
-    guarded_session_read_descriptor, guarded_text_search_descriptor,
-    workspace_exec_command_descriptor, workspace_write_stdin_descriptor,
-    CommandEnvironmentSnapshot, GuardedApplyPatchExecutor, GuardedArtifactReadExecutor,
-    GuardedExecCommandExecutor, GuardedFileEditExecutor, GuardedFileReadExecutor,
-    GuardedFileSearchExecutor, GuardedFileWriteExecutor, GuardedGoalUpdateExecutor,
-    GuardedScheduleCreateExecutor, GuardedScheduleDeleteExecutor, GuardedScheduleListExecutor,
-    GuardedSessionReadExecutor, GuardedTextSearchExecutor, GuardedWriteStdinExecutor,
-    SessionGoalRegistry, SessionScheduleRegistry,
+    approved_host_exec_command_descriptor, guarded_artifact_read_v2_descriptor,
+    guarded_file_edit_descriptor, guarded_file_read_descriptor, guarded_file_search_descriptor,
+    guarded_file_write_descriptor, guarded_goal_update_descriptor,
+    guarded_schedule_create_descriptor, guarded_schedule_delete_descriptor,
+    guarded_schedule_list_descriptor, guarded_session_read_descriptor,
+    guarded_text_search_descriptor, workspace_exec_command_descriptor,
+    workspace_write_stdin_descriptor, CommandEnvironmentSnapshot, GuardedApplyPatchExecutor,
+    GuardedArtifactReadExecutor, GuardedExecCommandExecutor, GuardedFileEditExecutor,
+    GuardedFileReadExecutor, GuardedFileSearchExecutor, GuardedFileWriteExecutor,
+    GuardedGoalUpdateExecutor, GuardedScheduleCreateExecutor, GuardedScheduleDeleteExecutor,
+    GuardedScheduleListExecutor, GuardedSessionReadExecutor, GuardedTextSearchExecutor,
+    GuardedWriteStdinExecutor, SessionGoalRegistry, SessionScheduleRegistry,
 };
 use orchestral_runtime::{
     AgentClient, AgentControlEvent, AgentController, AgentSessionSummarizer, ContinuationPolicy,
@@ -1356,18 +1355,16 @@ fn build_cli_tool_runtime(
             ),
         )
         .context("register guarded file_edit Tool")?;
+    let patch =
+        GuardedApplyPatchExecutor::new_with_roots(&workspaces.primary, &workspaces.additional)
+            .context("open apply_patch workspace capability")?
+            .with_parent_creation();
     runtime
         .register(
-            workspaces.file_tool_descriptor(guarded_apply_patch_descriptor(ToolRestriction {
+            workspaces.file_tool_descriptor(patch.descriptor(ToolRestriction {
                 bounds: workspace_bounds,
             })),
-            Arc::new(
-                GuardedApplyPatchExecutor::new_with_roots(
-                    &workspaces.primary,
-                    &workspaces.additional,
-                )
-                .context("open apply_patch workspace capability")?,
-            ),
+            Arc::new(patch),
         )
         .context("register guarded apply_patch Tool")?;
     if let Some(exec_host) = exec_host {
