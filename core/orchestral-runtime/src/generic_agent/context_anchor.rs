@@ -119,7 +119,7 @@ pub(super) async fn replay_started_context(
         _ => {}
     }
     let redraft = redraft_pending(&stored, round);
-    let tools = RoundTools::new(inner, request, tools, redraft);
+    let tools = RoundTools::new(inner, request, tools, round, redraft);
     let projection = project_model_context(
         inner,
         request,
@@ -128,7 +128,7 @@ pub(super) async fn replay_started_context(
         None,
         Some(trace.through_session_seq),
         ModelContextBudget {
-            redraft,
+            final_instruction: tools.final_instruction.as_deref(),
             remaining_input_tokens: Some(trace.input_budget_tokens),
             input_capacity_tokens: None,
             input_compaction_target_tokens: None,
