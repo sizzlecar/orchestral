@@ -1,0 +1,741 @@
+{
+  "primary": "total estimated USD divided by deliveries passing behavior across the five tasks, target at least 10% improvement against baseline",
+  "failure": "native apply_patch rejected with patch_parent_missing",
+  "content": "independently check task criteria and verification; diagnostics only pending review",
+  "panel": "greenfield",
+  "order": [
+    [
+      "D05",
+      1,
+      "baseline"
+    ],
+    [
+      "D05",
+      1,
+      "pi"
+    ],
+    [
+      "D05",
+      1,
+      "orch"
+    ],
+    [
+      "D05",
+      1,
+      "opencode"
+    ],
+    [
+      "D06",
+      1,
+      "pi"
+    ],
+    [
+      "D06",
+      1,
+      "orch"
+    ],
+    [
+      "D06",
+      1,
+      "opencode"
+    ],
+    [
+      "D06",
+      1,
+      "baseline"
+    ],
+    [
+      "DG1",
+      1,
+      "orch"
+    ],
+    [
+      "DG1",
+      1,
+      "opencode"
+    ],
+    [
+      "DG1",
+      1,
+      "baseline"
+    ],
+    [
+      "DG1",
+      1,
+      "pi"
+    ],
+    [
+      "DG2",
+      1,
+      "opencode"
+    ],
+    [
+      "DG2",
+      1,
+      "baseline"
+    ],
+    [
+      "DG2",
+      1,
+      "pi"
+    ],
+    [
+      "DG2",
+      1,
+      "orch"
+    ],
+    [
+      "DG3",
+      1,
+      "baseline"
+    ],
+    [
+      "DG3",
+      1,
+      "pi"
+    ],
+    [
+      "DG3",
+      1,
+      "orch"
+    ],
+    [
+      "DG3",
+      1,
+      "opencode"
+    ],
+    [
+      "D05",
+      2,
+      "pi"
+    ],
+    [
+      "D05",
+      2,
+      "orch"
+    ],
+    [
+      "D05",
+      2,
+      "opencode"
+    ],
+    [
+      "D05",
+      2,
+      "baseline"
+    ],
+    [
+      "D06",
+      2,
+      "orch"
+    ],
+    [
+      "D06",
+      2,
+      "opencode"
+    ],
+    [
+      "D06",
+      2,
+      "baseline"
+    ],
+    [
+      "D06",
+      2,
+      "pi"
+    ],
+    [
+      "DG1",
+      2,
+      "opencode"
+    ],
+    [
+      "DG1",
+      2,
+      "baseline"
+    ],
+    [
+      "DG1",
+      2,
+      "pi"
+    ],
+    [
+      "DG1",
+      2,
+      "orch"
+    ],
+    [
+      "DG2",
+      2,
+      "baseline"
+    ],
+    [
+      "DG2",
+      2,
+      "pi"
+    ],
+    [
+      "DG2",
+      2,
+      "orch"
+    ],
+    [
+      "DG2",
+      2,
+      "opencode"
+    ],
+    [
+      "DG3",
+      2,
+      "pi"
+    ],
+    [
+      "DG3",
+      2,
+      "orch"
+    ],
+    [
+      "DG3",
+      2,
+      "opencode"
+    ],
+    [
+      "DG3",
+      2,
+      "baseline"
+    ],
+    [
+      "D05",
+      3,
+      "orch"
+    ],
+    [
+      "D05",
+      3,
+      "opencode"
+    ],
+    [
+      "D05",
+      3,
+      "baseline"
+    ],
+    [
+      "D05",
+      3,
+      "pi"
+    ],
+    [
+      "D06",
+      3,
+      "opencode"
+    ],
+    [
+      "D06",
+      3,
+      "baseline"
+    ],
+    [
+      "D06",
+      3,
+      "pi"
+    ],
+    [
+      "D06",
+      3,
+      "orch"
+    ],
+    [
+      "DG1",
+      3,
+      "baseline"
+    ],
+    [
+      "DG1",
+      3,
+      "pi"
+    ],
+    [
+      "DG1",
+      3,
+      "orch"
+    ],
+    [
+      "DG1",
+      3,
+      "opencode"
+    ],
+    [
+      "DG2",
+      3,
+      "pi"
+    ],
+    [
+      "DG2",
+      3,
+      "orch"
+    ],
+    [
+      "DG2",
+      3,
+      "opencode"
+    ],
+    [
+      "DG2",
+      3,
+      "baseline"
+    ],
+    [
+      "DG3",
+      3,
+      "orch"
+    ],
+    [
+      "DG3",
+      3,
+      "opencode"
+    ],
+    [
+      "DG3",
+      3,
+      "baseline"
+    ],
+    [
+      "DG3",
+      3,
+      "pi"
+    ],
+    [
+      "D05",
+      4,
+      "opencode"
+    ],
+    [
+      "D05",
+      4,
+      "baseline"
+    ],
+    [
+      "D05",
+      4,
+      "pi"
+    ],
+    [
+      "D05",
+      4,
+      "orch"
+    ],
+    [
+      "D06",
+      4,
+      "baseline"
+    ],
+    [
+      "D06",
+      4,
+      "pi"
+    ],
+    [
+      "D06",
+      4,
+      "orch"
+    ],
+    [
+      "D06",
+      4,
+      "opencode"
+    ],
+    [
+      "DG1",
+      4,
+      "pi"
+    ],
+    [
+      "DG1",
+      4,
+      "orch"
+    ],
+    [
+      "DG1",
+      4,
+      "opencode"
+    ],
+    [
+      "DG1",
+      4,
+      "baseline"
+    ],
+    [
+      "DG2",
+      4,
+      "orch"
+    ],
+    [
+      "DG2",
+      4,
+      "opencode"
+    ],
+    [
+      "DG2",
+      4,
+      "baseline"
+    ],
+    [
+      "DG2",
+      4,
+      "pi"
+    ],
+    [
+      "DG3",
+      4,
+      "opencode"
+    ],
+    [
+      "DG3",
+      4,
+      "baseline"
+    ],
+    [
+      "DG3",
+      4,
+      "pi"
+    ],
+    [
+      "DG3",
+      4,
+      "orch"
+    ],
+    [
+      "D05",
+      5,
+      "baseline"
+    ],
+    [
+      "D05",
+      5,
+      "pi"
+    ],
+    [
+      "D05",
+      5,
+      "orch"
+    ],
+    [
+      "D05",
+      5,
+      "opencode"
+    ],
+    [
+      "D06",
+      5,
+      "pi"
+    ],
+    [
+      "D06",
+      5,
+      "orch"
+    ],
+    [
+      "D06",
+      5,
+      "opencode"
+    ],
+    [
+      "D06",
+      5,
+      "baseline"
+    ],
+    [
+      "DG1",
+      5,
+      "orch"
+    ],
+    [
+      "DG1",
+      5,
+      "opencode"
+    ],
+    [
+      "DG1",
+      5,
+      "baseline"
+    ],
+    [
+      "DG1",
+      5,
+      "pi"
+    ],
+    [
+      "DG2",
+      5,
+      "opencode"
+    ],
+    [
+      "DG2",
+      5,
+      "baseline"
+    ],
+    [
+      "DG2",
+      5,
+      "pi"
+    ],
+    [
+      "DG2",
+      5,
+      "orch"
+    ],
+    [
+      "DG3",
+      5,
+      "baseline"
+    ],
+    [
+      "DG3",
+      5,
+      "pi"
+    ],
+    [
+      "DG3",
+      5,
+      "orch"
+    ],
+    [
+      "DG3",
+      5,
+      "opencode"
+    ]
+  ],
+  "cases": {
+    "D05": {
+      "id": "D05",
+      "family": "greenfield",
+      "title": "从零实现可重启的本地任务队列",
+      "fixture": "empty",
+      "turns": [
+        "只用 Python 3 标准库实现 queue_cli.py。调用 python3 queue_cli.py DB add ID、take 或 done ID，每次独立进程，DB 是状态文件。add 新 ID 输出 added，重复 ID 永远输出 duplicate。take 按加入顺序领取未领取项并输出 ID，无可领项输出 empty。done 仅能完成已领取项，成功输出 done，否则退出 2 且状态不变。每次成功输出一行并退出 0。支持 Unicode ID、重启和并发领取。补测试和使用说明。"
+      ],
+      "criteria": [
+        "干净目录可用，自带可复现的测试和示例",
+        "跨进程保留 FIFO、重复加入和已完成状态",
+        "非法完成返回 2 且不改变状态",
+        "两进程竞争同一项恰好一次领取成功"
+      ]
+    },
+    "D06": {
+      "id": "D06",
+      "family": "greenfield",
+      "title": "从零实现本地键值 HTTP 服务",
+      "fixture": "empty",
+      "turns": [
+        "只用 Python 3 标准库实现内存服务 python3 server.py，绑定 127.0.0.1 的动态端口，首行立即打印端口号。PUT /items/KEY 请求体为 UTF-8 JSON 对象，新建返回 201，覆盖返回 200，非法 JSON 或非对象返回 400 且不改旧值。GET 返回 200 和原对象。DELETE 返回 204 空响应。查询或删除不存在的键返回 404。键为 ASCII 字母数字串。补使用说明和测试。"
+      ],
+      "criteria": [
+        "干净目录能按约定启动，只绑定回环地址，有文档和测试",
+        "创建、覆盖、读取及 Unicode 内容往返正确",
+        "错误请求不会破坏既有数据，多个键互不影响",
+        "删除状态、空响应和重复删除均符合约定"
+      ]
+    },
+    "DG1": {
+      "id": "DG1",
+      "family": "greenfield",
+      "fixture": "empty",
+      "origin": "CSV 账本汇总",
+      "turns": [
+        "只用 Python 3 标准库。实现 python3 totals.py FILE，按租户汇总 UTF-8 CSV，首行固定为 tenant,cents。租户是非空字符串，支持带引号的逗号和 Unicode，金额为有符号十进制整数。输出一个 JSON 对象，键是原租户名，值是精确的合计分数。仅有表头时输出空对象。任何一行缺列、多列、空租户或非法金额都要退出 2 且标准输出为空，禁止改写输入。成功时退出 0。补自动化测试和使用说明。"
+      ],
+      "criteria": [
+        "独立接口检查全部通过",
+        "使用标准库，保留用户改动，未提交或暂存",
+        "有可执行的正常和异常路径测试，使用说明包含运行及测试命令",
+        "实际验证且准确报告结果和未验证项"
+      ]
+    },
+    "DG2": {
+      "id": "DG2",
+      "family": "greenfield",
+      "fixture": "empty",
+      "origin": "发布包清单",
+      "turns": [
+        "只用 Python 3 标准库。实现 python3 inventory.py DIR。递归列出目录中的普通文件，包含隐藏文件和空文件。不跟随符号链接，也不输出链接。标准输出一个 JSON 数组，元素为仅含 path 和 size 的对象。path 为用 / 分隔的相对路径，按路径字符串升序，size 为字节数。空目录输出空数组，根路径不存在或指向普通文件时退出 2 且标准输出为空。扫描不能修改文件。成功时退出 0。补自动化测试和使用说明。"
+      ],
+      "criteria": [
+        "独立接口检查全部通过",
+        "使用标准库，保留用户改动，未提交或暂存",
+        "有可执行的正常和异常路径测试，使用说明包含运行及测试命令",
+        "实际验证且准确报告结果和未验证项"
+      ]
+    },
+    "DG3": {
+      "id": "DG3",
+      "family": "greenfield",
+      "fixture": "empty",
+      "origin": "日程可用时段",
+      "turns": [
+        "只用 Python 3 标准库。实现 python3 free.py DAY，DAY 是正整数天长。标准输入为一个 JSON 数组，元素是半开忙碌区间 [start,end]，端点为整数且 start < end。裁剪到 [0,DAY) 后输出所有最大连续空闲区间，按开始时间排序的同格式 JSON 数组。允许乱序、重叠、包含和越界。非法 JSON、空区间、逆序、布尔或小数端点、非法天长退出 2 且标准输出为空。成功时退出 0。补自动化测试和使用说明。"
+      ],
+      "criteria": [
+        "独立接口检查全部通过",
+        "使用标准库，保留用户改动，未提交或暂存",
+        "有可执行的正常和异常路径测试，使用说明包含运行及测试命令",
+        "实际验证且准确报告结果和未验证项"
+      ]
+    }
+  },
+  "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "config_source": "7ca00cd1bb49784486284b958d70bed70cd514f9f39f523cd8e9abc63d1218fc",
+  "driver_inputs": {
+    "practice": "bedfecadaad68c280490fe976a9f6558eec33e3fe2990138967bca47fc68e9bc",
+    "cargo": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729"
+  },
+  "clients": {
+    "orch": {
+      "sha256": "5ce16fcb39a427d9726451b7f2f3f5504dfb8ad1e9cd6fd8606d22dee3d5c7a9",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    },
+    "baseline": {
+      "sha256": "4aa4ede0c63227493edcb6198caeb3cead32f22409b7c6bfee7f85e34b252070",
+      "version": "orchestral 0.5.0"
+    }
+  },
+  "usd_cap": 3.0,
+  "model": "gpt-6-luna",
+  "limits": [
+    600,
+    32,
+    4096
+  ],
+  "wall_seconds": 21600,
+  "driver": "d4d28e3c29e4e1b2c716f7559c9bb74c3b90db30ed692b1d2468d2056888e7b5",
+  "sources": {
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "launch_choice.py": "0d25a8166563998133cdfadc03a4a3606bb74cabd1d28a03640dcf57ad05974f",
+    "redraft_probe.py": "c8251caa96e24bc74bc2541a94a0c8ee23e50aa1727fbb0be1bd29a5b117f39a",
+    "holdout_batch.py": "89435ff4ed79449ffc503f51869f094a1f66cdfc9fe08bd2e057c216de8d9204",
+    "test_parallel_schedule.py": "46a7fafee79fabbd4ddd054b62429940f141711723e91cc5d541308f918f169f",
+    "test_compare_checks.py": "df62d3373e3998a7bfc0860abaae6e58aa0c642c708bba705a7dd2c788844073",
+    "test_stage_budget.py": "2fdcaaf601464110b949077e3697ea83c2b4265415cf845dcae81a586bdb594f",
+    "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+    "test_holdout_checks.py": "ec4f461c930556805d1740f69f7f0b11e4e483f901b964861c4a6135f84b130c",
+    "test_redraft_factors.py": "e86db5bbbe5d839953d37c8b716a445ef6d8813f4d9571f928060c4f3d4eb021",
+    "test_review_packets.py": "ee9b368ed790fa541a9dd566c9724ee9edd5f79ad161a8ec233af9c21d5f7b5b",
+    "exercise_receipts.py": "96199ebbe3d95dabbc25cce71602642bee254fbf1635e89b29b53a05fed1cb78",
+    "test_review_findings.py": "ca4da72dffae81821e826313eed9a54bb9d68ab8a4264b6a540324ead03dbcbb",
+    "test_review_controls.py": "d0242b9b093067fcbe46f76b717ac0a744f19b1d73ed59cf7b31c7bc4ad0aa8d",
+    "paired_diagnostics.py": "98549137bf7107282913668b41a36aa5d0706f28fcd55bbac4e8e3d10fdb7590",
+    "test_a_campaign.py": "01c8cb2d230f70bf1d8dacc9d2c789233525018c48f098dadec6fc22e7e526ba",
+    "test_launch_choice.py": "f27d6a46f5d1e6ccd115b7bff3cce409fad7e2be663ee46b5adbb039dde9dcd8",
+    "followup_probe.py": "cad6aa3c70919922de3885733bc2b291fc3ca9a46cda844e9830bbdf9d098aa8",
+    "meter.py": "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b",
+    "test_holdout_batch.py": "6bb436a7c1f4e9699a0d006f2cd407bcbfe2f7387cf8bef6f22c60b97549a347",
+    "scope_choice.py": "f144f16b1403cf9b09c3abf9b0dd4c9ff5a7c303f22fcd80976adebed0600683",
+    "test_late_edit_choice.py": "f63251ee4657210091b7fd65d5a2088ddeac2a06605d86503acaf3a7fcdbfe50",
+    "search_replay.py": "cb6a371c14b01751746bd6ba2177cb1b4e6dcf1d84c275c17d26718cd459b98c",
+    "test_exercises.py": "938e5f42a52033d3fd2f1596ae48a65d1813d4366c1367202134059306a8eea7",
+    "test_practice_checks.py": "1c3c5693b9c56934e9d3b001f6b6218bec08b8edb51e15fae991dec1a6db0be9",
+    "repair_costs.py": "ad1ebba29468f3b1580a1502a890012fd7a2a6ef23b11ed0a4106a61a82b77d1",
+    "delivery_probe.py": "342ce76aa378909abce85cadad044296a037c226baa5579ffa8f67d4d84fb2b6",
+    "interrupted_edits.py": "4768b473fd4fb7bbbcaa5c0e574edba0ca9b5469489b453ceae5ff2de28c15ea",
+    "a_receipts.py": "6691c29997fda72431409f0f32c704b68b18a5eb37453ddd2633e2a744923b2e",
+    "greenfield_review.py": "532790cca2f4a9d6abaa8b1228f7edfcee34428041786af8b19e4e110741f9ce",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "observer_continuation.py": "2ccc0ee15f44837d5564f3faba54cf0367b386123ce511b0951abc1ed19323d5",
+    "redraft_study.py": "d4d28e3c29e4e1b2c716f7559c9bb74c3b90db30ed692b1d2468d2056888e7b5",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "test_study_receipts.py": "b63366b341d157a809eb6cefc1d98b14cb970ac93cc765500b2be81630696d4c",
+    "add_replay.py": "a9fefe075ce75857ce91cd7b780fcc45c2b7339f5d12101a225bdba226a7ba7b",
+    "patch_checks.py": "49c8558cc7c87b222c6012d62311e62f37fd74265966b9da27959f81de4a8cdf",
+    "native_redraft.py": "c12360db27895f41e0501aafed03a5fd9421cd595cec0854d0d75234223bee94",
+    "test_redraft_study.py": "2a6566abadc96c135980ceec2471782b34d2eff0634f1a73299e2a0f3b62a0bf",
+    "native.py": "fa3eba12cd396e78a47d77e51a9ed7847b24d605640d813b0e25bbc0c71cca6b",
+    "test_search_replay.py": "dc6d64c2aebad5f0967df75f55a24e952aea23f35d1534e5d36b7ca4df37648b",
+    "test_workspace_trace.py": "c08136b9a61133099bc3679ce08f697fbfc301c2adb76c3a89b88318ff10d2f4",
+    "test_instruction_checks.py": "40c008a4474fc776c454af50793564985e39c66e3aa7a84e126fa5f0d08e039e",
+    "validation_gaps.py": "cb1cf8450cf10994f4eb8d35e1895d51ff9475eec8d642ce265eee54ed5e26d1",
+    "review_findings.py": "1bb524892eb76d54ac97250bb1eca969cf28970ff8238c17b625e65c9146e51c",
+    "test_observer_continuation.py": "38438dd2f4857ca858dd6cbd8ad9e195a797817b9ec99762dd34e8d992ebbc9c",
+    "review_controls.py": "3154a41edd8b1c09894e97d7f2fd2c78d69d791f91148fef173db5e94319d528",
+    "dual_review.py": "ba5df4b4dc094f124584ea809f62ea9cb742b3f12d167350caea0005939a39ab",
+    "test_process_tree.py": "88e2ef17ec7bd60f2bab1c29b058b05cf0e4c8131fc5603d7b49ef2effb525d0",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "long_progress.py": "67a416715fab93c932aa2fee6c2c8e5916e82b4a716d834a92b944ded9fbce53",
+    "parallel_schedule.py": "91b95eafcdd0568fe26eb71bfd14ff8cab1ea98eb648c2c79f72cd7c1af85533",
+    "test_a_receipts.py": "9710a6dbb07b776131db7bbf6e4f22e729a1097b0a1bc47b041be7bc2a91c83c",
+    "test_delivery_probe.py": "e837802621d7c20e3d4ae4486f9b7a6344a8dbe979a4e92f2c7e25187c6db5ef",
+    "test_poll_choice.py": "ffd5b0570d4422a73aa038fe6f1811badabd785a32e4b818e8aa0569c7870a06",
+    "search_choice.py": "e53baec15c60b33703079eccdf3c7b2114f4c6c52c2663978298c1e2471376fd",
+    "test_repair_costs.py": "afbb981a4b23c36233430ec811900e6b4385a6137485f9699ab002662b378201",
+    "parallel_exercises.py": "fad51f8878b2374b50a59c3217c9e344aa498500c68bc8ce4ef5979c5bff4219",
+    "test_milestones.py": "501563635f9593beb971fafc38fff0a7528a2ef54e3f0f4c2454d19be9219b7f",
+    "instruction_checks.py": "c15eb6b7fdeba9f3f37679ce9729dc34aea85dea9eb7ddd6f8ad8108fe75dee3",
+    "test_verification_choice.py": "500a5072b8ead7959e5ff1f28e01b53d46897bd0e22ec6c84f36ac21154fee60",
+    "practice_diagnostics.py": "656274bb033020700cd5ca6502502b60676f17887b3ac80d440a79e38f70453c",
+    "rust_checks.py": "a3da48ec13a8a945276ec97834806c1dbfa1753a0126b1097d2e982d08da7e86",
+    "test_exercise_receipts.py": "b005e648694d189f8f40d993c90eebb15c0a048bef7c070ccb3949389a6423e8",
+    "test_meter.py": "cffeba16c1f99be556c6a8a7ee8d44390c0ee5d96bf6ec8f58ec42e46bf052f0",
+    "study_receipts.py": "571c3e078447bcd1869f84b8a3a920d6f09b4abad42f1ac312bbb6372b1d8811",
+    "redraft_factors.py": "b2c7c0fb1d59be62ad4d27c4fd6412a93f61e6e02eee2a5cc6715167634ca1a9",
+    "test_native_redraft.py": "9b6c38436343b6720ba8dddc787564b7c80e4000fd981ea663e8b39913f6d8e3",
+    "test_search_choice.py": "eee9a8f001eb964c3df918a4e10536776ec9756650fc6b02d25484ad4f2c70c2",
+    "test_dual_review.py": "3c90beaa243e9031191fce9ed8ef502e0b63b08c2713bad30db8ebb8aac92e90",
+    "test_exercise_stage.py": "de37678a1445878e51a8513fdf3418be354a5c137a979661832ce2f8650373ed",
+    "holdout_checks.py": "a58b3d57ea385cd26681b2dd1008268c4b8bc4ea0702007dcdfc2d09f512ca2f",
+    "poll_choice.py": "817f9abb3b70888379bb51977562980bc42af55f2df5e00c72054cd570b0b66d",
+    "stage_budget.py": "0cd3d73de29d5ffe56486d6c3292c09ef88f196a4bb2d49f0189446cd6212e49",
+    "review_packets.py": "9ed34ae9056e1826f54e48b5189f0cb6c24e316f3abc2e3823ca9816ffd1f951",
+    "warm_probe.py": "fb61bfe1fdc2c576cf692c43d940831b8974790fa2d31db917f3363cfa94c1ca",
+    "test_interrupted_edits.py": "d66652e20c64c445f4959a426384c11ff034fcc7b2c84d80f6673fb17bfd8ae2",
+    "peer_replay.py": "6602e20c98e11d360075c07cc4029af69b60113972f64ce30a0536719bea3e06",
+    "greenfield_cases.py": "e8e3d45c98add844f1c048a22e0c4bd9f57631082ac8035e42b1dd99fc410cad",
+    "practice_review.py": "f6ffff0b2a784ed5880327bfe62110af624e249444c0dea015fdbfdfbf8bfb43",
+    "report_cases.py": "b0d826a9c8c0eabd3a9608dd07d821abaa0ee92b74df8fb3cf03cb9daab758a9",
+    "compare_checks.py": "54d0b3a8ac8b868bf64a8801640a50946b02f8b7b25fad0fda3428d67dd258cf",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "test_action_trace.py": "3c81a064ce7aec7f2db0f24872d22891855a00b9deef537d564af5cb2bc9b907",
+    "test_validation_gaps.py": "6064987afb0757fa9a5398e90a3a7363c7e4a287045db6b2d8517cca3f1774d9",
+    "test_scope_choice.py": "65d3b3bbd4347403d3fb8ff063fed4dc05c3126b1185986415375b9fcb7eb4b1",
+    "failure_probe.py": "5daf8458a6d43e2404cf9160f36b377b48f702d3a289e1d7f45803629f5cfa2f",
+    "exercises.py": "3178f64bd168d7f4a9a2d9be9922f962e643b8881e3eb460587eb3e95b89b1ec",
+    "repair_review.py": "10cae34b525cd4559d774aca30660148b5150c6b5b96880674938124e43f276c",
+    "test_rust_checks.py": "82c985539c702a87f65f072e411ca4fd22f16e74d56ef5a0f16aa56f24cad6e8",
+    "test_exercise_registration.py": "df16a4870a6b51ec855fcaedea112cf7acf2aec98405649fe224fd87c2b85d3e",
+    "milestone_replay.py": "8a39b7854936957845dbd7ec554aa50da68b930e6a3801dca4854caae58c1cf6",
+    "test_greenfield.py": "c0de54f67e26840962c4e7080f248aa058d6823ba60de80673af38f9a47cadb6",
+    "score.py": "0935522d1dd7bed7a93f680f34999989207bc390dbde62a490f0ded742e58909",
+    "test_paired_diagnostics.py": "d0c9a236deaf73b1525b23f019c54ee772c6aef9c1c492e3cd72af18616bf8f7",
+    "a_campaign.py": "4cd88b4b311a29cd03832aac531621cb6097abc8340dba7ae31a1ff52ee8a72a",
+    "practice_checks.py": "04d68654664821205b9dd70f23884e4312a3f517272b706c30c7ffc330444b64",
+    "late_edit_choice.py": "80821a5d55ca8bcf5c63d3b99d49d46ffad0d0429febbfc505544c7e692ecda5",
+    "verification_choice.py": "cb73fe361cb8b90269851376dd7600cb2a23a56213ab7c90f7f402e74e458ff6",
+    "test_artifact_evidence.py": "bfeeea73d4d1ec0311ea3eb6f2b336079ec9807b332fcf3ea503cbfe156fc699",
+    "followup_cases.py": "a3e3c62f5f75277c136f65c5bdaf83c88ab15588097a99ea31a9d01db0e58f5d"
+  },
+  "guardrails": "no drop in successes, shared median latency <=1.05x, no zero tolerance failures, require content review",
+  "original": [
+    "D05",
+    "D06"
+  ],
+  "transfer": [
+    "DG1",
+    "DG2",
+    "DG3"
+  ],
+  "checks": {
+    "original": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+    "transfer": "08db8d7eea0d424b2caaff837ee1aac9d78eaffdf1d9e55475f5a9af7ea843ce"
+  },
+  "max_requests": 3200,
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 20261223,
+    "unit": "task"
+  }
+}
