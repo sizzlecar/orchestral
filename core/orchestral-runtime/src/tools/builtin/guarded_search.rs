@@ -274,6 +274,10 @@ impl GuardedToolExecutor for GuardedTextSearchExecutor {
         super::model_output::search(invocation, output, true)
     }
 
+    fn artifact_summary(&self, output: &Value, max_chars: usize) -> Option<String> {
+        super::model_output::text_search_summary(output, max_chars)
+    }
+
     async fn execute(&self, execution: GuardedToolExecution) -> ToolOutcome {
         if execution.cancellation.is_cancelled() {
             return ToolOutcome::Cancelled;

@@ -10,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 8,
-        "text-search" => 6,
+        "text-search" => 7,
         "file-read" => 4,
         "mutation" | "patch-with-parents" => 2,
         _ => 1,
@@ -694,7 +694,7 @@ fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
     view.extend(projected);
 }
 
-pub(super) fn search(invocation: &ToolInvocation, output: &Value, text_matches: bool) -> Value {
+fn valid_search(output: &Value, text_matches: bool) -> bool {
     if !shape(
         output,
         &[
@@ -721,19 +721,19 @@ pub(super) fn search(invocation: &ToolInvocation, output: &Value, text_matches: 
         ],
         &[],
     ) {
-        return output.clone();
+        return false;
     }
     let complete = match output["completeness"].as_str() {
         Some("complete") => true,
         Some("partial") => false,
-        _ => return output.clone(),
+        _ => return false,
     };
     if output["count"].as_u64() != Some(output["matches"].as_array().unwrap().len() as u64)
         || complete != output["partial_reasons"].as_array().unwrap().is_empty()
     {
-        return output.clone();
+        return false;
     }
-    if !output["matches"].as_array().unwrap().iter().all(|item| {
+    output["matches"].as_array().unwrap().iter().all(|item| {
         if !text_matches {
             return item.is_string();
         }
@@ -758,7 +758,68 @@ pub(super) fn search(invocation: &ToolInvocation, output: &Value, text_matches: 
                 )
             })],
         )
-    }) {
+    })
+}
+
+// A JSON prefix can end inside the first context line, before even one path.
+// Show only whole locations from the stored page. Never imply that the page
+// or its sample covers every file in the workspace.
+pub(super) fn text_search_summary(output: &Value, max_chars: usize) -> Option<String> {
+    if !valid_search(output, true) {
+        return None;
+    }
+    let hits = output["matches"].as_array()?;
+    let mut files = std::collections::BTreeMap::new();
+    for hit in hits {
+        let line = hit["line_number"].as_u64()?;
+        if line == 0 {
+            return None;
+        }
+        let entry = files.entry(hit["path"].as_str()?).or_insert((line, 0usize));
+        entry.0 = entry.0.min(line);
+        entry.1 += 1;
+    }
+    let status = output["completeness"].as_str()?;
+    let mut summary = format!(
+        "Stored {status} search page. {} hits in {} files.",
+        hits.len(),
+        files.len()
+    );
+    let warnings = output["warnings"].as_array()?.len();
+    let stats = &output["stats"];
+    let binary = stats["skipped_binary_files"].as_u64()?;
+    let unreadable = stats["skipped_unreadable_files"].as_u64()?;
+    if warnings > 0 || binary > 0 || unreadable > 0 {
+        summary.push_str(&format!(
+            " Warnings {warnings}. Skipped {binary} binary, {unreadable} unreadable."
+        ));
+    }
+    if status == "partial" {
+        summary.push_str(" Narrow the search for more hits.");
+    }
+    summary.push_str(" Use artifact_read for the stored page.");
+    // The header is ASCII. JSON encoding keeps user-controlled paths quoted.
+    summary.truncate(max_chars);
+    let mut label = " Sample [path, first line, hits]";
+    let mut remaining = max_chars - summary.len();
+    for (path, (first, count)) in files {
+        if remaining < label.len() + 10 {
+            break;
+        }
+        let row = format!("\n{}", json!([path, first, count]));
+        let size = label.len() + row.chars().count();
+        if size <= remaining {
+            remaining -= size;
+            summary.push_str(label);
+            label = "";
+            summary.push_str(&row);
+        }
+    }
+    Some(summary)
+}
+
+pub(super) fn search(invocation: &ToolInvocation, output: &Value, text_matches: bool) -> Value {
+    if !valid_search(output, text_matches) {
         return output.clone();
     }
     let mut view = select(output, &["root", "completeness"]);
