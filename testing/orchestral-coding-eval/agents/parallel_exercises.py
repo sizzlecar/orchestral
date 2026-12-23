@@ -138,10 +138,23 @@ def execute(options):
     from stage_budget import CAPS, MODEL
 
     cap, hours = CAPS["B_local" if options.holdout else "D"]
+    recovery = spec.get("continuation")
+    retained = set()
+    if recovery:
+        from observer_continuation import amendment, restore
+
+        if not options.resume or options.voided:
+            raise ValueError("missing original campaign")
+        prior_root, original = options.resume
+        amended, prefix = amendment(prior_root, original, options.stage_a)
+        if amended != meta:
+            raise ValueError("unexpected change in resumed registration")
+        retained = set(map(int, recovery["retained"]))
+    elif options.resume or spec["contract"] != stage_contract(options.stage_a, spec):
+        raise ValueError("different stage A contract")
     if (
         meta["holdout"] != (exercises.HOLDOUT if options.holdout else None)
         or meta["tasks"] != sha(practice.HERE / "tasks.json")
-        or spec["contract"] != stage_contract(options.stage_a, spec)
         or spec["settings"] != {str(n): sha(path) for n, path in settings.items()}
         or spec["clients"] != campaign.identities
         or spec["client_cargo_sha256"] != campaign.profile
@@ -170,8 +183,12 @@ def execute(options):
         layout["repository"] = repository_revision(
             practice.REPO, practice.SUITE["revision"]
         )
-    if options.voided:
-        prior = prior_exposure(options.voided, registered, spec)
+    if options.voided or recovery:
+        prior = (
+            recovery["exposure"]
+            if recovery
+            else prior_exposure(options.voided, registered, spec)
+        )
         if not 0 < prior["started"] <= wall:
             raise ValueError("invalid prior start")
         campaign.deadline -= wall - prior["started"]
@@ -185,9 +202,18 @@ def execute(options):
     for n in settings:
         config = f"config-{n}.yaml"
         shutil.copyfile(registered.parent / config, root / config)
-    spec["started"] = wall
+    spec["started"] = recovery["exposure"]["started"] if recovery else wall
     save(root / "plan.json", meta)
     save(root / "parallel.json", layout)
+    if recovery:
+        from exercise_receipts import collect
+
+        restore(prior_root, root, campaign, meta, prefix)
+        previous = collect(root, options.holdout, registered)
+        if previous["recorded"] != len(retained) or any(
+            r["usage"]["issues"] for r in previous["attempts"]
+        ):
+            raise ValueError("cannot reproduce prior receipts")
     stopped = threading.Event()
 
     def run_lane(positions):
@@ -200,6 +226,8 @@ def execute(options):
         seen = set()
         try:
             for i in positions:
+                if i in retained:
+                    continue
                 if stopped.is_set():
                     return
                 verify_stage_files(meta, root)
@@ -273,6 +301,9 @@ if __name__ == "__main__":
     for arg in ("output", "registered", "stage_a", "settings"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--holdout", type=Path)
+    parser.add_argument(
+        "--resume", type=Path, nargs=2, metavar=("STOPPED_ROOT", "ORIGINAL_PLAN")
+    )
     parser.add_argument(
         "--voided",
         type=Path,

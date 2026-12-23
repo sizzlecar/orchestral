@@ -1,0 +1,42 @@
+{
+  "scope": "Sealed local B observer addendum before continuation. Exact native argument escaping proved in the session and every user message digest. No changes to client, task, wire input, grade, limits or rotation. Original paid attempts retained outside score. Prior completed observations remain bound to the first source digests.",
+  "original": "bb25c4dc578aad804346d1f358fefe73eaadca33f7ec3b6d43448e46ebc31818",
+  "original_sources": {
+    "native.py": "4b1f2e4882d266342a135c0e1ab86fa73cd92098827b8c0fa5418fb41399dd6c",
+    "meter.py": "412a7cab01e08f90a5b915df808e0f255afa508e7664a88e99d4ab77564e24ba",
+    "session.py": "467cb901e4968dccde210b2ec2fe26e0f6d98fa0af5ad86bb8808fcb135771ef",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "ledger": "84c6261def08692f0b05d0d5aabf6daf060f05845aa9de426af587a0354f0946",
+  "admitted_ledger": "b35718466ab25bc6ba96c71268f76b56a788337fc24eb42b24baabdab3614d45",
+  "prior_requests": 1321,
+  "prior_usd": 0.6793932750000007,
+  "mismatched_requests": 4,
+  "voided": [
+    150,
+    151
+  ],
+  "retained": 114,
+  "exposure": {
+    "started": 1797996576.0788,
+    "requests": 30,
+    "usd": 0.02527201
+  },
+  "observer_guard": "2ccc0ee15f44837d5564f3faba54cf0367b386123ce511b0951abc1ed19323d5",
+  "plan": "68eb08f521445e1532564e3976ea0eae228345fd6f9971ab9ed8811f997e1296",
+  "observer_sources": {
+    "native.py": "fa3eba12cd396e78a47d77e51a9ed7847b24d605640d813b0e25bbc0c71cca6b",
+    "meter.py": "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6"
+  },
+  "layout": "181d6a9f4d6ee719839282bdea2795000f9b2ad5459115ed02776400db11252c",
+  "remaining": 126,
+  "replace_positions": [
+    150,
+    151,
+    152
+  ]
+}

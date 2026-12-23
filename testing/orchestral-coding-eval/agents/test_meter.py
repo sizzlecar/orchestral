@@ -155,6 +155,28 @@ class MeterTest(unittest.TestCase):
         self.assertFalse(reserve(ledger, "b", 0.7, 1))
         self.assertTrue(reserve(ledger, "c", 0.6, 1))
 
+    def test_native_quoted_arguments_preserve_exact_content(self):
+        prompt = 'Review "x" and "y"\n留住 C:\\data'
+        encoded = '"Review \\"x\\" and \\"y\\"\n留住 C:\\data"'
+        with patch("session.session_trace", return_value=("session", [encoded], 0, {})):
+            record_session(self.state, "opencode", None, None, [prompt], "a" * 64)
+            for client, original in [
+                ("pi", prompt),
+                ("orch", prompt),
+                ("opencode", prompt.replace("x", "z")),
+                ("opencode", prompt[:-1]),
+                ("opencode", prompt.replace("\\", "")),
+            ]:
+                with self.assertRaisesRegex(ValueError, "instructions differ"):
+                    record_session(self.state, client, None, None, [original], "a" * 64)
+        from meter import prompt_seen
+
+        self.assertTrue(prompt_seen("opencode", prompt, [encoded]))
+        self.assertFalse(prompt_seen("pi", prompt, [encoded]))
+        self.assertFalse(prompt_seen("opencode", prompt, [encoded[1:-1]]))
+        self.assertFalse(prompt_seen("opencode", prompt, [encoded + " extra"]))
+        self.assertTrue(prompt_seen("orch", prompt, ["metadata\n" + prompt]))
+
     def test_compaction_keeps_native_session_and_prior_user_input(self):
         directory = self.root / "pi" / "sessions" / "workspace"
         directory.mkdir(parents=True)

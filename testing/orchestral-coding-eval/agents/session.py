@@ -7,7 +7,7 @@ import re
 import sqlite3
 import stat
 
-from meter import digest
+from meter import digest, quoted_argument
 
 
 def content(message):
@@ -150,7 +150,11 @@ def record_session(state, client, home, root, prompts, workspace):
         not session
         or len(users) != len(prompts)
         or any(
-            user != prompt and not (client == "opencode" and user == '"' + prompt + '"')
+            user != prompt
+            and not (
+                client == "opencode"
+                and user in ('"' + prompt + '"', quoted_argument(prompt))
+            )
             for user, prompt in zip(users, prompts)
         )
     ):

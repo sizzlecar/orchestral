@@ -558,6 +558,7 @@ def serve(args):
         ) as server,
         WorkspaceTrace(Path.cwd()) as trace,
     ):
+        server.client = args.name
         if options["limits"] == [96, 4096]:
             initial = json.loads((state.parent / "initial.json").read_text())
             server.milestones = Milestones(Path.cwd(), state / "milestones", initial)

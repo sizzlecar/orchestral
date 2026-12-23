@@ -84,6 +84,15 @@ def collect(root, folder=None, registered=None):
     meta = read(root / "plan.json")
     campaign = meta.get("campaign", {})
     contract_spec = campaign.get("contract")
+    recovery = campaign.get("continuation")
+    if recovery:
+        import observer_continuation
+
+        if (
+            not registered
+            or sha(Path(observer_continuation.__file__)) != recovery["observer_guard"]
+        ):
+            raise ValueError("unregistered recovery")
     if registered or "registration" in campaign or contract_spec is not None:
         if not registered or not contract_spec or not campaign.get("registration"):
             raise ValueError("provide the original registered plan for a formal run")
@@ -133,6 +142,16 @@ def collect(root, folder=None, registered=None):
             continue
         result = read(attempt / "result.json")
         manifest = read(meter / "manifest.json")
+        if recovery and str(position) in recovery["retained"]:
+            if (
+                manifest["sources"] != recovery["original_sources"]
+                or observer_continuation.fingerprint(attempt)
+                != recovery["retained"][str(position)]
+            ):
+                raise ValueError("changed original observation")
+            # Only the observer differs. Preserve both digests in the registration
+            # and check the original recording before comparing shared settings.
+            manifest = {**manifest, "sources": contract_spec["sources"]}
         if (result["task"], result["client"], manifest["client"]) != (
             name,
             client,
@@ -254,11 +273,26 @@ def collect(root, folder=None, registered=None):
 
                 billed = reconcile_order(root, meta, by_position)
             actual = reconcile(root / "ledger.jsonl", billed, campaign["usd_cap"])
+            if recovery:
+                import hashlib
+
+                prior = recovery["exposure"]
+                end = 2 * (recovery["prior_requests"] - prior["requests"])
+                prefix = b"".join(
+                    (root / "ledger.jsonl").read_bytes().splitlines(keepends=True)[:end]
+                )
+                if (
+                    hashlib.sha256(prefix).hexdigest() != recovery["admitted_ledger"]
+                    or len(billed) + prior["requests"] > campaign["max_requests"]
+                    or actual + prior["usd"] > campaign["usd_cap"]
+                ):
+                    raise ValueError("changed ledger prefix or exceeded overall cap")
             if abs(actual - sum(r["usage"]["usd"] for r in rows)) > 1e-8:
                 raise ValueError("campaign total differs from ledger")
     return {
         "scope": "Metering and selected behavior only. Delivery does not establish task success.",
         "plan_digest": sha(root / "plan.json"),
+        **({"continuation": recovery} if recovery else {}),
         **({"registration": campaign["registration"]} if registered else {}),
         "planned": len(planned),
         "recorded": len(rows),

@@ -107,8 +107,21 @@ def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def quoted_argument(prompt):
+    # OpenCode run re-joins argv for display, escaping embedded double quotes.
+    # Generate the representation from the known input. Never unescape user data.
+    return '"' + prompt.replace('"', '\\"') + '"'
+
+
+def prompt_seen(client, prompt, users):
+    return any(prompt in text for text in users) or (
+        client == "opencode" and quoted_argument(prompt) in users
+    )
+
+
 class Meter(http.server.ThreadingHTTPServer):
     daemon_threads = False
+    client = None
 
     def __init__(self, port, key, model, evidence, ledger, cap, limits, prompts):
         self.key = key
@@ -239,8 +252,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         )
         users = list(user_text(body))
         row.update(
-            current_prompt=any(server.prompts[-1] in text for text in users),
-            continuity=all(any(p in text for text in users) for p in server.prompts),
+            current_prompt=prompt_seen(server.client, server.prompts[-1], users),
+            continuity=all(
+                prompt_seen(server.client, p, users) for p in server.prompts
+            ),
             user_digests=[digest(p) for p in users],
             request_bytes=size,
             tool_bytes=len(
