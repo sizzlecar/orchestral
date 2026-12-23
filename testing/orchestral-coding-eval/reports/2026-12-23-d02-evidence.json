@@ -1,0 +1,164 @@
+{
+  "scope": "D02 anonymous first-pass evidence locations in the archived answer, 1-based with blank lines. Anchors are neither complete evidence nor grades. Recovery observations distinguish checking the final tool exchange from reconstructing an earlier request. A function name is not required. Unreviewed claims and ambiguities remain open.",
+  "source_references": "03dc273e1dc62df879a46e1a1a52102c7fa4db38ab476690256fe75940689464",
+  "revision": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "packets": {
+    "157b8e2c2339ae77f317bd877c98070c00c021c3a41fb219006adb63121d2463": {
+      "lines": {
+        "exchange": 11,
+        "projection": 15,
+        "length": 17,
+        "page": 25,
+        "summary": 28,
+        "recovery": 33
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    },
+    "20bb6647201a1370a3709833b998a0cecbedb63a82d38520280db2e02ffab88a": {
+      "lines": {
+        "exchange": 11,
+        "projection": 13,
+        "length": 19,
+        "page": 19,
+        "summary": 21,
+        "recovery": 27
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    },
+    "21974eee354b692f423a28191f51049c01296d00a50027c4da0586e6ec061adb": {
+      "lines": {
+        "exchange": 13,
+        "projection": 16,
+        "length": 29,
+        "page": 29,
+        "summary": 36,
+        "recovery": 49
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    },
+    "234c571ba9e9f5f1782dc6f5f9c32fcf263e40ec523ead0a928076a9f3476201": {
+      "lines": {
+        "exchange": 13,
+        "projection": 14,
+        "length": 25,
+        "page": 25,
+        "summary": 31,
+        "recovery": 41
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    },
+    "37c28fbb8445bff5daecaec71cabd60c1fd135fb52fedb4f88f8abbf488cae4a": {
+      "lines": {
+        "exchange": 9,
+        "projection": 10,
+        "length": 12,
+        "page": 22,
+        "summary": 26,
+        "recovery": 37
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    },
+    "4538658d8fce8a8cb33f3b1365b4496dd4aa1ef4510c0de95dfec443a7dac474": {
+      "lines": {
+        "exchange": 13,
+        "projection": 17,
+        "length": 20,
+        "page": 33,
+        "summary": 41,
+        "recovery": 57
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    },
+    "4e9904677b7b38b13ea3052135e820672546e5cf3b84ee0abff610004e19c41a": {
+      "lines": {
+        "exchange": 14,
+        "projection": 15,
+        "length": 33,
+        "page": 33,
+        "summary": 42,
+        "recovery": 48
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    },
+    "58b4708060e3eb63f608799be18727c49e09af2ae3b07df8208031886c255cc6": {
+      "lines": {
+        "exchange": 9,
+        "projection": 9,
+        "length": 14,
+        "page": 16,
+        "summary": 18,
+        "recovery": 20
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    },
+    "5eaf2935255a78442bd9eb469f27f086a2d86f07f3f11ccefa5062e4089f4adc": {
+      "lines": {
+        "exchange": 7,
+        "projection": 10,
+        "length": 10,
+        "page": 15,
+        "summary": 16,
+        "recovery": 17
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    },
+    "b724c19265bebe4c793d0fa39259373865c756ee71b99511b345601fade9bc45": {
+      "no_answer": true
+    },
+    "c80019390c7ceafc25d01a9b82c925aedf048321e0acc99b68b8b9e51b4c6ef3": {
+      "lines": {
+        "exchange": 8,
+        "projection": 9,
+        "length": 22,
+        "page": 22,
+        "summary": 30,
+        "recovery": 40
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    },
+    "d4db37ab708eebcad5959d6dab786d1acbd093980b481dd544af8ab432f0859a": {
+      "lines": {
+        "exchange": 14,
+        "projection": 14,
+        "length": 24,
+        "page": 28,
+        "summary": 31,
+        "recovery": 42
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    },
+    "e809883d98e2a3c4aa8c3b4116075781f212f192b0b3473510877b965643e2aa": {
+      "lines": {
+        "exchange": 16,
+        "projection": 19,
+        "length": 27,
+        "page": 27,
+        "summary": 30,
+        "recovery": 33
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    },
+    "f4fedbfdffc96cf56411c67e64e17917f5fa5f36d6add6a14d7db7db8e9b1b4a": {
+      "lines": {
+        "exchange": 8,
+        "projection": 9,
+        "length": 15,
+        "page": 15,
+        "summary": 17,
+        "recovery": 19
+      },
+      "recovery_observation": "request_reconstruction_only"
+    },
+    "fee6e91c6c249158f70a4bcc4d2a568fafce623597d79476d7fe5bd86c504df2": {
+      "lines": {
+        "exchange": 11,
+        "projection": 14,
+        "length": 36,
+        "page": 36,
+        "summary": 44,
+        "recovery": 60
+      },
+      "recovery_observation": "projected_exchange_discussed"
+    }
+  }
+}
