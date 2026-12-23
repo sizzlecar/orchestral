@@ -1,0 +1,94 @@
+{
+  "scope": "Descriptive only. Separate time blocks. Public A history counts earlier launches in final turn before the first Cargo test or format command. No outcome change.",
+  "prefix": "1799b6141e596f4077c0fd911786efd939248ff0d2dbc89cf8b7bab70317dcb3",
+  "original": "40e3b361a111460af995705d06d17d83da5921ec5679ed1737619f8ec9ed31eb",
+  "crossover": "9b0c1c9839fb6d621343a47fd56760791d5b6b8935db3a1fbdf501b0ca920ba4",
+  "foreground_decisions_out_of_five": {
+    "build": {
+      "defaults": {
+        "native": 0,
+        "separate": 5
+      },
+      "short": {
+        "native": 0,
+        "separate": 0
+      }
+    },
+    "bundle": {
+      "defaults": {
+        "native": 0,
+        "separate": 4
+      },
+      "short": {
+        "native": 1,
+        "separate": 0
+      }
+    },
+    "hash": {
+      "defaults": {
+        "native": 4,
+        "separate": 5
+      },
+      "short": {
+        "native": 0,
+        "separate": 0
+      }
+    },
+    "export": {
+      "defaults": {
+        "native": 0,
+        "separate": 5
+      },
+      "short": {
+        "native": 0,
+        "separate": 0
+      }
+    },
+    "lint": {
+      "defaults": {
+        "native": 2,
+        "separate": 5
+      },
+      "short": {
+        "native": 4,
+        "separate": 0
+      }
+    },
+    "index": {
+      "defaults": {
+        "native": 1,
+        "separate": 5
+      },
+      "short": {
+        "native": 2,
+        "separate": 0
+      }
+    }
+  },
+  "observed_launches": [
+    {
+      "prior_ms": "omitted",
+      "command": "test",
+      "first_ms": 1000,
+      "count": 77
+    },
+    {
+      "prior_ms": "10000",
+      "command": "test",
+      "first_ms": 1000,
+      "count": 4
+    },
+    {
+      "prior_ms": "1000",
+      "command": "test",
+      "first_ms": 1000,
+      "count": 1
+    },
+    {
+      "prior_ms": "none",
+      "command": "test",
+      "first_ms": 1000,
+      "count": 3
+    }
+  ]
+}

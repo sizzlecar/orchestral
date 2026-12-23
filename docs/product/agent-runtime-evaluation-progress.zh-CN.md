@@ -1114,3 +1114,16 @@ python3 -B -c 'import runpy,sys;sys.path.append(sys.argv.pop(1));runpy.run_modul
   "$agents" "$study" "$registration" "$behavior"
 python3 -B "$agents/documented_tests.py" "$study" "$registration" "$behavior/report.json" "$test_replay"
 ```
+
+### 前台和会话命令分开选择
+
+[第一轮登记](../../testing/orchestral-coding-eval/reports/2026-12-23-process-plan.json)只在模拟的模型请求中，将前台命令与指定等待或交互的命令分开。执行器没有变化，没有运行提议的命令。[120 次选择](../../testing/orchestral-coding-eval/reports/2026-12-23-process-choice.json)估算 0.00603856 美元。此前有一秒目录检查的四项前台命令，原接口和分开入口分别选对 1/20 和 0/20。此前按默认方式查目录的另两项为 3/10 和 10/10。TTY 为 8/10 和 9/10，指定非交互短等待为 5/10 和 9/10，明确需要保留标准输入均为 10/10。首要指标未达标，不采用该接口。
+
+[补充登记](../../testing/orchestral-coding-eval/reports/2026-12-23-process-history-plan.json)仅补同一批前台指令缺少的另一种历史条件。原 60 份前台答卷按输入摘要复用，[新增 60 次](../../testing/orchestral-coding-eval/reports/2026-12-23-process-history.json)估算 0.00248854 美元。将两批结果按题[对齐](../../testing/orchestral-coding-eval/reports/2026-12-23-process-evidence.json)，原接口在默认和一秒历史下均为 7/30，分开入口分别为 29/30 和 0/30。分开入口时为保持先前等待语义，历史中的工具名也会变化。两组采集时间不同，不能将差异归因于一个参数。
+
+主评前 17 道完整配对题的 Orch 末轮里，首条以 Cargo 测试或格式检查开头的命令均为测试且等待一秒。严格排除同批启动后，77 次此前的命令均未指定等待，4 次只指定过十秒，1 次指定过一秒，3 次没有此前命令。实测的一秒等待无法仅由模仿先前的时长解释。按以下命令复算历史分布和交叉表。
+
+```sh
+python3 -B process_evidence.py "$root" ../reports/2026-12-23-a-verification-17.json \
+  ../reports/2026-12-23-process-choice.json ../reports/2026-12-23-process-history.json "$output"
+```
