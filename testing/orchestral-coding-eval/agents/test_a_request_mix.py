@@ -1,6 +1,13 @@
 import unittest
 
-from a_request_mix import followup, notice_history, partition, quote, totals
+from a_request_mix import (
+    followup,
+    launch_windows,
+    notice_history,
+    partition,
+    quote,
+    totals,
+)
 from action_trace import Action
 
 
@@ -60,6 +67,25 @@ class RequestMixTest(unittest.TestCase):
         self.records[-1]["estimated_usd"] = 0
         with self.assertRaises(ValueError):
             partition(self.records, self.actions, self.model)
+
+    def test_prior_launch_excludes_commands_in_the_same_response(self):
+        batch = [
+            Action(
+                "exec_command",
+                {"cmd": cmd, "yield_time_ms": 1000},
+                1,
+                1,
+                {"stdout": "", "exit_code": 0},
+                False,
+            )
+            for cmd in ("pwd", "cargo test -p demo")
+        ]
+        counts = launch_windows(
+            [{"reserved_usd": 1, "calls": ["exec_command"] * 2}], batch
+        )
+        self.assertEqual(counts["earlier_one_second"], 0)
+        self.assertEqual(counts["no_earlier_command"], 1)
+        self.assertEqual(counts["test_yield_1000"], 1)
 
     def test_earlier_named_pass_is_scoped_to_one_process(self):
         def start(sid, stdout):

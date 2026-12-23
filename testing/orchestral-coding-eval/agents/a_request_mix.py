@@ -13,7 +13,7 @@ from a_replacement import attempt_dir
 from action_trace import direct_test, executions, load, passing_tests
 from exercises import HERE, save, sha
 from meter import quote
-from response_rounds import matched, read
+from response_rounds import matched, processes, read
 from score import calls_in_order
 
 
@@ -164,6 +164,34 @@ def notice_history(actions):
     return counts
 
 
+def launch_windows(records, actions):
+    """Associate explicit command windows with polls. Only earlier model batches count as history."""
+    counts = processes(actions)
+    previous = []
+    first = True
+    for kind, _, batch in matched(records, actions):
+        if kind == "poll_only":
+            counts[f"poll_only_batches_of_{len(batch)}"] += 1
+        commands = [a.args for a in batch if a.tool == "exec_command"]
+        for args in commands:
+            words = args["cmd"].split()[:2]
+            if words not in (["cargo", "test"], ["cargo", "fmt"]):
+                continue
+            name = words[1]
+            counts[name + "_launches"] += 1
+            counts[name + "_yield_1000"] += int(args.get("yield_time_ms") == 1000)
+            if first:
+                first = False
+                counts["first_" + name] += 1
+                counts["earlier_one_second"] += int(1000 in previous)
+                counts["earlier_all_omitted"] += int(
+                    bool(previous) and set(previous) == {None}
+                )
+                counts["no_earlier_command"] += int(not previous)
+        previous.extend(a.get("yield_time_ms") for a in commands)
+    return counts
+
+
 def analyze(opts):
     panel = read(opts.panel)
     opts.private_review = None
@@ -176,6 +204,7 @@ def analyze(opts):
     arms = {k: [] for k in plan["clients"]}
     repeated = {k: Counter() for k in arms}
     notices = Counter()
+    windows = Counter()
     packages = {
         t["id"]: {c["package"] for c in t["checks"]}
         for t in read(HERE.parent / "tasks.json")["tasks"]
@@ -194,12 +223,14 @@ def analyze(opts):
             repeated[arm].update(followup(rows, actions, packages[task]))
             if arm == "orch":
                 notices.update(notice_history(actions))
+                windows.update(launch_windows(rows, actions))
     return {
         "scope": "A, all admitted turns. Assign cost by current response and input by previous response within the same turn. Dedicated edits may fail, commands can also edit. Categories do not imply causality or savings.",
         "collector": sha(Path(__file__)),
         "panel": sha(opts.panel),
         "after_first_nonzero_whole_package": repeated,
         "orch_test_notices": notices,
+        "orch_launch_windows": windows,
         "arms": {k: totals(v, panel["summary"][k]) for k, v in arms.items()},
     }
 

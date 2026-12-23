@@ -1,6 +1,6 @@
 {
   "scope": "A, all admitted turns. Assign cost by current response and input by previous response within the same turn. Dedicated edits may fail, commands can also edit. Categories do not imply causality or savings.",
-  "collector": "abe57c192a9093e30a882935cbab6e2ac6e91eefe2df7bfb8e3e33e3a085e68c",
+  "collector": "0e48a25f4241178824ecf2cdcd74dd6b9ff139d53273ed044e942ead74a999fd",
   "panel": "4a01d0999266757b56870a7829cfb96f5e68cd6a70251ef3eaae7fa0e791f7e9",
   "after_first_nonzero_whole_package": {
     "orch": {
@@ -37,6 +37,30 @@
     "prior_incomplete": 0,
     "prior_stdout": 5,
     "prior_named_pass": 5
+  },
+  "orch_launch_windows": {
+    "commands": 607,
+    "running_at_return": 197,
+    "empty_polls": 199,
+    "launch_yield_1000": 199,
+    "completion_60000": 199,
+    "after_cargo_test": 129,
+    "after_cargo_fmt": 70,
+    "exit_on_poll": 192,
+    "nonzero_on_poll": 42,
+    "test_launches": 157,
+    "test_yield_1000": 157,
+    "first_test": 100,
+    "earlier_one_second": 2,
+    "earlier_all_omitted": 89,
+    "no_earlier_command": 5,
+    "poll_only_batches_of_1": 86,
+    "no_terminal_observation": 5,
+    "later_successful_format_chain": 2,
+    "fmt_launches": 73,
+    "fmt_yield_1000": 73,
+    "poll_only_batches_of_2": 54,
+    "poll_only_batches_of_3": 1
   },
   "arms": {
     "orch": {
