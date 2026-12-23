@@ -279,6 +279,20 @@ impl OpenAiCompatibleBackend {
 const CONTEXT_ESTIMATE_BYTES_PER_TOKEN: u64 = 3;
 
 impl ModelTokenMeter for OpenAiCompatibleBackend {
+    fn historical_transport_overhead(
+        &self,
+        _: &[ModelMessage],
+        _: &[ModelToolDefinition],
+        outputs: &[(&ModelMessage, u64)],
+    ) -> u64 {
+        if self.api != OpenAiApi::Responses {
+            return 0;
+        }
+        outputs.iter().fold(0u64, |sum, (message, tokens)| {
+            sum.saturating_add(responses::transport_overhead(message, *tokens))
+        })
+    }
+
     fn supports_observed_prefix_estimation(&self) -> bool {
         true
     }
@@ -324,6 +338,11 @@ impl ModelTokenMeter for OpenAiCompatibleBackend {
             vision::PLANNING_IDENTITY,
         ))
         .expect("tool schema encoding identity is serializable");
+        let config = match self.api {
+            OpenAiApi::Responses => serde_json::to_vec(&("responses-history-transport/v1", config))
+                .expect("Responses history planning identity is serializable"),
+            OpenAiApi::ChatCompletions => config,
+        };
         // Preserve existing recovery identities when no control was selected.
         // Explicit controls affect both wire size and the model's continuation.
         let config = match &self.reasoning {

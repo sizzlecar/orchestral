@@ -4,6 +4,14 @@ use orchestral_core::agent_session::InMemoryAgentSessionJournalStore;
 struct Meter(bool);
 
 impl ModelTokenMeter for Meter {
+    fn historical_transport_overhead(
+        &self,
+        _: &[ModelMessage],
+        _: &[ModelToolDefinition],
+        outputs: &[(&ModelMessage, u64)],
+    ) -> u64 {
+        outputs.len() as u64 * 100
+    }
     fn supports_observed_prefix_estimation(&self) -> bool {
         self.0
     }
@@ -90,6 +98,28 @@ fn append_exchange(messages: &mut Vec<ModelMessage>) {
             is_error: false,
         }],
     });
+}
+
+#[test]
+fn historical_transport_is_not_discounted_twice_on_an_observed_prefix() {
+    let engine = new_engine(true);
+    let tools = tools();
+    let mut messages = vec![
+        ModelMessage::text(ModelRole::Assistant, "history"),
+        ModelMessage::text(ModelRole::User, "continue"),
+    ];
+    let anchor = anchor(&engine, &messages, &tools, 250);
+    let observed =
+        engine.with_observed_prefix(&RunId::new("run"), &Digest::sha256("config"), Some(&anchor));
+    append_exchange(&mut messages);
+    let overhead = |messages: &[ModelMessage]| {
+        observed
+            .token_meter
+            .historical_transport_overhead(messages, &tools, &[(&messages[0], 50)])
+    };
+    assert_eq!(overhead(&messages), 0);
+    messages[0] = ModelMessage::text(ModelRole::Assistant, "another history");
+    assert_eq!(overhead(&messages), 100);
 }
 
 #[test]

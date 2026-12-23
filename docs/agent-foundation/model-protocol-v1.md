@@ -97,6 +97,14 @@ function_call 顺序及加密内容，不重复编码同一条 canonical 文本�
 Continuation 仅用于适配器续接。TUI 恢复历史只显示 canonical 可读内容，不把原生 output
 数组再次渲染为回答；Session 回查也不开放其私有字段。完整续接仍保留在 journal 中。
 
+Responses 的 `responses-history-transport/v1` 只用于判断历史记录是否适合分配给旧对话的
+空间。对每条原始 Assistant，累计原生 reasoning 项的 `encrypted_content` 字节数。
+按 3 字节估计一个 token，向下取整，再减去这次回复实际报告的全部输出 token。
+差值为正才从历史占用估算中扣除。多项 reasoning 只计算一次输出用量，正文、调用参数、
+工具结果和协议开销仍完整计入。零用量或缺少用量时不扣除。这是软估算，不解读续接字段，
+不改变发送的消息、模型总容量检查、用量或费用。Chat Completions 沿用原计量身份。
+Responses 的计量配置摘要随算法变化，旧计量下未完成的 Run 无法直接按新配置恢复。
+
 两种 OpenAI API 的软上下文规划都将图片 Base64 视为传输数据，按解码后的图片尺寸估算
 图像开销（32×32 patches，每 patch 3 个规划 token），而不把编码字符串当正文。该估算不
 声明任何模型容量或精确视觉 token 数，不按模型名称选择算法；服务的缩放与计量仍可能不同。

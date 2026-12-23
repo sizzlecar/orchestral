@@ -373,6 +373,30 @@ async fn parallel_calls_and_encrypted_reasoning_round_trip_without_visible_dupli
     assert!(backend.build_request_body(&tampered).is_err());
 }
 
+#[test]
+fn transport_estimate_counts_total_output_once_and_ignores_visible_content() {
+    let native = json!([
+        {"type":"reasoning","encrypted_content":"a".repeat(3000),"summary":[]},
+        {"type":"reasoning","encrypted_content":"b".repeat(6000),"summary":[]},
+        {"type":"message","role":"assistant","content":[{"type":"output_text","text":"c".repeat(9000)}]},
+    ]);
+    let mut assistant = ModelMessage::text(ModelRole::Assistant, "c".repeat(9000));
+    assistant.content.push(ModelContent::Continuation {
+        namespace: NAMESPACE.into(),
+        value: native,
+    });
+    assert_eq!(transport_overhead(&assistant, 2000), 1000);
+    assert_eq!(transport_overhead(&assistant, 0), 0);
+    assert_eq!(transport_overhead(&assistant, 3001), 0);
+    assistant.role = ModelRole::User;
+    assert_eq!(transport_overhead(&assistant, 2000), 0);
+    assistant.role = ModelRole::Assistant;
+    if let ModelContent::Continuation { namespace, .. } = &mut assistant.content[1] {
+        *namespace = "other".into();
+    }
+    assert_eq!(transport_overhead(&assistant, 2000), 0);
+}
+
 #[tokio::test]
 async fn cancellation_truncation_errors_and_conflicts_never_commit_continuation() {
     let prefix = frame(
