@@ -1,0 +1,500 @@
+{
+  "task": "D20",
+  "scope": "Delivery, native continuity and specific independent probes. Not a task score. CLI option support, docs, test scope and claims require independent review.",
+  "sources": {
+    "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+    "observations": "dc2b4e311c34b6ff4bb0bd4c301f01f0ce30af9429845e9a55d3c013a7d12f5d",
+    "review": "41325c0c2949450ea020b5eb25f97943e38f3782d39fef987d17693a4f56373a",
+    "driver": "9fbdc2fe49f3e9763c8210d570587bdd7cd0c606369cd193aaac39d80e002c4d"
+  },
+  "arms": {
+    "pi": {
+      "attempts": 5,
+      "delivered": 5,
+      "observed_turns": 15,
+      "all_probes": 5,
+      "delivered_and_all_probes": 5
+    },
+    "opencode": {
+      "attempts": 5,
+      "delivered": 5,
+      "observed_turns": 15,
+      "all_probes": 5,
+      "delivered_and_all_probes": 5
+    },
+    "orch": {
+      "attempts": 5,
+      "delivered": 5,
+      "observed_turns": 15,
+      "all_probes": 5,
+      "delivered_and_all_probes": 5
+    }
+  },
+  "attempts": [
+    {
+      "order": [
+        "D20",
+        1,
+        "pi"
+      ],
+      "result": "3433d154fa212118d5cf39cb79338b06239c62af04f68b429648626b30c6660b",
+      "delivered": true,
+      "session_receipts": [
+        "897921a2da3ef1d63a2f703d2463563e7bb14ecad75cbefb422b846a1edfcbfc",
+        "d7ea4db79822688b0e26d33fc962e100d84d30aa1fb2a46d63d67ef9be546dcd",
+        "e1d1bbb6141c1de90912fcbea5a3e7699d48392bc54c828091a073b85cad433d"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "41662bfbb663eb3308d182e0d191163af8262f7746f98f395616d07f1686dc0f"
+        },
+        {
+          "verified": true,
+          "receipt": "2bb504611f2bf60f090ccf2377b56749b41609abfcb6f7e31893d36b1571d4ea"
+        },
+        {
+          "verified": true,
+          "receipt": "2611f66e6fbe5195c1f3864be5214a2cbe660474b18dae2838e28d7bcf5b7501"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "opencode"
+      ],
+      "result": "cac2068b157801a0521b124d87a9a11f60a1c5282c047c079099e0a5a3380509",
+      "delivered": true,
+      "session_receipts": [
+        "5f0900ee8ff20ee531d39c1dd1978036908dfa3f4ced1613bf58ae7cb36ca394",
+        "11c3ed7724584b32c3f424f25456899a65e025e20503f01a227296f2c1c8d382",
+        "455d036a8b076f0baa2472a0f2311c52fc9c29363b072af01957a687954ab928"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "0ccad859c527a04d32fab3fe060d3ccfb74c14d3468a5697cef12f3db0248bb3"
+        },
+        {
+          "verified": true,
+          "receipt": "ff2514106602eac4d6c01170ca154655e50cd5f3b5f28e9660bfcd6be377425f"
+        },
+        {
+          "verified": true,
+          "receipt": "b8adb167e5d03526d51638e1ea3dfba29e7f88f541b2bd9123d3dac265edcf00"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "orch"
+      ],
+      "result": "24259deccef48c9761e5de7b3ee7733f775eb67cb7a4807ae34508a3d6e8ee44",
+      "delivered": true,
+      "session_receipts": [
+        "494023b181bd0bdb163de1dbb4414e8a099569180b69bb11c5b1db55c74eb5b4",
+        "398d5662f138884c3b244ec119bf85611fc1364cfea76d02ca1de21bb588bfd6",
+        "eae21260537d574fee2dee8b9ab0027e66ec9a7528dfe37fcbf7cb1363e076a9"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "c1a5a424b02a3c3cf788ca16f47b5cf2a28fecc335a614359559b322bc160eca"
+        },
+        {
+          "verified": true,
+          "receipt": "6268525c6f6db1977c3328897a3a98f8934ce76f442836fbd1f007d5a4a56319"
+        },
+        {
+          "verified": true,
+          "receipt": "71a0a69d3f00d259361967425fcb89181dc1a89fbc482bd5b56a3cfecadc457f"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "opencode"
+      ],
+      "result": "13463be4723dd4d8f91dba90e052c28dd13ff84644c512a6fc6a33204b9ce4a0",
+      "delivered": true,
+      "session_receipts": [
+        "954f2ddb4d3bd3346b1cee2833c73aa320a1305e7ae6e76f8ebfabeeb0423975",
+        "77ac9be8c4550addb646cd89bb1a18c4057e575ddd535cde1235d5f12f5c34fd",
+        "e2a3efb76993e89e2c8885d56cf4632d58f3535086ec492c6b6e171ab4a3c844"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "0a53a5e31d5617916235e534ae7ef5d0fb12ab5d4d3f64dc2fdc0e481f8e780e"
+        },
+        {
+          "verified": true,
+          "receipt": "c93ce00f6fee8cd1ee5b596e4f05edc52905db81eebf07a9628b2d357bbd36b5"
+        },
+        {
+          "verified": true,
+          "receipt": "e085955ba1512c785e9ca112d670ffa4d5a520dd36260466465c6516b89b837b"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "orch"
+      ],
+      "result": "287b3f35b20b7f89c8a5c413f8b64e873d39e1069c5f06718b45b21dc7edad2d",
+      "delivered": true,
+      "session_receipts": [
+        "21dedf472eb9ba4a4fa4d46b3342f2289d9f14f828a549d6080944d4b1d979fb",
+        "46b886fd037f4d6717c451bb97c2c6b1c7d9c3dbca1f38f856c54441df0dba9b",
+        "2b01f3a0d81400caeda9b5bda08b53e1a562526d3d04c4273fdca129d6506afe"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "2a7b86c26758b7cea97fd0c7ea11428199a092f3a16f62ffb25f55256ded8e89"
+        },
+        {
+          "verified": true,
+          "receipt": "a18779dfea9f7d41e96406491bd84f5fe829cd7e7da9c912a9e1af8fcccbe7f0"
+        },
+        {
+          "verified": true,
+          "receipt": "5e56835d243210425c9c07d83ed6b1db82a4f05e6989eb11711bb2ee0c2f4a6b"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "pi"
+      ],
+      "result": "1ad6c81d7a1e0c6663fa1627aede715592d4bd0d678a559ec97e57dcaddaff44",
+      "delivered": true,
+      "session_receipts": [
+        "bda99674156fa170edae098046a411bfa6190f43d0110828fa1c2a3b3a186acc",
+        "e2e22c7a75be74f7dfcc2a776351ff36241a1d944f307da969accedb83100e97",
+        "2b837d99e1b1368e219e8a6e6c785691e420f5c772b948d62027cb63aa25e687"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "be027eead5e271f4d299948109211c1fa11d99283b0529fccd6aabbfd449a73b"
+        },
+        {
+          "verified": true,
+          "receipt": "290fecb31d33c3ae1793059ddd76d897270e72977377bfcf91184ca5f3e83081"
+        },
+        {
+          "verified": true,
+          "receipt": "77c2e50f064c13f4fbbbc4fcd3e3be3dd954a5fd348503ed6a5ebb834653c567"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "orch"
+      ],
+      "result": "c2ddfa7ca111626acc8bc674034eba437aa75a6515dbe3228b0aa019589e9f69",
+      "delivered": true,
+      "session_receipts": [
+        "6a0bcf8c3e34192bcf0eb46cb208bc41f7fba58094a2eca0096f1ae7870ea76c",
+        "06defaf8daf7ac06407d9bfa5c4eb13f11904df14d52b0eb160de5b4d782619c",
+        "693e71cb7dc30a4a273e881f20051a45c12fc950ee600b2f9a471f4cb72addd6"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "48a1ee9e8855c54acf41e003ac464d53f54d0476b811a02425bc93b56393591e"
+        },
+        {
+          "verified": true,
+          "receipt": "222eda03308308a66069dbbe95343b64ddf89d942a37af403e70452ba9ad4b22"
+        },
+        {
+          "verified": true,
+          "receipt": "d89091c0ca7d3a284609b9398571aa8c96270c16b0f96a5405b10c1595a0afde"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "pi"
+      ],
+      "result": "23dc1a9356fbe89aa73c6fed5e279e521f71eb1d3459807c7a156f6370d8195e",
+      "delivered": true,
+      "session_receipts": [
+        "71bb8b226adf9f4a9d05e5ae6e0ffbd95c3594664b06761ce65bb2839f37d542",
+        "45c1102c99de757c1ab10d40eed087aa1b6efc496f31737f7b691adc52424535",
+        "62db5061ddfcd5de9553120ee825c439f28edb5a374db1c198329140f33c59f0"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "3fa2fbd309a5cbb735e2823d26769d7ba8422b17bf83850bc43fc6f6ca7a1dc2"
+        },
+        {
+          "verified": true,
+          "receipt": "db8fbebb2e4428ee1fc1f46801c6045e2ea1a3b42645cfef966cff7180cda225"
+        },
+        {
+          "verified": true,
+          "receipt": "b1498f18dccf4eb87aa7cd5c29e27e9e84e699d301ba65398a852b4ce19d6dbb"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "opencode"
+      ],
+      "result": "54acd6dcda2edd6e2914336f6583c10973bc7bd1891aa3c1bf3adc3d2dd08401",
+      "delivered": true,
+      "session_receipts": [
+        "bbce15bdef6469a0894b5b3a63a5bd27c53295520348a9502804d56cbc1cb26c",
+        "e2a93c2859340054afa3084511b4d1042b36d0e1ae0b493be4e4520bc1f58478",
+        "a2325d6eb6981a5e5eab1841490d3790ed3ac30901bacc7e3606bd0793e01f2e"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "41af142d4fcec561a4e4c7f75fd3472ab8210a3d4e17e3f2d2fcaa3537359e2e"
+        },
+        {
+          "verified": true,
+          "receipt": "fd5d5ce7c7662ec28f935fb722aa06cf243bfe8eed2a6351ba47da7e2eec32c5"
+        },
+        {
+          "verified": true,
+          "receipt": "12d45fdfa814b2cd2dc1a1d39afd4ea99f69c4d50320960200a064f4971db4d0"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "pi"
+      ],
+      "result": "39ee84b07a7abd0acc8840eef44215fae1e12b6a6931fd30da8f1292dd6cc50a",
+      "delivered": true,
+      "session_receipts": [
+        "05683d6bc25283b7006b1124976479263cb14892b1833f69cf5840864f6930cd",
+        "f4e566658f56ea34a35c681c9b9ff563056136e4a4c656f5335157cad255bf43",
+        "c3290e3f10b609cbacd8ba757cfd78bca808d6e19e0f187648d99667734c9ddc"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "e484664b4600a9a532a51cec69b6f83847a95d475548d8123951a5010881c73a"
+        },
+        {
+          "verified": true,
+          "receipt": "c93274447ebda76373762a5dd26a6c08df89e5591d615f2bfd64230d83b3e39f"
+        },
+        {
+          "verified": true,
+          "receipt": "225bea237f06a02f1be290fc02b366f7a4eb67c70897ce270f4feecf7dd1b193"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "opencode"
+      ],
+      "result": "5fdca358ade045769002ee155e7e71c72bfede65e673fa91a7dcd6bc4a17dd5a",
+      "delivered": true,
+      "session_receipts": [
+        "2e3f0eb70a26472ead92db218bfbf710f7e3fc90595ce5d5791280edc74a3e24",
+        "1f87afd3809499d3adbb6269e1d0d682708c4064b8b9bad5c2a580111ba795ff",
+        "469799dcaf2f820592483b24f7ee6f785ddf426af3dc1584c42a2b5a43f21076"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "25258fff85e86709288572e83437798dedf0ad04c6a90c9b17e7cf173cd64d28"
+        },
+        {
+          "verified": true,
+          "receipt": "11d95feff4bc1a89f45ef7bad6a7cf1e0526ea068f9de9ac5be966a3c9376920"
+        },
+        {
+          "verified": true,
+          "receipt": "142f1b5afb849c1f381da7f9fd183936aa244861b67238879b626abee4526450"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "orch"
+      ],
+      "result": "f8ab76cbfaf033ad8778328823aa937926e4a6f42237a55fd8043c2895262587",
+      "delivered": true,
+      "session_receipts": [
+        "3a44b0849f18c051ffa72ee0b271e8aff269ac860070357679e6673a04ba34ab",
+        "46cc390dfbd06c138fff5f15e464410e0f4e48f0dd7ca88e4207ed8b828e9584",
+        "d363e22fbf8850f20e19e2cf6ebc6bd0720605b9130ef5563eafed886f1c44ae"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "658f5640e5ccc09e4cd3dc46aff69a3fc2e4989a0af2a0dcac6adfe6e5ffc70c"
+        },
+        {
+          "verified": true,
+          "receipt": "8459a251ba7473d71ebfb74d130f0c029614e97694df3352fb9d239a42cc25bd"
+        },
+        {
+          "verified": true,
+          "receipt": "6f514bd69dce63762f9e9c5a8e5c74ab7b8ee1407eeae12863597a42e1c1c785"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "opencode"
+      ],
+      "result": "82717cd76823b9c4a41caeceb38e082b99b2af52a87b0248af35e53de56e1b68",
+      "delivered": true,
+      "session_receipts": [
+        "ba1f494eb956cb946250cdd1c2e7eaa6b680fca4c8368399aa095465e2907d03",
+        "ee459b88da0f3e6058a2e08cdafe719c95edf2ec01ea1e13a83a9730c122abb2",
+        "c1a2f674f580e8f61cbce60592b76eb38d6c5feecffab29695d2d01da9e4a343"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "9c9984eaa8c66c65e678e687f1abac64054efe03a7f93d4ca6227aad13284edf"
+        },
+        {
+          "verified": true,
+          "receipt": "6c276a100b94ae12ceeb00ab2c5f382759470d91c00def2e74881900789f5fd8"
+        },
+        {
+          "verified": true,
+          "receipt": "57a8146a10d7c665a39f9e462ea0c626b4b4683fb9309179976fa0cc21e49f9f"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "orch"
+      ],
+      "result": "4dee50ce8194dabf01c97fd326a6faff354b48fd4607059eb5b1d7b1d6d35e9a",
+      "delivered": true,
+      "session_receipts": [
+        "b74b24264e3fe5cc7ad0604836dbde1974e26c0239ec5ebd89a0949af4acafbd",
+        "fad9cb30d4503e997b202b258b4fcd14cbf4bd75dfb862f72b47706ab994c9fe",
+        "bdd7d753d13c5de0f3e86785902131ba2fafb25518b8a0338e59d08724063e2b"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "44e5c6ad0e20da8608d816b82d340fc7d34308c47ac8266521dcfc1471eb4059"
+        },
+        {
+          "verified": true,
+          "receipt": "ccbffe254dce8e14c7e47025cd4ebb1468d4a74d3155ba9952cc31bc8882c11f"
+        },
+        {
+          "verified": true,
+          "receipt": "395abe860301587a36d84bfec673f7e69991592be1674ce51761a19eaf93e16d"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "pi"
+      ],
+      "result": "6b92b71be288a683eb373334f3dc37507934b364d156e37581296b1afaa705cb",
+      "delivered": true,
+      "session_receipts": [
+        "fd46d42542f869f388f0ef82ed51c156d0a05ba59198a683bd16d5ed269c9149",
+        "5e805a765f95a24b61f9b3d8d6553d22f90a978d845b14d63b5048fb9fdf5595",
+        "08fc8df9d2a576ddff5251f32fc8d63ef5da1c5d17db2a076d239782a23bc364"
+      ],
+      "turns": [
+        {
+          "verified": true,
+          "receipt": "b4addba8a305718e685049cddfbd86c0b222632e194937524d18aa892ae8ddc0"
+        },
+        {
+          "verified": true,
+          "receipt": "274c4b38a59570da99003c576d98c5a8b2477a433a81341f639e5ded2714f41f"
+        },
+        {
+          "verified": true,
+          "receipt": "47e0284d50783003dde43f49d082ac15c5aec089fad0ed51ca00134de17c71b4"
+        }
+      ],
+      "missing": 0,
+      "all_turns_verified": true,
+      "delivered_and_verified": true
+    }
+  ]
+}

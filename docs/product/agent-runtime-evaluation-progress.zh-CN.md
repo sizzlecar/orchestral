@@ -915,3 +915,27 @@ python3 -B -c 'import runpy,sys; sys.path.append(sys.argv.pop(1)); runpy.run_mod
 python3 -B -c 'import sys,runpy; sys.path.append(sys.argv.pop(1)); runpy.run_module("bytecode_review",run_name="__main__")' \
   "$new_agents" "$experiment" "$plan" "$new_directory"
 ```
+
+### 公开工程组的长任务和多轮任务
+
+复核使用 `705a3fd`。将原始提交摘要、每轮输入和会话、独立验收记录、测试日志与 300 次收集清单逐份匹配。以下均为特定检查结果，原题要求的文档、限制、证据和全部行为仍须分别验收。
+
+| 题目 | 已核实的行为 | 待核实的内容 |
+|---|---|---|
+| [D17 离线对比](../../testing/orchestral-coding-eval/reports/2026-12-23-d17-verification.json) | 15 份交付均通过 7 个正常输入和 7 个非法输入。各自重新运行 14 至 16 项测试，含 11 项原测试 | 对照说明、示例和实际运行过程 |
+| [D18 项目规则](../../testing/orchestral-coding-eval/reports/2026-12-23-d18-verification.json) | 15 份中正常交付 13 份。全部编译通过，帮助、工作树、空覆盖、预算边界等检查通过。已重跑 15 份加载器测试和 8 份顶层 CLI 集成测试 | 通过额外目录选项检验重叠工作区时只有 3 份通过。题面要求覆盖重叠目录，未规定命令行选项。另核对真实加载路径、重叠用例、嵌套测试与源码内测试，避免用特定参数替代验收条件 |
+| [D19 筛选策略](../../testing/orchestral-coding-eval/reports/2026-12-23-d19-verification.json) | 实际执行 44/45 轮。三轮均交付并通过逐轮行为检查的次数为 Orch 4/5、Pi 5/5、OpenCode 5/5 | 第五次 Orch 在第二轮用尽 32 次模型请求，末次提出的工具操作未执行，第三轮未启动。须核对帮助、提交的测试和答复 |
+| [D20 报告格式](../../testing/orchestral-coding-eval/reports/2026-12-23-d20-verification.json) | 45/45 轮均有原生续聊或起始凭证。三家各 5/5 完成三轮并通过逐轮行为检查 | 仍须核对提交的测试和逐轮说明 |
+
+两道长任务在 30、60、100 次工具调用处共有 90 个观察点。33 个有对应快照，9 个处在并行批次内，保留批次两侧记录，47 个未达到，1 个未确认。快照中变更文件数只描述进度，不代表交付项已实现。D18 中一次未交付的记录通过全部行为探测，仍保留失败和未结算请求。
+
+复算时在 agents 目录执行下列命令。D20 与 D19 同法。D17 使用本题的映射和测试目录，无须 `--reference`。
+
+```sh
+python3 -B extended_review.py "$root" "$registration" "$continuation" \
+  ../reports/2026-12-23-d-collection.json "$d19_observations" "$d19_output" D19
+python3 -B extended_review.py "$root" "$registration" "$continuation" \
+  ../reports/2026-12-23-d-collection.json "$d18_observations" "$d18_output" D18 \
+  --tests "$d18_tests" --mapping ../reports/2026-12-23-d18-mappings.json \
+  --reference "$reference"
+```

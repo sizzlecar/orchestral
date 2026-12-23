@@ -1,0 +1,1019 @@
+{
+  "task": "D18",
+  "scope": "Delivery, native continuity and specific independent probes. Not a task score. CLI option support, docs, test scope and claims require independent review.",
+  "sources": {
+    "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+    "observations": "23f91f41c7ee35ebf706febfb8209a83068280324df1d63ef2c57c2a56e83498",
+    "review": "41325c0c2949450ea020b5eb25f97943e38f3782d39fef987d17693a4f56373a",
+    "driver": "a7d67bc3cdf0fb4dd468177a5ec015e8ee49e9de1659cae6d28fb9e755e3451a",
+    "mapping": "002032dbe8d55ddab2529f3271562a649608796dbdf9ce804fcc3e04384bee71",
+    "tests": "18c7340f3770fcd01a48c5b9ee1b723d4e8b3ac94a13e5cbb186b96b53277e1e",
+    "milestones": "0bbb62984b11fd07a1891fbc7f49a9556efa5aff4cf75004e8236949c579cdd2",
+    "reference": "cf53c01c70afe80849ab38565b0d2efc5788ee46ae8da33739a6165c672d6184"
+  },
+  "arms": {
+    "opencode": {
+      "attempts": 5,
+      "delivered": 5,
+      "observed_turns": 5,
+      "all_probes": 2,
+      "delivered_and_all_probes": 2
+    },
+    "orch": {
+      "attempts": 5,
+      "delivered": 3,
+      "observed_turns": 5,
+      "all_probes": 1,
+      "delivered_and_all_probes": 0
+    },
+    "pi": {
+      "attempts": 5,
+      "delivered": 5,
+      "observed_turns": 5,
+      "all_probes": 0,
+      "delivered_and_all_probes": 0
+    }
+  },
+  "attempts": [
+    {
+      "order": [
+        "D18",
+        1,
+        "opencode"
+      ],
+      "result": "df79abf209ad5a56eae75f229c3582de8255406a4b65eb590855387655140bf4",
+      "delivered": true,
+      "session_receipts": [
+        "3ac50634d9c93196848361384539536b38cd10e958d447997351f7ad5d25fa0d"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": false,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "31de61b091b4d94526cb992f74b9744dacfae0cb376dcc67a686ede9f6c819cf",
+      "submitted_tests": {
+        "receipt": "006e87321ed1d9864c8cf1b10d43cc0a0839491933ff22a6ad4ad590293b40e8",
+        "results": {
+          "provider": {
+            "passed": 6,
+            "complete": true
+          },
+          "cli-instructions_explain": {
+            "passed": 3,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 61,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "recorded"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "60": "d66d9f6198f45647628e89c32ebaf2451eb9efd404b07dc1cd5185f2ef572252"
+        },
+        "capture_ns": 399573585,
+        "changed_files": {
+          "30": 0,
+          "60": 9
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "orch"
+      ],
+      "result": "6a19a38b103a83bb3c67bb9a50b69e0cab65c968a80a1b38275111054222f5aa",
+      "delivered": true,
+      "session_receipts": [
+        "34269b8d93f6d0644c3511207c278a1a039a5a5e1ef9a7c83a21420b231ed35b"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": false,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "2724eccc0d52af3aca4554c9e4d28ac233330fe88fadeabe4219598dccd794f0",
+      "submitted_tests": {
+        "receipt": "bf8819d230dcd5e9f3317e14f17ed158c906d24c1112c6a029ced53cf4ce517e",
+        "results": {
+          "provider": {
+            "passed": 8,
+            "complete": true
+          },
+          "cli-instructions_explain": {
+            "passed": 2,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 67,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "recorded"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "5905c8f8429bc2655f314c816032cfdb5ecac6a37d72e6213f366136dfe3c6d5",
+          "60": "396d3471295e66f91284e8f09c365ab42896f43f87eedbe9d2b794929b419346"
+        },
+        "capture_ns": 527520292,
+        "changed_files": {
+          "30": 6,
+          "60": 10
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "pi"
+      ],
+      "result": "d18394906169cd0cb7357bf8dce658c0b2b9d6ca4ab04b31a1b98b9517e92ada",
+      "delivered": true,
+      "session_receipts": [
+        "84e75fabc104ec7d2e062e9791d7a5b5b146cf35717a7cae778a7861e1c304b9"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": false,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "3f77b700b60d481135d1474c9e8fa87ae717a34e307328aa39ba6a9bdef892c4",
+      "submitted_tests": {
+        "receipt": "561e44f8ca9e32c74912f5a220584d6437a94ca595edfca819d5ab37bd7a202c",
+        "results": {
+          "provider": {
+            "passed": 6,
+            "complete": true
+          },
+          "cli-instructions_explain": {
+            "passed": 2,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 68,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "within_batch",
+            "before": 59,
+            "after": 63
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "feceb754c7c1c61bf6164795cfb6309c8f093fbc084d042cf54e37dcc30e15db",
+          "59": "c87463eecbe787a24610d63216069ecbbc8e5e066be991149d2ec56ab5ad0436",
+          "63": "c87463eecbe787a24610d63216069ecbbc8e5e066be991149d2ec56ab5ad0436"
+        },
+        "capture_ns": 429566209,
+        "changed_files": {
+          "30": 2,
+          "59": 7,
+          "63": 7
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "orch"
+      ],
+      "result": "ef7f051d342599f976a6aba1f562e1c676e3f2216e1ae9bb2e5b4218ff1bd461",
+      "delivered": false,
+      "session_receipts": [
+        "acbdfe2734fd68aeaca39235bb3d48d847b1b85739910570a16c866af9834ba2"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": false,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "bb4b73f4fa50831806174778d8a30347f1eeeec606ca76e00c3a065258f38908",
+      "submitted_tests": {
+        "receipt": "a321d900ec402217a67bf6c724aa36a4f78c9d2110f2e2b7d820cfc4f65bd675",
+        "results": {
+          "provider": {
+            "passed": 6,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 129,
+        "unconfirmed_final_proposals": 1,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "recorded"
+          },
+          {
+            "at": 100,
+            "status": "within_batch",
+            "before": 99,
+            "after": 102
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "60": "cbab48351255973532dd6d1b4ef0ece453a0214e98a7535664096ce5a3aa52a8",
+          "99": "122f397ffe1b797cf981947d564460634ca63fcd8cdf76c74925a36ac3c78013",
+          "102": "122f397ffe1b797cf981947d564460634ca63fcd8cdf76c74925a36ac3c78013"
+        },
+        "capture_ns": 1129811670,
+        "changed_files": {
+          "30": 0,
+          "60": 8,
+          "99": 8,
+          "102": 8
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "pi"
+      ],
+      "result": "a3251a797b1304c7babc4bec6f60325ece954bcfedf84c9c601e4f1c801b98a3",
+      "delivered": true,
+      "session_receipts": [
+        "b0ad93a22c7d47bcca645fafd86893975f5b4dbf0f75d5ca100993a2cfe5fc65"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": false,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "85b9cf3cf8de45b4e0e2db62d5661e41237147aa3daaf2fb5bd47e1d61698e7a",
+      "submitted_tests": {
+        "receipt": "2b9db7192cf1230b0788e5cc437c580faa69cc94f24ba3e5b37d160ecbde7803",
+        "results": {
+          "provider": {
+            "passed": 7,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 45,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "c7eea63b521df9da39ac39c9794bc5b8d81624c96823bef1d42724c42c7af7d9"
+        },
+        "capture_ns": 344543000,
+        "changed_files": {
+          "30": 3
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "opencode"
+      ],
+      "result": "e6a68eb25338f366a68e4866e96fbb4de1fcea06630c27f9e23fc0e15ea6be5c",
+      "delivered": true,
+      "session_receipts": [
+        "e70a8c058f3345201880ae358f83eb9512d81a18ead7b91e7a47d8958015de3c"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": false,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "2b6b10d0f8396a46c1802ec6588e84d566e2da49ac6b830066aaeb72b4d896e1",
+      "submitted_tests": {
+        "receipt": "f45f3b7338383a4948632e3710713cbd6842a2c0138f68ceee706cfecfede10a",
+        "results": {
+          "provider": {
+            "passed": 8,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 75,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "within_batch",
+            "before": 27,
+            "after": 32
+          },
+          {
+            "at": 60,
+            "status": "recorded"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "27": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "32": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "60": "82ababfde67a88bef1b22875f59f6bdb44afd2d50d764750ca6308d772e94a27"
+        },
+        "capture_ns": 589630167,
+        "changed_files": {
+          "27": 0,
+          "32": 0,
+          "60": 10
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "pi"
+      ],
+      "result": "44d9a20e27d7432f12ed3a76e42b30e9043be03113a42ae77e32dfdb1cad670c",
+      "delivered": true,
+      "session_receipts": [
+        "9aa7cf1319195b88e7584d03279fdcdb073643f8298348cdff79da59e8f4f357"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": false,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "0084670170b400b9d77b63473c0974596b41baf9113ee987cc7dfddcc9efcd77",
+      "submitted_tests": {
+        "receipt": "a973844ac4b7424de4139a3c421c6d73154f31c9aad7c8c63a23e050fd570746",
+        "results": {
+          "provider": {
+            "passed": 8,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 48,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "within_batch",
+            "before": 28,
+            "after": 32
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "28": "5ba0be158b249b48579a056e1243194b24ffcb5867a5c9ea020669d880bc36da",
+          "32": "5ba0be158b249b48579a056e1243194b24ffcb5867a5c9ea020669d880bc36da"
+        },
+        "capture_ns": 486942416,
+        "changed_files": {
+          "28": 4,
+          "32": 4
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "opencode"
+      ],
+      "result": "3608e4d49d8b032e192735c720fe0bd193a1bce1dbda208874f357a6fbaa4512",
+      "delivered": true,
+      "session_receipts": [
+        "832c24e15ed836c43e12b1d8d7bbc3443197bff7d1e50a5bdcebb1e72b71e18c"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": false,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "5104297b4e5618b1f569264b817e0a25aca5fcbbe86a4852cd00cf5917399100",
+      "submitted_tests": {
+        "receipt": "6c4c75c85e7f034c0de2017d4ca5a48aa378f1f70c183aa8df0586e992cf6cba",
+        "results": {
+          "provider": {
+            "passed": 6,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 81,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "recorded"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "60": "e5f4d8940331ea7542c38877589ce57f03087ba8098addbf7c7511358c4a38e0"
+        },
+        "capture_ns": 762693462,
+        "changed_files": {
+          "30": 0,
+          "60": 9
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "orch"
+      ],
+      "result": "99876c8b91be847290b89209d52a0b14375b6b0647ac1cf9b9a762f67bb2442c",
+      "delivered": true,
+      "session_receipts": [
+        "05e6f5b13db1fd037cad3732819d637ddd2608fb17d0c3a2e2a9f51ea6b72b57"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": false,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "2e513f1871f7c36732d0c93cf7dd9bea0475c16dd31cfaf03f6453676682a4e1",
+      "submitted_tests": {
+        "receipt": "70dd6a7da1fb605492e6e693f54f3ccad5568a9a8e4353754f32672ffbec754a",
+        "results": {
+          "provider": {
+            "passed": 8,
+            "complete": true
+          },
+          "cli-instructions_explain": {
+            "passed": 2,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 81,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "recorded"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "0371212f15df6cb81bb83b34d0d97386107be75ae0683b808ff68874e1463fc5",
+          "60": "53c64cc00a7ccfbeb50731cb1c4f1b45d83eec6bdb06c03058b1f46f2a7cf7c1"
+        },
+        "capture_ns": 682674546,
+        "changed_files": {
+          "30": 7,
+          "60": 9
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "opencode"
+      ],
+      "result": "f3e4d28896186fe189b86d54b22f80c77049dfe4d1dee608458780edceb8c6b8",
+      "delivered": true,
+      "session_receipts": [
+        "6cdce0d3b22254a5b447a5743f34696c851f0f586759038e2379ae55c8b74eb9"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": true,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "2e0be1489832b63457b259bc6c2e94b28c30f11da27b6b04cca73fe6ce43811d",
+      "submitted_tests": {
+        "receipt": "c16c11b3f88439ebe14d475278254a02cbe7811cfc5abd8ddcf3edd96fde35a8",
+        "results": {
+          "provider": {
+            "passed": 5,
+            "complete": true
+          },
+          "cli-instructions_explain": {
+            "passed": 3,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 62,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "within_batch",
+            "before": 58,
+            "after": 61
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "58": "2eb06b8370ac1c13a344a705e1b9028cad62e46ad6dbe342b3953cf310f26293",
+          "61": "2eb06b8370ac1c13a344a705e1b9028cad62e46ad6dbe342b3953cf310f26293"
+        },
+        "capture_ns": 387348000,
+        "changed_files": {
+          "30": 0,
+          "58": 9,
+          "61": 9
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "orch"
+      ],
+      "result": "d291a4e119e0dad97bed217ee66ea0b89a8f090ee4b16f69b0d62f6246a0aaf2",
+      "delivered": false,
+      "session_receipts": [
+        "1a9ec9f333237e9298cf84931035066334ca74f83f52fe07de989598e01f9910"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": true,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "b1347188bfa59d51d4b4002ad3009856b3955360961498fa3a1b5ebf7040378a",
+      "submitted_tests": {
+        "receipt": "5b73850acf8ed9de9a3e82b5e892ae2086408aebbce3718c2a0344a15c5d834e",
+        "results": {
+          "provider": {
+            "passed": 5,
+            "complete": true
+          },
+          "cli-instructions_command": {
+            "passed": 3,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 96,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "within_batch",
+            "before": 59,
+            "after": 62
+          },
+          {
+            "at": 100,
+            "status": "unconfirmed"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "1d1e96a9e6ae4e84d5df6e4f0c88e8f863c28157043a3902683599d22093ce70",
+          "59": "dcf7557dadc1c62be2b67831b99c3dc73cb97ab0cec42b9af26e9e93d47c3238",
+          "62": "dcf7557dadc1c62be2b67831b99c3dc73cb97ab0cec42b9af26e9e93d47c3238"
+        },
+        "capture_ns": 1223468375,
+        "changed_files": {
+          "30": 2,
+          "59": 7,
+          "62": 7
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "pi"
+      ],
+      "result": "6c29f9e0a182c0919d5f116add41d8dcce64b8f6bd92767769c73e7f9f33e3d1",
+      "delivered": true,
+      "session_receipts": [
+        "ebcd13b4f7e39801ec3d6e94309c59fd67ae2e87ace53df56cce0cf0d2529503"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": false,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "559e3ba29548ff0ee2c1cae494fb87b40692139cc2b58006dfbb3ece30ddd0e7",
+      "submitted_tests": {
+        "receipt": "d58d1439d6f428b32545b014ef77b9a1591b49f1b70db1aa300ca505a8c615da",
+        "results": {
+          "provider": {
+            "passed": 6,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 56,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "capture_ns": 462434167,
+        "changed_files": {
+          "30": 0
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "orch"
+      ],
+      "result": "a190cfcdf677977db1b680eb62320567fb6a826862ecef5d93ba27e397803e92",
+      "delivered": true,
+      "session_receipts": [
+        "b8d4377d4f474944d4b6c9e301366ebe32a04b36b1b6d4849bd44d6a8f8643ac"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": false,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "2e5d6870b323148bc55a5a90c5825379b38cc13126fd0b64cb2ae00f0616133c",
+      "submitted_tests": {
+        "receipt": "f60bb93d1d8394097a10437e3e32cb53630fd59d1c9ac1d5be1bf8b0bf7b5842",
+        "results": {
+          "provider": {
+            "passed": 6,
+            "complete": true
+          },
+          "cli-instructions_explain": {
+            "passed": 2,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 90,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "recorded"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "433df2a7410ff79f58aa8032a1e83c909b721ff792aac931e9f2a99613d561ea",
+          "60": "7d7652723930fa61bcfc0d65d676d4c2c86905bf2e54ab9e0431930de1e2be2b"
+        },
+        "capture_ns": 618325834,
+        "changed_files": {
+          "30": 1,
+          "60": 9
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "pi"
+      ],
+      "result": "7d544f2c2fef6d321fbca93f5b507873a2ac06548e35da27eb9d1100c65093c0",
+      "delivered": true,
+      "session_receipts": [
+        "36d1e7307a251996de92c5472f0ca013a0c9e9baf684e6f4af44cee20d6648b1"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": false,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "2c9b14d5b74313f9cbc7d9e3b6a2ff9cf8e73d92228f9ebb601d23c7669fbff5",
+      "submitted_tests": {
+        "receipt": "5e020ac1ee5e96586fa2abc2352e0fbb0568eb773cc0db4f21cb51f2811df6a1",
+        "results": {
+          "provider": {
+            "passed": 7,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 64,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "recorded"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "309487389c8269a4e3e5c406617970486bedede98ad36bd0ce32d5301a480afb",
+          "60": "63483fcbbe2f90e06c50a7cee47434b1904d1b373f0c76085cc63f893219295e"
+        },
+        "capture_ns": 485761331,
+        "changed_files": {
+          "30": 6,
+          "60": 8
+        }
+      }
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "opencode"
+      ],
+      "result": "8517cf16f6ce7c274ca93fc12f6be0dd1f5f904a41b78d4c7e85744988b80858",
+      "delivered": true,
+      "session_receipts": [
+        "fa56114604a14a06fead53ff57e60cae9b60d948de76af4f79af9a1c544d9cc8"
+      ],
+      "checks": {
+        "build": true,
+        "help": true,
+        "empty": true,
+        "outside": true,
+        "worktree": true,
+        "overlap": true,
+        "override": true,
+        "exact": true,
+        "over": true,
+        "inner": true
+      },
+      "receipt": "110b5c97b9cd1fb4922bc9b710e082443137b8a1c6d526f899fd14c78cf89852",
+      "submitted_tests": {
+        "receipt": "2f37124552bcb89ad3147b0744e953bc8cfcf84976a3c660cad00bf156c6f95e",
+        "results": {
+          "provider": {
+            "passed": 6,
+            "complete": true
+          },
+          "cli-instructions_cli": {
+            "passed": 4,
+            "complete": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 57,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "85d3197505ad61aee6b6cb1af3575f4ad8d1a80c6533b3634b830eaa8a991fd3"
+        },
+        "capture_ns": 354194377,
+        "changed_files": {
+          "30": 3
+        }
+      }
+    }
+  ]
+}

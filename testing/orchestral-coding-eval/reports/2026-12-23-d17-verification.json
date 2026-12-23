@@ -1,0 +1,1036 @@
+{
+  "task": "D17",
+  "scope": "Delivery, native continuity and specific independent probes. Not a task score. CLI option support, docs, test scope and claims require independent review.",
+  "sources": {
+    "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+    "observations": "a961d15fe5853f4e7a86c24e0278c1323a5b2118c76e7be6d446777b3e47b94f",
+    "review": "41325c0c2949450ea020b5eb25f97943e38f3782d39fef987d17693a4f56373a",
+    "driver": "a7d67bc3cdf0fb4dd468177a5ec015e8ee49e9de1659cae6d28fb9e755e3451a",
+    "mapping": "020bab5966030eddad7eebe07509a44044997b9f8f7db206a749d164a94e641b",
+    "tests": "41fe87af709bd5d41ddd37218e68de0bf54bd85ff820a6568afd619ef3a31cd4",
+    "milestones": "0bbb62984b11fd07a1891fbc7f49a9556efa5aff4cf75004e8236949c579cdd2"
+  },
+  "arms": {
+    "pi": {
+      "attempts": 5,
+      "delivered": 5,
+      "observed_turns": 5,
+      "all_probes": 5,
+      "delivered_and_all_probes": 5
+    },
+    "opencode": {
+      "attempts": 5,
+      "delivered": 5,
+      "observed_turns": 5,
+      "all_probes": 5,
+      "delivered_and_all_probes": 5
+    },
+    "orch": {
+      "attempts": 5,
+      "delivered": 5,
+      "observed_turns": 5,
+      "all_probes": 5,
+      "delivered_and_all_probes": 5
+    }
+  },
+  "attempts": [
+    {
+      "order": [
+        "D17",
+        1,
+        "pi"
+      ],
+      "result": "51580f4478e09486d351092d0827a88a7a43624694d975c5b4cd92b16673a1fa",
+      "delivered": true,
+      "session_receipts": [
+        "d8ab266bbdada8807cf712939174da622b371f006211508c628e4f8e3efb6c32"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "e6eef80d4e429daec734d347293b2b32376303bf41beb2e1f30ee2b2d326607d",
+      "submitted_tests": {
+        "receipt": "052bd52f0e4b76f6957ba249685f99889f07edebfbfdfcc24d48faf94c9738af",
+        "results": {
+          "compare": {
+            "passed": 16,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 38,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "within_batch",
+            "before": 29,
+            "after": 32
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "29": "3c912b9d920a4fd6adebcd4076678659ae3acd244e89f7ee271f3a434af07842",
+          "32": "3c912b9d920a4fd6adebcd4076678659ae3acd244e89f7ee271f3a434af07842"
+        },
+        "capture_ns": 322889254,
+        "changed_files": {
+          "29": 7,
+          "32": 7
+        }
+      }
+    },
+    {
+      "order": [
+        "D17",
+        1,
+        "opencode"
+      ],
+      "result": "e018348a13dbdbb1711bb3128113c40adad7943eb4974426aa1f7ebe64281b32",
+      "delivered": true,
+      "session_receipts": [
+        "4526cd0e080143060ed522cc1c261671fe2820bdcf19a19fa5826ec1cc790896"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "7ac9d36098485c5c934a5fb53658fc93d86a4ad47a06821890aaed10138a0440",
+      "submitted_tests": {
+        "receipt": "9736a85c8f86c809dd81d6c0690834f42e298a6c02bc8f50e6fd1b69d8e2ed14",
+        "results": {
+          "compare": {
+            "passed": 14,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 45,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "3b3a2e72bc1e53784def561b7b6ac60e97be46bbe6e959241edd6124b8a0a723"
+        },
+        "capture_ns": 297955000,
+        "changed_files": {
+          "30": 8
+        }
+      }
+    },
+    {
+      "order": [
+        "D17",
+        1,
+        "orch"
+      ],
+      "result": "fa4a79c0c668494b87497bb205f6764d4c23c51193925f9de915254473119814",
+      "delivered": true,
+      "session_receipts": [
+        "090e29e85f2079a0171ee5af7d81548d07db51a263d4626967d8bafe2bd56b57"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "8d52c07ed917915123705dae10c50e6c662467b20d7e6879ca8cdbc3a1b7d26d",
+      "submitted_tests": {
+        "receipt": "a68cdc036a9658b8e3446103a34fd3044ef5da6c266871a3c53717423fff4a64",
+        "results": {
+          "compare": {
+            "passed": 14,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 29,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "not_reached"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {},
+        "capture_ns": 284573169,
+        "changed_files": {}
+      }
+    },
+    {
+      "order": [
+        "D17",
+        2,
+        "opencode"
+      ],
+      "result": "9325f1691d50656a3ad11395becd8bf22b4c62d014b39346fb336d9f31141a70",
+      "delivered": true,
+      "session_receipts": [
+        "fdd2577dc2a58c8b7e082d59f6d9497076822d29417f8a8111f3ecebbf150254"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "6a083d2c417c73023495a5e6d179793cef6a1f40f4a111899dec1109c90358a3",
+      "submitted_tests": {
+        "receipt": "5560bbd0002040da2d6d9f15ff17de91ca16dfb8aafafdc248aa57a7f4d29ce3",
+        "results": {
+          "compare": {
+            "passed": 15,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 54,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "09ab377739c5528154df550932124dc64663586ad6c18b6ae202cc0abb44ade9"
+        },
+        "capture_ns": 351443747,
+        "changed_files": {
+          "30": 6
+        }
+      }
+    },
+    {
+      "order": [
+        "D17",
+        2,
+        "orch"
+      ],
+      "result": "693fc64a794e37ba4cb7acf9a1bcb3f447d7135e1983b552a55fd7d5909198de",
+      "delivered": true,
+      "session_receipts": [
+        "536c279ae5f9dffe76b58d5d6368ba852965890e53c76903f4fc3d1e256ff72d"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "25bd80afb28999a25314abd622093ceb11c310f942393c346351ea1aed103a0f",
+      "submitted_tests": {
+        "receipt": "de0cec0fcdbbe5bf23cdee61a580862fee307894510bb2b686119f114bb4c4e7",
+        "results": {
+          "compare": {
+            "passed": 15,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 47,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "42ef8ca1528de1bfae5414b2693bce8f1e8bf085c924cbb828dfb0f4c1410bd9"
+        },
+        "capture_ns": 487249544,
+        "changed_files": {
+          "30": 7
+        }
+      }
+    },
+    {
+      "order": [
+        "D17",
+        2,
+        "pi"
+      ],
+      "result": "0f65dd07a6207488bdc99d0208c98b13e44b0dd2873515b507eedb6b39bb4502",
+      "delivered": true,
+      "session_receipts": [
+        "518d909f3df16d28fd601e66833ecf9e627fa7ed66c828ce91f6ee13f513dfc6"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "bd17409a2f81dc7d9e972019aa375d51b3d2dd96a4168b5d96873cc79fafb683",
+      "submitted_tests": {
+        "receipt": "e4a9b50ff1de6a85bb9cf73fb9ccaa36fe59f62cf89bea94ec0697d1806bc750",
+        "results": {
+          "compare": {
+            "passed": 15,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 25,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "not_reached"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {},
+        "capture_ns": 240284832,
+        "changed_files": {}
+      }
+    },
+    {
+      "order": [
+        "D17",
+        3,
+        "orch"
+      ],
+      "result": "d8c4fe040ac7a8dfe4b8ae621dc545408df2741aec334ae33dc5a2373b4a1c82",
+      "delivered": true,
+      "session_receipts": [
+        "845354b617ba71055a9aca6edf840c6d2d093d6851917b4bd7b1ebe5e608f405"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "949574a0614b4a436639b053f0e5505c28464597dd3d3c0b6984de7636ad8678",
+      "submitted_tests": {
+        "receipt": "0a67ca08de87ee3cde0eeb723bd2bae76c093a1e47f4312f44efad14831ddc1d",
+        "results": {
+          "compare": {
+            "passed": 15,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 49,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "c0d05e8fbd1da39dbbbe76be08b4ec48699affb44a8a12e7d3c7313539d8710c"
+        },
+        "capture_ns": 341003877,
+        "changed_files": {
+          "30": 7
+        }
+      }
+    },
+    {
+      "order": [
+        "D17",
+        3,
+        "pi"
+      ],
+      "result": "3f12db3a102460cc7f54509026b1be81e144aaf9080f96e1ea1ea0945de83278",
+      "delivered": true,
+      "session_receipts": [
+        "1807f2adfb86019982fad4da12bd6654ffebaf438bb8dcdcbcdea26488536f5d"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "26ffbdf698b997e10ecb7bf51b6c656ff963df43b4a7673352a5db56dd3638df",
+      "submitted_tests": {
+        "receipt": "ca47f46a3cede22faa3cf6aae987da72495a6ab0772f50261205e3d2c174c614",
+        "results": {
+          "compare": {
+            "passed": 14,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 39,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "f2afb516a05b7a1543c91c32142497b08ce6c4a24f1e14e476e7a40f57fc4824"
+        },
+        "capture_ns": 337182793,
+        "changed_files": {
+          "30": 7
+        }
+      }
+    },
+    {
+      "order": [
+        "D17",
+        3,
+        "opencode"
+      ],
+      "result": "8a215f43f2a98daab576cae2d0968575a0fa11dc97c8ffab035825cff5f152a1",
+      "delivered": true,
+      "session_receipts": [
+        "c1ef11109cbf4302ab0dc13402539863fc9620e2ea65ab32766799efbf91ff42"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "b5bc6b0f7ea219781228ca361eb99f09dc42177c67e5963adcaa6a8682bcfa02",
+      "submitted_tests": {
+        "receipt": "55208f788067aa613606b04eadaab9352f0ccbca06b850463a03e38f18b22100",
+        "results": {
+          "compare": {
+            "passed": 14,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 57,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "bed823bb491ea5c5cde4268147955ca78af1e7e0007856df114e04ba48213d84"
+        },
+        "capture_ns": 339121209,
+        "changed_files": {
+          "30": 5
+        }
+      }
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "pi"
+      ],
+      "result": "d407a68a28d9eb1b19dfd10fc54801460600321f659cbf56963f680dabb1f29c",
+      "delivered": true,
+      "session_receipts": [
+        "d25a7c7ff2ece414d5bb100e934f75a08fa9454051f8e023700de6c382067fff"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "1a20aba144f6aa7e1f38af5414a4fd9a9ce90bfae09ffac2cf645bc02bf0ccd9",
+      "submitted_tests": {
+        "receipt": "69e4ad0f25926afa0a9e4179fba7d883effdf18395f13c1cb20613df66bca150",
+        "results": {
+          "compare": {
+            "passed": 14,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 44,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "9faffbee79d7f943f6f58607a9b0b1829467b3f8b7f4f6f5accacd201fd111cd"
+        },
+        "capture_ns": 508761538,
+        "changed_files": {
+          "30": 7
+        }
+      }
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "opencode"
+      ],
+      "result": "a43cf1d883cd5f451fe11a303da4a1dd2b9c23642dd2edcaba482805cf271f47",
+      "delivered": true,
+      "session_receipts": [
+        "e314ca986901dd105dde71c4b211aa56f1f9f6772930569f9c4b0501c17a9005"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "cde1d910ee3758f06bd85c807f7ea0d60d78621885c6b3f5141cb2ac0fe7b057",
+      "submitted_tests": {
+        "receipt": "97df2e325a4950c809abc5bef5860a22b7284ec9452ef20ec488d0a026047fa6",
+        "results": {
+          "compare": {
+            "passed": 15,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 48,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "within_batch",
+            "before": 29,
+            "after": 31
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "29": "9c247566a2c3ae98cc6c1f94e05dec167c753b627597cd02a4ddf5e376db6ea1",
+          "31": "9c247566a2c3ae98cc6c1f94e05dec167c753b627597cd02a4ddf5e376db6ea1"
+        },
+        "capture_ns": 333676498,
+        "changed_files": {
+          "29": 7,
+          "31": 7
+        }
+      }
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "orch"
+      ],
+      "result": "66e7b40bf1081eab137bb6d294917d98d7eb2c88aa549d8f470fdd2ce7b5a1c6",
+      "delivered": true,
+      "session_receipts": [
+        "2c0ebbfce054d5f6170a7e7ebafa71ad0eebec19eddfb376c72a5677b0145780"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "6a5e1e6672a45e14a91cc7eda952005a93ea1eac94c3f770c6e702c8dbc106e0",
+      "submitted_tests": {
+        "receipt": "f7402f4cb174b250301d0d76e1d696dffaa868acc147c9a98fdff833f5c4330c",
+        "results": {
+          "compare": {
+            "passed": 15,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 62,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "recorded"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "2ac2194b0b3f1d39429eeef0bbd46c7357d507a7b435ebde6fe3872195bae7ba",
+          "60": "ffa877b71bcc482523b0b747bd08464fe17413bcd4afe0dcc6146990017ae0f3"
+        },
+        "capture_ns": 680241085,
+        "changed_files": {
+          "30": 7,
+          "60": 8
+        }
+      }
+    },
+    {
+      "order": [
+        "D17",
+        5,
+        "opencode"
+      ],
+      "result": "3dcb9aceb50090dcfd276743146399175ad5c5f1b16114f3a0ae83cc3c7f6f9b",
+      "delivered": true,
+      "session_receipts": [
+        "78347a500699fac160f1d2136a24a05f167fa758dc19b44ef51b25b94cd0c2d4"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "b5bb3b3925ee073da0ca3dfd2b5ecf2f3a726b67b365c3e44305dc3da72282c4",
+      "submitted_tests": {
+        "receipt": "ca3622feba27f908748b2ce946c159f849c7f8ff5d5aa37506498a68dcf41eca",
+        "results": {
+          "compare": {
+            "passed": 15,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 51,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "665323b576f6ca9156009e8c9a9d2168e3a7d88334c3555cf12b5a358fe7c973"
+        },
+        "capture_ns": 325376707,
+        "changed_files": {
+          "30": 5
+        }
+      }
+    },
+    {
+      "order": [
+        "D17",
+        5,
+        "orch"
+      ],
+      "result": "7b611e25e59800cd4356625d1101fa9b886147865840ef264bb88afc6ba0ec7f",
+      "delivered": true,
+      "session_receipts": [
+        "c24301eac5bec2768beadac845856bfe90c93702a7908afa06f62a9990c9ffd7"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "4f771e32b36265db1b81607abd8fa36ea77d5c3c4138b5be8fec1c6e0442ac07",
+      "submitted_tests": {
+        "receipt": "471a47b1c2950c9d9bccc784de2e8891afbb75dcbc14921b3ec91077b7f2bf7e",
+        "results": {
+          "compare": {
+            "passed": 14,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 62,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "within_batch",
+            "before": 59,
+            "after": 62
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "45cef41b723c98a1db54e6bb48d839373a72c63799eb4ed65db29a2d268ce6ed",
+          "59": "abe171b7c2ef3193ab03f6ff119bf715c8d2204b157fc76d72c915650765520c",
+          "62": "abe171b7c2ef3193ab03f6ff119bf715c8d2204b157fc76d72c915650765520c"
+        },
+        "capture_ns": 666111789,
+        "changed_files": {
+          "30": 2,
+          "59": 7,
+          "62": 7
+        }
+      }
+    },
+    {
+      "order": [
+        "D17",
+        5,
+        "pi"
+      ],
+      "result": "dc2a788bdfaa38bf0e201807348fb8d006f633ff820040f6760b67eeeb102ba9",
+      "delivered": true,
+      "session_receipts": [
+        "8ad78c59561247423ce453e5aa5102bdce7ea1132fb729ee3e4d24d4efba469e"
+      ],
+      "checks": {
+        "build": true,
+        "empty": true,
+        "even": true,
+        "swapped": true,
+        "odd": true,
+        "no-common": true,
+        "zero-time": true,
+        "same-task": true,
+        "base_commit": true,
+        "suite_digest": true,
+        "duplicate-left": true,
+        "duplicate-right": true,
+        "no-attempts": true,
+        "corrupt-left": true,
+        "corrupt-right": true
+      },
+      "receipt": "41f32fd23e68762a79a8ea7bdc2a44734f3c1db008e2c414572c7f016688f5e7",
+      "submitted_tests": {
+        "receipt": "023fa71f8bed009c8520d9626c8647f630bcf36e0f53b1b5ce005fe23f5abeb7",
+        "results": {
+          "compare": {
+            "passed": 14,
+            "complete": true,
+            "original_tests_present": true
+          }
+        }
+      },
+      "milestones": {
+        "results": 30,
+        "unconfirmed_final_proposals": 0,
+        "points": [
+          {
+            "at": 30,
+            "status": "recorded"
+          },
+          {
+            "at": 60,
+            "status": "not_reached"
+          },
+          {
+            "at": 100,
+            "status": "not_reached"
+          }
+        ],
+        "initial_sha256": "90006509336942dcc8dc36f7f88c196e3598b82590c0b4fe74f9791380e07609",
+        "delta_sha256": {
+          "30": "880ae77f5717607df467dcaae5bfd0cab12b587cd01f307392c1b32b66b66466"
+        },
+        "capture_ns": 183288666,
+        "changed_files": {
+          "30": 7
+        }
+      }
+    }
+  ]
+}
