@@ -185,7 +185,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("text-search")["contract"],
-        "orchestral.builtin-text-search-model-output/v5"
+        "orchestral.builtin-text-search-model-output/v6"
     );
     assert_eq!(
         contract("file-search")["contract"],
@@ -475,6 +475,161 @@ fn builtin_model_unknown_and_error_shapes_are_identity() {
         assert_eq!(exec(&output), output);
         assert_eq!(mutation(&invocation, &output), output);
         assert_eq!(search(&invocation, &output, true), output);
+    }
+}
+
+#[test]
+#[ignore = "requires locally reconstructed public search observations"]
+fn replay_search_observations() {
+    let dir = std::path::PathBuf::from(std::env::var_os("ORCH_EVAL_SEARCH_DIR").unwrap());
+    let input = std::fs::read(dir.join("input.json")).unwrap();
+    let pages: Vec<Value> = serde_json::from_slice(&input).unwrap();
+    assert!(!pages.is_empty());
+    let output = std::fs::File::create_new(dir.join("output.json")).unwrap();
+    let mut results = Vec::new();
+    for page in pages {
+        let mut view = page["metadata"].as_object().unwrap().clone();
+        project_text_hits(page["hits"].as_array().unwrap(), &mut view);
+        results.push(view);
+    }
+    serde_json::to_writer(std::io::BufWriter::new(output), &results).unwrap();
+}
+
+fn adjacent_search_hits() -> Vec<Value> {
+    let source: Vec<_> = (1..=9)
+        .map(|i| format!("    读取 {i} · an exact source line with repeated context and trailing whitespace  \t"))
+        .collect();
+    (2..=6)
+        .map(|i| {
+            json!({
+                "path":"src/a.rs", "line_number":i+1, "column":5,
+                "match_start_byte":4, "match_end_byte":10,
+                "preview":source[i], "preview_truncated":false,
+                "context_before":source[i-2..i].to_vec(), "context_after":source[i+1..=i+2].to_vec()
+            })
+        })
+        .collect()
+}
+
+#[test]
+fn overlapping_context_keeps_lines_spans_and_distinct_test_hints() {
+    let mut hits = adjacent_search_hits();
+    hits[1]["nearby_test"] = json!({"line_number":1,"name":"checks"});
+    let mut view = Map::new();
+    project_text_hits(&hits, &mut view);
+    assert_eq!(
+        view.get("line_columns"),
+        Some(&json!(["line_number", "text", "match_if_present"]))
+    );
+    assert_eq!(
+        view["match_columns"],
+        json!([
+            "column",
+            "match_start_byte",
+            "match_end_byte",
+            "lines_before",
+            "lines_after"
+        ])
+    );
+    let group = &view["matches"][0];
+    assert_eq!(group["nearby_tests"], json!([hits[1]["nearby_test"]]));
+    let lines = group["lines"].as_array().unwrap();
+    assert_eq!(lines.len(), 9);
+    for (i, line) in lines.iter().enumerate() {
+        assert_eq!(line[0], i + 1);
+        if (2..=6).contains(&i) {
+            assert_eq!(line[2], json!([5, 4, 10, 2, 2]));
+        } else {
+            assert_eq!(line.as_array().unwrap().len(), 2);
+        }
+    }
+    for (i, hit) in hits.iter().enumerate() {
+        assert_eq!(hit["preview"], lines[i + 2][1]);
+        for j in 0..2 {
+            assert_eq!(hit["context_before"][j], lines[i + j][1]);
+            assert_eq!(hit["context_after"][j], lines[i + j + 3][1]);
+        }
+    }
+}
+
+#[test]
+fn overlapping_context_preserves_file_boundaries_on_partial_pages() {
+    let mut hits = adjacent_search_hits();
+    for path in ["other.rs", "src/a.rs"] {
+        let mut more = adjacent_search_hits();
+        for hit in &mut more {
+            hit["path"] = json!(path);
+        }
+        hits.extend(more);
+    }
+    let mut view = Map::new();
+    view.insert("completeness".into(), json!("partial"));
+    project_text_hits(&hits, &mut view);
+    assert_eq!(view["matches"].as_array().unwrap().len(), 3);
+    for (i, path) in ["src/a.rs", "other.rs", "src/a.rs"].into_iter().enumerate() {
+        assert_eq!(view["matches"][i]["path"], path);
+        assert_eq!(view["matches"][i]["lines"].as_array().unwrap().len(), 9);
+    }
+}
+
+#[test]
+fn overlapping_context_preserves_a_sparse_neighbor_and_metadata() {
+    let invocation = invocation("orchestral/text_search/v1");
+    let mut hits = adjacent_search_hits();
+    let mut isolated = hits[0].clone();
+    isolated["line_number"] = json!(101);
+    isolated["context_before"] = json!([]);
+    isolated["context_after"] = json!([""]);
+    hits.push(isolated);
+    let output = json!({
+        "workspace":"/root","root":".","matches":hits,"count":6,
+        "completeness":"partial","partial_reasons":["result_limit"],
+        "warnings":["warning"],"refinement":"narrow search",
+        "stats":{"scanned_entries":3,"considered_files":3,"searched_files":2,
+        "scanned_bytes":8000,"skipped_binary_files":1,"skipped_unreadable_files":0}
+    });
+    let view = search(&invocation, &output, true);
+    for key in ["warnings", "refinement", "completeness", "partial_reasons"] {
+        assert_eq!(view[key], output[key]);
+    }
+    assert_eq!(view["stats"]["skipped_binary_files"], 1);
+    let lines = &view["matches"][0]["lines"];
+    assert_eq!(lines[9][0], 101);
+    assert_eq!(lines[9][2], json!([5, 4, 10, 0, 1]));
+    assert_eq!(lines[10], json!([102, ""]));
+}
+
+#[test]
+fn overlapping_context_keeps_original_rows_for_small_savings() {
+    let mut hits = adjacent_search_hits();
+    for hit in &mut hits {
+        hit["preview"] = json!("读取");
+        hit["column"] = json!(1);
+        hit["match_start_byte"] = json!(0);
+        hit["match_end_byte"] = json!(6);
+        hit["context_before"] = json!(["读取"]);
+        hit["context_after"] = json!([]);
+    }
+    let mut view = Map::new();
+    project_text_hits(&hits, &mut view);
+    assert!(!view.contains_key("line_columns"));
+    assert_eq!(view["matches"][0]["rows"][1][5], json!(["读取"]));
+}
+
+#[test]
+fn overlapping_context_never_merges_conflicts_or_invalid_ranges() {
+    for (field, value) in [
+        ("line_number", json!(0)),
+        ("line_number", json!(u64::MAX)),
+        ("line_number", json!(4)),
+        ("preview", json!("different")),
+    ] {
+        let mut hits = adjacent_search_hits();
+        hits[2][field] = value;
+        let mut view = Map::new();
+        project_text_hits(&hits, &mut view);
+        assert!(!view.contains_key("line_columns"));
+        assert_eq!(view["matches"][0]["rows"][2][4], hits[2]["preview"]);
     }
 }
 
