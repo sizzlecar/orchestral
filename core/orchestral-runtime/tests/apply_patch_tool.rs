@@ -890,6 +890,76 @@ async fn replay_ordered_updates_in_fresh_workspaces() {
 }
 
 #[tokio::test]
+#[ignore = "requires independently reconstructed patch batches and reference outputs"]
+async fn replay_complete_update_batches_in_fresh_workspaces() {
+    let path = std::env::var_os("ORCH_COMPLETE_UPDATES").unwrap();
+    let batches: Vec<serde_json::Value> =
+        serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    assert!(!batches.is_empty());
+    let mut applied = 0;
+    let mut refused = 0;
+    for (index, batch) in batches.iter().enumerate() {
+        let input = batch["input"].as_object().unwrap();
+        assert!(!input.is_empty());
+        let expected = match &batch["expected"] {
+            serde_json::Value::Null => None,
+            other => Some(other.as_object().unwrap()),
+        };
+        if let Some(outputs) = expected {
+            assert_eq!(outputs.len(), input.len());
+            assert!(input.keys().all(|key| outputs.contains_key(key)));
+        }
+        for _ in 0..5 {
+            let workspace = TestWorkspace::new("batch-replay");
+            for (key, text) in input {
+                assert!(Path::new(key)
+                    .components()
+                    .all(|c| matches!(c, std::path::Component::Normal(_))));
+                let file = workspace.path(key);
+                std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+                std::fs::write(file, text.as_str().unwrap()).unwrap();
+            }
+            let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+            let result = invoke(
+                &runtime,
+                &bounds,
+                "update",
+                batch["patch"].as_str().unwrap(),
+            )
+            .await;
+            if expected.is_some() {
+                assert_eq!(
+                    completed(&result)["changed_files"],
+                    input.len(),
+                    "batch {index}"
+                );
+                applied += 1;
+            } else {
+                assert!(
+                    matches!(
+                        result,
+                        GuardedToolResult::Outcome {
+                            outcome: ToolOutcome::Rejected { .. },
+                            ..
+                        }
+                    ),
+                    "batch {index}"
+                );
+                refused += 1;
+            }
+            for (key, text) in expected.unwrap_or(input) {
+                let data = std::fs::read(workspace.path(key)).unwrap();
+                assert!(
+                    data == text.as_str().unwrap().as_bytes(),
+                    "batch {index} content differs"
+                );
+            }
+        }
+    }
+    println!("applied {applied}, refused {refused}");
+}
+
+#[tokio::test]
 async fn invalid_or_conflicting_batch_changes_zero_files() {
     let workspace = TestWorkspace::new("preflight");
     std::fs::write(workspace.path("stable.txt"), "stable\n").unwrap();

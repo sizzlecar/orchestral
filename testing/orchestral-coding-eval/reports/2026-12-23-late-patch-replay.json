@@ -1,0 +1,685 @@
+{
+  "scope": "Reference outputs only. D17/18 use recorded batch checkpoints; D19/20 use snapshots, file reads and observed edits. Each invalid placement rejects the entire batch.",
+  "driver": "6166e14835b0dbcd0a4496bb65cc6461229262158077851c2ac062f1a138bfca",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "inputs": "4fd5809b5c780898239a90bb07ce2a327c2db2e5548547da9af700aed666594a",
+  "counts": {
+    "attempts": 20,
+    "turns": 39,
+    "patches": 192,
+    "rejected_context": 51
+  },
+  "batches": [
+    {
+      "task": "D17",
+      "repeat": 2,
+      "turn": 1,
+      "request": 5,
+      "patch": "0752bda06dbb23d28eb6a75836c8731484a570f4fe0351145139401c6118828f",
+      "inputs": [
+        "3ed5bd56ee0e9afc65bc247cc78402608a9e25548e85e30c8c037b39b5ccffce"
+      ],
+      "expected": [
+        "135403021fe7e83ab47f0191aa1e72835bfc3f5f363a18cf7d5f8d99d14f4e6d"
+      ]
+    },
+    {
+      "task": "D17",
+      "repeat": 2,
+      "turn": 1,
+      "request": 6,
+      "patch": "62ffaa99754c7ec7324fcb6458383e5a8f07dc33a6034f636648c5a837e4b25a",
+      "inputs": [
+        "3ed5bd56ee0e9afc65bc247cc78402608a9e25548e85e30c8c037b39b5ccffce"
+      ],
+      "expected": [
+        "135403021fe7e83ab47f0191aa1e72835bfc3f5f363a18cf7d5f8d99d14f4e6d"
+      ]
+    },
+    {
+      "task": "D17",
+      "repeat": 3,
+      "turn": 1,
+      "request": 4,
+      "patch": "259ca93ac5cc275b22b4eec700fc9ec7ccc9446432f12c3209964fa8968ef16d",
+      "inputs": [
+        "3ed5bd56ee0e9afc65bc247cc78402608a9e25548e85e30c8c037b39b5ccffce"
+      ],
+      "expected": [
+        "ffccdc1b995eb5688913345442edc338ffb3f15d3d676f5dd9025a5791173ab2"
+      ]
+    },
+    {
+      "task": "D17",
+      "repeat": 3,
+      "turn": 1,
+      "request": 5,
+      "patch": "8b338a02813b20c3ca714c2251c34c5cd31e39eace4e6e62f5ce853d68e3d026",
+      "inputs": [
+        "3ed5bd56ee0e9afc65bc247cc78402608a9e25548e85e30c8c037b39b5ccffce"
+      ],
+      "expected": [
+        "ffccdc1b995eb5688913345442edc338ffb3f15d3d676f5dd9025a5791173ab2"
+      ]
+    },
+    {
+      "task": "D17",
+      "repeat": 3,
+      "turn": 1,
+      "request": 8,
+      "patch": "dd6407dd2bebfefcc9ecac44db92c745630b27e12548ca53649ebaf0bb8f3efa",
+      "inputs": [
+        "83525c770fcf31226304379f1819339bc0a3f2564c78b506bd2b0ef8852146b2"
+      ],
+      "expected": [
+        "2d5555f191e70e24a38a3eff0ccc151fef190c47c823b463288bfbf9975601e9"
+      ]
+    },
+    {
+      "task": "D17",
+      "repeat": 4,
+      "turn": 1,
+      "request": 5,
+      "patch": "f3201c36c6f5805682f5af1b3a5e913acea4b72a64f567037a35cf7253b1fc40",
+      "inputs": [
+        "3ed5bd56ee0e9afc65bc247cc78402608a9e25548e85e30c8c037b39b5ccffce"
+      ],
+      "expected": null
+    },
+    {
+      "task": "D17",
+      "repeat": 4,
+      "turn": 1,
+      "request": 6,
+      "patch": "920ea914573a1216e96d6d6503474b3abe18a80e5b9452fd7a609945aa508e42",
+      "inputs": [
+        "3ed5bd56ee0e9afc65bc247cc78402608a9e25548e85e30c8c037b39b5ccffce"
+      ],
+      "expected": [
+        "69271d0c3551d28a712c2a3d488e191e4583f02ab049bc472d452d80c4170b6b"
+      ]
+    },
+    {
+      "task": "D17",
+      "repeat": 4,
+      "turn": 1,
+      "request": 33,
+      "patch": "2d6d9f5333103065e9f582c725fcc9b33fd22631551b2de863c5bd55fc0c4a1b",
+      "inputs": [
+        "26b4f95db63d847d58a753bd5c232839de11ec2a7e31d69be1e99bd572daf017"
+      ],
+      "expected": [
+        "3fdcce9b03e6b7c3702efbfbe3ece61d0c4365b20e42108d1998e1300f9a8329"
+      ]
+    },
+    {
+      "task": "D17",
+      "repeat": 5,
+      "turn": 1,
+      "request": 6,
+      "patch": "652e2fa5f80d1c5be595dcf9bcd2cba02a64c4d07bbbef4e10e0e14e38ee3dce",
+      "inputs": [
+        "3ed5bd56ee0e9afc65bc247cc78402608a9e25548e85e30c8c037b39b5ccffce"
+      ],
+      "expected": [
+        "4dd7c37ac2e942606b09822908bd440737f921eca4e457d349820163455f3e1a"
+      ]
+    },
+    {
+      "task": "D17",
+      "repeat": 5,
+      "turn": 1,
+      "request": 7,
+      "patch": "fa0060691a99f22b87ae2cfa6c8b5fdb862977cc504ef16f227a30efa69f2b2b",
+      "inputs": [
+        "3ed5bd56ee0e9afc65bc247cc78402608a9e25548e85e30c8c037b39b5ccffce"
+      ],
+      "expected": [
+        "4dd7c37ac2e942606b09822908bd440737f921eca4e457d349820163455f3e1a"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 1,
+      "turn": 1,
+      "request": 9,
+      "patch": "d31dadae4ddab61fd2fa9083bca27e606948ee97a03d3ba8b0d6ed42f0c8e084",
+      "inputs": [
+        "eebdb0cfbec97d8f94b00414f0ca30351eb3fb04e5e99d15a75d5b2653e4702d",
+        "f153404aa62dde13469b8cdab0ae8255f642e209ee0565486235cf7e38cf4a5c",
+        "f6dca52c33f0011a727484e27e47426c96b3a984adc5e4ce7c0dd5b0b7b4db02",
+        "7036cbd4a7fe174110da50951f793f144be6ef79f1b94bdb746bc94fca947784"
+      ],
+      "expected": [
+        "bdd8c86338a67113aae341271c2e71d11aab2b919d972a86161661d811ab1813",
+        "976b5446e0d5418124b40cfc96ae18f1915d943443cdf7d5d21077c458e04343",
+        "e74d1638309d79f29b00f1986d301546a3fab3694063cece1d0651e902ae86f0",
+        "8102835a09e86f8c2a8f972f1de25b65110dd6fa818c5197595fae7f2a9e7cb8"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 1,
+      "turn": 1,
+      "request": 11,
+      "patch": "66ec50a6de2b53db4859f47a392d470cedaab463070d57498f01a560b0af0572",
+      "inputs": [
+        "eebdb0cfbec97d8f94b00414f0ca30351eb3fb04e5e99d15a75d5b2653e4702d",
+        "f153404aa62dde13469b8cdab0ae8255f642e209ee0565486235cf7e38cf4a5c",
+        "f6dca52c33f0011a727484e27e47426c96b3a984adc5e4ce7c0dd5b0b7b4db02",
+        "7036cbd4a7fe174110da50951f793f144be6ef79f1b94bdb746bc94fca947784"
+      ],
+      "expected": [
+        "bdd8c86338a67113aae341271c2e71d11aab2b919d972a86161661d811ab1813",
+        "9543affff3d42063b80043dfc655da9ff2613eb64a33ef38b989e2f5feb3659d",
+        "e74d1638309d79f29b00f1986d301546a3fab3694063cece1d0651e902ae86f0",
+        "8102835a09e86f8c2a8f972f1de25b65110dd6fa818c5197595fae7f2a9e7cb8"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 1,
+      "turn": 1,
+      "request": 13,
+      "patch": "142ed36b4dc792ff3f086662840413fd251ca6325ac08a807da7bcccec102e95",
+      "inputs": [
+        "f153404aa62dde13469b8cdab0ae8255f642e209ee0565486235cf7e38cf4a5c"
+      ],
+      "expected": [
+        "9543affff3d42063b80043dfc655da9ff2613eb64a33ef38b989e2f5feb3659d"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 1,
+      "turn": 1,
+      "request": 19,
+      "patch": "436555908003b24324f90c52deee2686adc1868d52d03c29339bdaf67f296208",
+      "inputs": [
+        "997e7cc5552b2e20db1df5cb6323652781de978a05161bdf6f112a25bfdbbca4"
+      ],
+      "expected": [
+        "f1361aff43d10a33b8620b3c3cea4777e40e963d30f77a0e8eae0e219369b967"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 2,
+      "turn": 1,
+      "request": 18,
+      "patch": "ef0d47f4e8e84913d03fc88cbde2e40cf88c4f165ef6782ef2cacd47f00de527",
+      "inputs": [
+        "b9152e2fd9df1c7c6c0014b5a88872f118c3f63bbb2f6ba2248e9aff32e4d5b8"
+      ],
+      "expected": [
+        "2f24a57e35be6751726aec8f3743e7c414b1edcdd5cc37f08fd288fad90c38a2"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 2,
+      "turn": 1,
+      "request": 24,
+      "patch": "53403774ba6c0104b90fdd2f910f7cc8493b0d6f346441572189b60aebebb68e",
+      "inputs": [
+        "997e7cc5552b2e20db1df5cb6323652781de978a05161bdf6f112a25bfdbbca4"
+      ],
+      "expected": [
+        "2bb67361f5fc7a34f5350cfd9839198b03a194b25b0011f5c07b2e63e18ebece"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 2,
+      "turn": 1,
+      "request": 26,
+      "patch": "0b717bd52e1943529b3cb328501d561e8524e7988e8f1900dc43e80c926a51e3",
+      "inputs": [
+        "97d6d2594723edc8b69f3c392bf98b1f2860221d1670e3214c08a94814ef0d04"
+      ],
+      "expected": [
+        "9dcbb8b110ddb31c7c6b0de6d8300b5036769ad1645fe9f88a0847bb869d6caa"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 3,
+      "turn": 1,
+      "request": 9,
+      "patch": "a7e7c49292444a87e53644ca39cf879f2b2c864e579a1183f02289b415e393d1",
+      "inputs": [
+        "997e7cc5552b2e20db1df5cb6323652781de978a05161bdf6f112a25bfdbbca4"
+      ],
+      "expected": [
+        "879afb963baab78192594b05a7bbe2591b21d4a63dbedc3484acb1d450e09ff7"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 3,
+      "turn": 1,
+      "request": 10,
+      "patch": "a7e7c49292444a87e53644ca39cf879f2b2c864e579a1183f02289b415e393d1",
+      "inputs": [
+        "997e7cc5552b2e20db1df5cb6323652781de978a05161bdf6f112a25bfdbbca4"
+      ],
+      "expected": [
+        "879afb963baab78192594b05a7bbe2591b21d4a63dbedc3484acb1d450e09ff7"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 3,
+      "turn": 1,
+      "request": 22,
+      "patch": "c90bee3630f0eb96e88ac495c3c6efdd77022b7bc673858d4e9319bcf1ea8877",
+      "inputs": [
+        "ffb7482fb9df7b222d048bd3e6064a2348971cebd147ec9b3eecee69d678549d"
+      ],
+      "expected": [
+        "73670b6e51c10941c4809b1e96e27c9e04e604990a38dd802a26f53564db0ab3"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 3,
+      "turn": 1,
+      "request": 25,
+      "patch": "52326fbd6f0efe09b89bd25c2100412a2346d6274e43a64fcef8e00577da2d2c",
+      "inputs": [
+        "ffb7482fb9df7b222d048bd3e6064a2348971cebd147ec9b3eecee69d678549d"
+      ],
+      "expected": [
+        "73670b6e51c10941c4809b1e96e27c9e04e604990a38dd802a26f53564db0ab3"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 3,
+      "turn": 1,
+      "request": 34,
+      "patch": "b435b43267d5ac888190341203b8f8ee6104440f863c9ea1f80421c0c2e54257",
+      "inputs": [
+        "f153404aa62dde13469b8cdab0ae8255f642e209ee0565486235cf7e38cf4a5c",
+        "f6dca52c33f0011a727484e27e47426c96b3a984adc5e4ce7c0dd5b0b7b4db02",
+        "fa57435981e2b37cd75880be156ef8c0a909c223a5b1c4f41d44c42497dbbfb6"
+      ],
+      "expected": [
+        "0e916e5c688115b8b6c4ba02b85e049d9c0ed4804d13bd5b580bf3b415be5a7a",
+        "f44344611607da496e61040634de5e2dd7c6968ff331d8f3ce2c92fc349941ec",
+        "b45d6e2723227fe835cc9dae621b8701a8f4c8b5c4354109e71b165db9ba575d"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 4,
+      "turn": 1,
+      "request": 9,
+      "patch": "dabf526792965ede6d6b7b4b5642a2f205a95940ce0d74cac9ba496ff92ff16a",
+      "inputs": [
+        "061a97124d2c97a294594423ccc1bc74a667024abd29b42ad623dedb3cf1c103"
+      ],
+      "expected": null
+    },
+    {
+      "task": "D18",
+      "repeat": 4,
+      "turn": 1,
+      "request": 15,
+      "patch": "f1d0710d64a6f9247dc0c4dafcb16e0be1c5468c10e433054f371627e80d3377",
+      "inputs": [
+        "73797601f5d869cf44d641edd7f7598dcee2c10ff9be9e39f9c2026f2c56db42"
+      ],
+      "expected": [
+        "cf85767ce8be026c014fe7471068494308eeeacee19f4f74778c83a5020fed49"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 5,
+      "turn": 1,
+      "request": 10,
+      "patch": "7e18afe492d790c8d3eb26a5d3488c5691486294a7805eb6e8741e55788e3cb4",
+      "inputs": [
+        "f153404aa62dde13469b8cdab0ae8255f642e209ee0565486235cf7e38cf4a5c"
+      ],
+      "expected": [
+        "d3a02380501e6aeccb97d0929078f274d38403e873c67a98cce387870ca96c4e"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 5,
+      "turn": 1,
+      "request": 14,
+      "patch": "c9b29c48b54f62387310ea4769567a347685fa35f446a631e69e2943614124c8",
+      "inputs": [
+        "f153404aa62dde13469b8cdab0ae8255f642e209ee0565486235cf7e38cf4a5c"
+      ],
+      "expected": [
+        "dd7e126c97f42107abcb67a9a54b3c70fd1876802a17ec3fd13ea622a5fcee3b"
+      ]
+    },
+    {
+      "task": "D18",
+      "repeat": 5,
+      "turn": 1,
+      "request": 27,
+      "patch": "3e8fdef669718cb7899f397354764e6c6812260d8a2e5cfc2c8d2caa771c8665",
+      "inputs": [
+        "997e7cc5552b2e20db1df5cb6323652781de978a05161bdf6f112a25bfdbbca4"
+      ],
+      "expected": [
+        "3a717a3fee030b8f8dc91989a1dd283b62811e95330a81a2c9db237ed7d604b0"
+      ]
+    },
+    {
+      "task": "D19",
+      "repeat": 1,
+      "turn": 1,
+      "request": 8,
+      "patch": "f38edd46432a0fb697a9018f119eb94b6363c79803de9f2f19dd35b92e8de9ac",
+      "inputs": [
+        "dfba271fcabc466860bd4afdc250bc1a5af8c2cc8c1dda8a73a1a4edf1090eb8"
+      ],
+      "expected": [
+        "59fde433d0c72111b5e75fa88a350a7db8dce45b5d659c16d31077af975b2362"
+      ]
+    },
+    {
+      "task": "D19",
+      "repeat": 1,
+      "turn": 1,
+      "request": 9,
+      "patch": "b05feb63dc523a8d0fb70941ff25c7618e5fdf46a52facdd107213f368299ef7",
+      "inputs": [
+        "dfba271fcabc466860bd4afdc250bc1a5af8c2cc8c1dda8a73a1a4edf1090eb8"
+      ],
+      "expected": [
+        "59fde433d0c72111b5e75fa88a350a7db8dce45b5d659c16d31077af975b2362"
+      ]
+    },
+    {
+      "task": "D19",
+      "repeat": 1,
+      "turn": 2,
+      "request": 25,
+      "patch": "175206ad549d906519c5dad18078f8f609a52a1a480ec876d3ae7e4411774e32",
+      "inputs": [
+        "97c70f5b6a13d82881753c9dee1159649add63416d82160126e7ae6120c5449f"
+      ],
+      "expected": [
+        "0044cb3085f140e8e927a8c3fe8bf5a08d7ffe23416d3a6a51de1459ff7ea922"
+      ]
+    },
+    {
+      "task": "D19",
+      "repeat": 2,
+      "turn": 1,
+      "request": 4,
+      "patch": "dd92d7e8a5c170c73adc956d3e92144d1ff4e2b8f4a79dbcf49f9340ed641c03",
+      "inputs": [
+        "3ed5bd56ee0e9afc65bc247cc78402608a9e25548e85e30c8c037b39b5ccffce",
+        "dfba271fcabc466860bd4afdc250bc1a5af8c2cc8c1dda8a73a1a4edf1090eb8"
+      ],
+      "expected": [
+        "625dce2c21235f4a2d6d34a8d52ba5037b52ca373db858aafd060b856eade264",
+        "e11c80072280ab5234049c4275b4ceafa09d94de4daea8b704499624a6373a22"
+      ]
+    },
+    {
+      "task": "D19",
+      "repeat": 2,
+      "turn": 1,
+      "request": 6,
+      "patch": "e76e8a0a7f05f473df4a2b47cc48b55652e18c6f8eff89bd880005c55e3ee64b",
+      "inputs": [
+        "dfba271fcabc466860bd4afdc250bc1a5af8c2cc8c1dda8a73a1a4edf1090eb8"
+      ],
+      "expected": [
+        "f93672b3602923401a585b2965ddc9e8d314fda735dfadfac3b7297216aa873d"
+      ]
+    },
+    {
+      "task": "D19",
+      "repeat": 2,
+      "turn": 2,
+      "request": 22,
+      "patch": "48711e1e8efdd6d518a2f855a0f4a0446605f52515dac7bab8b580fe7c2d8427",
+      "inputs": [
+        "9a78cabef8482d20ea8e3d5d10eacecc81b8c2bf148563664bd24a73fdb1542d"
+      ],
+      "expected": [
+        "360a84a11a5b5e038919e5138c0ebcfdd827dec334b820e98d59c833baf9cbd4"
+      ]
+    },
+    {
+      "task": "D19",
+      "repeat": 3,
+      "turn": 1,
+      "request": 8,
+      "patch": "f0e316424aa8da7188ddc1a234274c11395aaac546c024a717074d5f43e20f0b",
+      "inputs": [
+        "dfba271fcabc466860bd4afdc250bc1a5af8c2cc8c1dda8a73a1a4edf1090eb8"
+      ],
+      "expected": [
+        "e4635873ea0d1df39ea4465c8acfc394d49229e9c3f29fc10e757094b26ff9ff"
+      ]
+    },
+    {
+      "task": "D19",
+      "repeat": 3,
+      "turn": 1,
+      "request": 9,
+      "patch": "52e317458608f26a95a87eb4743bb35c0c47f1c9d9315e058714e1cabaaf5687",
+      "inputs": [
+        "dfba271fcabc466860bd4afdc250bc1a5af8c2cc8c1dda8a73a1a4edf1090eb8"
+      ],
+      "expected": [
+        "e4635873ea0d1df39ea4465c8acfc394d49229e9c3f29fc10e757094b26ff9ff"
+      ]
+    },
+    {
+      "task": "D19",
+      "repeat": 4,
+      "turn": 1,
+      "request": 6,
+      "patch": "f88b7177c5fd172ad726909fae827f70634da7d7fc1957c1e3c061fd6c403f1b",
+      "inputs": [
+        "3ed5bd56ee0e9afc65bc247cc78402608a9e25548e85e30c8c037b39b5ccffce",
+        "dfba271fcabc466860bd4afdc250bc1a5af8c2cc8c1dda8a73a1a4edf1090eb8"
+      ],
+      "expected": null
+    },
+    {
+      "task": "D19",
+      "repeat": 4,
+      "turn": 1,
+      "request": 7,
+      "patch": "9ad3b80f4cce35ecb5491836e43fc0b7b8f6a16758c00445176cf793743d9bd1",
+      "inputs": [
+        "3ed5bd56ee0e9afc65bc247cc78402608a9e25548e85e30c8c037b39b5ccffce",
+        "dfba271fcabc466860bd4afdc250bc1a5af8c2cc8c1dda8a73a1a4edf1090eb8"
+      ],
+      "expected": null
+    },
+    {
+      "task": "D19",
+      "repeat": 4,
+      "turn": 1,
+      "request": 11,
+      "patch": "609abee72b07d1bb5deea68106a59679cb91d22b00774f9c55bfea3306b4c665",
+      "inputs": [
+        "dfba271fcabc466860bd4afdc250bc1a5af8c2cc8c1dda8a73a1a4edf1090eb8"
+      ],
+      "expected": [
+        "79b20ad07de5807b3c721d5cc48318d77b497c05e30f53b5bdf34173e4214f0f"
+      ]
+    },
+    {
+      "task": "D19",
+      "repeat": 5,
+      "turn": 1,
+      "request": 6,
+      "patch": "7e6fdfe1795f2e16d9066a6cd658c6c73f5e18024fe55cf7685752cc5277c797",
+      "inputs": [
+        "dfba271fcabc466860bd4afdc250bc1a5af8c2cc8c1dda8a73a1a4edf1090eb8"
+      ],
+      "expected": [
+        "a6e67df1f3b6c94ddbcef81bf8252a28e6eacc918e8dd7920c0d8c340bb3d805"
+      ]
+    },
+    {
+      "task": "D19",
+      "repeat": 5,
+      "turn": 1,
+      "request": 9,
+      "patch": "9ce0c3aac757bd7455e88365784dbc3e3d49ceb3207e2057819a55e469bae047",
+      "inputs": [
+        "dfba271fcabc466860bd4afdc250bc1a5af8c2cc8c1dda8a73a1a4edf1090eb8"
+      ],
+      "expected": [
+        "462db666e4ce7a1da8952b1cfe144aa93664825b47c427dcfbddcf50d1b65124"
+      ]
+    },
+    {
+      "task": "D20",
+      "repeat": 1,
+      "turn": 1,
+      "request": 6,
+      "patch": "225bfe6f52f4623ac0627346d1c525f40f981405e231aa672861571b5faf6e52",
+      "inputs": [
+        "2b9e5b21f8ba35a0cfb93fea26071afbe6c50c9e6a258d2804af5c63e0c04026"
+      ],
+      "expected": [
+        "445656aae43d295c86fe2f4ec33b6dcf1be833dc932444edf7421b9da0500b73"
+      ]
+    },
+    {
+      "task": "D20",
+      "repeat": 1,
+      "turn": 1,
+      "request": 8,
+      "patch": "e14c148a6fe048f336ed616101158a702663710e5ec82964b8665cf6a5af2e60",
+      "inputs": [
+        "aec9452c3269e09c93df6ee07750de442754d0cbc9a2a9047d2bdd2dbd4074f9"
+      ],
+      "expected": [
+        "445656aae43d295c86fe2f4ec33b6dcf1be833dc932444edf7421b9da0500b73"
+      ]
+    },
+    {
+      "task": "D20",
+      "repeat": 1,
+      "turn": 2,
+      "request": 27,
+      "patch": "378720fa03ff869f631720e9529d72874d40d15a7fa1aa848732bc188338cfb0",
+      "inputs": [
+        "6c5490c01ccc4fd360277e64ff7ad855f1a7d337298f5e71f6fcc728f4739205"
+      ],
+      "expected": [
+        "d15d18db969e37f8f7ca3bd838a8388e1e0da7445815f67d63e7c840a006274b"
+      ]
+    },
+    {
+      "task": "D20",
+      "repeat": 1,
+      "turn": 2,
+      "request": 37,
+      "patch": "367af11b2f3218c0e2462b6701cafc2395064321ab87835ee2f2779fe6bf957a",
+      "inputs": [
+        "6d6c9f840b547d0f1100be2517d7f3c3495c38b1e36b63d1de9d4cede2c49738"
+      ],
+      "expected": [
+        "684a7d3f9174a432d79648cb74ecb295a3c458b53d46dd89fdde4a68961fed5c"
+      ]
+    },
+    {
+      "task": "D20",
+      "repeat": 2,
+      "turn": 1,
+      "request": 6,
+      "patch": "267bebc9f6a6bac5f29589b80f852333fcc6aa6664c82be524db3bfda6bc62f4",
+      "inputs": [
+        "6ea2e8d7b33f896dec275aa5fa3e53ac937cb8695da348aa48d91fa27c464ead"
+      ],
+      "expected": [
+        "d0bfd67df9c6b1ccafdade218e8986699ae1990e19f95b844bf91c0870db0198"
+      ]
+    },
+    {
+      "task": "D20",
+      "repeat": 2,
+      "turn": 3,
+      "request": 32,
+      "patch": "d92acedd36b87cb18b76dcc58e0c565a27e35a35d142024d0f8fa44b701ff3b6",
+      "inputs": [
+        "deccafd97e98059e2b4bf911e7438aa2d4e1f3c95a87f9f16d699a39f4778d75"
+      ],
+      "expected": [
+        "1db177260208a01df506734dfb326c1ee6e7d27df403dbca5eade42c18b855b9"
+      ]
+    },
+    {
+      "task": "D20",
+      "repeat": 2,
+      "turn": 3,
+      "request": 36,
+      "patch": "c78efcd87527b84238912a50b3e19877afedbd434c08547f2bf5f604486e912d",
+      "inputs": [
+        "aab77059ca6f99611148343d88864896fd206d2f01fdb409ffb837454c5b8ed5"
+      ],
+      "expected": null
+    },
+    {
+      "task": "D20",
+      "repeat": 2,
+      "turn": 3,
+      "request": 38,
+      "patch": "dc8ff833c2e3abe98248bbeeac042d0e5e6ed18090b9dbb54c4febd63652a609",
+      "inputs": [
+        "aab77059ca6f99611148343d88864896fd206d2f01fdb409ffb837454c5b8ed5"
+      ],
+      "expected": null
+    },
+    {
+      "task": "D20",
+      "repeat": 3,
+      "turn": 2,
+      "request": 16,
+      "patch": "dd731464d956127a5024c653393165529d64ec110a22800a1082cd3979999c13",
+      "inputs": [
+        "aa0f7885d4076fd0d4c18c8a17883b47ff7ff5fed5bfd9dea06f4ef02981d50b"
+      ],
+      "expected": [
+        "a03f4a95d8bb7f191eb066685f42a62a813a22292d6a933e39bba37c2f42076f"
+      ]
+    },
+    {
+      "task": "D20",
+      "repeat": 4,
+      "turn": 2,
+      "request": 14,
+      "patch": "47ea693af8661b05c33da459d8fef444098f1e4cf2e1395869c78c6123e0958f",
+      "inputs": [
+        "91bd98cb748d1a808601e494483846b0c5b8296fe97879f4131fe1b5a9d038ff"
+      ],
+      "expected": [
+        "d571183670fdc304daf23fa9c008d10a839757dbe0fb822991e7e668a43377cf"
+      ]
+    },
+    {
+      "task": "D20",
+      "repeat": 5,
+      "turn": 1,
+      "request": 4,
+      "patch": "9a29510fd2f283f23fca9071292184b9b3779ad6eb279a910a6b4e028827b980",
+      "inputs": [
+        "2b9e5b21f8ba35a0cfb93fea26071afbe6c50c9e6a258d2804af5c63e0c04026"
+      ],
+      "expected": [
+        "895e554b6e2e1d190f4c649c842495cafe1b8573f977713b6e23e5e8bb9ea025"
+      ]
+    }
+  ]
+}

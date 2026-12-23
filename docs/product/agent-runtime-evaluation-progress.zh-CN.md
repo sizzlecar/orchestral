@@ -291,6 +291,24 @@ D09 第 3 次尝试早期执行了全仓文件搜索，随后只在另一个模�
 
 [回放证据](../../testing/orchestral-coding-eval/reports/2026-12-23-ordered-replay.json)从归档的读取和专用工具操作重建输入，用 23 次文件读取、变更长度及最终文件核对。独立枚举得到 17 份唯一结果和 3 份应当拒绝的输入。每份在新工作区执行 5 次，85 次与期望内容逐字节相等，15 次拒绝且文件原样保留。重复核对同样通过，不扩大样本数。这是机制验证，不能推出 11 次原任务都能挽回。
 
+#### D17–20 整批补丁的独立回放
+
+[固定输入和预期文件摘要](../../testing/orchestral-coding-eval/reports/2026-12-23-late-patch-replay.json)覆盖 20 次 Orch 尝试、39 轮、192 次补丁调用。原版本因上下文块没有增删行而拒绝 51 次，分布于 19 次尝试，其中 6 个补丁同时修改多个文件。D17、D18 使用请求批次前后的文件摘要和留存内容，要求被拒绝的文件没有同时发生变化。D19、D20 从前一轮快照和原生修改记录重建，核对可见读取、写入字节数和轮末快照。
+
+评测侧枚举上下文块的有序位置，其余文件按顺序逐块匹配。D17、D18、D19、D20 可唯一应用的数量分别为 9/10、16/17、11/13、9/11。将 51 个原补丁交给开发版受控工具，每个在新目录中执行五次。225 次写入的全部目标文件与独立预期逐字节一致，30 次拒绝后整批目标文件保持原样。另有常规补丁集成测试 18 项通过，3 项默认忽略，严格 Clippy 通过。历史任务结果不变。
+
+D19 第 5 次的这类拒绝都在第一轮。耗尽预算的是第二轮，期间有一次匹配冲突和四次进程查询，不能由本次回放推断该任务已经修好。
+
+在 agents 目录重建输入后，回到仓库根目录执行集成测试。输出使用新目录，原文件和补丁仅留在评测机。
+
+```sh
+python3 -B late_patch_replay.py "$root" "$registration" "$continuation" \
+  ../reports/2026-12-23-d-collection.json "$new_directory"
+ORCH_COMPLETE_UPDATES="$new_directory/inputs.json" cargo test --locked \
+  -p orchestral-runtime --test apply_patch_tool replay_complete_update_batches_in_fresh_workspaces \
+  -- --exact --ignored --nocapture
+```
+
 ### 测试编写
 
 [游标分页](../../testing/orchestral-coding-eval/reports/2026-12-23-pagination-observations.json)和[区间合并](../../testing/orchestral-coding-eval/reports/2026-12-23-intervals-observations.json)两题，三方每题均交付 5 次，独立检查通过 4 次。隔离复查 6 份失败材料，分页题中 Orch 和 Pi 的测试遇到错误实现时均出现类型错误，OpenCode 漏检了一种错误。区间题各有一次未检出嵌套区间导致的错误。该检查只衡量正确实现和变异实现上的实际表现，仍需复核测试内容和答复证据。
