@@ -1,0 +1,40 @@
+{
+  "scope": "Observed journal cursors eligible for a reminder, independent of request capacity, backend capability and future model choices. No dispatch or score changes. Trigger and additional are disjoint subsets of panel.",
+  "product": "0d39ab4297342ff4153732980e4b8324a49a1310",
+  "source": "414b7a77be3dc785a1b9e61d380f30ea87f7bea19bffcd327ad63db5b5f8234f",
+  "test": "591797e25fd2609d25677b2946bee9bb0743c3f9e4e4b8e5e30e1a4769551036",
+  "panel": "4a01d0999266757b56870a7829cfb96f5e68cd6a70251ef3eaae7fa0e791f7e9",
+  "eligible": {
+    "panel": {
+      "affected": 3,
+      "before_delivery": 3,
+      "bytes": 765,
+      "exchanges": 713,
+      "reminders": 3,
+      "sessions": 100
+    },
+    "trigger": {
+      "affected": 2,
+      "before_delivery": 2,
+      "bytes": 510,
+      "exchanges": 12,
+      "reminders": 2,
+      "sessions": 2
+    },
+    "additional": {
+      "affected": 1,
+      "before_delivery": 1,
+      "bytes": 255,
+      "exchanges": 10,
+      "reminders": 1,
+      "sessions": 1
+    }
+  },
+  "regression_passes": {
+    "responses_api::final_model_step_returns_evidence_but_cannot_bypass_required_verification": 5,
+    "responses_api::pending_exit_remains_visible_after_an_unrelated_exchange": 5,
+    "session_context::pending_exit::tests::pending_exit_is_bounded_charged_and_replayable_for_one_decision": 5,
+    "session_context::pending_exit::tests::skip_interactive_completed_foreign_and_already_polled_exchanges": 5,
+    "verification::verification_requires_the_terminal_poll_for_a_running_command": 5
+  }
+}
