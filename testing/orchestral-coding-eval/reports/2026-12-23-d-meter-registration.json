@@ -1,0 +1,50 @@
+{
+  "prior": "26d6f4df28436957df3b945d57493633345287d2abb96273a3f0115e1b3c063a",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "ledger": "125b96bc68523eb10a643cacbfeb0b3584df0f568b6724018613001f9d2956cb",
+  "incident": "afdeffb85b64af4c9cff5086c22ff871b3c5657979d8e23c8ba335e039bef94a",
+  "results": "b01aa3faba72a30c2eedadc14f59ffb06bb4ac2d5cfb942b2fc3805b8ca35a4b",
+  "driver": "63436a787b70bc4b8bae658aa509f9730a49ee412c41d6a7f6e87fe370783270",
+  "deadline": 1798342184.8424268,
+  "cap": 35.0,
+  "max_requests": 14400,
+  "exposure_including_voided": {
+    "usd": 4.263972080000004,
+    "requests": 4970
+  },
+  "ledger_summary": {
+    "requests": 4610,
+    "reserved_unsettled_usd": 0.072096,
+    "settled_usd": 3.8973443300000032,
+    "total_usd": null
+  },
+  "retained": 275,
+  "pending": [
+    266,
+    267,
+    268,
+    269,
+    279,
+    280,
+    281,
+    282,
+    283,
+    284,
+    285,
+    286,
+    287,
+    288,
+    289,
+    290,
+    291,
+    292,
+    293,
+    294,
+    295,
+    296,
+    297,
+    298,
+    299
+  ],
+  "scope": "Public D. Never repeat the issued agent failure. Two unsettled calls keep total cost unknown and the original wall deadline applies."
+}

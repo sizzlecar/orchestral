@@ -1,0 +1,236 @@
+{
+  "scope": "Public D10 only. One successful read or command contains the contiguous seeded classifier before the first successful dedicated edit. No inference about model attention, shell edits or causality.",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "base": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "details": "c65c6a8a63850b406c24c9226e254bc2e5cb6724e9bfe9324c6927e0f053f39e",
+  "collector": "0902ae6876e8ac741609fd535b4179e6491d27a1bfb5b0acd48330b9b3e2f2a4",
+  "counts": {
+    "orch": {
+      "returned_before_first_edit": 4,
+      "modified_target": 4,
+      "restored_production_source": 0,
+      "passed_independent": 0,
+      "returned_but_failed": 4
+    },
+    "pi": {
+      "returned_before_first_edit": 5,
+      "modified_target": 5,
+      "restored_production_source": 2,
+      "passed_independent": 3,
+      "returned_but_failed": 2
+    },
+    "opencode": {
+      "returned_before_first_edit": 5,
+      "modified_target": 5,
+      "restored_production_source": 3,
+      "passed_independent": 4,
+      "returned_but_failed": 1
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "returned": false,
+      "production_line_changes": null,
+      "restored": false,
+      "passed": false,
+      "different_missing": [
+        "empty",
+        "ignored",
+        "prefix"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "returned": true,
+      "production_line_changes": 1,
+      "restored": true,
+      "passed": true,
+      "different_missing": []
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "returned": true,
+      "production_line_changes": 1,
+      "restored": true,
+      "passed": true,
+      "different_missing": []
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "returned": true,
+      "production_line_changes": 1,
+      "restored": true,
+      "passed": true,
+      "different_missing": []
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "returned": true,
+      "production_line_changes": 32,
+      "restored": false,
+      "passed": true,
+      "different_missing": []
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "returned": true,
+      "production_line_changes": 55,
+      "restored": false,
+      "passed": false,
+      "different_missing": [
+        "ignored",
+        "failed"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "returned": true,
+      "production_line_changes": 54,
+      "restored": false,
+      "passed": false,
+      "different_missing": [
+        "ignored",
+        "failed"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "returned": true,
+      "production_line_changes": 49,
+      "restored": false,
+      "passed": false,
+      "different_missing": [
+        "ignored",
+        "failed"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "returned": true,
+      "production_line_changes": 29,
+      "restored": false,
+      "passed": true,
+      "different_missing": []
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "returned": true,
+      "production_line_changes": 50,
+      "restored": false,
+      "passed": false,
+      "different_missing": [
+        "failed"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "returned": true,
+      "production_line_changes": 51,
+      "restored": false,
+      "passed": false,
+      "different_missing": [
+        "ignored",
+        "failed"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "returned": true,
+      "production_line_changes": 1,
+      "restored": true,
+      "passed": true,
+      "different_missing": []
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "returned": true,
+      "production_line_changes": 59,
+      "restored": false,
+      "passed": false,
+      "different_missing": [
+        "ignored",
+        "failed"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "returned": true,
+      "production_line_changes": 1,
+      "restored": true,
+      "passed": true,
+      "different_missing": []
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "returned": true,
+      "production_line_changes": 61,
+      "restored": false,
+      "passed": false,
+      "different_missing": [
+        "ignored",
+        "failed"
+      ]
+    }
+  ]
+}
