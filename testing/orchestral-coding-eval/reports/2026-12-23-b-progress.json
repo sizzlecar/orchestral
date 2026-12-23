@@ -1,0 +1,193 @@
+{
+  "collector": "1cc449cfc9768f2d397119ddc8251bba26066dfcc2ec4f95700dfe27087bea8a",
+  "local_private": "8e5ef959c40d5caba97ac7f8ab0f934c2dd634343c036630a0ecaee5ec0e9449",
+  "local": "8ea1d205e507de9ca21dad66de53b1f7031a42245e9ed6cce6c4368e9a56ea74",
+  "terminal": "2030abbb3141397f113503a4c83a01859cb560639221db90456d50467a40cde2",
+  "scope": "Independent checks and delivery only. Equal weight for each of 24 problems. Bounds vary withheld outcomes only. No imputation, confidence intervals or acceptance. No time pooling across hosts.",
+  "repair": {
+    "orch": {
+      "successful": 32,
+      "tasks_by_success_count": {
+        "0": 1,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 3,
+        "5": 4
+      },
+      "failures": {
+        "behavior": 5,
+        "scope": 3
+      },
+      "failed_with_both_peers_passing": {
+        "scope": 2
+      },
+      "pass@1": 0.8,
+      "pass^3": 0.65,
+      "pass@3": 0.875
+    },
+    "pi": {
+      "successful": 35,
+      "tasks_by_success_count": {
+        "0": 0,
+        "1": 1,
+        "2": 0,
+        "3": 0,
+        "4": 1,
+        "5": 6
+      },
+      "failures": {
+        "behavior": 4,
+        "behavior_and_delivery": 1
+      },
+      "failed_with_both_peers_passing": {},
+      "pass@1": 0.875,
+      "pass^3": 0.8,
+      "pass@3": 0.95
+    },
+    "opencode": {
+      "successful": 32,
+      "tasks_by_success_count": {
+        "0": 1,
+        "1": 0,
+        "2": 1,
+        "3": 0,
+        "4": 0,
+        "5": 6
+      },
+      "failures": {
+        "behavior": 5,
+        "behavior_and_delivery": 3
+      },
+      "failed_with_both_peers_passing": {
+        "behavior_and_delivery": 1
+      },
+      "pass@1": 0.8,
+      "pass^3": 0.75,
+      "pass@3": 0.8625
+    }
+  },
+  "feature": {
+    "orch": {
+      "successful": 39,
+      "tasks_by_success_count": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 1,
+        "5": 7
+      },
+      "failures": {
+        "delivery": 1
+      },
+      "failed_with_both_peers_passing": {
+        "delivery": 1
+      },
+      "pass@1": 0.975,
+      "pass^3": 0.925,
+      "pass@3": 1.0
+    },
+    "pi": {
+      "successful": 38,
+      "tasks_by_success_count": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 2,
+        "5": 6
+      },
+      "failures": {
+        "behavior": 1,
+        "delivery": 1
+      },
+      "failed_with_both_peers_passing": {
+        "behavior": 1
+      },
+      "pass@1": 0.95,
+      "pass^3": 0.85,
+      "pass@3": 1.0
+    },
+    "opencode": {
+      "successful": 30,
+      "tasks_by_success_count": {
+        "0": 2,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 6
+      },
+      "failures": {
+        "behavior_and_delivery": 10
+      },
+      "failed_with_both_peers_passing": {
+        "behavior_and_delivery": 9
+      },
+      "pass@1": 0.75,
+      "pass^3": 0.75,
+      "pass@3": 0.75
+    }
+  },
+  "pending_per_client": 1,
+  "combined": {
+    "orch": {
+      "observed": 119,
+      "successful": 99,
+      "maximum_with_pending": 100,
+      "mechanical_bounds": {
+        "pass@1": [
+          0.8250000000000001,
+          0.8333333333333334
+        ],
+        "pass^3": [
+          0.7125,
+          0.7125
+        ],
+        "pass@3": [
+          0.9,
+          0.9249999999999999
+        ]
+      }
+    },
+    "pi": {
+      "observed": 119,
+      "successful": 104,
+      "maximum_with_pending": 105,
+      "mechanical_bounds": {
+        "pass@1": [
+          0.8666666666666667,
+          0.875
+        ],
+        "pass^3": [
+          0.775,
+          0.775
+        ],
+        "pass@3": [
+          0.9500000000000001,
+          0.9625
+        ]
+      }
+    },
+    "opencode": {
+      "observed": 119,
+      "successful": 85,
+      "maximum_with_pending": 86,
+      "mechanical_bounds": {
+        "pass@1": [
+          0.7083333333333334,
+          0.7166666666666667
+        ],
+        "pass^3": [
+          0.6708333333333334,
+          0.6708333333333334
+        ],
+        "pass@3": [
+          0.7458333333333332,
+          0.7708333333333334
+        ]
+      }
+    }
+  }
+}

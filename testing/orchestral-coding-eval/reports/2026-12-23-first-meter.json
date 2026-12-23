@@ -1,0 +1,71 @@
+{
+  "scope": "First stage only, including voided and replaced trials. Settled costs repriced using the frozen rates. Unsettled reservations are not observed charges. No development calls.",
+  "collector": "7966646b3bbf3a15ab9d88c23f002ca9150574437f6c0d978701ddfd83e82f2c",
+  "inputs": {
+    "stage-freeze": "2e8600522524d1f312bc3207e160e8994bb4b74ea98bd4cbd2d4fc4d649f21cc",
+    "a-panel": "4a01d0999266757b56870a7829cfb96f5e68cd6a70251ef3eaae7fa0e791f7e9",
+    "b-local-checked": "8ea1d205e507de9ca21dad66de53b1f7031a42245e9ed6cce6c4368e9a56ea74",
+    "b-observer": "1bec63b53d43b59f7e8e6155b1b660689da8e755da135cc84d03bd83580e1164",
+    "terminal-combined": "2030abbb3141397f113503a4c83a01859cb560639221db90456d50467a40cde2",
+    "d-collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3"
+  },
+  "model": "gpt-6-luna",
+  "rates_per_million_usd": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "panels": {
+    "A": {
+      "requests": 2573,
+      "upstream_matched": 2573,
+      "unsettled": 0,
+      "archive_copies": 0,
+      "estimated_settled_usd": 0.920846225,
+      "reserved_usd": 0.0,
+      "exposure_usd": 0.920846225,
+      "estimated_total_usd": 0.920846225
+    },
+    "B_local": {
+      "requests": 5116,
+      "upstream_matched": 5116,
+      "unsettled": 0,
+      "archive_copies": 1291,
+      "estimated_settled_usd": 3.205569205,
+      "reserved_usd": 0.0,
+      "exposure_usd": 3.205569205,
+      "estimated_total_usd": 3.205569205
+    },
+    "B_terminal": {
+      "requests": 1892,
+      "upstream_matched": 1892,
+      "unsettled": 0,
+      "archive_copies": 0,
+      "estimated_settled_usd": 0.63745806,
+      "reserved_usd": 0.0,
+      "exposure_usd": 0.63745806,
+      "estimated_total_usd": 0.63745806
+    },
+    "D": {
+      "requests": 5935,
+      "upstream_matched": 5933,
+      "unsettled": 2,
+      "archive_copies": 4370,
+      "estimated_settled_usd": 4.865192865,
+      "reserved_usd": 0.072096,
+      "exposure_usd": 4.937288865,
+      "estimated_total_usd": null
+    }
+  },
+  "total": {
+    "requests": 15516,
+    "upstream_matched": 15514,
+    "unsettled": 2,
+    "archive_copies": 5661,
+    "estimated_settled_usd": 9.629066355,
+    "reserved_usd": 0.072096,
+    "exposure_usd": 9.701162355,
+    "estimated_total_usd": null
+  }
+}

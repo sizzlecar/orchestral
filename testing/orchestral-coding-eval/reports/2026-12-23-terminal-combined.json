@@ -1,0 +1,210 @@
+{
+  "scope": "Independent terminal verifier and native delivery only. Constraint and answer reviews pending.",
+  "review": "ff2a5fa53eac3e069bda262d1f2257611cc9a31bac61c6b271211e3f3a5b014d",
+  "original": "b8af790876564e9db4d0eec750acb17022f76d3f2260595431da376822887507",
+  "amendment": "9cfa261a7620850d571b6e4d7f6d6b1262062109af28ea4153d4d4637fcbb883",
+  "handoff": "15297df5542a8881255acf54053faa31ea1d507c5c966744c03b59b46693edeb",
+  "summaries": [
+    "71eae4c0be4befa738ffe6a69739e91ab9e478ba7c38903e025337d57f94152c",
+    "4a69b634ef3ddcaffec462752085f11d71ab5021e13d261f1222ecba3460c41f"
+  ],
+  "inventories": [
+    "c8f8a5883feb88fed2d8336e6617117ef62ddabbfe5440d86a83e3aeb3d3b5da",
+    "50d277be7e4e585eee5eef33fc4aba99a230c4759df09946e0f5823ff6bbf5b7"
+  ],
+  "references": "4ec54e27da6002937971d05c653c7ac5f3a78a9baeb686e53de4030f582614d2",
+  "retained": 24,
+  "replaced": 96,
+  "billed_trials": 216,
+  "requests_including_superseded": 1892,
+  "estimated_usd_including_superseded": 0.63745806,
+  "requests_selected": 1080,
+  "estimated_usd_selected": 0.36690863,
+  "metrics": {
+    "scope": "Spark only. Withhold every member of a disputed rotation. Bounds cover missing verifier outcomes only, not sampling error. No imputation, ranking or acceptance.",
+    "pending_rotations": 1,
+    "summary": {
+      "orch": {
+        "attempts": 39,
+        "successful": 28,
+        "maximum_with_pending": 29,
+        "mechanical_bounds": {
+          "pass@1": [
+            0.7,
+            0.725
+          ],
+          "pass^3": [
+            0.5625,
+            0.5625
+          ],
+          "pass@3": [
+            0.825,
+            0.9
+          ]
+        },
+        "delivered_and_verified_by_fraction": {
+          "0.25": 26,
+          "0.5": 27,
+          "1": 28
+        },
+        "meter": {
+          "cache_write": 232278,
+          "cached": 1786113,
+          "denied": 0,
+          "first_uncached": 10203,
+          "input": 2019414,
+          "later_uncached": 223098,
+          "output": 126299,
+          "proposed_tools": 339,
+          "reasoning": 65448,
+          "requests": 341,
+          "uncached": 233301
+        },
+        "estimated_usd": 0.11014768,
+        "per_attempt_usd": 0.002824299487179487,
+        "per_success_usd": 0.003933845714285714,
+        "per_success_uncached": 8332.17857142857
+      },
+      "pi": {
+        "attempts": 39,
+        "successful": 31,
+        "maximum_with_pending": 32,
+        "mechanical_bounds": {
+          "pass@1": [
+            0.775,
+            0.8
+          ],
+          "pass^3": [
+            0.675,
+            0.675
+          ],
+          "pass@3": [
+            0.9,
+            0.9375
+          ]
+        },
+        "delivered_and_verified_by_fraction": {
+          "0.25": 29,
+          "0.5": 30,
+          "1": 31
+        },
+        "meter": {
+          "cache_write": 213942,
+          "cached": 882611,
+          "denied": 0,
+          "first_uncached": 21365,
+          "input": 1097369,
+          "later_uncached": 193393,
+          "output": 80839,
+          "proposed_tools": 292,
+          "reasoning": 38143,
+          "requests": 272,
+          "uncached": 214758
+        },
+        "estimated_usd": 0.07606996,
+        "per_attempt_usd": 0.001950511794871795,
+        "per_success_usd": 0.002453869677419355,
+        "per_success_uncached": 6927.677419354839
+      },
+      "opencode": {
+        "attempts": 39,
+        "successful": 23,
+        "maximum_with_pending": 24,
+        "mechanical_bounds": {
+          "pass@1": [
+            0.575,
+            0.6
+          ],
+          "pass^3": [
+            0.5125,
+            0.5125
+          ],
+          "pass@3": [
+            0.625,
+            0.7
+          ]
+        },
+        "delivered_and_verified_by_fraction": {
+          "0.25": 23,
+          "0.5": 23,
+          "1": 23
+        },
+        "meter": {
+          "cache_write": 462239,
+          "cached": 3934145,
+          "denied": 0,
+          "first_uncached": 7641,
+          "input": 4397689,
+          "later_uncached": 455903,
+          "output": 141903,
+          "proposed_tools": 531,
+          "reasoning": 81834,
+          "requests": 435,
+          "uncached": 463544
+        },
+        "estimated_usd": 0.168203325,
+        "per_attempt_usd": 0.004312905769230769,
+        "per_success_usd": 0.00731318804347826,
+        "per_success_uncached": 20154.08695652174
+      }
+    },
+    "latency": {
+      "pi": {
+        "common": 27,
+        "covered_tasks": 7,
+        "p50": {
+          "orch_ms": 63015,
+          "peer_ms": 46354,
+          "ratio": 1.3594296069379126,
+          "sufficient": false
+        },
+        "p95": {
+          "orch_ms": 312946,
+          "peer_ms": 395957,
+          "ratio": 0.7903534979808413,
+          "sufficient": false
+        }
+      },
+      "opencode": {
+        "common": 21,
+        "covered_tasks": 5,
+        "p50": {
+          "orch_ms": 58550,
+          "peer_ms": 81120,
+          "ratio": 0.7217702169625246,
+          "sufficient": false
+        },
+        "p95": {
+          "orch_ms": 111608,
+          "peer_ms": 190231,
+          "ratio": 0.5866972260041738,
+          "sufficient": false
+        }
+      }
+    }
+  },
+  "pending_positions": 3,
+  "arms": {
+    "orch": {
+      "attempts": 39,
+      "tests": 38,
+      "timeout": 1,
+      "delivered": 38,
+      "all_tests_and_delivery": 28
+    },
+    "pi": {
+      "attempts": 39,
+      "tests": 38,
+      "timeout": 3,
+      "delivered": 36,
+      "all_tests_and_delivery": 31
+    },
+    "opencode": {
+      "attempts": 39,
+      "tests": 36,
+      "timeout": 4,
+      "delivered": 35,
+      "all_tests_and_delivery": 23
+    }
+  }
+}

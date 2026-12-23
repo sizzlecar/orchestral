@@ -517,3 +517,16 @@ ORCH_EVAL_SESSION_LIST="$session_list" cargo test --locked --offline \
 ```
 
 每次工具交互从当时可见的历史重建投影，并用完整记录检查恢复路径。每条成功的文件读取只计算一次。输出的 `content_bytes` 为全部读取正文的 UTF-8 字节数，`net_json_bytes_saved` 为被引用的分页结果在替换前后的序列化差值。两者分母不同。该结果不含后续模型请求重复携带的历史，也不表示命中缓存后的计费变化。
+
+### 首批三方结果和请求总账
+
+本机独立复核使用 `repair_receipts.py` 的私有输出及对应的公开汇总。Spark 侧用 [Harbor 复核脚本](../../orchestral-harbor/README.md)生成 `terminal-combined` 汇总。原始档案均留在评测侧。
+
+```sh
+umask 077
+python3 -B b_progress.py "$private_checks" ../reports/2026-12-23-b-local-checked.json \
+  ../reports/2026-12-23-terminal-combined.json "$new_b_report"
+python3 -B stage_meter.py "$private_roots" "$new_meter_report"
+```
+
+`private_roots` 为私有 JSON 对象。键为 `A`、`B_local`、`B_terminal`、`D`，值分别是对应档案根目录绝对路径的数组。A 放入原始和补跑两批，B 本机放入中断、续跑和修复补跑三批，终端放入原始和补跑两批，D 放入早期作废、空间故障、恢复及续跑四批。保留原始目录层级和每轮计量文件。仅允许同组不同归档有内容一致的同一请求副本。复算脚本按冻结报告核对总量与估算金额，缺失回执的预留单列。各批原始账本、限额、工作区、模型设置仍分别由各批复核脚本校验。
