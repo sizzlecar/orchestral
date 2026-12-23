@@ -410,6 +410,10 @@ reaching that window leaves the process running and returns its session ID.
 New Steer input can yield either wait without stopping or
 replaying the process, so the Agent can consider the instruction alongside the collected output.
 
+In output mode, a result without exit status includes `output_wait_ms`, the elapsed milliseconds
+for this observation. A pause in output can end even a long wait early. To check the exit code,
+poll the same session with `write_stdin`, set `wait_mode: "completion"` and omit `chars`.
+
 ### Output allowance and execution order
 
 The CLI, TUI, and `serve` share the `tools.max_inline_output_bytes` setting. A larger byte allowance

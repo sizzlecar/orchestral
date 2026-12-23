@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 6,
+        "exec" => 7,
         "text-search" => 5,
         "file-read" => 3,
         "mutation" | "patch-with-parents" => 2,
@@ -183,6 +183,7 @@ fn valid_exec(output: &Value) -> bool {
         ],
         &[
             ("session_id", unsigned),
+            ("output_wait_ms", unsigned),
             ("exit_code", integer),
             ("stdout_continued", Value::is_boolean),
         ],
@@ -191,6 +192,7 @@ fn valid_exec(output: &Value) -> bool {
     }
     let alive = output["alive"] == true;
     alive == output.get("session_id").is_some()
+        && (alive || output.get("output_wait_ms").is_none())
         && !(alive && output.get("exit_code").is_some())
         && output["truncated"].as_bool() == Some(output["dropped_bytes"].as_u64().unwrap() > 0)
 }
@@ -198,9 +200,15 @@ fn valid_exec(output: &Value) -> bool {
 // Give the model a complete exit poll. Leaving out the duration often
 // carries a short yield from the previous command into every subsequent
 // poll. The executor still honors shorter requested waits and Host bounds.
-fn wait_hint(session: &Value) -> String {
+fn wait_hint(output: &Value) -> String {
+    let session = &output["session_id"];
+    let mode = if output.get("output_wait_ms").is_some() {
+        "Output mode can return on a pause. "
+    } else {
+        ""
+    };
     format!(
-        r#"For exit use write_stdin({{"session_id":{session},"wait_mode":"completion","yield_time_ms":60000}}). Returns sooner on exit."#
+        r#"{mode}For exit use write_stdin({{"session_id":{session},"wait_mode":"completion","yield_time_ms":60000}}). Returns sooner on exit."#
     )
 }
 
@@ -275,11 +283,14 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
         format!(
             "session_id={} running. {} This artifact is a snapshot.",
             output["session_id"],
-            wait_hint(&output["session_id"])
+            wait_hint(output)
         )
     } else {
         format!("exit_code={}.", output["exit_code"].as_i64()?)
     };
+    if let Some(ms) = output.get("output_wait_ms") {
+        summary.push_str(&format!(" Waited {ms} ms."));
+    }
     if output["truncated"] == true {
         summary.push_str(&format!(" Dropped {} bytes.", output["dropped_bytes"]));
     }
@@ -332,7 +343,8 @@ pub(super) fn exec(output: &Value) -> Value {
         &["stdout", "stderr", "exit_code", "stdout_continued"],
     );
     if alive {
-        view.insert("next".to_owned(), wait_hint(&output["session_id"]).into());
+        view.insert("next".to_owned(), wait_hint(output).into());
+        view.extend(select(output, &["output_wait_ms"]));
     }
     if let Some(notice) = test_notice(output) {
         view.insert("test_notice".to_owned(), json!(notice));

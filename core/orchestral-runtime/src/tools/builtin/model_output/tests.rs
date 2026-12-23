@@ -158,7 +158,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v6"
+        "orchestral.builtin-exec-model-output/v7"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -212,6 +212,21 @@ fn builtin_model_exec_keeps_streams_exit_and_polling_facts() {
     assert!(summary.starts_with("session_id=17 running."));
     assert!(summary.contains(next));
     assert!(summary.contains("write_stdin") && summary.contains("Dropped 1024 bytes"));
+    let mut progress = running.clone();
+    progress["output_wait_ms"] = json!(58);
+    assert_eq!(exec(&progress)["output_wait_ms"], 58);
+    let summary = exec_summary(&progress, 512).unwrap();
+    assert!(summary.contains("pause") && summary.contains("Waited 58 ms"));
+    assert!(summary.contains("completion") && summary.contains("Dropped 1024 bytes"));
+    for mut bad in [output.clone(), running.clone()] {
+        bad["output_wait_ms"] = if bad["alive"] == true {
+            json!(-1)
+        } else {
+            json!(10)
+        };
+        assert_eq!(exec(&bad), bad);
+        assert!(exec_summary(&bad, 512).is_none());
+    }
     let mut failure = output.clone();
     failure["exit_code"] = json!(1);
     assert_eq!(exec(&failure), failure);
