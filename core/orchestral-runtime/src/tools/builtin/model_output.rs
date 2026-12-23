@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 8,
+        "exec" => 9,
         "text-search" => 7,
         "file-read" => 4,
         "mutation" | "patch-with-parents" => 2,
@@ -348,6 +348,43 @@ fn before_numbered_run(
     Some((quote, new_start))
 }
 
+// A failing test command can finish another suite successfully first. Only
+// trade an incomplete leading line in the tail for a literal count excerpt.
+// Keep every full line, including the final failure, and never sum suites.
+fn earlier_suite(text: &str, start: usize, budget: usize) -> Option<(String, usize)> {
+    if start == 0 || text.len() > 1024 * 1024 || text[..start].ends_with('\n') {
+        return None;
+    }
+    let next = start + text[start..].find('\n')? + 1;
+    let tail = &text[next..];
+    let mut visible = tail.trim_end().lines();
+    visible.next_back()?.strip_prefix("test result: FAILED. ")?;
+    if visible.any(|line| line.starts_with("test result: ")) {
+        return None;
+    }
+    let mut earlier = None;
+    for line in text[..next]
+        .lines()
+        .filter(|s| s.starts_with("test result: "))
+    {
+        let counts = line
+            .strip_prefix("test result: ok. ")?
+            .split_once(" ignored;")?
+            .0;
+        let (passed, ignored) = counts.split_once(" passed; 0 failed; ")?;
+        for count in [passed, ignored] {
+            if count.parse::<u64>().ok()?.to_string() != count {
+                return None;
+            }
+        }
+        if passed != "0" && earlier.replace(counts).is_some() {
+            return None;
+        }
+    }
+    let quote = format!(" earlier stdout: \"{} ignored\"", earlier?);
+    (quote.len() + tail.escape_debug().count() <= budget).then_some((quote, next))
+}
+
 /// Put process metadata first so even a short preview can distinguish a live
 /// session from a finished command. The stored bytes remain the original JSON.
 pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
@@ -398,6 +435,11 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
             if let Some((quote, cut)) = before_numbered_run(name, text, start, remaining) {
                 summary.push_str(&quote);
                 start = cut;
+            } else if name == "stdout" && output["stdout_continued"] != true {
+                if let Some((quote, cut)) = earlier_suite(text, start, remaining) {
+                    summary.push_str(&quote);
+                    start = cut;
+                }
             }
         }
         if start < text.len() {
