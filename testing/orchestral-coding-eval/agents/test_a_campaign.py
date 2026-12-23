@@ -111,6 +111,39 @@ class ACampaignTest(unittest.TestCase):
             )
             self.assertEqual(plan["cost_ratio_max"], 0.9)
 
+    def test_pending_exit_uses_two_originals_and_three_new_packages(self):
+        alternate = a_campaign.HERE.parent / "development/pending-exit.json"
+        prior = {
+            t["id"]: t
+            for path in [a_campaign.CATALOG, *alternate.parent.glob("*.json")]
+            if path != alternate
+            for t in json.loads(path.read_text())["tasks"]
+        }
+        tasks = json.loads(alternate.read_text())["tasks"]
+        for t in tasks[:2]:
+            self.assertEqual(t, prior[t["id"]])
+        self.assertFalse(set(prior).intersection(t["id"] for t in tasks[2:]))
+        self.assertEqual(len({t["checks"][0]["package"] for t in tasks[2:]}), 3)
+        with self.assertRaises(ValueError):
+            design(self.runner, self.current, self.old, pending_exit=True)
+        with (
+            patch.object(a_campaign, "CATALOG", alternate),
+            patch.object(a_campaign, "SUITE", a_campaign.SUITES[sha(alternate)]),
+        ):
+            with self.assertRaises(ValueError):
+                design(self.runner, self.current, None, pending_exit=True)
+            with self.assertRaises(ValueError):
+                design(
+                    self.runner, self.current, self.old, pending_exit=True, launch=True
+                )
+            panel = design(self.runner, self.current, self.old, pending_exit=True)
+            self.assertEqual(panel["original"], panel["tasks"][:2])
+            self.assertEqual(panel["transfer"], panel["tasks"][2:])
+            self.assertEqual(
+                (len(set(map(tuple, panel["order"]))), panel["max_requests"]),
+                (100, 1200),
+            )
+
     def test_no_calls_after_drift_or_on_reusing_a_ledger(self):
         plan = design(self.runner, self.current, self.old)
         live = self.root / "registration"

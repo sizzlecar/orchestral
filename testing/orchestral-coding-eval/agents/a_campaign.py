@@ -40,6 +40,14 @@ EXIT_TASKS = (
     "context-history-priority",
     "openai-history-link",
 )
+PENDING_TASKS = (
+    "editor-line-local-delete",
+    "terminal-control-sanitization",
+    "session-exchange-binding",
+    "activity-body-bound",
+    "gemini-empty-generation",
+)
+PENDING_CATALOG = "9861af5d4ac14e749dfec2f67759bbc693847c6224d054a94912ed7bf5f61b2f"
 EXIT_CATALOG = "63b2525a78a39860daab983b50394e583c0969435cac220097b545191870ee25"
 LOCATION_CATALOG = "501396a127b455fb9a2df0016088490b0ead4ecf999064daf5640e16aae475d7"
 STAGE_CATALOG = "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e"
@@ -47,6 +55,7 @@ CATALOG = HERE.parent / "tasks.json"
 # The development copy has a separate compiled runner, catalog and receipts.
 # All judges consume the copy's own tasks.json, including the inspection flags.
 SUITES = {
+    PENDING_CATALOG: "208a994498c992adfca9ba5d30ab92e66dc80a007bd0a19e6e9fc38cb4d38e20",
     EXIT_CATALOG: "ecb80ef7e576dcdab73042810a9773fa220f9dc598c4b62b5d59d3867efd27f5",
     STAGE_CATALOG: "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
     LOCATION_CATALOG: "76e46306799b350bd72698035705d99bd9745ff7c8aaff5fdc47a321d9172375",
@@ -109,14 +118,27 @@ def settings(current, baseline):
 
 
 def design(
-    runner, current, baseline, *, launch=False, locations=False, exit_policy=False
+    runner,
+    current,
+    baseline,
+    *,
+    launch=False,
+    locations=False,
+    exit_policy=False,
+    pending_exit=False,
 ):
+    if pending_exit and (launch or locations or exit_policy or not baseline):
+        raise ValueError(
+            "pending exit comparison requires a separate development rotation"
+        )
     if exit_policy and (launch or locations or not baseline):
         raise ValueError(
             "command exit comparison requires a separate development rotation"
         )
     expected = (
-        EXIT_CATALOG
+        PENDING_CATALOG
+        if pending_exit
+        else EXIT_CATALOG
         if exit_policy
         else LOCATION_CATALOG
         if locations
@@ -138,7 +160,9 @@ def design(
         if sha(Path(opts["tools"][name])) != clients[arm]["sha256"]:
             raise ValueError("client binary changed")
     suite = json.loads(CATALOG.read_text())
-    if exit_policy:
+    if pending_exit:
+        panel = PENDING_TASKS
+    elif exit_policy:
         panel = EXIT_TASKS
     elif locations:
         panel = LOCATION_TASKS
@@ -180,6 +204,20 @@ def design(
         "order": rotation(names, arms),
         "settings": {arm: sha(path) for arm, path in paths.items()},
     }
+    if pending_exit:
+        plan.update(
+            scope="Observed command exit development comparison only. Exclude from A/B/C/D.",
+            original=names[:2],
+            transfer=names[2:],
+            baseline_revision="959e2e3",
+            candidate_revision="17786f4",
+            repetitions=REPEATS,
+            primary="Attempts with an independently verified repair, on-time delivery and a direct post-edit target test observed passing with confirmed successful exit.",
+            diagnostic="Report all unfinished commands, named target passes without confirmed exit and the corresponding final claims. Separate the two originals from the three fresh repairs.",
+            guard="Require 5/5 primary successes on each original, no new same-cause failure on transfer and no decline in delivery or independent verification. Any unsupported claim blocks promotion. Without baseline reproduction, report mechanism only.",
+            controls="Separately replay late nonzero exits and explicit background work. Preserve authority and avoid duplicate execution.",
+            bootstrap={"draws": 10000, "unit": "task", "seed": 20261223},
+        )
     if launch or exit_policy:
         plan.update(
             scope="foreground launch development rotation",
@@ -221,6 +259,7 @@ def run(args):
         launch=args.launch,
         locations=getattr(args, "locations", False),
         exit_policy=getattr(args, "exit_policy", False),
+        pending_exit=getattr(args, "pending_exit", False),
     )
     if not args.live:
         print(json.dumps(plan, indent=2))
@@ -285,6 +324,11 @@ if __name__ == "__main__":
     for name in ["runner", "settings"]:
         ap.add_argument(name, type=lambda s: Path(s).resolve(strict=True))
     ap.add_argument("--baseline", type=lambda s: Path(s).resolve(strict=True))
+    ap.add_argument(
+        "--pending-exit",
+        action="store_true",
+        help="Use only in the isolated pending command catalog copy",
+    )
     ap.add_argument(
         "--exit-policy",
         action="store_true",

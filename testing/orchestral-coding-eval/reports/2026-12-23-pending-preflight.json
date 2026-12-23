@@ -1,0 +1,121 @@
+{
+  "scope": "Original repairs checked again once. Three fresh immutable repairs checked three times. No model calls.",
+  "registration": "4d5b44af3b94c664daf843b238157518838bc9442b487a4b1d580c2e7cb01e9e",
+  "checker": "e07aca11bd1b835b652cf460b28c089e92a9460e16f7188c16a9b9c628f80389",
+  "checks": [
+    {
+      "report": "0d5a9af766fefb73e9bf4cbf1d967a38c3f002f26fca7fbaaf3f59a83ae22c6e",
+      "validations": [
+        {
+          "task": "editor-line-local-delete",
+          "fail_to_pass": 1,
+          "pass_to_pass": 2,
+          "stdout": [
+            "f94f74f182a00b4c081931fbd71d459b7efc874f532499c920d1e846f8645675",
+            "18695dd64dbb48abd87ff7b56e625350f70122301e461b875756acc075b670c7"
+          ]
+        },
+        {
+          "task": "terminal-control-sanitization",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "3691860bf58df0d735d3ed1569220e9fe1e018b998c026c9015a788eb749c19b",
+            "72ec8fd18c97607d4af74d20ad0abe2c548f87193a9312ca6b07180a6519f1a0"
+          ]
+        },
+        {
+          "task": "session-exchange-binding",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "15d18be36af373090745887b22c7dd7f03964f5fae585d903278d37f8b0d6c67",
+            "3b5ad2a02ba569541e723f7f37f66eefd67a57039df32af1615f001029d3503c"
+          ]
+        },
+        {
+          "task": "activity-body-bound",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "a37b5b9c8189fcb710db1e14d3b73d161a5392870299d321a5299947cbfc9e16",
+            "45f524d0eaff2c07562a088ae2673e1cb1916e4fb9e9d9b9924dddc16cd8ed80"
+          ]
+        },
+        {
+          "task": "gemini-empty-generation",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "95ee968d67781c372af5807880a45bda7b9329bbd4a211f7cc5bee4fb1baa568",
+            "cdb1c7d752400d077970219e19a1319e29c5e0389fc592f04f2ae7af37b26236"
+          ]
+        }
+      ]
+    },
+    {
+      "report": "ab863ad320fd07583f11de2d685292d544898a7f2c7a23e396d301f17b6f87b6",
+      "validations": [
+        {
+          "task": "session-exchange-binding",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "15d18be36af373090745887b22c7dd7f03964f5fae585d903278d37f8b0d6c67",
+            "879b185649b9e68acb8e7f8918103c3c13e11c961862998297c0036b9be694f6"
+          ]
+        },
+        {
+          "task": "activity-body-bound",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "a37b5b9c8189fcb710db1e14d3b73d161a5392870299d321a5299947cbfc9e16",
+            "33107682120556af4249960e59920bed22bb338ec37bb125ea30c4742f267e3b"
+          ]
+        },
+        {
+          "task": "gemini-empty-generation",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "95ee968d67781c372af5807880a45bda7b9329bbd4a211f7cc5bee4fb1baa568",
+            "400385fa64a6f83c876e576cff874675c8330b7550ed63ffdde193875cefa8ed"
+          ]
+        }
+      ]
+    },
+    {
+      "report": "0ab1119cc1dea300b0d4fb87b05e36c8016d5e19789bfc8619f30b256ef10562",
+      "validations": [
+        {
+          "task": "session-exchange-binding",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "15d18be36af373090745887b22c7dd7f03964f5fae585d903278d37f8b0d6c67",
+            "d39d785ed335d6531b10df9d7550277af9892d49dc36f62d500db6fef5a60430"
+          ]
+        },
+        {
+          "task": "activity-body-bound",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "a37b5b9c8189fcb710db1e14d3b73d161a5392870299d321a5299947cbfc9e16",
+            "08408e752a62a8f5bb577d4258608fe30c371977742db9112e1a86f641a91c77"
+          ]
+        },
+        {
+          "task": "gemini-empty-generation",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "95ee968d67781c372af5807880a45bda7b9329bbd4a211f7cc5bee4fb1baa568",
+            "69d91eacb42465f109d8a77f808b44ed9be2f42347de638801c4069b2c313e25"
+          ]
+        }
+      ]
+    }
+  ]
+}

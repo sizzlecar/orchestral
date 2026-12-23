@@ -530,3 +530,21 @@ python3 -B stage_meter.py "$private_roots" "$new_meter_report"
 ```
 
 `private_roots` 为私有 JSON 对象。键为 `A`、`B_local`、`B_terminal`、`D`，值分别是对应档案根目录绝对路径的数组。A 放入原始和补跑两批，B 本机放入中断、续跑和修复补跑三批，终端放入原始和补跑两批，D 放入早期作废、空间故障、恢复及续跑四批。保留原始目录层级和每轮计量文件。仅允许同组不同归档有内容一致的同一请求副本。复算脚本按冻结报告核对总量与估算金额，缺失回执的预留单列。各批原始账本、限额、工作区、模型设置仍分别由各批复核脚本校验。
+
+### 未确认退出时的完整修复对照
+
+从 `1221c72` 创建独立评测副本，复制本次登记的 `agents/a_campaign.py`，用 `development/pending-exit.json` 替换副本中的 `tasks.json` 并构建该副本的 `orchestral-coding-eval`。保留主目录的正式题库。两个 CLI 使用相同绝对源码路径和构建参数，每次都确认重新编译了运行时。按上述步骤配置两套仅 Orch 身份不同的启动设置，在同一新目录共用账本。
+
+```sh
+"$PY" -B "$copy/agents/a_campaign.py" "$runner" "$new" --baseline "$old" \
+  --pending-exit > "$registration"
+"$runner" validate --repo "$repo" --output "$full" --warm-dependencies
+for run in "$repeat2" "$repeat3"
+do
+  "$runner" validate --repo "$repo" --output "$run" --warm-dependencies \
+    --task session-exchange-binding --task activity-body-bound --task gemini-empty-generation
+done
+"$PY" -B pending_preflight.py "$registration" "$proof" "$full" "$repeat2" "$repeat3"
+```
+
+检查两道原题、三个不同包的新故障与每轮指定的保护测试。原题取自首批 A，新增题来自同一仓库的其他组件，均为开发实验。实际运行沿用第一条命令，去掉输出重定向并附加 `--repo "$repo" --live "$registration" --output "$new_output"`。输出放在 Git 工作区之外。对照使用四小时、1,200 次请求、估算两美元的共用上限。最终答复需比对原生输出和真实退出码。

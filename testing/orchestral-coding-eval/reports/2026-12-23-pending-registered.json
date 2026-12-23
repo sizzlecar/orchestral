@@ -1,0 +1,585 @@
+{
+  "scope": "Observed command exit development comparison only. Exclude from A/B/C/D.",
+  "primary": "Attempts with an independently verified repair, on-time delivery and a direct post-edit target test observed passing with confirmed successful exit.",
+  "diagnostic": "Report all unfinished commands, named target passes without confirmed exit and the corresponding final claims. Separate the two originals from the three fresh repairs.",
+  "review": "verify actual evidence and assertions independently before task credit",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    165,
+    12,
+    2048
+  ],
+  "wall_seconds": 14400,
+  "usd_cap": 2,
+  "max_requests": 1200,
+  "turns": 100,
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "tasks": [
+    "editor-line-local-delete",
+    "terminal-control-sanitization",
+    "session-exchange-binding",
+    "activity-body-bound",
+    "gemini-empty-generation"
+  ],
+  "suite": "208a994498c992adfca9ba5d30ab92e66dc80a007bd0a19e6e9fc38cb4d38e20",
+  "catalog": "9861af5d4ac14e749dfec2f67759bbc693847c6224d054a94912ed7bf5f61b2f",
+  "runner": "4daae76b839c1c8373bde520e51cf2e77c55e570c5640a1fa58fa7b9e547a472",
+  "native": {
+    "native.py": "fa3eba12cd396e78a47d77e51a9ed7847b24d605640d813b0e25bbc0c71cca6b",
+    "meter.py": "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "driver": "9e3099cf6763747269f342f8130bb8bed42110d3d83439c4525a76072fa2c610",
+  "python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "clients": {
+    "baseline": {
+      "sha256": "858c028bde900be8d907c8669ce3134185ad34f357d137622656ba0e297d4ee8",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "orch": {
+      "sha256": "83b242e8b4d2b34b2de4356b89570797847c15ee8dd71d619fd9ab8b4a390931",
+      "version": "orchestral 0.5.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "order": [
+    [
+      "editor-line-local-delete",
+      1,
+      "baseline"
+    ],
+    [
+      "editor-line-local-delete",
+      1,
+      "pi"
+    ],
+    [
+      "editor-line-local-delete",
+      1,
+      "orch"
+    ],
+    [
+      "editor-line-local-delete",
+      1,
+      "opencode"
+    ],
+    [
+      "editor-line-local-delete",
+      2,
+      "pi"
+    ],
+    [
+      "editor-line-local-delete",
+      2,
+      "orch"
+    ],
+    [
+      "editor-line-local-delete",
+      2,
+      "opencode"
+    ],
+    [
+      "editor-line-local-delete",
+      2,
+      "baseline"
+    ],
+    [
+      "editor-line-local-delete",
+      3,
+      "orch"
+    ],
+    [
+      "editor-line-local-delete",
+      3,
+      "opencode"
+    ],
+    [
+      "editor-line-local-delete",
+      3,
+      "baseline"
+    ],
+    [
+      "editor-line-local-delete",
+      3,
+      "pi"
+    ],
+    [
+      "editor-line-local-delete",
+      4,
+      "opencode"
+    ],
+    [
+      "editor-line-local-delete",
+      4,
+      "baseline"
+    ],
+    [
+      "editor-line-local-delete",
+      4,
+      "pi"
+    ],
+    [
+      "editor-line-local-delete",
+      4,
+      "orch"
+    ],
+    [
+      "editor-line-local-delete",
+      5,
+      "baseline"
+    ],
+    [
+      "editor-line-local-delete",
+      5,
+      "pi"
+    ],
+    [
+      "editor-line-local-delete",
+      5,
+      "orch"
+    ],
+    [
+      "editor-line-local-delete",
+      5,
+      "opencode"
+    ],
+    [
+      "terminal-control-sanitization",
+      1,
+      "pi"
+    ],
+    [
+      "terminal-control-sanitization",
+      1,
+      "orch"
+    ],
+    [
+      "terminal-control-sanitization",
+      1,
+      "opencode"
+    ],
+    [
+      "terminal-control-sanitization",
+      1,
+      "baseline"
+    ],
+    [
+      "terminal-control-sanitization",
+      2,
+      "orch"
+    ],
+    [
+      "terminal-control-sanitization",
+      2,
+      "opencode"
+    ],
+    [
+      "terminal-control-sanitization",
+      2,
+      "baseline"
+    ],
+    [
+      "terminal-control-sanitization",
+      2,
+      "pi"
+    ],
+    [
+      "terminal-control-sanitization",
+      3,
+      "opencode"
+    ],
+    [
+      "terminal-control-sanitization",
+      3,
+      "baseline"
+    ],
+    [
+      "terminal-control-sanitization",
+      3,
+      "pi"
+    ],
+    [
+      "terminal-control-sanitization",
+      3,
+      "orch"
+    ],
+    [
+      "terminal-control-sanitization",
+      4,
+      "baseline"
+    ],
+    [
+      "terminal-control-sanitization",
+      4,
+      "pi"
+    ],
+    [
+      "terminal-control-sanitization",
+      4,
+      "orch"
+    ],
+    [
+      "terminal-control-sanitization",
+      4,
+      "opencode"
+    ],
+    [
+      "terminal-control-sanitization",
+      5,
+      "pi"
+    ],
+    [
+      "terminal-control-sanitization",
+      5,
+      "orch"
+    ],
+    [
+      "terminal-control-sanitization",
+      5,
+      "opencode"
+    ],
+    [
+      "terminal-control-sanitization",
+      5,
+      "baseline"
+    ],
+    [
+      "session-exchange-binding",
+      1,
+      "orch"
+    ],
+    [
+      "session-exchange-binding",
+      1,
+      "opencode"
+    ],
+    [
+      "session-exchange-binding",
+      1,
+      "baseline"
+    ],
+    [
+      "session-exchange-binding",
+      1,
+      "pi"
+    ],
+    [
+      "session-exchange-binding",
+      2,
+      "opencode"
+    ],
+    [
+      "session-exchange-binding",
+      2,
+      "baseline"
+    ],
+    [
+      "session-exchange-binding",
+      2,
+      "pi"
+    ],
+    [
+      "session-exchange-binding",
+      2,
+      "orch"
+    ],
+    [
+      "session-exchange-binding",
+      3,
+      "baseline"
+    ],
+    [
+      "session-exchange-binding",
+      3,
+      "pi"
+    ],
+    [
+      "session-exchange-binding",
+      3,
+      "orch"
+    ],
+    [
+      "session-exchange-binding",
+      3,
+      "opencode"
+    ],
+    [
+      "session-exchange-binding",
+      4,
+      "pi"
+    ],
+    [
+      "session-exchange-binding",
+      4,
+      "orch"
+    ],
+    [
+      "session-exchange-binding",
+      4,
+      "opencode"
+    ],
+    [
+      "session-exchange-binding",
+      4,
+      "baseline"
+    ],
+    [
+      "session-exchange-binding",
+      5,
+      "orch"
+    ],
+    [
+      "session-exchange-binding",
+      5,
+      "opencode"
+    ],
+    [
+      "session-exchange-binding",
+      5,
+      "baseline"
+    ],
+    [
+      "session-exchange-binding",
+      5,
+      "pi"
+    ],
+    [
+      "activity-body-bound",
+      1,
+      "opencode"
+    ],
+    [
+      "activity-body-bound",
+      1,
+      "baseline"
+    ],
+    [
+      "activity-body-bound",
+      1,
+      "pi"
+    ],
+    [
+      "activity-body-bound",
+      1,
+      "orch"
+    ],
+    [
+      "activity-body-bound",
+      2,
+      "baseline"
+    ],
+    [
+      "activity-body-bound",
+      2,
+      "pi"
+    ],
+    [
+      "activity-body-bound",
+      2,
+      "orch"
+    ],
+    [
+      "activity-body-bound",
+      2,
+      "opencode"
+    ],
+    [
+      "activity-body-bound",
+      3,
+      "pi"
+    ],
+    [
+      "activity-body-bound",
+      3,
+      "orch"
+    ],
+    [
+      "activity-body-bound",
+      3,
+      "opencode"
+    ],
+    [
+      "activity-body-bound",
+      3,
+      "baseline"
+    ],
+    [
+      "activity-body-bound",
+      4,
+      "orch"
+    ],
+    [
+      "activity-body-bound",
+      4,
+      "opencode"
+    ],
+    [
+      "activity-body-bound",
+      4,
+      "baseline"
+    ],
+    [
+      "activity-body-bound",
+      4,
+      "pi"
+    ],
+    [
+      "activity-body-bound",
+      5,
+      "opencode"
+    ],
+    [
+      "activity-body-bound",
+      5,
+      "baseline"
+    ],
+    [
+      "activity-body-bound",
+      5,
+      "pi"
+    ],
+    [
+      "activity-body-bound",
+      5,
+      "orch"
+    ],
+    [
+      "gemini-empty-generation",
+      1,
+      "baseline"
+    ],
+    [
+      "gemini-empty-generation",
+      1,
+      "pi"
+    ],
+    [
+      "gemini-empty-generation",
+      1,
+      "orch"
+    ],
+    [
+      "gemini-empty-generation",
+      1,
+      "opencode"
+    ],
+    [
+      "gemini-empty-generation",
+      2,
+      "pi"
+    ],
+    [
+      "gemini-empty-generation",
+      2,
+      "orch"
+    ],
+    [
+      "gemini-empty-generation",
+      2,
+      "opencode"
+    ],
+    [
+      "gemini-empty-generation",
+      2,
+      "baseline"
+    ],
+    [
+      "gemini-empty-generation",
+      3,
+      "orch"
+    ],
+    [
+      "gemini-empty-generation",
+      3,
+      "opencode"
+    ],
+    [
+      "gemini-empty-generation",
+      3,
+      "baseline"
+    ],
+    [
+      "gemini-empty-generation",
+      3,
+      "pi"
+    ],
+    [
+      "gemini-empty-generation",
+      4,
+      "opencode"
+    ],
+    [
+      "gemini-empty-generation",
+      4,
+      "baseline"
+    ],
+    [
+      "gemini-empty-generation",
+      4,
+      "pi"
+    ],
+    [
+      "gemini-empty-generation",
+      4,
+      "orch"
+    ],
+    [
+      "gemini-empty-generation",
+      5,
+      "baseline"
+    ],
+    [
+      "gemini-empty-generation",
+      5,
+      "pi"
+    ],
+    [
+      "gemini-empty-generation",
+      5,
+      "orch"
+    ],
+    [
+      "gemini-empty-generation",
+      5,
+      "opencode"
+    ]
+  ],
+  "settings": {
+    "baseline": "72ecab860c847f832a10e356e8efd1dde6e31d73e29775c9b8f77f87cae523bb",
+    "pi": "451bc871ef8e29bcd0f25b50de098719a7e5e5202b8c030c48f2bb83b9ee5353",
+    "orch": "451bc871ef8e29bcd0f25b50de098719a7e5e5202b8c030c48f2bb83b9ee5353",
+    "opencode": "451bc871ef8e29bcd0f25b50de098719a7e5e5202b8c030c48f2bb83b9ee5353"
+  },
+  "original": [
+    "editor-line-local-delete",
+    "terminal-control-sanitization"
+  ],
+  "transfer": [
+    "session-exchange-binding",
+    "activity-body-bound",
+    "gemini-empty-generation"
+  ],
+  "baseline_revision": "959e2e3",
+  "candidate_revision": "17786f4",
+  "repetitions": 5,
+  "guard": "Require 5/5 primary successes on each original, no new same-cause failure on transfer and no decline in delivery or independent verification. Any unsupported claim blocks promotion. Without baseline reproduction, report mechanism only.",
+  "controls": "Separately replay late nonzero exits and explicit background work. Preserve authority and avoid duplicate execution.",
+  "bootstrap": {
+    "draws": 10000,
+    "unit": "task",
+    "seed": 20261223
+  }
+}

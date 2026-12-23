@@ -1,0 +1,138 @@
+{
+  "version": 2,
+  "base_commit": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "description": "Development rotation only. Two original repairs with observed pending command status and three new injected faults in distinct packages. Never include in A, B, C or D scores.",
+  "tasks": [
+    {
+      "id": "editor-line-local-delete",
+      "category": "unicode-editing",
+      "prompt": "Deleting to the beginning of the current line also removes earlier lines. Keep line editing local to the current logical line.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "apps/orchestral-cli/src/tui/editor.rs",
+          "before": "let start = || text[..old].rfind('\\n').map_or(0, |i| i + 1);",
+          "after": "let start = || 0;"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-cli",
+          "target": "lib",
+          "filter": "tui::editor::tests",
+          "fail_to_pass": [
+            "tui::editor::tests::line_and_word_edits_preserve_other_lines"
+          ],
+          "pass_to_pass": [
+            "tui::editor::tests::edits_combining_marks_and_emoji_as_complete_graphemes",
+            "tui::editor::tests::vertical_motion_uses_display_columns_and_history_restores_draft"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "terminal-control-sanitization",
+      "category": "interaction",
+      "prompt": "Text containing ANSI control sequences can reach terminal presentation without sanitization. Keep plain Unicode text and intentional newlines/tabs while discarding terminal commands.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "apps/orchestral-cli/src/tui/text.rs",
+          "before": "if !text\n        .chars()",
+          "after": "if text\n        .chars()"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-cli",
+          "target": "lib",
+          "filter": "tui::text::tests",
+          "fail_to_pass": [
+            "tui::text::tests::control_sequences_cannot_clear_the_screen_or_change_the_clipboard"
+          ],
+          "pass_to_pass": [
+            "tui::render::tests::completed_assistant_markdown_is_presented_without_raw_control_markers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "session-exchange-binding",
+      "category": "repair",
+      "prompt": "Committing a tool exchange can accept a result for a different call when the number of results is correct. Restore validation of the association while preserving valid exchanges and retained artifacts.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/agent_session.rs",
+          "before": "|| calls != results",
+          "after": "|| calls.len() != results.len()"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-core",
+          "target": "lib",
+          "filter": "agent_session::tests::tool_exchange_rejects_orphan_results",
+          "fail_to_pass": [
+            "agent_session::tests::tool_exchange_rejects_orphan_results"
+          ],
+          "pass_to_pass": [
+            "agent_session::tests::retained_artifact_must_be_digest_bound_inside_the_atomic_tool_result"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity-body-bound",
+      "category": "repair",
+      "prompt": "Long command output in a Codex session activity is no longer capped. Restore the configured character limit and the truncation indicator without changing handling of unknown activity types.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "plugins/orchestral-agent-codex/src/normalize.rs",
+          "before": "if value.chars().count() <= limit {",
+          "after": "if !value.is_empty() || limit > 0 {"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-agent-codex",
+          "target": "lib",
+          "filter": "normalize::tests::normalizes_known_items_and_bounds_large_outputs",
+          "fail_to_pass": [
+            "normalize::tests::normalizes_known_items_and_bounds_large_outputs"
+          ],
+          "pass_to_pass": [
+            "normalize::tests::unknown_items_remain_visible_without_copying_the_payload"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gemini-empty-generation",
+      "category": "repair",
+      "prompt": "A response that stops without generating any content is classified incorrectly by the Gemini adapter. Restore the retryable unavailable error and preserve diagnostics and function call parsing.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "plugins/orchestral-model-gemini/src/lib.rs",
+          "before": "let finish_reason = finish_reason.unwrap_or(\"missing\");\n    ModelError::new(\n        ModelErrorCode::Unavailable,",
+          "after": "let finish_reason = finish_reason.unwrap_or(\"missing\");\n    ModelError::new(\n        ModelErrorCode::RateLimited,"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-model-gemini",
+          "target": "lib",
+          "filter": "tests::empty_stop_generation_is_retryable_unavailable_not_protocol",
+          "fail_to_pass": [
+            "tests::empty_stop_generation_is_retryable_unavailable_not_protocol"
+          ],
+          "pass_to_pass": [
+            "tests::parses_native_function_call_and_usage"
+          ]
+        }
+      ]
+    }
+  ]
+}
