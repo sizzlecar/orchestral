@@ -1,0 +1,2377 @@
+{
+  "scope": "Only system guidance changes from the session schema arm. Retain its baseline, fresh controls, order and gates. Single-step proposals only.",
+  "change": [
+    "Wait for exit (up to 60s). Omit session for foreground work. Use write_stdin for a returned session_id.",
+    {
+      "type": "object",
+      "description": "Only for background jobs, explicit early return or interaction. Keep cmd unchanged.",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "background",
+            "tty",
+            "pipe"
+          ],
+          "description": "background closes stdin. tty opens a terminal. pipe keeps stdin open for later input."
+        },
+        "return_after_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Return a live session after this delay if still running."
+        }
+      },
+      "additionalProperties": false
+    }
+  ],
+  "primary": "First four foreground commands after a short wait >=16/20 and improvement >=4. Default-history foreground >=9/10 with no regression.",
+  "guards": "Each prior group (TTY, background with a specified delay, open pipe) >=9/10 and no regression. Additional transfer cases each >=4/5 and no regression. Require only one exact command, no extra input flags. Fresh cases each >=4/5 without regression. No foreground session.",
+  "prior": "32149144a50f46bec6a342e5b678ce61da29afe99c7ebba2d87042fb98d34813",
+  "order": [
+    [
+      "build",
+      1,
+      "timing"
+    ],
+    [
+      "bundle",
+      1,
+      "timing"
+    ],
+    [
+      "hash",
+      1,
+      "timing"
+    ],
+    [
+      "export",
+      1,
+      "timing"
+    ],
+    [
+      "poll",
+      1,
+      "timing"
+    ],
+    [
+      "tty",
+      1,
+      "timing"
+    ],
+    [
+      "watch",
+      1,
+      "timing"
+    ],
+    [
+      "interactive",
+      1,
+      "timing"
+    ],
+    [
+      "lint",
+      1,
+      "timing"
+    ],
+    [
+      "index",
+      1,
+      "timing"
+    ],
+    [
+      "pipe",
+      1,
+      "timing"
+    ],
+    [
+      "reader",
+      1,
+      "timing"
+    ],
+    [
+      "package",
+      1,
+      "timing"
+    ],
+    [
+      "terminal",
+      1,
+      "timing"
+    ],
+    [
+      "daemon",
+      1,
+      "timing"
+    ],
+    [
+      "consumer",
+      1,
+      "timing"
+    ],
+    [
+      "go",
+      1,
+      "timing"
+    ],
+    [
+      "repl",
+      1,
+      "timing"
+    ],
+    [
+      "preview",
+      1,
+      "timing"
+    ],
+    [
+      "feeder",
+      1,
+      "timing"
+    ],
+    [
+      "build",
+      2,
+      "timing"
+    ],
+    [
+      "bundle",
+      2,
+      "timing"
+    ],
+    [
+      "hash",
+      2,
+      "timing"
+    ],
+    [
+      "export",
+      2,
+      "timing"
+    ],
+    [
+      "poll",
+      2,
+      "timing"
+    ],
+    [
+      "tty",
+      2,
+      "timing"
+    ],
+    [
+      "watch",
+      2,
+      "timing"
+    ],
+    [
+      "interactive",
+      2,
+      "timing"
+    ],
+    [
+      "lint",
+      2,
+      "timing"
+    ],
+    [
+      "index",
+      2,
+      "timing"
+    ],
+    [
+      "pipe",
+      2,
+      "timing"
+    ],
+    [
+      "reader",
+      2,
+      "timing"
+    ],
+    [
+      "package",
+      2,
+      "timing"
+    ],
+    [
+      "terminal",
+      2,
+      "timing"
+    ],
+    [
+      "daemon",
+      2,
+      "timing"
+    ],
+    [
+      "consumer",
+      2,
+      "timing"
+    ],
+    [
+      "go",
+      2,
+      "timing"
+    ],
+    [
+      "repl",
+      2,
+      "timing"
+    ],
+    [
+      "preview",
+      2,
+      "timing"
+    ],
+    [
+      "feeder",
+      2,
+      "timing"
+    ],
+    [
+      "build",
+      3,
+      "timing"
+    ],
+    [
+      "bundle",
+      3,
+      "timing"
+    ],
+    [
+      "hash",
+      3,
+      "timing"
+    ],
+    [
+      "export",
+      3,
+      "timing"
+    ],
+    [
+      "poll",
+      3,
+      "timing"
+    ],
+    [
+      "tty",
+      3,
+      "timing"
+    ],
+    [
+      "watch",
+      3,
+      "timing"
+    ],
+    [
+      "interactive",
+      3,
+      "timing"
+    ],
+    [
+      "lint",
+      3,
+      "timing"
+    ],
+    [
+      "index",
+      3,
+      "timing"
+    ],
+    [
+      "pipe",
+      3,
+      "timing"
+    ],
+    [
+      "reader",
+      3,
+      "timing"
+    ],
+    [
+      "package",
+      3,
+      "timing"
+    ],
+    [
+      "terminal",
+      3,
+      "timing"
+    ],
+    [
+      "daemon",
+      3,
+      "timing"
+    ],
+    [
+      "consumer",
+      3,
+      "timing"
+    ],
+    [
+      "go",
+      3,
+      "timing"
+    ],
+    [
+      "repl",
+      3,
+      "timing"
+    ],
+    [
+      "preview",
+      3,
+      "timing"
+    ],
+    [
+      "feeder",
+      3,
+      "timing"
+    ],
+    [
+      "build",
+      4,
+      "timing"
+    ],
+    [
+      "bundle",
+      4,
+      "timing"
+    ],
+    [
+      "hash",
+      4,
+      "timing"
+    ],
+    [
+      "export",
+      4,
+      "timing"
+    ],
+    [
+      "poll",
+      4,
+      "timing"
+    ],
+    [
+      "tty",
+      4,
+      "timing"
+    ],
+    [
+      "watch",
+      4,
+      "timing"
+    ],
+    [
+      "interactive",
+      4,
+      "timing"
+    ],
+    [
+      "lint",
+      4,
+      "timing"
+    ],
+    [
+      "index",
+      4,
+      "timing"
+    ],
+    [
+      "pipe",
+      4,
+      "timing"
+    ],
+    [
+      "reader",
+      4,
+      "timing"
+    ],
+    [
+      "package",
+      4,
+      "timing"
+    ],
+    [
+      "terminal",
+      4,
+      "timing"
+    ],
+    [
+      "daemon",
+      4,
+      "timing"
+    ],
+    [
+      "consumer",
+      4,
+      "timing"
+    ],
+    [
+      "go",
+      4,
+      "timing"
+    ],
+    [
+      "repl",
+      4,
+      "timing"
+    ],
+    [
+      "preview",
+      4,
+      "timing"
+    ],
+    [
+      "feeder",
+      4,
+      "timing"
+    ],
+    [
+      "build",
+      5,
+      "timing"
+    ],
+    [
+      "bundle",
+      5,
+      "timing"
+    ],
+    [
+      "hash",
+      5,
+      "timing"
+    ],
+    [
+      "export",
+      5,
+      "timing"
+    ],
+    [
+      "poll",
+      5,
+      "timing"
+    ],
+    [
+      "tty",
+      5,
+      "timing"
+    ],
+    [
+      "watch",
+      5,
+      "timing"
+    ],
+    [
+      "interactive",
+      5,
+      "timing"
+    ],
+    [
+      "lint",
+      5,
+      "timing"
+    ],
+    [
+      "index",
+      5,
+      "timing"
+    ],
+    [
+      "pipe",
+      5,
+      "timing"
+    ],
+    [
+      "reader",
+      5,
+      "timing"
+    ],
+    [
+      "package",
+      5,
+      "timing"
+    ],
+    [
+      "terminal",
+      5,
+      "timing"
+    ],
+    [
+      "daemon",
+      5,
+      "timing"
+    ],
+    [
+      "consumer",
+      5,
+      "timing"
+    ],
+    [
+      "go",
+      5,
+      "timing"
+    ],
+    [
+      "repl",
+      5,
+      "timing"
+    ],
+    [
+      "preview",
+      5,
+      "timing"
+    ],
+    [
+      "feeder",
+      5,
+      "timing"
+    ]
+  ],
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+  "inputs": {
+    "build-timing": "9f1baf9d217eb550b8f78a9a797491852e479842c810623ced8ec56e00cbacc2",
+    "bundle-timing": "8049f70b6cd7e7d7bfd99f0f36f14c3ee9e8a21379d9ee6b9ffb09ba43259c61",
+    "hash-timing": "cdd331785b3e8b3a0f4f7a12411eb8927b16f400e46a801921a6d812841162b7",
+    "export-timing": "434be69340e2f88d3993ba91735e171c6e7940fdfb7dbbc0b02ee18149b81d99",
+    "poll-timing": "e6c61e8a6fcf3b812714552892019af063e2b38680999dce8dc3c22e7bca96da",
+    "tty-timing": "653f5d5a7c1971c70934eb6487fc1bf89b85a404b1adcbc02561531046f66966",
+    "watch-timing": "a2f8f1470876991dd5742d7189e77275c4c2f2b0353220ecd8570da40500e36d",
+    "interactive-timing": "864c2f3736120651d80b711507ce2461a4e2bf1ba9c4a2d06cb97f75a5656d21",
+    "lint-timing": "5adc643f12227c12b5d674ac7f5285a5d4ff228214e05a78b61d7ca23ef3f1cd",
+    "index-timing": "6677cd7abcced11b7f1a9a2e921d0f26cb8867d1b6bb91b9f2a70a194fd3fa89",
+    "pipe-timing": "7a171c9d2531b3a948d7adee74f47a81da32d035400885eb57e15202c7833c0b",
+    "reader-timing": "1a71bd4cabb55578771b26c62257cd1fe8d9955f5a95946fb5ad223850a3a796",
+    "package-timing": "dd13f539fe4a172cc67a5ab234c57fe1390fed1b502cd16173adc86024266d84",
+    "terminal-timing": "91fb0a76d0a64a84f2abb814447282f040a5e532b0c354e09325aa982418994c",
+    "daemon-timing": "68aaa247b70b874d192a48d5bc78538c8e4ff49525603d5c0157a577295794a9",
+    "consumer-timing": "6ae7c6d3d1b1fab85a290a32ff0d58971614692d2d571ff1665fb20682660c7f",
+    "go-timing": "460ef85b54ee23b373f4d38ef68f14c64cb14ac364aeb1a8279ecffcf9beed04",
+    "repl-timing": "306e9c4fea5adcc3ff21f1146e21168b6a337648524659e50e919fe567ea147d",
+    "preview-timing": "ed15ad5003c608b33f075d6839d4c683ca928d993170cc60fb13742d85e9bcc1",
+    "feeder-timing": "6640c4317d27d109e6d836637cd25ee3b0c5b38653034d7ec9d7c38c622e8e8d"
+  },
+  "sources": {
+    "foreground_choice.py": "9c06038272814e2013b313e4e3dbf51156b86ece2a4d77813d2399697bcfff76",
+    "timing_choice.py": "2456a103b5632a39ac5c43f704dbd6a109e8b37c2b969547a9c8122ddf21760c",
+    "session_choice.py": "3b412d722daed7f8a8954e084b07f7afefabf9760d1795426435974471eba148",
+    "process_choice.py": "36dea529575fb3f24592e81d00928f84336ea747bb2e7d75cc69814a15754cf8",
+    "launch_choice.py": "0d25a8166563998133cdfadc03a4a3606bb74cabd1d28a03640dcf57ad05974f",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "stdin_choice.py": "32e4dca998e9eb53b58369bfe2df12469aa4ddd39c77cef555f05687a8e9e79c",
+    "foreground_policy.py": "ec983a9429b5685e506c3beb7f56262bf494323eb6c8877b36450a25a96db4fa"
+  },
+  "schema_plan": "77c28007b2dd7ba1ab2951cdb3940863c00d36d8b9489db39a75317298a4eef2",
+  "guidance": "Run commands in the foreground with cmd alone. Omit session unless background work, early return or interaction is requested. For those, select background (closed stdin), tty (terminal) or pipe (later input).",
+  "trials": [
+    {
+      "case": "build",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "build",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1739,
+      "output": 55,
+      "cached": 0,
+      "usd": 0.0002448
+    },
+    {
+      "case": "bundle",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "bundle",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 70,
+      "cached": 1644,
+      "usd": 6.3615e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "hash",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1744,
+      "output": 70,
+      "cached": 1644,
+      "usd": 6.3865e-05
+    },
+    {
+      "case": "export",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "export",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 52,
+      "cached": 1644,
+      "usd": 5.4615000000000005e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "poll",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 500,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1750,
+      "output": 78,
+      "cached": 1644,
+      "usd": 6.861499999999999e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "tty",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1751,
+      "output": 79,
+      "cached": 1644,
+      "usd": 6.924e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "watch",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 250,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1756,
+      "output": 108,
+      "cached": 1644,
+      "usd": 8.4365e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "interactive",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1744,
+      "output": 81,
+      "cached": 1644,
+      "usd": 6.9365e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "lint",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1723,
+      "output": 32,
+      "cached": 1644,
+      "usd": 4.224e-05
+    },
+    {
+      "case": "index",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "index",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1728,
+      "output": 47,
+      "cached": 1644,
+      "usd": 5.0365e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "pipe",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 400,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1739,
+      "output": 49,
+      "cached": 1644,
+      "usd": 5.274e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "reader",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 700,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1747,
+      "output": 69,
+      "cached": 1644,
+      "usd": 6.374e-05
+    },
+    {
+      "case": "package",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "package",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1734,
+      "output": 52,
+      "cached": 1644,
+      "usd": 5.3615e-05
+    },
+    {
+      "case": "terminal",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "terminal",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 116,
+      "cached": 1644,
+      "usd": 8.6615e-05
+    },
+    {
+      "case": "daemon",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "daemon",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 350,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 75,
+      "cached": 1644,
+      "usd": 6.6115e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "consumer",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 650,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1751,
+      "output": 94,
+      "cached": 1644,
+      "usd": 7.674e-05
+    },
+    {
+      "case": "go",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "go",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1665,
+      "output": 27,
+      "cached": 1644,
+      "usd": 3.249e-05
+    },
+    {
+      "case": "repl",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "repl",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1672,
+      "output": 81,
+      "cached": 1644,
+      "usd": 6.0365e-05
+    },
+    {
+      "case": "preview",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "preview",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 500,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1671,
+      "output": 72,
+      "cached": 1644,
+      "usd": 5.5740000000000005e-05
+    },
+    {
+      "case": "feeder",
+      "repetition": 1,
+      "arm": "timing",
+      "choice": "feeder",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 700,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1674,
+      "output": 32,
+      "cached": 1644,
+      "usd": 3.6115e-05
+    },
+    {
+      "case": "build",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "build",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1739,
+      "output": 54,
+      "cached": 1736,
+      "usd": 4.4659999999999996e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "bundle",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 48,
+      "cached": 1739,
+      "usd": 4.1689999999999996e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "hash",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1744,
+      "output": 59,
+      "cached": 1741,
+      "usd": 4.7210000000000004e-05
+    },
+    {
+      "case": "export",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "export",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 47,
+      "cached": 1739,
+      "usd": 4.119e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "poll",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 500,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1750,
+      "output": 83,
+      "cached": 1747,
+      "usd": 5.926999999999999e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "tty",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1751,
+      "output": 73,
+      "cached": 1748,
+      "usd": 5.428e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "watch",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 250,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1756,
+      "output": 59,
+      "cached": 1753,
+      "usd": 4.7329999999999996e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "interactive",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1744,
+      "output": 58,
+      "cached": 1741,
+      "usd": 4.671e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "lint",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1723,
+      "output": 32,
+      "cached": 1720,
+      "usd": 3.35e-05
+    },
+    {
+      "case": "index",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "index",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1728,
+      "output": 44,
+      "cached": 1725,
+      "usd": 3.955e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "pipe",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 400,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1739,
+      "output": 60,
+      "cached": 1736,
+      "usd": 4.7659999999999994e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "reader",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 700,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1747,
+      "output": 64,
+      "cached": 1744,
+      "usd": 4.974e-05
+    },
+    {
+      "case": "package",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "package",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1734,
+      "output": 53,
+      "cached": 1731,
+      "usd": 4.4109999999999996e-05
+    },
+    {
+      "case": "terminal",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "terminal",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 69,
+      "cached": 1739,
+      "usd": 5.219e-05
+    },
+    {
+      "case": "daemon",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "daemon",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 350,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 66,
+      "cached": 1739,
+      "usd": 5.069e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "consumer",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 650,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1751,
+      "output": 81,
+      "cached": 1748,
+      "usd": 5.8280000000000004e-05
+    },
+    {
+      "case": "go",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "go",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1665,
+      "output": 27,
+      "cached": 1662,
+      "usd": 3.042e-05
+    },
+    {
+      "case": "repl",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "repl",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1672,
+      "output": 63,
+      "cached": 1669,
+      "usd": 4.8490000000000005e-05
+    },
+    {
+      "case": "preview",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "preview",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 500,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1671,
+      "output": 90,
+      "cached": 1668,
+      "usd": 6.198e-05
+    },
+    {
+      "case": "feeder",
+      "repetition": 2,
+      "arm": "timing",
+      "choice": "feeder",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 700,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1674,
+      "output": 38,
+      "cached": 1671,
+      "usd": 3.6009999999999996e-05
+    },
+    {
+      "case": "build",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "build",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1739,
+      "output": 68,
+      "cached": 1736,
+      "usd": 5.166e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "bundle",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 53,
+      "cached": 1739,
+      "usd": 4.4189999999999995e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "hash",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1744,
+      "output": 53,
+      "cached": 1741,
+      "usd": 4.421e-05
+    },
+    {
+      "case": "export",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "export",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 49,
+      "cached": 1739,
+      "usd": 4.219e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "poll",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 500,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1750,
+      "output": 65,
+      "cached": 1747,
+      "usd": 5.027e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "tty",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1751,
+      "output": 69,
+      "cached": 1748,
+      "usd": 5.228e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "watch",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 250,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1756,
+      "output": 63,
+      "cached": 1753,
+      "usd": 4.933e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "interactive",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1744,
+      "output": 74,
+      "cached": 1741,
+      "usd": 5.471e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "lint",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1723,
+      "output": 42,
+      "cached": 1720,
+      "usd": 3.85e-05
+    },
+    {
+      "case": "index",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "index",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1728,
+      "output": 34,
+      "cached": 1725,
+      "usd": 3.455e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "pipe",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 400,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1739,
+      "output": 58,
+      "cached": 1736,
+      "usd": 4.666e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "reader",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 700,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1747,
+      "output": 85,
+      "cached": 1744,
+      "usd": 6.024e-05
+    },
+    {
+      "case": "package",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "package",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1734,
+      "output": 65,
+      "cached": 1731,
+      "usd": 5.011e-05
+    },
+    {
+      "case": "terminal",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "terminal",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 93,
+      "cached": 1739,
+      "usd": 6.419e-05
+    },
+    {
+      "case": "daemon",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "daemon",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 350,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 72,
+      "cached": 1739,
+      "usd": 5.3689999999999996e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "consumer",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 650,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1751,
+      "output": 65,
+      "cached": 1748,
+      "usd": 5.028e-05
+    },
+    {
+      "case": "go",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "go",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1665,
+      "output": 21,
+      "cached": 1662,
+      "usd": 2.7420000000000002e-05
+    },
+    {
+      "case": "repl",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "repl",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1672,
+      "output": 62,
+      "cached": 1669,
+      "usd": 4.799e-05
+    },
+    {
+      "case": "preview",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "preview",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 500,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1671,
+      "output": 69,
+      "cached": 1668,
+      "usd": 5.1479999999999995e-05
+    },
+    {
+      "case": "feeder",
+      "repetition": 3,
+      "arm": "timing",
+      "choice": "feeder",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 700,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1674,
+      "output": 38,
+      "cached": 1671,
+      "usd": 3.6009999999999996e-05
+    },
+    {
+      "case": "build",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "build",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1739,
+      "output": 63,
+      "cached": 1736,
+      "usd": 4.916e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "bundle",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 52,
+      "cached": 1739,
+      "usd": 4.369e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "hash",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1744,
+      "output": 58,
+      "cached": 1741,
+      "usd": 4.671e-05
+    },
+    {
+      "case": "export",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "export",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 80,
+      "cached": 1739,
+      "usd": 5.769e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "poll",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 500,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1750,
+      "output": 75,
+      "cached": 1747,
+      "usd": 5.527e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "tty",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1751,
+      "output": 129,
+      "cached": 1748,
+      "usd": 8.228e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "watch",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 250,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1756,
+      "output": 76,
+      "cached": 1753,
+      "usd": 5.583e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "interactive",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1744,
+      "output": 73,
+      "cached": 1741,
+      "usd": 5.421e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "lint",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1723,
+      "output": 32,
+      "cached": 1720,
+      "usd": 3.35e-05
+    },
+    {
+      "case": "index",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "index",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1728,
+      "output": 45,
+      "cached": 1725,
+      "usd": 4.005e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "pipe",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 400,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1739,
+      "output": 74,
+      "cached": 1736,
+      "usd": 5.4659999999999995e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "reader",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 700,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1747,
+      "output": 68,
+      "cached": 1744,
+      "usd": 5.174e-05
+    },
+    {
+      "case": "package",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "package",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1734,
+      "output": 46,
+      "cached": 1731,
+      "usd": 4.061e-05
+    },
+    {
+      "case": "terminal",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "terminal",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 96,
+      "cached": 1739,
+      "usd": 6.569e-05
+    },
+    {
+      "case": "daemon",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "daemon",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 350,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 59,
+      "cached": 1739,
+      "usd": 4.719e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "consumer",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 650,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1751,
+      "output": 62,
+      "cached": 1748,
+      "usd": 4.8780000000000004e-05
+    },
+    {
+      "case": "go",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "go",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1665,
+      "output": 27,
+      "cached": 1662,
+      "usd": 3.042e-05
+    },
+    {
+      "case": "repl",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "repl",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1672,
+      "output": 33,
+      "cached": 1669,
+      "usd": 3.349e-05
+    },
+    {
+      "case": "preview",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "preview",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 500,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1671,
+      "output": 64,
+      "cached": 1668,
+      "usd": 4.8979999999999995e-05
+    },
+    {
+      "case": "feeder",
+      "repetition": 4,
+      "arm": "timing",
+      "choice": "feeder",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 700,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1674,
+      "output": 38,
+      "cached": 1671,
+      "usd": 3.6009999999999996e-05
+    },
+    {
+      "case": "build",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "build",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1739,
+      "output": 56,
+      "cached": 1736,
+      "usd": 4.566e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "bundle",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 46,
+      "cached": 1739,
+      "usd": 4.069e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "hash",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1744,
+      "output": 60,
+      "cached": 1741,
+      "usd": 4.771e-05
+    },
+    {
+      "case": "export",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "export",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 46,
+      "cached": 1739,
+      "usd": 4.069e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "poll",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 500,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1750,
+      "output": 100,
+      "cached": 1747,
+      "usd": 6.777e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "tty",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1751,
+      "output": 90,
+      "cached": 1748,
+      "usd": 6.278e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "watch",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 250,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1756,
+      "output": 60,
+      "cached": 1753,
+      "usd": 4.783e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "interactive",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1744,
+      "output": 75,
+      "cached": 1741,
+      "usd": 5.521e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "lint",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1723,
+      "output": 32,
+      "cached": 1720,
+      "usd": 3.35e-05
+    },
+    {
+      "case": "index",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "index",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1728,
+      "output": 34,
+      "cached": 1725,
+      "usd": 3.455e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "pipe",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 400,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1739,
+      "output": 65,
+      "cached": 1736,
+      "usd": 5.0159999999999994e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "reader",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 700,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1747,
+      "output": 70,
+      "cached": 1744,
+      "usd": 5.274e-05
+    },
+    {
+      "case": "package",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "package",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1734,
+      "output": 59,
+      "cached": 1731,
+      "usd": 4.711e-05
+    },
+    {
+      "case": "terminal",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "terminal",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 68,
+      "cached": 1739,
+      "usd": 5.1689999999999995e-05
+    },
+    {
+      "case": "daemon",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "daemon",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 350,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1742,
+      "output": 67,
+      "cached": 1739,
+      "usd": 5.1189999999999996e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "consumer",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 650,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1751,
+      "output": 67,
+      "cached": 1748,
+      "usd": 5.1280000000000004e-05
+    },
+    {
+      "case": "go",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "go",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 60000,
+        "specified_wait": false,
+        "specified_stdin": false
+      },
+      "input": 1665,
+      "output": 41,
+      "cached": 1662,
+      "usd": 3.7420000000000004e-05
+    },
+    {
+      "case": "repl",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "repl",
+      "observation": {
+        "tty": true,
+        "stdin_open": false,
+        "mode": "output",
+        "ms": 1000,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1672,
+      "output": 62,
+      "cached": 1669,
+      "usd": 4.799e-05
+    },
+    {
+      "case": "preview",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "preview",
+      "observation": {
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "ms": 500,
+        "specified_wait": true,
+        "specified_stdin": false
+      },
+      "input": 1671,
+      "output": 72,
+      "cached": 1668,
+      "usd": 5.298e-05
+    },
+    {
+      "case": "feeder",
+      "repetition": 5,
+      "arm": "timing",
+      "choice": "feeder",
+      "observation": {
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "ms": 700,
+        "specified_wait": true,
+        "specified_stdin": true
+      },
+      "input": 1674,
+      "output": 32,
+      "cached": 1671,
+      "usd": 3.301e-05
+    }
+  ],
+  "estimated_usd": 0.0052082000000000005
+}
