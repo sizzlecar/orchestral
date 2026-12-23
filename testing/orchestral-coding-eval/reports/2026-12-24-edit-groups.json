@@ -1,0 +1,390 @@
+{
+  "scope": "Orch public D. Single-operation batches, same path and workspace. Mechanical equivalence only. No savings or user intent inferred.",
+  "driver": "678c6a67fd0c9319cb21964976f450472de2221e2027b38069412e638fef4943",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "private": "912bd6717408f49fa7ad1662ef3446819a3b4b3be8ee6c79c0ca5771379d4332",
+  "status": {
+    "identical": 25,
+    "missing": 3,
+    "overlap": 1
+  },
+  "records": [
+    {
+      "order": [
+        "D06",
+        3,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 15,
+      "actions": 2,
+      "source": "reconstruction",
+      "replacements": 2,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D07",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 14,
+      "actions": 2,
+      "source": "reconstruction",
+      "replacements": 2,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 23,
+      "actions": 4,
+      "source": "reconstruction",
+      "replacements": 4,
+      "status": "missing"
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 17,
+      "actions": 5,
+      "source": "reconstruction",
+      "replacements": 5,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 13,
+      "actions": 3,
+      "source": "snapshot",
+      "replacements": 3,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 30,
+      "actions": 3,
+      "source": "snapshot",
+      "replacements": 3,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 35,
+      "actions": 3,
+      "source": "snapshot",
+      "replacements": 3,
+      "status": "missing"
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 38,
+      "actions": 2,
+      "source": "snapshot",
+      "replacements": 2,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D17",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 17,
+      "actions": 4,
+      "source": "snapshot",
+      "replacements": 4,
+      "status": "missing"
+    },
+    {
+      "order": [
+        "D17",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 25,
+      "actions": 4,
+      "source": "snapshot",
+      "replacements": 4,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 33,
+      "actions": 2,
+      "source": "snapshot",
+      "replacements": 2,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 60,
+      "actions": 2,
+      "source": "snapshot",
+      "replacements": 2,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 121,
+      "actions": 4,
+      "source": "snapshot",
+      "replacements": 4,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 56,
+      "actions": 3,
+      "source": "snapshot",
+      "replacements": 3,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 74,
+      "actions": 3,
+      "source": "snapshot",
+      "replacements": 3,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 38,
+      "actions": 3,
+      "source": "snapshot",
+      "replacements": 3,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 57,
+      "actions": 3,
+      "source": "snapshot",
+      "replacements": 3,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 63,
+      "actions": 4,
+      "source": "snapshot",
+      "replacements": 4,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "orch"
+      ],
+      "turn": 2,
+      "first_action": 7,
+      "actions": 2,
+      "source": "reconstruction",
+      "replacements": 3,
+      "status": "overlap"
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "first_action": 15,
+      "actions": 2,
+      "source": "reconstruction",
+      "replacements": 2,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "orch"
+      ],
+      "turn": 2,
+      "first_action": 6,
+      "actions": 2,
+      "source": "reconstruction",
+      "replacements": 2,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "orch"
+      ],
+      "turn": 3,
+      "first_action": 4,
+      "actions": 3,
+      "source": "reconstruction",
+      "replacements": 3,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "orch"
+      ],
+      "turn": 2,
+      "first_action": 6,
+      "actions": 2,
+      "source": "reconstruction",
+      "replacements": 2,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "orch"
+      ],
+      "turn": 2,
+      "first_action": 19,
+      "actions": 2,
+      "source": "reconstruction",
+      "replacements": 2,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "orch"
+      ],
+      "turn": 2,
+      "first_action": 23,
+      "actions": 2,
+      "source": "reconstruction",
+      "replacements": 2,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "orch"
+      ],
+      "turn": 3,
+      "first_action": 5,
+      "actions": 3,
+      "source": "reconstruction",
+      "replacements": 3,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "orch"
+      ],
+      "turn": 2,
+      "first_action": 17,
+      "actions": 2,
+      "source": "reconstruction",
+      "replacements": 2,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "orch"
+      ],
+      "turn": 2,
+      "first_action": 19,
+      "actions": 2,
+      "source": "reconstruction",
+      "replacements": 2,
+      "status": "identical"
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "orch"
+      ],
+      "turn": 3,
+      "first_action": 21,
+      "actions": 2,
+      "source": "reconstruction",
+      "replacements": 2,
+      "status": "identical"
+    }
+  ]
+}

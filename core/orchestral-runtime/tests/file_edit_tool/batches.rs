@@ -1,5 +1,62 @@
 use super::*;
 
+// Only the text and replacement pairs are replayed. Never use paths or commands
+// from a transcript, and use a new grant and journal for each variant.
+#[tokio::test]
+#[ignore = "requires locally retained edit groups"]
+async fn replay_same_file_edit_groups() {
+    let path = std::env::var_os("ORCH_EVAL_EDIT_GROUPS").unwrap();
+    let cases: Vec<Value> = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    assert!(!cases.is_empty());
+    let (mut singles, mut equivalent, mut refused) = (0, 0, 0);
+    for case in &cases {
+        let calls = case["calls"].as_array().unwrap();
+        assert!(calls.len() >= 2);
+        let before = case["before"].as_str().unwrap().as_bytes();
+        let after = case["sequential"].as_str().unwrap().as_bytes();
+        for combined in [false, true] {
+            let workspace = Workspace::new();
+            let policy = bounds(&[&workspace.0], ApprovalPolicy::NotRequired);
+            let runtime = runtime(&workspace, &[], &policy);
+            std::fs::write(workspace.file(), before).unwrap();
+            let expected = if combined {
+                let args = json!({"path":"source.rs","edits":case["edits"]});
+                let result = invoke(&runtime, &policy, "batch", args).await;
+                match case["status"].as_str().unwrap() {
+                    "identical" => {
+                        completed(&result);
+                        equivalent += 1;
+                        after
+                    }
+                    status => {
+                        let expected_code = match status {
+                            "missing" => "file_edit_no_match",
+                            "overlap" => "file_edit_overlap",
+                            "ambiguous" => "file_edit_ambiguous",
+                            _ => panic!("unreviewed batch outcome"),
+                        };
+                        assert!(matches!(&result, GuardedToolResult::Outcome {
+                            outcome: ToolOutcome::Rejected {code, ..}, ..
+                        } if code == expected_code));
+                        refused += 1;
+                        before
+                    }
+                }
+            } else {
+                for (i, mut args) in calls.iter().cloned().enumerate() {
+                    args["path"] = json!("source.rs");
+                    completed(&invoke(&runtime, &policy, &format!("single-{i}"), args).await);
+                    singles += 1;
+                }
+                after
+            };
+            assert!(std::fs::read(workspace.file()).unwrap() == expected);
+            assert_eq!(std::fs::read_dir(&workspace.0).unwrap().count(), 1);
+        }
+    }
+    println!("original_calls={singles} identical_groups={equivalent} rejected_groups={refused}");
+}
+
 fn batch(edits: &[(&str, &str)]) -> Value {
     json!({
         "path": "source.rs",

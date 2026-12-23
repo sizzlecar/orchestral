@@ -525,10 +525,10 @@ pub fn guarded_file_edit_descriptor(restriction: ToolRestriction) -> ToolDescrip
         model_schema: ModelToolSchema {
             name: "file_edit".to_owned(),
             description: concat!(
-                "Atomic UTF-8 replacements at a workspace-relative path. Use one edits array ",
-                "or one top-level old_text/new_text pair. Match each old_text exactly once ",
-                "in the original, including whitespace. No overlaps or patch markers. ",
-                "Empty new_text deletes."
+                "Atomic UTF-8 replacements at a workspace-relative path. Batch independent ",
+                "changes to one file in one edits array, or use top-level old_text/new_text ",
+                "for one change. Match each old_text exactly once in the original, including ",
+                "whitespace. No overlaps or patch markers. Empty new_text deletes."
             )
             .to_owned(),
             input_schema: json!({

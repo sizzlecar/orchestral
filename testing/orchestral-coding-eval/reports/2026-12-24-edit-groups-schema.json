@@ -1,0 +1,24 @@
+{
+  "scope": "Public A/D Orch file_edit proposals. Schema validation only. All historical decisions preserved and missing-field diagnostics checked exactly. No filesystem edits or inference about downstream outcomes.",
+  "script": "d3c09d111222eb06b79709e97d9a887918e5e7be2246da914671bd6250c2edc7",
+  "sessions": "866b43006a7b8de239e112d4221d6a7c0d5e3b17db530d3179edbf07166c657b",
+  "panel": "4a01d0999266757b56870a7829cfb96f5e68cd6a70251ef3eaae7fa0e791f7e9",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "validator": "3fa3dbe1661e8ffdc5aa9c7f0597e7861fb368903cf818c5730ccdc2105546b9",
+  "descriptor": "755f315a6611215bff2d00f221915826a4950e35953111a2f85a3455ac562304",
+  "replay": "d55aff8161fa30c3666648231cef1d02f898b026035a2efb84766a5679590dfe",
+  "verified": 265,
+  "totals": {
+    "A": {
+      "turns": 110,
+      "completed": 89,
+      "rejected_missing_new_text": 2
+    },
+    "D": {
+      "turns": 129,
+      "completed": 168,
+      "accepted_but_unmatched": 5,
+      "rejected_missing_new_text": 1
+    }
+  }
+}
