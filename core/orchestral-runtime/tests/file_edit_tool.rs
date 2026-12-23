@@ -170,6 +170,80 @@ fn assert_rejected(result: &GuardedToolResult) {
 }
 
 #[tokio::test]
+async fn invalid_edit_alternatives_name_the_missing_fields_without_echoing_source() {
+    let workspace = Workspace::new();
+    let policy = bounds(&[&workspace.0], ApprovalPolicy::NotRequired);
+    let runtime = runtime(&workspace, &[], &policy);
+    std::fs::write(workspace.file(), "before\n").unwrap();
+    let misplaced = "sensitive source\n".repeat(128);
+    for (id, arguments, expected) in [
+        (
+            "missing",
+            json!({"path":"source.rs","old_text":"before", (misplaced.clone()):"after"}),
+            "missing new_text",
+        ),
+        (
+            "mixed",
+            json!({"path":"source.rs","old_text":"before","new_text":"after","edits":[]}),
+            "oneOf",
+        ),
+        (
+            "extra",
+            json!({"path":"source.rs","old_text":"before","new_text":"after",(misplaced.clone()):true}),
+            "unknown field",
+        ),
+    ] {
+        let result = invoke(&runtime, &policy, id, arguments).await;
+        let GuardedToolResult::Outcome {
+            outcome: ToolOutcome::Rejected { code, message, .. },
+            ..
+        } = result
+        else {
+            panic!("expected input rejection")
+        };
+        assert_eq!(code, "input_schema_violation");
+        assert!(message.contains(expected), "{message}");
+        assert!(
+            message.contains("edits") && message.contains("old_text"),
+            "{message}"
+        );
+        assert!(!message.contains("sensitive") && !message.contains("before"));
+        assert!(message.len() < 512);
+        assert_eq!(std::fs::read(workspace.file()).unwrap(), b"before\n");
+    }
+    let corrected = invoke(&runtime, &policy, "corrected", args("before", "after")).await;
+    completed(&corrected);
+    assert_eq!(std::fs::read(workspace.file()).unwrap(), b"after\n");
+}
+
+#[test]
+#[ignore = "requires private tool arguments from edit_schema_evidence.py"]
+fn replay_edit_argument_validation() {
+    use orchestral_core::tool_protocol::ToolProtocolErrorCode;
+
+    // Never resolve paths, execute edits or include arguments in diagnostics.
+    let input = std::env::var_os("ORCH_EVAL_EDIT_INPUT").unwrap();
+    let cases: Vec<(Value, bool)> = serde_json::from_slice(&std::fs::read(input).unwrap()).unwrap();
+    let schema = guarded_file_edit_descriptor(ToolRestriction {
+        bounds: bounds(&[], ApprovalPolicy::NotRequired),
+    })
+    .model_schema;
+    assert!(cases.iter().any(|(_, rejected)| *rejected));
+    assert!(cases.iter().any(|(_, rejected)| !*rejected));
+    for (index, (args, rejected)) in cases.into_iter().enumerate() {
+        let result = schema.validate_arguments(&args);
+        assert_eq!(result.is_err(), rejected, "decision changed at {index}");
+        if let Err(error) = result {
+            assert_eq!(error.code, ToolProtocolErrorCode::SchemaViolation);
+            assert!(
+                error.message == "$ does not satisfy oneOf (0 matching branches). Alternatives require [old_text, new_text] (missing new_text) or [edits] (missing edits)",
+                "unexpected diagnostic at {index}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
 async fn file_edit_reports_real_final_newlines_before_and_after_in_the_model_view() {
     for (original, replacement, before, after) in [
         ("one\n", "two\n", "lf", "lf"),
