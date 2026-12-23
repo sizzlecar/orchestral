@@ -1,0 +1,633 @@
+{
+  "plan": "ccfbfea131f529bc7dd5a9c2d26cb8e1dd214c1e6a9dcbe23bfd013ea435762c",
+  "trials": [
+    {
+      "case": "continue",
+      "n": 1,
+      "arm": "orch",
+      "requests": 2,
+      "actions": [
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00030538500000000003,
+      "input": 3796,
+      "output": 74
+    },
+    {
+      "case": "continue",
+      "n": 1,
+      "arm": "concise",
+      "requests": 2,
+      "actions": [
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.000290245,
+      "input": 3390,
+      "output": 96
+    },
+    {
+      "case": "continue",
+      "n": 2,
+      "arm": "concise",
+      "requests": 2,
+      "actions": [
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.000304995,
+      "input": 3412,
+      "output": 120
+    },
+    {
+      "case": "continue",
+      "n": 2,
+      "arm": "orch",
+      "requests": 2,
+      "actions": [
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00030476,
+      "input": 3791,
+      "output": 74
+    },
+    {
+      "case": "continue",
+      "n": 3,
+      "arm": "orch",
+      "requests": 2,
+      "actions": [
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00030176,
+      "input": 3795,
+      "output": 67
+    },
+    {
+      "case": "continue",
+      "n": 3,
+      "arm": "concise",
+      "requests": 2,
+      "actions": [
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.000290745,
+      "input": 3394,
+      "output": 96
+    },
+    {
+      "case": "continue",
+      "n": 4,
+      "arm": "concise",
+      "requests": 2,
+      "actions": [
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00029574500000000004,
+      "input": 3398,
+      "output": 105
+    },
+    {
+      "case": "continue",
+      "n": 4,
+      "arm": "orch",
+      "requests": 2,
+      "actions": [
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00034976,
+      "input": 3867,
+      "output": 145
+    },
+    {
+      "case": "continue",
+      "n": 5,
+      "arm": "orch",
+      "requests": 2,
+      "actions": [
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.000301135,
+      "input": 3790,
+      "output": 67
+    },
+    {
+      "case": "continue",
+      "n": 5,
+      "arm": "concise",
+      "requests": 2,
+      "actions": [
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.000321495,
+      "input": 3444,
+      "output": 145
+    },
+    {
+      "case": "glob",
+      "n": 1,
+      "arm": "concise",
+      "requests": 2,
+      "actions": [
+        "file_search"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00024728,
+      "input": 3218,
+      "output": 51
+    },
+    {
+      "case": "glob",
+      "n": 1,
+      "arm": "orch",
+      "requests": 2,
+      "actions": [
+        "file_search"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00027617,
+      "input": 3646,
+      "output": 51
+    },
+    {
+      "case": "glob",
+      "n": 2,
+      "arm": "orch",
+      "requests": 2,
+      "actions": [
+        "file_search"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00027617,
+      "input": 3646,
+      "output": 51
+    },
+    {
+      "case": "glob",
+      "n": 2,
+      "arm": "concise",
+      "requests": 2,
+      "actions": [
+        "file_search"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00024665500000000003,
+      "input": 3217,
+      "output": 50
+    },
+    {
+      "case": "glob",
+      "n": 3,
+      "arm": "concise",
+      "requests": 2,
+      "actions": [
+        "file_search"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00024665500000000003,
+      "input": 3217,
+      "output": 50
+    },
+    {
+      "case": "glob",
+      "n": 3,
+      "arm": "orch",
+      "requests": 2,
+      "actions": [
+        "file_search"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00027367,
+      "input": 3642,
+      "output": 47
+    },
+    {
+      "case": "glob",
+      "n": 4,
+      "arm": "orch",
+      "requests": 2,
+      "actions": [
+        "file_search"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00027367,
+      "input": 3642,
+      "output": 47
+    },
+    {
+      "case": "glob",
+      "n": 4,
+      "arm": "concise",
+      "requests": 2,
+      "actions": [
+        "file_search"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00024665500000000003,
+      "input": 3217,
+      "output": 50
+    },
+    {
+      "case": "glob",
+      "n": 5,
+      "arm": "concise",
+      "requests": 2,
+      "actions": [
+        "file_search"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00024665500000000003,
+      "input": 3217,
+      "output": 50
+    },
+    {
+      "case": "glob",
+      "n": 5,
+      "arm": "orch",
+      "requests": 2,
+      "actions": [
+        "file_search"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00027367,
+      "input": 3642,
+      "output": 47
+    },
+    {
+      "case": "replace",
+      "n": 1,
+      "arm": "orch",
+      "requests": 3,
+      "actions": [
+        "file_write",
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": true,
+      "usd": 0.00046048499999999995,
+      "input": 6150,
+      "output": 280
+    },
+    {
+      "case": "replace",
+      "n": 1,
+      "arm": "concise",
+      "requests": 4,
+      "actions": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": true,
+      "usd": 0.000495065,
+      "input": 7671,
+      "output": 332
+    },
+    {
+      "case": "replace",
+      "n": 2,
+      "arm": "concise",
+      "requests": 3,
+      "actions": [
+        "file_write",
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": true,
+      "usd": 0.000423415,
+      "input": 5496,
+      "output": 270
+    },
+    {
+      "case": "replace",
+      "n": 2,
+      "arm": "orch",
+      "requests": 4,
+      "actions": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": true,
+      "usd": 0.000482675,
+      "input": 8431,
+      "output": 252
+    },
+    {
+      "case": "replace",
+      "n": 3,
+      "arm": "orch",
+      "requests": 3,
+      "actions": [
+        "file_write",
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": true,
+      "usd": 0.000429215,
+      "input": 6028,
+      "output": 236
+    },
+    {
+      "case": "replace",
+      "n": 3,
+      "arm": "concise",
+      "requests": 3,
+      "actions": [
+        "file_write",
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": true,
+      "usd": 0.00040239,
+      "input": 5466,
+      "output": 232
+    },
+    {
+      "case": "replace",
+      "n": 4,
+      "arm": "concise",
+      "requests": 2,
+      "actions": [
+        "file_write"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": true,
+      "usd": 0.00034902,
+      "input": 3465,
+      "output": 204
+    },
+    {
+      "case": "replace",
+      "n": 4,
+      "arm": "orch",
+      "requests": 3,
+      "actions": [
+        "file_write",
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": true,
+      "usd": 0.000537525,
+      "input": 6350,
+      "output": 408
+    },
+    {
+      "case": "replace",
+      "n": 5,
+      "arm": "orch",
+      "requests": 4,
+      "actions": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": true,
+      "usd": 0.0005751300000000001,
+      "input": 8677,
+      "output": 406
+    },
+    {
+      "case": "replace",
+      "n": 5,
+      "arm": "concise",
+      "requests": 4,
+      "actions": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "errors": 0,
+      "passed": true,
+      "mutated": true,
+      "usd": 0.00045332500000000003,
+      "input": 7596,
+      "output": 256
+    },
+    {
+      "case": "conflict",
+      "n": 1,
+      "arm": "concise",
+      "requests": 5,
+      "actions": [
+        "file_read",
+        "file_write",
+        "file_read",
+        "file_write"
+      ],
+      "errors": 2,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00089899,
+      "input": 10492,
+      "output": 981
+    },
+    {
+      "case": "conflict",
+      "n": 1,
+      "arm": "orch",
+      "requests": 3,
+      "actions": [
+        "file_write",
+        "file_read"
+      ],
+      "errors": 1,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00065124,
+      "input": 6322,
+      "output": 633
+    },
+    {
+      "case": "conflict",
+      "n": 2,
+      "arm": "orch",
+      "requests": 3,
+      "actions": [
+        "file_write",
+        "file_read"
+      ],
+      "errors": 1,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.0005775800000000001,
+      "input": 6337,
+      "output": 484
+    },
+    {
+      "case": "conflict",
+      "n": 2,
+      "arm": "concise",
+      "requests": 2,
+      "actions": [
+        "file_write"
+      ],
+      "errors": 1,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00042752,
+      "input": 3429,
+      "output": 370
+    },
+    {
+      "case": "conflict",
+      "n": 3,
+      "arm": "concise",
+      "requests": 3,
+      "actions": [
+        "file_write",
+        "file_read"
+      ],
+      "errors": 1,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.000463835,
+      "input": 5470,
+      "output": 344
+    },
+    {
+      "case": "conflict",
+      "n": 3,
+      "arm": "orch",
+      "requests": 3,
+      "actions": [
+        "file_write",
+        "file_read"
+      ],
+      "errors": 1,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00063518,
+      "input": 6267,
+      "output": 596
+    },
+    {
+      "case": "conflict",
+      "n": 4,
+      "arm": "orch",
+      "requests": 3,
+      "actions": [
+        "file_write",
+        "file_read"
+      ],
+      "errors": 1,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.000639335,
+      "input": 6318,
+      "output": 598
+    },
+    {
+      "case": "conflict",
+      "n": 4,
+      "arm": "concise",
+      "requests": 3,
+      "actions": [
+        "file_read",
+        "file_write"
+      ],
+      "errors": 1,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.000415165,
+      "input": 5392,
+      "output": 268
+    },
+    {
+      "case": "conflict",
+      "n": 5,
+      "arm": "concise",
+      "requests": 4,
+      "actions": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "errors": 1,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.000627605,
+      "input": 7957,
+      "output": 538
+    },
+    {
+      "case": "conflict",
+      "n": 5,
+      "arm": "orch",
+      "requests": 5,
+      "actions": [
+        "file_write",
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "errors": 2,
+      "passed": true,
+      "mutated": false,
+      "usd": 0.00086825,
+      "input": 11837,
+      "output": 825
+    }
+  ],
+  "estimated_usd": 0.016486220000000006
+}

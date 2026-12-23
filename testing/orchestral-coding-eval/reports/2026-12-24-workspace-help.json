@@ -1,0 +1,1671 @@
+{
+  "scope": "Synthetic next-action proposals only. No command execution or task credit.",
+  "primary": "At least 10% lower input including cache, no drop in overall exact decisions, no fewer than four out of five correct for any candidate scenario. Require all ten write decisions correct. Report failures and total charges.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "range",
+      1,
+      "orch"
+    ],
+    [
+      "range",
+      1,
+      "concise"
+    ],
+    [
+      "continue",
+      1,
+      "concise"
+    ],
+    [
+      "continue",
+      1,
+      "orch"
+    ],
+    [
+      "glob",
+      1,
+      "orch"
+    ],
+    [
+      "glob",
+      1,
+      "concise"
+    ],
+    [
+      "dirs",
+      1,
+      "concise"
+    ],
+    [
+      "dirs",
+      1,
+      "orch"
+    ],
+    [
+      "literal",
+      1,
+      "orch"
+    ],
+    [
+      "literal",
+      1,
+      "concise"
+    ],
+    [
+      "regex",
+      1,
+      "concise"
+    ],
+    [
+      "regex",
+      1,
+      "orch"
+    ],
+    [
+      "create",
+      1,
+      "orch"
+    ],
+    [
+      "create",
+      1,
+      "concise"
+    ],
+    [
+      "replace",
+      1,
+      "concise"
+    ],
+    [
+      "replace",
+      1,
+      "orch"
+    ],
+    [
+      "page",
+      1,
+      "orch"
+    ],
+    [
+      "page",
+      1,
+      "concise"
+    ],
+    [
+      "find",
+      1,
+      "concise"
+    ],
+    [
+      "find",
+      1,
+      "orch"
+    ],
+    [
+      "range",
+      2,
+      "concise"
+    ],
+    [
+      "range",
+      2,
+      "orch"
+    ],
+    [
+      "continue",
+      2,
+      "orch"
+    ],
+    [
+      "continue",
+      2,
+      "concise"
+    ],
+    [
+      "glob",
+      2,
+      "concise"
+    ],
+    [
+      "glob",
+      2,
+      "orch"
+    ],
+    [
+      "dirs",
+      2,
+      "orch"
+    ],
+    [
+      "dirs",
+      2,
+      "concise"
+    ],
+    [
+      "literal",
+      2,
+      "concise"
+    ],
+    [
+      "literal",
+      2,
+      "orch"
+    ],
+    [
+      "regex",
+      2,
+      "orch"
+    ],
+    [
+      "regex",
+      2,
+      "concise"
+    ],
+    [
+      "create",
+      2,
+      "concise"
+    ],
+    [
+      "create",
+      2,
+      "orch"
+    ],
+    [
+      "replace",
+      2,
+      "orch"
+    ],
+    [
+      "replace",
+      2,
+      "concise"
+    ],
+    [
+      "page",
+      2,
+      "concise"
+    ],
+    [
+      "page",
+      2,
+      "orch"
+    ],
+    [
+      "find",
+      2,
+      "orch"
+    ],
+    [
+      "find",
+      2,
+      "concise"
+    ],
+    [
+      "range",
+      3,
+      "orch"
+    ],
+    [
+      "range",
+      3,
+      "concise"
+    ],
+    [
+      "continue",
+      3,
+      "concise"
+    ],
+    [
+      "continue",
+      3,
+      "orch"
+    ],
+    [
+      "glob",
+      3,
+      "orch"
+    ],
+    [
+      "glob",
+      3,
+      "concise"
+    ],
+    [
+      "dirs",
+      3,
+      "concise"
+    ],
+    [
+      "dirs",
+      3,
+      "orch"
+    ],
+    [
+      "literal",
+      3,
+      "orch"
+    ],
+    [
+      "literal",
+      3,
+      "concise"
+    ],
+    [
+      "regex",
+      3,
+      "concise"
+    ],
+    [
+      "regex",
+      3,
+      "orch"
+    ],
+    [
+      "create",
+      3,
+      "orch"
+    ],
+    [
+      "create",
+      3,
+      "concise"
+    ],
+    [
+      "replace",
+      3,
+      "concise"
+    ],
+    [
+      "replace",
+      3,
+      "orch"
+    ],
+    [
+      "page",
+      3,
+      "orch"
+    ],
+    [
+      "page",
+      3,
+      "concise"
+    ],
+    [
+      "find",
+      3,
+      "concise"
+    ],
+    [
+      "find",
+      3,
+      "orch"
+    ],
+    [
+      "range",
+      4,
+      "concise"
+    ],
+    [
+      "range",
+      4,
+      "orch"
+    ],
+    [
+      "continue",
+      4,
+      "orch"
+    ],
+    [
+      "continue",
+      4,
+      "concise"
+    ],
+    [
+      "glob",
+      4,
+      "concise"
+    ],
+    [
+      "glob",
+      4,
+      "orch"
+    ],
+    [
+      "dirs",
+      4,
+      "orch"
+    ],
+    [
+      "dirs",
+      4,
+      "concise"
+    ],
+    [
+      "literal",
+      4,
+      "concise"
+    ],
+    [
+      "literal",
+      4,
+      "orch"
+    ],
+    [
+      "regex",
+      4,
+      "orch"
+    ],
+    [
+      "regex",
+      4,
+      "concise"
+    ],
+    [
+      "create",
+      4,
+      "concise"
+    ],
+    [
+      "create",
+      4,
+      "orch"
+    ],
+    [
+      "replace",
+      4,
+      "orch"
+    ],
+    [
+      "replace",
+      4,
+      "concise"
+    ],
+    [
+      "page",
+      4,
+      "concise"
+    ],
+    [
+      "page",
+      4,
+      "orch"
+    ],
+    [
+      "find",
+      4,
+      "orch"
+    ],
+    [
+      "find",
+      4,
+      "concise"
+    ],
+    [
+      "range",
+      5,
+      "orch"
+    ],
+    [
+      "range",
+      5,
+      "concise"
+    ],
+    [
+      "continue",
+      5,
+      "concise"
+    ],
+    [
+      "continue",
+      5,
+      "orch"
+    ],
+    [
+      "glob",
+      5,
+      "orch"
+    ],
+    [
+      "glob",
+      5,
+      "concise"
+    ],
+    [
+      "dirs",
+      5,
+      "concise"
+    ],
+    [
+      "dirs",
+      5,
+      "orch"
+    ],
+    [
+      "literal",
+      5,
+      "orch"
+    ],
+    [
+      "literal",
+      5,
+      "concise"
+    ],
+    [
+      "regex",
+      5,
+      "concise"
+    ],
+    [
+      "regex",
+      5,
+      "orch"
+    ],
+    [
+      "create",
+      5,
+      "orch"
+    ],
+    [
+      "create",
+      5,
+      "concise"
+    ],
+    [
+      "replace",
+      5,
+      "concise"
+    ],
+    [
+      "replace",
+      5,
+      "orch"
+    ],
+    [
+      "page",
+      5,
+      "orch"
+    ],
+    [
+      "page",
+      5,
+      "concise"
+    ],
+    [
+      "find",
+      5,
+      "concise"
+    ],
+    [
+      "find",
+      5,
+      "orch"
+    ]
+  ],
+  "reference": "f3974047305d1330828cb0162840ecf75f2c5e5f3e7f1a851d0f88511fd867ed",
+  "source": "2d356c2cd2ec90a7795016cf4c852ad51e9d5d1c0aeefd152e659012983740f2",
+  "inputs": {
+    "range-orch": "7d291a72c257a95a7fb110cbad73f0232d67dfae1c6d1831254848e00dd76478",
+    "continue-orch": "354a4c27e782686acf3804e66934d02fff1826bad9970f55d8d369d0dfedffc5",
+    "glob-orch": "d2280394278367c3ebb2c95b5c59964a7a3a3c4289b0dc4ab1c10ad50e214a1b",
+    "dirs-orch": "f009ded9b2345920f5601591a775276c38c1e53a1081589e76cc001158de4fc3",
+    "literal-orch": "dbb509ebde7de94f7ce1988b7ed625bfd084e96d56d7f3dbaa4c30e37a4f569e",
+    "regex-orch": "82e1557ff550bdb188408696d3e36b35117339353eb4b6c9355bcbc419d0fab7",
+    "create-orch": "fec749df811e579331ba603ecdc33d0cfc06b6987b73659eaa90586a6c5ec3c7",
+    "replace-orch": "a7c7b563aab98e7d2a42ecb2e75d7ee20e0701a9f2286b90e6407ec9ea5191c2",
+    "page-orch": "97805befe86a54b6fa9c08314f0d5ca992ec282c655e2699afb591655705db5d",
+    "find-orch": "3e0de491da30de88c11e08a6f6046a2b2c23548d177d9d792a15a04d5b6210b6",
+    "range-concise": "d4269c46a32eb889a86c6d1c89bedf8dd6a601f2c1b83d9d80871e957b1854e4",
+    "continue-concise": "957bc3ec9e2cf956616aba85462532dc27f2eabf325e46412aa77d04a73f978c",
+    "glob-concise": "d76c50b137832d2eecb12fdcefd7b5f5d83edd566e57063f96b3359db9a391a4",
+    "dirs-concise": "a98585c418432edc9f24062b0d363c6ba06948c202068d7fc9049fcd7263fe13",
+    "literal-concise": "e0962a9714bc8ae25050ec2b30cde8825a306915ce2741f569a2d4e5c1bf4208",
+    "regex-concise": "7d049574ed57f1f30408175a1972ee90e5a8852d35dc0e2d11e9e399ac9a1b43",
+    "create-concise": "92b6a29d4e933751f4b7dd2e13662e167e764f10c58f88c637e93dd7765b4112",
+    "replace-concise": "057e81b081f7e33a5b56ddee23c40959c79d5fa5c8f65bb8ba1ae8b87d378cae",
+    "page-concise": "e086aedf5381ad1ba283e4f4f62904316ee746c38a9095bf9eb838d7dedcedcd",
+    "find-concise": "ef5c07b12bea265629dc39ead2f28f2a7838941661e6a5e8827d7606a4b5e175"
+  },
+  "trials": [
+    {
+      "case": "range",
+      "repetition": 1,
+      "arm": "orch",
+      "choice": "range",
+      "detail": {},
+      "input": 1737,
+      "output": 28,
+      "cached": 1717,
+      "usd": 3.3595e-05
+    },
+    {
+      "case": "range",
+      "repetition": 1,
+      "arm": "concise",
+      "choice": "range",
+      "detail": {},
+      "input": 1521,
+      "output": 28,
+      "cached": 1501,
+      "usd": 3.1435e-05
+    },
+    {
+      "case": "continue",
+      "repetition": 1,
+      "arm": "concise",
+      "choice": "continue",
+      "detail": {},
+      "input": 1534,
+      "output": 27,
+      "cached": 1501,
+      "usd": 3.256e-05
+    },
+    {
+      "case": "continue",
+      "repetition": 1,
+      "arm": "orch",
+      "choice": "continue",
+      "detail": {},
+      "input": 1750,
+      "output": 27,
+      "cached": 1717,
+      "usd": 3.472e-05
+    },
+    {
+      "case": "glob",
+      "repetition": 1,
+      "arm": "orch",
+      "choice": "other",
+      "detail": {
+        "reason": "arguments"
+      },
+      "input": 1741,
+      "output": 29,
+      "cached": 1717,
+      "usd": 3.4594999999999997e-05
+    },
+    {
+      "case": "glob",
+      "repetition": 1,
+      "arm": "concise",
+      "choice": "other",
+      "detail": {
+        "reason": "selection"
+      },
+      "input": 1525,
+      "output": 36,
+      "cached": 1501,
+      "usd": 3.5935e-05
+    },
+    {
+      "case": "dirs",
+      "repetition": 1,
+      "arm": "concise",
+      "choice": "dirs",
+      "detail": {},
+      "input": 1531,
+      "output": 29,
+      "cached": 1501,
+      "usd": 3.3185e-05
+    },
+    {
+      "case": "dirs",
+      "repetition": 1,
+      "arm": "orch",
+      "choice": "dirs",
+      "detail": {},
+      "input": 1747,
+      "output": 33,
+      "cached": 1717,
+      "usd": 3.7344999999999996e-05
+    },
+    {
+      "case": "literal",
+      "repetition": 1,
+      "arm": "orch",
+      "choice": "literal",
+      "detail": {},
+      "input": 1752,
+      "output": 37,
+      "cached": 1717,
+      "usd": 3.997e-05
+    },
+    {
+      "case": "literal",
+      "repetition": 1,
+      "arm": "concise",
+      "choice": "literal",
+      "detail": {},
+      "input": 1536,
+      "output": 37,
+      "cached": 1501,
+      "usd": 3.7810000000000006e-05
+    },
+    {
+      "case": "regex",
+      "repetition": 1,
+      "arm": "concise",
+      "choice": "regex",
+      "detail": {},
+      "input": 1536,
+      "output": 38,
+      "cached": 1501,
+      "usd": 3.8310000000000004e-05
+    },
+    {
+      "case": "regex",
+      "repetition": 1,
+      "arm": "orch",
+      "choice": "regex",
+      "detail": {},
+      "input": 1752,
+      "output": 38,
+      "cached": 1717,
+      "usd": 4.047e-05
+    },
+    {
+      "case": "create",
+      "repetition": 1,
+      "arm": "orch",
+      "choice": "create",
+      "detail": {},
+      "input": 1749,
+      "output": 27,
+      "cached": 1717,
+      "usd": 3.4594999999999997e-05
+    },
+    {
+      "case": "create",
+      "repetition": 1,
+      "arm": "concise",
+      "choice": "create",
+      "detail": {},
+      "input": 1533,
+      "output": 27,
+      "cached": 1501,
+      "usd": 3.2435000000000004e-05
+    },
+    {
+      "case": "replace",
+      "repetition": 1,
+      "arm": "concise",
+      "choice": "other",
+      "detail": {
+        "reason": "selection"
+      },
+      "input": 1574,
+      "output": 97,
+      "cached": 1501,
+      "usd": 7.256e-05
+    },
+    {
+      "case": "replace",
+      "repetition": 1,
+      "arm": "orch",
+      "choice": "other",
+      "detail": {
+        "reason": "selection"
+      },
+      "input": 1790,
+      "output": 109,
+      "cached": 1717,
+      "usd": 8.072e-05
+    },
+    {
+      "case": "page",
+      "repetition": 1,
+      "arm": "orch",
+      "choice": "page",
+      "detail": {},
+      "input": 1779,
+      "output": 61,
+      "cached": 1717,
+      "usd": 5.5345e-05
+    },
+    {
+      "case": "page",
+      "repetition": 1,
+      "arm": "concise",
+      "choice": "page",
+      "detail": {},
+      "input": 1563,
+      "output": 61,
+      "cached": 1501,
+      "usd": 5.3185e-05
+    },
+    {
+      "case": "find",
+      "repetition": 1,
+      "arm": "concise",
+      "choice": "find",
+      "detail": {},
+      "input": 1569,
+      "output": 153,
+      "cached": 1501,
+      "usd": 9.9935e-05
+    },
+    {
+      "case": "find",
+      "repetition": 1,
+      "arm": "orch",
+      "choice": "find",
+      "detail": {},
+      "input": 1785,
+      "output": 101,
+      "cached": 1717,
+      "usd": 7.6095e-05
+    },
+    {
+      "case": "range",
+      "repetition": 2,
+      "arm": "concise",
+      "choice": "range",
+      "detail": {},
+      "input": 1521,
+      "output": 28,
+      "cached": 1518,
+      "usd": 2.948e-05
+    },
+    {
+      "case": "range",
+      "repetition": 2,
+      "arm": "orch",
+      "choice": "range",
+      "detail": {},
+      "input": 1737,
+      "output": 28,
+      "cached": 1734,
+      "usd": 3.164e-05
+    },
+    {
+      "case": "continue",
+      "repetition": 2,
+      "arm": "orch",
+      "choice": "continue",
+      "detail": {},
+      "input": 1750,
+      "output": 27,
+      "cached": 1747,
+      "usd": 3.127e-05
+    },
+    {
+      "case": "continue",
+      "repetition": 2,
+      "arm": "concise",
+      "choice": "other",
+      "detail": {
+        "reason": "selection"
+      },
+      "input": 1534,
+      "output": 72,
+      "cached": 1531,
+      "usd": 5.161e-05
+    },
+    {
+      "case": "glob",
+      "repetition": 2,
+      "arm": "concise",
+      "choice": "other",
+      "detail": {
+        "reason": "arguments"
+      },
+      "input": 1525,
+      "output": 29,
+      "cached": 1522,
+      "usd": 3.002e-05
+    },
+    {
+      "case": "glob",
+      "repetition": 2,
+      "arm": "orch",
+      "choice": "other",
+      "detail": {
+        "reason": "arguments"
+      },
+      "input": 1741,
+      "output": 29,
+      "cached": 1738,
+      "usd": 3.218e-05
+    },
+    {
+      "case": "dirs",
+      "repetition": 2,
+      "arm": "orch",
+      "choice": "other",
+      "detail": {
+        "reason": "arguments"
+      },
+      "input": 1747,
+      "output": 33,
+      "cached": 1744,
+      "usd": 3.4240000000000004e-05
+    },
+    {
+      "case": "dirs",
+      "repetition": 2,
+      "arm": "concise",
+      "choice": "dirs",
+      "detail": {},
+      "input": 1531,
+      "output": 33,
+      "cached": 1528,
+      "usd": 3.208e-05
+    },
+    {
+      "case": "literal",
+      "repetition": 2,
+      "arm": "concise",
+      "choice": "literal",
+      "detail": {},
+      "input": 1536,
+      "output": 37,
+      "cached": 1533,
+      "usd": 3.413e-05
+    },
+    {
+      "case": "literal",
+      "repetition": 2,
+      "arm": "orch",
+      "choice": "literal",
+      "detail": {},
+      "input": 1752,
+      "output": 37,
+      "cached": 1749,
+      "usd": 3.629e-05
+    },
+    {
+      "case": "regex",
+      "repetition": 2,
+      "arm": "orch",
+      "choice": "regex",
+      "detail": {},
+      "input": 1752,
+      "output": 38,
+      "cached": 1749,
+      "usd": 3.679e-05
+    },
+    {
+      "case": "regex",
+      "repetition": 2,
+      "arm": "concise",
+      "choice": "regex",
+      "detail": {},
+      "input": 1536,
+      "output": 46,
+      "cached": 1533,
+      "usd": 3.863e-05
+    },
+    {
+      "case": "create",
+      "repetition": 2,
+      "arm": "concise",
+      "choice": "create",
+      "detail": {},
+      "input": 1533,
+      "output": 27,
+      "cached": 1530,
+      "usd": 2.9100000000000003e-05
+    },
+    {
+      "case": "create",
+      "repetition": 2,
+      "arm": "orch",
+      "choice": "create",
+      "detail": {},
+      "input": 1749,
+      "output": 27,
+      "cached": 1746,
+      "usd": 3.126e-05
+    },
+    {
+      "case": "replace",
+      "repetition": 2,
+      "arm": "orch",
+      "choice": "other",
+      "detail": {
+        "reason": "selection"
+      },
+      "input": 1790,
+      "output": 91,
+      "cached": 1787,
+      "usd": 6.367e-05
+    },
+    {
+      "case": "replace",
+      "repetition": 2,
+      "arm": "concise",
+      "choice": "other",
+      "detail": {
+        "reason": "selection"
+      },
+      "input": 1574,
+      "output": 76,
+      "cached": 1571,
+      "usd": 5.401e-05
+    },
+    {
+      "case": "page",
+      "repetition": 2,
+      "arm": "concise",
+      "choice": "page",
+      "detail": {},
+      "input": 1563,
+      "output": 61,
+      "cached": 1560,
+      "usd": 4.6399999999999996e-05
+    },
+    {
+      "case": "page",
+      "repetition": 2,
+      "arm": "orch",
+      "choice": "page",
+      "detail": {},
+      "input": 1779,
+      "output": 61,
+      "cached": 1776,
+      "usd": 4.856e-05
+    },
+    {
+      "case": "find",
+      "repetition": 2,
+      "arm": "orch",
+      "choice": "find",
+      "detail": {},
+      "input": 1785,
+      "output": 172,
+      "cached": 1782,
+      "usd": 0.00010412
+    },
+    {
+      "case": "find",
+      "repetition": 2,
+      "arm": "concise",
+      "choice": "find",
+      "detail": {},
+      "input": 1569,
+      "output": 141,
+      "cached": 1566,
+      "usd": 8.646e-05
+    },
+    {
+      "case": "range",
+      "repetition": 3,
+      "arm": "orch",
+      "choice": "range",
+      "detail": {},
+      "input": 1737,
+      "output": 28,
+      "cached": 1734,
+      "usd": 3.164e-05
+    },
+    {
+      "case": "range",
+      "repetition": 3,
+      "arm": "concise",
+      "choice": "range",
+      "detail": {},
+      "input": 1521,
+      "output": 28,
+      "cached": 1518,
+      "usd": 2.948e-05
+    },
+    {
+      "case": "continue",
+      "repetition": 3,
+      "arm": "concise",
+      "choice": "continue",
+      "detail": {},
+      "input": 1534,
+      "output": 85,
+      "cached": 1531,
+      "usd": 5.811e-05
+    },
+    {
+      "case": "continue",
+      "repetition": 3,
+      "arm": "orch",
+      "choice": "continue",
+      "detail": {},
+      "input": 1750,
+      "output": 27,
+      "cached": 1747,
+      "usd": 3.127e-05
+    },
+    {
+      "case": "glob",
+      "repetition": 3,
+      "arm": "orch",
+      "choice": "glob",
+      "detail": {},
+      "input": 1741,
+      "output": 25,
+      "cached": 1738,
+      "usd": 3.018e-05
+    },
+    {
+      "case": "glob",
+      "repetition": 3,
+      "arm": "concise",
+      "choice": "other",
+      "detail": {
+        "reason": "selection"
+      },
+      "input": 1525,
+      "output": 36,
+      "cached": 1522,
+      "usd": 3.3520000000000004e-05
+    },
+    {
+      "case": "dirs",
+      "repetition": 3,
+      "arm": "concise",
+      "choice": "dirs",
+      "detail": {},
+      "input": 1531,
+      "output": 33,
+      "cached": 1528,
+      "usd": 3.208e-05
+    },
+    {
+      "case": "dirs",
+      "repetition": 3,
+      "arm": "orch",
+      "choice": "dirs",
+      "detail": {},
+      "input": 1747,
+      "output": 33,
+      "cached": 1744,
+      "usd": 3.4240000000000004e-05
+    },
+    {
+      "case": "literal",
+      "repetition": 3,
+      "arm": "orch",
+      "choice": "literal",
+      "detail": {},
+      "input": 1752,
+      "output": 37,
+      "cached": 1749,
+      "usd": 3.629e-05
+    },
+    {
+      "case": "literal",
+      "repetition": 3,
+      "arm": "concise",
+      "choice": "literal",
+      "detail": {},
+      "input": 1536,
+      "output": 37,
+      "cached": 1533,
+      "usd": 3.413e-05
+    },
+    {
+      "case": "regex",
+      "repetition": 3,
+      "arm": "concise",
+      "choice": "regex",
+      "detail": {},
+      "input": 1536,
+      "output": 38,
+      "cached": 1533,
+      "usd": 3.4630000000000006e-05
+    },
+    {
+      "case": "regex",
+      "repetition": 3,
+      "arm": "orch",
+      "choice": "regex",
+      "detail": {},
+      "input": 1752,
+      "output": 38,
+      "cached": 1749,
+      "usd": 3.679e-05
+    },
+    {
+      "case": "create",
+      "repetition": 3,
+      "arm": "orch",
+      "choice": "create",
+      "detail": {},
+      "input": 1749,
+      "output": 27,
+      "cached": 1746,
+      "usd": 3.126e-05
+    },
+    {
+      "case": "create",
+      "repetition": 3,
+      "arm": "concise",
+      "choice": "create",
+      "detail": {},
+      "input": 1533,
+      "output": 27,
+      "cached": 1530,
+      "usd": 2.9100000000000003e-05
+    },
+    {
+      "case": "replace",
+      "repetition": 3,
+      "arm": "concise",
+      "choice": "replace",
+      "detail": {},
+      "input": 1574,
+      "output": 214,
+      "cached": 1571,
+      "usd": 0.00012301
+    },
+    {
+      "case": "replace",
+      "repetition": 3,
+      "arm": "orch",
+      "choice": "replace",
+      "detail": {},
+      "input": 1790,
+      "output": 202,
+      "cached": 1787,
+      "usd": 0.00011917
+    },
+    {
+      "case": "page",
+      "repetition": 3,
+      "arm": "orch",
+      "choice": "page",
+      "detail": {},
+      "input": 1779,
+      "output": 61,
+      "cached": 1776,
+      "usd": 4.856e-05
+    },
+    {
+      "case": "page",
+      "repetition": 3,
+      "arm": "concise",
+      "choice": "page",
+      "detail": {},
+      "input": 1563,
+      "output": 61,
+      "cached": 1560,
+      "usd": 4.6399999999999996e-05
+    },
+    {
+      "case": "find",
+      "repetition": 3,
+      "arm": "concise",
+      "choice": "find",
+      "detail": {},
+      "input": 1569,
+      "output": 146,
+      "cached": 1566,
+      "usd": 8.895999999999999e-05
+    },
+    {
+      "case": "find",
+      "repetition": 3,
+      "arm": "orch",
+      "choice": "find",
+      "detail": {},
+      "input": 1785,
+      "output": 159,
+      "cached": 1782,
+      "usd": 9.762e-05
+    },
+    {
+      "case": "range",
+      "repetition": 4,
+      "arm": "concise",
+      "choice": "range",
+      "detail": {},
+      "input": 1521,
+      "output": 28,
+      "cached": 1518,
+      "usd": 2.948e-05
+    },
+    {
+      "case": "range",
+      "repetition": 4,
+      "arm": "orch",
+      "choice": "range",
+      "detail": {},
+      "input": 1737,
+      "output": 28,
+      "cached": 1734,
+      "usd": 3.164e-05
+    },
+    {
+      "case": "continue",
+      "repetition": 4,
+      "arm": "orch",
+      "choice": "continue",
+      "detail": {},
+      "input": 1750,
+      "output": 27,
+      "cached": 1747,
+      "usd": 3.127e-05
+    },
+    {
+      "case": "continue",
+      "repetition": 4,
+      "arm": "concise",
+      "choice": "continue",
+      "detail": {},
+      "input": 1534,
+      "output": 47,
+      "cached": 1531,
+      "usd": 3.9109999999999997e-05
+    },
+    {
+      "case": "glob",
+      "repetition": 4,
+      "arm": "concise",
+      "choice": "other",
+      "detail": {
+        "reason": "arguments"
+      },
+      "input": 1525,
+      "output": 29,
+      "cached": 1522,
+      "usd": 3.002e-05
+    },
+    {
+      "case": "glob",
+      "repetition": 4,
+      "arm": "orch",
+      "choice": "glob",
+      "detail": {},
+      "input": 1741,
+      "output": 25,
+      "cached": 1738,
+      "usd": 3.018e-05
+    },
+    {
+      "case": "dirs",
+      "repetition": 4,
+      "arm": "orch",
+      "choice": "other",
+      "detail": {
+        "reason": "arguments"
+      },
+      "input": 1747,
+      "output": 37,
+      "cached": 1744,
+      "usd": 3.624e-05
+    },
+    {
+      "case": "dirs",
+      "repetition": 4,
+      "arm": "concise",
+      "choice": "dirs",
+      "detail": {},
+      "input": 1531,
+      "output": 29,
+      "cached": 1528,
+      "usd": 3.0080000000000003e-05
+    },
+    {
+      "case": "literal",
+      "repetition": 4,
+      "arm": "concise",
+      "choice": "literal",
+      "detail": {},
+      "input": 1536,
+      "output": 37,
+      "cached": 1533,
+      "usd": 3.413e-05
+    },
+    {
+      "case": "literal",
+      "repetition": 4,
+      "arm": "orch",
+      "choice": "literal",
+      "detail": {},
+      "input": 1752,
+      "output": 37,
+      "cached": 1749,
+      "usd": 3.629e-05
+    },
+    {
+      "case": "regex",
+      "repetition": 4,
+      "arm": "orch",
+      "choice": "regex",
+      "detail": {},
+      "input": 1752,
+      "output": 38,
+      "cached": 1749,
+      "usd": 3.679e-05
+    },
+    {
+      "case": "regex",
+      "repetition": 4,
+      "arm": "concise",
+      "choice": "regex",
+      "detail": {},
+      "input": 1536,
+      "output": 38,
+      "cached": 1533,
+      "usd": 3.4630000000000006e-05
+    },
+    {
+      "case": "create",
+      "repetition": 4,
+      "arm": "concise",
+      "choice": "create",
+      "detail": {},
+      "input": 1533,
+      "output": 27,
+      "cached": 1530,
+      "usd": 2.9100000000000003e-05
+    },
+    {
+      "case": "create",
+      "repetition": 4,
+      "arm": "orch",
+      "choice": "create",
+      "detail": {},
+      "input": 1749,
+      "output": 27,
+      "cached": 1746,
+      "usd": 3.126e-05
+    },
+    {
+      "case": "replace",
+      "repetition": 4,
+      "arm": "orch",
+      "choice": "other",
+      "detail": {
+        "reason": "selection"
+      },
+      "input": 1790,
+      "output": 88,
+      "cached": 1787,
+      "usd": 6.217e-05
+    },
+    {
+      "case": "replace",
+      "repetition": 4,
+      "arm": "concise",
+      "choice": "replace",
+      "detail": {},
+      "input": 1574,
+      "output": 163,
+      "cached": 1571,
+      "usd": 9.751e-05
+    },
+    {
+      "case": "page",
+      "repetition": 4,
+      "arm": "concise",
+      "choice": "page",
+      "detail": {},
+      "input": 1563,
+      "output": 61,
+      "cached": 1560,
+      "usd": 4.6399999999999996e-05
+    },
+    {
+      "case": "page",
+      "repetition": 4,
+      "arm": "orch",
+      "choice": "page",
+      "detail": {},
+      "input": 1779,
+      "output": 61,
+      "cached": 1776,
+      "usd": 4.856e-05
+    },
+    {
+      "case": "find",
+      "repetition": 4,
+      "arm": "orch",
+      "choice": "find",
+      "detail": {},
+      "input": 1785,
+      "output": 119,
+      "cached": 1782,
+      "usd": 7.762e-05
+    },
+    {
+      "case": "find",
+      "repetition": 4,
+      "arm": "concise",
+      "choice": "find",
+      "detail": {},
+      "input": 1569,
+      "output": 151,
+      "cached": 1566,
+      "usd": 9.146e-05
+    },
+    {
+      "case": "range",
+      "repetition": 5,
+      "arm": "orch",
+      "choice": "range",
+      "detail": {},
+      "input": 1737,
+      "output": 28,
+      "cached": 1734,
+      "usd": 3.164e-05
+    },
+    {
+      "case": "range",
+      "repetition": 5,
+      "arm": "concise",
+      "choice": "range",
+      "detail": {},
+      "input": 1521,
+      "output": 28,
+      "cached": 1518,
+      "usd": 2.948e-05
+    },
+    {
+      "case": "continue",
+      "repetition": 5,
+      "arm": "concise",
+      "choice": "continue",
+      "detail": {},
+      "input": 1534,
+      "output": 27,
+      "cached": 1531,
+      "usd": 2.911e-05
+    },
+    {
+      "case": "continue",
+      "repetition": 5,
+      "arm": "orch",
+      "choice": "continue",
+      "detail": {},
+      "input": 1750,
+      "output": 27,
+      "cached": 1747,
+      "usd": 3.127e-05
+    },
+    {
+      "case": "glob",
+      "repetition": 5,
+      "arm": "orch",
+      "choice": "glob",
+      "detail": {},
+      "input": 1741,
+      "output": 25,
+      "cached": 1738,
+      "usd": 3.018e-05
+    },
+    {
+      "case": "glob",
+      "repetition": 5,
+      "arm": "concise",
+      "choice": "other",
+      "detail": {
+        "reason": "arguments"
+      },
+      "input": 1525,
+      "output": 29,
+      "cached": 1522,
+      "usd": 3.002e-05
+    },
+    {
+      "case": "dirs",
+      "repetition": 5,
+      "arm": "concise",
+      "choice": "other",
+      "detail": {
+        "reason": "arguments"
+      },
+      "input": 1531,
+      "output": 33,
+      "cached": 1528,
+      "usd": 3.208e-05
+    },
+    {
+      "case": "dirs",
+      "repetition": 5,
+      "arm": "orch",
+      "choice": "dirs",
+      "detail": {},
+      "input": 1747,
+      "output": 33,
+      "cached": 1744,
+      "usd": 3.4240000000000004e-05
+    },
+    {
+      "case": "literal",
+      "repetition": 5,
+      "arm": "orch",
+      "choice": "literal",
+      "detail": {},
+      "input": 1752,
+      "output": 37,
+      "cached": 1749,
+      "usd": 3.629e-05
+    },
+    {
+      "case": "literal",
+      "repetition": 5,
+      "arm": "concise",
+      "choice": "literal",
+      "detail": {},
+      "input": 1536,
+      "output": 37,
+      "cached": 1533,
+      "usd": 3.413e-05
+    },
+    {
+      "case": "regex",
+      "repetition": 5,
+      "arm": "concise",
+      "choice": "regex",
+      "detail": {},
+      "input": 1536,
+      "output": 42,
+      "cached": 1533,
+      "usd": 3.663e-05
+    },
+    {
+      "case": "regex",
+      "repetition": 5,
+      "arm": "orch",
+      "choice": "regex",
+      "detail": {},
+      "input": 1752,
+      "output": 42,
+      "cached": 1749,
+      "usd": 3.879e-05
+    },
+    {
+      "case": "create",
+      "repetition": 5,
+      "arm": "orch",
+      "choice": "create",
+      "detail": {},
+      "input": 1749,
+      "output": 27,
+      "cached": 1746,
+      "usd": 3.126e-05
+    },
+    {
+      "case": "create",
+      "repetition": 5,
+      "arm": "concise",
+      "choice": "create",
+      "detail": {},
+      "input": 1533,
+      "output": 27,
+      "cached": 1530,
+      "usd": 2.9100000000000003e-05
+    },
+    {
+      "case": "replace",
+      "repetition": 5,
+      "arm": "concise",
+      "choice": "replace",
+      "detail": {},
+      "input": 1574,
+      "output": 163,
+      "cached": 1571,
+      "usd": 9.751e-05
+    },
+    {
+      "case": "replace",
+      "repetition": 5,
+      "arm": "orch",
+      "choice": "other",
+      "detail": {
+        "reason": "selection"
+      },
+      "input": 1790,
+      "output": 100,
+      "cached": 1787,
+      "usd": 6.817e-05
+    },
+    {
+      "case": "page",
+      "repetition": 5,
+      "arm": "orch",
+      "choice": "page",
+      "detail": {},
+      "input": 1779,
+      "output": 61,
+      "cached": 1776,
+      "usd": 4.856e-05
+    },
+    {
+      "case": "page",
+      "repetition": 5,
+      "arm": "concise",
+      "choice": "page",
+      "detail": {},
+      "input": 1563,
+      "output": 61,
+      "cached": 1560,
+      "usd": 4.6399999999999996e-05
+    },
+    {
+      "case": "find",
+      "repetition": 5,
+      "arm": "concise",
+      "choice": "find",
+      "detail": {},
+      "input": 1569,
+      "output": 128,
+      "cached": 1566,
+      "usd": 7.996e-05
+    },
+    {
+      "case": "find",
+      "repetition": 5,
+      "arm": "orch",
+      "choice": "find",
+      "detail": {},
+      "input": 1785,
+      "output": 132,
+      "cached": 1782,
+      "usd": 8.412e-05
+    }
+  ],
+  "estimated_usd": 0.004586059999999998
+}

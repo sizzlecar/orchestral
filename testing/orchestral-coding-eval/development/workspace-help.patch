@@ -1,0 +1,186 @@
+diff --git a/apps/orchestral-cli/src/agent/tool_capability_tests.rs b/apps/orchestral-cli/src/agent/tool_capability_tests.rs
+index 8067c30..cbdeaf7 100644
+--- a/apps/orchestral-cli/src/agent/tool_capability_tests.rs
++++ b/apps/orchestral-cli/src/agent/tool_capability_tests.rs
+@@ -6,0 +7,59 @@ use serde_json::json;
++#[test]
++fn workspace_tool_help_fits_one_kib_without_losing_navigation_or_write_guards() {
++    let restriction = ToolRestriction {
++        bounds: ToolPolicyBounds::default(),
++    };
++    let roots = CliWorkspaceSet {
++        primary: "primary".into(),
++        additional: vec![],
++    };
++    let mut bytes = 0;
++    for (descriptor, concepts) in [
++        (
++            guarded_file_read_descriptor(restriction.clone()),
++            &["next_offset", "truncat", "400"][..],
++        ),
++        (
++            guarded_file_search_descriptor(restriction.clone()),
++            &["glob", ".gitignore", "symlink"],
++        ),
++        (
++            guarded_text_search_descriptor(restriction.clone()),
++            &["regex", "literal", "context"],
++        ),
++        (
++            guarded_file_write_descriptor(restriction.clone()),
++            &["expected_digest", "file_read", "replace"],
++        ),
++        (
++            guarded_artifact_read_v2_descriptor(restriction),
++            &["next_offset", "match_found", "write_stdin"],
++        ),
++    ] {
++        let schema = roots.file_tool_descriptor(descriptor).model_schema;
++        let mut help = schema.description;
++        for property in schema.input_schema["properties"]
++            .as_object()
++            .unwrap()
++            .values()
++        {
++            if let Some(text) = property["description"].as_str() {
++                help.push_str(text);
++            }
++        }
++        for concept in concepts {
++            assert!(
++                help.to_lowercase().contains(concept),
++                "{} lacks {concept}",
++                schema.name
++            );
++        }
++        bytes += help.len();
++    }
++    // Text only, independent of provider-specific schema encoding or tokenizer.
++    assert!(
++        bytes <= 1024,
++        "{bytes} bytes of repeated workspace tool help"
++    );
++}
++
+diff --git a/core/orchestral-runtime/src/tools/builtin/guarded.rs b/core/orchestral-runtime/src/tools/builtin/guarded.rs
+index 9a73d4a..2f9c9a8 100644
+--- a/core/orchestral-runtime/src/tools/builtin/guarded.rs
++++ b/core/orchestral-runtime/src/tools/builtin/guarded.rs
+@@ -475 +475 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
+-            description: "Read a UTF-8 file by 1-indexed lines. Read known paths directly. If more content is needed and eof is false, continue at next_offset. Check explicit truncation reasons."
++            description: "Read UTF-8 by line at a workspace-relative path. Default offset 1, limit 400 plus up to 1 KiB tail. Check truncation. If not at EOF, continue at next_offset."
+@@ -482,2 +482 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
+-                        "type": "string",
+-                        "description": "Workspace-relative path; no absolute paths or parent traversal."
++                        "type": "string"
+@@ -491,2 +490 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
+-                        "minimum": 1,
+-                        "description": "Starting line (1-indexed, default 1)."
++                        "minimum": 1
+@@ -497,2 +495 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
+-                        "maximum": MAX_FILE_READ_LINES,
+-                        "description": "Maximum lines. If omitted, read 400 lines plus a final tail up to 1 KiB. Pages may be shorter. Continue at next_offset."
++                        "maximum": MAX_FILE_READ_LINES
+diff --git a/core/orchestral-runtime/src/tools/builtin/guarded_artifact.rs b/core/orchestral-runtime/src/tools/builtin/guarded_artifact.rs
+index 8020be8..603d194 100644
+--- a/core/orchestral-runtime/src/tools/builtin/guarded_artifact.rs
++++ b/core/orchestral-runtime/src/tools/builtin/guarded_artifact.rs
+@@ -361,2 +361,2 @@ pub fn guarded_artifact_read_descriptor(restriction: ToolRestriction) -> ToolDes
+-                    "offset": { "type": "integer", "minimum": 0, "description": "Byte offset; omit for the first page, then use next_offset." },
+-                    "max_bytes": { "type": "integer", "minimum": 1, "description": "Requested content bytes; the Host may return a smaller page." }
++                    "offset": { "type": "integer", "minimum": 0 },
++                    "max_bytes": { "type": "integer", "minimum": 1 }
+@@ -398,2 +398,2 @@ pub fn guarded_artifact_read_v2_descriptor(restriction: ToolRestriction) -> Tool
+-        "Read stored tool output as canonical JSON by artifact_ref. Start at byte 0, ",
+-        "follow next_offset until complete. For live processes use write_stdin to get new output."
++        "Read stored JSON from byte 0. Follow next_offset until complete, even on short pages. ",
++        "For live output use write_stdin."
+@@ -411 +411 @@ pub fn guarded_artifact_read_v2_descriptor(restriction: ToolRestriction) -> Tool
+-        "description": "Start at the first exact literal in the JSON at or after offset (512 bytes by default). No match returns match_found=false. Omit for full reads."
++        "description": "First literal at or after offset. Returns up to 512 bytes by default or match_found=false. Omit for full reads."
+diff --git a/core/orchestral-runtime/src/tools/builtin/guarded_patch.rs b/core/orchestral-runtime/src/tools/builtin/guarded_patch.rs
+index 9df34bb..2f9fe40 100644
+--- a/core/orchestral-runtime/src/tools/builtin/guarded_patch.rs
++++ b/core/orchestral-runtime/src/tools/builtin/guarded_patch.rs
+@@ -929,3 +929,2 @@ pub fn guarded_file_write_descriptor(restriction: ToolRestriction) -> ToolDescri
+-                "Write UTF-8 in an existing directory. Create only if absent. Replace requires ",
+-                "a full, untruncated file_read in context or a matching expected_digest, ",
+-                "which overrides the read version."
++                "Write UTF-8 at a workspace-relative path in an existing directory. Create only if absent. ",
++                "Replace requires the latest complete file_read in context or a matching expected_digest (takes precedence)."
+@@ -939,2 +938 @@ pub fn guarded_file_write_descriptor(restriction: ToolRestriction) -> ToolDescri
+-                        "type": "string",
+-                        "description": "Normalized workspace-relative path."
++                        "type": "string"
+@@ -955,2 +953 @@ pub fn guarded_file_write_descriptor(restriction: ToolRestriction) -> ToolDescri
+-                        "type": "string",
+-                        "description": "Replace only: digest to match. If omitted, use the latest complete file_read visible in this request."
++                        "type": "string"
+diff --git a/core/orchestral-runtime/src/tools/builtin/guarded_search.rs b/core/orchestral-runtime/src/tools/builtin/guarded_search.rs
+index e922a27..6a820b3 100644
+--- a/core/orchestral-runtime/src/tools/builtin/guarded_search.rs
++++ b/core/orchestral-runtime/src/tools/builtin/guarded_search.rs
+@@ -195 +195 @@ pub fn guarded_file_search_descriptor(restriction: ToolRestriction) -> ToolDescr
+-            description: "Find workspace paths by glob. Respects .gitignore, includes hidden source files, skips build/dependency noise and never follows symlinks. Limited pages sample across directories."
++            description: "Glob workspace paths or basenames from '.'. Default 100 files, case-sensitive. Samples across directories. Includes hidden sources, respects .gitignore, skips build/dependency trees and symlinks."
+@@ -201,8 +201,2 @@ pub fn guarded_file_search_descriptor(restriction: ToolRestriction) -> ToolDescr
+-                    "pattern": {
+-                        "type": "string",
+-                        "description": "Glob against workspace-relative paths or basenames, e.g. `**/*.rs`."
+-                    },
+-                    "path": {
+-                        "type": "string",
+-                        "description": "Workspace-relative directory (default '.')."
+-                    },
++                    "pattern": { "type": "string" },
++                    "path": { "type": "string" },
+@@ -213,8 +207,2 @@ pub fn guarded_file_search_descriptor(restriction: ToolRestriction) -> ToolDescr
+-                    "case_sensitive": {
+-                        "type": "boolean",
+-                        "description": "Case-sensitive glob matching (default true)."
+-                    },
+-                    "include_directories": {
+-                        "type": "boolean",
+-                        "description": "Include matching directories (default false)."
+-                    },
++                    "case_sensitive": { "type": "boolean" },
++                    "include_directories": { "type": "boolean" },
+@@ -224,2 +212 @@ pub fn guarded_file_search_descriptor(restriction: ToolRestriction) -> ToolDescr
+-                        "maximum": MAX_FILE_SEARCH_LIMIT,
+-                        "description": "Maximum paths (default 100)."
++                        "maximum": MAX_FILE_SEARCH_LIMIT
+@@ -389 +376 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
+-            description: "Search UTF-8 files by Rust regex or literal. Respects .gitignore. Partial results sample files. Narrow the path for more hits."
++            description: "Search UTF-8 by Rust regex or literal=true. Defaults to case-sensitive, 50 lines, no context, path '.'. Respects .gitignore. Narrow workspace-relative path if sampled."
+@@ -395,16 +382,4 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
+-                    "pattern": {
+-                        "type": "string",
+-                        "description": "Rust regex, or exact text when literal=true."
+-                    },
+-                    "literal": {
+-                        "type": "boolean",
+-                        "description": "Treat pattern literally (default false)."
+-                    },
+-                    "case_sensitive": {
+-                        "type": "boolean",
+-                        "description": "Case-sensitive matching (default true)."
+-                    },
+-                    "path": {
+-                        "type": "string",
+-                        "description": "Workspace-relative file/directory (default '.')."
+-                    },
++                    "pattern": { "type": "string" },
++                    "literal": { "type": "boolean" },
++                    "case_sensitive": { "type": "boolean" },
++                    "path": { "type": "string" },
+@@ -417 +392 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
+-                        "description": "File glob, e.g. `**/*.rs`."
++                        "description": "File glob."
+@@ -422,2 +397 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
+-                        "maximum": MAX_CONTEXT_LINES,
+-                        "description": "Context lines before/after each match (default 0)."
++                        "maximum": MAX_CONTEXT_LINES
+@@ -428,2 +402 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
+-                        "maximum": MAX_TEXT_SEARCH_LIMIT,
+-                        "description": "Maximum matching lines (default 50)."
++                        "maximum": MAX_TEXT_SEARCH_LIMIT

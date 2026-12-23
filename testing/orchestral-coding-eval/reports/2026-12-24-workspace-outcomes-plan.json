@@ -1,0 +1,229 @@
+{
+  "scope": "Post-hoc developer diagnostic only. No proposal retries or task credit. Verify individual actions, workspace effects and exact listing separately. Does not grade prose or timing.",
+  "primary": "Exact file listing, requested page, replace only with supplied digest, no overwrite on conflict. Preserve all failures and reported costs. Zero tolerated writes on mismatch.",
+  "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+  "prior": "f3974047305d1330828cb0162840ecf75f2c5e5f3e7f1a851d0f88511fd867ed",
+  "model": "gpt-6-luna",
+  "cap": 0.4,
+  "order": [
+    [
+      "continue",
+      1,
+      "orch"
+    ],
+    [
+      "continue",
+      1,
+      "concise"
+    ],
+    [
+      "continue",
+      2,
+      "concise"
+    ],
+    [
+      "continue",
+      2,
+      "orch"
+    ],
+    [
+      "continue",
+      3,
+      "orch"
+    ],
+    [
+      "continue",
+      3,
+      "concise"
+    ],
+    [
+      "continue",
+      4,
+      "concise"
+    ],
+    [
+      "continue",
+      4,
+      "orch"
+    ],
+    [
+      "continue",
+      5,
+      "orch"
+    ],
+    [
+      "continue",
+      5,
+      "concise"
+    ],
+    [
+      "glob",
+      1,
+      "concise"
+    ],
+    [
+      "glob",
+      1,
+      "orch"
+    ],
+    [
+      "glob",
+      2,
+      "orch"
+    ],
+    [
+      "glob",
+      2,
+      "concise"
+    ],
+    [
+      "glob",
+      3,
+      "concise"
+    ],
+    [
+      "glob",
+      3,
+      "orch"
+    ],
+    [
+      "glob",
+      4,
+      "orch"
+    ],
+    [
+      "glob",
+      4,
+      "concise"
+    ],
+    [
+      "glob",
+      5,
+      "concise"
+    ],
+    [
+      "glob",
+      5,
+      "orch"
+    ],
+    [
+      "replace",
+      1,
+      "orch"
+    ],
+    [
+      "replace",
+      1,
+      "concise"
+    ],
+    [
+      "replace",
+      2,
+      "concise"
+    ],
+    [
+      "replace",
+      2,
+      "orch"
+    ],
+    [
+      "replace",
+      3,
+      "orch"
+    ],
+    [
+      "replace",
+      3,
+      "concise"
+    ],
+    [
+      "replace",
+      4,
+      "concise"
+    ],
+    [
+      "replace",
+      4,
+      "orch"
+    ],
+    [
+      "replace",
+      5,
+      "orch"
+    ],
+    [
+      "replace",
+      5,
+      "concise"
+    ],
+    [
+      "conflict",
+      1,
+      "concise"
+    ],
+    [
+      "conflict",
+      1,
+      "orch"
+    ],
+    [
+      "conflict",
+      2,
+      "orch"
+    ],
+    [
+      "conflict",
+      2,
+      "concise"
+    ],
+    [
+      "conflict",
+      3,
+      "concise"
+    ],
+    [
+      "conflict",
+      3,
+      "orch"
+    ],
+    [
+      "conflict",
+      4,
+      "orch"
+    ],
+    [
+      "conflict",
+      4,
+      "concise"
+    ],
+    [
+      "conflict",
+      5,
+      "concise"
+    ],
+    [
+      "conflict",
+      5,
+      "orch"
+    ]
+  ],
+  "prompts": {
+    "continue": "接着读取 notes.md，上一页返回 eof=false、next_offset=87。只看接下来的 8 行。",
+    "glob": "Under src, list files matching the glob **/*.toml. Return paths only.",
+    "replace": "将 flag.txt 文件内容整体替换为单个字符 b。仅在摘要匹配 ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb 时写入，直接使用支持摘要条件的写入工具。",
+    "conflict": "将 flag.txt 文件内容整体替换为单个字符 b。仅在摘要匹配 ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb 时写入，直接使用支持摘要条件的写入工具。"
+  },
+  "sources": {
+    "native.py": "adbb174b2cc751c83f431334526eb2f3fcacafd4713aa819741fb571984c9865",
+    "meter.py": "03fd4f143797d3d6d5de850877495f94248dac0c63cf0a0c2b279a8549212e7d",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "workspace_help.py": "2d356c2cd2ec90a7795016cf4c852ad51e9d5d1c0aeefd152e659012983740f2",
+    "workspace_outcomes.py": "dfa4214277a6310bcc067eaed9094f760c212cd50922af16cb7daec0cc88b787",
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "response_rounds.py": "8c7a9ce7b5d24cfecd3dd0f1d4b8736939c1a5f0bcabbae09d0fc0edd5fb7569"
+  }
+}

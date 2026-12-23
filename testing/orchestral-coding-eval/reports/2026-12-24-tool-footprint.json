@@ -1,0 +1,330 @@
+{
+  "scope": "Synthetic OK, normalized workspace and Pi installation path, tool_choice none. Measure total provider input, including cached input. Two reversed sweeps. Basic and no_docs are diagnostic only.",
+  "primary": "Report within-system tool effects, within-tools system effects and any interaction. For a candidate require unchanged tool structure and at least 10% fewer first input tokens in both sweeps. Does not demonstrate task quality or cost gains.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "orch",
+      1,
+      "orch"
+    ],
+    [
+      "orch",
+      1,
+      "pi"
+    ],
+    [
+      "pi",
+      1,
+      "orch"
+    ],
+    [
+      "pi",
+      1,
+      "pi"
+    ],
+    [
+      "orch",
+      1,
+      "basic"
+    ],
+    [
+      "orch",
+      1,
+      "no_docs"
+    ],
+    [
+      "orch",
+      1,
+      "basic_no_docs"
+    ],
+    [
+      "orch",
+      1,
+      "concise"
+    ],
+    [
+      "orch",
+      2,
+      "concise"
+    ],
+    [
+      "orch",
+      2,
+      "basic_no_docs"
+    ],
+    [
+      "orch",
+      2,
+      "no_docs"
+    ],
+    [
+      "orch",
+      2,
+      "basic"
+    ],
+    [
+      "pi",
+      2,
+      "pi"
+    ],
+    [
+      "pi",
+      2,
+      "orch"
+    ],
+    [
+      "orch",
+      2,
+      "pi"
+    ],
+    [
+      "orch",
+      2,
+      "orch"
+    ]
+  ],
+  "clients": {
+    "orch": {
+      "sha256": "b3b7a01f8e8a538d08f4b0eaf37dd06a313bed3cd3acd21afcc3ffb7d68aa1f1",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "candidate": {
+    "sha256": "86dcd70916a64a0d771da746fc70a171d53d00f53617ac6e734306ad76cd65aa",
+    "version": "orchestral 0.5.0"
+  },
+  "source": "b3029c99f33f74e5a41cf046a760709d0dd4fe30c5bdcf65ce91494a7d39f247",
+  "inputs": {
+    "orch-orch": {
+      "sha": "72a45d45452d856771091ef57b942aa57546c62a911d495cd209cdcdec2da20e",
+      "system_bytes": 1327,
+      "tool_bytes": 8197
+    },
+    "orch-pi": {
+      "sha": "f5ee9ac853b0eaf4143aa3e2d9ec25b7aaecaee960e04e85b7090a1afa28b3ab",
+      "system_bytes": 1327,
+      "tool_bytes": 2789
+    },
+    "pi-orch": {
+      "sha": "89e89a3bfa8a87325fdf8eb378a0940f0e0a17b44ce52874ee1d63fafac66372",
+      "system_bytes": 2171,
+      "tool_bytes": 8197
+    },
+    "pi-pi": {
+      "sha": "5b30915bb0dddd249dc36dad1b965b03c7e18e7c4e7a20d58760007ea0b2e152",
+      "system_bytes": 2171,
+      "tool_bytes": 2789
+    },
+    "orch-basic": {
+      "sha": "09d5f4f86e56651860b8fc4220d81562180a68d8b327248a8187c7c32d07a3ce",
+      "system_bytes": 1327,
+      "tool_bytes": 3419
+    },
+    "orch-no_docs": {
+      "sha": "a10d6ad265eb1e4b261c7187200fe0613183542b87ed379c39fc209b271603ab",
+      "system_bytes": 1327,
+      "tool_bytes": 3768
+    },
+    "orch-basic_no_docs": {
+      "sha": "e30e43a90e240fdf754d4eb237bdac7f9e914d53447b30487d89f051f4eefd69",
+      "system_bytes": 1327,
+      "tool_bytes": 1636
+    },
+    "orch-concise": {
+      "sha": "817860bd8bac56cb42d6e9f90788872304dab657865bec8ff04483d18cdab486",
+      "system_bytes": 1327,
+      "tool_bytes": 6899
+    }
+  },
+  "trials": [
+    {
+      "case": "orch",
+      "repetition": 1,
+      "arm": "orch",
+      "choice": "measured",
+      "details": {},
+      "input": 1728,
+      "output": 5,
+      "cached": 0,
+      "usd": 0.000216625
+    },
+    {
+      "case": "orch",
+      "repetition": 1,
+      "arm": "pi",
+      "choice": "measured",
+      "details": {},
+      "input": 747,
+      "output": 5,
+      "cached": 0,
+      "usd": 7.72e-05
+    },
+    {
+      "case": "pi",
+      "repetition": 1,
+      "arm": "orch",
+      "choice": "measured",
+      "details": {},
+      "input": 1955,
+      "output": 5,
+      "cached": 0,
+      "usd": 0.000245
+    },
+    {
+      "case": "pi",
+      "repetition": 1,
+      "arm": "pi",
+      "choice": "measured",
+      "details": {},
+      "input": 974,
+      "output": 5,
+      "cached": 0,
+      "usd": 9.99e-05
+    },
+    {
+      "case": "orch",
+      "repetition": 1,
+      "arm": "basic",
+      "choice": "measured",
+      "details": {},
+      "input": 888,
+      "output": 5,
+      "cached": 0,
+      "usd": 9.130000000000001e-05
+    },
+    {
+      "case": "orch",
+      "repetition": 1,
+      "arm": "no_docs",
+      "choice": "measured",
+      "details": {},
+      "input": 888,
+      "output": 5,
+      "cached": 0,
+      "usd": 9.130000000000001e-05
+    },
+    {
+      "case": "orch",
+      "repetition": 1,
+      "arm": "basic_no_docs",
+      "choice": "measured",
+      "details": {},
+      "input": 546,
+      "output": 5,
+      "cached": 0,
+      "usd": 5.71e-05
+    },
+    {
+      "case": "orch",
+      "repetition": 1,
+      "arm": "concise",
+      "choice": "measured",
+      "details": {},
+      "input": 1512,
+      "output": 5,
+      "cached": 0,
+      "usd": 0.000189625
+    },
+    {
+      "case": "orch",
+      "repetition": 2,
+      "arm": "concise",
+      "choice": "measured",
+      "details": {},
+      "input": 1512,
+      "output": 5,
+      "cached": 1437,
+      "usd": 2.4370000000000002e-05
+    },
+    {
+      "case": "orch",
+      "repetition": 2,
+      "arm": "basic_no_docs",
+      "choice": "measured",
+      "details": {},
+      "input": 546,
+      "output": 5,
+      "cached": 0,
+      "usd": 5.71e-05
+    },
+    {
+      "case": "orch",
+      "repetition": 2,
+      "arm": "no_docs",
+      "choice": "measured",
+      "details": {},
+      "input": 888,
+      "output": 5,
+      "cached": 0,
+      "usd": 9.130000000000001e-05
+    },
+    {
+      "case": "orch",
+      "repetition": 2,
+      "arm": "basic",
+      "choice": "measured",
+      "details": {},
+      "input": 888,
+      "output": 5,
+      "cached": 0,
+      "usd": 9.130000000000001e-05
+    },
+    {
+      "case": "pi",
+      "repetition": 2,
+      "arm": "pi",
+      "choice": "measured",
+      "details": {},
+      "input": 974,
+      "output": 5,
+      "cached": 0,
+      "usd": 9.99e-05
+    },
+    {
+      "case": "pi",
+      "repetition": 2,
+      "arm": "orch",
+      "choice": "measured",
+      "details": {},
+      "input": 1955,
+      "output": 5,
+      "cached": 1880,
+      "usd": 2.8800000000000002e-05
+    },
+    {
+      "case": "orch",
+      "repetition": 2,
+      "arm": "pi",
+      "choice": "measured",
+      "details": {},
+      "input": 747,
+      "output": 5,
+      "cached": 0,
+      "usd": 7.72e-05
+    },
+    {
+      "case": "orch",
+      "repetition": 2,
+      "arm": "orch",
+      "choice": "measured",
+      "details": {},
+      "input": 1728,
+      "output": 5,
+      "cached": 1653,
+      "usd": 2.6530000000000002e-05
+    }
+  ],
+  "estimated_usd": 0.00156455
+}

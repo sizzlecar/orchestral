@@ -4,6 +4,12 @@
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a` 产品代码、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 次采集已结束。A 组自动通过分别为 97、100、90 次，每家共 100 次。Orch 相对 Pi 每成功费用高 30.0%，共同成功中位耗时高 15.7%。B 组有待判轮次，D 组的约束和正确性复核未完成。0.6.0 只做过[发布演练](#候选版本与发布准备)。
 
+## 12 月 24 日 07 时 46 分 · 第二轮 A 组完成，前台命令已局部复测
+
+[第二轮 A 组](../../testing/orchestral-coding-eval/reports/2026-12-24-a2-panel.json)的 300 次已完成。冻结版 `9fbdcf6` 自动通过 99/100，Pi 100/100，OpenCode 98/100。相对 Pi，每成功估算费用高 31.2%，共同成功耗时中位数高 10.4%。伪终端权限不同，保留观察，不能判定达标。
+
+上述旧版 845 次请求中有 119 次纯查询。按 Pi 的前台执行方式修改后，[合成命令复测](#前台命令的四方实跑)中 Orch 的纯查询从 11 次降至 0，20 次均判断正确。整题和未见题仍待复测。[缩短工具说明](#系统提示与工具定义的交叉对照)未达预先要求，已撤回。
+
 ## 12 月 24 日 07 时 03 分 · 第二轮 A 组完成十九题
 
 自动验收累计 285/300 次，Orch 94/95，Pi 95/95，OpenCode 93/95。第 20 题跨进程续聊已启动。首轮与本轮均发现[伪终端权限差异](#伪终端权限差异)，下述数字仅作原始观察，不能作为等价资源下的正式成绩。此前的汇总保留用于复核，不据此发布。
@@ -2850,3 +2856,20 @@ Orch 缺一次路径校验题交付，OpenCode 两次阅读锚点未通过。Orc
 原始 `unchanged` 检查把 `native.environment` 准备的 `target/cargo-home` 算成改动，80 次均为假。保留原字段。另用 `foreground_review.py TRIALS NEW_REPORT` 核对启动器创建的目录、Cargo 配置和注册表链接，逐字节复查脚本和权限、工作区事件、用量账本、工具记录与最终回答。两次报告完全相同。此结果只适用于给定命令，不能代替多步修复、未见题或发布验收。
 
 [候选 C 组](../../testing/orchestral-coding-eval/reports/2026-12-24-foreground-replays.json)完成 60/60，核验 95 份具名测试日志和运行前后 11 份源文件摘要。评测器测试 482 项通过。
+
+### 系统提示与工具定义的交叉对照
+
+用 `agents/tool_footprint.py` 在本地回环地址捕获原生请求，统一工作目录和 Pi 安装路径，固定用户消息、禁用工具执行，互换系统提示和工具定义。按[登记](../../testing/orchestral-coding-eval/reports/2026-12-24-tool-footprint-plan.json)正反序各测一次，两次[输入计数](../../testing/orchestral-coding-eval/reports/2026-12-24-tool-footprint.json)完全相同，含缓存。16 次请求估算 0.00156455 美元。
+
+| 系统提示 | Orch 工具 | Pi 工具 |
+|---|---:|---:|
+| Orch | 1,728 | 747 |
+| Pi | 1,955 | 974 |
+
+Orch 的系统提示少 227 token，工具多 981。仅保留 Orch 四种基本工具时为 888。原有工具只精简五项说明后为 1,512，参数结构不变。用 `git apply --unidiff-zero testing/orchestral-coding-eval/development/workspace-help.patch` 可在 `3bd3cad` 重建实验改动。该补丁仅供复现。
+
+[单步登记](../../testing/orchestral-coding-eval/reports/2026-12-24-workspace-help-plan.json)要求总体精确命中不降，每题至少 4/5，写入全对。[100 次提议](../../testing/orchestral-coding-eval/reports/2026-12-24-workspace-help.json)不执行操作。精简后输入从 87,910 降至 77,110，输出从 2,669 升到 2,973，估算费用从 0.00227103 升至 0.00231503 美元。精确命中 42/50 降到 41/50，目录匹配 3/5 降到 0/5，条件替换 1/5 升到 3/5。未通过，保留原说明。
+
+更大的返回上限、不同的匹配表达式和先读后写都可能被单步标准判错。另行[登记](../../testing/orchestral-coding-eval/reports/2026-12-24-workspace-outcomes-plan.json)后，在干净目录实测分页、深层目录列表、摘要匹配和冲突。[40 次文件操作](../../testing/orchestral-coding-eval/reports/2026-12-24-workspace-outcomes.json)共 107 笔请求，估算 0.01648622 美元。两版各过 20/20，10 次冲突都未写入。检查文件状态、工具动作及返回路径，未全面评价回复质量。不覆盖单步失败。实验版 [C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-24-workspace-help-replays.json)60/60。撤回后 CLI 工具能力 3 项和运行时检查 36 项通过，后者跳过 2 项。评测脚本 487 项通过。
+
+第二轮 A 组按 `meter.quote` 和各端 `summary.meter` 复算。Orch 比 Pi 总费用高 0.061861225 美元，其中输出多 55,840 token，差额 0.027920 美元。缓存读取多 2,730,100 token，差额 0.027301 美元。两项占总差额的 89.3%。按 `response_rounds.matched` 分类，排除纯查询、含编辑及无工具的请求后，Orch 488 笔输出 101,656，Pi 460 笔输出 58,847，其中推理各为 46,172 和 30,204。该分组包含不同操作，不能将差额全归因于参数。下一步优先比较工具批次和重复传入的历史。
