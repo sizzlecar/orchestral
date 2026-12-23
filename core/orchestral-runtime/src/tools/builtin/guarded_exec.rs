@@ -411,10 +411,17 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                 .allowed_effects
                 .contains(&EffectScope::HostExecution)
         {
-            return Err(rejected(
-                "exec_host_execution_denied",
-                "Host configuration does not permit execution outside the default sandbox",
-            ));
+            // A bad directory can require Host execution even without an
+            // escalation request. Explain the argument without disclosing the
+            // resolved target of a link outside the workspace.
+            let message = if implicit_escalation_reason.is_some() {
+                let hint = workdir_hint(self.primary_workspace.as_deref(), &writable_roots);
+                format!("Requested workdir resolves outside the permitted workspace roots. Host execution is disabled.{hint}")
+            } else {
+                "Host configuration does not permit execution outside the default sandbox"
+                    .to_owned()
+            };
+            return Err(rejected("exec_host_execution_denied", message));
         };
         let classification = classify_command(cmd);
         let interactive =
@@ -1679,20 +1686,35 @@ fn resolve_workdir(
     Ok(cwd)
 }
 
-fn resolve_command_directory(
-    value: Option<&Value>,
-    primary: Option<&Path>,
-    writable_roots: &[PathBuf],
-) -> Result<PathBuf, String> {
+fn default_command_directory<'a>(
+    primary: Option<&'a Path>,
+    writable_roots: &'a [PathBuf],
+) -> Result<&'a Path, &'static str> {
     // Policy roots describe authority, not preference. Never change the
     // implicit target when a grant is narrowed or a root is added.
-    let base = || match (primary, writable_roots) {
+    match (primary, writable_roots) {
         (Some(path), roots) if roots.iter().any(|root| root == path) => Ok(path),
         (Some(_), _) => Err("primary workspace is unavailable under the current policy"),
         (None, [only]) => Ok(only.as_path()),
         (None, []) => Err("no workspace root is available"),
         (None, _) => Err("multiple workspace roots without a primary: specify an absolute workdir"),
-    };
+    }
+}
+
+fn workdir_hint(primary: Option<&Path>, writable_roots: &[PathBuf]) -> &'static str {
+    if default_command_directory(primary, writable_roots).is_ok() {
+        " Omit workdir only for the default workspace. Relative paths start there on each call. For another workspace use its exact path."
+    } else {
+        " Specify an absolute workdir in a permitted workspace."
+    }
+}
+
+fn resolve_command_directory(
+    value: Option<&Value>,
+    primary: Option<&Path>,
+    writable_roots: &[PathBuf],
+) -> Result<PathBuf, String> {
+    let base = || default_command_directory(primary, writable_roots);
     let requested = match value {
         Some(Value::String(path)) if !path.trim().is_empty() => {
             let path = Path::new(path);
@@ -1705,8 +1727,8 @@ fn resolve_command_directory(
         Some(_) => return Err("workdir must be a non-empty string".to_owned()),
         None => base()?.to_owned(),
     };
-    let hint = if value.is_some() && base().is_ok() {
-        " Omit workdir only for the default workspace. Relative paths start there on each call. For another workspace use its exact path."
+    let hint = if value.is_some() {
+        workdir_hint(primary, writable_roots)
     } else {
         ""
     };
@@ -2011,6 +2033,11 @@ mod tests {
         let primary = std::env::current_dir().unwrap().canonicalize().unwrap();
         let other = primary.parent().unwrap().to_owned();
         let roots = [other.clone(), primary.clone()];
+        for (base, allowed) in [(None, &roots[..]), (Some(primary.as_path()), &roots[..1])] {
+            let hint = super::workdir_hint(base, allowed);
+            assert!(!hint.contains("Omit workdir"));
+            assert!(hint.contains("absolute workdir"));
+        }
         for value in [None, Some(&json!("."))] {
             assert_eq!(
                 resolve_command_directory(value, Some(&primary), &roots).unwrap(),
@@ -2779,9 +2806,13 @@ mod tests {
             &descriptor.restriction,
         )
         .unwrap();
-        for arguments in [
-            json!({"cmd":"echo denied", "sandbox_permissions":"require_escalated", "justification":"requested operation"}),
-            json!({"cmd":"echo denied", "workdir":outside.path()}),
+        for (arguments, wrong_directory) in [
+            (
+                json!({"cmd":"echo denied", "sandbox_permissions":"require_escalated", "justification":"requested operation"}),
+                false,
+            ),
+            (json!({"cmd":"echo denied", "workdir":outside.path()}), true),
+            (json!({"cmd":"echo denied", "workdir":".."}), true),
         ] {
             // Deliberately use the broader schema and invoke the planner directly:
             // hiding model fields must not become the authorization boundary.
@@ -2799,10 +2830,18 @@ mod tests {
                 &descriptor,
                 &policy,
             );
-            assert!(
-                matches!(result, Err(ToolOutcome::Rejected { ref code, .. }) if code == "exec_host_execution_denied"),
-                "{result:?}"
+            let Err(ToolOutcome::Rejected { code, message, .. }) = result else {
+                panic!("expected denial, got {result:?}");
+            };
+            assert_eq!(code, "exec_host_execution_denied");
+            assert_eq!(message.contains("workdir"), wrong_directory, "{message}");
+            assert_eq!(
+                message.contains("Omit workdir"),
+                wrong_directory,
+                "{message}"
             );
+            assert!(!message.contains(outside.path().to_str().unwrap()));
+            assert!(!message.contains(workspace.parent().unwrap().to_str().unwrap()));
         }
     }
 
