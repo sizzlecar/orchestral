@@ -2040,6 +2040,14 @@ fn local_cli_host_execution_ceiling_denies_without_prompt_or_spawn() {
             Box::new(move |request| {
                 let context = model_request_text(&request.body);
                 assert!(context.contains(expected_code), "{context}");
+                if !request_escalation {
+                    let results = model_tool_result_envelopes(&request.body);
+                    let message = results[0]["result"]["message"].as_str().unwrap();
+                    assert!(
+                        message.contains("workdir") && message.contains("Omit workdir"),
+                        "{message}"
+                    );
+                }
                 openai_text_response(FINAL_MARKER)
             }),
         ]);
