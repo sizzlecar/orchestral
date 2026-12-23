@@ -49,6 +49,13 @@ SILENT_TASKS = (
     "image-failure-status",
 )
 SILENT_CATALOG = "8ea7644742272ff4ae6305f5fca1018ca8c1c329e8e3a921e2884df282871545"
+RESUME_TASKS = (
+    "restored-draft-extra-enter",
+    "optional-resource-capacity",
+    "session-profile-delta",
+    "supervision-transient-retry",
+)
+RESUME_CATALOG = "553eccc089cbabf9fc9dbc5efe0ad00be2118e1da4371176b8d4333af690be91"
 LAST_STEP_TASKS = (
     "approval-duplicate-submission",
     "provider-replay-outcome",
@@ -71,6 +78,7 @@ CATALOG = HERE.parent / "tasks.json"
 # The development copy has a separate compiled runner, catalog and receipts.
 # All judges consume the copy's own tasks.json, including the inspection flags.
 SUITES = {
+    RESUME_CATALOG: "c3204ffb4dc4b55b693f338d6641ba4c2235f7aaba23a01be97809b69690be5c",
     SILENT_CATALOG: "9b6b5174492a371e67a81aac87d2cf8b6464ff2ceaf8d51361c33f4bc7829d6b",
     LAST_STEP_CATALOG: "ba4aef77e3a60cdb51a760d7845c276115cecfb2a5a909adef7cc88d3370abee",
     PENDING_CATALOG: "208a994498c992adfca9ba5d30ab92e66dc80a007bd0a19e6e9fc38cb4d38e20",
@@ -146,6 +154,7 @@ def design(
     pending_exit=False,
     last_step=False,
     silent_output=False,
+    resume_transport=False,
 ):
     studies = [
         (catalog, tasks)
@@ -156,6 +165,7 @@ def design(
             (pending_exit, PENDING_CATALOG, PENDING_TASKS),
             (last_step, LAST_STEP_CATALOG, LAST_STEP_TASKS),
             (silent_output, SILENT_CATALOG, SILENT_TASKS),
+            (resume_transport, RESUME_CATALOG, RESUME_TASKS),
         )
         if selected
     ]
@@ -213,6 +223,22 @@ def design(
         "order": rotation(names, arms),
         "settings": {arm: sha(path) for arm, path in paths.items()},
     }
+    if resume_transport:
+        if not all(t["inspect_first"] for t in tasks):
+            raise ValueError("each history task must have two turns")
+        plan.update(
+            scope="Historical transport development rotation. Exclude from A/B/C/D.",
+            original=names[:1],
+            transfer=names[1:],
+            baseline_revision="a00e3e5",
+            candidate_revision="e528a73",
+            repetitions=REPEATS,
+            primary="All model charges across both turns and all failures divided by timely independently verified deliveries. Candidate/baseline <=0.90. Preserve all constraints and report unresolved review.",
+            diagnostic="Replay each available Orch first turn with both builds at unchanged capacity. Count changed histories, calls restored or deferred, first resumed request input and cache usage, and exact dedicated file rereads before the first dedicated edit. Do not equate absence of dedicated reads with no rereads.",
+            guard="Original 5/5, no loss of eligible deliveries or post-edit target verification overall or on transfer, no same-cause transfer failure, no new deferral in paired replay or zero-tolerance violations. Common-success median time ratio <=1.05. Insufficient paired timing, no changed histories or missing review precludes stable benefit.",
+            controls="No injected history or altered windows. Report all arms, task-paired uncertainty and actual exposure separately. The first turn is part of the cost.",
+            bootstrap={"draws": 10000, "unit": "task", "seed": 20261223},
+        )
     if silent_output:
         plan.update(
             scope="Silent output limit recovery development rotation. Exclude from A/B/C/D.",
@@ -299,6 +325,7 @@ def run(args):
         pending_exit=getattr(args, "pending_exit", False),
         last_step=getattr(args, "last_step", False),
         silent_output=getattr(args, "silent_output", False),
+        resume_transport=getattr(args, "resume_transport", False),
     )
     if args.live and (args.settings.parent / "ledger.jsonl").exists():
         raise ValueError("use a fresh spending ledger")
@@ -369,6 +396,11 @@ if __name__ == "__main__":
     for name in ["runner", "settings"]:
         ap.add_argument(name, type=lambda s: Path(s).resolve(strict=True))
     ap.add_argument("--baseline", type=lambda s: Path(s).resolve(strict=True))
+    ap.add_argument(
+        "--resume-transport",
+        action="store_true",
+        help="Only for the isolated two-turn history catalog",
+    )
     ap.add_argument(
         "--silent-output",
         action="store_true",

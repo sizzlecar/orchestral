@@ -10,6 +10,8 @@ from a_campaign import (
     LAST_STEP_TASKS,
     PENDING_CATALOG,
     PENDING_TASKS,
+    RESUME_CATALOG,
+    RESUME_TASKS,
     SILENT_CATALOG,
     SILENT_TASKS,
     SUITES,
@@ -63,7 +65,9 @@ def check_run(folder, plan, tasks, names):
 
 def check(registration, dirs):
     plan = read(registration)
-    if plan["catalog"] == SILENT_CATALOG:
+    if plan["catalog"] == RESUME_CATALOG:
+        source, expected, names, n = "resume-transport", RESUME_CATALOG, RESUME_TASKS, 1
+    elif plan["catalog"] == SILENT_CATALOG:
         source, expected, names, n = "silent-output", SILENT_CATALOG, SILENT_TASKS, 1
     elif plan["catalog"] == LAST_STEP_CATALOG:
         source, expected, names, n = "last-step", LAST_STEP_CATALOG, LAST_STEP_TASKS, 1

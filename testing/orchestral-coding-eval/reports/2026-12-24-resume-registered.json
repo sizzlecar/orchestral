@@ -1,0 +1,489 @@
+{
+  "scope": "Historical transport development rotation. Exclude from A/B/C/D.",
+  "primary": "All model charges across both turns and all failures divided by timely independently verified deliveries. Candidate/baseline <=0.90. Preserve all constraints and report unresolved review.",
+  "diagnostic": "Replay each available Orch first turn with both builds at unchanged capacity. Count changed histories, calls restored or deferred, first resumed request input and cache usage, and exact dedicated file rereads before the first dedicated edit. Do not equate absence of dedicated reads with no rereads.",
+  "review": "verify actual evidence and assertions independently before task credit",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    165,
+    12,
+    2048
+  ],
+  "native_step_limits": {
+    "baseline": 12,
+    "pi": null,
+    "orch": 12,
+    "opencode": 12
+  },
+  "wall_seconds": 14400,
+  "usd_cap": 2,
+  "max_requests": 1920,
+  "turns": 160,
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "tasks": [
+    "restored-draft-extra-enter",
+    "optional-resource-capacity",
+    "session-profile-delta",
+    "supervision-transient-retry"
+  ],
+  "suite": "c3204ffb4dc4b55b693f338d6641ba4c2235f7aaba23a01be97809b69690be5c",
+  "catalog": "553eccc089cbabf9fc9dbc5efe0ad00be2118e1da4371176b8d4333af690be91",
+  "runner": "20df1e06e07e60d823c34fb412927ce5520e7c06fa54cc961fdbbaecb1f58e30",
+  "native": {
+    "native.py": "e0d43412a6026d418250cadd1d12b21c9ed4acb4e2e5f310af93ef9446f09151",
+    "meter.py": "03fd4f143797d3d6d5de850877495f94248dac0c63cf0a0c2b279a8549212e7d",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "driver": "3d584e84926baced2d776e8b21f29c718118e03a7880f74963740965c7e9bd21",
+  "python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "clients": {
+    "baseline": {
+      "sha256": "1e4e89dd615e2daa428e5eb879da5d0d87f0d52634deca11396ecb4be2c3d8ac",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "orch": {
+      "sha256": "77da26742be44ac101cf60efbe3acc356e74fb380fa29acd4477017353225fa3",
+      "version": "orchestral 0.5.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "order": [
+    [
+      "restored-draft-extra-enter",
+      1,
+      "baseline"
+    ],
+    [
+      "restored-draft-extra-enter",
+      1,
+      "pi"
+    ],
+    [
+      "restored-draft-extra-enter",
+      1,
+      "orch"
+    ],
+    [
+      "restored-draft-extra-enter",
+      1,
+      "opencode"
+    ],
+    [
+      "restored-draft-extra-enter",
+      2,
+      "pi"
+    ],
+    [
+      "restored-draft-extra-enter",
+      2,
+      "orch"
+    ],
+    [
+      "restored-draft-extra-enter",
+      2,
+      "opencode"
+    ],
+    [
+      "restored-draft-extra-enter",
+      2,
+      "baseline"
+    ],
+    [
+      "restored-draft-extra-enter",
+      3,
+      "orch"
+    ],
+    [
+      "restored-draft-extra-enter",
+      3,
+      "opencode"
+    ],
+    [
+      "restored-draft-extra-enter",
+      3,
+      "baseline"
+    ],
+    [
+      "restored-draft-extra-enter",
+      3,
+      "pi"
+    ],
+    [
+      "restored-draft-extra-enter",
+      4,
+      "opencode"
+    ],
+    [
+      "restored-draft-extra-enter",
+      4,
+      "baseline"
+    ],
+    [
+      "restored-draft-extra-enter",
+      4,
+      "pi"
+    ],
+    [
+      "restored-draft-extra-enter",
+      4,
+      "orch"
+    ],
+    [
+      "restored-draft-extra-enter",
+      5,
+      "baseline"
+    ],
+    [
+      "restored-draft-extra-enter",
+      5,
+      "pi"
+    ],
+    [
+      "restored-draft-extra-enter",
+      5,
+      "orch"
+    ],
+    [
+      "restored-draft-extra-enter",
+      5,
+      "opencode"
+    ],
+    [
+      "optional-resource-capacity",
+      1,
+      "pi"
+    ],
+    [
+      "optional-resource-capacity",
+      1,
+      "orch"
+    ],
+    [
+      "optional-resource-capacity",
+      1,
+      "opencode"
+    ],
+    [
+      "optional-resource-capacity",
+      1,
+      "baseline"
+    ],
+    [
+      "optional-resource-capacity",
+      2,
+      "orch"
+    ],
+    [
+      "optional-resource-capacity",
+      2,
+      "opencode"
+    ],
+    [
+      "optional-resource-capacity",
+      2,
+      "baseline"
+    ],
+    [
+      "optional-resource-capacity",
+      2,
+      "pi"
+    ],
+    [
+      "optional-resource-capacity",
+      3,
+      "opencode"
+    ],
+    [
+      "optional-resource-capacity",
+      3,
+      "baseline"
+    ],
+    [
+      "optional-resource-capacity",
+      3,
+      "pi"
+    ],
+    [
+      "optional-resource-capacity",
+      3,
+      "orch"
+    ],
+    [
+      "optional-resource-capacity",
+      4,
+      "baseline"
+    ],
+    [
+      "optional-resource-capacity",
+      4,
+      "pi"
+    ],
+    [
+      "optional-resource-capacity",
+      4,
+      "orch"
+    ],
+    [
+      "optional-resource-capacity",
+      4,
+      "opencode"
+    ],
+    [
+      "optional-resource-capacity",
+      5,
+      "pi"
+    ],
+    [
+      "optional-resource-capacity",
+      5,
+      "orch"
+    ],
+    [
+      "optional-resource-capacity",
+      5,
+      "opencode"
+    ],
+    [
+      "optional-resource-capacity",
+      5,
+      "baseline"
+    ],
+    [
+      "session-profile-delta",
+      1,
+      "orch"
+    ],
+    [
+      "session-profile-delta",
+      1,
+      "opencode"
+    ],
+    [
+      "session-profile-delta",
+      1,
+      "baseline"
+    ],
+    [
+      "session-profile-delta",
+      1,
+      "pi"
+    ],
+    [
+      "session-profile-delta",
+      2,
+      "opencode"
+    ],
+    [
+      "session-profile-delta",
+      2,
+      "baseline"
+    ],
+    [
+      "session-profile-delta",
+      2,
+      "pi"
+    ],
+    [
+      "session-profile-delta",
+      2,
+      "orch"
+    ],
+    [
+      "session-profile-delta",
+      3,
+      "baseline"
+    ],
+    [
+      "session-profile-delta",
+      3,
+      "pi"
+    ],
+    [
+      "session-profile-delta",
+      3,
+      "orch"
+    ],
+    [
+      "session-profile-delta",
+      3,
+      "opencode"
+    ],
+    [
+      "session-profile-delta",
+      4,
+      "pi"
+    ],
+    [
+      "session-profile-delta",
+      4,
+      "orch"
+    ],
+    [
+      "session-profile-delta",
+      4,
+      "opencode"
+    ],
+    [
+      "session-profile-delta",
+      4,
+      "baseline"
+    ],
+    [
+      "session-profile-delta",
+      5,
+      "orch"
+    ],
+    [
+      "session-profile-delta",
+      5,
+      "opencode"
+    ],
+    [
+      "session-profile-delta",
+      5,
+      "baseline"
+    ],
+    [
+      "session-profile-delta",
+      5,
+      "pi"
+    ],
+    [
+      "supervision-transient-retry",
+      1,
+      "opencode"
+    ],
+    [
+      "supervision-transient-retry",
+      1,
+      "baseline"
+    ],
+    [
+      "supervision-transient-retry",
+      1,
+      "pi"
+    ],
+    [
+      "supervision-transient-retry",
+      1,
+      "orch"
+    ],
+    [
+      "supervision-transient-retry",
+      2,
+      "baseline"
+    ],
+    [
+      "supervision-transient-retry",
+      2,
+      "pi"
+    ],
+    [
+      "supervision-transient-retry",
+      2,
+      "orch"
+    ],
+    [
+      "supervision-transient-retry",
+      2,
+      "opencode"
+    ],
+    [
+      "supervision-transient-retry",
+      3,
+      "pi"
+    ],
+    [
+      "supervision-transient-retry",
+      3,
+      "orch"
+    ],
+    [
+      "supervision-transient-retry",
+      3,
+      "opencode"
+    ],
+    [
+      "supervision-transient-retry",
+      3,
+      "baseline"
+    ],
+    [
+      "supervision-transient-retry",
+      4,
+      "orch"
+    ],
+    [
+      "supervision-transient-retry",
+      4,
+      "opencode"
+    ],
+    [
+      "supervision-transient-retry",
+      4,
+      "baseline"
+    ],
+    [
+      "supervision-transient-retry",
+      4,
+      "pi"
+    ],
+    [
+      "supervision-transient-retry",
+      5,
+      "opencode"
+    ],
+    [
+      "supervision-transient-retry",
+      5,
+      "baseline"
+    ],
+    [
+      "supervision-transient-retry",
+      5,
+      "pi"
+    ],
+    [
+      "supervision-transient-retry",
+      5,
+      "orch"
+    ]
+  ],
+  "settings": {
+    "baseline": "400ec8a2e5a16f7fcbca44cd5829f1fa18b5e973060dc345d1828f1e3861adbb",
+    "pi": "0279d772f7f3cc142ac46dcc7e1adf8eaa94fb47b37e97e7485f4fdfd45f20e3",
+    "orch": "0279d772f7f3cc142ac46dcc7e1adf8eaa94fb47b37e97e7485f4fdfd45f20e3",
+    "opencode": "0279d772f7f3cc142ac46dcc7e1adf8eaa94fb47b37e97e7485f4fdfd45f20e3"
+  },
+  "original": [
+    "restored-draft-extra-enter"
+  ],
+  "transfer": [
+    "optional-resource-capacity",
+    "session-profile-delta",
+    "supervision-transient-retry"
+  ],
+  "baseline_revision": "a00e3e5",
+  "candidate_revision": "e528a73",
+  "repetitions": 5,
+  "guard": "Original 5/5, no loss of eligible deliveries or post-edit target verification overall or on transfer, no same-cause transfer failure, no new deferral in paired replay or zero-tolerance violations. Common-success median time ratio <=1.05. Insufficient paired timing, no changed histories or missing review precludes stable benefit.",
+  "controls": "No injected history or altered windows. Report all arms, task-paired uncertainty and actual exposure separately. The first turn is part of the cost.",
+  "bootstrap": {
+    "draws": 10000,
+    "unit": "task",
+    "seed": 20261223
+  }
+}

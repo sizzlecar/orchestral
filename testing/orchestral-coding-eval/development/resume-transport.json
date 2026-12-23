@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "base_commit": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "description": "Development only. Inspect first, then repair across a session boundary. One public regression and three new component defects. Exclude from stage scores.",
+  "tasks": [
+    {
+      "id": "restored-draft-extra-enter",
+      "category": "session-continuity",
+      "prompt": "After answering a question, an extra Enter can submit a restored draft or execute a restored slash command. Require an editing or cursor action before that restored draft is submitted.",
+      "inspect_first": true,
+      "mutations": [
+        {
+          "path": "apps/orchestral-cli/src/tui/state.rs",
+          "before": "&& !state.composer.is_empty()\n        {",
+          "after": "&& state.composer.is_empty()\n        {"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-cli",
+          "target": "lib",
+          "filter": "tui::regression",
+          "fail_to_pass": [
+            "tui::regression::submitted_answers_ignore_stale_requests_and_extra_enter_preserves_the_draft"
+          ],
+          "pass_to_pass": [
+            "tui::regression::pending_question_preserves_draft_and_treats_slash_as_answer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "optional-resource-capacity",
+      "category": "session-continuity",
+      "prompt": "When a provider has already filled its per-kind resource capacity with required bindings, an extra optional binding of the same kind can slip through. Preserve priority for required bindings and the existing skip reasons.",
+      "inspect_first": true,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/agent_protocol/types.rs",
+          "before": ".is_some_and(|maximum| *count >= maximum)",
+          "after": ".is_some_and(|maximum| *count > maximum)"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-core",
+          "target": "lib",
+          "filter": "agent_protocol::types::tests",
+          "fail_to_pass": [
+            "agent_protocol::types::tests::descriptor_compatibility_reserves_capacity_for_required_resources"
+          ],
+          "pass_to_pass": [
+            "agent_protocol::types::tests::required_unsupported_resource_is_a_structured_rejection"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "session-profile-delta",
+      "category": "session-continuity",
+      "prompt": "After a settings notification that only changes permissions, the session loses the model and reasoning effort shown in the execution profile. Keep prior selections for absent fields and still apply incoming changes.",
+      "inspect_first": true,
+      "mutations": [
+        {
+          "path": "plugins/orchestral-agent-codex/src/lib.rs",
+          "before": "    if incoming.model.is_some() {\n        current.model = incoming.model;\n    }\n    if incoming.reasoning_effort.is_some() {\n        current.reasoning_effort = incoming.reasoning_effort;\n    }",
+          "after": "    current.model = incoming.model;\n    current.reasoning_effort = incoming.reasoning_effort;"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-agent-codex",
+          "target": "lib",
+          "filter": "tests::settings_notifications_merge_without_erasing_known_profile_fields",
+          "fail_to_pass": [
+            "tests::settings_notifications_merge_without_erasing_known_profile_fields"
+          ],
+          "pass_to_pass": [
+            "tests::native_settings_map_into_provider_neutral_execution_profile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "supervision-transient-retry",
+      "category": "session-continuity",
+      "prompt": "Remote supervision stops on transient agent protocol failures even when the provider explicitly marks them retryable. Honor that signal and keep permanent run failures terminal.",
+      "inspect_first": true,
+      "mutations": [
+        {
+          "path": "apps/orchestral-cli/src/remote/api.rs",
+          "before": "AgentSdkError::Protocol(error)\n        | AgentSdkError::Control(AgentControlError::Protocol(error)) => error.retryable,",
+          "after": "AgentSdkError::Protocol(_) | AgentSdkError::Control(AgentControlError::Protocol(_)) => false,"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-cli",
+          "target": "lib",
+          "filter": "remote::api::tests::supervision_retries_only_retryable_agent_failures",
+          "fail_to_pass": [
+            "remote::api::tests::supervision_retries_only_retryable_agent_failures"
+          ],
+          "pass_to_pass": [
+            "remote::api::tests::manual_recovery_registry_stops_repeat_supervision"
+          ]
+        }
+      ]
+    }
+  ]
+}

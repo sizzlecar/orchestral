@@ -125,6 +125,11 @@ class ACampaignTest(unittest.TestCase):
             "silent-output", a_campaign.SILENT_CATALOG, silent_output=True
         )
 
+    def test_resume_uses_two_turns_in_all_four_distinct_components(self):
+        self.assert_repair_controls(
+            "resume-transport", a_campaign.RESUME_CATALOG, resume_transport=True
+        )
+
     def assert_repair_controls(self, catalog, expected, **flags):
         alternate = a_campaign.HERE.parent / "development" / (catalog + ".json")
         self.assertEqual(sha(alternate), expected)
@@ -162,8 +167,14 @@ class ACampaignTest(unittest.TestCase):
             plan = design(self.runner, self.current, self.old, **flags)
             self.assertEqual(plan["original"], [original["id"]])
             self.assertEqual(plan["transfer"], [t["id"] for t in new])
+            two_turns = flags.get("resume_transport", False)
+            self.assertTrue(
+                all(t["inspect_first"] is two_turns for t in [original, *new])
+            )
+            self.assertEqual(plan["turns"], 160 if two_turns else 80)
             self.assertEqual(
-                (len(set(map(tuple, plan["order"]))), plan["max_requests"]), (80, 960)
+                (len(set(map(tuple, plan["order"]))), plan["max_requests"]),
+                (80, 1920 if two_turns else 960),
             )
             self.assertEqual(
                 plan["native_step_limits"]["baseline"],
