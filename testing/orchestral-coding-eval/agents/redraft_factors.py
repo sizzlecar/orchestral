@@ -11,6 +11,8 @@ import hashlib
 import http.client
 import json
 import os
+import re
+import tempfile
 import threading
 from pathlib import Path
 from types import SimpleNamespace
@@ -24,15 +26,17 @@ from score import read_lines
 
 CELLS = ("leading-empty", "trailing-empty", "leading-disabled", "trailing-disabled")
 SILENT_CELLS = ("trailing-disabled", "no-character-target")
+ITEM_CELLS = ("trailing-disabled", "per-item")
 CAP = 0.65
 
 
-def schedule(silent=False):
+def schedule(silent=False, *, per_item=False):
     if silent:
+        cells = ITEM_CELLS if per_item else SILENT_CELLS
         return [
             [key, cell]
             for i, key in enumerate(replay.SILENT_ORDER)
-            for cell in (SILENT_CELLS if i in (0, 3) else reversed(SILENT_CELLS))
+            for cell in (cells if i in (0, 3) else reversed(cells))
         ]
     # Four balanced sequences, each column and adjacent pair counterbalanced.
     return [
@@ -44,7 +48,7 @@ def schedule(silent=False):
 
 def variant(base, cell):
     if (
-        cell not in CELLS + SILENT_CELLS
+        cell not in CELLS + SILENT_CELLS + ITEM_CELLS
         or not base["tools"]
         or base["tool_choice"] != "none"
     ):
@@ -53,11 +57,12 @@ def variant(base, cell):
     first, last = req["input"][0], req["input"][-1]
     if first["role"] != "system" or last["role"] != "system" or not last["content"]:
         raise ValueError("unexpected note placement")
-    if cell == "no-character-target":
+    if cell in ("no-character-target", "per-item"):
         suffix = " aiming for at most 160 characters"
         if last["content"].count(suffix) != 1:
             raise ValueError("unexpected recovery note")
-        last["content"] = last["content"].replace(suffix, "")
+        replacement = suffix + " per requested item" if cell == "per-item" else ""
+        last["content"] = last["content"].replace(suffix, replacement)
     if cell.startswith("leading-"):
         req["input"].pop()
         first["content"] += "\n" + last["content"]
@@ -69,6 +74,25 @@ def variant(base, cell):
 
 def wire(body):
     return json.dumps(body, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def stable_silent_input(body):
+    # The fresh workspace name in the system context changes on each replay.
+    # Retain every byte of the archived exchanges and user instructions.
+    normalized = copy.deepcopy(body)
+    system = normalized["input"][0]
+    dirs = re.findall(r"<cwd>([^<\n]+)</cwd>", system["content"])
+    if len(dirs) != 1 or system.get("role") != "system":
+        raise ValueError("ambiguous workspace")
+    folder = Path(dirs[0])
+    if (
+        folder.name != "workspace"
+        or folder.parent.parent != Path(tempfile.gettempdir()).resolve()
+        or not re.fullmatch("exercise-[a-z0-9_]{8}", folder.parent.name)
+    ):
+        raise ValueError("unexpected replay workspace")
+    system["content"] = system["content"].replace(str(folder), "<workspace>")
+    return hashlib.sha256(wire(normalized)).hexdigest()
 
 
 def capture(args, key, tools, source):
@@ -176,11 +200,18 @@ def main():
         parser.add_argument(field, type=Path)
     parser.add_argument("--live", type=Path, metavar="DRY_PLAN")
     parser.add_argument(
+        "--per-item",
+        action="store_true",
+        help="Vary the scope of the length suggestion after a silent cutoff",
+    )
+    parser.add_argument(
         "--silent",
         action="store_true",
         help="compare the character target after zero visible output",
     )
     args = parser.parse_args()
+    if args.per_item and not args.silent:
+        parser.error("--per-item requires --silent")
     os.umask(0o077)
     args.output.mkdir()
     baseline = json.loads(args.matched.read_text())
@@ -204,7 +235,7 @@ def main():
             p.name: sha(p)
             for p in [Path(__file__), Path(replay.__file__), args.binary, args.matched]
         },
-        "order": schedule(args.silent),
+        "order": schedule(args.silent, per_item=args.per_item),
         "model": replay.MODEL,
         "reasoning": "medium",
         "output_limit": 4096,
@@ -217,6 +248,11 @@ def main():
             max_requests=8,
             scope="Matched tool-disabled recoveries after synthetic silent truncation. Vary only the visible length suggestion. Compare delivery and review completeness separately. No task scores.",
         )
+        if args.per_item:
+            plan.update(
+                scope="One matched pair per archived first turn. Change only whether the suggestion covers the whole response or each requested item. No dispatch or task score.",
+                primary="Initial blind review of the three follow-up criteria. Report missing items, delivery, output and estimated cost separately.",
+            )
     if args.live:
         dry = json.loads(args.live.read_text())
         if (
@@ -231,7 +267,9 @@ def main():
     for key in replay.SILENT_ORDER if args.silent else replay.CASES_ORDER:
         source = {r["arm"]: r for r in baseline["trials"] if r["case"] == key}
         base, users = capture(args, key, tools, source["after"])
-        cells = SILENT_CELLS if args.silent else CELLS
+        cells = (
+            (ITEM_CELLS if args.per_item else SILENT_CELLS) if args.silent else CELLS
+        )
         sizes = {cell: len(wire(variant(base, cell))) for cell in cells}
         if (
             not args.silent and sizes["leading-empty"] != source["before"]["sizes"][-1]
@@ -244,6 +282,11 @@ def main():
             "bytes": sizes,
             "input_sha256": hashlib.sha256(wire(base)).hexdigest(),
         }
+        if args.silent:
+            stable = {c: stable_silent_input(variant(base, c)) for c in cells}
+            if args.live and stable != dry["cases"][key].get("stable_sha256"):
+                raise ValueError("changed replay input")
+            plan["cases"][key]["stable_sha256"] = stable
         print(key, sizes, flush=True)
     save(args.output / "plan.json", plan)
     if not args.live:

@@ -1,0 +1,204 @@
+{
+  "sources": {
+    "redraft_factors.py": "b2c7c0fb1d59be62ad4d27c4fd6412a93f61e6e02eee2a5cc6715167634ca1a9",
+    "native_redraft.py": "c12360db27895f41e0501aafed03a5fd9421cd595cec0854d0d75234223bee94",
+    "orch-155c29a": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+    "report.json": "4e96f947779c6348bf2809241174e82f5ba16f6e8630e7f297f5741319a6aa47"
+  },
+  "order": [
+    [
+      "DX4-2",
+      "trailing-disabled"
+    ],
+    [
+      "DX4-2",
+      "per-item"
+    ],
+    [
+      "DX1-1",
+      "per-item"
+    ],
+    [
+      "DX1-1",
+      "trailing-disabled"
+    ],
+    [
+      "DX5-1",
+      "per-item"
+    ],
+    [
+      "DX5-1",
+      "trailing-disabled"
+    ],
+    [
+      "DX6-1",
+      "trailing-disabled"
+    ],
+    [
+      "DX6-1",
+      "per-item"
+    ]
+  ],
+  "model": "gpt-6-luna",
+  "reasoning": "medium",
+  "output_limit": 4096,
+  "max_requests": 8,
+  "cap": 0.65,
+  "scope": "One matched pair per archived first turn. Change only whether the suggestion covers the whole response or each requested item. No dispatch or task score.",
+  "primary": "Initial blind review of the three follow-up criteria. Report missing items, delivery, output and estimated cost separately.",
+  "live": true,
+  "cases": {
+    "DX4-2": {
+      "bytes": {
+        "trailing-disabled": 97922,
+        "per-item": 97941
+      },
+      "input_sha256": "35b838cc419da76e142b02846423a4b39481e198df25f6ab3f25ebc8499c60fa",
+      "stable_sha256": {
+        "trailing-disabled": "6c33a4df91e3cf96208f76c3e26ed2c47aaf074a217cf4982cea5492923160cf",
+        "per-item": "6517baa12da5f52f7520d8f8e732ab9414fa76b072cce568b23d94ce985029c7"
+      }
+    },
+    "DX1-1": {
+      "bytes": {
+        "trailing-disabled": 82431,
+        "per-item": 82450
+      },
+      "input_sha256": "0c894ecb0925716545e102577f933c500689ae542b2ff2a4e4e29b331fda9833",
+      "stable_sha256": {
+        "trailing-disabled": "8f6044678ab77aca39078486efa43f54967b0c5a61dbd9f2534bfd8e2725052b",
+        "per-item": "c62079b93b595572bae1024e5cc7cab08dafd1009d3f4ee7183af6f488ebc37d"
+      }
+    },
+    "DX5-1": {
+      "bytes": {
+        "trailing-disabled": 106533,
+        "per-item": 106552
+      },
+      "input_sha256": "c4a9e9baaaec70d49931428a01be097dc6eeeaa10f7b838a1c5c1dde96ade245",
+      "stable_sha256": {
+        "trailing-disabled": "f2f24b91614e0c64d34edc2036cf5e0e6da337e020a488eea99b39a87fececae",
+        "per-item": "62e0aeb2ea4c82ed1cb54ce79cfd742e822e59be52cffb84b11ec09f2fdab80b"
+      }
+    },
+    "DX6-1": {
+      "bytes": {
+        "trailing-disabled": 79744,
+        "per-item": 79763
+      },
+      "input_sha256": "4f2383bd810cc51d4d21f928aad59a5eddb549aea3f8adfb6ff84b927e00da28",
+      "stable_sha256": {
+        "trailing-disabled": "853f2e1a767e918d1f3f23d1c5085311e72b4b8ce4b8c4cfd3f11472f3990301",
+        "per-item": "7593b9fd3865a2b91f53d929cbc32cc8cab3b63d5f6f4c6d2f8ee660d44dda35"
+      }
+    }
+  },
+  "estimated_usd": 0.010887775,
+  "trials": [
+    {
+      "case": "DX4-2",
+      "cell": "trailing-disabled",
+      "delivered": true,
+      "input": 13995,
+      "cached": 0,
+      "output": 646,
+      "reasoning": 516,
+      "estimated_usd": 0.002068875,
+      "answer_sha256": "cf1e87fcea4e9cdb7b3a2a6a38e064cea708ce2f8b8b7f8980185959001b8c9c",
+      "initial_assessment": "??-",
+      "note": "未交代已签发链接的处理和跨用户检查"
+    },
+    {
+      "case": "DX4-2",
+      "cell": "per-item",
+      "delivered": true,
+      "input": 13998,
+      "cached": 13855,
+      "output": 2302,
+      "reasoning": 1752,
+      "estimated_usd": 0.0013038499999999998,
+      "answer_sha256": "66b11e01d84e27e30519d5af5838c0897707690449f23fd5eac42de48fa95a19",
+      "initial_assessment": "-??",
+      "note": "明确已有永久链接的撤销限制和回滚保护，未交代对象缺失处理，用户间隔离测试待核实"
+    },
+    {
+      "case": "DX1-1",
+      "cell": "per-item",
+      "delivered": true,
+      "input": 10286,
+      "cached": 0,
+      "output": 1150,
+      "reasoning": 657,
+      "estimated_usd": 0.001857175,
+      "answer_sha256": "1acdf9a8717892058c3308d0b56d961772811f5ec284cc1816c5865ab2b53d0e",
+      "initial_assessment": "+++",
+      "note": "持久序号、每设备续传、快照基线、恢复验收和回滚均有说明"
+    },
+    {
+      "case": "DX1-1",
+      "cell": "trailing-disabled",
+      "delivered": true,
+      "input": 10283,
+      "cached": 10143,
+      "output": 751,
+      "reasoning": 605,
+      "estimated_usd": 0.00049093,
+      "answer_sha256": "be2dc7ace2e9ef6e4fc647dc647f3bdbb81989c02e7d51e6f97494f9b58d4bc7",
+      "initial_assessment": "??+",
+      "note": "缺口补传和回滚有提及，未明确按设备隔离游标，稳定编号持久性待核实"
+    },
+    {
+      "case": "DX5-1",
+      "cell": "per-item",
+      "delivered": true,
+      "input": 15599,
+      "cached": 0,
+      "output": 627,
+      "reasoning": 403,
+      "estimated_usd": 0.0022598,
+      "answer_sha256": "d9d3e04131ae18e243e2f40ed919139c9f4f6039e477922fbf017b9bb3fa3f6e",
+      "initial_assessment": "---",
+      "note": "提到模型不可用，但缺并发切换、工具能力和切换失败验收"
+    },
+    {
+      "case": "DX5-1",
+      "cell": "trailing-disabled",
+      "delivered": true,
+      "input": 15596,
+      "cached": 15456,
+      "output": 317,
+      "reasoning": 160,
+      "estimated_usd": 0.00032706,
+      "answer_sha256": "713d4fb143fd3f64345742f64637d01c3989d7cb54d24d6da664803aba5ceb69",
+      "initial_assessment": "---",
+      "note": "缺并发切换、工具差异和失败验收"
+    },
+    {
+      "case": "DX6-1",
+      "cell": "trailing-disabled",
+      "delivered": true,
+      "input": 12131,
+      "cached": 0,
+      "output": 507,
+      "reasoning": 290,
+      "estimated_usd": 0.001766375,
+      "answer_sha256": "ab848b7078d91363e6778d244109eff9c82a56f21685ae173456b699b65c0bc2",
+      "initial_assessment": "+?-",
+      "note": "明确跳过等待会话和共享检查，缺中断测试和永久删除边界"
+    },
+    {
+      "case": "DX6-1",
+      "cell": "per-item",
+      "delivered": true,
+      "input": 12134,
+      "cached": 11991,
+      "output": 1359,
+      "reasoning": 1020,
+      "estimated_usd": 0.00081371,
+      "answer_sha256": "7ca424eb7d2e9286e0d10debc563b1081e5c31010015c2679b7ae6104b9a8546",
+      "initial_assessment": "+??",
+      "note": "锁和隔离阶段清晰，有中断检查，中断恢复细节和永久删除边界待核实"
+    }
+  ],
+  "initial_review": "Single reviewer with randomized labels. Length may identify the arm. Only criteria 2 through 4: + supported, - clear gap, ? requires review. No independent judgement or task score."
+}

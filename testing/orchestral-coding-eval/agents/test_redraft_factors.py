@@ -6,11 +6,54 @@ if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("use the evaluation virtualenv")
 
 import itertools
+import tempfile
+from pathlib import Path
 
-from redraft_factors import CELLS, schedule, variant
+from redraft_factors import CELLS, schedule, stable_silent_input, variant
 
 
 class FactorTests(unittest.TestCase):
+    def test_item_target_preserves_the_evidence_and_user_wording(self):
+        note = "Answer aiming for at most 160 characters."
+        native = {
+            "input": [
+                {"role": "system", "content": "A"},
+                {"role": "user", "content": note},
+                {"role": "system", "content": note},
+            ],
+            "tools": [{"name": "read"}],
+            "tool_choice": "none",
+        }
+        changed = variant(native, "per-item")
+        self.assertEqual(
+            changed["input"][-1]["content"],
+            "Answer aiming for at most 160 characters per requested item.",
+        )
+        changed["input"][-1]["content"] = note
+        self.assertEqual(changed, native)
+        self.assertEqual(len(schedule(True, per_item=True)), 8)
+
+    def test_silent_input_only_normalizes_the_ephemeral_system_workspace(self):
+        def scenario(suffix):
+            root = (
+                Path(tempfile.gettempdir()).resolve()
+                / ("exercise-" + suffix)
+                / "workspace"
+            )
+            return {
+                "input": [
+                    {"role": "system", "content": f"<cwd>{root}</cwd>\n{root}/README"},
+                    {"role": "user", "content": "fixed"},
+                ]
+            }
+
+        a, b = scenario("12345678"), scenario("abcdefgh")
+        self.assertEqual(stable_silent_input(a), stable_silent_input(b))
+        b["input"][1]["content"] = "changed"
+        self.assertNotEqual(stable_silent_input(a), stable_silent_input(b))
+        with self.assertRaises(ValueError):
+            stable_silent_input(scenario("../bad"))
+
     def test_silent_probe_changes_only_the_final_length_target(self):
         order = schedule(True)
         self.assertEqual(len(set(map(tuple, order))), 8)
