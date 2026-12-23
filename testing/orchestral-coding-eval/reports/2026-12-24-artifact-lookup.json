@@ -1,0 +1,115 @@
+{
+  "scope": "Diagnostic, frozen A round two, first twelve tasks, Orch. One lookup per observed archive, using the first earlier Rust test declaration. Counts literal result fragments only. No model calls, no verdict or cost estimate.",
+  "input_sha256": "2a24eba678f8680ba0a608a9824eef7f79371a3537e1e12529267d6819648d65",
+  "output_sha256": "015eb2ab3ef454291dbe1846185b95a85cd11d89cb7ae2fb53fd9e0939f69801",
+  "rows": [
+    {
+      "task": "editor-grapheme-backspace",
+      "rep": 2,
+      "digest": "61f3c229bd80ee5fd86c333b4efca5aac2b5cadb198c23a17973930386d1c192",
+      "known": 3,
+      "original_pages": 1,
+      "original_bytes": 20000,
+      "original_hits": 3,
+      "offset": 8992,
+      "lookup_bytes": 512,
+      "lookup_hits": 3
+    },
+    {
+      "task": "editor-grapheme-backspace",
+      "rep": 4,
+      "digest": "c7e915cdc5cc87ed9d3d56ae26416670873720b51685015ad36072fcea817128",
+      "known": 3,
+      "original_pages": 1,
+      "original_bytes": 12000,
+      "original_hits": 3,
+      "offset": 7435,
+      "lookup_bytes": 512,
+      "lookup_hits": 3
+    },
+    {
+      "task": "editor-grapheme-forward",
+      "rep": 2,
+      "digest": "750b42a4b570a6dc31f4855ca54782e920956a1cca02685f9e6d43d5bb052112",
+      "known": 3,
+      "original_pages": 1,
+      "original_bytes": 12000,
+      "original_hits": 3,
+      "offset": 8992,
+      "lookup_bytes": 512,
+      "lookup_hits": 3
+    },
+    {
+      "task": "editor-grapheme-forward",
+      "rep": 3,
+      "digest": "630b483173f497c496b8d8da34615137a2cac9d59860a426ad730165db7df944",
+      "known": 3,
+      "original_pages": 1,
+      "original_bytes": 10000,
+      "original_hits": 3,
+      "offset": 8992,
+      "lookup_bytes": 512,
+      "lookup_hits": 3
+    },
+    {
+      "task": "editor-grapheme-forward",
+      "rep": 4,
+      "digest": "3bd8f79ef37b694811b4fc31117130fa0430ce3d56c4c4d877f078c1f7b6af42",
+      "known": 3,
+      "original_pages": 1,
+      "original_bytes": 10000,
+      "original_hits": 3,
+      "offset": 8992,
+      "lookup_bytes": 512,
+      "lookup_hits": 3
+    },
+    {
+      "task": "editor-line-local-delete",
+      "rep": 2,
+      "digest": "84239168f1551a4e56fc7695558e6943a11520b5c41031f58298d680cce6dac9",
+      "known": 3,
+      "original_pages": 1,
+      "original_bytes": 9000,
+      "original_hits": 0,
+      "offset": 8992,
+      "lookup_bytes": 512,
+      "lookup_hits": 3
+    },
+    {
+      "task": "editor-line-local-delete",
+      "rep": 3,
+      "digest": "f20409dcd1e5db31fd350d68584fb9d8b7c5a57b2fd30c11bbd235863ab01afe",
+      "known": 3,
+      "original_pages": 2,
+      "original_bytes": 9961,
+      "original_hits": 0,
+      "offset": 8902,
+      "lookup_bytes": 512,
+      "lookup_hits": 3
+    },
+    {
+      "task": "editor-line-local-delete",
+      "rep": 4,
+      "digest": "4dcab407b20b8a735b6b9bbd1ff5f0b9b94c0e69d8cae355f0cb59105b383777",
+      "known": 3,
+      "original_pages": 2,
+      "original_bytes": 8961,
+      "original_hits": 0,
+      "offset": 8992,
+      "lookup_bytes": 512,
+      "lookup_hits": 3
+    },
+    {
+      "task": "editor-display-column",
+      "rep": 2,
+      "digest": "0876e7e8fb722525c3d9ef40f3c27f4eb3f63e1dac90a4d51287a106b7db59d5",
+      "known": 3,
+      "original_pages": 2,
+      "original_bytes": 20000,
+      "original_hits": 3,
+      "offset": 7338,
+      "lookup_bytes": 512,
+      "lookup_hits": 3
+    }
+  ]
+}

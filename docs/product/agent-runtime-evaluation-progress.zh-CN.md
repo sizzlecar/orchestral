@@ -2516,3 +2516,15 @@ D16 的 Orch 第 5 次初测 8 项有一项期望值写成 13，实际运行得�
 恢复与交付验证共用进程状态解析。归档必须经过 Host 校验，只有匹配的进程和可核验的终态才能清除未决记录。无法核验启动状态时阻止直接重试，无法核验轮询状态时保留上次的未决状态。损坏测试用长度相同、声明退出成功的 JSON 替换存储字节并保留原摘要。首次六项回归有一次在 200 毫秒时尚未产生输出，未触发归档。已把这条测试改成等待输出，进程在收到释放信号前保持运行。未改变产品等待时限。
 
 最终 6 项各通过 5 次，启动和轮询各覆盖内联、转存、摘要不匹配三种状态。另有 13 项 CLI 集成和 88 项运行时测试通过，含 4,000 组中断恢复与 1,000 次进程取消。复测使用 `cargo test --offline --locked -p orchestral-cli --test agent_live_e2e -- session_history::archived_ session_history::host_death_terminates session_history::a_terminal_poll_clears`。运行时库和测试、CLI 集成目标严格 Clippy 与格式检查通过。这些测试使用本地替身，未改动三方冻结版。
+
+### 定位已归档的命令输出
+
+开发版会话工具 `artifact_read` 可用 `find` 从指定偏移开始按原文定位。普通分页仍从请求位置读取。查找只在既有会话授权和存储校验成功后执行，不能作为文件覆盖写入的读取证据。为避免查找未命中将逐页阅读位置移到末尾，压缩记录对同一归档分别保留查找位置和普通分页位置。[读取契约](../agent-foundation/tool-artifact-v1.md)说明了 JSON 转义、字节偏移和授权范围。
+
+第二轮 A 前 12 题的 60 次 Orch 尝试中，9 次从已归档的终态轮询结果取页，共 12 页。每次在首次取页前的工具输出里都找到了 3 个 Rust 测试声明。用声明出现顺序中的第一个名字定位，不传入验收器的测试清单。比较各次页面中能找到多少条含已见名称及 ` ... ok` 的原文。此对照是在看到日志后设计的。这些声明在源文件和输出中恰好相邻，不能推断其他日志也有相同收益。第 13 题无归档读取。首轮 D 组只有 D02 的 2 次归档读取来自命令启动，未并入本次诊断。
+
+复算时用 `action_trace.load` 检查会话与存储回执，再以 `action_trace.decode` 取未展开引用的原始交换，逐一核对工具和参数。按归档键收集同一尝试中的 `artifact_read` 页面，使用 `session.checked_blob` 核对原文及每段字节范围。取首次读取前严格更早的交换中各项 `result`，按 `json.dumps(result, ensure_ascii=False)` 序列化，按出现顺序去重提取 `#[test]` 下一行的 Rust 函数名。将每份原始 JSON 文本、名称列表、原始页正文列表、题名和序号依次记为 `blob`、`known`、`pages`、`task`、`rep`。按登记题序和重复序号写入数组，使用键排序、非 ASCII 原文、紧凑 JSON 的 `input.json`。设置 `ORCH_EVAL_LOOKUP_DIR` 为包含该文件的目录，运行 `cargo test --locked --offline -p orchestral-runtime --lib -- --ignored --exact tools::builtin::guarded_artifact::page_tests::replay_literal_lookups`。
+
+[九份归档的离线回放](../../testing/orchestral-coding-eval/reports/2026-12-24-artifact-lookup.json)两次输出逐字节相同。逐份另用原始字节查找第一个声明名，核对摘要、起点、末尾、正文和 UTF-8 字节计数。原 12 页共 111,922 字节，取到 18/27 条具名结果。定位 9 页共 4,608 字节，取到 27/27 条。其他故障诊断可能仍需补读。此处只比较取回的正文，不包括工具描述、页元数据和调用参数，未测得模型能否选对查询词及实际费用。
+
+旧接口在两项新测试中均拒绝未知的 `find` 参数。开发版运行 `cargo test --offline --locked -p orchestral-runtime --lib --test guarded_inspection -- artifact inspection_receipts summary_continuation`，14 项库测试和 10 项集成测试通过，默认忽略的本地回放已单独执行。CLI 集成覆盖命令未重复启动、诊断片段定位、分页、搜索及非零退出，6 项通过，其中按字面定位的用例共通过 5 次。格式检查、运行时库和测试、CLI 集成目标严格 Clippy 通过。

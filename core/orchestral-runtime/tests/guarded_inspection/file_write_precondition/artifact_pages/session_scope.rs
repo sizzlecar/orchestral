@@ -183,6 +183,151 @@ async fn read(
         .await
 }
 
+async fn locate(
+    runtime: &Runtime,
+    fixture: &Fixture,
+    run: &str,
+    id: &str,
+    artifact: &ToolArtifact,
+    mut args: Value,
+) -> GuardedToolResult {
+    args["artifact_ref"] = json!(artifact.artifact.artifact_ref);
+    runtime
+        .invoke(
+            call(run, id, "orchestral/artifact_read/v2", args),
+            fixture.grant(),
+            None,
+            CancellationToken::new(),
+        )
+        .await
+}
+
+#[tokio::test]
+async fn session_search_respects_scope_literal_offsets_and_utf8_pages() {
+    let scope = TestSessionScope::new().await;
+    let fixture = fixture();
+    let blobs = Arc::new(ProbeBlobStore::default());
+    let artifacts = store(blobs.clone());
+    let runtime = page_runtime(&fixture, artifacts.clone(), Some(&scope));
+    let artifact = produce(&runtime, &fixture, "run", "source").await;
+    scope.commit("session", "run", "source", &artifact).await;
+    rejected_with(
+        locate(
+            &runtime,
+            &fixture,
+            "foreign",
+            "foreign-search",
+            &artifact,
+            json!({"find":"你好"}),
+        )
+        .await,
+        "artifact_reference_invalid",
+    );
+    assert_eq!(blobs.reads.load(Ordering::SeqCst), 0);
+    let raw = String::from_utf8(artifacts.resolve(&artifact).await.unwrap()).unwrap();
+    let expected = raw
+        .match_indices("你好")
+        .map(|(index, _)| index)
+        .collect::<Vec<_>>();
+    let mut offset = 0;
+    for (index, start) in expected[..2].iter().copied().enumerate() {
+        let page = completed(
+            locate(
+                &runtime,
+                &fixture,
+                "run",
+                &format!("match-{index}"),
+                &artifact,
+                json!({"find":"你好", "offset":offset, "max_bytes":7}),
+            )
+            .await,
+        );
+        assert_eq!(page["match_found"], true);
+        assert_eq!(page["offset"], start);
+        assert_eq!(page["content"], "你好");
+        assert_eq!(page["complete"], false);
+        assert_eq!(page["next_offset"], start + 6);
+        offset = start + 6;
+    }
+    let invalid = json!({"find":"你好","offset":expected[0]+1});
+    rejected_with(
+        locate(&runtime, &fixture, "run", "invalid", &artifact, invalid).await,
+        "artifact_offset_invalid",
+    );
+    let miss = completed(
+        locate(
+            &runtime,
+            &fixture,
+            "run",
+            "literal",
+            &artifact,
+            json!({"find":"你.*好"}),
+        )
+        .await,
+    );
+    assert_eq!(miss["match_found"], false);
+    assert_eq!(miss["content"], "");
+    assert_eq!(miss["offset"], raw.len());
+    assert_eq!(miss["next_offset"], raw.len());
+    assert_eq!(miss["complete"], true);
+    let bounded = completed(
+        locate(
+            &runtime,
+            &fixture,
+            "run",
+            "bounded",
+            &artifact,
+            json!({"find":"你好", "max_bytes":8192}),
+        )
+        .await,
+    );
+    assert!(serde_jcs::to_vec(&bounded).unwrap().len() <= 1024);
+    let start = bounded["offset"].as_u64().unwrap() as usize;
+    let end = bounded["next_offset"].as_u64().unwrap() as usize;
+    assert!(end > start);
+    assert_eq!(bounded["content"], &raw[start..end]);
+}
+
+#[tokio::test]
+async fn search_results_cannot_authorize_a_file_replacement_even_when_contiguous() {
+    let scope = TestSessionScope::new().await;
+    let fixture = fixture();
+    let artifacts = store(Arc::new(InMemoryBlobStore::default()));
+    let runtime = page_runtime(&fixture, artifacts.clone(), Some(&scope));
+    let artifact = produce(&runtime, &fixture, "run", "source").await;
+    scope.commit("session", "run", "source", &artifact).await;
+    let raw = String::from_utf8(artifacts.resolve(&artifact).await.unwrap()).unwrap();
+    let mut messages = vec![tool_message("source", artifact_value(&artifact))];
+    let mut offset = 0;
+    while offset < raw.len() {
+        let id = format!("find-{offset}");
+        let page = completed(
+            locate(
+                &runtime,
+                &fixture,
+                "run",
+                &id,
+                &artifact,
+                json!({"offset":offset, "find":raw[offset..].chars().next().unwrap().to_string()}),
+            )
+            .await,
+        );
+        assert_eq!(page["offset"], offset);
+        let end = page["next_offset"].as_u64().unwrap() as usize;
+        assert!(end > offset && end - offset <= 512);
+        assert_eq!(page["content"], &raw[offset..end]);
+        offset = end;
+        messages.push(tool_message(&id, page));
+    }
+    let observations = freeze(&runtime, "run", &messages, &[]).await;
+    rejected_with(
+        fixture
+            .write(&runtime, replace("run", "write", "wrong"), &observations)
+            .await,
+        "file_write_precondition_missing",
+    );
+}
+
 #[tokio::test]
 async fn reference_requires_committed_producer_and_registered_session_before_blob_access() {
     let scope = TestSessionScope::new().await;

@@ -114,6 +114,31 @@ fn artifact_receipts_keep_exact_references_and_valid_page_cursors() {
     assert_eq!(page["complete"], true);
     assert_eq!(page["sources"], json!([[2, 3]]));
 
+    let mut lookup = first_page.clone();
+    lookup.source = super::super::single_range(4);
+    if let ModelContent::ToolCall { arguments, .. } = &mut lookup.messages[0].content[0] {
+        arguments["find"] = json!("missing");
+    }
+    if let ModelContent::ToolResult { result, .. } = &mut lookup.messages[1].content[0] {
+        result["offset"] = json!(12);
+        result["next_offset"] = json!(12);
+        result["bytes_read"] = json!(0);
+        result["content"] = json!("");
+        result["complete"] = json!(true);
+        result["match_found"] = json!(false);
+    }
+    let continuation =
+        super::super::summary_continuation::artifact_page_observation(&lookup).unwrap();
+    assert!(continuation.contains(r#""match_found":false"#));
+    let separate = block(&[first_page.clone(), lookup], 4096);
+    let observations = separate["artifact_observations_v1"].as_array().unwrap();
+    assert_eq!(observations.len(), 2);
+    assert_eq!(observations[0]["next_offset"], 6);
+    assert_eq!(observations[0]["complete"], false);
+    assert!(observations[0].get("match_found").is_none());
+    assert_eq!(observations[1]["match_found"], false);
+    assert_eq!(observations[1]["offset"], 12);
+
     if let ModelContent::ToolResult { result, .. } = &mut first_page.messages[1].content[0] {
         result["bytes_read"] = json!(2); // Characters are not UTF-8 byte counts.
     }
