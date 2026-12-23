@@ -1,5 +1,7 @@
 use super::*;
-use orchestral_runtime::{AgentSessionSummarizer, GenericModelContextTrace};
+use orchestral_runtime::{
+    AgentSessionSummarizer, GenericModelContextTrace, ModelAssistedSessionSummarizer,
+};
 
 const CONTEXT_CAPACITY: u64 = 128_000;
 const OUTPUT_RESERVE: u64 = 1_024;
@@ -81,6 +83,7 @@ impl AgentSessionSummarizer for CountedSemanticHandoff {
 }
 
 struct Outcome {
+    backend_calls: usize,
     summary_calls: usize,
     request: ModelRequest,
     context: GenericModelContextTrace,
@@ -93,6 +96,29 @@ async fn resume_with_history(
     record_size: usize,
     history_limit: usize,
     current_input: String,
+) -> Outcome {
+    resume_with_budget(
+        history_records,
+        record_size,
+        history_limit,
+        current_input,
+        None,
+    )
+    .await
+}
+
+#[derive(Default)]
+struct Assisted {
+    host_steps: Option<u64>,
+    run_steps: Option<u64>,
+}
+
+async fn resume_with_budget(
+    history_records: usize,
+    record_size: usize,
+    history_limit: usize,
+    current_input: String,
+    assisted: Option<Assisted>,
 ) -> Outcome {
     let session = AgentSessionId::new("maintenance-session");
     let run_id = RunId::new("resumed-run");
@@ -127,10 +153,20 @@ async fn resume_with_history(
     let calls = Arc::new(AtomicUsize::new(0));
     let requests = Arc::new(Mutex::new(Vec::new()));
     let checkpoints = Arc::new(InMemoryGenericAgentCheckpointStore::default());
+    let backend = Arc::new(RequestRecordingModel {
+        requests: requests.clone(),
+    });
+    let summarizer: Arc<dyn AgentSessionSummarizer> = if let Some(limits) = &assisted {
+        config.continuation.max_model_steps = limits.host_steps;
+        Arc::new(
+            ModelAssistedSessionSummarizer::new(backend.clone(), Some("offline".to_owned()), 4096)
+                .unwrap(),
+        )
+    } else {
+        Arc::new(CountedSemanticHandoff(calls.clone()))
+    };
     let provider = InternalGenericAgentProvider::new_with_session_journal(
-        Arc::new(RequestRecordingModel {
-            requests: requests.clone(),
-        }),
+        backend,
         config,
         journal.clone(),
         Arc::new(JsonSizeTokenMeter::default()),
@@ -139,7 +175,7 @@ async fn resume_with_history(
     .with_checkpoint_store(checkpoints.clone())
     .unwrap()
     .with_session_compaction(
-        Arc::new(CountedSemanticHandoff(calls.clone())),
+        summarizer,
         SessionCompactionPolicy {
             minimum_source_records: 2,
             keep_recent_records: 2,
@@ -160,7 +196,12 @@ async fn resume_with_history(
         vec![Content::text(current_input)],
     )
     .unwrap();
-    controller.start(run).await.unwrap();
+    let mut spec = run.spec;
+    spec.limits.max_model_steps = assisted.as_ref().and_then(|a| a.run_steps);
+    controller
+        .start(AgentRunEnvelope::seal(spec).unwrap())
+        .await
+        .unwrap();
     let terminal = tokio::time::timeout(
         std::time::Duration::from_secs(3),
         controller.wait_for_terminal(&run_id),
@@ -169,10 +210,12 @@ async fn resume_with_history(
     .expect("offline model turn must finish")
     .unwrap();
     assert_eq!(terminal.state.status(), AgentRunStatus::Delivered);
-    let request = {
+    let (request, backend_calls) = {
         let requests = requests.lock().unwrap();
-        assert_eq!(requests.len(), 1, "the normal user model request must run");
-        requests[0].clone()
+        if assisted.is_none() {
+            assert_eq!(requests.len(), 1, "the normal user model request must run");
+        }
+        (requests.last().unwrap().clone(), requests.len())
     };
     let stored = checkpoints.load_run(&run_id).unwrap().unwrap();
     let context = stored
@@ -195,6 +238,7 @@ async fn resume_with_history(
         })
         .count();
     Outcome {
+        backend_calls,
         summary_calls: calls.load(Ordering::SeqCst),
         complete_input_tokens: JsonSizeTokenMeter::default()
             .count_request_input(&all_messages, &request.tools)
@@ -202,6 +246,41 @@ async fn resume_with_history(
         request,
         context,
         compactions,
+    }
+}
+
+#[tokio::test]
+async fn optional_summary_cannot_take_the_only_model_step() {
+    for (limits, expected) in [
+        (Assisted::default(), 2),
+        (
+            Assisted {
+                host_steps: Some(1),
+                run_steps: None,
+            },
+            1,
+        ),
+        (
+            Assisted {
+                host_steps: None,
+                run_steps: Some(1),
+            },
+            1,
+        ),
+    ] {
+        let result = resume_with_budget(
+            8,
+            3_000,
+            100,
+            "current task details ".repeat(4_600),
+            Some(limits),
+        )
+        .await;
+        assert_eq!(result.backend_calls, expected);
+        assert_eq!(result.compactions, expected - 1);
+        assert!(serde_json::to_string(&result.request.messages)
+            .unwrap()
+            .contains("current task details"));
     }
 }
 

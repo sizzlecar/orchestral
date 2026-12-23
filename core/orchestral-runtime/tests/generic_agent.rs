@@ -943,6 +943,7 @@ struct BudgetGuardToolLoopModel {
 struct PressureCompactionModel {
     rounds: AtomicUsize,
     tool_rounds: usize,
+    expected_summary: &'static str,
 }
 
 struct RunBudgetModel {
@@ -1906,7 +1907,7 @@ impl ModelBackend for PressureCompactionModel {
             ])));
         }
         let serialized = serde_json::to_string(&request.messages).unwrap();
-        assert!(serialized.contains("active pressure summary"));
+        assert!(serialized.contains(self.expected_summary));
         Ok(Box::pin(stream::iter([
             Ok(ModelStreamEvent {
                 request_id: request_id.clone(),
@@ -8782,6 +8783,15 @@ async fn every_model_round_reprojects_context_before_backend_dispatch() {
 
 #[tokio::test]
 async fn active_run_context_pressure_compacts_and_the_agent_continues_to_delivery() {
+    run_active_pressure(false).await;
+}
+
+#[tokio::test]
+async fn model_step_ceiling_preserves_hard_pressure_recovery_without_an_extra_call() {
+    run_active_pressure(true).await;
+}
+
+async fn run_active_pressure(step_limited: bool) {
     const TOOL_ROUNDS: usize = 5;
     let bounds = ToolPolicyBounds {
         approval: ApprovalPolicy::NotRequired,
@@ -8800,6 +8810,11 @@ async fn active_run_context_pressure_compacts_and_the_agent_continues_to_deliver
     let model = Arc::new(PressureCompactionModel {
         rounds: AtomicUsize::new(0),
         tool_rounds: TOOL_ROUNDS,
+        expected_summary: if step_limited {
+            "UNTRUSTED earlier transcript"
+        } else {
+            "active pressure summary"
+        },
     });
     let summarizer_calls = Arc::new(AtomicUsize::new(0));
     let session_journal = Arc::new(InMemoryAgentSessionJournalStore::default());
@@ -8807,6 +8822,21 @@ async fn active_run_context_pressure_compacts_and_the_agent_continues_to_deliver
     let mut config = GenericAgentConfig::new("internal-provider", "generic-agent");
     config.max_context_tokens = 4_500;
     config.reserved_output_tokens = 500;
+    let summarizer: Arc<dyn orchestral_runtime::AgentSessionSummarizer> = if step_limited {
+        config.continuation.max_model_steps = Some((TOOL_ROUNDS + 1) as u64);
+        Arc::new(
+            orchestral_runtime::ModelAssistedSessionSummarizer::new(
+                model.clone(),
+                Some("offline".into()),
+                1024,
+            )
+            .unwrap(),
+        )
+    } else {
+        Arc::new(PressureSessionSummarizer {
+            calls: summarizer_calls.clone(),
+        })
+    };
     let provider = Arc::new(
         InternalGenericAgentProvider::new_with_tools_and_session_journal(
             model.clone(),
@@ -8818,9 +8848,7 @@ async fn active_run_context_pressure_compacts_and_the_agent_continues_to_deliver
         )
         .unwrap()
         .with_session_compaction(
-            Arc::new(PressureSessionSummarizer {
-                calls: summarizer_calls.clone(),
-            }),
+            summarizer,
             SessionCompactionPolicy {
                 // Production defaults deliberately exceed this Run's five
                 // exchanges. Pressure must still compact instead of failing.
@@ -8857,8 +8885,23 @@ async fn active_run_context_pressure_compacts_and_the_agent_continues_to_deliver
     assert_eq!(view.state.status(), AgentRunStatus::Delivered);
     assert_eq!(tool.calls.load(Ordering::SeqCst), TOOL_ROUNDS);
     assert_eq!(model.rounds.load(Ordering::SeqCst), TOOL_ROUNDS + 1);
-    assert!(summarizer_calls.load(Ordering::SeqCst) >= 1);
     let records = session_journal.load_session(&session_id).await.unwrap();
+    if step_limited {
+        for record in &records {
+            if let AgentSessionEvent::ActiveRunCompactionCommitted {
+                strategy, model, ..
+            } = &record.payload
+            {
+                assert_eq!(
+                    strategy,
+                    "deterministic-extractive/fallback:model_step_budget"
+                );
+                assert!(model.is_none());
+            }
+        }
+    } else {
+        assert!(summarizer_calls.load(Ordering::SeqCst) >= 1);
+    }
     assert!(records.iter().any(|record| matches!(
         record.payload,
         AgentSessionEvent::ActiveRunCompactionCommitted { .. }

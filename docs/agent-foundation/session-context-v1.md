@@ -57,6 +57,13 @@ Run 和来源抑制重复软尝试，避免每轮反复等待同一失败请求�
 Run 设置累计 input/output token 或 cost 上限时，Generic Agent 不调用可能另发模型请求的
 摘要器，以免绕过用量记账；确定性摘要仍可用，无法满足硬预算时明确结束。
 
+当 Host 或 Run 显式配置 `max_model_steps` 时，Generic Agent 将模型步骤留给决策和最终作答。
+可选维护不会向模型请求摘要。若输入实际超过容量，内置 `model_assisted` 策略改用本地摘录，
+遵循原有字数上限和上下文计量，并记录 `deterministic-extractive/fallback:model_step_budget`。
+第三方摘要器可通过 `extractive_fallback_max_chars` 明确提供本地摘录的字符上限。
+明确声明无需调用模型的摘要器仍按原策略运行。累计用量限制同时存在时，沿用上一段的限制。
+模型步数是运行时可见的决策轮次。外部计量端的请求上限以及传输重试仍需独立统计。
+
 已被摘要替代的中间日志记录不会阻断相邻有效片段的再次合并。`source` 仍是连续的原始日志
 范围，`source_digest` 绑定该范围的全部记录；两端必须是当前有效的生产记录，范围内的有效
 group 必须来自同一 Run 的完整、可压缩工具交换或其摘要。展开原始来源时沿向后引用去重，

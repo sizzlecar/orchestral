@@ -144,8 +144,7 @@ impl ModelAssistedSessionSummarizer {
         Ok(())
     }
 
-    async fn fallback_generation(
-        &self,
+    pub(super) async fn fallback_generation(
         input: SessionCompactionInput,
         budget: usize,
         reason: &'static str,
@@ -171,8 +170,7 @@ impl ModelAssistedSessionSummarizer {
         let ledger_block = match inspection_receipts(&input.groups, budget / 3) {
             Ok(block) => block.unwrap_or_default(),
             Err(_) => {
-                return self
-                    .fallback_generation(input, budget, "insufficient_receipt_budget")
+                return Self::fallback_generation(input, budget, "insufficient_receipt_budget")
                     .await
             }
         };
@@ -184,9 +182,7 @@ impl ModelAssistedSessionSummarizer {
         prefix.push_str("\n\n[working state handoff]\n");
         let narrative_budget = budget.saturating_sub(prefix.chars().count());
         if narrative_budget < MIN_NARRATIVE_CHARS {
-            return self
-                .fallback_generation(input, budget, "insufficient_output_budget")
-                .await;
+            return Self::fallback_generation(input, budget, "insufficient_output_budget").await;
         }
         match self
             .request_model_narrative(&input, narrative_budget)
@@ -201,7 +197,7 @@ impl ModelAssistedSessionSummarizer {
                     fallback_reason: None,
                 })
             }
-            Err(reason) => self.fallback_generation(input, budget, reason).await,
+            Err(reason) => Self::fallback_generation(input, budget, reason).await,
         }
     }
 
@@ -351,6 +347,10 @@ impl ModelAssistedSessionSummarizer {
 
 #[async_trait]
 impl AgentSessionSummarizer for ModelAssistedSessionSummarizer {
+    fn extractive_fallback_max_chars(&self) -> Option<usize> {
+        Some(self.max_summary_chars)
+    }
+
     fn descriptor(&self) -> SessionSummarizerDescriptor {
         self.descriptor.clone()
     }
