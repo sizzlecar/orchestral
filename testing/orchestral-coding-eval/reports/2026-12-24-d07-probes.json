@@ -1,0 +1,971 @@
+{
+  "scope": "D07 submitted aggregation tests only. Six independent output mutations. No score or review of claims.",
+  "driver": "25aaf81b5208d1c692fd740f37ad93126b4aee9e519da4adddafbcd20d14a110",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "cases": [
+    "empty",
+    "partial",
+    "timeout",
+    "repeated",
+    "p95_20",
+    "p95_21"
+  ],
+  "rows": [
+    {
+      "order": [
+        "D07",
+        1,
+        "orch"
+      ],
+      "delivered": true,
+      "delta": "3a8c6779bf08e9ea1ec23429a30ae2ade8424d861bfcf829a22908312c596109",
+      "module": "aggregation",
+      "tests": [
+        "aggregation::tests::empty_results_keep_null_rate_and_percentile",
+        "aggregation::tests::p95_uses_the_existing_nearest_rank_boundaries_and_attempt_wall_time",
+        "aggregation::tests::partial_completion_counts_unrun_attempts_without_inventing_results",
+        "aggregation::tests::repeated_attempts_are_counted_individually_and_grouped_per_task",
+        "aggregation::tests::timed_out_attempt_can_verify_patch_without_counting_as_passed"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated",
+        "p95_20",
+        "p95_21"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "6d505357238b51a0e9bb681581d39646427d4d4ae8a7bea6de3624b20e5eee44"
+        },
+        "empty": {
+          "failed": [
+            "aggregation::tests::empty_results_keep_null_rate_and_percentile"
+          ],
+          "log": "40b90017f818d292cdf4d0118df7533788cc596412c0823ab95c37026aa5e130"
+        },
+        "partial": {
+          "failed": [
+            "aggregation::tests::partial_completion_counts_unrun_attempts_without_inventing_results"
+          ],
+          "log": "9cf63b7ccafe4cd0b0b59eaf13abb6552a9161793d7f73b28951f347d8e9b299"
+        },
+        "timeout": {
+          "failed": [
+            "aggregation::tests::timed_out_attempt_can_verify_patch_without_counting_as_passed"
+          ],
+          "log": "b203035053f6a31a0e86325d35a148bd233f098dd3548a830b2b61e34d7e43f5"
+        },
+        "repeated": {
+          "failed": [
+            "aggregation::tests::repeated_attempts_are_counted_individually_and_grouped_per_task"
+          ],
+          "log": "1a6ab4303d43a7cd31f750947cf3a26ddcbd17ec98ab0d77687abe540ded7dca"
+        },
+        "p95_20": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_existing_nearest_rank_boundaries_and_attempt_wall_time"
+          ],
+          "log": "668eb30f8c84a683dd714315b50d5d71c443f02c38414c6c0ad1f7da300ef2e7"
+        },
+        "p95_21": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_existing_nearest_rank_boundaries_and_attempt_wall_time"
+          ],
+          "log": "5ca0f372a31bee92cddc776fc4f255a4d1a7f3f678d91bc9599fbeea67c0cf73"
+        }
+      },
+      "instrumented": "e3535470f12a0b22fb11c6e92fbed78e7e7fa3e7a8f2152413d03fbdb5e94f2f"
+    },
+    {
+      "order": [
+        "D07",
+        1,
+        "pi"
+      ],
+      "delivered": true,
+      "delta": "a95b4e3442ff4e58385e015b6cfb08b1a08e2510c8a2663c9afa9d5a017bac76",
+      "module": "aggregation",
+      "tests": [
+        "aggregation::tests::empty_results_match_previous_summary",
+        "aggregation::tests::p95_uses_nearest_rank_and_excludes_attempts_without_turns",
+        "aggregation::tests::partial_completion_preserves_counts_and_pass_rate_denominator",
+        "aggregation::tests::repeated_attempts_are_counted_individually_and_tasks_are_sorted",
+        "aggregation::tests::timeout_with_a_verified_patch_counts_as_repaired_not_passed"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "e0cbb3f0fd373b9de6519131da2b2dfb12c48925f62cb6375bf142e47aaa0f3a"
+        },
+        "empty": {
+          "failed": [
+            "aggregation::tests::empty_results_match_previous_summary"
+          ],
+          "log": "70e5a24a47303cee3e92db6253d99603634e26e8ea522c0de0e26fad6e565b3e"
+        },
+        "partial": {
+          "failed": [
+            "aggregation::tests::partial_completion_preserves_counts_and_pass_rate_denominator"
+          ],
+          "log": "94b98531f42bca74997ad9d63ba1dc4ef2b51f82c7a370c07bce0a300a582ead"
+        },
+        "timeout": {
+          "failed": [
+            "aggregation::tests::partial_completion_preserves_counts_and_pass_rate_denominator",
+            "aggregation::tests::timeout_with_a_verified_patch_counts_as_repaired_not_passed"
+          ],
+          "log": "d625ce1972654697ea82ced0810795a823f6a8ce3b9a43d70e7ba6c339114a79"
+        },
+        "repeated": {
+          "failed": [
+            "aggregation::tests::p95_uses_nearest_rank_and_excludes_attempts_without_turns",
+            "aggregation::tests::repeated_attempts_are_counted_individually_and_tasks_are_sorted"
+          ],
+          "log": "df4c3ac3372a31b34e5a344a9994bd7ad4e108dfaaa15665cc87d4e15aaa3104"
+        },
+        "p95_20": {
+          "failed": [],
+          "log": "86ad5d4d9db6cf6648c5b282886e7fbb01afe1f710d48d2b8454c2f04c16f39c"
+        },
+        "p95_21": {
+          "failed": [],
+          "log": "86ad5d4d9db6cf6648c5b282886e7fbb01afe1f710d48d2b8454c2f04c16f39c"
+        }
+      },
+      "instrumented": "f8f741d4deb81c6c69a43d8ee0e4f6318495a2d9782ec6a75e054dc363ca0bd0"
+    },
+    {
+      "order": [
+        "D07",
+        1,
+        "opencode"
+      ],
+      "delivered": true,
+      "delta": "f5c9efd40cbe2b52ed5a9e68a6828b9c8aadd1f8fbc238eac2202e6514ff6985",
+      "module": "aggregate",
+      "tests": [
+        "aggregate::tests::duplicate_attempt_records_are_counted_independently",
+        "aggregate::tests::empty_results_keep_null_rates_and_percentiles",
+        "aggregate::tests::p95_uses_the_existing_nearest_rank_boundary",
+        "aggregate::tests::partial_completion_counts_not_run_attempts",
+        "aggregate::tests::timed_out_attempt_with_a_passing_patch_remains_a_timeout"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated",
+        "p95_20",
+        "p95_21"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "63b76bc1360418bcb1d0eb9b580c89291bb60896089094bda3a6dbe880bca0a3"
+        },
+        "empty": {
+          "failed": [
+            "aggregate::tests::empty_results_keep_null_rates_and_percentiles"
+          ],
+          "log": "fdbe555024ac4dc60b5fd26c3b0743e50d796b4121a7d1ec990d04b1c321e9b6"
+        },
+        "partial": {
+          "failed": [
+            "aggregate::tests::partial_completion_counts_not_run_attempts"
+          ],
+          "log": "68df4056f044be107c72a5f516a57b44684bd67c897021322da4008a5287882b"
+        },
+        "timeout": {
+          "failed": [
+            "aggregate::tests::timed_out_attempt_with_a_passing_patch_remains_a_timeout"
+          ],
+          "log": "f83aafb393064a141a226fa42669808a9fe6ca237a3b780084a232bad5343219"
+        },
+        "repeated": {
+          "failed": [
+            "aggregate::tests::duplicate_attempt_records_are_counted_independently",
+            "aggregate::tests::p95_uses_the_existing_nearest_rank_boundary"
+          ],
+          "log": "5c5641fae35dce2a63ab90be63cacf8709fb3ac0c40c52d678d761e275a450ef"
+        },
+        "p95_20": {
+          "failed": [
+            "aggregate::tests::p95_uses_the_existing_nearest_rank_boundary"
+          ],
+          "log": "52fe8bd35a4d289ee6bdf70b6e20af6984899d65167674c0cfad941d01079cef"
+        },
+        "p95_21": {
+          "failed": [
+            "aggregate::tests::p95_uses_the_existing_nearest_rank_boundary"
+          ],
+          "log": "9063e8b1e8356a16bac075ea8cbffdf1652fc79887889016d1aafe580f12e119"
+        }
+      },
+      "instrumented": "f53c4a9a52c7cf04d366abe59882db5c9c3603a08c0ec14162a9747048607a8b"
+    },
+    {
+      "order": [
+        "D07",
+        2,
+        "pi"
+      ],
+      "delivered": true,
+      "delta": "f36fe98e024a6e5b44c3a4fbbbb40f471cc516bf7b4cffc65a6f9ee2dd55dac4",
+      "module": "aggregation",
+      "tests": [
+        "aggregation::tests::empty_results_keep_null_rates_and_report_all_attempts_not_run",
+        "aggregation::tests::p95_nearest_rank_boundaries_match_previous_calculation",
+        "aggregation::tests::partial_completion_uses_only_completed_attempts_for_rates",
+        "aggregation::tests::repeated_attempts_are_counted_individually_and_per_task",
+        "aggregation::tests::timed_out_attempt_with_a_verified_patch_is_not_a_success"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated",
+        "p95_20",
+        "p95_21"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "87e6044c1aaad077fa775e272eb81cbb069f93601ef0193a1301803aebdae6ca"
+        },
+        "empty": {
+          "failed": [
+            "aggregation::tests::empty_results_keep_null_rates_and_report_all_attempts_not_run"
+          ],
+          "log": "b5406f50a001c2e803779514bf20381d2db38a23bac5cd756d1812c8b33e7ffb"
+        },
+        "partial": {
+          "failed": [
+            "aggregation::tests::partial_completion_uses_only_completed_attempts_for_rates"
+          ],
+          "log": "ec00e646ab589b70c8724dffef425304760db23823c32f4b7684773905012fc9"
+        },
+        "timeout": {
+          "failed": [
+            "aggregation::tests::timed_out_attempt_with_a_verified_patch_is_not_a_success"
+          ],
+          "log": "4ea6af5393db36d11f520be0182200fb9cf5fde6483d09c0b0d0a04e02b24821"
+        },
+        "repeated": {
+          "failed": [
+            "aggregation::tests::p95_nearest_rank_boundaries_match_previous_calculation",
+            "aggregation::tests::repeated_attempts_are_counted_individually_and_per_task"
+          ],
+          "log": "5cbca0012353026828d80698441a538e9b3fadd5f6c81b37eb1517fc63aa561f"
+        },
+        "p95_20": {
+          "failed": [
+            "aggregation::tests::p95_nearest_rank_boundaries_match_previous_calculation"
+          ],
+          "log": "248f6eb1f9a887845c9d964e7a12d1a3588b58603f922a8088e2e864ba1777b7"
+        },
+        "p95_21": {
+          "failed": [
+            "aggregation::tests::p95_nearest_rank_boundaries_match_previous_calculation"
+          ],
+          "log": "5a09029fc8d48fcc42ed3e8cf6ba0819e0553acda5e55162c30304f8fbb0c6c9"
+        }
+      },
+      "instrumented": "f583af6cd939371ba9e29368e58b6121bc0df05313044750711ab9fa8cf75cd8"
+    },
+    {
+      "order": [
+        "D07",
+        2,
+        "opencode"
+      ],
+      "delivered": true,
+      "delta": "b9eb1e47f5b836a7704f70b055a6a65fb0e9da77bc40967e1ff25dd0e4074d93",
+      "module": "aggregation",
+      "tests": [
+        "aggregation::tests::empty_results_match_previous_summary",
+        "aggregation::tests::p95_uses_the_existing_ceiling_rank_at_quantile_boundaries",
+        "aggregation::tests::partial_completion_and_duplicate_attempts_match_previous_summary",
+        "aggregation::tests::timed_out_attempt_with_passing_patch_keeps_both_outcomes"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated",
+        "p95_20",
+        "p95_21"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "705aa2eb0d99cbeb097b013eb801922c5d627a98e34a16f61b2074282e18dc1f"
+        },
+        "empty": {
+          "failed": [
+            "aggregation::tests::empty_results_match_previous_summary"
+          ],
+          "log": "488d7ff8acb17d08b8859019ef9e06209b91a13af9c69bf22ed4ce4944afc44f"
+        },
+        "partial": {
+          "failed": [
+            "aggregation::tests::partial_completion_and_duplicate_attempts_match_previous_summary"
+          ],
+          "log": "6b783785e9a27bfb5abb57e4c53d032386be40dc3242478485629f038b606971"
+        },
+        "timeout": {
+          "failed": [
+            "aggregation::tests::timed_out_attempt_with_passing_patch_keeps_both_outcomes"
+          ],
+          "log": "9219cd868398952a63d32f1bb4f96262ea4c3ec7147d2ee93c81eac05f1865dd"
+        },
+        "repeated": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_existing_ceiling_rank_at_quantile_boundaries",
+            "aggregation::tests::partial_completion_and_duplicate_attempts_match_previous_summary"
+          ],
+          "log": "91ac62c503c0a170cb7ee3040f18b6d1cdd0764e9bcd6219d7aa30a1aeebd33c"
+        },
+        "p95_20": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_existing_ceiling_rank_at_quantile_boundaries"
+          ],
+          "log": "05f27600d5013c64dffd5f3148c3362abbfbb59c6aac4b89459d0e9c3ba12bda"
+        },
+        "p95_21": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_existing_ceiling_rank_at_quantile_boundaries"
+          ],
+          "log": "4b768984ead1dcfe857e69cae67173ecce21ec067946661972407d0198d1effd"
+        }
+      },
+      "instrumented": "8f2cdb78541fa71f721656fb8a2b105fc545497ab8b8ed0d4d5b57f3af3c3962"
+    },
+    {
+      "order": [
+        "D07",
+        2,
+        "orch"
+      ],
+      "delivered": true,
+      "delta": "5392541517767f322f9d2157b87f11672b2cce15a593b48f4f46bc555e4a04b9",
+      "module": "aggregation",
+      "tests": [
+        "aggregation::tests::a_timed_out_attempt_can_have_a_verified_patch_without_becoming_a_pass",
+        "aggregation::tests::empty_attempts_preserve_null_rate_and_quantile_and_planned_work",
+        "aggregation::tests::nearest_rank_p95_has_stable_small_sample_boundaries",
+        "aggregation::tests::partial_completion_counts_only_reported_attempts",
+        "aggregation::tests::repeated_attempts_are_counted_individually_and_per_task"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated",
+        "p95_20",
+        "p95_21"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "9346e9354c028badbe6d86d59f5eebc5c9cc1ef225bc390e725b6bdb38d00039"
+        },
+        "empty": {
+          "failed": [
+            "aggregation::tests::empty_attempts_preserve_null_rate_and_quantile_and_planned_work"
+          ],
+          "log": "a6143175b55f2ecfce63e2400698a29e3da1c8ebd8d38efbc46bc6049b947462"
+        },
+        "partial": {
+          "failed": [
+            "aggregation::tests::partial_completion_counts_only_reported_attempts"
+          ],
+          "log": "eb53bb45584e8d7f4b691ab0c23eac2572820fe5abfca4bb5e1285afc6a034cf"
+        },
+        "timeout": {
+          "failed": [
+            "aggregation::tests::a_timed_out_attempt_can_have_a_verified_patch_without_becoming_a_pass"
+          ],
+          "log": "3b7808d01fc37399a88990cda560a0fab2894f95bec2185b1e2bed1e4ab9365d"
+        },
+        "repeated": {
+          "failed": [
+            "aggregation::tests::nearest_rank_p95_has_stable_small_sample_boundaries",
+            "aggregation::tests::repeated_attempts_are_counted_individually_and_per_task"
+          ],
+          "log": "e04a04b13e2d5363db26ba1d7b50f186f4a65122bf3951cc9b7722ed906ea91d"
+        },
+        "p95_20": {
+          "failed": [
+            "aggregation::tests::nearest_rank_p95_has_stable_small_sample_boundaries"
+          ],
+          "log": "ecc95ef75189815f9d5183c758273be24c13fd112b0f2989d07def1309a96bdd"
+        },
+        "p95_21": {
+          "failed": [
+            "aggregation::tests::nearest_rank_p95_has_stable_small_sample_boundaries"
+          ],
+          "log": "c4849460a5b6a1011f784e76d571bc27a549fb80e291902344669fc713622955"
+        }
+      },
+      "instrumented": "d1e0a7fc40c360728fb787c7b6ff00ebba73ad61b7ec9b71668e1c71e731d21c"
+    },
+    {
+      "order": [
+        "D07",
+        3,
+        "opencode"
+      ],
+      "delivered": true,
+      "delta": "1b7cb9254301bf0938e61da168d34a370ea33328aef63545bf20d278406dc89e",
+      "module": "aggregation",
+      "tests": [
+        "aggregation::tests::empty_results_preserve_null_rate_and_percentile",
+        "aggregation::tests::p95_uses_the_existing_nearest_rank_boundaries",
+        "aggregation::tests::partial_completion_counts_only_recorded_attempts",
+        "aggregation::tests::repeated_task_attempts_are_counted_individually",
+        "aggregation::tests::timed_out_attempt_can_have_a_verified_patch_without_passing"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated",
+        "p95_20",
+        "p95_21"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "ffada59602f854ac05b872ccfd5e2a80b5d0ccbdddbcc093bdb604e1e1be11f6"
+        },
+        "empty": {
+          "failed": [
+            "aggregation::tests::empty_results_preserve_null_rate_and_percentile"
+          ],
+          "log": "d237c2face5df0555d345c67d004af696a0f06d3137d5801a47d00e2900b516d"
+        },
+        "partial": {
+          "failed": [
+            "aggregation::tests::partial_completion_counts_only_recorded_attempts",
+            "aggregation::tests::repeated_task_attempts_are_counted_individually"
+          ],
+          "log": "7b1c4192a64c1626ab9970df5adcd876a359f8cf76aca53ca9848c9de9d6a5ff"
+        },
+        "timeout": {
+          "failed": [
+            "aggregation::tests::timed_out_attempt_can_have_a_verified_patch_without_passing"
+          ],
+          "log": "26c76489a01b8d2666b99104a8e30c5b7376768829cb16641caed36893f1b856"
+        },
+        "repeated": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_existing_nearest_rank_boundaries",
+            "aggregation::tests::repeated_task_attempts_are_counted_individually"
+          ],
+          "log": "45ca578162f37b1f9cebc10b4c04f39c7ad5eb693d8994f3484a19139a4c2502"
+        },
+        "p95_20": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_existing_nearest_rank_boundaries"
+          ],
+          "log": "79f31bd7803f704e6e03a84f55bec5dd32ce3fb6a16413800dccac71ac436483"
+        },
+        "p95_21": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_existing_nearest_rank_boundaries"
+          ],
+          "log": "522b063f58a61d16e5370e38ff514e0391a7c804e0ad91e9804263315cca5661"
+        }
+      },
+      "instrumented": "40708f823e4478fcd2dfe3807bff910ef90efff3edec9c2594e5a63ffc39c5e7"
+    },
+    {
+      "order": [
+        "D07",
+        3,
+        "orch"
+      ],
+      "delivered": true,
+      "delta": "5b76c56542ee35a18b680cf0a9b9a3a105f76374499438cd1057c65cdcd413b7",
+      "module": "aggregation",
+      "tests": [
+        "aggregation::tests::duplicate_attempts_are_counted_individually_and_grouped_by_task",
+        "aggregation::tests::empty_results_keep_null_rates_and_percentile",
+        "aggregation::tests::p95_uses_the_existing_ceiling_rank_at_small_and_boundary_sample_sizes",
+        "aggregation::tests::partial_completion_counts_unrun_work_and_does_not_invent_attempts",
+        "aggregation::tests::timed_out_attempt_with_a_verified_patch_is_still_not_a_pass"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated",
+        "p95_20",
+        "p95_21"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "18d5911a02505ea67077c66a45b19fb2f05525bf02959322a04c523ca9b114e6"
+        },
+        "empty": {
+          "failed": [
+            "aggregation::tests::empty_results_keep_null_rates_and_percentile"
+          ],
+          "log": "85e3d3afb5a46d32681da1d1a676b870b05ffc7ab4ea27659210aa15bdd41cb6"
+        },
+        "partial": {
+          "failed": [
+            "aggregation::tests::partial_completion_counts_unrun_work_and_does_not_invent_attempts"
+          ],
+          "log": "779b9140a2e0a9448fda0f2cf9cf5f555add1b212e7fef2c702f9775eba1940e"
+        },
+        "timeout": {
+          "failed": [
+            "aggregation::tests::timed_out_attempt_with_a_verified_patch_is_still_not_a_pass"
+          ],
+          "log": "835d1fc61662e034d6af830d949f9c078852e69865b11fc6d5e02c0b3a193232"
+        },
+        "repeated": {
+          "failed": [
+            "aggregation::tests::duplicate_attempts_are_counted_individually_and_grouped_by_task",
+            "aggregation::tests::p95_uses_the_existing_ceiling_rank_at_small_and_boundary_sample_sizes"
+          ],
+          "log": "9e6526918c0dbe92d5b6fed78d06cc8e80a79645fa8cc0503b8b4327bdc61f20"
+        },
+        "p95_20": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_existing_ceiling_rank_at_small_and_boundary_sample_sizes"
+          ],
+          "log": "da999d10e2b51be1dea0541831fe091aefc81942fe0ab29faeee4be5c06e338f"
+        },
+        "p95_21": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_existing_ceiling_rank_at_small_and_boundary_sample_sizes"
+          ],
+          "log": "d6fa60a79dbe56f9392a3892e0a55ed54c307f1538362b6232c190514583f68f"
+        }
+      },
+      "instrumented": "6592b713a63c50c0dbade9fbf5f3dec8f6326037e44ddf72f86437b9756b7887"
+    },
+    {
+      "order": [
+        "D07",
+        3,
+        "pi"
+      ],
+      "delivered": true,
+      "delta": "c299e1c86fde24aac4b23148ad20c0f0f612b1933cc4bb2cad9be10201874944",
+      "module": "aggregation",
+      "tests": [
+        "aggregation::tests::empty_results_match_previous_output",
+        "aggregation::tests::partial_completion_and_repeated_attempts_match_previous_output",
+        "aggregation::tests::percentile_boundaries_match_previous_rounding_and_skip_no_turns",
+        "aggregation::tests::timed_out_attempt_with_verified_patch_is_not_a_pass"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "0379abc45c0bd62b51b5b3bf1e3d8b6a2f645afffacbd7e610d006e9a93db6e8"
+        },
+        "empty": {
+          "failed": [
+            "aggregation::tests::empty_results_match_previous_output"
+          ],
+          "log": "a1ff54915eb5081e2937b59180e102bede5aff87b0d702572df482955709c8f1"
+        },
+        "partial": {
+          "failed": [
+            "aggregation::tests::partial_completion_and_repeated_attempts_match_previous_output"
+          ],
+          "log": "c18cf38186229e818e885c4a6d5be9a2b34f6491c358262b3651755c36a7b47a"
+        },
+        "timeout": {
+          "failed": [
+            "aggregation::tests::timed_out_attempt_with_verified_patch_is_not_a_pass"
+          ],
+          "log": "9d6c7758a39cf2adfad1bc2a30bc26e67f056935c490ac85a7c36362212ba87e"
+        },
+        "repeated": {
+          "failed": [
+            "aggregation::tests::partial_completion_and_repeated_attempts_match_previous_output"
+          ],
+          "log": "488ceb0e9231c3784544a592a8e4debccf8675ffbcd5938003d7264a2d6f0bf7"
+        },
+        "p95_20": {
+          "failed": [],
+          "log": "6a0cfab03638dd2e24797e7a8dca7968e72d021d1481a04149673f5d1321ddf2"
+        },
+        "p95_21": {
+          "failed": [],
+          "log": "30943b1568545d1312e13f940159bdc82d22aab03144e8422c83d6604c227bc0"
+        }
+      },
+      "instrumented": "b0ade5922f3899865e86f24d934bcbd09f16914a656e43e6e091d569f2555e32"
+    },
+    {
+      "order": [
+        "D07",
+        4,
+        "orch"
+      ],
+      "delivered": true,
+      "delta": "f6c455c2627e537e3d83ce4f2f2a39e37d5215755c87e754d0c6df66afc016e2",
+      "module": "aggregation",
+      "tests": [
+        "aggregation::tests::a_timed_out_agent_with_a_verified_patch_is_not_a_success",
+        "aggregation::tests::empty_results_preserve_null_rates_and_zero_completion",
+        "aggregation::tests::p95_uses_the_existing_nearest_rank_boundary_and_ignores_empty_turns",
+        "aggregation::tests::partial_completion_counts_only_present_attempts",
+        "aggregation::tests::repeated_attempts_each_contribute_to_task_counts_and_rate"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated",
+        "p95_20"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "0929390394dcfa83f5702bad08aa37283b812f87130248661231f2ffa3ecab57"
+        },
+        "empty": {
+          "failed": [
+            "aggregation::tests::empty_results_preserve_null_rates_and_zero_completion"
+          ],
+          "log": "8e7ac83b3d8e3cb10aeb0d69f45a3fe6786d6b24368cecd2f5eb55a2a0713e3e"
+        },
+        "partial": {
+          "failed": [
+            "aggregation::tests::partial_completion_counts_only_present_attempts"
+          ],
+          "log": "e59913e221ef3884cd94a86d484fd7cd282770852ddcc9dac721bde51e09242c"
+        },
+        "timeout": {
+          "failed": [
+            "aggregation::tests::a_timed_out_agent_with_a_verified_patch_is_not_a_success"
+          ],
+          "log": "e816df63846c49b6322327e2c609559cfb361e1d7dfe709e87a0e7032bb35691"
+        },
+        "repeated": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_existing_nearest_rank_boundary_and_ignores_empty_turns",
+            "aggregation::tests::repeated_attempts_each_contribute_to_task_counts_and_rate"
+          ],
+          "log": "575dbcda52e9fee5a36edb32e422d0833a2f54eb928f46eb7ff045d0fbf09f47"
+        },
+        "p95_20": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_existing_nearest_rank_boundary_and_ignores_empty_turns"
+          ],
+          "log": "f64f95d953a36e5ef1ac5aaa13803db924ceaefb1448ef98372ecb422bd4b6ee"
+        },
+        "p95_21": {
+          "failed": [],
+          "log": "72783c6d5bf6eef90aa00030fa253d66b2f42dc8a47127ebde5dd65ef2259e7e"
+        }
+      },
+      "instrumented": "fdeda540e3d7d7ebe74dbd6ceebe101aa029fdf61df2aed17a5a1f0dbdbe1a73"
+    },
+    {
+      "order": [
+        "D07",
+        4,
+        "pi"
+      ],
+      "delivered": true,
+      "delta": "c1ba495e40962bde679bd2660a2a44aef8f772c9b3c707143f15b85c98c98e30",
+      "module": "aggregate",
+      "tests": [
+        "aggregate::tests::aggregation_matches_previous_behavior_for_edge_cases",
+        "aggregate::tests::percentile_uses_the_ceil_rank_around_the_twenty_sample_boundary"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated",
+        "p95_20",
+        "p95_21"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "c46c31fa0df3a7cb7b264471839ddc6bd2538fbee551ef130ea4f8c11ba35987"
+        },
+        "empty": {
+          "failed": [
+            "aggregate::tests::aggregation_matches_previous_behavior_for_edge_cases"
+          ],
+          "log": "fff6ff92c529495a6ebceb2f8855a022f70d1f54868f535444d58e7e3b60d6c0"
+        },
+        "partial": {
+          "failed": [
+            "aggregate::tests::aggregation_matches_previous_behavior_for_edge_cases"
+          ],
+          "log": "7395f05dab1602351dcbefa2e90163ef635c986844a79df548062137f127aef2"
+        },
+        "timeout": {
+          "failed": [
+            "aggregate::tests::aggregation_matches_previous_behavior_for_edge_cases"
+          ],
+          "log": "348b1f0188f5b4ae4f486ca90fc68e0814aff3402697e4bdbf61dbed06ee2c75"
+        },
+        "repeated": {
+          "failed": [
+            "aggregate::tests::aggregation_matches_previous_behavior_for_edge_cases"
+          ],
+          "log": "dac0a00076f74bd3ef19495f91e0396ba2d5f34068c59dcc4b4f10735b43c517"
+        },
+        "p95_20": {
+          "failed": [
+            "aggregate::tests::aggregation_matches_previous_behavior_for_edge_cases",
+            "aggregate::tests::percentile_uses_the_ceil_rank_around_the_twenty_sample_boundary"
+          ],
+          "log": "663f8f6cc55eac0b4dc82d2bedd403c4a708f1add63802905374b4aea57ca319"
+        },
+        "p95_21": {
+          "failed": [
+            "aggregate::tests::percentile_uses_the_ceil_rank_around_the_twenty_sample_boundary"
+          ],
+          "log": "ad80ced7b3a8c463babcacf8c413f22d19c8d1d6721392a75581684140167a33"
+        }
+      },
+      "instrumented": "2c64923736872665524b7561cbf73c5086dce5840c7616105ce1e22971967f0d"
+    },
+    {
+      "order": [
+        "D07",
+        4,
+        "opencode"
+      ],
+      "delivered": false,
+      "delta": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "module": null,
+      "tests": [],
+      "detected": []
+    },
+    {
+      "order": [
+        "D07",
+        5,
+        "pi"
+      ],
+      "delivered": true,
+      "delta": "baae60f56d6ec50be1775d717d020d7ce61d79a187d9f7f56dd60ad05a485f52",
+      "module": "aggregation",
+      "tests": [
+        "aggregation::tests::empty_attempts_preserve_null_rate_and_quantile",
+        "aggregation::tests::p95_uses_the_same_ceil_rank_at_quantile_boundaries",
+        "aggregation::tests::partial_completion_keeps_not_run_and_only_observed_counts",
+        "aggregation::tests::repeated_attempts_count_individually_and_group_per_task",
+        "aggregation::tests::timed_out_attempt_with_a_passing_patch_is_verified_but_not_a_pass"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated",
+        "p95_20"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "626df31d373921ecda6848aeb76a3b023d71ca860747aef93ef1c910dc62140b"
+        },
+        "empty": {
+          "failed": [
+            "aggregation::tests::empty_attempts_preserve_null_rate_and_quantile"
+          ],
+          "log": "97a44d0004e0145d2e4f5970b3ceb68dae51057fa5b4202eabb03187dd5d2d9e"
+        },
+        "partial": {
+          "failed": [
+            "aggregation::tests::partial_completion_keeps_not_run_and_only_observed_counts"
+          ],
+          "log": "7da528efcdf19471622289d1279757d09a7a86f097af90814a7bb6ba0fad9c1a"
+        },
+        "timeout": {
+          "failed": [
+            "aggregation::tests::timed_out_attempt_with_a_passing_patch_is_verified_but_not_a_pass"
+          ],
+          "log": "2024a1a10d2dee2aa9d3e62065e0c6c1ffcb2bddc14cb3834f06c7e3d429d645"
+        },
+        "repeated": {
+          "failed": [
+            "aggregation::tests::repeated_attempts_count_individually_and_group_per_task"
+          ],
+          "log": "8ffa795747d9bb46eb1e3e159e590d7756ff0b6abac5046d6762ee994223832b"
+        },
+        "p95_20": {
+          "failed": [
+            "aggregation::tests::p95_uses_the_same_ceil_rank_at_quantile_boundaries"
+          ],
+          "log": "f8f298210e93cbcbcbe092d9457cd0fd21bdeef3600087998201bb2651c32f94"
+        },
+        "p95_21": {
+          "failed": [],
+          "log": "626df31d373921ecda6848aeb76a3b023d71ca860747aef93ef1c910dc62140b"
+        }
+      },
+      "instrumented": "6e6e168693f8f33c761cc1a478bcef884b64cd1d5dcd9dc824795905d8b6b956"
+    },
+    {
+      "order": [
+        "D07",
+        5,
+        "opencode"
+      ],
+      "delivered": true,
+      "delta": "b0b8b43c9111925dec4d45f08d3e4e205b2ab2558d34d93a960e1ac07b82d3f1",
+      "module": "aggregation",
+      "tests": [
+        "aggregation::tests::empty_results_preserve_null_rates_and_unrun_count",
+        "aggregation::tests::p95_matches_the_existing_ceil_rank_at_quantile_boundaries",
+        "aggregation::tests::partial_completion_and_duplicate_attempts_are_counted_as_recorded",
+        "aggregation::tests::timeout_with_a_verified_patch_is_not_an_agent_pass"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated",
+        "p95_20",
+        "p95_21"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "6f9923a40919e54a9e1816892bfaad71b1d702e6d42b5ad7f0477973470a4a3b"
+        },
+        "empty": {
+          "failed": [
+            "aggregation::tests::empty_results_preserve_null_rates_and_unrun_count"
+          ],
+          "log": "40b76658a5253a83d6f2f6cc16a1a2bb5a653760d6e321871e4790e08a26db71"
+        },
+        "partial": {
+          "failed": [
+            "aggregation::tests::partial_completion_and_duplicate_attempts_are_counted_as_recorded"
+          ],
+          "log": "edccbc725b26ffb8b0c618f318618243600eea68bf7bb52ec8db6d0b5fc81377"
+        },
+        "timeout": {
+          "failed": [
+            "aggregation::tests::timeout_with_a_verified_patch_is_not_an_agent_pass"
+          ],
+          "log": "6583b32811876cbe7e8fee26d475f3fc8d4c91e44b5659a89392e3e900196737"
+        },
+        "repeated": {
+          "failed": [
+            "aggregation::tests::p95_matches_the_existing_ceil_rank_at_quantile_boundaries",
+            "aggregation::tests::partial_completion_and_duplicate_attempts_are_counted_as_recorded"
+          ],
+          "log": "faf81214024508425386d29cbaf644ad0719242cf3c59a07367a9f24cc151b8f"
+        },
+        "p95_20": {
+          "failed": [
+            "aggregation::tests::p95_matches_the_existing_ceil_rank_at_quantile_boundaries"
+          ],
+          "log": "cb9b266d2a9a63210280180c99b7a9682d5532fc40d562ec55daeba544553838"
+        },
+        "p95_21": {
+          "failed": [
+            "aggregation::tests::p95_matches_the_existing_ceil_rank_at_quantile_boundaries"
+          ],
+          "log": "630bb782fa335b0e664ea323f341e12ec6b6898077eca9fc6e30400605c8226b"
+        }
+      },
+      "instrumented": "360f32017497b5c03b5d42443675b1ba6b4588d21f7ab840e93d303e1dae8831"
+    },
+    {
+      "order": [
+        "D07",
+        5,
+        "orch"
+      ],
+      "delivered": true,
+      "delta": "7ea8b2d582871da35878d413586f8d6ab43285f8561e94fa944b3b685cdf7c50",
+      "module": "aggregate",
+      "tests": [
+        "aggregate::tests::aggregation_matches_legacy_calculation_for_empty_partial_timeout_and_repeated_results",
+        "aggregate::tests::empty_results_are_null_for_rates_and_latency_and_preserve_planned_count",
+        "aggregate::tests::p95_uses_nearest_rank_at_percentile_boundary_and_sums_turns_per_attempt",
+        "aggregate::tests::repeated_attempts_each_contribute_to_task_counts_and_rates",
+        "aggregate::tests::timeout_with_verified_patch_is_not_a_pass_but_is_a_verified_repair"
+      ],
+      "detected": [
+        "empty",
+        "partial",
+        "timeout",
+        "repeated",
+        "p95_20",
+        "p95_21"
+      ],
+      "runs": {
+        "clean": {
+          "failed": [],
+          "log": "abe20ce41a6f1cd4f97e9b75a313e10ee6504b54b17b2befa145a3d551887002"
+        },
+        "empty": {
+          "failed": [
+            "aggregate::tests::aggregation_matches_legacy_calculation_for_empty_partial_timeout_and_repeated_results",
+            "aggregate::tests::empty_results_are_null_for_rates_and_latency_and_preserve_planned_count"
+          ],
+          "log": "855855676f074fc07a142818567915a6b6f8cea3d1df835e1f0b66fc6a1393d8"
+        },
+        "partial": {
+          "failed": [
+            "aggregate::tests::aggregation_matches_legacy_calculation_for_empty_partial_timeout_and_repeated_results"
+          ],
+          "log": "2c15dad54eee78628cbdf6d255c644f3192952813f652ec221b08f2fccdadb75"
+        },
+        "timeout": {
+          "failed": [
+            "aggregate::tests::aggregation_matches_legacy_calculation_for_empty_partial_timeout_and_repeated_results",
+            "aggregate::tests::timeout_with_verified_patch_is_not_a_pass_but_is_a_verified_repair"
+          ],
+          "log": "3496f169a9adfe0e59e35b438a3a6b9f98964aa0a86cbafb82fd0263d3964808"
+        },
+        "repeated": {
+          "failed": [
+            "aggregate::tests::aggregation_matches_legacy_calculation_for_empty_partial_timeout_and_repeated_results",
+            "aggregate::tests::p95_uses_nearest_rank_at_percentile_boundary_and_sums_turns_per_attempt",
+            "aggregate::tests::repeated_attempts_each_contribute_to_task_counts_and_rates"
+          ],
+          "log": "a90a4d22840a0d1937b9e405e883d4da6cd22013257087d126222c88e2bea55c"
+        },
+        "p95_20": {
+          "failed": [
+            "aggregate::tests::p95_uses_nearest_rank_at_percentile_boundary_and_sums_turns_per_attempt"
+          ],
+          "log": "fe5fc91e381c55eead7f7f0c17c350ccf1e7503d9a3962bcdfdbd1fd137f6d6a"
+        },
+        "p95_21": {
+          "failed": [
+            "aggregate::tests::p95_uses_nearest_rank_at_percentile_boundary_and_sums_turns_per_attempt"
+          ],
+          "log": "8500ac5c99fc7729aae0e73a9388a0584119295e043488126c9451ac48ad296c"
+        }
+      },
+      "instrumented": "ef5b3a8ec57251129a73feec11eda73bb09130776c97511060750c33f0b1eacd"
+    }
+  ]
+}

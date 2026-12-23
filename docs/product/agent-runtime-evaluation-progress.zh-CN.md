@@ -2327,3 +2327,21 @@ D09 两次、D18 第 2 次和 D19 第 5 次第二轮均在最后一个额度内�
 [第二轮前八题](../../testing/orchestral-coding-eval/reports/2026-12-24-a-post-eight-costs.json)自动通过 39/40、40/40、40/40。Orch 每成功一次比 Pi 贵 46.6%，未缓存输入多 48.8%。39 对共同成功中的中位耗时高 33.7%，低于 40 对的确认门槛。期间有低优先级离线构建，时延仅供定位。第八题两家均 5/5。Orch 34 笔请求、48 个工具提议，Pi 31 笔、32 个。按 `response_rounds.matched` 统计第八题，Orch 的纯轮询请求花费 0.000887755 美元，占两家本题总费用差的 35.2%。第四次的较宽搜索和第五次分开提交的三次文件编辑有额外开销，未判定为冗余。
 
 [第七题事后补测](../../testing/orchestral-coding-eval/reports/2026-12-24-nested-instruction-budget.json)按 `changes.patch` 摘要将 15 份提交归为两类。在固定版本 `3cef7ef8` 的独立目录还原故障，分别应用每种补丁，向 discovery 测试追加 `e168a96` 新增的字节上限用例并单独运行。首次离线编译超过 450 秒，未产出断言结果。维持单线程并调整离线构建调度与超时后，恢复原版逻辑的 14 份相同补丁对应的一个副本在纯空白覆盖文件处失败，另一个副本通过。后者来自 Orch 第 5 次。本次暴露出原版 8 字节边界问题，不能用事后新增断言改写三方评分。
+
+### 同一文件的连续编辑
+
+D 组 Orch 的 174 次 `file_edit` 提案有 15 次使用数组。将模型连续多次仅请求一个同文件编辑并成功的情况按完整序列统计，51 对相邻调用合为 29 组，共 80 次调用。[逐组核对](../../testing/orchestral-coding-eval/reports/2026-12-24-edit-groups.json)发现 25 组共 67 次调用可在组首文件上合并，写出的内容与逐次执行完全一致。其中 12 组有快照，13 组由初始文件和后续操作还原。另 3 组引用了原文里没有的内容，1 组范围重叠。合并后需要拒绝这 4 组并保持文件不变。
+
+开发版 `9bf1935` 在工具说明中建议把同一文件的独立修改放进一个 `edits` 数组。执行器不自动合并。25 组中有 16 组在同一用户轮更早遇到过无修改片段的补丁拒绝，其中 3 组紧接拒绝出现。`b5fca08` 已单独处理这种拒绝，实际可减少的请求数需重新测量。
+
+在 agents 目录运行 `edit_groups.py "$root" "$registration" "$continuation" ../reports/2026-12-23-d-collection.json "$output"`，两次生成的输入和报告一致。设置 `ORCH_EVAL_EDIT_GROUPS` 指向输出目录内的私有 `inputs.json`，在仓库根目录运行 `cargo test --offline --locked -p orchestral-runtime --test file_edit_tool -- batches::replay_same_file_edit_groups --exact --ignored --nocapture`。说明修改前后各 5 次均得到上述结果。[265 次历史提案](../../testing/orchestral-coding-eval/reports/2026-12-24-edit-groups-schema.json)的参数校验结果不变。常规文件编辑测试通过 24 项，另两项单独执行。评测器通过 428 项，文件编辑测试目标严格 Clippy 和格式检查通过。回放只验证工具行为，模型采纳率和实际费用收益待测。
+
+在 `9bf1935` 运行[完整 C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-24-edit-groups-replays.json)，12 个场景各 5 次通过，95 份具名测试日志均已核对，未跳过用例。
+
+### D07 的有效耗时样本和保存入口
+
+[聚合测试结果](../../testing/orchestral-coding-eval/reports/2026-12-24-d07-probes.json)对应 15 次尝试，14 份改动各有一次原样测试和六次变异测试。逐项核对 98 份日志及其摘要。原样全部通过，检出全部六项的有 Orch 4 份、Pi 2 份、OpenCode 4 份。OpenCode 第 4 次没有提交改动。Orch 第 4 次和 Pi 第 5 次均未检出 21 个耗时样本的错误，Pi 第 1、3 次同时漏过 20 与 21 个样本的错误。Orch 第 4 次有 21 条记录，其中一条缺少耗时，实际只有 20 个有效样本。
+
+另外按原题要求单独检查结构。14 份提交都新增了独立模块，保留了两个文件的写入顺序和错误传播。Orch 第 2 次、OpenCode 第 1 次、Pi 第 1 和 3 次仍在 `save` 里对各轮耗时求和，后两份也在此处统计验证通过数。仅通过输出检查无法排除这些问题。观察结果提交复核，不能据此直接计算 D 组成功率。
+
+复现命令为 `aggregation_probes.py "$root" "$registration" "$continuation" ../reports/2026-12-23-d-collection.json "$output"`，在 agents 目录运行。
