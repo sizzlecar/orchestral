@@ -2580,3 +2580,5 @@ Orch 的 19 次尝试在收到端口错误后还有 71 笔模型请求，其中 
 在两份源码使用同一份 `session_append.rs`。将原始日志文件路径按题序和重复号写入私有 JSON 数组，设置 `ORCH_APPEND_TRACES` 为该数组文件路径。运行 `cargo test --offline --locked -p orchestral-agent-journal-fs --test session_append -- --ignored --exact replay_session_append --nocapture`。本机同时运行第二轮 A，追加耗时只用于定位本地开销，未据此认定端到端改善。
 
 旧版新增测试中内存用例失败。新版三项各连续通过 5 次，核心库 104 项、文件日志 11 项和会话上下文 89 项通过。另单独运行了两项依赖私有会话的测试。重复读取回放覆盖 80 份记录，4 份中共 6 个正文范围可以引用先前的可见内容。核心库和文件日志全目标严格 Clippy、全仓格式检查通过。
+
+`f20c91e` 的 [C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-24-session-append-replays.json)通过 60/60。用 `python3 -B testing/orchestral-coding-eval/practice/replay.py "$new_directory"` 重新构建。核对全部 95 份原始执行日志，每份只跑一个指定测试且通过，测试名和重复序号与前一版一致。C10 的三种压缩与恢复检查各通过 5 次。
