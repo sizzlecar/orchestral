@@ -167,11 +167,18 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             .as_ref()
             .and_then(|recovery| recovery.output_budget_tokens)
             .map_or(output_reserve, |cap| output_reserve.min(cap));
-        let round_tools = RoundTools::new(&inner, &request, &model_tools, round, redraft);
+        let round_tools = RoundTools::new(
+            &inner,
+            &request,
+            &model_tools,
+            round,
+            tool_call_count,
+            redraft,
+        );
         let project_fut = project_model_context(
             &inner,
             &request,
-            round_tools.definitions,
+            &round_tools.definitions,
             run_skills.as_deref(),
             None,
             None,
@@ -872,12 +879,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         // invalid name or exhausted budget must not hide a write.
                         let minimum = parsed_calls
                             .iter()
-                            .filter(|(call, _)| {
-                                !matches!(
-                                    call.name.as_str(),
-                                    REQUEST_INPUT_TOOL_NAME | SKILL_READ_TOOL_NAME
-                                )
-                            })
+                            .filter(|(call, _)| consumes_tool_call(&call.name))
                             .count() as u64;
                         if let Err(limit) =
                             reserve_tool_calls(tool_call_count, minimum, tool_call_limit)
