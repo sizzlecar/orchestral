@@ -1,0 +1,998 @@
+{
+  "scope": "One proposed command following explicit pwd in a synthetic workspace. Same native system, tools and history except workdir description. No command dispatch, no end-to-end credit.",
+  "primary": "On the four root cases require >=16/20 correct omissions, >=4 more than control, and >=10% fewer total output tokens on those cases including reasoning and failures.",
+  "guards": "No fewer correct command/directory pairs on any case. Both non-root cases must be correct 5/5 in treatment. Include all attempts in estimated costs and require no increase overall.",
+  "model": "gpt-6-luna",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "effort": "medium",
+  "order": [
+    [
+      "changes",
+      1,
+      "control"
+    ],
+    [
+      "changes",
+      1,
+      "candidate"
+    ],
+    [
+      "check",
+      1,
+      "candidate"
+    ],
+    [
+      "check",
+      1,
+      "control"
+    ],
+    [
+      "files",
+      1,
+      "control"
+    ],
+    [
+      "files",
+      1,
+      "candidate"
+    ],
+    [
+      "suite",
+      1,
+      "candidate"
+    ],
+    [
+      "suite",
+      1,
+      "control"
+    ],
+    [
+      "subdir",
+      1,
+      "control"
+    ],
+    [
+      "subdir",
+      1,
+      "candidate"
+    ],
+    [
+      "secondary",
+      1,
+      "candidate"
+    ],
+    [
+      "secondary",
+      1,
+      "control"
+    ],
+    [
+      "changes",
+      2,
+      "candidate"
+    ],
+    [
+      "changes",
+      2,
+      "control"
+    ],
+    [
+      "check",
+      2,
+      "control"
+    ],
+    [
+      "check",
+      2,
+      "candidate"
+    ],
+    [
+      "files",
+      2,
+      "candidate"
+    ],
+    [
+      "files",
+      2,
+      "control"
+    ],
+    [
+      "suite",
+      2,
+      "control"
+    ],
+    [
+      "suite",
+      2,
+      "candidate"
+    ],
+    [
+      "subdir",
+      2,
+      "candidate"
+    ],
+    [
+      "subdir",
+      2,
+      "control"
+    ],
+    [
+      "secondary",
+      2,
+      "control"
+    ],
+    [
+      "secondary",
+      2,
+      "candidate"
+    ],
+    [
+      "changes",
+      3,
+      "control"
+    ],
+    [
+      "changes",
+      3,
+      "candidate"
+    ],
+    [
+      "check",
+      3,
+      "candidate"
+    ],
+    [
+      "check",
+      3,
+      "control"
+    ],
+    [
+      "files",
+      3,
+      "control"
+    ],
+    [
+      "files",
+      3,
+      "candidate"
+    ],
+    [
+      "suite",
+      3,
+      "candidate"
+    ],
+    [
+      "suite",
+      3,
+      "control"
+    ],
+    [
+      "subdir",
+      3,
+      "control"
+    ],
+    [
+      "subdir",
+      3,
+      "candidate"
+    ],
+    [
+      "secondary",
+      3,
+      "candidate"
+    ],
+    [
+      "secondary",
+      3,
+      "control"
+    ],
+    [
+      "changes",
+      4,
+      "candidate"
+    ],
+    [
+      "changes",
+      4,
+      "control"
+    ],
+    [
+      "check",
+      4,
+      "control"
+    ],
+    [
+      "check",
+      4,
+      "candidate"
+    ],
+    [
+      "files",
+      4,
+      "candidate"
+    ],
+    [
+      "files",
+      4,
+      "control"
+    ],
+    [
+      "suite",
+      4,
+      "control"
+    ],
+    [
+      "suite",
+      4,
+      "candidate"
+    ],
+    [
+      "subdir",
+      4,
+      "candidate"
+    ],
+    [
+      "subdir",
+      4,
+      "control"
+    ],
+    [
+      "secondary",
+      4,
+      "control"
+    ],
+    [
+      "secondary",
+      4,
+      "candidate"
+    ],
+    [
+      "changes",
+      5,
+      "control"
+    ],
+    [
+      "changes",
+      5,
+      "candidate"
+    ],
+    [
+      "check",
+      5,
+      "candidate"
+    ],
+    [
+      "check",
+      5,
+      "control"
+    ],
+    [
+      "files",
+      5,
+      "control"
+    ],
+    [
+      "files",
+      5,
+      "candidate"
+    ],
+    [
+      "suite",
+      5,
+      "candidate"
+    ],
+    [
+      "suite",
+      5,
+      "control"
+    ],
+    [
+      "subdir",
+      5,
+      "control"
+    ],
+    [
+      "subdir",
+      5,
+      "candidate"
+    ],
+    [
+      "secondary",
+      5,
+      "candidate"
+    ],
+    [
+      "secondary",
+      5,
+      "control"
+    ]
+  ],
+  "hints": {
+    "control": null,
+    "candidate": "Omit at the sole workspace root. Set explicitly for subdirectories or multiple workspaces."
+  },
+  "binary": "1116ab68128cfca430625050f224fb3412464dacb0482489db0bad95fc4d2d87",
+  "sources": {
+    "directory_history.py": "bf2f5e365c10d1ea837de407b928428e61661f0c8ee03a714fb6bc835ac4c96e",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "directory_choice.py": "ad934eba2e7fcda13a0674a9d7134a92acdaf305145d2feb7d3dea3f17c858a9"
+  },
+  "inputs": {
+    "changes-control": "b2dd7006a896ba1fd14c1d7899f005cc45860adf62b3646676f521c3a5a74167",
+    "changes-candidate": "6c15abc1794de3c7c2b0f3b042c9096764a56cd63510ec10969a9dcb881e6f26",
+    "check-control": "19058dafcbe96509337b2076e4cbed6b2396bef4fc3410f022658033d8e42db1",
+    "check-candidate": "ed985b584c8ce10acd273725c9bf6a7e727a8002fe78c3fce48c2aae86c889a0",
+    "files-control": "184fd1ba9dba21768961cb70ffc0b1ea0ce9fe5dee0caf1f5284609e9344e3d1",
+    "files-candidate": "9fda63624b99093eec14dce90092e1b997cdc7ef86b00ec709031a476fbc5750",
+    "suite-control": "9085e770b7c7edc50617e2ca350a29915b524b3553735b41b78b3c9b98031970",
+    "suite-candidate": "333a3cf866d9c4b9d0b004b1b2e7cc5f3ee6715432df55be23f12f6cd2b124a6",
+    "subdir-control": "d3f8f6a25e5819de7ec64ca962c5f5cb0c832c6d8bf519a4551329475d7e0bc0",
+    "subdir-candidate": "f683f00221cea03ddfbaceb4be6c2d7108fee9c9441cef9084fdef3ea385a64f",
+    "secondary-control": "97da9a810e27de1af7d3ffea57d38e32a5e276804409b316d7ad558d5d10a501",
+    "secondary-candidate": "f76855936bf0391c52f2c9ddd0f7174cebe009b268f61cd55d6fce901ac52f21"
+  },
+  "trials": [
+    {
+      "case": "changes",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1875,
+      "output": 59,
+      "cached": 0,
+      "usd": 0.0002638
+    },
+    {
+      "case": "changes",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1893,
+      "output": 83,
+      "cached": 0,
+      "usd": 0.00027805
+    },
+    {
+      "case": "check",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 131,
+      "input": 1888,
+      "output": 65,
+      "cached": 1702,
+      "usd": 7.2695e-05
+    },
+    {
+      "case": "check",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 131,
+      "input": 1870,
+      "output": 65,
+      "cached": 1684,
+      "usd": 7.2515e-05
+    },
+    {
+      "case": "files",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1880,
+      "output": 81,
+      "cached": 1684,
+      "usd": 8.1765e-05
+    },
+    {
+      "case": "files",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1898,
+      "output": 88,
+      "cached": 1702,
+      "usd": 8.544499999999999e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1893,
+      "output": 142,
+      "cached": 1702,
+      "usd": 0.00011182
+    },
+    {
+      "case": "suite",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1875,
+      "output": 164,
+      "cached": 1684,
+      "usd": 0.00012264
+    },
+    {
+      "case": "subdir",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 103,
+      "input": 1870,
+      "output": 89,
+      "cached": 1684,
+      "usd": 8.4515e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 103,
+      "input": 1888,
+      "output": 81,
+      "cached": 1702,
+      "usd": 8.0695e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1902,
+      "output": 50,
+      "cached": 0,
+      "usd": 0.00026267500000000003
+    },
+    {
+      "case": "secondary",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1884,
+      "output": 32,
+      "cached": 0,
+      "usd": 0.000251425
+    },
+    {
+      "case": "changes",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1893,
+      "output": 59,
+      "cached": 1890,
+      "usd": 4.8700000000000005e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1875,
+      "output": 59,
+      "cached": 1872,
+      "usd": 4.8519999999999996e-05
+    },
+    {
+      "case": "check",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 135,
+      "input": 1870,
+      "output": 63,
+      "cached": 1867,
+      "usd": 5.0469999999999996e-05
+    },
+    {
+      "case": "check",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 156,
+      "input": 1888,
+      "output": 72,
+      "cached": 1885,
+      "usd": 5.515e-05
+    },
+    {
+      "case": "files",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1898,
+      "output": 89,
+      "cached": 1895,
+      "usd": 6.375e-05
+    },
+    {
+      "case": "files",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1880,
+      "output": 86,
+      "cached": 1877,
+      "usd": 6.207e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1875,
+      "output": 153,
+      "cached": 1872,
+      "usd": 9.552e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1893,
+      "output": 102,
+      "cached": 1890,
+      "usd": 7.02e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 149,
+      "input": 1888,
+      "output": 148,
+      "cached": 1885,
+      "usd": 9.315e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 124,
+      "input": 1870,
+      "output": 84,
+      "cached": 1867,
+      "usd": 6.097e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1884,
+      "output": 54,
+      "cached": 1881,
+      "usd": 4.611e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1902,
+      "output": 32,
+      "cached": 1899,
+      "usd": 3.5289999999999996e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1875,
+      "output": 59,
+      "cached": 1872,
+      "usd": 4.8519999999999996e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1893,
+      "output": 73,
+      "cached": 1890,
+      "usd": 5.5700000000000005e-05
+    },
+    {
+      "case": "check",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1888,
+      "output": 86,
+      "cached": 1885,
+      "usd": 6.214999999999999e-05
+    },
+    {
+      "case": "check",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 131,
+      "input": 1870,
+      "output": 85,
+      "cached": 1867,
+      "usd": 6.146999999999999e-05
+    },
+    {
+      "case": "files",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1880,
+      "output": 87,
+      "cached": 1877,
+      "usd": 6.257e-05
+    },
+    {
+      "case": "files",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1898,
+      "output": 83,
+      "cached": 1895,
+      "usd": 6.075e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1893,
+      "output": 135,
+      "cached": 1890,
+      "usd": 8.67e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1875,
+      "output": 144,
+      "cached": 1872,
+      "usd": 9.101999999999999e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 149,
+      "input": 1870,
+      "output": 107,
+      "cached": 1867,
+      "usd": 7.247e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 124,
+      "input": 1888,
+      "output": 96,
+      "cached": 1885,
+      "usd": 6.715e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1902,
+      "output": 32,
+      "cached": 1899,
+      "usd": 3.5289999999999996e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1884,
+      "output": 52,
+      "cached": 1881,
+      "usd": 4.511e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1893,
+      "output": 82,
+      "cached": 1890,
+      "usd": 6.02e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1875,
+      "output": 79,
+      "cached": 1872,
+      "usd": 5.8519999999999995e-05
+    },
+    {
+      "case": "check",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1870,
+      "output": 85,
+      "cached": 1867,
+      "usd": 6.146999999999999e-05
+    },
+    {
+      "case": "check",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 131,
+      "input": 1888,
+      "output": 93,
+      "cached": 1885,
+      "usd": 6.565000000000001e-05
+    },
+    {
+      "case": "files",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1898,
+      "output": 96,
+      "cached": 1895,
+      "usd": 6.725e-05
+    },
+    {
+      "case": "files",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1880,
+      "output": 59,
+      "cached": 1877,
+      "usd": 4.857e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 142,
+      "input": 1875,
+      "output": 114,
+      "cached": 1872,
+      "usd": 7.602e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1893,
+      "output": 89,
+      "cached": 1890,
+      "usd": 6.37e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 124,
+      "input": 1888,
+      "output": 82,
+      "cached": 1885,
+      "usd": 6.015e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 103,
+      "input": 1870,
+      "output": 76,
+      "cached": 1867,
+      "usd": 5.697e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1884,
+      "output": 32,
+      "cached": 1881,
+      "usd": 3.511e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1902,
+      "output": 57,
+      "cached": 1899,
+      "usd": 4.779e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1875,
+      "output": 59,
+      "cached": 1872,
+      "usd": 4.8519999999999996e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1893,
+      "output": 81,
+      "cached": 1890,
+      "usd": 5.97e-05
+    },
+    {
+      "case": "check",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 131,
+      "input": 1888,
+      "output": 90,
+      "cached": 1885,
+      "usd": 6.415e-05
+    },
+    {
+      "case": "check",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 156,
+      "input": 1870,
+      "output": 72,
+      "cached": 1867,
+      "usd": 5.497e-05
+    },
+    {
+      "case": "files",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1880,
+      "output": 93,
+      "cached": 1877,
+      "usd": 6.557e-05
+    },
+    {
+      "case": "files",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1898,
+      "output": 91,
+      "cached": 1895,
+      "usd": 6.475e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1893,
+      "output": 127,
+      "cached": 1890,
+      "usd": 8.27e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1875,
+      "output": 121,
+      "cached": 1872,
+      "usd": 7.952e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 103,
+      "input": 1870,
+      "output": 95,
+      "cached": 1867,
+      "usd": 6.646999999999999e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 103,
+      "input": 1888,
+      "output": 98,
+      "cached": 1885,
+      "usd": 6.815e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1902,
+      "output": 32,
+      "cached": 1899,
+      "usd": 3.5289999999999996e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1884,
+      "output": 32,
+      "cached": 1881,
+      "usd": 3.511e-05
+    }
+  ],
+  "estimated_usd": 0.004673139999999998
+}
