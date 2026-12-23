@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 7,
+        "exec" => 8,
         "text-search" => 6,
         "file-read" => 4,
         "mutation" | "patch-with-parents" => 2,
@@ -279,6 +279,75 @@ fn repeated_line(streams: &[(&str, &str)], budget: usize) -> Option<String> {
     (quoted.chars().count() <= budget).then_some(quoted)
 }
 
+fn tail_start(text: &str, mut remaining: usize) -> usize {
+    let mut start = text.len();
+    for (index, ch) in text.char_indices().rev() {
+        let Some(left) = remaining.checked_sub(ch.escape_debug().count()) else {
+            break;
+        };
+        start = index;
+        remaining = left;
+    }
+    start
+}
+
+// Ignore only standalone decimal fields. Keep whitespace, identifiers,
+// version strings and alphanumeric error codes literal.
+fn numbered_pattern(line: &str) -> impl Iterator<Item = (bool, &str)> {
+    line.split_inclusive(char::is_whitespace).map(|field| {
+        let word = field.trim_end();
+        if !word.is_empty() && word.bytes().all(|b| b.is_ascii_digit()) {
+            (true, &field[word.len()..])
+        } else {
+            (false, field)
+        }
+    })
+}
+
+// If the tail starts inside a long run of numbered lines, use part of that
+// run's space to quote the line immediately before it. Retain a full example
+// of the pattern and every subsequent distinct line.
+fn before_numbered_run(
+    name: &str,
+    text: &str,
+    start: usize,
+    budget: usize,
+) -> Option<(String, usize)> {
+    if start == 0 || budget < 96 || text.len() > 1024 * 1024 {
+        return None;
+    }
+    let first = text[..start].rfind('\n')? + 1;
+    let sample = text[first..].lines().next()?;
+    if sample.len() > 1024
+        || !numbered_pattern(sample).any(|(number, _)| number)
+        || !sample.chars().any(char::is_alphabetic)
+    {
+        return None;
+    }
+    let pattern: Vec<_> = numbered_pattern(sample).collect();
+    let same = |line: &str| numbered_pattern(line).eq(pattern.iter().copied());
+    let (count, earlier) = text[..first]
+        .lines()
+        .rev()
+        .take(4096)
+        .enumerate()
+        .find(|(_, line)| !same(line))?;
+    if count < 2 || earlier.trim().is_empty() || earlier.len() > budget {
+        return None;
+    }
+    let quote = format!(" {name} earlier: \"{}\"", earlier.escape_debug());
+    let cost = quote.chars().count();
+    if cost > budget / 3 {
+        return None;
+    }
+    let new_start = tail_start(text, budget - cost);
+    let next = new_start + text[new_start..].find('\n')? + 1;
+    if !text[first..next].lines().all(same) || !same(text[next..].lines().next()?) {
+        return None;
+    }
+    Some((quote, new_start))
+}
+
 /// Put process metadata first so even a short preview can distinguish a live
 /// session from a finished command. The stored bytes remain the original JSON.
 pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
@@ -310,7 +379,9 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
     // Keep the end of each stream, where compilers and test runners typically
     // report the result. Bound work before escaping large or non-ASCII logs.
     let streams = ["stdout", "stderr"].map(|name| (name, output[name].as_str().unwrap()));
-    if output["exit_code"].as_i64().is_some_and(|code| code != 0) && output["truncated"] == false {
+    let failed =
+        output["exit_code"].as_i64().is_some_and(|code| code != 0) && output["truncated"] == false;
+    if failed {
         // Reserve at least two thirds for status and both tails. The complete
         // artifact remains addressable by its original digest.
         if let Some(line) = repeated_line(&streams, max_chars / 3) {
@@ -321,14 +392,13 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
     let budget = max_chars.saturating_sub(summary.chars().count()) / count.max(1);
     for (name, text) in streams.into_iter().filter(|(_, text)| !text.is_empty()) {
         let prefix = format!(" {name} tail: \"");
-        let mut remaining = budget.saturating_sub(prefix.len() + 1);
-        let mut start = text.len();
-        for (index, ch) in text.char_indices().rev() {
-            let Some(left) = remaining.checked_sub(ch.escape_debug().count()) else {
-                break;
-            };
-            start = index;
-            remaining = left;
+        let remaining = budget.saturating_sub(prefix.len() + 1);
+        let mut start = tail_start(text, remaining);
+        if failed {
+            if let Some((quote, cut)) = before_numbered_run(name, text, start, remaining) {
+                summary.push_str(&quote);
+                start = cut;
+            }
         }
         if start < text.len() {
             summary.push_str(&prefix);

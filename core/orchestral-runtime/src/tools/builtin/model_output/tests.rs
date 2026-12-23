@@ -181,7 +181,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v7"
+        "orchestral.builtin-exec-model-output/v8"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -342,6 +342,75 @@ fn repeated_line_counts_do_not_mix_streams_or_report_partial_scans() {
     assert_eq!(repeated_line(&[("stderr", &many)], 128), None);
     let escaped = format!("{}\n", "\u{0003}unavailable ".repeat(8)).repeat(3);
     assert_eq!(repeated_line(&[("stderr", &escaped)], 128), None);
+}
+
+#[test]
+fn failed_preview_retains_the_line_before_numbered_progress_in_either_stream() {
+    for stream in ["stdout", "stderr"] {
+        let mut output = completed_command("");
+        output["exit_code"] = json!(31);
+        let mut text = String::from("initializing\n设备 \"西\" disconnected\r\n");
+        for index in 7..142 {
+            text.push_str(&format!(
+                "closing handle {index} of 142 in group {}\r\n",
+                index % 4
+            ));
+        }
+        text.push_str("cleanup finished\n");
+        output[stream] = json!(text);
+        let other = if stream == "stdout" {
+            "stderr"
+        } else {
+            "stdout"
+        };
+        output[other] = json!("another stream");
+        let preview = exec_summary(&output, 512).unwrap();
+        assert!(preview.starts_with("exit_code=31."));
+        assert!(preview.contains(r#"设备 \"西\" disconnected"#), "{preview}");
+        assert!(preview.contains("handle 141") && preview.contains("cleanup finished"));
+        assert!(preview.contains("another stream") && preview.chars().count() <= 512);
+        assert_eq!(exec(&output), output);
+        output["exit_code"] = json!(0);
+        assert!(!exec_summary(&output, 512).unwrap().contains("disconnected"));
+        output["exit_code"] = json!(31);
+        output["truncated"] = json!(true);
+        output["dropped_bytes"] = json!(100);
+        assert!(!exec_summary(&output, 512).unwrap().contains("disconnected"));
+    }
+}
+
+#[test]
+fn numbered_preview_keeps_identifiers_and_non_decimal_fields_distinct() {
+    let sample = "下载 73 / 90 bytes\tE215";
+    assert!(numbered_pattern(sample).eq(numbered_pattern("下载 5 / 106 bytes\tE215")));
+    for other in [
+        "下载 73 / 90 bytes\tE220",
+        "下载 73 / 90 bytes E215",
+        "下载 73 / 90.5 bytes\tE215",
+        "下载 73 /  bytes\tE215",
+        "下载 v73 / 90 bytes\tE215",
+    ] {
+        assert!(!numbered_pattern(sample).eq(numbered_pattern(other)));
+    }
+}
+
+#[test]
+fn failed_preview_never_spends_unique_tail_lines_on_earlier_output() {
+    let mut output = completed_command("");
+    output["exit_code"] = json!(7);
+    let mut text = String::from("older text\n");
+    for i in 0..90 {
+        text.push_str(&format!("completed batch {i:02}\n"));
+    }
+    text.push_str("unique late message\n");
+    text.push_str(&"z".repeat(170));
+    output["stdout"] = json!(text);
+    let preview = exec_summary(&output, 256).unwrap();
+    assert!(preview.contains("unique late message"), "{preview}");
+    assert!(!preview.contains("older text"));
+    for budget in [64, 128, 256, 512] {
+        assert!(exec_summary(&output, budget).unwrap().chars().count() <= budget);
+    }
 }
 
 #[test]
