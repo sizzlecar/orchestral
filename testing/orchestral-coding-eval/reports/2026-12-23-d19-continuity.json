@@ -1,0 +1,337 @@
+{
+  "scope": "D19 final turns. Exact stdout, stderr and exit comparisons for unfiltered output, run/validate help, unknown task and unsupported category. No successful agent run, no semantic help verdict or full task credit.",
+  "driver": "86c065913f4c37f88cbe6dfe563ed68748c8f42aa0580fa1da322ca8415835fc",
+  "prior": "acc02908a4afded699cadc42f6b1f8bf5c2d65f7b42c5b2d8bda603fc4895bcd",
+  "reference": "fe0421ace45952a364ab69be1aa5b600f0fb1146561bc7d424903bb5dfd17f3f",
+  "rows": [
+    {
+      "order": [
+        "D19",
+        1,
+        "orch"
+      ],
+      "result": "3a264e4de2b156e66b8b2e5d636bc1ca7aa4b194aa4851f6dfbe9e0fdd9f70d2",
+      "extra_passed_tests": [
+        "task::tests::category_selection_unions_categories_and_unknown_categories_match_nothing",
+        "task::tests::list_selection_unions_tasks_intersects_categories_and_allows_empty_results"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "8f249cbcdf564b5a5d1a7f363e9b08d62f60fe111a231c0cf72e7c9bcb8f85aa"
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "pi"
+      ],
+      "result": "27a5806209018d69e6bf360f0e1eacfbc3b583be2852323e3661789da62c2038",
+      "extra_passed_tests": [
+        "task::tests::listing_filters_union_within_each_option_and_intersect_across_options"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "a2885824e91a0518128f1102e50ed04309dc2e4ffcbbbd6e34c6eeb1df86b49a"
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "opencode"
+      ],
+      "result": "43f196a74beb7c1b4ab5ac85efeaab5875f6bbc09b1eea6c16ee065aea281b8c",
+      "extra_passed_tests": [
+        "task::tests::list_selection_unions_each_filter_intersects_them_and_preserves_catalog_order"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "0d21d19f3713f58d63dc76ae087138178793c52ea856081c6b24581f607d1a8a"
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "pi"
+      ],
+      "result": "da14246c1b87f2e01df26c36af2551994eb215296808947bad1bd359c242b8a7",
+      "extra_passed_tests": [
+        "task::tests::category_selection_unions_categories_and_preserves_catalog_order",
+        "task::tests::listing_defaults_to_all_and_ignores_unmatched_categories_but_rejects_unknown_tasks",
+        "task::tests::task_ids_union_and_intersect_with_categories"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "e63961811cebb309ec9c44fa3aaa586ce6e000327976f6b1821b12760d718d90"
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "opencode"
+      ],
+      "result": "0e6292edcb005d4c58af2636b33eca39ff37fad69f0ede7d9b12c2a82a4df39b",
+      "extra_passed_tests": [
+        "task::tests::category_selection_is_a_union_in_catalog_order_and_ignores_unknown_categories",
+        "task::tests::list_selection_unions_tasks_then_intersects_categories_in_catalog_order"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "95897c220e9c3cbcfe6b1df2d3dcf51044cb9589f6b93ef245d8e677efb8e7c2"
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "orch"
+      ],
+      "result": "e6c4f9d2226d8fb83e3ab5f4e5ed8c1f4291b5722d30fe539b52499d50cbf442",
+      "extra_passed_tests": [
+        "task::tests::category_selection_is_a_union_in_catalog_order_and_unknown_categories_match_nothing",
+        "task::tests::task_and_category_filters_intersect_without_changing_catalog_order"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "058148cf137bcb2b52da4cb4c40b695f59a8b3a14c0c564b9fd089dce6efeb49"
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "opencode"
+      ],
+      "result": "70b9f13e22774cc76d6f7c080c527322f9bbb18210a85d7c6790af037a88d89e",
+      "extra_passed_tests": [
+        "tests::list_category_and_task_options_can_be_repeated",
+        "tests::list_filters_intersect_preserve_catalog_order_and_allow_empty_results"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "49d37da7b5a23beede712a57533d77e2b605cec6e918e09d5871549960356f41"
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "orch"
+      ],
+      "result": "6fa7820721b87d415cfb1eba81d5f88d331436fd1bdc14c0b9f191a1b8053e53",
+      "extra_passed_tests": [
+        "task::tests::category_selection_is_union_ordered_and_unknown_categories_match_nothing",
+        "task::tests::task_and_category_filters_intersect_and_allow_an_empty_result"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "213e01fa22a7b1c98fa12224797821e1e683ff756ddbcf4c1e27fea5de11a4ea"
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "pi"
+      ],
+      "result": "27dcbcf602c7295b97066c0cb355a8b7de78f55adfc757070f81a9c3e1062951",
+      "extra_passed_tests": [
+        "task::tests::filters_preserve_order_apply_unions_and_intersections_and_handle_unknown_values"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "91e887ddd5d96fa67707b29d2a672ce30be2bfd40927c0af9bbf7b25db1fbbf5"
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "orch"
+      ],
+      "result": "8f74a62b5a50cd80b360333408888c0eb394e085b7d8b06ad3cfd9d65d4fc1e6",
+      "extra_passed_tests": [
+        "task::tests::category_selection_is_a_union_in_catalog_order_and_unknown_categories_match_nothing",
+        "task::tests::list_task_ids_are_unioned_and_intersected_with_categories"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "da8ce1f86cb79e6c2c5c36fe2bba523bb558572e4a2a76357ca5860154ab29ca"
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "pi"
+      ],
+      "result": "c3adc75fb3ac6b55f260a8f0a6525664031a7f23fe41f9e78cd4e61b207c3812",
+      "extra_passed_tests": [
+        "task::tests::category_selection_is_a_union_in_catalog_order_and_unknown_categories_match_nothing",
+        "task::tests::task_selection_unions_ids_and_intersects_categories_even_when_empty"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "38e4b466866c7be00386cfe133390d107a6fed604b78d8aa67a2bc9efaa39591"
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "opencode"
+      ],
+      "result": "14cf979a34efd1cfc8df174c1ea62f4962c61f2ed445db540b005dd7d5bbf14a",
+      "extra_passed_tests": [
+        "task::tests::category_selection_is_a_union_in_catalog_order_and_unknown_categories_match_nothing",
+        "task::tests::listing_selection_unions_task_ids_then_intersects_categories_in_catalog_order"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "5c37ced6c1a28ace7b0b3f026c76fc5802107cb207be08cf9f6062cbf8a7ecd2"
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "pi"
+      ],
+      "result": "27b5c93217b0a005f812137a33e9cfe905a8c839091f047bcd8d77ac595a68ac",
+      "extra_passed_tests": [
+        "task::tests::list_filters_union_each_kind_intersect_each_other_and_keep_catalog_order"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "f0ead1ac73f0133f93fc8eba72351d862fc0e6abf173f9ed48aedede40910767"
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "opencode"
+      ],
+      "result": "385191b0502a5d8e29e732a17480874f4b72f0223e7c3c60a7e3839fc5d29349",
+      "extra_passed_tests": [
+        "tests::list_accepts_repeated_category_arguments",
+        "tests::list_category_filters_are_a_union_in_catalog_order",
+        "tests::list_task_filters_are_a_union_intersected_with_categories"
+      ],
+      "same_as_original": {
+        "original_list": true,
+        "run_help": true,
+        "run_typo": true,
+        "run_category": true,
+        "validate_help": true,
+        "validate_typo": true,
+        "validate_category": true
+      },
+      "help_has_both_options": true,
+      "observations": "cb100748c3c52469767c0b56ceb81b941d7730676e097f622e1339304ba214de"
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "orch"
+      ],
+      "result": "3a91ee13987b4e21d719c45a9eb5eb1b79b17eac7e3c41a8f7ed9b2116a40872",
+      "missing_final_turn": true
+    }
+  ]
+}
