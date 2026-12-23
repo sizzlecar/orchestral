@@ -1,0 +1,6344 @@
+{
+  "scope": "Public A. Complete verbatim windows unique within seeded task files, not the repository. Before first dedicated edit proposal, across turns. Union per attempt, by_call unions per tool call only. Excludes search snippets and other files. Output is an observation, not proof of model attention, waste or required reading. Distances in original lines from submitted changes, insertions use adjacent line. No scoring.",
+  "width": 5,
+  "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+  "index": "f700150f1df3bde581b4cefdc15be5e23c3d96c78dcf2db3feccbc76e65dd546",
+  "driver": "9b76c55be91fc84f1434b8924e999eefda9765c972f15219a621910aaa26d0f5",
+  "ledger": "d6019a08817e1711ca400cabc01098aae68cf29f5e922efabb60e0abf11ac636",
+  "mix": "750266a02629d99714f365a311640720d3e1888297d84ed2fc969ea61c08677c",
+  "stats": {
+    "orch": {
+      "observed": 28963,
+      "tests": 5038,
+      "edited": 190,
+      "edited_observed": 190,
+      "with_patch": 100,
+      "edit_proposed": 100,
+      "all_edited_observed": 100,
+      "production_outside_20": 19343,
+      "production_outside_50": 15024,
+      "production_outside_100": 10899
+    },
+    "pi": {
+      "observed": 29604,
+      "tests": 5496,
+      "edited": 185,
+      "edited_observed": 185,
+      "with_patch": 100,
+      "edit_proposed": 100,
+      "all_edited_observed": 100,
+      "production_outside_20": 19505,
+      "production_outside_50": 15202,
+      "production_outside_100": 11201
+    },
+    "opencode": {
+      "observed": 31857,
+      "tests": 7192,
+      "edited": 177,
+      "edited_observed": 177,
+      "with_patch": 100,
+      "edit_proposed": 100,
+      "all_edited_observed": 100,
+      "production_outside_20": 20206,
+      "production_outside_50": 15788,
+      "production_outside_100": 11587
+    }
+  },
+  "calls": {
+    "orch": {
+      "other_shell": 3169,
+      "read": 17179,
+      "shell_sed": 9555,
+      "stdin": 0,
+      "artifact": 0
+    },
+    "pi": {
+      "other_shell": 578,
+      "read": 29798,
+      "shell_sed": 0
+    },
+    "opencode": {
+      "other_shell": 0,
+      "read": 31882
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "retry-backoff-cap",
+        1,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        1,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        1,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        2,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        2,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 122,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        2,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "shell_sed": 122
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        3,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        3,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "shell_sed": 122
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        3,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        4,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "shell_sed": 122
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        4,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        4,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        5,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        5,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 36,
+      "production_outside_50": 6,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 122,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        5,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 3,
+      "edited_observed": 3,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 33,
+      "production_outside_50": 3,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        1,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        1,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 129,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        1,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 122,
+        "read": 0
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        2,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        2,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 122,
+        "read": 0
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        2,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 129,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        3,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "shell_sed": 122,
+        "other_shell": 0,
+        "read": 0
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        3,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 122,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        3,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 122,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        4,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        4,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        4,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        5,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        5,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 122,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        5,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 26,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 122,
+        "read": 0
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        1,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        1,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        1,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        2,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        2,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 122,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        2,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 122,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        3,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 122,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        3,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 122,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        3,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        4,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        4,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        4,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        5,
+        "orch"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        5,
+        "pi"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        5,
+        "opencode"
+      ],
+      "observed": 122,
+      "tests": 62,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 19,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 122
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        1,
+        "orch"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 38,
+      "production_outside_50": 2,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 79
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        1,
+        "pi"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 35,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 79
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        1,
+        "opencode"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 38,
+      "production_outside_50": 2,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 79,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        2,
+        "pi"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 35,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 79
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        2,
+        "opencode"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 35,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 79,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        2,
+        "orch"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 35,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 79
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        3,
+        "opencode"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 38,
+      "production_outside_50": 2,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 79
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        3,
+        "orch"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 29,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 79,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        3,
+        "pi"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 38,
+      "production_outside_50": 2,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 79
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        4,
+        "orch"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 27,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 79,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        4,
+        "pi"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 35,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 79
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        4,
+        "opencode"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 38,
+      "production_outside_50": 2,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 79,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        5,
+        "pi"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 35,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 79
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        5,
+        "opencode"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 38,
+      "production_outside_50": 2,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 79
+      }
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        5,
+        "orch"
+      ],
+      "observed": 79,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 32,
+      "production_outside_50": 2,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 79
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        1,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 63,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        1,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 63,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        1,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 63,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "shell_sed": 140,
+        "other_shell": 0,
+        "read": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        2,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 63,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 140,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        2,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 97,
+      "production_outside_50": 40,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        2,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 63,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        3,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 63,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        3,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 63,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        3,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 40,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        4,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 63,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        4,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 40,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        4,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 63,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        5,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 63,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        5,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 63,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        5,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 63,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        1,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        1,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        1,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        2,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        2,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 4,
+      "edited_observed": 4,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 93,
+      "production_outside_50": 36,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        2,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 140,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        3,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        3,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        3,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        4,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        4,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "shell_sed": 140,
+        "read": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        4,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        5,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        5,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        5,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 39,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        1,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 140,
+        "shell_sed": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        1,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        1,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        2,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        2,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        2,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        3,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        3,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "shell_sed": 140,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        3,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        4,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 0,
+        "shell_sed": 140,
+        "read": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        4,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        4,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        5,
+        "pi"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        5,
+        "opencode"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 0,
+        "read": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        5,
+        "orch"
+      ],
+      "observed": 140,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 99,
+      "production_outside_50": 58,
+      "production_outside_100": 8,
+      "by_call": {
+        "other_shell": 140
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        1,
+        "pi"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 97,
+      "production_outside_50": 37,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 139
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        1,
+        "opencode"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 98,
+      "production_outside_50": 38,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 139
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        1,
+        "orch"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 60,
+      "production_outside_50": 30,
+      "production_outside_100": 0,
+      "by_call": {
+        "shell_sed": 139,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        2,
+        "opencode"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 4,
+      "edited_observed": 4,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 61,
+      "production_outside_50": 31,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 139
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        2,
+        "orch"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 60,
+      "production_outside_50": 30,
+      "production_outside_100": 0,
+      "by_call": {
+        "shell_sed": 139,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        2,
+        "pi"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 60,
+      "production_outside_50": 30,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 139,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        3,
+        "orch"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 60,
+      "production_outside_50": 30,
+      "production_outside_100": 0,
+      "by_call": {
+        "shell_sed": 139,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        3,
+        "pi"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 60,
+      "production_outside_50": 30,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 139
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        3,
+        "opencode"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 60,
+      "production_outside_50": 30,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 139
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        4,
+        "pi"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 60,
+      "production_outside_50": 30,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 139
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        4,
+        "opencode"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 97,
+      "production_outside_50": 37,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 139
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        4,
+        "orch"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 4,
+      "edited_observed": 4,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 60,
+      "production_outside_50": 30,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 139
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        5,
+        "opencode"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 97,
+      "production_outside_50": 37,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 139
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        5,
+        "orch"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 97,
+      "production_outside_50": 37,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "shell_sed": 139,
+        "read": 0
+      }
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        5,
+        "pi"
+      ],
+      "observed": 139,
+      "tests": 0,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 60,
+      "production_outside_50": 30,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 139
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        1,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        1,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        1,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        2,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        2,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        2,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 123,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        3,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        3,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 123,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        3,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        4,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        4,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        4,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        5,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        5,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "read": 213,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        5,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 83,
+      "production_outside_100": 33,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        1,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        1,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        1,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        2,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        2,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        2,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        3,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        3,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "shell_sed": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        3,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        4,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        4,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        4,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        5,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        5,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        5,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 79,
+      "production_outside_100": 29,
+      "by_call": {
+        "read": 213,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        1,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 109,
+      "production_outside_50": 60,
+      "production_outside_100": 10,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        1,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 109,
+      "production_outside_50": 60,
+      "production_outside_100": 10,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        1,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 109,
+      "production_outside_50": 60,
+      "production_outside_100": 10,
+      "by_call": {
+        "other_shell": 0,
+        "shell_sed": 213
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        2,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 78,
+      "production_outside_100": 28,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        2,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 109,
+      "production_outside_50": 60,
+      "production_outside_100": 10,
+      "by_call": {
+        "other_shell": 0,
+        "shell_sed": 213
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        2,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 78,
+      "production_outside_100": 28,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        3,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 7,
+      "edited_observed": 7,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 102,
+      "production_outside_50": 54,
+      "production_outside_100": 4,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        3,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 78,
+      "production_outside_100": 28,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        3,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 109,
+      "production_outside_50": 60,
+      "production_outside_100": 10,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        4,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 6,
+      "edited_observed": 6,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 102,
+      "production_outside_50": 54,
+      "production_outside_100": 4,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        4,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 78,
+      "production_outside_100": 28,
+      "by_call": {
+        "read": 213,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        4,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 78,
+      "production_outside_100": 28,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        5,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 78,
+      "production_outside_100": 28,
+      "by_call": {
+        "read": 213,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        5,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 102,
+      "production_outside_50": 54,
+      "production_outside_100": 4,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        5,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 6,
+      "edited_observed": 6,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 95,
+      "production_outside_50": 54,
+      "production_outside_100": 4,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        1,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        1,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        1,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        2,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        2,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        2,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        3,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        3,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        3,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "shell_sed": 213,
+        "stdin": 0
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        4,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        4,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        4,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        5,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "shell_sed": 213,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        5,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "editor-display-column",
+        5,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 126,
+      "production_outside_50": 66,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        1,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        1,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        1,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        2,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        2,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        2,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        3,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        3,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 0,
+        "shell_sed": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        3,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        4,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 0,
+        "shell_sed": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        4,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        4,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "read": 213,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        5,
+        "pi"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        5,
+        "opencode"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 0,
+        "read": 213
+      }
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        5,
+        "orch"
+      ],
+      "observed": 213,
+      "tests": 46,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 141,
+      "production_outside_50": 111,
+      "production_outside_100": 61,
+      "by_call": {
+        "other_shell": 213
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        1,
+        "pi"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 218,
+      "production_outside_50": 158,
+      "production_outside_100": 63,
+      "by_call": {
+        "other_shell": 0,
+        "read": 304
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        1,
+        "opencode"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 218,
+      "production_outside_50": 158,
+      "production_outside_100": 63,
+      "by_call": {
+        "other_shell": 0,
+        "read": 304
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        1,
+        "orch"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 218,
+      "production_outside_50": 158,
+      "production_outside_100": 63,
+      "by_call": {
+        "other_shell": 0,
+        "shell_sed": 305
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        2,
+        "opencode"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 218,
+      "production_outside_50": 158,
+      "production_outside_100": 63,
+      "by_call": {
+        "other_shell": 0,
+        "read": 304
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        2,
+        "orch"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 218,
+      "production_outside_50": 158,
+      "production_outside_100": 63,
+      "by_call": {
+        "other_shell": 0,
+        "read": 304
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        2,
+        "pi"
+      ],
+      "observed": 300,
+      "tests": 21,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 218,
+      "production_outside_50": 158,
+      "production_outside_100": 63,
+      "by_call": {
+        "read": 300
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        3,
+        "orch"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 4,
+      "edited_observed": 4,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 226,
+      "production_outside_50": 166,
+      "production_outside_100": 66,
+      "by_call": {
+        "other_shell": 0,
+        "shell_sed": 315
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        3,
+        "pi"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 218,
+      "production_outside_50": 158,
+      "production_outside_100": 63,
+      "by_call": {
+        "read": 304,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        3,
+        "opencode"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 7,
+      "edited_observed": 7,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 172,
+      "production_outside_50": 113,
+      "production_outside_100": 63,
+      "by_call": {
+        "other_shell": 0,
+        "read": 304
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        4,
+        "pi"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 6,
+      "edited_observed": 6,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 182,
+      "production_outside_50": 113,
+      "production_outside_100": 63,
+      "by_call": {
+        "other_shell": 0,
+        "read": 304
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        4,
+        "opencode"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 218,
+      "production_outside_50": 158,
+      "production_outside_100": 63,
+      "by_call": {
+        "other_shell": 0,
+        "read": 304
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        4,
+        "orch"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 218,
+      "production_outside_50": 158,
+      "production_outside_100": 63,
+      "by_call": {
+        "other_shell": 260,
+        "shell_sed": 55
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        5,
+        "opencode"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 218,
+      "production_outside_50": 158,
+      "production_outside_100": 63,
+      "by_call": {
+        "other_shell": 0,
+        "read": 304
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        5,
+        "orch"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 218,
+      "production_outside_50": 158,
+      "production_outside_100": 63,
+      "by_call": {
+        "read": 304
+      }
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        5,
+        "pi"
+      ],
+      "observed": 304,
+      "tests": 25,
+      "edited": 4,
+      "edited_observed": 4,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 226,
+      "production_outside_50": 166,
+      "production_outside_100": 66,
+      "by_call": {
+        "other_shell": 0,
+        "read": 304
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        1,
+        "opencode"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 3,
+      "edited_observed": 3,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 95,
+      "production_outside_50": 65,
+      "production_outside_100": 15,
+      "by_call": {
+        "other_shell": 0,
+        "read": 168
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        1,
+        "orch"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 95,
+      "production_outside_50": 65,
+      "production_outside_100": 15,
+      "by_call": {
+        "other_shell": 0,
+        "read": 168
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        1,
+        "pi"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 3,
+      "edited_observed": 3,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 93,
+      "production_outside_50": 63,
+      "production_outside_100": 13,
+      "by_call": {
+        "read": 168,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        2,
+        "orch"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 95,
+      "production_outside_50": 65,
+      "production_outside_100": 15,
+      "by_call": {
+        "other_shell": 0,
+        "shell_sed": 168
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        2,
+        "pi"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 6,
+      "edited_observed": 6,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 93,
+      "production_outside_50": 63,
+      "production_outside_100": 13,
+      "by_call": {
+        "other_shell": 168,
+        "shell_sed": 0
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        2,
+        "opencode"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 3,
+      "edited_observed": 3,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 95,
+      "production_outside_50": 65,
+      "production_outside_100": 15,
+      "by_call": {
+        "other_shell": 0,
+        "read": 168
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        3,
+        "pi"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 95,
+      "production_outside_50": 65,
+      "production_outside_100": 15,
+      "by_call": {
+        "other_shell": 168,
+        "shell_sed": 0
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        3,
+        "opencode"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 7,
+      "edited_observed": 7,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 93,
+      "production_outside_50": 63,
+      "production_outside_100": 13,
+      "by_call": {
+        "other_shell": 0,
+        "read": 168
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        3,
+        "orch"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 95,
+      "production_outside_50": 65,
+      "production_outside_100": 15,
+      "by_call": {
+        "read": 168,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        4,
+        "opencode"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 7,
+      "edited_observed": 7,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 93,
+      "production_outside_50": 63,
+      "production_outside_100": 13,
+      "by_call": {
+        "other_shell": 0,
+        "read": 168
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        4,
+        "orch"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 95,
+      "production_outside_50": 65,
+      "production_outside_100": 15,
+      "by_call": {
+        "other_shell": 0,
+        "read": 168,
+        "shell_sed": 0
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        4,
+        "pi"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 95,
+      "production_outside_50": 65,
+      "production_outside_100": 15,
+      "by_call": {
+        "other_shell": 0,
+        "read": 168
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        5,
+        "orch"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 95,
+      "production_outside_50": 65,
+      "production_outside_100": 15,
+      "by_call": {
+        "other_shell": 168,
+        "read": 0
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        5,
+        "pi"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 3,
+      "edited_observed": 3,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 93,
+      "production_outside_50": 63,
+      "production_outside_100": 13,
+      "by_call": {
+        "read": 168,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        5,
+        "opencode"
+      ],
+      "observed": 168,
+      "tests": 34,
+      "edited": 4,
+      "edited_observed": 4,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 95,
+      "production_outside_50": 65,
+      "production_outside_100": 15,
+      "by_call": {
+        "read": 168,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        1,
+        "orch"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 6,
+      "edited_observed": 6,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 0,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 40
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        1,
+        "pi"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 6,
+      "edited_observed": 6,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 0,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 40
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        1,
+        "opencode"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 40
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        2,
+        "pi"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 3,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 40,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        2,
+        "opencode"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 3,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 40,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        2,
+        "orch"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 6,
+      "edited_observed": 6,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 0,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 40
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        3,
+        "opencode"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 3,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 40
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        3,
+        "orch"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 6,
+      "edited_observed": 6,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 0,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 40
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        3,
+        "pi"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 6,
+      "edited_observed": 6,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 0,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 40
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        4,
+        "orch"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 6,
+      "edited_observed": 6,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 0,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 40
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        4,
+        "pi"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "read": 40
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        4,
+        "opencode"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 3,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 40
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        5,
+        "pi"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 3,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 40
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        5,
+        "opencode"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 3,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "other_shell": 0,
+        "read": 40
+      }
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        5,
+        "orch"
+      ],
+      "observed": 40,
+      "tests": 12,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1,
+      "production_outside_50": 0,
+      "production_outside_100": 0,
+      "by_call": {
+        "shell_sed": 40
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "pi"
+      ],
+      "observed": 1127,
+      "tests": 41,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1045,
+      "production_outside_50": 985,
+      "production_outside_100": 885,
+      "by_call": {
+        "read": 1148,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "opencode"
+      ],
+      "observed": 1580,
+      "tests": 434,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1045,
+      "production_outside_100": 945,
+      "by_call": {
+        "read": 1586,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "orch"
+      ],
+      "observed": 1428,
+      "tests": 303,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1084,
+      "production_outside_50": 1024,
+      "production_outside_100": 924,
+      "by_call": {
+        "shell_sed": 1709,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "opencode"
+      ],
+      "observed": 1580,
+      "tests": 434,
+      "edited": 9,
+      "edited_observed": 9,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1097,
+      "production_outside_50": 1037,
+      "production_outside_100": 937,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1580
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "orch"
+      ],
+      "observed": 1623,
+      "tests": 477,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1045,
+      "production_outside_100": 945,
+      "by_call": {
+        "read": 1623,
+        "artifact": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "pi"
+      ],
+      "observed": 1014,
+      "tests": 37,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 918,
+      "production_outside_50": 858,
+      "production_outside_100": 758,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1043
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "orch"
+      ],
+      "observed": 1623,
+      "tests": 477,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1045,
+      "production_outside_100": 945,
+      "by_call": {
+        "read": 1623,
+        "artifact": 0,
+        "other_shell": 0,
+        "shell_sed": 341
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "pi"
+      ],
+      "observed": 1623,
+      "tests": 477,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1045,
+      "production_outside_100": 945,
+      "by_call": {
+        "read": 1906,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "opencode"
+      ],
+      "observed": 1580,
+      "tests": 434,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1045,
+      "production_outside_100": 945,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1580
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "pi"
+      ],
+      "observed": 1197,
+      "tests": 51,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1045,
+      "production_outside_100": 945,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1219
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "opencode"
+      ],
+      "observed": 1580,
+      "tests": 434,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1045,
+      "production_outside_100": 945,
+      "by_call": {
+        "read": 1586,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "orch"
+      ],
+      "observed": 1247,
+      "tests": 101,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1045,
+      "production_outside_100": 945,
+      "by_call": {
+        "read": 1248
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "opencode"
+      ],
+      "observed": 1580,
+      "tests": 434,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1045,
+      "production_outside_100": 945,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1580
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "orch"
+      ],
+      "observed": 1197,
+      "tests": 51,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1045,
+      "production_outside_100": 945,
+      "by_call": {
+        "read": 1283
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "pi"
+      ],
+      "observed": 1623,
+      "tests": 477,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1045,
+      "production_outside_100": 945,
+      "by_call": {
+        "read": 1756,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        1,
+        "opencode"
+      ],
+      "observed": 1623,
+      "tests": 477,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1071,
+      "production_outside_100": 1021,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1629
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        1,
+        "orch"
+      ],
+      "observed": 961,
+      "tests": 93,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 827,
+      "production_outside_50": 790,
+      "production_outside_100": 749,
+      "by_call": {
+        "other_shell": 260,
+        "shell_sed": 728,
+        "read": 55
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        1,
+        "pi"
+      ],
+      "observed": 1581,
+      "tests": 435,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1071,
+      "production_outside_100": 1021,
+      "by_call": {
+        "read": 1581,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        2,
+        "orch"
+      ],
+      "observed": 1351,
+      "tests": 388,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 879,
+      "production_outside_50": 803,
+      "production_outside_100": 707,
+      "by_call": {
+        "shell_sed": 1393,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        2,
+        "pi"
+      ],
+      "observed": 978,
+      "tests": 21,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 916,
+      "production_outside_50": 882,
+      "production_outside_100": 832,
+      "by_call": {
+        "other_shell": 0,
+        "read": 983
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        2,
+        "opencode"
+      ],
+      "observed": 1581,
+      "tests": 435,
+      "edited": 5,
+      "edited_observed": 5,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1062,
+      "production_outside_50": 969,
+      "production_outside_100": 819,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1581
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        3,
+        "pi"
+      ],
+      "observed": 1596,
+      "tests": 450,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1071,
+      "production_outside_100": 1021,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1747
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        3,
+        "opencode"
+      ],
+      "observed": 1581,
+      "tests": 435,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1071,
+      "production_outside_100": 1021,
+      "by_call": {
+        "read": 1581,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        3,
+        "orch"
+      ],
+      "observed": 1168,
+      "tests": 22,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1071,
+      "production_outside_100": 1021,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1168
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        4,
+        "opencode"
+      ],
+      "observed": 1581,
+      "tests": 435,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1071,
+      "production_outside_100": 1021,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1581
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        4,
+        "orch"
+      ],
+      "observed": 918,
+      "tests": 1,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 876,
+      "production_outside_50": 842,
+      "production_outside_100": 792,
+      "by_call": {
+        "other_shell": 260,
+        "read": 658
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        4,
+        "pi"
+      ],
+      "observed": 1337,
+      "tests": 330,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 966,
+      "production_outside_50": 932,
+      "production_outside_100": 882,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1337
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        5,
+        "orch"
+      ],
+      "observed": 1438,
+      "tests": 321,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1076,
+      "production_outside_50": 1042,
+      "production_outside_100": 992,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1438
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        5,
+        "pi"
+      ],
+      "observed": 1522,
+      "tests": 376,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1071,
+      "production_outside_100": 1021,
+      "by_call": {
+        "other_shell": 0,
+        "read": 1522
+      }
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        5,
+        "opencode"
+      ],
+      "observed": 1581,
+      "tests": 435,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 1105,
+      "production_outside_50": 1071,
+      "production_outside_100": 1021,
+      "by_call": {
+        "read": 1581,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        1,
+        "orch"
+      ],
+      "observed": 400,
+      "tests": 73,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "other_shell": 0,
+        "read": 400
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        1,
+        "pi"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "other_shell": 0,
+        "read": 401
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        1,
+        "opencode"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "other_shell": 0,
+        "read": 401
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        2,
+        "pi"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "other_shell": 0,
+        "read": 401
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        2,
+        "opencode"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "read": 401,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        2,
+        "orch"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "shell_sed": 402,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        3,
+        "opencode"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "other_shell": 0,
+        "read": 401
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        3,
+        "orch"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "shell_sed": 422,
+        "other_shell": 0
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        3,
+        "pi"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "other_shell": 0,
+        "read": 401
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        4,
+        "orch"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "other_shell": 0,
+        "read": 422
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        4,
+        "pi"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "other_shell": 0,
+        "read": 401
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        4,
+        "opencode"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "other_shell": 0,
+        "read": 401
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        5,
+        "pi"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "other_shell": 0,
+        "read": 442
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        5,
+        "opencode"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "other_shell": 0,
+        "read": 401
+      }
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        5,
+        "orch"
+      ],
+      "observed": 401,
+      "tests": 74,
+      "edited": 1,
+      "edited_observed": 1,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 286,
+      "production_outside_50": 226,
+      "production_outside_100": 155,
+      "by_call": {
+        "other_shell": 0,
+        "shell_sed": 442
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        1,
+        "pi"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        1,
+        "opencode"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 3,
+      "edited_observed": 3,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 134,
+      "production_outside_50": 57,
+      "production_outside_100": 7,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        1,
+        "orch"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 80,
+        "shell_sed": 140
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        2,
+        "opencode"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        2,
+        "orch"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220,
+        "stdin": 0
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        2,
+        "pi"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        3,
+        "orch"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        3,
+        "pi"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 0,
+        "read": 300
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        3,
+        "opencode"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        4,
+        "pi"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        4,
+        "opencode"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        4,
+        "orch"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        5,
+        "opencode"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 3,
+      "edited_observed": 3,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 134,
+      "production_outside_50": 57,
+      "production_outside_100": 7,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        5,
+        "orch"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220
+      }
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        5,
+        "pi"
+      ],
+      "observed": 220,
+      "tests": 0,
+      "edited": 2,
+      "edited_observed": 2,
+      "with_patch": 1,
+      "edit_proposed": 1,
+      "all_edited_observed": 1,
+      "production_outside_20": 138,
+      "production_outside_50": 61,
+      "production_outside_100": 11,
+      "by_call": {
+        "other_shell": 0,
+        "read": 220
+      }
+    }
+  ]
+}
