@@ -762,6 +762,100 @@ async fn replay_captured_add_batches_in_fresh_workspaces() {
 }
 
 #[tokio::test]
+async fn context_only_hunks_bound_one_ordered_update_and_preserve_other_text() {
+    for end in ["", "\n"] {
+        for _ in 0..5 {
+            let workspace = TestWorkspace::new("ordered-update");
+            let path = workspace.path("guide");
+            let before = format!("copy\n标题\nkeep\ncopy\nnext\npoint\nkeep2\nend\ncopy{end}");
+            std::fs::write(&path, before).unwrap();
+            let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+            let patch = concat!(
+                "*** Begin Patch\n*** Update File: guide\n",
+                "@@\n 标题\n@@\n-copy\n+changed\n+line\n",
+                "@@\n next\n@@\n-point\n+item\n@@\n end\n*** End Patch",
+            );
+            let result = invoke(&runtime, &bounds, "ordered", patch).await;
+            assert_eq!(completed(&result)["changed_files"], 1);
+            assert_eq!(
+                std::fs::read_to_string(&path).unwrap(),
+                format!("copy\n标题\nkeep\nchanged\nline\nnext\nitem\nkeep2\nend\ncopy{end}")
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn invalid_context_only_hunks_never_commit_another_file() {
+    for (input, partial, code) in [
+        ("ab", "@@\n a\n", "patch_invalid"),
+        ("ab", "@@\n@@\n-b\n+c\n", "patch_invalid"),
+        ("ab", "@@\n \n@@\n-b\n+c\n", "patch_invalid"),
+        ("ab", "@@\n z\n@@\n-b\n+c\n", "patch_conflict"),
+        ("ab", "@@\n-b\n+c\n@@\n a\n", "patch_conflict"),
+        ("abb", "@@\n a\n@@\n-b\n+c\n", "patch_conflict"),
+        ("aab", "@@\n a\n@@\n-b\n+c\n", "patch_conflict"),
+        ("ab", "@@\n a\n b\n@@\n-b\n+c\n", "patch_conflict"),
+        ("ab", "@@\n a\n@@\n+c\n", "patch_conflict"),
+        ("ab", "@@\n a\n@@\n-b\n+b\n", "patch_conflict"),
+    ] {
+        for _ in 0..5 {
+            let workspace = TestWorkspace::new("ordered-invalid");
+            let path = workspace.path("stable");
+            let original = input.chars().map(|c| format!("{c}\n")).collect::<String>();
+            std::fs::write(&path, &original).unwrap();
+            let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+            let patch = format!(
+                "*** Begin Patch\n*** Add File: extra\n+new\n*** Update File: stable\n{partial}*** End Patch"
+            );
+            let result = invoke(&runtime, &bounds, "ordered-invalid", &patch).await;
+            assert!(
+                matches!(&result, GuardedToolResult::Outcome {
+                    outcome: ToolOutcome::Rejected { code: actual, .. }, ..
+                } if actual == code),
+                "unexpected outcome: {result:?}"
+            );
+            assert_eq!(std::fs::read_to_string(path).unwrap(), original);
+            assert!(!workspace.path("extra").exists());
+        }
+    }
+}
+
+#[tokio::test]
+#[ignore = "requires a local file of independently checked single-file updates"]
+async fn replay_ordered_updates_in_fresh_workspaces() {
+    let source = std::env::var_os("ORCH_UPDATE_BATCHES").unwrap();
+    let batches: Vec<serde_json::Value> =
+        serde_json::from_slice(&std::fs::read(source).unwrap()).unwrap();
+    assert!(!batches.is_empty());
+    for batch in batches {
+        let patch = batch["patch"].as_str().unwrap();
+        let input = batch["input"].as_str().unwrap();
+        let expected = batch["expected"].as_str();
+        for _ in 0..5 {
+            let workspace = TestWorkspace::new("ordered-replay");
+            let path = workspace.path("subject");
+            std::fs::write(&path, input).unwrap();
+            let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+            let result = invoke(&runtime, &bounds, "update", patch).await;
+            if let Some(target) = expected {
+                assert_eq!(completed(&result)["changed_files"], 1);
+                assert_eq!(std::fs::read_to_string(&path).unwrap(), target);
+            } else {
+                assert!(matches!(
+                    result,
+                    GuardedToolResult::Outcome {
+                        outcome: ToolOutcome::Rejected { .. },
+                        ..
+                    }
+                ));
+                assert_eq!(std::fs::read_to_string(path).unwrap(), input);
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn invalid_or_conflicting_batch_changes_zero_files() {
     let workspace = TestWorkspace::new("preflight");
     std::fs::write(workspace.path("stable.txt"), "stable\n").unwrap();

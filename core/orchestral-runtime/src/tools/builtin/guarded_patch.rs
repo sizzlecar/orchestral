@@ -537,9 +537,9 @@ impl GuardedToolExecutor for GuardedApplyPatchExecutor {
 
     fn planning_contract(&self) -> Value {
         if self.create_parents {
-            return json!({ "contract": "orchestral.apply-patch-planner/v3" });
+            return json!({ "contract": "orchestral.apply-patch-planner/v5" });
         }
-        json!({ "contract": "orchestral.apply-patch-planner/v2" })
+        json!({ "contract": "orchestral.apply-patch-planner/v4" })
     }
 
     fn activity_evidence(
