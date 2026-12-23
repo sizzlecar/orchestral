@@ -90,7 +90,24 @@ python3 -B "$suite/agents/exercises.py" "$trial/plan" --task D03 --task D05 --ta
 
 实测使用 Harbor 虚拟环境的 Python、PyYAML、`--live` 和 `--metered-stage-seconds`。B 自建和 D 各自使用新目录，在各目录用 `native.py configure --requests 32 --output-tokens 4096` 和相应的模型、客户端及 `--cap` 生成 `settings.json`、`settings-long.json`。普通题传 `--settings`，D17、D18 传 `--long-settings`。两份配置仅请求数不同，必须共享目录里的同一笔费用上限和账本。第一批 B 自建上限 25 美元、302400 秒，D 上限 35 美元、345600 秒。
 
-每次轮换前先检查所有剩余客户端的完整时限，工作区准备后再检查本次剩余轮数，每轮另留 31 秒清理。每轮核验原生进程退出后的回执、实际请求、预留和结算，缺失或超限停止发题。`stop.json` 中的数量为完成计量的尝试，未跑的保留缺测。完成后由 `exercise_receipts.py` 从归档账本和逐轮日志再次独立核算。
+正式批次先在无凭据环境用 `--register --stage-a "$a_plan"` 生成登记文件。每组的题号按原顺序传入，必须使用同一个 A 组正式设计文件。以下示例只登记，不调用客户端。各路径均为绝对路径，`trial` 是已创建的空目录。
+
+```bash
+py=testing/orchestral-harbor/.venv/bin/python
+driver=testing/orchestral-coding-eval/agents/exercises.py
+b=(--stage-a "$a_plan" --holdout "$holdout" --settings "$b_settings/settings.json"
+   --metered-stage-seconds 302400 --repetitions 5)
+d=(--stage-a "$a_plan" --settings "$d_settings/settings.json"
+   --long-settings "$d_settings/settings-long.json" --metered-stage-seconds 345600 --repetitions 5)
+for task in B{01..16}; do b+=(--task "$task"); done
+for task in D{01..20}; do d+=(--task "$task"); done
+"$py" -B "$driver" "$trial/b-plan" --register "${b[@]}"
+"$py" -B "$driver" "$trial/d-plan" --register "${d[@]}"
+```
+
+选定一次正式执行后，保留原参数数组，将输出换为新目录，把 `--register` 替换为 `--live --registered "$trial/b-plan/plan.json"` 或 D 组对应路径。启动时比对计划、二进制、Python、模型、预算、题序、工作区生成器和计量源码。执行前重复核验题目文件和计量配置。复算时给 `exercise_receipts.py` 传同一 `--registered` 文件，B 组同时传 `--holdout`。保存原登记文件及其摘要以便外部核对。部分开发试跑不能作为完整批次复算。
+
+每次轮换前先检查所有剩余客户端的完整时限，工作区准备后再检查本次剩余轮数，每轮另留 31 秒清理。每轮核验原生进程退出后的回执、实际请求、预留和结算，缺失或超限停止发题。`stop.json` 中的数量为完成计量的尝试，未跑的保留缺测。完成后由 `exercise_receipts.py` 从归档账本和逐轮日志再次独立核算。正式 D 组使用 `review_packets.py`、`practice_review.py` 或 `dual_review.py` 时也要传入同一份 `--registered`，避免把不完整的记录交给复核人员。
 
 整批费用停止时，A、B、D 的复算输出均列出缺少完整记录的题号、重复序号和客户端。`stop.interrupted_request_starts` 单列中断尝试已经发出的请求，费用随整批已结算部分复算。已发出请求后因额度中断的尝试保留为失败，不得当成从未运行再补跑。无法核实全部结算时不估算支出，整批费用和验收保持待定。单轮请求上限及超时照常按题判失败。
 

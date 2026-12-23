@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 import exercises
-from exercise_stage import reconcile
+from exercise_stage import match_registration, reconcile
 from exercises import HOLDOUT, holdout, limits, plan, practice, sha
 from long_progress import report
 from score import (
@@ -80,14 +80,23 @@ def probe_result(folder, name):
     return bool(probe["behavior"] and probe["exit"] == 0 and not probe["timeout"])
 
 
-def collect(root, folder=None):
+def collect(root, folder=None, registered=None):
     meta = read(root / "plan.json")
+    campaign = meta.get("campaign", {})
+    contract_spec = campaign.get("contract")
+    if registered or "registration" in campaign or contract_spec is not None:
+        if not registered or not contract_spec or not campaign.get("registration"):
+            raise ValueError("provide the original registered plan for a formal run")
+        match_registration(meta, registered)
+        exercises.verify_stage_files(meta, root)
     cases = dict(practice.TASKS)
     if meta["holdout"] is not None:
         if not folder or meta["holdout"] != HOLDOUT:
             raise ValueError("provide the sealed holdout directory")
         cases.update(holdout(folder))
     planned = schedule(meta, cases)
+    if "campaign" in meta and len(planned) in (240, 300) and not registered:
+        raise ValueError("missing registration for a complete B or D schedule")
     expected = {f"{task}-{rep}-{client}" for task, rep, client in planned}
     if {f.parent.name for f in root.glob("*/result.json")} - expected:
         raise ValueError("unscheduled attempts")
@@ -135,6 +144,16 @@ def collect(root, folder=None):
         if manifest["limits"] != meta["limits"][name][1:]:
             raise ValueError("different request or output ceiling")
         shared = {k: manifest[k] for k in ["model", "reasoning", "context", "sources"]}
+        if contract_spec and (
+            any(
+                shared[key] != contract_spec[key]
+                for key in ("reasoning", "context", "sources")
+            )
+            or manifest["binary"] != campaign["clients"][client]
+            or manifest["model"] != campaign["model"]
+            or manifest.get("client_cargo_sha256") != campaign["client_cargo_sha256"]
+        ):
+            raise ValueError("attempt differs from registered stage contract")
         if "client_cargo_sha256" in manifest:
             shared["client_cargo_sha256"] = manifest["client_cargo_sha256"]
         contract = contract or shared
@@ -233,6 +252,7 @@ def collect(root, folder=None):
     return {
         "scope": "Metering and selected behavior only. Delivery does not establish task success.",
         "plan_digest": sha(root / "plan.json"),
+        **({"registration": campaign["registration"]} if registered else {}),
         "planned": len(planned),
         "recorded": len(rows),
         "missing": missing,
@@ -251,5 +271,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("campaign", type=Path)
     parser.add_argument("--holdout", type=Path)
+    parser.add_argument("--registered", type=Path)
     args = parser.parse_args()
-    print(json.dumps(collect(args.campaign, args.holdout), indent=2))
+    print(json.dumps(collect(args.campaign, args.holdout, args.registered), indent=2))

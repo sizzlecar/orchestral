@@ -14,7 +14,7 @@ import time
 import uuid
 from pathlib import Path
 
-from exercise_stage import DRAIN, Campaign, Stop
+from exercise_stage import DRAIN, Campaign, Stop, match_registration, stage_contract
 from native import CLIENTS
 from score import tally
 from workspace_trace import events
@@ -315,17 +315,57 @@ def plan(tasks, repetitions):
     ]
 
 
+def fixture_digests():
+    return {
+        str(path.relative_to(practice.HERE)): sha(path)
+        for path in [
+            Path(practice.__file__),
+            *sorted((practice.HERE / "fixtures").glob("*.py")),
+        ]
+    }
+
+
+def verify_stage_files(meta, output):
+    spec = meta["campaign"]
+    if (
+        meta["driver"] != sha(Path(__file__))
+        or spec["fixtures"] != fixture_digests()
+        or spec["score"] != sha(HERE / "score.py")
+        or spec["guard"] != sha(HERE / "exercise_stage.py")
+        or any(
+            sha(Path(__file__).with_name(name)) != value
+            for name, value in spec["contract"]["sources"].items()
+        )
+        or any(sha(output / f"config-{n}.yaml") != v for n, v in spec["config"].items())
+    ):
+        raise ValueError("changed stage source or configuration")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--holdout", type=Path)
     parser.add_argument("--task", action="append", required=True)
     parser.add_argument("--repetitions", type=int, choices=(1, 5), default=1)
-    parser.add_argument("--live", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true")
+    mode.add_argument(
+        "--register", action="store_true", help="freeze a full B or D plan offline"
+    )
+    parser.add_argument("--stage-a", type=Path, help="matching stage A design")
+    parser.add_argument(
+        "--registered", type=Path, help="previously frozen exercise plan"
+    )
     parser.add_argument("--settings", type=Path)
     parser.add_argument("--long-settings", type=Path)
     parser.add_argument("--metered-stage-seconds", type=int)
     options = parser.parse_args()
+    if options.registered and not options.live:
+        parser.error("--registered requires --live")
+    if bool(options.stage_a) != bool(options.register or options.registered):
+        parser.error(
+            "--stage-a is required exactly when registering or checking a plan"
+        )
     start = time.monotonic()
     os.umask(0o077)
     cases = dict(practice.TASKS)
@@ -344,7 +384,7 @@ def main():
         "driver": sha(Path(__file__)),
         "limits": {t["id"]: limits(t) for t in selected},
     }
-    if not options.live:
+    if not (options.live or options.register):
         save(output / "plan.json", meta)
         for task in selected:
             with tempfile.TemporaryDirectory() as tmp:
@@ -362,6 +402,15 @@ def main():
 
     if len({t["id"][0] for t in selected}) != 1:
         parser.error("run B and D in separate campaigns")
+    group = options.task[0][0]
+    count = 16 if group == "B" else 20
+    if (
+        options.live
+        and options.repetitions == 5
+        and len(selected) == count
+        and not options.registered
+    ):
+        parser.error("a full stage requires --registered and --stage-a")
     settings_by_limit = {}
     for requests in {limits(t)[1] for t in selected}:
         settings = options.long_settings if requests == 96 else options.settings
@@ -382,7 +431,6 @@ def main():
         configs[requests] = config
     meta["campaign"] = {
         "seconds": options.metered_stage_seconds,
-        "started": time.time(),
         "model": campaign.model,
         "clients": campaign.identities,
         "client_cargo_sha256": campaign.profile,
@@ -395,11 +443,36 @@ def main():
             for name, _, _ in schedule
         ),
     }
+    if options.stage_a:
+        from stage_budget import CAPS, MODEL, REPEATS
+
+        cost, hours = CAPS["B_local" if group == "B" else "D"]
+        if (
+            options.task != [f"{group}{i:02d}" for i in range(1, count + 1)]
+            or bool(options.holdout) != (group == "B")
+            or options.repetitions != REPEATS
+            or campaign.model != MODEL
+            or campaign.cap != cost
+            or options.metered_stage_seconds != hours * 3600
+        ):
+            parser.error("unexpected stage roster or limits")
+        campaign.verify_binaries()
+        spec = meta["campaign"]
+        spec["contract"] = stage_contract(options.stage_a, spec)
+        spec["fixtures"] = fixture_digests()
+        spec["score"] = sha(HERE / "score.py")
+        if options.register:
+            save(output / "plan.json", meta)
+            return
+        spec["registration"] = match_registration(meta, options.registered)
+    meta["campaign"]["started"] = time.time()
     save(output / "plan.json", meta)
     seen = set()
     completed = 0
     try:
         for position, (name, rep, client) in enumerate(schedule):
+            if options.registered:
+                verify_stage_files(meta, output)
             task = cases[name]
             seconds, requests, _ = limits(task)
             campaign.admit(

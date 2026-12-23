@@ -3,9 +3,11 @@
 import hashlib
 import json
 import math
+import sys
 import time
+from pathlib import Path
 
-from meter import reservation
+from meter import CONTEXT, reservation
 from native import CLIENTS, cargo_profile
 from native_evidence import ledger_check
 from score import read_lines
@@ -28,6 +30,48 @@ def reconcile(ledger, rows, cap):
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def stage_contract(path, campaign):
+    """Bind B and D to the same executable roster and instrumentation as A."""
+    raw = path.read_bytes()
+    reference = json.loads(raw)
+    if (
+        reference["scope"] != "stage A"
+        or reference["effort"] != "medium"
+        or reference["python"] != digest(Path(sys.executable))
+        or not {"native.py", "meter.py", "session.py"} <= reference["native"].keys()
+        or any(
+            digest(Path(__file__).with_name(k)) != v
+            for k, v in reference["native"].items()
+        )
+        or any(
+            reference[key] != campaign[key]
+            for key in ("clients", "model", "client_cargo_sha256")
+        )
+    ):
+        raise ValueError("different stage A roster, model or instrumentation")
+    return {
+        "stage_a": hashlib.sha256(raw).hexdigest(),
+        "context": CONTEXT,
+        "reasoning": reference["effort"],
+        "sources": reference["native"],
+    }
+
+
+def match_registration(meta, path):
+    """Compare both before launch and at reconciliation, allowing only run facts."""
+    raw = path.read_bytes()
+    campaign = dict(meta["campaign"])
+    campaign.pop("started", None)
+    recorded = campaign.pop("registration", None)
+    actual = {**meta, "campaign": campaign}
+    identity = hashlib.sha256(raw).hexdigest()
+    if (recorded is not None and recorded != identity) or json.loads(raw) != json.loads(
+        json.dumps(actual, allow_nan=False)
+    ):
+        raise ValueError("different preregistered exercise plan")
+    return identity
 
 
 class Campaign:
@@ -54,11 +98,17 @@ class Campaign:
             raise ValueError("use a finite cap and fresh campaign directory")
         self.model = base["model"]
         self.identities = base["identities"]
+        self.tools = base["tools"]
         self.profile = hashlib.sha256(
             cargo_profile(base["tools"].get("macos_sdk"))
         ).hexdigest()
         self.rows = []
         self.spent = 0.0
+
+    def verify_binaries(self):
+        for client, identity in self.identities.items():
+            if digest(Path(self.tools[client])) != identity["sha256"]:
+                raise ValueError("executable differs from registered client")
 
     def admit(self, seconds, turns, clients, *, now=None):
         current = time.monotonic() if now is None else now

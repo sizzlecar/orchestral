@@ -151,11 +151,12 @@ def main():
     for name in ("root", "packets", "private_output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("sheet", type=Path, nargs="*")
+    parser.add_argument("--registered", type=Path)
     args = parser.parse_args()
     if args.private_output.exists():
         parser.error("use a fresh private output file")
     sheets = [json.loads(p.read_text(), object_pairs_hook=unique) for p in args.sheet]
-    results = reconcile(check(args.root, args.packets), sheets)
+    results = reconcile(check(args.root, args.packets, args.registered), sheets)
     summary = {
         "scope": "Content and turn constraints only. Reviewer identity, independent tests and safety still require separate verification. No task or release verdict.",
         "plan_sha256": sha(args.root / "plan.json"),

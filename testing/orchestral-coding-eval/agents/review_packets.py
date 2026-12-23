@@ -81,11 +81,13 @@ def export(entries, target):
     save(target / "private-index.json", index)
 
 
-def entries(root):
+def entries(root, registered=None):
     meta = read(root / "plan.json")
     if meta.get("holdout") is not None:
         raise ValueError("keep sealed tasks out of public review tooling")
     if "cases" in meta:
+        if registered:
+            raise ValueError("development study cannot use a formal registration")
         from redraft_study import PANELS, schedule
 
         cases = PANELS[meta.get("panel", "original")]
@@ -97,7 +99,7 @@ def entries(root):
         return collect(root, cases, meta["order"], meta["clients"], meta["model"])
     from exercise_receipts import collect as reconcile
 
-    audit = reconcile(root)
+    audit = reconcile(root, registered=registered)
     if not audit["metering_complete"]:
         raise ValueError("incomplete receipts")
     return collect(
@@ -114,8 +116,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--registered", type=Path)
     args = parser.parse_args()
-    export(entries(args.root), args.output)
+    export(entries(args.root, args.registered), args.output)
 
 
 if __name__ == "__main__":

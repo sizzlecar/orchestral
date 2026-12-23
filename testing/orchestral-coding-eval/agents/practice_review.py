@@ -107,10 +107,10 @@ def enrich(folder, task, visible, source, original):
     )
 
 
-def collect(root):
+def collect(root, registered=None):
     root = root.resolve()
     plan = read(root / "plan.json")
-    entries = review_packets.entries(root)
+    entries = review_packets.entries(root, registered)
     cases = plan.get("cases", practice.TASKS)
     originals = {}
     for visible, source in entries:
@@ -124,7 +124,7 @@ def collect(root):
         yield packet, {**index, "plan": sha(root / "plan.json")}
 
 
-def check(root, target):
+def check(root, target, registered=None):
     """Rebuild packets from raw data before accepting any external notes."""
     index = read(target / "private-index.json")
     tags = {v["key"]: k for k, v in index.items()}
@@ -133,7 +133,7 @@ def check(root, target):
         k + ".json" for k in index
     }:
         raise ValueError("inconsistent private index")
-    for packet, source in collect(root):
+    for packet, source in collect(root, registered):
         tag = tags.pop(source["key"])
         path = folder / f"{tag}.json"
         digest = sha(path)
@@ -150,12 +150,13 @@ def main():
     ap.add_argument("root", type=Path)
     ap.add_argument("target", type=Path)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--registered", type=Path)
     args = ap.parse_args()
     if not args.check:
-        export(list(collect(args.root)), args.target)
+        export(list(collect(args.root, args.registered)), args.target)
         return
     attempts = turns = complete = recorded = 0
-    for _, _, packet, source in check(args.root, args.target):
+    for _, _, packet, source in check(args.root, args.target, args.registered):
         attempts += 1
         complete += source["delivered"]
         turns += len(packet["turns"])
