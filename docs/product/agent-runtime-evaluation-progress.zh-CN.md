@@ -4,6 +4,12 @@
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a` 产品代码、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 次采集已结束。A 组自动通过分别为 97、100、90 次，每家共 100 次。Orch 相对 Pi 每成功费用高 30.0%，共同成功中位耗时高 15.7%。B 组有待判轮次，D 组的约束和正确性复核未完成。0.6.0 只做过[发布演练](#候选版本与发布准备)。
 
+## 12 月 24 日 04 时 46 分 · 第二轮 A 组完成十三题
+
+对齐[首轮](../../testing/orchestral-coding-eval/reports/2026-12-24-a-pre-thirteen-costs.json)和[第二轮](../../testing/orchestral-coding-eval/reports/2026-12-24-a-post-thirteen-costs.json)前 13 题。Orch 两轮自动通过均为 64/65，Pi 均为 65/65，OpenCode 从 60/65 到 65/65。Orch 相对 Pi 的每成功估算费用从高 33.9% 到高 39.5%，未缓存输入从高 15.8% 到高 21.4%，共同成功耗时中位数从高 17.4% 到高 11.5%。覆盖未达三分之二，仍有低优先级离线工作，耗时仅作观察。与前十二题口径相同，费用和验证各复算两次。
+
+第二轮第 13 题三方均为 5/5。Orch 与 Pi 分别有 31 和 29 笔请求，未缓存输入为 29,389 和 32,131，输出为 4,590 和 3,302。按 `response_rounds.matched` 核对，Orch 七次查询命令状态分布在六笔纯轮询里，未调用归档读取。此题不适合评估长日志定位。第二轮冻结版不含[归档状态恢复修复](#长输出转存后的进程状态)。
+
 ## 12 月 24 日 04 时 27 分 · 第二轮 A 组完成十二题
 
 [首轮同期](../../testing/orchestral-coding-eval/reports/2026-12-24-a-pre-twelve-costs.json)和[第二轮](../../testing/orchestral-coding-eval/reports/2026-12-24-a-post-twelve-costs.json)各 180 次。按 `command_costs.py` 前 12 题复算两次，题目一致。两轮 Orch 自动通过均为 59/60，Pi 均为 60/60，OpenCode 从 56/60 到 60/60。第二轮每成功一次 Orch 的估算费用比 OpenCode 低 38.7%，仍显著高于 Pi。开发版的[上下文选择优化](#续聊时选择历史消息的本地开销)和无输出时恢复工具的修复未参与第二轮。
