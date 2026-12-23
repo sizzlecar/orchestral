@@ -1206,3 +1206,16 @@ python3 -B resume_evidence.py "$root" "$registration" "$private_checks" \
 ```
 
 评测器 264 项测试通过。[工具额度修复后 C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-23-tool-budget-replays.json)对应 `08a61cb`，60/60 通过，逐一核对 95 份具名测试日志。
+
+### 有模型步数上限时的摘要开销
+
+用本地确定性模型同时承担历史摘要和任务决策，在上下文超过软阈值、尚能直接装入模型的情况下重现。Host 只给一步时，修复前能观察到两次调用，一次生成摘要，一次回答。实际请求上限若为一，第二次没有额度。这个复现说明了上限可能被额外请求耗尽，不能证明上面的 B 组失败只由摘要引起。
+
+`bfb298a` 在 Host 或 Run 明确限制模型步数时跳过可选的模型摘要。超过硬阈值时，内置策略在相同摘要字数预算内改用本地摘录，继续保留固定事实。不设步数限制的对照组仍生成模型摘要。代价是软阈值后可能带入更多输入，硬阈值后摘录可能损失细节。外部代理独有的限额、供应商重试和任务决策自身的轮数仍需单独控制。
+
+```sh
+cargo test --locked --offline -p orchestral-runtime --test generic_agent -- \
+  context_maintenance model_step_ceiling active_run_context_pressure
+```
+
+六个场景各通过 5/5。限制一步时只剩一次调用，无限制时仍为两次。硬阈值场景在六步内执行五次工具决策并交付。[开发版 C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-23-summary-budget-replays.json)共 60/60，复核 95 份具名测试日志，无失败或忽略。运行时、CLI、编码评测三包共 864 项通过，默认忽略 21 项，其中长命令与搜索在 C 组另跑。其余包括实时供应商、外部 MCP、私有记录、终端性能和本机 Python 环境相关测试。三包 Clippy 和工作区格式检查通过。机制已修，真实任务的成功率、费用和时延还待交错复测，首轮冻结版本与成绩保持原样。
