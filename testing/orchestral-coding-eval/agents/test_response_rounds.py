@@ -5,11 +5,40 @@ if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires evaluation virtualenv")
 
 from action_trace import Action
-from greenfield_suffix import balance
+from greenfield_suffix import balance, metrics
 from response_rounds import matched, phase, processes
 
 
 class RequestEvidence(unittest.TestCase):
+    def test_unsettled_charge_keeps_delivery_and_voids_only_affected_cost_comparisons(
+        self,
+    ):
+        rows = {}
+        for arm, amount in (("orch", 1), ("baseline", 2), ("pi", 1), ("opencode", 3)):
+            for rep in range(1, 6):
+                rows["task", rep, arm] = {
+                    "usd": amount,
+                    "passed": True,
+                    "behavior": True,
+                    "ms": 100 * amount,
+                    "rejected": 0,
+                }
+        rows["task", 1, "opencode"].update(usd=None, passed=False)
+        rows["task", 2, "baseline"].update(passed=False)
+        result = metrics(rows, ["task"], {"draws": 10, "seed": 6})
+        peer = result["opencode"]
+        self.assertEqual(peer["behavior"], 5)
+        self.assertEqual(peer["delivered_and_checked"], 4)
+        self.assertIsNone(peer["usd"])
+        self.assertIsNone(peer["orch_vs_arm"]["cost_ratio"])
+        self.assertIsNone(peer["orch_vs_arm"]["cost_ratio_95"])
+        comparison = result["baseline"]["orch_vs_arm"]
+        self.assertEqual(comparison["common"], 4)
+        self.assertEqual(comparison["cost_ratio"], 0.4)
+        self.assertEqual(comparison["cost_ratio_95"], [0.4, 0.4])
+        self.assertEqual(comparison["p50_ratio"], 0.5)
+        self.assertFalse(comparison["sufficient_latency"])
+
     def test_only_pure_empty_polls_count(self):
         empty = Action("write_stdin", {"session_id": 7}, 1, 1)
         active = Action("write_stdin", {"session_id": 7, "chars": "y"}, 1, 1)

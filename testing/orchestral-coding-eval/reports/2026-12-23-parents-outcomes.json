@@ -1,0 +1,1491 @@
+{
+  "scope": "Independent behavior and delivery only. Content and claims pending review. Timeout retained, OpenCode charge unknown.",
+  "registration": "0c5b5d529cf097c9a2cc1073ec519ee38657e85f0e882980128e49e35d156b50",
+  "instance": "a2eee0dba4d6e2ea5622e9a819bce5e4cf12b1c6c94a508909576a528ba66451",
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 20261223,
+    "unit": "task"
+  },
+  "exposure": {
+    "issued": 1215,
+    "settled_usd": 0.5071042,
+    "unknown_reserved_usd": 0.036048,
+    "total_usd": null
+  },
+  "arms": {
+    "orch": {
+      "observed": 25,
+      "behavior": 25,
+      "delivered_and_checked": 25,
+      "usd": 0.10989939,
+      "usd_per_checked": 0.0043959756,
+      "missing_parent_rejections": 0
+    },
+    "baseline": {
+      "observed": 25,
+      "behavior": 25,
+      "delivered_and_checked": 25,
+      "usd": 0.136917125,
+      "usd_per_checked": 0.005476685,
+      "missing_parent_rejections": 18,
+      "orch_vs_arm": {
+        "cost_ratio": 0.8026708857639246,
+        "cost_ratio_95": [
+          0.6746692202556128,
+          0.9625369279588507
+        ],
+        "common": 25,
+        "p50_ratio": 0.8515486174541227,
+        "p50_ratio_95": [
+          0.7588358251823012,
+          0.9776065840470836
+        ],
+        "sufficient_latency": false
+      }
+    },
+    "pi": {
+      "observed": 25,
+      "behavior": 25,
+      "delivered_and_checked": 25,
+      "usd": 0.08947819,
+      "usd_per_checked": 0.0035791276,
+      "missing_parent_rejections": null,
+      "orch_vs_arm": {
+        "cost_ratio": 1.2282254480114094,
+        "cost_ratio_95": [
+          1.1649838261689993,
+          1.3242750835004187
+        ],
+        "common": 25,
+        "p50_ratio": 1.1139449501422953,
+        "p50_ratio_95": [
+          0.9542074363992172,
+          1.3973784244330842
+        ],
+        "sufficient_latency": false
+      }
+    },
+    "opencode": {
+      "observed": 25,
+      "behavior": 25,
+      "delivered_and_checked": 24,
+      "usd": null,
+      "usd_per_checked": null,
+      "missing_parent_rejections": null,
+      "orch_vs_arm": {
+        "cost_ratio": null,
+        "cost_ratio_95": null,
+        "common": 24,
+        "p50_ratio": 0.7489555083192846,
+        "p50_ratio_95": [
+          0.6432524815791558,
+          0.7977701784794117
+        ],
+        "sufficient_latency": false
+      }
+    }
+  },
+  "attempts": [
+    {
+      "order": [
+        "D05",
+        1,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.006853285000000001,
+      "ms": 69130,
+      "rejected": 1,
+      "delta": "9be9c04d157cba7525ca90922d1064f20c972b1b9732005aceee24d6412052f1",
+      "receipt": "dc4cd8d80944cb19612db16a155b98c0bd3358d095f126626fe28115a2a5c8ee"
+    },
+    {
+      "order": [
+        "D05",
+        1,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004615825,
+      "ms": 64036,
+      "rejected": null,
+      "delta": "569665e2fa0216041dc002ca6900c23046d417e8ee2aad398150651302297fbd",
+      "receipt": "ee418f9129f682e8248d528786ba99f9510b577a6c4fa04938fbca5175445e14"
+    },
+    {
+      "order": [
+        "D05",
+        1,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004486530000000001,
+      "ms": 53303,
+      "rejected": 0,
+      "delta": "06fcbbef7d3fdcdb0f87bdc115e79284322633bc6b41032bebcf1b8c81f2d614",
+      "receipt": "c8e162dc32f599095f2b54c2718d8a0dc8502cb7625dbd4e61c357aaa6efa2a8"
+    },
+    {
+      "order": [
+        "D05",
+        1,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0063582,
+      "ms": 52666,
+      "rejected": null,
+      "delta": "b075fe14df7a948a946b979e31337cc9de70b3c6ea425035d7a9acd2db2b03f5",
+      "receipt": "4932580af7584999efc5f7307754fb4b40f347ec29465e50c5e7c8d0f16fc891"
+    },
+    {
+      "order": [
+        "D06",
+        1,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00811565,
+      "ms": 97797,
+      "rejected": null,
+      "delta": "3b0582edaa72f3b3745356ce48d4c06310b74265865e7d68b73cd5b47760428e",
+      "receipt": "7298f71941c1e670dffd4250a257972e4c1362b3cbd57491127ccfbfdea129c0"
+    },
+    {
+      "order": [
+        "D06",
+        1,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00719137,
+      "ms": 79025,
+      "rejected": 0,
+      "delta": "80f9a8ad73fb57c62d35cef11dbdccd0df2c5928fc2f316692d1d35293acc510",
+      "receipt": "4f18388968bb0fc461a1b79d555b5c74b17c227a863e0a96c66279f10faa7719"
+    },
+    {
+      "order": [
+        "D06",
+        1,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.01063889,
+      "ms": 105237,
+      "rejected": null,
+      "delta": "30870ad4748fc193a26d0c6c4079084f54edbe930df8a112c6dcab3aac8c7d89",
+      "receipt": "88d4be7497e0ed15ffb578d8fbb1892d52ce3b74be6f97e7480c804bd49db5e8"
+    },
+    {
+      "order": [
+        "D06",
+        1,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.005364590000000001,
+      "ms": 59688,
+      "rejected": 0,
+      "delta": "f984e6442be39423501afab4a5cc89bfea1c34bf27266fa0646ea6ec5641da77",
+      "receipt": "7adbb41d145f4f710f59862216bfed9b2b72a65af35f096a27f9ea732bb9d78d"
+    },
+    {
+      "order": [
+        "DG1",
+        1,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004673664999999999,
+      "ms": 59599,
+      "rejected": 0,
+      "delta": "07e929d88d625114fdc465ab46952866d01803fc42ac2409b19323449e9e0c1b",
+      "receipt": "9c3b1bb8f4e9c3146d222b91c52355140819f513c2ae2e50fb7beededfa9e2ba"
+    },
+    {
+      "order": [
+        "DG1",
+        1,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.005688595000000001,
+      "ms": 63204,
+      "rejected": null,
+      "delta": "6dc52d0687226452cfd1204c751e40f5acea7fe191a74a8611e9f5c62cafbf01",
+      "receipt": "26b1ba7213893937b55afea696dc56fc87ba19176455cbf0207b56b4009cee66"
+    },
+    {
+      "order": [
+        "DG1",
+        1,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0041211,
+      "ms": 44023,
+      "rejected": 0,
+      "delta": "4d31cb42dfc0cf05e0085c88b9ca19b0fe501250ab1c60d012a830af61287bc1",
+      "receipt": "4c23970829a4471da92227c32a48b878ce9886cf8e8e8d4fb272314ea50d539f"
+    },
+    {
+      "order": [
+        "DG1",
+        1,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0023764349999999997,
+      "ms": 25370,
+      "rejected": null,
+      "delta": "671afc77a4bbf51b89ae38ded7e682621e9651f1644cdb21997999a821f90640",
+      "receipt": "9d2e40fba4117d10794cc15cc109120ed7841df71820afb67591f52eea7dfa64"
+    },
+    {
+      "order": [
+        "DG2",
+        1,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.007873284999999999,
+      "ms": 77794,
+      "rejected": null,
+      "delta": "74dd8369acaf443dbf6837d359cf877611cf08ae508c21153799f8cb9b4ca713",
+      "receipt": "63a1f2ceb0528a503743387286e090e39e0c1e48cc8602ac8245a6202102246e"
+    },
+    {
+      "order": [
+        "DG2",
+        1,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004509385,
+      "ms": 52851,
+      "rejected": 1,
+      "delta": "7bc63512e70ab2c2b583afc9ec68f421f0fe2fb6635299431fe51d3107612291",
+      "receipt": "6082e4d86f8783a8536c71b0a48a89e358f6156f264d36f830bebaf707f539e5"
+    },
+    {
+      "order": [
+        "DG2",
+        1,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0029065250000000005,
+      "ms": 35673,
+      "rejected": null,
+      "delta": "f6d548cece74fb73cb91fffb73776d53ca35c95b61de84f3383058026f2d3de3",
+      "receipt": "dd870309af863b4c18171e736fd137fb0d2a3fdaa42f43d100a433ff266922f4"
+    },
+    {
+      "order": [
+        "DG2",
+        1,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.003615405,
+      "ms": 57595,
+      "rejected": 0,
+      "delta": "95a0b90f53cf76dded4b3e4a92230d33358b237e91df7897bbc4752617e54cc4",
+      "receipt": "852881217efe46b985aaf69dc59e57c175ca1b9a5cd9dda8bd074a7150ec51f3"
+    },
+    {
+      "order": [
+        "DG3",
+        1,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00478257,
+      "ms": 46204,
+      "rejected": 1,
+      "delta": "e666b16e2b8e937bbfe7641421c3763da42895501e00ff4c632ec8ea1e142057",
+      "receipt": "8a6e941aed437f26d7a794b57052b6860083c2618a2d1a5c961865893006ecf9"
+    },
+    {
+      "order": [
+        "DG3",
+        1,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.002959315,
+      "ms": 35861,
+      "rejected": null,
+      "delta": "8587a806c138a9de35b2b5e0072f909ea1b010c24f33c3c579e43ccd69bf9bbe",
+      "receipt": "ed28c2e5a3993ea92c10f826708c700bdf85be36a94d3eca0dc0176c5c9369ac"
+    },
+    {
+      "order": [
+        "DG3",
+        1,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004929385,
+      "ms": 59382,
+      "rejected": 0,
+      "delta": "5fa2844dc61bd8d2276d106228dda76a4d588044ff7505c21cc79929af3e9522",
+      "receipt": "68baa7d7f8772e87e19736bf277a00bc0652d3022058e2f6d9ed35029ac9599d"
+    },
+    {
+      "order": [
+        "DG3",
+        1,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.005853240000000001,
+      "ms": 54907,
+      "rejected": null,
+      "delta": "1b8e73cf8adac4dc042b5977a1276dfb89648c26638a66c1182936246362268e",
+      "receipt": "a22b335ce333e33844f8e8e7f6cff57369465a7351213eebb23bbaefbee2814a"
+    },
+    {
+      "order": [
+        "D05",
+        2,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004038425,
+      "ms": 65038,
+      "rejected": null,
+      "delta": "7ab4eb0749c619ebafbdcfb81e507e88da12932929aa876be2b58f32a91fdaea",
+      "receipt": "b756ffc0a94c576daf75e373f2396f0eda77f1c275bccf0790cb7cbac196dfe4"
+    },
+    {
+      "order": [
+        "D05",
+        2,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004829275,
+      "ms": 56832,
+      "rejected": 0,
+      "delta": "0d4b941ea427c41771e82b8f009c907195697eb4c4eea69fde4e9e273ade3b63",
+      "receipt": "17b309d922bdc75181daf8b4636dd198962a8921d98d74235221c6efcfcdbb45"
+    },
+    {
+      "order": [
+        "D05",
+        2,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.007277049999999999,
+      "ms": 88351,
+      "rejected": null,
+      "delta": "b68ddca28e7ce1fc78e1ccbecaa479469c3efe9d47f9450d81d9621646feb14e",
+      "receipt": "a3d104c5927deae2435a60465368242ac03b37d66d0fa91dd41194f26b41c2e6"
+    },
+    {
+      "order": [
+        "D05",
+        2,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00561102,
+      "ms": 62697,
+      "rejected": 1,
+      "delta": "f76e6c0fa95b48ad3ae8391b05658cc6e818d64e46c647ff42283efcbba6bed2",
+      "receipt": "ec441cd2f61db23f079e6459873f525414efe402c72f03a21ad6642128220f9b"
+    },
+    {
+      "order": [
+        "D06",
+        2,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00377303,
+      "ms": 43902,
+      "rejected": 0,
+      "delta": "edf229cf75752ca420573f006204f26f432894dca849d908538756a18a51e246",
+      "receipt": "c2fe4b39177cada3523c03a9e48001eeed5db193654a6e2fc217a843c5239275"
+    },
+    {
+      "order": [
+        "D06",
+        2,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.010967105,
+      "ms": 100987,
+      "rejected": null,
+      "delta": "b66ab35c1ee26b83ff72cd88594a202d79bfe375c209e90c25d7452334466db8",
+      "receipt": "d6021fe16099bf1e3ec1b0a7a353c2374d91c4dda3be5e2940d8c7a7da1de31c"
+    },
+    {
+      "order": [
+        "D06",
+        2,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0062697049999999995,
+      "ms": 64734,
+      "rejected": 1,
+      "delta": "7ec4450240cd38a32575cf86de57969cfaa23188c0dd427c8047d29071468e74",
+      "receipt": "bd5aeddb920b8e4c7d637d904878860d678ad8ab878e2c7daf43072a9860c5e2"
+    },
+    {
+      "order": [
+        "D06",
+        2,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004962245,
+      "ms": 73816,
+      "rejected": null,
+      "delta": "87bd648abcd5977b7d4e8ffa9b0a989cfc04ae149e649dd47b4822221ae7482e",
+      "receipt": "42158e959143accb2c30ddbd3d83bf0752bced990616852243b12d04cb0947c3"
+    },
+    {
+      "order": [
+        "DG1",
+        2,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00598729,
+      "ms": 63900,
+      "rejected": null,
+      "delta": "2ae460b73d628061c02b71f57b31adcd4fa6d47799322a9eaf1f75953ba03891",
+      "receipt": "42a9896affb7e523b02ff7a049dd2fb26115f80fccb5ea949c1774ccffa3cb6a"
+    },
+    {
+      "order": [
+        "DG1",
+        2,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.008382410000000002,
+      "ms": 102969,
+      "rejected": 1,
+      "delta": "fcffd75e757c42f46eebee73466f42d611aeefd882f9bdf9af05db7f6dabd697",
+      "receipt": "b6c73967d50fe7322582fffb4615f7f719f0f315315664c8946d44414f84ace3"
+    },
+    {
+      "order": [
+        "DG1",
+        2,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.003150385,
+      "ms": 46489,
+      "rejected": null,
+      "delta": "f3c6c5609171ad5cbad6c8d7127c2221f9a3bb8619b59c71addb32e46a2f48bb",
+      "receipt": "78ef2bef08ab5de316122923d55b01a0d8e98e99eba7e62ead3064bc72ce5715"
+    },
+    {
+      "order": [
+        "DG1",
+        2,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0045822250000000005,
+      "ms": 47557,
+      "rejected": 0,
+      "delta": "0c43ecd8fadc44620e38fea7afc4dade0c06c23e9215ed9177dfa48f13671933",
+      "receipt": "f5417d23a4538b298f38332555ca6aeb36d0aad567d9e0f2a152f3bd77a92c99"
+    },
+    {
+      "order": [
+        "DG2",
+        2,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00777805,
+      "ms": 75358,
+      "rejected": 1,
+      "delta": "b7d8f5310cadc2066632ec83873c740fea9d4a03dbb0b315541ea2960f60551a",
+      "receipt": "98f5cedacdb40185b82334a1bbff50ed99bcfb7388448f5e7b88f06d647b99a9"
+    },
+    {
+      "order": [
+        "DG2",
+        2,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00282605,
+      "ms": 45546,
+      "rejected": null,
+      "delta": "2f1bbdc18e21c597ad946fecb0372158df217df763a6e86a14dbacfb96851979",
+      "receipt": "693ca89b031ee1b5b2067ef9171eb38288f70dd0b244ef0e9575bac086d171ed"
+    },
+    {
+      "order": [
+        "DG2",
+        2,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00285969,
+      "ms": 34189,
+      "rejected": 0,
+      "delta": "cce55a6bd1362999406f1624b14741664945d2f89ca8435b476a1325b37bc88a",
+      "receipt": "431a56c5d8bccdb7ce71adb762531174bee4940f912bd32527b8771675737b8b"
+    },
+    {
+      "order": [
+        "DG2",
+        2,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.006135515,
+      "ms": 73212,
+      "rejected": null,
+      "delta": "83d98ba21b68e7e1648914824cebb065e891709a96eb21fc28c85a61628474f6",
+      "receipt": "2958eb5b4b9451e0ab8641b58eb41488381817a6a6b46e391f562f1ee21cbf5f"
+    },
+    {
+      "order": [
+        "DG3",
+        2,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0024894749999999997,
+      "ms": 33864,
+      "rejected": null,
+      "delta": "050bab36d7c697cbee20112a80d0f13b3746cb87e6410d77963e0126c6fa23a9",
+      "receipt": "b6d650d220537a15a3000673692e8a31302e6694f798c458b5c2c58f26311214"
+    },
+    {
+      "order": [
+        "DG3",
+        2,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00324036,
+      "ms": 46894,
+      "rejected": 0,
+      "delta": "bc6e5576e83a1f3ef979f14601265b0df08f50b58f7f325f04c62cd04ec01a6f",
+      "receipt": "41eed9d03eeb83f5a0f26b96f4085bd319c8dac2feae5637c081919256c6fdbc"
+    },
+    {
+      "order": [
+        "DG3",
+        2,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.006188840000000001,
+      "ms": 70008,
+      "rejected": null,
+      "delta": "d10c2f48e8781f134fcdbd180bdef3fbfbe3f253ec1fad2c467576f0a6056cca",
+      "receipt": "066b8cc20b0d88f2fcf809a3f1c7b9fa7e0eb1fbe05cb5eacf83d7f8f0752d0a"
+    },
+    {
+      "order": [
+        "DG3",
+        2,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0031314499999999996,
+      "ms": 39239,
+      "rejected": 0,
+      "delta": "d8360f0ebad68daed31fabcc87f5ccc2552fe91b7b956af01c12256f9c983458",
+      "receipt": "c9c9d18a2f2db4f907208602867ca7a8e2eabf8d4ce499c89f6761200b2788d4"
+    },
+    {
+      "order": [
+        "D05",
+        3,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00405164,
+      "ms": 45199,
+      "rejected": 0,
+      "delta": "2987f345e4f5172b275a907f12bed79702c2ef69386de32dda8afe921f2defbb",
+      "receipt": "aa83002c8381cd5c3e62bab4948caba05b60cb3fd544cfae174ef6c96e9855c4"
+    },
+    {
+      "order": [
+        "D05",
+        3,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.007012409999999999,
+      "ms": 77884,
+      "rejected": null,
+      "delta": "c3dc73fc037af12961f11bf14d9bccb910e602c4d68b89684968f09f2cf803db",
+      "receipt": "3861557affd024aeaade2b2f92c56242fde685ff649060ba6762e69f88a727f7"
+    },
+    {
+      "order": [
+        "D05",
+        3,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00589084,
+      "ms": 59699,
+      "rejected": 1,
+      "delta": "11b05812833329e668a2654a96c91320d0d618ebaebc209cdc446d9383f1a7b7",
+      "receipt": "a432c455b953ac9524cae53bb70c8d8552b2605b93baf723054a51327718abec"
+    },
+    {
+      "order": [
+        "D05",
+        3,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.003772965,
+      "ms": 44686,
+      "rejected": null,
+      "delta": "89e62501285a457aa22831254503ca564b836cee32c5a2d38cfab6a09c3119aa",
+      "receipt": "045fc0d801f81bfc2610453dabcecb1d8ff3f1e943998afe6fc715d5c1f4f600"
+    },
+    {
+      "order": [
+        "D06",
+        3,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.009042465,
+      "ms": 91125,
+      "rejected": null,
+      "delta": "fef902dc85f0668cb730034c02c2d38d2f2d04c17b27b5f9f167235335c140ee",
+      "receipt": "ad825d153b37e89c79b7fa6b790533d5d283cb7206086c3506f8113c06d64f08"
+    },
+    {
+      "order": [
+        "D06",
+        3,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004828015,
+      "ms": 50011,
+      "rejected": 1,
+      "delta": "0b21d9ab634be9c493bd076efbb3d68f9d4b14a8f6c49f9db942017a0dc30415",
+      "receipt": "5b4189ab002b397d5e8d89b6089e365942a17721cea93a89b798f22bf6a45856"
+    },
+    {
+      "order": [
+        "D06",
+        3,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00396102,
+      "ms": 48037,
+      "rejected": null,
+      "delta": "6f0ace2f79d9a20caff305e014b017dc48075268996265a9c91dc94b5c96f485",
+      "receipt": "07bf550fb09ffdf67c1404548e6a3f187e768a15029d80557dc176d32f2a9551"
+    },
+    {
+      "order": [
+        "D06",
+        3,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00672282,
+      "ms": 76877,
+      "rejected": 0,
+      "delta": "6b83c6293914e3b160b0e22e2a70a93650e49c20fe2d42008b1f62d85d92c00d",
+      "receipt": "bf31b359e8e9de536e0b171691f86131cb06c3001c17fbfed0775b7c5f644b68"
+    },
+    {
+      "order": [
+        "DG1",
+        3,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.005782665,
+      "ms": 91229,
+      "rejected": 1,
+      "delta": "96ad4293f2f4d5dae7451751f43fbf3a7831faf5349fbc38d54daad93b5d5c6b",
+      "receipt": "afcec31cd0a7348a3754bdde066a8776122e8169f644768643455ef97621a444"
+    },
+    {
+      "order": [
+        "DG1",
+        3,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00316258,
+      "ms": 45563,
+      "rejected": null,
+      "delta": "cc845d6323a6408b8d3b3b2ca3f3aeffad4654ef1b5d649d98ed8b336c995c8a",
+      "receipt": "997306895d7429d3751612eb6f3f6875eaef0cf8a3f0926a6c45c1e1b7013952"
+    },
+    {
+      "order": [
+        "DG1",
+        3,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00260678,
+      "ms": 30929,
+      "rejected": 0,
+      "delta": "41c58bdf9013526ebba63c8537e92fe6fce45790116a575d0449d2cd87200544",
+      "receipt": "86b022711106a0ab60deab86b7fbeb2918bb52faadd40447dfcf7f309d38bbea"
+    },
+    {
+      "order": [
+        "DG1",
+        3,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004934925,
+      "ms": 56110,
+      "rejected": null,
+      "delta": "f801301a908b61d2595d1f657973e0b30484762df7171b7d13c269bcdf87011e",
+      "receipt": "adb08f06a08174eb785f78b9c2dfedaed612d35799c5064d02e1078c4ad147d9"
+    },
+    {
+      "order": [
+        "DG2",
+        3,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0025690599999999997,
+      "ms": 46031,
+      "rejected": null,
+      "delta": "4418d14919b2903363b5fe28299bbcaeb1cad63d2745c2c32c7221bdf796e26d",
+      "receipt": "90e06014fc6a4f4a4fa1a70123329938c52aa039adb465cf4cf23336dc46f228"
+    },
+    {
+      "order": [
+        "DG2",
+        3,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.003912065,
+      "ms": 51276,
+      "rejected": 0,
+      "delta": "8ffd7d02219fe178b357be82b23c9721a3aff5e7bad838947e814e3c76549523",
+      "receipt": "ea5a0b9fffef57018eb7c9a8063525e4820cce87135ef1425fecb1b9014b60b2"
+    },
+    {
+      "order": [
+        "DG2",
+        3,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00416752,
+      "ms": 54283,
+      "rejected": null,
+      "delta": "4a873869d5710b8596ca5194aa55be95528c9530e5c86ab1221a8f226511f656",
+      "receipt": "2c6bb43ba5a9c4bc07ae0b5815d6e07f9d0bd936506d7f8e79d900dcc8e212cb"
+    },
+    {
+      "order": [
+        "DG2",
+        3,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0048323,
+      "ms": 56372,
+      "rejected": 0,
+      "delta": "1a69ec3f375f58a2d7efb4b995112867047cdd1d5bde4e48e4fb9cf4ce2ed674",
+      "receipt": "7f5e08309c088fc38392802b089356dffce98a8fa8f4499eae126ce39ddfa344"
+    },
+    {
+      "order": [
+        "DG3",
+        3,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0035360450000000002,
+      "ms": 45131,
+      "rejected": 0,
+      "delta": "c68c30f84d4898ef30719340deaf02ae1e818e13f5a9579bcb1dbf94f7555423",
+      "receipt": "d7f8c1f061142b1b28657d46bd5ff08579bdc61624471e79b2713707e3c4566e"
+    },
+    {
+      "order": [
+        "DG3",
+        3,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.006467065000000001,
+      "ms": 74028,
+      "rejected": null,
+      "delta": "fc940b8bafd2ab54c88f412bd3e9facdeb82aea5ddd22b7b2adea96566a64055",
+      "receipt": "37158d30a90fb8a043ecba7e85213ef4661e16ef86897fd2e153c1c9586353af"
+    },
+    {
+      "order": [
+        "DG3",
+        3,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.005155514999999999,
+      "ms": 65250,
+      "rejected": 1,
+      "delta": "9c084b215ca756ebad6efa12402a47a885a73f5abac6045f8e093624bde9ca56",
+      "receipt": "e272af91a669bc7adcc8759b58db74a11ee0bdf2e6c5d5adb067ec8500dc8acc"
+    },
+    {
+      "order": [
+        "DG3",
+        3,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0026600549999999997,
+      "ms": 36140,
+      "rejected": null,
+      "delta": "53c0e70ed250883af80171bb61206dc70ef7796fcd6615e6e58481ca2cff178a",
+      "receipt": "36a8659380a1ce9b965926015015f5addd5aeb0e02e858beb1e7b191f166d597"
+    },
+    {
+      "order": [
+        "D05",
+        4,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00629845,
+      "ms": 63191,
+      "rejected": null,
+      "delta": "d670647193a927d2d4276fe71922f0bfe4f109aedf6ffef8f00f21580ee88196",
+      "receipt": "e75836a586e653560ebdfd825672af281acd2333f25fc9c86a342c91a9258dce"
+    },
+    {
+      "order": [
+        "D05",
+        4,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00430855,
+      "ms": 53158,
+      "rejected": 0,
+      "delta": "5cd5b53eed2ea3bdff7f77870159eca8bc35e49a3ddc21f6e869f0c74ba09497",
+      "receipt": "960caf7719d4d3c8b2911f8f5bce9f0182a12303594bb8e31362cc350a4c1c70"
+    },
+    {
+      "order": [
+        "D05",
+        4,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0035701349999999995,
+      "ms": 63963,
+      "rejected": null,
+      "delta": "569118d4d055ddc7dccd9fadf6ef34d18b8112608241a55e99a54595f0f82ec9",
+      "receipt": "22ee75bfcf31c6251b101ca51fecd92404c93df65c4c0f51814c5bd97007122d"
+    },
+    {
+      "order": [
+        "D05",
+        4,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0038405400000000004,
+      "ms": 43738,
+      "rejected": 0,
+      "delta": "75882d6d087cc29e6d89efc30d65ca85186d1238bb77b60b39f6ab49de7c56cb",
+      "receipt": "d271c9e1af0d889cbf8ccab2a275b2888b403c477fdd9a48470584f05deb57f9"
+    },
+    {
+      "order": [
+        "D06",
+        4,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.007371205000000001,
+      "ms": 93307,
+      "rejected": 1,
+      "delta": "234e9d254a4dd6e78d6bf9c2212770a9f923997bfa2061acfc3e75973b132452",
+      "receipt": "2207d8f8b72e3092349a5d2a8518a35e0962dc6ff5f35968aea7655f45abca49"
+    },
+    {
+      "order": [
+        "D06",
+        4,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.005928515000000001,
+      "ms": 76987,
+      "rejected": null,
+      "delta": "83b8f36ecfe7f8fb6aa97ef3b6398fe4f847d828c927c2e11cf2d09168140c20",
+      "receipt": "17b2ef38b6862e3012e45a22369f349fb22e2d012f3ebfa93edbd709e29e99aa"
+    },
+    {
+      "order": [
+        "D06",
+        4,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.007010875,
+      "ms": 92928,
+      "rejected": 0,
+      "delta": "6f461d61427cf82d41b90aea06c3c1ce1c0cb1f0ea49196201bd7c7df1dd09d7",
+      "receipt": "0f0ee6768a12fb7af859ad61a2e18edcd4891d3e1a04ec6f4da56461b26011ac"
+    },
+    {
+      "order": [
+        "D06",
+        4,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.011336755,
+      "ms": 108664,
+      "rejected": null,
+      "delta": "d730277a85b0a88cbb758d2c15788410a957b3e255e403269e1f31722a80e63e",
+      "receipt": "2deac98492546f049b8dfff405831a4be064b1cd75800975608cc78e2bacb0c5"
+    },
+    {
+      "order": [
+        "DG1",
+        4,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00211965,
+      "ms": 30340,
+      "rejected": null,
+      "delta": "1e8344a51d469dbac81ff7aafc4cb65e1b301491a0168dfeb9bf2c13d66457fd",
+      "receipt": "66000828facb6bd57103a69a3d60f2c077aae6f7686501304aefc76aecf66e62"
+    },
+    {
+      "order": [
+        "DG1",
+        4,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.003982545,
+      "ms": 51090,
+      "rejected": 0,
+      "delta": "a46b6aa070df8109509410d4a418244967f1a47fbad850594104e997a3dc6c62",
+      "receipt": "65f1593fb3acd8e3d7302b8312b063733c810f665a0261c12a66db3f126c583a"
+    },
+    {
+      "order": [
+        "DG1",
+        4,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004910694999999999,
+      "ms": 63021,
+      "rejected": null,
+      "delta": "32eca5e48463af0867d15945127aae3a6257fbff0ab8ffba215879546bbc88fe",
+      "receipt": "b6d4b43fd34819f57a2e1e30cc08f9e784966e1b0bd8c62a7e8a78849f6b0cbf"
+    },
+    {
+      "order": [
+        "DG1",
+        4,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.007370389999999999,
+      "ms": 99942,
+      "rejected": 1,
+      "delta": "50eff258beed4a0703c04cc1143ec8d8888b6e8c5b4a7cf525d79ca57883910f",
+      "receipt": "dc4f01865e036ade6068f9d1593d4f14d22a4cec1edece20cd1844c20d686903"
+    },
+    {
+      "order": [
+        "DG2",
+        4,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0032774050000000006,
+      "ms": 39652,
+      "rejected": 0,
+      "delta": "186e7811aaeed01c4d4a3b5a26b12e27cb18bf7d3a008179fb78f490df766934",
+      "receipt": "2cb161c525ceb176ab872059916cdf99c278cee0fa9cc54c8ecc5c3a86074df0"
+    },
+    {
+      "order": [
+        "DG2",
+        4,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0049568649999999995,
+      "ms": 53883,
+      "rejected": null,
+      "delta": "b4789e4a0f5cceb923953162cd8afad3531ead32485c44fe104b38e90be36ac4",
+      "receipt": "318246472262a1c075580e3779da0820f381d6d72e53d5849226273bf9e6987e"
+    },
+    {
+      "order": [
+        "DG2",
+        4,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004249435,
+      "ms": 44652,
+      "rejected": 1,
+      "delta": "7120071d0354a1f692ef89000b2c7616b57f6fd0b5f9041cc72d6d02d57c726b",
+      "receipt": "daee87feb7cf50d3ed81c4a70779085e91e5aa66f2085f85605181d26a47cf7a"
+    },
+    {
+      "order": [
+        "DG2",
+        4,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0034562250000000007,
+      "ms": 46645,
+      "rejected": null,
+      "delta": "4807744e0241bd8a5afb6234a34d6f268f0848f3770f0c60beb1594de0c0f8aa",
+      "receipt": "cbf1d60b5a5758394dcd2a225d98189b905f388d14a7e26621cab1384d73f586"
+    },
+    {
+      "order": [
+        "DG3",
+        4,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": false,
+      "usd": null,
+      "ms": 158375,
+      "rejected": null,
+      "delta": "5f4125d4d6e4efeff457dcefc7ef56396946213b5b96639db6a12a9c1befb0f1",
+      "receipt": "99da8ecd117a8fb641b310669a27c837865a4e0b226ceeacc204a03aa04799ff"
+    },
+    {
+      "order": [
+        "DG3",
+        4,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.006887150000000001,
+      "ms": 93327,
+      "rejected": 1,
+      "delta": "1adb50fcf9b2ff33601764506691e17496cde959d965dac075e571c72409dee9",
+      "receipt": "dea214fec810069db2b67795b8747adc8f08a7fd13f8b3e34e31034e2d73634b"
+    },
+    {
+      "order": [
+        "DG3",
+        4,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0025450050000000004,
+      "ms": 38145,
+      "rejected": null,
+      "delta": "12a2e4b63d77f697260fa18398ecac9a6b5164712954590b974b9a2a092fd171",
+      "receipt": "2480383b245d2faef6c6921ffae0491dcd3b6c7b46af3089134d49f2b7efa47e"
+    },
+    {
+      "order": [
+        "DG3",
+        4,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00387224,
+      "ms": 54652,
+      "rejected": 0,
+      "delta": "11d47b0cd53408050f12aaa5030ac9fa1de30097f7da23b43030577a5bc73b53",
+      "receipt": "3286729e06638490edbb5bcca9dab94bc70ec9f24b6d4a0336c0a8d366ed6eb4"
+    },
+    {
+      "order": [
+        "D05",
+        5,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00414914,
+      "ms": 62671,
+      "rejected": 0,
+      "delta": "b320967eb29ae58a6c46835ad4c45d539d93ba46c2f7bae416800d8e79f3e44c",
+      "receipt": "bb3a2e70ec0b798a687161dfb1a5889db407fe7dcf17f316e3798c359ebe0734"
+    },
+    {
+      "order": [
+        "D05",
+        5,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00348811,
+      "ms": 46332,
+      "rejected": null,
+      "delta": "650a611860dd0a53ca4d86d41b19ff46a2ad78e87d165f2c19a987d6d0df0269",
+      "receipt": "f91320fbd1ebbed6843d45fcbe85741487c3cc9c9d3d52921bf9efa65e2b3ae7"
+    },
+    {
+      "order": [
+        "D05",
+        5,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004878265,
+      "ms": 61293,
+      "rejected": 0,
+      "delta": "e57ffbe00336f9206479d0b9415d81e628e4000f33334ceb099a6f9711e9bea7",
+      "receipt": "c180e88f00debf05ac34f4e9ff92df914914ef395346875fa36c31de5b74cb7c"
+    },
+    {
+      "order": [
+        "D05",
+        5,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.007757594999999999,
+      "ms": 94075,
+      "rejected": null,
+      "delta": "24605d987f09982e9388250d20a70b9c8855cf4087d48ab43922419c3ced60af",
+      "receipt": "3cc5cdcb2d508aa265a03967b4e570d7fbf05c28f820073c111db80fb72756f9"
+    },
+    {
+      "order": [
+        "D06",
+        5,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004100195,
+      "ms": 56210,
+      "rejected": null,
+      "delta": "47b1366b0f941291f02335bb496a7d49798e5cccc0a1b3c82b0e95edd84c4747",
+      "receipt": "e4339a44ab8f8e078632d45ae97d0de0ebce304e6d1b86cf23e25fb662e019fe"
+    },
+    {
+      "order": [
+        "D06",
+        5,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00721396,
+      "ms": 87831,
+      "rejected": 0,
+      "delta": "d40e67f3e97108d34138a931ff4df522faa7cb4950c69380b0b913a2d51e10df",
+      "receipt": "0d51ea6578a4573ef4bb3b862264c2d6765291ffed5ec882f069506950b094ac"
+    },
+    {
+      "order": [
+        "D06",
+        5,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.009358665,
+      "ms": 128424,
+      "rejected": null,
+      "delta": "e1259aaba4246e055d8a5c86e42796e456597584e4056941973c661952dbc3a3",
+      "receipt": "2b53f83b2abb23726369b2d9f450963dc73e9e55785c251fc9c7ddcdc2a34451"
+    },
+    {
+      "order": [
+        "D06",
+        5,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0052938,
+      "ms": 64818,
+      "rejected": 1,
+      "delta": "73f120892633fa1f67d6bc0351d2f8a9a5a4012ba9aefb578ca7c1d5d802a4ae",
+      "receipt": "15efcf92ee4e2d29586dbd4ed341280a385002bcb6707479a603a04cf3eaa0e8"
+    },
+    {
+      "order": [
+        "DG1",
+        5,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.003081975,
+      "ms": 44063,
+      "rejected": 0,
+      "delta": "f767c395d4ec9d5ee4fb529c785118be33d7189000a43e4a688580d67cf85805",
+      "receipt": "96a1c2e94df34b19871897b98171a04d78613fa08534010e813ba9f44567a03a"
+    },
+    {
+      "order": [
+        "DG1",
+        5,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00517643,
+      "ms": 66836,
+      "rejected": null,
+      "delta": "fd8b7f30c6a687d60cb08a1749ea44736feff78a25d8d419883df692eaea01ac",
+      "receipt": "474b3f0a7a84285fd39192cb7a262bcb5e953cd18ed563c6cd3edcbe3ceda11b"
+    },
+    {
+      "order": [
+        "DG1",
+        5,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.003916335000000001,
+      "ms": 52433,
+      "rejected": 0,
+      "delta": "5c0fe06d6944422ca5021db53d5401cde7c94b00757e7639bbc25cfed3206ddf",
+      "receipt": "c945cabcdf7fb1b75baa848f582a255107f54943c55243611ed40158539f5711"
+    },
+    {
+      "order": [
+        "DG1",
+        5,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0035699200000000003,
+      "ms": 55289,
+      "rejected": null,
+      "delta": "98e0dfd9fca436296a469759afff2478fce80f5424bf93cb31951d68a26187c2",
+      "receipt": "91f37e5a3476914bed50244bd163d135dbdfb181a60271b1edad5222ca069afa"
+    },
+    {
+      "order": [
+        "DG2",
+        5,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00612585,
+      "ms": 68215,
+      "rejected": null,
+      "delta": "a242575dc14b7c9d9f62420b8981d0c8ee8637ef5773c1733bc4911718fd1e17",
+      "receipt": "5d06c47fad880f32fdde9d484ea31d74b473a2b524aab66d8b31823e05ae7857"
+    },
+    {
+      "order": [
+        "DG2",
+        5,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00524738,
+      "ms": 55582,
+      "rejected": 1,
+      "delta": "4be6d0e357fa76f70d868168c0bf5bc280317a1eb716be7182fbdda040e77a41",
+      "receipt": "c7fb2d43bb6c24408f60eb32d1dddac8c61a2a640c13c1f7d4072860da9c73e0"
+    },
+    {
+      "order": [
+        "DG2",
+        5,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.003043304999999999,
+      "ms": 36800,
+      "rejected": null,
+      "delta": "a052b2cfbea505047a1f59e1ff5900d25380895aa1fdbeee4de111b11c88c1f1",
+      "receipt": "f10d4c9ae3fcd198a0bc7683c677a558488688c0aeea7878e0e7083302485ee3"
+    },
+    {
+      "order": [
+        "DG2",
+        5,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004049125,
+      "ms": 48542,
+      "rejected": 0,
+      "delta": "14cfef8be73066af1f366ddd886d2054e1dffe7127f7965ee408aaa50c9a7ec0",
+      "receipt": "aa9d1c4359f5d90615234382275cee46f7cadb71596f4e94b28e4039a36689c6"
+    },
+    {
+      "order": [
+        "DG3",
+        5,
+        "baseline"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0048308399999999994,
+      "ms": 60215,
+      "rejected": 1,
+      "delta": "e20aa6830d0740cbf0a0b2e25d22c998bc9b5e49f6dc4cba7a04c96a68099a41",
+      "receipt": "73067326cf30d98400cc2ae964e1ca4637267cda8af25da95246f1585e95539d"
+    },
+    {
+      "order": [
+        "DG3",
+        5,
+        "pi"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.00309112,
+      "ms": 39276,
+      "rejected": null,
+      "delta": "848558001eb04ec07eb3050021f4b1578f700f9dae75dcc08ee79db3bf040afe",
+      "receipt": "cefb1d8b9b8da186448e4b166af51bdbe5bffc42a7164381834606540feab508"
+    },
+    {
+      "order": [
+        "DG3",
+        5,
+        "orch"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.0036821749999999998,
+      "ms": 53636,
+      "rejected": 0,
+      "delta": "612b2c80bfd18feb8d9946bf1753b56930b7339cbf6f15c98ab74d686de28d2e",
+      "receipt": "208d4f7d62f00f2f86219c489a2e4cfc147334c401d101b30496feecc92b4380"
+    },
+    {
+      "order": [
+        "DG3",
+        5,
+        "opencode"
+      ],
+      "behavior": true,
+      "passed": true,
+      "usd": 0.004971099999999999,
+      "ms": 64041,
+      "rejected": null,
+      "delta": "95a8b9d4d6503b7cb7d96f2a9262459d3093d203e36230ead5654307779292b8",
+      "receipt": "36772dd32f63ef959fd7c06ba1dfe3393065f84a409999bcc755e4642f2f19e2"
+    }
+  ]
+}

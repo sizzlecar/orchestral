@@ -125,8 +125,122 @@ def check(root, settings, registration, size):
         )
     if len(issued) > plan["max_requests"]:
         raise ValueError("request limit exceeded")
-    print(balance(issued, read_lines(ledger), plan["usd_cap"], unknown), flush=True)
-    return plan, seen, versions
+    exposure = balance(issued, read_lines(ledger), plan["usd_cap"], unknown)
+    print(exposure, flush=True)
+    return plan, seen, versions, exposure
+
+
+def metrics(rows, tasks, plan):
+    """Recompute both denominators for every whole-task bootstrap sample."""
+    from random import Random
+
+    from score import quantile
+    from study_receipts import interval
+
+    def ratios(sample, peer):
+        pairs = [
+            (rows[(task, rep, "orch")], rows[(task, rep, peer)])
+            for task in sample
+            for rep in range(1, 6)
+        ]
+        shared = [(a, b) for a, b in pairs if a["passed"] and b["passed"]]
+
+        def cost(values):
+            n = sum(v["passed"] for v in values)
+            if not n or any(v["usd"] is None for v in values):
+                return None
+            return sum(v["usd"] for v in values) / n
+
+        a, b = (cost(v) for v in zip(*pairs))
+        return (
+            a / b if a is not None and b else None,
+            quantile([a["ms"] for a, _ in shared], 0.5)
+            / quantile([b["ms"] for _, b in shared], 0.5)
+            if shared
+            else None,
+            len(shared),
+        )
+
+    output = {}
+    for arm in ("orch", "baseline", "pi", "opencode"):
+        batch = [r for (_, _, a), r in rows.items() if a == arm]
+        n = sum(r["passed"] for r in batch)
+        complete = all(r["usd"] is not None for r in batch)
+        spent = sum(r["usd"] for r in batch) if complete else None
+        output[arm] = {
+            "observed": len(batch),
+            "behavior": sum(r["behavior"] for r in batch),
+            "delivered_and_checked": n,
+            "usd": spent,
+            "usd_per_checked": spent / n if n and complete else None,
+            "missing_parent_rejections": sum(r["rejected"] for r in batch)
+            if arm in ("orch", "baseline")
+            else None,
+        }
+        if arm == "orch":
+            continue
+        rng = Random(plan["seed"])
+        cost, median, common = ratios(tasks, arm)
+        samples = [
+            ratios(rng.choices(tasks, k=len(tasks)), arm) for _ in range(plan["draws"])
+        ]
+        output[arm]["orch_vs_arm"] = {
+            "cost_ratio": cost,
+            "cost_ratio_95": interval([r[0] for r in samples]) if complete else None,
+            "common": common,
+            "p50_ratio": median,
+            "p50_ratio_95": interval([r[1] for r in samples]),
+            "sufficient_latency": False,
+        }
+    return output
+
+
+def outcomes(root, destination, plan, exposure):
+    from greenfield_review import load, probe
+
+    destination.mkdir()
+    rows = {}
+    for task, rep, arm in plan["order"]:
+        folder = root / f"{task}-{rep}-{arm}"
+        result = read(folder / "result.json")
+        r = probe(folder, plan["cases"][task], destination / folder.name)
+        if (
+            r["probe"]
+            != plan["checks"]["original" if task in plan["original"] else "transfer"]
+        ):
+            raise ValueError("unregistered probe")
+        rejected = None
+        if arm in ("orch", "baseline"):
+            rejected = sum(
+                a.tool == "apply_patch"
+                and a.error is True
+                and a.result.get("code") == "patch_parent_missing"
+                for a in load(folder, "orch", 1)
+            )
+        rows[(task, rep, arm)] = {
+            "behavior": r["behavior"],
+            "passed": r["behavior"] and result["delivered"],
+            "usd": result["usage"]["usd"],
+            "ms": result["turns"][0]["elapsed_ms"],
+            "rejected": rejected,
+            "delta": r["delta"],
+            "receipt": sha(folder / "result.json"),
+        }
+    if len(rows) != 100 or [k for k, v in rows.items() if v["usd"] is None] != [
+        tuple(plan["order"][STOP - 1])
+    ]:
+        raise ValueError("unexpected missing receipts")
+    summary = {
+        "scope": "Independent behavior and delivery only. Content and claims pending review. Timeout retained, OpenCode charge unknown.",
+        "registration": REGISTRATION,
+        "instance": INSTANCE,
+        "bootstrap": plan["bootstrap"],
+        "exposure": exposure,
+        "arms": metrics(rows, list(plan["cases"]), plan["bootstrap"]),
+        "attempts": [{"order": key, **value} for key, value in rows.items()],
+    }
+    save(destination / "outcomes.json", summary)
+    print(json.dumps(summary["arms"], indent=2))
 
 
 def main():
@@ -136,14 +250,20 @@ def main():
     group = arg.add_mutually_exclusive_group()
     group.add_argument("--live", action="store_true")
     group.add_argument("--final", action="store_true")
+    arg.add_argument("--review-dir", type=Path)
     arg.add_argument("--after-disk-stop", action="store_true")
     opts = arg.parse_args()
     root = opts.root.resolve()
     directory = opts.settings.resolve()
     cursor = DISK_STOP if opts.after_disk_stop else STOP
-    plan, seen, versions = check(
+    plan, seen, versions, exposure = check(
         root, directory, opts.registration, 100 if opts.final else cursor
     )
+    if opts.review_dir:
+        if not opts.final:
+            arg.error("--review-dir requires --final")
+        os.umask(0o077)
+        outcomes(root, opts.review_dir.resolve(), plan, exposure)
     if not opts.live:
         return
     if sys.platform != "darwin":
