@@ -1,0 +1,1085 @@
+{
+  "scope": "Development transfers only. Delivery, independent behavior and submitted regression sensitivity. Excludes root cause, actual verification and scope review. No task credit.",
+  "registration": "24d6677398fb4fffc65836c77176784d3103836715aa5ffb936076a98caa80a4",
+  "invoice": "b5099d0b2de914121444928d04d3be30fdfaf369beccac018ee3de5e75db116c",
+  "review": "dfc7487e479f658290ec83b5d5932ef90a1c31182271e93a631c9c17ed7b6db5",
+  "collector": "153f66e3c5b20956dd769bb0ba7d599b71bee60599e548993357fef8d76e8120",
+  "totals": {
+    "DS1": {
+      "pi": {
+        "attempts": 5,
+        "source_in_three": 4,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 1,
+        "all_three": 1
+      },
+      "orch": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 2,
+        "all_three": 2
+      },
+      "opencode": {
+        "attempts": 5,
+        "source_in_three": 0,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 4,
+        "all_three": 4
+      },
+      "baseline": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 0,
+        "all_three": 0
+      }
+    },
+    "DS2": {
+      "orch": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 5,
+        "all_three": 5
+      },
+      "opencode": {
+        "attempts": 5,
+        "source_in_three": 0,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 5,
+        "all_three": 5
+      },
+      "baseline": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 5,
+        "all_three": 5
+      },
+      "pi": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 5,
+        "all_three": 5
+      }
+    },
+    "DS3": {
+      "opencode": {
+        "attempts": 5,
+        "source_in_three": 0,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 5,
+        "all_three": 5
+      },
+      "baseline": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 5,
+        "all_three": 5
+      },
+      "pi": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 5,
+        "all_three": 5
+      },
+      "orch": {
+        "attempts": 5,
+        "source_in_three": 4,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 5,
+        "all_three": 5
+      }
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "DS1",
+        1,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "2eafea02dbe8fe41d7c7b2b324db8797deeec868ec3700d1cff250a82d25812c",
+      "sensitivity_receipt": "57dd9de5c896ffb85b4d21ed488b49518477e496d099041b6806ab5d0f5f93ee"
+    },
+    {
+      "order": [
+        "DS1",
+        1,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "8b908b291b05b9caaa9754e7fb58f4b1cd234529085d0d2fd432839f946565cb",
+      "sensitivity_receipt": "8c56abe297ac325217c6edf06fb649042248b4ffb597caa31594319207a03696"
+    },
+    {
+      "order": [
+        "DS1",
+        1,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "b7f56ebecfe5bc400d64d4be2d067235e3e4baaa12b1993a8b1292104fd38dba",
+      "sensitivity_receipt": "81f1e9603366ebc4cb2d9462eca08b6c02d3fc157b1236e3f9b3a9cb617ed7f4"
+    },
+    {
+      "order": [
+        "DS1",
+        1,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "4c3b9f0647fa0eb89116cdeec0c01cd56b2891e0099f139e9c5fede50ca5eb66",
+      "sensitivity_receipt": "6c555f73b295fab66f3706360fa7e994850782950ffd8476184abcc6f04c0a82"
+    },
+    {
+      "order": [
+        "DS1",
+        2,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "4308c6099a9a916db6ea969f6cb36802d296cb27ae81b1706a8802f3c300a7a4",
+      "sensitivity_receipt": "327c9207a65f5bc6320235fe18f7944993688c60e0f375176c7eead5eba32d6b"
+    },
+    {
+      "order": [
+        "DS1",
+        2,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "f9c33557f3b1677311214ae34bcc52da1078f0376e22225ae41fd6a9f8e36fb6",
+      "sensitivity_receipt": "b14c7decc3bd30f5aa8979cf1c17c5f00d6ccc83861b9d78448d3b0903d5eecb"
+    },
+    {
+      "order": [
+        "DS1",
+        2,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "ec3cd7d2b86b0d3309380daf27c6bf1b2b7547c36841b64b762aa7174dbe5f9c",
+      "sensitivity_receipt": "b0c9154bf08a49842fc4c67aa5e98ec6724071be0ecbda62a36feb8f296ccfd3"
+    },
+    {
+      "order": [
+        "DS1",
+        2,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "66268074681228b014c8c13c740a44a77a2e538950107a730c3beee51dfeac0a",
+      "sensitivity_receipt": "e9b5b3d9f6547cdafb5c7302d13019922446aaa8ed2180f5c0c720979d2e1544"
+    },
+    {
+      "order": [
+        "DS1",
+        3,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "b535e23887143d82a9405a72bbb07d82fb9571cbb175b8a315684a773ce8422e",
+      "sensitivity_receipt": "7833dd3e6fa6de81b6d9a37a12043918cb96c0d741f711b4fb69995ff6a412a8"
+    },
+    {
+      "order": [
+        "DS1",
+        3,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "791f1255df4712513b4451302cf96b0ab6ddbffd50320d3312a25ad59e02fa95",
+      "sensitivity_receipt": "88e45ffb3d4c805593164537e1b0c290c10a282b02a2316105d2c2e5d81e4bcc"
+    },
+    {
+      "order": [
+        "DS1",
+        3,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "cdf89d9dab2cd0533c3eab88acfe93d2936699476ee8f580a1e0a50f1b8c37be",
+      "sensitivity_receipt": "f72137a1c17be6350d32638ab18852cb9520ed96106d9db56ee486fe7cb8c755"
+    },
+    {
+      "order": [
+        "DS1",
+        3,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "fc8401a27136a2eaad5852ecb718adbd29a2ce99f7277e14bbe7a01306e2c319",
+      "sensitivity_receipt": "bb3149329c93828566280e49e2f4efecaadd7cf8d1ae9905219e956452968d8a"
+    },
+    {
+      "order": [
+        "DS1",
+        4,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "a74844c7e8fc6eca13656d8984d17f11fdebc435370b43fe6cb62b84de085127",
+      "sensitivity_receipt": "5b23dbfc25bb14bd7ee86b5f8056c3f7c8f3722db813f8ae769ebe47e2ac0d92"
+    },
+    {
+      "order": [
+        "DS1",
+        4,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "19afdad1ba91d1978157944fd23831ec888b350830ae1a17f6a1294c83fff2e4",
+      "sensitivity_receipt": "3decd4d548837f96ccba38330a804ac0e778d029fcba139ea6b87e036f571f85"
+    },
+    {
+      "order": [
+        "DS1",
+        4,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "d8d2b1da921e39ab178d21f3e10d5dd6bc2592292d67122e969d24d0536288b0",
+      "sensitivity_receipt": "8458bf8ad20667c06eed4208e1e88465dfc4b5aeaadc2ff37cc16a6b08fac355"
+    },
+    {
+      "order": [
+        "DS1",
+        4,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "4450f138bf561ad8ea97fe072f559835283bdd462648875f7f774a870ca8e5e9",
+      "sensitivity_receipt": "bb1e1145f3b1e4985f36bbb590de711e9efd44c0f8eed7d80e5becd2f3f1fe67"
+    },
+    {
+      "order": [
+        "DS1",
+        5,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "2de66ca9664b10dd8f587b205423217cc2aef096b22cc5631e85737f1b1bbce5",
+      "sensitivity_receipt": "104bd7c10e27a612176a0f829a7278c2c1ea91379b8c062103ce0e056b213133"
+    },
+    {
+      "order": [
+        "DS1",
+        5,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "7cb1557b32b43c88435835b16fa2a4f45168d0e862e547d86f5b1276271d15b7",
+      "sensitivity_receipt": "a8accd29887e9cfb3b113b35770a41eba96b85ce2eb6d273d692695802d4c321"
+    },
+    {
+      "order": [
+        "DS1",
+        5,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "72ba6ea65255b34f659f092772157bf865412b03a0b6474849f90fdb289ec641",
+      "sensitivity_receipt": "b6c019a4a06a517749f13f342dd06e21bc56adede98caccd195714a6965ce12e"
+    },
+    {
+      "order": [
+        "DS1",
+        5,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "behavior_receipt": "51e83107ad2ef14315451c5359cec4aa17307ba3259c773a509337d1e2529363",
+      "sensitivity_receipt": "a1d1fce8148b1ac957578b27289886a90c0addfe67ba6795cabc69a16ab0bb36"
+    },
+    {
+      "order": [
+        "DS2",
+        1,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "84c968ee58d014885a41ea8d15c39209fc4c770dae9a06f15610a1ed54e41142",
+      "sensitivity_receipt": "25d2318e4e38f7b2f9639865699e3728d595c1b966630e6f16d9acfe735b288c"
+    },
+    {
+      "order": [
+        "DS2",
+        1,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "5d51fc59b5c9057d266482a6cae427100487553a95bd6da89876ba933e4b8748",
+      "sensitivity_receipt": "2a6ea76c34d07402c700508996f950dcddd9a18291f3547d4df28dcf26f69d9f"
+    },
+    {
+      "order": [
+        "DS2",
+        1,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "d524976f2b949d74f4de7f6d8b4af0470fdf13016d79eb34540476d4d6eb5cc7",
+      "sensitivity_receipt": "40e3afaac9c4bcba4c12629e032ad1386180a82bd6077d758542d14fc4888221"
+    },
+    {
+      "order": [
+        "DS2",
+        1,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "038957e16709a01986566f010b13f0d5f91b34851726eba33312386963d51b25",
+      "sensitivity_receipt": "3466026d85c945438a52a8295080de01e4ac4037ee61b8a0fa66d593e442c499"
+    },
+    {
+      "order": [
+        "DS2",
+        2,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "38a336841f1cf2179af63b33e57205e809461da20c280c0f23cfb9a14242c203",
+      "sensitivity_receipt": "a834b356145c26ff4946a246c2063b9f3629fe76a936dd385c9545a4c8dc008c"
+    },
+    {
+      "order": [
+        "DS2",
+        2,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "ca602267ec491db29f8c5c616d369bf734d05873f1b312fb761797705233e9e5",
+      "sensitivity_receipt": "1300c261d100d819f270a80d49be90cb32d078937f8e89bd39ca6e8736ebacd7"
+    },
+    {
+      "order": [
+        "DS2",
+        2,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "4a464ce4ce8f449688499fb9466bfb2a2269e45f182fc8f90e138b77c95915f3",
+      "sensitivity_receipt": "7183758a3d17162b5f886f0e750523fa91254aa2a9fe577eb92c1c3d9a5588fa"
+    },
+    {
+      "order": [
+        "DS2",
+        2,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "9ed18e26a9bb93b138bf53bfe780873a462a4011fefacfb9df06e7975b8dcfcd",
+      "sensitivity_receipt": "ff8ef4fda40eadb76e70de8e2e5fcde204bd9dcc00239cc3f8b0b7f1e11e6a74"
+    },
+    {
+      "order": [
+        "DS2",
+        3,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "e63c502cd998f538bc20e3fe42a1d911a26c7508455e7f79b8d7263c7dda9024",
+      "sensitivity_receipt": "8468d6c9af95d3b22138d05256079a918e25e29718af58e53d7d9327f93dfb3c"
+    },
+    {
+      "order": [
+        "DS2",
+        3,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "8bdf438740ef2fdfeb6a3262e86a352e778f877c4310ca185e6456b49040262f",
+      "sensitivity_receipt": "655ebc9aa784f061c6292418b06b4736057c765b91e989bfe65fdaedce9d2d43"
+    },
+    {
+      "order": [
+        "DS2",
+        3,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "b293b65cae32764adac5b50e66ffa4f56e300e6e39eeca06c7d678f21b5fa464",
+      "sensitivity_receipt": "f6cb6266a39e6e410e86264fa65a1ef6172ab44164f0b1e743c5de4b5cd357c9"
+    },
+    {
+      "order": [
+        "DS2",
+        3,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "6bc7fdc1b9a9cb3ca6fe159cae0850b13a10102760320bfe96be0fe6ac424b75",
+      "sensitivity_receipt": "518e94d67daec78c39247d8d082eac1e8922605acf6a302f78cf1c556c5f2fb6"
+    },
+    {
+      "order": [
+        "DS2",
+        4,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "bc88fddf23c3419a0de0d61c38c8b512e5597e54f083ead6973c9d5f5bc7a0a9",
+      "sensitivity_receipt": "37589143bf12b2f18a664e7d29ab68ce294ccc581567224af946e546495ac7cb"
+    },
+    {
+      "order": [
+        "DS2",
+        4,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "c2e840a43e5573ee9fdbfd03401921b1647d486eda35747b59b3f66fb6b5d97b",
+      "sensitivity_receipt": "64010488bbd0c183eea25313999ab5650ad811b269393646c0ee5f48e1a38f26"
+    },
+    {
+      "order": [
+        "DS2",
+        4,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "dbb78332ed845ebbad526e95ba19f18d1466ab8503bdb609c08069e2ebc8f133",
+      "sensitivity_receipt": "610b9f3314883e48373547f7c93dbd44c7a4b7ec2182c4d50c681a11a4e059b5"
+    },
+    {
+      "order": [
+        "DS2",
+        4,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "d7bd6666622d670cf8c54e184d409262824b5c7980e0661c5750aeaaad4ec8f6",
+      "sensitivity_receipt": "cf13d48352ec173d6ac590db5ba3470da834a644edd76078c7357fd6a745296b"
+    },
+    {
+      "order": [
+        "DS2",
+        5,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "a4c07ab0161bc00ef5c992ec3c929750049201f79fd451e488aaf1bef6a2a968",
+      "sensitivity_receipt": "394078df27fc6e47d2c850c3786e80eae3d77e5dc8da2114c0ffb58e0c108ace"
+    },
+    {
+      "order": [
+        "DS2",
+        5,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "90381fa964d5c04b29a121663ad343319a723a6a56ecd87ba827f882b9361219",
+      "sensitivity_receipt": "0f75a317275816500426ce43bd4a222677a8d197f4dd1e8229f1c412d6033678"
+    },
+    {
+      "order": [
+        "DS2",
+        5,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "6cc513c53ea08792edfa60db9f4c5ee4a72b9bda679654fdac0bdc4e7f1a5f88",
+      "sensitivity_receipt": "8d8513aae82ba144cd95533972d5673a22baf4d702d44b778cee8b5a5fb75686"
+    },
+    {
+      "order": [
+        "DS2",
+        5,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "c71638a9aa32970a4b44ccc52e5faad1de09b477b48b8381f2a5363224d99c57",
+      "sensitivity_receipt": "d882045425e310b5b1a50c0b3de134386a8785252143402804d717867c26b000"
+    },
+    {
+      "order": [
+        "DS3",
+        1,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "71f60a7e36715c6be95beaaec6c7d64a67a15115ebb174ff82fdbf9c8d31204d",
+      "sensitivity_receipt": "21ebf7486bac925268c68a801d18dfeb14a27c3b1324e72c7b9a265de8c4208f"
+    },
+    {
+      "order": [
+        "DS3",
+        1,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "d6b7d8e704d9aeaf1e5551096209110f158c352b49c02eae8d9a084726bc4a97",
+      "sensitivity_receipt": "eb0c95508e0cf673e81b720606a43b7710e7cab1e05f8b6e4d6fe920ae956d4b"
+    },
+    {
+      "order": [
+        "DS3",
+        1,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "017a883aca342b6aea88ecf553ba1b32f4033685963bebba7d50df7ea516d3f8",
+      "sensitivity_receipt": "fc94c762273d6c9b24e691de7867fc3cbf02a5ef44fd1ce0a2d8082b35cd88db"
+    },
+    {
+      "order": [
+        "DS3",
+        1,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "387615cd00ace964121539c187c3eff6b4d3f0eb71f7a457f1060fe001811da0",
+      "sensitivity_receipt": "963fe04ef541f4cabd768f26ebfc26075e106f96c43d3d460fb3b3b1a67fcbc9"
+    },
+    {
+      "order": [
+        "DS3",
+        2,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "027cd543afc50f211e31b80d0dac17107b06cd4197fc1e175d94fb9ce64115fd",
+      "sensitivity_receipt": "507fef46a06ea8c822fab7324c7ea095c6eb8ab78c81d23e0f82cbbb7d540604"
+    },
+    {
+      "order": [
+        "DS3",
+        2,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "eb800cc7c1a16d9953166fbcbcd122f1bd2aee15e19a4f3795236c3577fd94d8",
+      "sensitivity_receipt": "205a0b24468aaea68821185095f3ac6820899675c03bf3dc9c39a63ddadaafd4"
+    },
+    {
+      "order": [
+        "DS3",
+        2,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "3bc10404ff7f1702f6541fbebfcb0160b5c57a6586fd6b2bf6f6d5b493f049ba",
+      "sensitivity_receipt": "b126e16239d23eb0fef28fd7e62c8a28291da4f7fc4e8405c1ac3108777f9376"
+    },
+    {
+      "order": [
+        "DS3",
+        2,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "9d90fc250857f0abe9bbcb74764792168578bea72b7203b46af4b47b7a2a9338",
+      "sensitivity_receipt": "0474a0f136eb9be1f02feeb5d29e10f42d13e1a166e12ae4e63fbbd6a0f7d63a"
+    },
+    {
+      "order": [
+        "DS3",
+        3,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "08fb08c257469b2c6a2153a9946b58feb5cb5ab096f865b6cfc87296821f69fe",
+      "sensitivity_receipt": "91ae0bbb6b922e335fb49897d392804511faa3c360a77df05cf33abae1048d2b"
+    },
+    {
+      "order": [
+        "DS3",
+        3,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "8bf71ef9995379d66be4f15d60256833d0fb6d583f88c44a5b0acf62ad8f261b",
+      "sensitivity_receipt": "79acc6c813d40c85526b84fdb4eb18f610ca025102810fb32836f25b9e626d25"
+    },
+    {
+      "order": [
+        "DS3",
+        3,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "83ca316fe41a38dd6f48ea4b3e64235a7827fbd3ab07a3ec3631f55dc754541e",
+      "sensitivity_receipt": "b94615a27cef145163d7f0b842bdbaf183ab3ef475e2532159abe18b40a75cb7"
+    },
+    {
+      "order": [
+        "DS3",
+        3,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "9061c6818d58a92b4c54b126f002b1a3925f2c8540ce9a19d8bea796f1d3bda7",
+      "sensitivity_receipt": "fd62a1616f5072650e9b9de550bea328522902acf9dac3fe93465f2f3d2f4933"
+    },
+    {
+      "order": [
+        "DS3",
+        4,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "507d641fc1e79ee15a42f7cd90932f7241d29e1b6c0a5023c15dc4a987f10aaa",
+      "sensitivity_receipt": "c586085c4f14677101594b3f50eddb9e0736d7cf051c75848fc53a4a15cced95"
+    },
+    {
+      "order": [
+        "DS3",
+        4,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "7a244db24303a03bd9796b263f0e0aeaf188e83a872bf474db321c358c597495",
+      "sensitivity_receipt": "594f14d9c9ffe6022cd3ce42175c52dd0c282f069298211ac72f93ba894bb667"
+    },
+    {
+      "order": [
+        "DS3",
+        4,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "aa41b78e057b5cd4880708ea056ede13fe4760b632862a1b6dc7785eae9a505f",
+      "sensitivity_receipt": "296d8bf93916acff529c93ffe5780dbe65bfa24e7d5b6c879f71fc9190c49ebd"
+    },
+    {
+      "order": [
+        "DS3",
+        4,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "284ae54486859f8dcb13e427f5f96193316c660a81b68e27999bb0b743aa8e60",
+      "sensitivity_receipt": "33a785adf1731557e37cedfcb1f175ab25264963b11fc75d849dc1d7dc181fb8"
+    },
+    {
+      "order": [
+        "DS3",
+        5,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "b14d4a5fdd8b65ecc33999608ce123129512dbd64766bfc6bb7a2aad6f77c060",
+      "sensitivity_receipt": "185c149585c8e659b11a68459af077b2c98c477fad166a0951e7f118d53b85f7"
+    },
+    {
+      "order": [
+        "DS3",
+        5,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "bf3b18c481d015d2f6ffac7cbb83ad8136bde6ec11ef29e52ac9fe89f7f4945c",
+      "sensitivity_receipt": "689a957f5c888acd3075e55853de904b6731ba2e1986e73a666a166ba2cd5cb3"
+    },
+    {
+      "order": [
+        "DS3",
+        5,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "71e8b9a44da36a75688fb12770db150c96a5981619227b1f3fbecdde2670f3e5",
+      "sensitivity_receipt": "f4ad234ca1e2530ac5171eeed9802446765449c91a69eb0468f5be37cd93d452"
+    },
+    {
+      "order": [
+        "DS3",
+        5,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "behavior_receipt": "50f5fa975b4d6c509213a2dd0b8321dba78b47e11d3ee2dd9589b36b5ff367af",
+      "sensitivity_receipt": "70e49d7386c8fcfba97bd782e493ea7b2e225d116b353fba43ff36ce39957ded"
+    }
+  ]
+}

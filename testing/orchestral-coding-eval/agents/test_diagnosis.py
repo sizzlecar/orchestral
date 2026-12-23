@@ -12,6 +12,7 @@ from diagnosis_checks import CHECKS, verify
 from diagnosis_original import observe
 from diagnosis_review import check_extra_paths
 from diagnosis_sensitivity import clean_root, isolate, outcomes
+from diagnosis_transfer import detection
 from exercises import practice, save, sha
 from patch_retained import verdict
 from redraft_study import PANELS, ROSTER, schedule
@@ -55,6 +56,36 @@ class DiagnosisTests(unittest.TestCase):
                     self.assertNotIn("submitted_fix", text)
             self.assertIn(retained, original.read_text())
             self.assertIn(retained, submitted.read_text())
+
+    def test_detection_requires_clean_reference_and_corresponding_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pair = {}
+            for condition, success in [("reference", True), ("fault", False)]:
+                log = root / f"{condition}.log"
+                state = "ok" if success else "FAILED"
+                log.write_text(
+                    f"test check ... {state}\ntest result: {state}. "
+                    f"{int(success)} passed; {int(not success)} failed; 0 ignored;\n"
+                )
+                pair[condition] = {
+                    "log": sha(log),
+                    "exit": 0 if success else 101,
+                    "names": ["check"],
+                    "failed": [] if success else ["check"],
+                }
+            pair["detected"] = True
+            self.assertTrue(detection(root, pair, ["check"]))
+            with self.assertRaises(ValueError):
+                detection(root, pair, ["different"])
+            pair["reference"] = pair["fault"]
+            with self.assertRaises(ValueError):
+                detection(root, pair, ["check"])
+            (root / "reference.log").write_bytes((root / "fault.log").read_bytes())
+            with self.assertRaises(ValueError):
+                detection(root, pair, ["check"])
+            pair["detected"] = False
+            self.assertFalse(detection(root, pair, ["check"]))
 
     def test_sensitivity_rejects_missing_duplicate_or_inconsistent_execution(self):
         failed = (
