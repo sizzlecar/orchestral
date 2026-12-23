@@ -80,6 +80,9 @@ mod cancellation_race;
 #[path = "generic_agent/output_recovery.rs"]
 mod output_recovery;
 
+#[path = "generic_agent/model_panic.rs"]
+mod model_panic;
+
 struct ScriptedModel;
 
 struct BlockingModel;
@@ -8448,7 +8451,8 @@ async fn explicit_run_tool_call_limit_still_stops_at_the_exact_boundary() {
         )));
 }
 
-#[tokio::test]
+// Keep the simulated tool delay and deadline ordered under scheduler load.
+#[tokio::test(start_paused = true)]
 async fn non_fatal_tool_errors_are_structured_and_the_model_can_use_a_fallback_tool() {
     let cases = [
         (
@@ -8612,10 +8616,13 @@ async fn run_non_fatal_tool_case(
         )
         .await
         .expect("Run starts");
-    let view = controller
-        .wait_for_terminal(&execution.run_id)
-        .await
-        .expect("model continues after the non-fatal Tool observation");
+    let view = tokio::time::timeout(
+        std::time::Duration::from_secs(5),
+        controller.wait_for_terminal(&execution.run_id),
+    )
+    .await
+    .unwrap_or_else(|_| panic!("Run did not close after {suffix}"))
+    .expect("model continues after the non-fatal Tool observation");
 
     assert_eq!(view.state.status(), AgentRunStatus::Delivered);
     assert_eq!(unstable.calls.load(Ordering::SeqCst), 1);

@@ -86,7 +86,11 @@ pub(super) async fn start_model_with_retry(
             max_attempts: u64::from(max_retries) + 1,
         };
         let result = with_wait_notice(
-            inner.backend.start(request.clone(), attempt_cancellation),
+            crate::model_stream::open(
+                inner.backend.as_ref(),
+                request.clone(),
+                attempt_cancellation,
+            ),
             |elapsed| report_model_wait(inner, run, "response", elapsed, timing),
         )
         .await;

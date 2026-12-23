@@ -11,6 +11,7 @@ pub mod exec_process;
 pub mod generic_agent;
 pub mod generic_agent_checkpoint;
 mod in_memory_blob;
+mod model_stream;
 mod process_output;
 pub mod pty_process;
 pub mod session_context;

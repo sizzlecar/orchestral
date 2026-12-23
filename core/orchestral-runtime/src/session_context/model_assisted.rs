@@ -286,9 +286,7 @@ impl ModelAssistedSessionSummarizer {
         let request_id = request.request_id.clone();
         let mut latest_usage = None;
         let collect = async {
-            let mut stream = self
-                .backend
-                .start(request, child_token)
+            let mut stream = crate::model_stream::open(self.backend.as_ref(), request, child_token)
                 .await
                 .map_err(|_| "model_backend_error")?;
             let mut text = String::new();
