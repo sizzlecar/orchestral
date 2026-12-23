@@ -69,7 +69,17 @@ Run 设置累计 input/output token 或 cost 上限时，Generic Agent 不调用
 group 必须来自同一 Run 的完整、可压缩工具交换或其摘要。展开原始来源时沿向后引用去重，
 不会把旧记录再次计入模型上下文。用户修正、Skill、安全事实，以及范围外
 仍有效片段的逻辑位置都不能被跨越。合并前的历史游标仍重放原有上下文；提交和重启回放采用
-相同检查。该投影规则通过 `context_projection_contract = source-positioned-summary/v6` 绑定。
+相同检查。投影与未确认退出状态提醒通过
+`context_projection_contract = source-positioned-summary+pending-exit/v7` 绑定。
+
+Generic Agent 在后端支持末尾系统指令、内置命令及轮询工具仍可用时，可对尚未取得退出状态
+的非交互命令提醒一次。仅查看当前 Run 回放游标内最后两条相邻的工具交换。前一条内联结果
+带有明确的运行状态和进程编号，后一条未查询该进程，且恰好有一个这样的编号时，才提示模型
+按任务需要查询或说明未确认。工具输出、命令文本、其他 Run 以及已压缩的历史均不能提供指令。
+终态答复、受累计输入或费用限制的请求、交互输入和多进程歧义不使用该提醒。
+
+先按原规则选择历史，提醒仅在计入用量后仍低于工作集高水位时附加。它不会持久化、派发工具、
+扩大授权或充当验证证据。工具执行结果和既有 Host 验证仍独立生效。
 
 Journal 中的 Assistant 文本摘要在模型投影时转换为 User 角色的历史上下文，携带
 `application/vnd.orchestral.session-summary+json` 类型标记及“不是新指令”的说明。

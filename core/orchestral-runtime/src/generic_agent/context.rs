@@ -2,6 +2,24 @@ use super::*;
 use crate::session_context::observed_prefix::ObservedPrefixAnchor;
 use std::borrow::Cow;
 
+fn supports_process_reminders(inner: &GenericInner, definitions: &[ModelToolDefinition]) -> bool {
+    let Some(tools) = inner.tools.as_ref() else {
+        return false;
+    };
+    [
+        ("exec_command", crate::tools::EXEC_COMMAND_ID),
+        ("write_stdin", crate::tools::WRITE_STDIN_ID),
+    ]
+    .into_iter()
+    .all(|(name, id)| {
+        definitions.iter().any(|tool| tool.name == name)
+            && matches!(
+                tools.runtime.resolve_tool_id(name),
+                Ok(Some(actual)) if actual.as_str() == id
+            )
+    })
+}
+
 /// A visible-length target, never a change to the provider or Run budget.
 /// The actual text length is observable even when a provider charges for
 /// reasoning and text together. Do not include the draft or opaque state.
@@ -291,6 +309,9 @@ pub(super) async fn project_model_context(
     let mut previous_watermark = None;
     let mut history_compactions = 0;
     let mut tried_smaller_reserve = false;
+    let process_reminders = budget.final_instruction.is_none()
+        && inner.backend.descriptor().supports_tool_suppression()
+        && supports_process_reminders(inner, model_definitions);
     loop {
         let policy = if request.run.spec.limits.max_input_tokens.is_some()
             || request.run.spec.limits.max_cost.is_some()
@@ -299,11 +320,20 @@ pub(super) async fn project_model_context(
         } else {
             crate::session_context::ContextTokenPolicy::Planning
         };
+        let projection_request = make_request(reserved_output_tokens, active_input_limit);
+        let reminder_limit = (process_reminders
+            && policy == crate::session_context::ContextTokenPolicy::Planning)
+            .then(|| {
+                working_set_watermarks(
+                    projection_request
+                        .max_context_tokens
+                        .saturating_sub(reserved_output_tokens),
+                    inner.config.compaction_working_set_tokens,
+                )
+                .0
+            });
         match context_engine
-            .project_with_policy(
-                make_request(reserved_output_tokens, active_input_limit),
-                policy,
-            )
+            .project_with_process_reminder(projection_request, policy, reminder_limit)
             .await
         {
             Ok(mut projection) => {

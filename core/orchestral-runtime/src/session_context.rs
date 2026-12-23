@@ -5,6 +5,7 @@ mod live_source;
 mod model_assisted;
 pub(crate) use model_assisted::collect_summary_usage;
 pub mod observed_prefix;
+mod pending_exit;
 mod placement;
 mod pressure;
 mod repeated_reads;
@@ -186,6 +187,16 @@ impl AgentSessionContextEngine {
         request: SessionContextRequest,
         policy: ContextTokenPolicy,
     ) -> Result<SessionContextProjection, SessionContextError> {
+        self.project_with_process_reminder(request, policy, None)
+            .await
+    }
+
+    pub(crate) async fn project_with_process_reminder(
+        &self,
+        request: SessionContextRequest,
+        policy: ContextTokenPolicy,
+        reminder_limit: Option<u64>,
+    ) -> Result<SessionContextProjection, SessionContextError> {
         validate_context_request(&request)?;
         let records = self.journal.load_session(&request.session_id).await?;
         validate_session_trace(&request.session_id, &records)?;
@@ -303,7 +314,20 @@ impl AgentSessionContextEngine {
                 summary_budget_exhausted = true;
             }
         }
-        let messages = self.assemble(&request, &groups, &selected);
+        let mut messages = self.assemble(&request, &groups, &selected);
+        // An optional reminder cannot displace history or trigger compaction.
+        // Use only the records inside the replay cursor, never live process state.
+        if let Some(limit) = reminder_limit.filter(|_| self.trailing_system.is_none()) {
+            if let Some(text) = pending_exit::reminder(records, &request.current_run_id) {
+                messages.push(ModelMessage::text(ModelRole::System, text));
+                if !self
+                    .context_input_tokens(&messages, &request.tools, policy)
+                    .is_ok_and(|tokens| tokens < limit.min(input_budget))
+                {
+                    messages.pop();
+                }
+            }
+        }
         let used_input_tokens = self.count_request_input(&messages, &request.tools)?;
         let context_estimate = if policy == ContextTokenPolicy::Planning {
             let estimate = self
