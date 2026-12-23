@@ -424,6 +424,72 @@ async fn process_supervisor_publishes_one_terminal_transition_when_close_races_e
 
 #[cfg(unix)]
 #[tokio::test]
+async fn polling_split_utf8_preserves_the_final_text_and_exit_status() {
+    use orchestral_runtime::{ExecWaitMode, ExecWaitOptions};
+
+    let manager = ProcessSupervisor::new(4096).unwrap();
+    let run = RunId::new("split-stream");
+    for tty in [false, true] {
+        let session = manager
+            .spawn(ExecSpawnSpec {
+                run_id: run.clone(),
+                program: std::fs::canonicalize("/bin/sh")
+                    .unwrap()
+                    .to_string_lossy()
+                    .into_owned(),
+                args: vec![
+                    "-c".into(),
+                    concat!(
+                        "if test -t 0; then stty -echo || exit 2; fi; ",
+                        r"printf 'ready:\351\224'; read reply || exit 3; printf '\231'; exit 7",
+                    )
+                    .into(),
+                ],
+                cwd: std::fs::canonicalize(".").unwrap(),
+                environment: BTreeMap::from([("PATH".into(), "/usr/bin:/bin".into())]),
+                tty,
+                backend_starts_new_session: false,
+                operation: test_operation("read one character across observations"),
+            })
+            .await
+            .unwrap();
+        let options = |mode| ExecWaitOptions {
+            mode,
+            duration: Duration::from_secs(5),
+            yield_requested: CancellationToken::new(),
+        };
+        let cancellation = CancellationToken::new();
+        let first = manager
+            .write_and_poll_with_options(
+                &run,
+                session,
+                None,
+                options(ExecWaitMode::Output),
+                &cancellation,
+            )
+            .await
+            .unwrap();
+        assert!(first.alive && first.exit_code.is_none(), "{first:?}");
+        assert_eq!(first.stdout, "ready:");
+        let last = manager
+            .write_and_poll_with_options(
+                &run,
+                session,
+                Some("finish\n"),
+                options(ExecWaitMode::Completion),
+                &cancellation,
+            )
+            .await
+            .unwrap();
+        assert_eq!(last.stdout, "错");
+        assert_eq!(last.exit_code, Some(7));
+        assert!(!last.alive);
+        assert_eq!(first.dropped_bytes + last.dropped_bytes, 0);
+    }
+}
+
+#[cfg(unix)]
+#[tokio::test]
 async fn process_supervisor_observes_pty_exit_without_a_write_stdin_poll() {
     let manager = ProcessSupervisor::new(16 * 1024).unwrap();
     let mut events = manager.subscribe();

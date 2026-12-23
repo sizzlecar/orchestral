@@ -5,6 +5,34 @@ use std::task::{Context, Poll};
 use tokio::io::ReadBuf;
 use tokio::sync::oneshot;
 
+#[test]
+fn live_polls_preserve_utf8_crossing_the_read_boundary() {
+    let stream = SharedOutput::new(64);
+    let bytes = "错😀".as_bytes();
+    stream.push(&bytes[..2]);
+    assert!(!stream.snapshot().unwrap().2);
+    assert_eq!(stream.drain().unwrap(), (String::new(), 0));
+    stream.push(&bytes[2..4]);
+    assert_eq!(stream.drain().unwrap(), ("错".into(), 0));
+    stream.push(&bytes[4..]);
+    stream.close();
+    assert_eq!(stream.drain().unwrap(), ("😀".into(), 0));
+}
+
+#[test]
+fn incomplete_utf8_is_flushed_at_eof_and_counts_towards_the_buffer_limit() {
+    let stream = SharedOutput::new(3);
+    stream.push(&[0xf0, 0x9f, 0x98]);
+    assert_eq!(stream.drain().unwrap(), (String::new(), 0));
+    stream.push(b"end");
+    assert_eq!(stream.drain().unwrap(), ("end".into(), 3));
+    stream.push(&[0xf0, 0x9f]);
+    stream.close();
+    assert!(stream.snapshot().unwrap().2);
+    assert_eq!(stream.drain().unwrap(), ("�".into(), 0));
+    assert_eq!(stream.drain().unwrap(), (String::new(), 0));
+}
+
 /// Bytes already owned by a pipe reader whose scheduling is deliberately held
 /// until after the process-exit observation. No wall-clock race is needed.
 struct GatedReader {

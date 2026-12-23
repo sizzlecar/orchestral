@@ -193,7 +193,8 @@ impl SharedOutput {
             .state
             .lock()
             .map_err(|_| ExecProcessError::Unavailable)?;
-        Ok((state.generation, state.closed, !state.bytes.is_empty()))
+        let ready = crate::process_output::readable_len(&state.bytes, state.closed) != 0;
+        Ok((state.generation, state.closed, ready))
     }
 
     fn tail_lines(&self) -> Result<Vec<String>, ExecProcessError> {
@@ -224,7 +225,8 @@ impl SharedOutput {
             .state
             .lock()
             .map_err(|_| ExecProcessError::Unavailable)?;
-        let raw = state.bytes.drain(..).collect::<Vec<_>>();
+        let ready = crate::process_output::readable_len(&state.bytes, state.closed);
+        let raw = state.bytes.drain(..ready).collect::<Vec<_>>();
         let dropped = std::mem::take(&mut state.dropped_bytes);
         Ok((String::from_utf8_lossy(&raw).into_owned(), dropped))
     }
