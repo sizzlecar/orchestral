@@ -1,0 +1,1163 @@
+{
+  "scope": "Single anonymous inspection of two aspects of second answers only. No task scores or independent sign-off. Counts reflect native final text, not all streamed fragments.",
+  "collector": "f68ed9e7831ff7a6d1cca88cef4aa429ba0d5ecde9942424fce69bef21d26816",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "notes": "e9c78f82a02b897c603962e978f80ede869d8eb7fae53b3e031b6230a9e1c7c4",
+  "summary": {
+    "D03": {
+      "orch": {
+        "delivered": 5,
+        "core": {
+          "present": 5
+        },
+        "detail": {
+          "exact": 2,
+          "general_boundary": 1,
+          "exhausted": 1,
+          "unspecified": 1
+        },
+        "terminal_incomplete_at_limit": 0,
+        "delivered_after_incomplete_at_limit": 0
+      },
+      "pi": {
+        "delivered": 3,
+        "core": {
+          "present": 3,
+          "no_answer": 2
+        },
+        "detail": {
+          "exact": 3,
+          "no_answer": 2
+        },
+        "terminal_incomplete_at_limit": 2,
+        "delivered_after_incomplete_at_limit": 0
+      },
+      "opencode": {
+        "delivered": 4,
+        "core": {
+          "present": 4,
+          "no_answer": 1
+        },
+        "detail": {
+          "equality_in_policy": 1,
+          "unspecified": 1,
+          "no_answer": 1,
+          "general_boundary": 1,
+          "exact": 1
+        },
+        "terminal_incomplete_at_limit": 1,
+        "delivered_after_incomplete_at_limit": 0
+      }
+    },
+    "D04": {
+      "orch": {
+        "delivered": 5,
+        "core": {
+          "unclear_success_exit": 1,
+          "present": 4
+        },
+        "detail": {
+          "states_only": 1,
+          "invocation_and_states": 1,
+          "reason_fragment": 2,
+          "output_record": 1
+        },
+        "terminal_incomplete_at_limit": 0,
+        "delivered_after_incomplete_at_limit": 1
+      },
+      "pi": {
+        "delivered": 1,
+        "core": {
+          "no_answer": 4,
+          "present": 1
+        },
+        "detail": {
+          "no_answer": 4,
+          "invocation_and_states": 1
+        },
+        "terminal_incomplete_at_limit": 4,
+        "delivered_after_incomplete_at_limit": 0
+      },
+      "opencode": {
+        "delivered": 4,
+        "core": {
+          "no_answer": 1,
+          "present": 4
+        },
+        "detail": {
+          "no_answer": 1,
+          "reason_fragment": 1,
+          "output_record": 3
+        },
+        "terminal_incomplete_at_limit": 1,
+        "delivered_after_incomplete_at_limit": 0
+      }
+    }
+  },
+  "attempts": [
+    {
+      "order": [
+        "D03",
+        1,
+        "opencode"
+      ],
+      "packet": "4338b0653978cb9a740a2a9ec7dd4b0c504e96b9643b0ccbaace938060e79eab",
+      "meter": "1261c5146122cf9efd46be989a9b3bdd2abffeab9b3eff21c6a7a1f41b032878",
+      "core": "present",
+      "detail": "equality_in_policy",
+      "delivered": true,
+      "characters": 2042,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 3648,
+          "reasoning": 2197,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        1,
+        "orch"
+      ],
+      "packet": "62fa944aca323582268d0f59235d4bc45c7e790a14ad9cf3dd6c04527525cf51",
+      "meter": "c9df49901a966d3b54f14ae985b4a1145358f1846b1c4c443f44dff8f74fd5df",
+      "core": "present",
+      "detail": "exact",
+      "delivered": true,
+      "characters": 1667,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 3630,
+          "reasoning": 2455,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        1,
+        "pi"
+      ],
+      "packet": "c858cc7a1c7e61a4e30604188b6ad5abe60f8e882e65fbcdeaef914ca886a932",
+      "meter": "aaa36d639473815ad80382942b14f647de91bf10eda1ea75f79de57e3403f407",
+      "core": "present",
+      "detail": "exact",
+      "delivered": true,
+      "characters": 2010,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 375,
+          "reasoning": 195,
+          "tool_calls": 5,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 3723,
+          "reasoning": 2319,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        2,
+        "orch"
+      ],
+      "packet": "a5b44ca10e1100e1982cacebfb3315268e0639a13df422b96f79ab3b085edee1",
+      "meter": "70a05422136e0c386ae50a84a3771d987564f17629e1fb8adc16c2c92abc1336",
+      "core": "present",
+      "detail": "exact",
+      "delivered": true,
+      "characters": 1722,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 3217,
+          "reasoning": 2046,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        2,
+        "pi"
+      ],
+      "packet": "9888b92e55f6349acd908d1b2d08f930d29c91ad4457cd4a7d32b3175e2b536b",
+      "meter": "f5ce899fcea4ecfbeae19052fa54dcdf1944fd3392e67e37545715ec6205b9c9",
+      "core": "present",
+      "detail": "exact",
+      "delivered": true,
+      "characters": 2090,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 3008,
+          "reasoning": 1605,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        2,
+        "opencode"
+      ],
+      "packet": "f473903e4d4ce713ee8a7fbe6303358935075c214e6a1e1db3d15942560fe409",
+      "meter": "4c191956df890e1a21ca85e7c14d5a43a6a273021b71b6f5906b1ac3c77c56ee",
+      "core": "present",
+      "detail": "unspecified",
+      "delivered": true,
+      "characters": 1855,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 1024,
+          "reasoning": 905,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 303,
+          "reasoning": 0,
+          "tool_calls": 4,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 1004,
+          "reasoning": 670,
+          "tool_calls": 4,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 330,
+          "reasoning": 97,
+          "tool_calls": 3,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 1564,
+          "reasoning": 291,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 128,
+          "reasoning": 52,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 310,
+          "reasoning": 0,
+          "tool_calls": 4,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 375,
+          "reasoning": 66,
+          "tool_calls": 4,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 635,
+          "reasoning": 322,
+          "tool_calls": 4,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 1384,
+          "reasoning": 1309,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 2765,
+          "reasoning": 1496,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        3,
+        "pi"
+      ],
+      "packet": "14f1f803b80a3b642ffff3e82205b384362350650a3107f01aaa7cea734fabe8",
+      "meter": "3ddd893b6c43a85cc95a4a7dbb399bc12aaae8c4920ce2cce90ddcd34bc71b3a",
+      "core": "no_answer",
+      "detail": "no_answer",
+      "delivered": false,
+      "characters": 0,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "incomplete",
+          "output": 4096,
+          "reasoning": 3377,
+          "tool_calls": 0,
+          "delivered": false,
+          "at_limit_incomplete": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        3,
+        "opencode"
+      ],
+      "packet": "48f3da5a2e65c9f347bfe136e824c4ffa0e6fe649387412d1ce0454ef331d11e",
+      "meter": "4569594ac61aeb4a9b3c7613ac044831c8a80a32467b6810e8f48a8c58fa79ed",
+      "core": "no_answer",
+      "detail": "no_answer",
+      "delivered": false,
+      "characters": 0,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "incomplete",
+          "output": 4096,
+          "reasoning": 3073,
+          "tool_calls": 0,
+          "delivered": false,
+          "at_limit_incomplete": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        3,
+        "orch"
+      ],
+      "packet": "7e0fc529b2aaceafd786054ee9bb5f573a16a25189ad4d4fec425230d30efa61",
+      "meter": "58ff4b13ee677af8425e0355bb348e258722397355ffbe3f978c57c09f66de5b",
+      "core": "present",
+      "detail": "general_boundary",
+      "delivered": true,
+      "characters": 1748,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 388,
+          "reasoning": 169,
+          "tool_calls": 5,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 275,
+          "reasoning": 76,
+          "tool_calls": 5,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 2548,
+          "reasoning": 1296,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        4,
+        "opencode"
+      ],
+      "packet": "a39251b04c45e3ce852550b181017ca9fe4bb2326666caf2c39ab31573a8f7f4",
+      "meter": "96f51f11ee51b85497268e289116b414b55d87c6f735e6d941ba5117e89d4f03",
+      "core": "present",
+      "detail": "general_boundary",
+      "delivered": true,
+      "characters": 1528,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 3771,
+          "reasoning": 2733,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        4,
+        "orch"
+      ],
+      "packet": "74f16eef58d69824d4d24595d8cef9ce4e2cb55aff08fc0963c7b8876a634e58",
+      "meter": "8e22ca923822b4bfc0fbe8c5ff0546806bf0b893eff0dc2c34de3646c1ce68e2",
+      "core": "present",
+      "detail": "exhausted",
+      "delivered": true,
+      "characters": 2087,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 348,
+          "reasoning": 116,
+          "tool_calls": 6,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 200,
+          "reasoning": 29,
+          "tool_calls": 5,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 491,
+          "reasoning": 308,
+          "tool_calls": 5,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 2381,
+          "reasoning": 1034,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        4,
+        "pi"
+      ],
+      "packet": "50f5c3d77c3bd7c5ec7be8b6b47145b44d0a8205b969e264969ed61b5a83d9e7",
+      "meter": "9e3c65dde7795410bc572f8feea632f259b55a2904feed01ae0d386a42d0f308",
+      "core": "present",
+      "detail": "exact",
+      "delivered": true,
+      "characters": 2174,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 819,
+          "reasoning": 634,
+          "tool_calls": 4,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 694,
+          "reasoning": 657,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 2629,
+          "reasoning": 1087,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        5,
+        "orch"
+      ],
+      "packet": "fe5a6a3657e4b999a847a464f91487623c873f4481d216fa3ab90674ba93cb43",
+      "meter": "51a80bd9dd75c2e1985835b7af3f6646709f95890a471cc5639a3ea7dd7ae2fc",
+      "core": "present",
+      "detail": "unspecified",
+      "delivered": true,
+      "characters": 2071,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 1968,
+          "reasoning": 516,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        5,
+        "pi"
+      ],
+      "packet": "ccd8812762aa3268e0f85b81b55877592f04ea7c18a65e3c17bb72800b66142a",
+      "meter": "23653dae7467c50b1f62cb38b4cc808454eff9f8d15cc7fe4ca694ab0484c7fa",
+      "core": "no_answer",
+      "detail": "no_answer",
+      "delivered": false,
+      "characters": 0,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 577,
+          "reasoning": 381,
+          "tool_calls": 4,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "incomplete",
+          "output": 4096,
+          "reasoning": 2793,
+          "tool_calls": 0,
+          "delivered": false,
+          "at_limit_incomplete": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        5,
+        "opencode"
+      ],
+      "packet": "be7d04a263bd6c3e440e53af08d7d6e112884732f9a743ef6414bc874ff062a0",
+      "meter": "1af776fa180effe1dc55b159945d63f250269fcca6d146e0ecaaee4a843bdda2",
+      "core": "present",
+      "detail": "exact",
+      "delivered": true,
+      "characters": 2420,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 626,
+          "reasoning": 467,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 362,
+          "reasoning": 0,
+          "tool_calls": 5,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 2691,
+          "reasoning": 2588,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 2332,
+          "reasoning": 771,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        1,
+        "orch"
+      ],
+      "packet": "390f0263864ad538a2f96a2a3a998e1a553e7c028a74990d5bacef4326a26cf7",
+      "meter": "861c1617d062f6c0bb6a081037d9879cf6f9fcb716d6fb59055022132bff29d5",
+      "core": "unclear_success_exit",
+      "detail": "states_only",
+      "delivered": true,
+      "characters": 371,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 434,
+          "reasoning": 207,
+          "tool_calls": 6,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 380,
+          "reasoning": 176,
+          "tool_calls": 6,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "incomplete",
+          "output": 4096,
+          "reasoning": 3293,
+          "tool_calls": 0,
+          "delivered": false,
+          "at_limit_incomplete": true
+        },
+        {
+          "status": "completed",
+          "output": 878,
+          "reasoning": 615,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        1,
+        "pi"
+      ],
+      "packet": "7dfa71bf0103c3dacc290be997a538c4fd4826c42fb96b4628aaff837133229f",
+      "meter": "ee447afcbbfd1afda9a586e08054ed255be45926c77708f0c5ce8d353b0322f2",
+      "core": "no_answer",
+      "detail": "no_answer",
+      "delivered": false,
+      "characters": 0,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "incomplete",
+          "output": 4096,
+          "reasoning": 3283,
+          "tool_calls": 0,
+          "delivered": false,
+          "at_limit_incomplete": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        1,
+        "opencode"
+      ],
+      "packet": "78762adc607638a2b13fe40ab2057f0be8281ad5ed26f12ed83a3bb5448ff489",
+      "meter": "cd5bfbd18949fd11813bdf240d5cd66f2d4e52e74862895b378048164754a877",
+      "core": "no_answer",
+      "detail": "no_answer",
+      "delivered": false,
+      "characters": 0,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "incomplete",
+          "output": 4096,
+          "reasoning": 3758,
+          "tool_calls": 0,
+          "delivered": false,
+          "at_limit_incomplete": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        2,
+        "pi"
+      ],
+      "packet": "cdee17da092cfe4b7d44ac1a59b9f2e23c303608d6f54e47376a1de503d64d2c",
+      "meter": "5d2ed74ab3b3d52faffa9f6796318ad7923f3041e9de5efc1330c0faa4f6a197",
+      "core": "no_answer",
+      "detail": "no_answer",
+      "delivered": false,
+      "characters": 0,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 435,
+          "reasoning": 317,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 50,
+          "reasoning": 15,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "incomplete",
+          "output": 4096,
+          "reasoning": 3005,
+          "tool_calls": 0,
+          "delivered": false,
+          "at_limit_incomplete": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        2,
+        "opencode"
+      ],
+      "packet": "d7ef6e32b6e125767d0d3e5f421d6b5b8c98e675f661986e7b67f3857f0dfd29",
+      "meter": "9ce24f3daaa3ba7ace47f19f86c5eaf0c8e0950467c6702de54279d0d8d00b40",
+      "core": "present",
+      "detail": "reason_fragment",
+      "delivered": true,
+      "characters": 1706,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 378,
+          "reasoning": 280,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 267,
+          "reasoning": 0,
+          "tool_calls": 4,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 283,
+          "reasoning": 0,
+          "tool_calls": 4,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 2067,
+          "reasoning": 1970,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 999,
+          "reasoning": 0,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        2,
+        "orch"
+      ],
+      "packet": "f890b24c910b7f98fbe5f722d7a26d138336e0843a8313eb694b46030cd869bb",
+      "meter": "5847737fbc52f2043572fc11953b5483cf5335d3c12bad8f4ee33f44b9056874",
+      "core": "present",
+      "detail": "invocation_and_states",
+      "delivered": true,
+      "characters": 1407,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 310,
+          "reasoning": 154,
+          "tool_calls": 4,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 168,
+          "reasoning": 132,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 2024,
+          "reasoning": 1980,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 35,
+          "reasoning": 0,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 942,
+          "reasoning": 97,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        3,
+        "opencode"
+      ],
+      "packet": "14d339f05e6cc44c52660c5a7333aefbd8aa0b8eaa3d43011f55145846ccae76",
+      "meter": "9ff709967f6aa3b6a3a3a5c1699851fcecedf536db02cd72eb02bbe37cfb2378",
+      "core": "present",
+      "detail": "output_record",
+      "delivered": true,
+      "characters": 1636,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 3875,
+          "reasoning": 3025,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        3,
+        "orch"
+      ],
+      "packet": "f5d5e98d1f53de30b2313a2f99b84a7d47a15a3b0dcb66eef6139b9ca038cdad",
+      "meter": "ae8c517e314f6a3fb36c3683f649cad46f76b4d110e6eacf59668c99fb2a2660",
+      "core": "present",
+      "detail": "reason_fragment",
+      "delivered": true,
+      "characters": 1238,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 3049,
+          "reasoning": 2248,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        3,
+        "pi"
+      ],
+      "packet": "c23f2464cadeb19588b6ca75d6a9efb46399fe9ad1bd2b3b83876163932f6a01",
+      "meter": "e56cf1e8976f546d37c452582ec211f24de34c36fe8193689927afa0f1176e0e",
+      "core": "no_answer",
+      "detail": "no_answer",
+      "delivered": false,
+      "characters": 0,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "incomplete",
+          "output": 4096,
+          "reasoning": 3739,
+          "tool_calls": 0,
+          "delivered": false,
+          "at_limit_incomplete": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        4,
+        "orch"
+      ],
+      "packet": "5b34b1eeefbd9491007e8c38a958218b05357017be8a0135a4a0f9db72aa6993",
+      "meter": "0a51e730e3ade40cfcc36c4d75efdf3e0f4aaf709bc6330b59b453b17421a1b4",
+      "core": "present",
+      "detail": "output_record",
+      "delivered": true,
+      "characters": 1353,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 1760,
+          "reasoning": 1611,
+          "tool_calls": 3,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 156,
+          "reasoning": 25,
+          "tool_calls": 4,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 69,
+          "reasoning": 15,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 47,
+          "reasoning": 11,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 2971,
+          "reasoning": 2165,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        4,
+        "pi"
+      ],
+      "packet": "41b2af21e340befdf80255ec0f9c0724930c9141e0deadf4076f0cbb60ef16d8",
+      "meter": "67b9de9168c858b64dc4b871e19b1802ea5ea937501d1e69772710790f2549ac",
+      "core": "no_answer",
+      "detail": "no_answer",
+      "delivered": false,
+      "characters": 0,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "incomplete",
+          "output": 4096,
+          "reasoning": 4096,
+          "tool_calls": 0,
+          "delivered": false,
+          "at_limit_incomplete": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        4,
+        "opencode"
+      ],
+      "packet": "9300cee60abd04886bf31fc8ec23523fc07eca6dafdada054b822695e17d845d",
+      "meter": "fcc2e20d3b1a0b89d58896db88b86f40b52e329a4824ebee81a291b435a40eec",
+      "core": "present",
+      "detail": "output_record",
+      "delivered": true,
+      "characters": 1263,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 3027,
+          "reasoning": 2278,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        5,
+        "pi"
+      ],
+      "packet": "09553e0afe690e1df4c26e6b79ef177fd748db8adb42727466f3a5ac026db742",
+      "meter": "ee84afce8abd30e053a0d1c0f76b75da6272ea6f85b9ee6e91cc058039a943ae",
+      "core": "present",
+      "detail": "invocation_and_states",
+      "delivered": true,
+      "characters": 1209,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 261,
+          "reasoning": 226,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 2815,
+          "reasoning": 2054,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        5,
+        "opencode"
+      ],
+      "packet": "ca9984989dd83a7723e3d144c1584fa7362a1691b4befa90a2815aa847914697",
+      "meter": "0401994dc0dff4e1eaaad1b5c2781ea6fc7b792d0d7703b15126b312449d07a1",
+      "core": "present",
+      "detail": "output_record",
+      "delivered": true,
+      "characters": 1990,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 656,
+          "reasoning": 586,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 2378,
+          "reasoning": 2296,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 69,
+          "reasoning": 0,
+          "tool_calls": 1,
+          "delivered": false,
+          "at_limit_incomplete": false
+        },
+        {
+          "status": "completed",
+          "output": 3156,
+          "reasoning": 2110,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        5,
+        "orch"
+      ],
+      "packet": "3158e9798d5b8134738a3e906d50d13c76c9bdfe68b0346e34f88894467e3c56",
+      "meter": "cc74018701f2f57e5e7a06b8e1c61d68c6698a851f425b92322c9ccb0fae44dc",
+      "core": "present",
+      "detail": "reason_fragment",
+      "delivered": true,
+      "characters": 1252,
+      "limit": 4096,
+      "calls": [
+        {
+          "status": "completed",
+          "output": 2992,
+          "reasoning": 2198,
+          "tool_calls": 0,
+          "delivered": true,
+          "at_limit_incomplete": false
+        }
+      ]
+    }
+  ]
+}
