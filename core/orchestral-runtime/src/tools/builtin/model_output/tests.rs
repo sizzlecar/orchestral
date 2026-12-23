@@ -129,7 +129,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("text-search")["contract"],
-        "orchestral.builtin-text-search-model-output/v4"
+        "orchestral.builtin-text-search-model-output/v5"
     );
     assert_eq!(
         contract("file-search")["contract"],
@@ -450,6 +450,45 @@ fn plain_text_matches_share_columns_without_losing_order_or_positions() {
     assert!(clipped.get("match_columns").is_none());
     assert_eq!(clipped["matches"][2]["preview_truncated"], true);
     assert_eq!(clipped["matches"][2]["context_before"], json!(["before"]));
+}
+
+#[test]
+fn wide_partial_search_preserves_file_boundaries_and_test_locations() {
+    let hits: Vec<_> = (0..12)
+        .map(|i| {
+            json!({
+                "path": format!("src/{i}.rs"),"line_number":i+1,"column":2,
+                "match_start_byte":3,"match_end_byte":6, "preview":"文集",
+                "preview_truncated":false, "context_before":[],"context_after":[],
+            })
+        })
+        .collect();
+    for hints in [false, true] {
+        let mut source = hits.clone();
+        if hints {
+            source[4]["nearby_test"] = json!({"name":"fixture","line_number":3});
+        }
+        let mut complete = Map::new();
+        project_text_hits(&source, &mut complete);
+        let mut partial = Map::new();
+        partial.insert("completeness".into(), json!("partial"));
+        project_text_hits(&source, &mut partial);
+        let columns = partial["file_columns"].as_array().unwrap();
+        assert_eq!(columns.len(), if hints { 3 } else { 2 });
+        assert_eq!(partial["match_columns"], complete["match_columns"]);
+        for (i, file) in partial["matches"].as_array().unwrap().iter().enumerate() {
+            assert_eq!(file.as_array().unwrap().len(), columns.len());
+            for (j, key) in columns.iter().enumerate() {
+                let field = key.as_str().unwrap();
+                let named = &complete["matches"][i][field];
+                if field == "nearby_tests" && named.is_null() {
+                    assert_eq!(file[j], json!([]));
+                } else {
+                    assert_eq!(&file[j], named);
+                }
+            }
+        }
+    }
 }
 
 #[test]

@@ -10,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 5,
-        "text-search" => 4,
+        "text-search" => 5,
         "file-read" => 2,
         _ => 1,
     };
@@ -397,23 +397,47 @@ fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
             columns.push(name);
         }
     }
+    // On broad partial pages many files contribute a single row. Share the
+    // file fields as well as the line fields, retaining full paths and spans.
+    let wide = view.get("completeness").is_some_and(|v| v == "partial")
+        && hits
+            .chunk_by(|a, b| a["path"] == b["path"])
+            .nth(7)
+            .is_some();
+    let with_tests = hits.iter().any(|hit| hit.get("nearby_test").is_some());
+    if wide {
+        let mut fields = vec!["path", "rows"];
+        if with_tests {
+            fields.push("nearby_tests");
+        }
+        view.insert("file_columns".into(), json!(fields));
+    }
     let mut groups = Vec::new();
     for group in hits.chunk_by(|a, b| a["path"] == b["path"]) {
         let rows = group
             .iter()
             .map(|hit| Value::Array(columns.iter().map(|key| hit[*key].clone()).collect()))
             .collect();
-        let mut file = Map::new();
-        file.insert("path".into(), group[0]["path"].clone());
-        file.insert("rows".into(), Value::Array(rows));
         let tests: Vec<_> = group
             .iter()
             .filter_map(|hit| hit.get("nearby_test").cloned())
             .collect();
-        if !tests.is_empty() {
-            file.insert("nearby_tests".into(), Value::Array(tests));
+        let path = group[0]["path"].clone();
+        if wide {
+            let mut file = vec![path, Value::Array(rows)];
+            if with_tests {
+                file.push(Value::Array(tests));
+            }
+            groups.push(Value::Array(file));
+        } else {
+            let mut file = Map::new();
+            file.insert("path".into(), path);
+            file.insert("rows".into(), Value::Array(rows));
+            if !tests.is_empty() {
+                file.insert("nearby_tests".into(), Value::Array(tests));
+            }
+            groups.push(Value::Object(file));
         }
-        groups.push(Value::Object(file));
     }
     view.insert("match_columns".into(), json!(columns));
     view.insert("matches".into(), Value::Array(groups));

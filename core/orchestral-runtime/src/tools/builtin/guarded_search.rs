@@ -32,6 +32,7 @@ use crate::tool_runtime::{GuardedToolExecution, GuardedToolExecutor};
 use super::support::{canonical_roots, GuardedWorkspace, GuardedWorkspaceSet, WorkspacePathError};
 
 mod test_location;
+mod text_page;
 
 const DEFAULT_FILE_SEARCH_LIMIT: usize = 100;
 const MAX_FILE_SEARCH_LIMIT: usize = 500;
@@ -376,7 +377,7 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
         tool_id: ToolId::new("orchestral/text_search/v1"),
         model_schema: ModelToolSchema {
             name: "text_search".to_owned(),
-            description: "Search workspace UTF-8 files using a Rust regex or literal. Respects .gitignore; bounded results explicitly report complete or partial output."
+            description: "Search UTF-8 files by Rust regex or literal. Respects .gitignore. Partial results sample files. Narrow the path for more hits."
                 .to_owned(),
             input_schema: json!({
                 "type": "object",
@@ -674,14 +675,21 @@ fn scan_text(
             files.push((display, entry.into_path()));
         }
     }
-    files.sort_by(|left, right| left.0.cmp(&right.0));
-
-    for (display, path) in files {
+    let mut selected = text_page::Selection::new(spec.limit);
+    for (index, (display, path)) in text_page::interleave(files, root).enumerate() {
         if cancellation.is_cancelled() {
             return BlockingSearch::Cancelled;
         }
         if started.elapsed() >= spec.limits.deadline {
             page.reasons.insert("timeout");
+            break;
+        }
+        let Some(remaining_bytes) = selected.remaining_bytes(index, page.stats.scanned_bytes)
+        else {
+            break;
+        };
+        if remaining_bytes == 0 {
+            page.reasons.insert("byte_limit");
             break;
         }
         let file = match File::open(&path) {
@@ -694,19 +702,9 @@ fn scan_text(
                 continue;
             }
         };
-        let remaining_bytes = MAX_TEXT_SCAN_BYTES.saturating_sub(page.stats.scanned_bytes);
-        if remaining_bytes == 0 {
-            page.reasons.insert("byte_limit");
-            break;
-        }
         let deadline = started + spec.limits.deadline;
         let mut reader = BoundedSearchReader::new(file, cancellation, deadline, remaining_bytes);
-        let remaining_matches = spec
-            .limit
-            .saturating_add(1)
-            .saturating_sub(page.matches.len())
-            .max(1);
-        let mut sink = TextMatchSink::new(&spec.matcher, remaining_matches, &display);
+        let mut sink = TextMatchSink::new(&spec.matcher, selected.file_limit(), &display);
         let mut searcher = SearcherBuilder::new()
             .line_number(true)
             .before_context(spec.context)
@@ -723,7 +721,9 @@ fn scan_text(
                 break;
             }
             Some(ReaderStop::ByteLimit) => {
-                page.reasons.insert("byte_limit");
+                if page.stats.scanned_bytes >= MAX_TEXT_SCAN_BYTES {
+                    page.reasons.insert("byte_limit");
+                }
                 break;
             }
             None => {}
@@ -740,17 +740,13 @@ fn scan_text(
             continue;
         }
         page.stats.searched_files = page.stats.searched_files.saturating_add(1);
-        page.matches
-            .extend(sink.into_matches(&display, spec.context));
-        if page.matches.len() > spec.limit {
-            page.reasons.insert("result_limit");
-            break;
-        }
+        selected.add(
+            index,
+            page.stats.scanned_bytes,
+            sink.into_matches(&display, spec.context),
+        );
     }
-    if page.matches.len() > spec.limit {
-        page.matches.truncate(spec.limit);
-    }
-    enforce_text_budget(&mut page, spec.limits.output_bytes);
+    selected.finish(&mut page, spec.limits.output_bytes);
     BlockingSearch::Completed(page)
 }
 

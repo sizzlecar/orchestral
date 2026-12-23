@@ -492,6 +492,7 @@ async fn replay_text_search_projection() {
             tool_id: ToolId::new("orchestral/text_search/v1"),
             arguments,
         };
+        let started = std::time::Instant::now();
         let output = completed(
             runtime
                 .invoke(
@@ -505,8 +506,67 @@ async fn replay_text_search_projection() {
                 .await,
         );
         let view = runtime.project_model_output(&invocation, &output).unwrap();
+        println!("scan {} {}", started.elapsed().as_micros(), output["stats"]);
         println!("projection {view}");
     }
+}
+
+#[tokio::test]
+async fn broad_text_search_samples_files_across_subdirectories_before_repeating_lines() {
+    let workspace = temp_workspace("broad-search");
+    for dir in ["packages/alpha", "packages/zeta"] {
+        fs::create_dir_all(workspace.join(dir)).unwrap();
+    }
+    for leaf in ["alpha/a", "alpha/b", "alpha/c", "alpha/d", "zeta/api"] {
+        fs::write(
+            workspace.join("packages").join(leaf),
+            "before\nneedle\nafter\nneedle\n",
+        )
+        .unwrap();
+    }
+    let policy = bounds(&workspace, 64 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_text_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    for (id, limit) in [("limited", 3), ("extra", 6), ("exact", 10)] {
+        let page = completed(
+            invoke(
+                &runtime,
+                policy.clone(),
+                id,
+                "orchestral/text_search/v1",
+                json!({"pattern":"needle","path":"packages","context":1,"limit":limit}),
+            )
+            .await,
+        );
+        let rows = page["matches"].as_array().unwrap();
+        assert_eq!(rows.len(), limit);
+        let paths = rows
+            .iter()
+            .map(|r| r["path"].as_str().unwrap())
+            .collect::<BTreeSet<_>>();
+        assert_eq!(paths.len(), limit.min(5));
+        assert!(paths.contains("packages/zeta/api"));
+        for hit in rows.iter().filter(|hit| hit["line_number"] == 2) {
+            assert_eq!(hit["context_before"], json!(["before"]));
+            assert_eq!(hit["context_after"], json!(["after"]));
+        }
+        if limit == 10 {
+            assert_eq!(page["completeness"], "complete");
+            assert_eq!(rows[0]["path"], "packages/alpha/a");
+            assert_eq!(rows[1]["path"], "packages/alpha/a");
+            assert_eq!(rows[9]["path"], "packages/zeta/api");
+        } else {
+            assert_eq!(page["partial_reasons"], json!(["result_limit"]));
+        }
+    }
+    fs::remove_dir_all(workspace).unwrap();
 }
 
 #[tokio::test]
