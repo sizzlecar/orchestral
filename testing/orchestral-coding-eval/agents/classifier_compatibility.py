@@ -6,11 +6,13 @@ import re
 import tempfile
 from pathlib import Path
 
+import classifier_replay
 from aggregation_probes import failures
+from diagnosis_sensitivity import clean_root
 from exercise_stage import match_registration
 from exercises import practice, save, sha, snapshot
 from patch_context_replay import digest, read
-from rust_checks import PACKAGE, Sandbox
+from rust_checks import PACKAGE
 from session import regular_file
 from verification_diagnostics import CHECK, DIGEST, FILE
 
@@ -68,8 +70,13 @@ def collect(root, registration, details, output):
             )
         ]
         rows = []
-        names = set()
-        modules = []
+        # Build dependencies at the path that Cargo will see on each replay.
+        # Move the stripped dependency tree outside the writable sandbox.
+        with clean_root(work) as staging:
+            practice.prepare(task, staging)
+            classifier_replay.prepare_dependencies(staging, initial)
+            (staging / "target").rename(work / "target")
+        named = 0
         for n, row in enumerate(source["rows"]):
             folder = root / "-".join(map(str, row["order"]))
             turn = folder / "turn-1"
@@ -91,68 +98,63 @@ def collect(root, registration, details, output):
                 raise ValueError("changed content")
             variant, tests = paired(text, computation)
             entry.update(tests=tests, source=digest(text), restored=digest(variant))
+            check = "verify::independent_test_selection"
+            names = {check, *(f"verify::tests::{t}" for t in tests)}
+            entry["logs"] = {}
+            results = {}
             for label, code in (("submitted", text), ("restored", variant)):
-                name = f"cross_{n}_{label}"
-                (work / FILE.parent / f"{name}.rs").write_text(
-                    code + "\n" + CHECK.read_text()
-                )
-                modules.append(f"#[cfg(test)] mod {name};")
-                names.update(f"{name}::tests::{t}" for t in tests)
-                names.add(f"{name}::independent_test_selection")
-        with (work / FILE.parent / "main.rs").open("a") as f:
-            f.write("\n" + "\n".join(modules) + "\n")
-        sandbox = Sandbox(work)
-        sandbox.env.update(
-            CARGO_BUILD_JOBS="1", CARGO_PROFILE_TEST_DEBUG="0", CARGO_INCREMENTAL="0"
-        )
-        code, out, err = sandbox.run(
-            "cargo",
-            "test",
-            "--offline",
-            "--locked",
-            "-p",
-            PACKAGE.name,
-            "--",
-            "cross_",
-            "--test-threads=1",
-            timeout=480,
-        )
-        log = output / "run.log"
-        log.write_text(out + "\n" + err)
-        failed = failures(code, out, names)
-        for n, (entry, row) in enumerate(zip(rows, source["rows"], strict=True)):
-            if "tests" not in entry:
-                continue
-            old_name = f"cross_{n}_submitted::independent_test_selection"
-            new_name = f"cross_{n}_restored::independent_test_selection"
+                log = output / f"{n}-{label}.log"
+                with classifier_replay.isolated(work, initial) as sandbox:
+                    (sandbox.root / FILE).write_text(code + "\n" + CHECK.read_text())
+                    rc, out, err = sandbox.run(
+                        "cargo",
+                        "test",
+                        "--offline",
+                        "--locked",
+                        "-p",
+                        PACKAGE.name,
+                        "--",
+                        "--exact",
+                        *sorted(names),
+                        "--test-threads=1",
+                        timeout=480,
+                    )
+                log.write_text(out + "\n" + err)
+                if f"Compiling {PACKAGE.name} v" not in err:
+                    raise ValueError("missing package rebuild")
+                results[label] = failures(rc, out, names)
+                entry["logs"][label] = sha(log)
+                named += len(names)
             if (
-                (old_name in failed) == row["passed"]
-                or new_name in failed
-                or any(t.startswith(f"cross_{n}_submitted::tests::") for t in failed)
+                results["submitted"] != ([] if row["passed"] else [check])
+                or check in results["restored"]
             ):
                 raise ValueError(
                     "submitted baseline mismatch or field repair insufficient"
                 )
-            entry["independent_before"] = old_name not in failed
+            entry["independent_before"] = check not in results["submitted"]
             entry["independent_after"] = True
             entry["incompatible"] = [
-                t for t in entry["tests"] if f"cross_{n}_restored::tests::{t}" in failed
+                t for t in tests if f"verify::tests::{t}" in results["restored"]
             ]
             if ORIGINAL in entry["incompatible"]:
                 raise ValueError("previous test rejects original field")
             print(
-                entry["order"], entry["independent_before"], len(entry["incompatible"])
+                entry["order"],
+                entry["independent_before"],
+                len(entry["incompatible"]),
+                flush=True,
             )
         save(
             output / "report.json",
             {
-                "scope": "Public D10, classifier only. Same tests in two modules. Only missing_tests replaced with frozen reference computation. Not a regrade.",
+                "scope": "Public D10, classifier only. Fresh workspaces, same tests. Only missing_tests replaced with frozen reference computation. Not a regrade.",
                 "driver": sha(Path(__file__)),
                 "details": sha(details),
                 "check": DIGEST,
                 "computation": digest(computation),
-                "log": sha(log),
-                "named": len(names),
+                "isolation": sha(Path(classifier_replay.__file__)),
+                "named": named,
                 "rows": rows,
             },
         )

@@ -6,11 +6,12 @@ import re
 import tempfile
 from pathlib import Path
 
+import classifier_replay
 from action_trace import EDITS, load
 from exercise_stage import match_registration
 from exercises import practice, save, sha, snapshot
 from patch_context_replay import digest, parts, read, rejected, update
-from rust_checks import PACKAGE, Sandbox
+from rust_checks import PACKAGE
 from verification_diagnostics import CHECK, DIGEST, FILE, LABELS, TEST, diagnostic
 
 
@@ -43,7 +44,8 @@ def probe(sandbox, candidate, log):
     passed = all(a == b == "true" for a, b in pairs)
     status = "ok" if passed else "FAILED"
     if (
-        len(pairs) != len(LABELS)
+        f"Compiling {PACKAGE.name} v" not in err
+        or len(pairs) != len(LABELS)
         or code != (0 if passed else 101)
         or f"test {TEST} ... {status}" not in out.splitlines()
         or "test verify::examine_selection ... ok" not in out.splitlines()
@@ -83,10 +85,7 @@ def collect(root, registration, ordered, final, output):
         broken = (work / FILE).read_text()
         if FILE.as_posix() != path or broken.count(new) != 1:
             raise ValueError("different seed")
-        sandbox = Sandbox(work)
-        sandbox.env.update(
-            CARGO_BUILD_JOBS="1", CARGO_PROFILE_TEST_DEBUG="0", CARGO_INCREMENTAL="0"
-        )
+        classifier_replay.prepare_dependencies(work, initial)
         rows = []
         for rep in range(1, 6):
             folder = root / f"D10-{rep}-orch"
@@ -134,11 +133,16 @@ def collect(root, registration, ordered, final, output):
                     not in frozen["batches"]
                 ):
                     raise ValueError("not an independently reconstructed edit")
-                row["replay"] = probe(sandbox, changed, output / f"first-{rep}.log")
+                with classifier_replay.isolated(work, initial) as sandbox:
+                    row["replay"] = probe(sandbox, changed, output / f"first-{rep}.log")
             print(row, flush=True)
             rows.append(row)
-        reference = probe(sandbox, broken.replace(new, old), output / "reference.log")
-        seed = probe(sandbox, broken, output / "seed.log")
+        with classifier_replay.isolated(work, initial) as sandbox:
+            reference = probe(
+                sandbox, broken.replace(new, old), output / "reference.log"
+            )
+        with classifier_replay.isolated(work, initial) as sandbox:
+            seed = probe(sandbox, broken, output / "seed.log")
         if (
             reference["different_missing"]
             or reference["different_failed"]
@@ -151,6 +155,7 @@ def collect(root, registration, ordered, final, output):
         {
             "scope": "Public D10 Orch. First dedicated edit only. Diagnostic production replay, not new attempts or scores.",
             "driver": sha(Path(__file__)),
+            "isolation": sha(Path(classifier_replay.__file__)),
             "registration": reg,
             "ordered": sha(ordered),
             "final": sha(final),
