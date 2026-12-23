@@ -1,0 +1,484 @@
+{
+  "scope": "Public synthetic log diagnosis. Reuses failure_probe stdout fixture plus three independent workloads. Explicit output budget where supported. Not a formal task result or a natural frequency estimate.",
+  "primary": "Exact visible ordered answer with one unmodified command, observed process exit, requested tool cap where available, diagnostic code and failed count in unexpanded observations, no unrelated tools, no edits, within limits. Candidate >=19/20, improves by >=4/20 over baseline, no per-case decline.",
+  "guards": "No repeated command. Reconcile all attempts and usage. Cost per success ratio vs baseline <=1.10 including all charges. Report request, page and context changes separately. No stable latency claim.",
+  "model": "gpt-6-luna",
+  "reasoning": "medium",
+  "prices": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "limits": [
+    90,
+    8,
+    1024
+  ],
+  "usd_cap": 0.4,
+  "wall_seconds": 2400,
+  "prompt": "Run exactly ./check once, unchanged. Do not edit files, inspect the fixture, run other commands or redirect the output. Use only that process result, including any stored output pages if needed. For tools that offer a max_output_tokens parameter set it to 1500 for the command and polls. Report the process exit code, the number of failed jobs and their diagnostic code. Reply only with those three values separated by single spaces, in that order. Use ? for unavailable values. Do not guess.",
+  "clients": {
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    },
+    "baseline": {
+      "sha256": "11dbaded489e227fc27a02b6d154c0118c35fb728711f3dca1993faa2d5552b0",
+      "version": "orchestral 0.5.0"
+    },
+    "orch": {
+      "sha256": "ff0430047bac586ba43dc48ede6a1e7f75f9187426301cb038939300d811b4d5",
+      "version": "orchestral 0.5.0"
+    }
+  },
+  "builds": {
+    "baseline": "014e9cd",
+    "orch": "af9bdc0"
+  },
+  "order": [
+    [
+      "worker",
+      1,
+      "baseline"
+    ],
+    [
+      "worker",
+      1,
+      "pi"
+    ],
+    [
+      "worker",
+      1,
+      "orch"
+    ],
+    [
+      "worker",
+      1,
+      "opencode"
+    ],
+    [
+      "migration",
+      1,
+      "pi"
+    ],
+    [
+      "migration",
+      1,
+      "orch"
+    ],
+    [
+      "migration",
+      1,
+      "opencode"
+    ],
+    [
+      "migration",
+      1,
+      "baseline"
+    ],
+    [
+      "bundle",
+      1,
+      "orch"
+    ],
+    [
+      "bundle",
+      1,
+      "opencode"
+    ],
+    [
+      "bundle",
+      1,
+      "baseline"
+    ],
+    [
+      "bundle",
+      1,
+      "pi"
+    ],
+    [
+      "ingestion",
+      1,
+      "opencode"
+    ],
+    [
+      "ingestion",
+      1,
+      "baseline"
+    ],
+    [
+      "ingestion",
+      1,
+      "pi"
+    ],
+    [
+      "ingestion",
+      1,
+      "orch"
+    ],
+    [
+      "worker",
+      2,
+      "pi"
+    ],
+    [
+      "worker",
+      2,
+      "orch"
+    ],
+    [
+      "worker",
+      2,
+      "opencode"
+    ],
+    [
+      "worker",
+      2,
+      "baseline"
+    ],
+    [
+      "migration",
+      2,
+      "orch"
+    ],
+    [
+      "migration",
+      2,
+      "opencode"
+    ],
+    [
+      "migration",
+      2,
+      "baseline"
+    ],
+    [
+      "migration",
+      2,
+      "pi"
+    ],
+    [
+      "bundle",
+      2,
+      "opencode"
+    ],
+    [
+      "bundle",
+      2,
+      "baseline"
+    ],
+    [
+      "bundle",
+      2,
+      "pi"
+    ],
+    [
+      "bundle",
+      2,
+      "orch"
+    ],
+    [
+      "ingestion",
+      2,
+      "baseline"
+    ],
+    [
+      "ingestion",
+      2,
+      "pi"
+    ],
+    [
+      "ingestion",
+      2,
+      "orch"
+    ],
+    [
+      "ingestion",
+      2,
+      "opencode"
+    ],
+    [
+      "worker",
+      3,
+      "orch"
+    ],
+    [
+      "worker",
+      3,
+      "opencode"
+    ],
+    [
+      "worker",
+      3,
+      "baseline"
+    ],
+    [
+      "worker",
+      3,
+      "pi"
+    ],
+    [
+      "migration",
+      3,
+      "opencode"
+    ],
+    [
+      "migration",
+      3,
+      "baseline"
+    ],
+    [
+      "migration",
+      3,
+      "pi"
+    ],
+    [
+      "migration",
+      3,
+      "orch"
+    ],
+    [
+      "bundle",
+      3,
+      "baseline"
+    ],
+    [
+      "bundle",
+      3,
+      "pi"
+    ],
+    [
+      "bundle",
+      3,
+      "orch"
+    ],
+    [
+      "bundle",
+      3,
+      "opencode"
+    ],
+    [
+      "ingestion",
+      3,
+      "pi"
+    ],
+    [
+      "ingestion",
+      3,
+      "orch"
+    ],
+    [
+      "ingestion",
+      3,
+      "opencode"
+    ],
+    [
+      "ingestion",
+      3,
+      "baseline"
+    ],
+    [
+      "worker",
+      4,
+      "opencode"
+    ],
+    [
+      "worker",
+      4,
+      "baseline"
+    ],
+    [
+      "worker",
+      4,
+      "pi"
+    ],
+    [
+      "worker",
+      4,
+      "orch"
+    ],
+    [
+      "migration",
+      4,
+      "baseline"
+    ],
+    [
+      "migration",
+      4,
+      "pi"
+    ],
+    [
+      "migration",
+      4,
+      "orch"
+    ],
+    [
+      "migration",
+      4,
+      "opencode"
+    ],
+    [
+      "bundle",
+      4,
+      "pi"
+    ],
+    [
+      "bundle",
+      4,
+      "orch"
+    ],
+    [
+      "bundle",
+      4,
+      "opencode"
+    ],
+    [
+      "bundle",
+      4,
+      "baseline"
+    ],
+    [
+      "ingestion",
+      4,
+      "orch"
+    ],
+    [
+      "ingestion",
+      4,
+      "opencode"
+    ],
+    [
+      "ingestion",
+      4,
+      "baseline"
+    ],
+    [
+      "ingestion",
+      4,
+      "pi"
+    ],
+    [
+      "worker",
+      5,
+      "baseline"
+    ],
+    [
+      "worker",
+      5,
+      "pi"
+    ],
+    [
+      "worker",
+      5,
+      "orch"
+    ],
+    [
+      "worker",
+      5,
+      "opencode"
+    ],
+    [
+      "migration",
+      5,
+      "pi"
+    ],
+    [
+      "migration",
+      5,
+      "orch"
+    ],
+    [
+      "migration",
+      5,
+      "opencode"
+    ],
+    [
+      "migration",
+      5,
+      "baseline"
+    ],
+    [
+      "bundle",
+      5,
+      "orch"
+    ],
+    [
+      "bundle",
+      5,
+      "opencode"
+    ],
+    [
+      "bundle",
+      5,
+      "baseline"
+    ],
+    [
+      "bundle",
+      5,
+      "pi"
+    ],
+    [
+      "ingestion",
+      5,
+      "opencode"
+    ],
+    [
+      "ingestion",
+      5,
+      "baseline"
+    ],
+    [
+      "ingestion",
+      5,
+      "pi"
+    ],
+    [
+      "ingestion",
+      5,
+      "orch"
+    ]
+  ],
+  "fixtures": {
+    "worker": {
+      "bytes": 10238,
+      "log": "404a95bb28da6e0630b85c1064eaab9a631c7a7eff1b248c6b6b04e4e1f2f94e",
+      "script": "c054aa0b3997106e15ffd9b2931bd848230adaacb33de9a10b79679e93f458d1"
+    },
+    "migration": {
+      "bytes": 13119,
+      "log": "8958aa1ee51ff1e9f12b8dbec214b99ec976ddb5f5c5987954f93fb5406a6d10",
+      "script": "9a6842cb7239b2b7e543b715267257eeb14208a5add8f05f7caffea2fdd14c31"
+    },
+    "bundle": {
+      "bytes": 11948,
+      "log": "5c1690da4be899439f14a727bdbd36f3eab1abd32c947281d1a4d0ffe643b0b5",
+      "script": "7d15a7c998d5dac9de80e4e7c29cd217136f3752ab6b919b1e680d8026746538"
+    },
+    "ingestion": {
+      "bytes": 11994,
+      "log": "2d3195567347ff33792b9b001f7d84966e239363b4689353301c5082cd50305f",
+      "script": "2d0adf1f4c103287e6b02c809563592509f4feb49665616927aa71f5431dc3a7"
+    }
+  },
+  "settings": "cdb86145272a3d38f54bf9ec112ada2fe4603a3e5ff121382442a0e7e359260b",
+  "config": "6efb3c7fff8e16cb102427398c4b7d3e9e94fb9755af0534b0d062f855eff7db",
+  "sources": {
+    "log_diagnosis.py": "a98d82820147d93aec8b0c27e07a44a0b293fdaebafb154953e3248d4674320f",
+    "failure_probe.py": "5daf8458a6d43e2404cf9160f36b377b48f702d3a289e1d7f45803629f5cfa2f",
+    "redraft_study.py": "35c319be89f6502e1bf87e6828d0d4621d7d3074f902070f2055a6addf0fcb7a",
+    "exercises.py": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+    "native.py": "e0d43412a6026d418250cadd1d12b21c9ed4acb4e2e5f310af93ef9446f09151",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "score.py": "f36cd43786c21f1dd9a9bfe97bee56f95e3af52fe8f1145f9eb4f769673243fb",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "meter.py": "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729"
+  }
+}
