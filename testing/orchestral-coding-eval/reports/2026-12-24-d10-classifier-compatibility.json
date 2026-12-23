@@ -1,0 +1,282 @@
+{
+  "scope": "Public D10, classifier only. Same tests in two modules. Only missing_tests replaced with frozen reference computation. Not a regrade.",
+  "driver": "865061bac3537b49fe337ec195c3e37cfa0c93637ba311aa84b13184670855d2",
+  "details": "c65c6a8a63850b406c24c9226e254bc2e5cb6724e9bfe9324c6927e0f053f39e",
+  "check": "e08b2980895665a6bc56a12cc1fb0b53b46db1af44048faa3bd5e262ba9afce2",
+  "computation": "7dbd1f8ce7f0da8921b71238d18e7efef22670c5ab6148671c0838ac417dc7bc",
+  "log": "3a14b1f26675d4af9d5eee7509b9291bd7100c2e85fe4e651227f36c2846d3f0",
+  "named": 100,
+  "rows": [
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "delta": "4d34585b49bc367e0dca94e8461452c42005d353510edf93f23b2bf7cc016ea0"
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "delta": "759b060e7f094ea7b21a5968ce6148cf24335935cba7d241c03dd7de64fcff22",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "only_exactly_matching_passed_tests_satisfy_expected_tests"
+      ],
+      "source": "5d7fd3a70d17b01e832c3ebf41bf923e728b4cd0cc4e2944323ea9517a2ba81e",
+      "restored": "e7a0055cb94da296c668d2097823f034f6c230dd160e402dc2b9c5bac21c593c",
+      "independent_before": true,
+      "independent_after": true,
+      "incompatible": []
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "delta": "02eae36f1c8b49e84cf6c32f4867d98fef49015061ceca1dc795ab6700ca42ef",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "every_expected_test_must_pass_exactly_even_when_the_process_succeeds"
+      ],
+      "source": "2e3cfcc7612e548fdc29d9dc34328f442c8ee57c575dac57a0ae646f26ad11eb",
+      "restored": "48c39ac5759f98af3b4e791012a4568e73e34063b7073bfc2b0b231a67ea06ab",
+      "independent_before": true,
+      "independent_after": true,
+      "incompatible": []
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "delta": "6e92c5ef95ef5729249f6aa620ab5d7d4a520c3d9bfe1c7924856b53003ee34d",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "partial_passes_ignored_cases_and_prefix_names_are_classified_exactly"
+      ],
+      "source": "b1b8a38d18f38f123478f992b0822d2679e06588a01639aafc8737c45bd54437",
+      "restored": "21464d2fb9f873be01812d589987dbb9dbb3996ede52fd449dd831ed736e24ff",
+      "independent_before": true,
+      "independent_after": true,
+      "incompatible": []
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "delta": "87c05cef0797e7cbe6844899178b86e437fcc732652e5d8470178fd0ed891892",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "every_expected_test_must_pass_exactly_and_ignored_tests_are_reported"
+      ],
+      "source": "9a203162b0b62d1359ea94f85416a0a6eb549c2adbf320e9be01de6a278004d5",
+      "restored": "fe1839d2ae0204707e4f6a89ef5b6144b052e23aba8a0e74fde1bb9625ade9d3",
+      "independent_before": true,
+      "independent_after": true,
+      "incompatible": []
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "delta": "1039996e700c986ccebd652b2727a90c1d2db64c325e28fb114873d4ec881db2",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "expected_tests_are_accounted_for_individually_and_ignored_tests_are_not_passes",
+        "a_failed_expected_test_is_reported_without_being_confused_by_prefixes"
+      ],
+      "source": "a33a33faeb999307a89732e357d959dd1a0b960f970761bf020c316ea34262a8",
+      "restored": "1eb615fa260f39da5b911c23b44d0e137a15876874e6d1bb1dac223ba8414416",
+      "independent_before": false,
+      "independent_after": true,
+      "incompatible": [
+        "expected_tests_are_accounted_for_individually_and_ignored_tests_are_not_passes",
+        "a_failed_expected_test_is_reported_without_being_confused_by_prefixes"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "delta": "ccae779faabca32eb4bb835c46d4053cd514cfd9f748577951525690560d2aae",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "classifies_partial_passes_ignored_tests_and_similar_names_exactly"
+      ],
+      "source": "95f56d43c1af47d6d3dc9d3ba157d0fb6c806c1b2560abf2f74b979136a3b289",
+      "restored": "e324a85867fc6a2ea659deee579b05de1b15f0ecb4209c708db895ddc0c717f7",
+      "independent_before": false,
+      "independent_after": true,
+      "incompatible": [
+        "classifies_partial_passes_ignored_tests_and_similar_names_exactly"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "delta": "39cc6c4e6d49dc95f1b77d9e21264bbb180ac29420a4b136f3efb5bc5e8feb6a",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "partial_results_ignored_tests_and_name_prefixes_are_distinguished"
+      ],
+      "source": "cb91579abbf574e342b83f1b5454c1c440424c251deec709f323f6014790d0ef",
+      "restored": "8bf84e2372acba67668e9abe24aae6ed0b34116385fe68fa0802eed33c38f1a3",
+      "independent_before": false,
+      "independent_after": true,
+      "incompatible": [
+        "partial_results_ignored_tests_and_name_prefixes_are_distinguished"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "delta": "73fc27492f9d97a61792fa7c85c6eda32df05e2a5a02948359f3b4fe06b87ca2",
+      "tests": [
+        "partial_results_ignored_tests_and_prefix_names_are_classified_individually",
+        "successful_process_still_reports_partially_selected_and_ignored_tests",
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks"
+      ],
+      "source": "72216e30bd8de4ccc3bdaf0d339f20ef9e259aded9184a889b116951da4940ea",
+      "restored": "6f5bd57329a02ce89ad30d57a8526ac79129a2c2db72eaff5c5acb38938e3d22",
+      "independent_before": true,
+      "independent_after": true,
+      "incompatible": []
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "delta": "9ddbb1e216be07929bdaefb7bc95fc058ab1131f80c62b48856a971f7fe3018d",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "all_expected_tests_must_pass_and_ignored_tests_are_not_successes",
+        "exact_failed_expected_test_is_recorded_even_if_other_expected_tests_pass"
+      ],
+      "source": "415dc3b4b1b5a2a8f89d650cf13719cc4da2aa952cdff247866e5c334af636af",
+      "restored": "57425d28c4ef1cd65dda7104714e306333e578b5bd56f92a0faffed5f6aa86a7",
+      "independent_before": false,
+      "independent_after": true,
+      "incompatible": [
+        "exact_failed_expected_test_is_recorded_even_if_other_expected_tests_pass"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "delta": "93725c0c8eaf89e3ce0454a3e09bda6fb9c46c353e1c5afc971a7f11e3b7de6b",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "expected_test_outcomes_are_exact_and_distinguish_partial_and_ignored_cases"
+      ],
+      "source": "5d0d684d4450dee01ed27fea999868158a9d46877b52376a74abc9744e8c0b1f",
+      "restored": "787980b5e8a16f606ada4e8408313ae597f907df76a7aec132b09fdb326d73d6",
+      "independent_before": false,
+      "independent_after": true,
+      "incompatible": [
+        "expected_test_outcomes_are_exact_and_distinguish_partial_and_ignored_cases"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "delta": "5446dad1f9a938e0ab8a5abbba302c1a017ff949061ecf9e89970fd9c76fff15",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "only_exactly_reported_passing_tests_satisfy_expected_tests",
+        "a_passing_name_with_a_shared_prefix_does_not_satisfy_another_test"
+      ],
+      "source": "03e849e4d2913bc2ad1a842c221e9ab2a5812bbb46eb0a490cc897f66a70c511",
+      "restored": "3b8549f7127f3b0d286198f6526fdb9d4e4bb7ec8c484895ec29c594aaa9da66",
+      "independent_before": true,
+      "independent_after": true,
+      "incompatible": []
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "delta": "a48ed3dc115f9c99fa31e0ca2b1addd04b8be58ccbd666d3d7cf8f20660a994a",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "selected_tests_distinguish_partial_passes_ignored_and_name_prefixes",
+        "failed_selected_test_is_not_misreported_as_missing"
+      ],
+      "source": "17ae578a53ce02d9253872a32cc667e3d621b6762018e3641fe6af59c02678e0",
+      "restored": "9b35b5464e7e19bbe7b5663d65c9d332addd97c4494c82904cb7d7c76c3bb774",
+      "independent_before": false,
+      "independent_after": true,
+      "incompatible": [
+        "selected_tests_distinguish_partial_passes_ignored_and_name_prefixes",
+        "failed_selected_test_is_not_misreported_as_missing"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "delta": "a270dfaa1acc89985c3def7f5d24b78b996ae8e88fee91f53e09d8b6284b19c3",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "only_exactly_reported_passing_tests_satisfy_expected_tests",
+        "successful_process_with_partially_ignored_expected_tests_is_incomplete",
+        "a_passing_name_prefix_does_not_satisfy_a_different_expected_test"
+      ],
+      "source": "627a43cb927732186c88d58e9d778ed80bb4a62c31cf8a892a2323b4fc565a02",
+      "restored": "3608840523bad6999cee6782bb259ae93254b5287ea39f62d8e0075015b662de",
+      "independent_before": true,
+      "independent_after": true,
+      "incompatible": []
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "delta": "887001e96e7dc4450a6c02d05f34277745f2ecfec3698dac987bec07b17235a2",
+      "tests": [
+        "zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "partial_passes_ignored_and_prefix_similar_names_are_classified_exactly",
+        "failed_test_and_missing_test_are_reported_separately_on_nonzero_exit"
+      ],
+      "source": "6d0b9883e3a7c82a114736c8d6db368f3488c2c55a3c22f2632f64305713accb",
+      "restored": "5b19bf6fba3c67d156a2ac11910f058c46f6bfe6376cbc7dd87b0751cca7dbe6",
+      "independent_before": false,
+      "independent_after": true,
+      "incompatible": [
+        "partial_passes_ignored_and_prefix_similar_names_are_classified_exactly",
+        "failed_test_and_missing_test_are_reported_separately_on_nonzero_exit"
+      ]
+    }
+  ]
+}

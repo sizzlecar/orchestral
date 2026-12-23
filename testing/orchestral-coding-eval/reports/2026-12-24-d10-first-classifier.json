@@ -1,0 +1,132 @@
+{
+  "scope": "Public D10 Orch. First dedicated edit only. Diagnostic production replay, not new attempts or scores.",
+  "driver": "9cabefdef14d97b2d9b373dbebea9e2c41eae938a68dde0b6babcca90fbeeebb",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "ordered": "8a1ef26562857080686c13903ddb8ea9bfb180a4187c0b286f21a77b40309556",
+  "final": "c65c6a8a63850b406c24c9226e254bc2e5cb6724e9bfe9324c6927e0f053f39e",
+  "check": "e08b2980895665a6bc56a12cc1fb0b53b46db1af44048faa3bd5e262ba9afce2",
+  "reference": {
+    "log": "5ecb209b96c2ea1f98b75e249d0f5cc8994fdd1609ef5c4801304d364c49208e",
+    "source": "8ed0a30738bfee9989bfddb03fa9fa651904fd5b64a7e4a1ed11ecd2e93f63d5",
+    "different_missing": [],
+    "different_failed": []
+  },
+  "seed": {
+    "log": "0132752f57ed39c9f101827434bc1eccd0ddffe0044a20c65d219bc78a5ffc4a",
+    "source": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+    "different_missing": [
+      "empty",
+      "ignored",
+      "prefix"
+    ],
+    "different_failed": []
+  },
+  "rows": [
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "first_edit": 6,
+      "proposal": "0e118a8e576bb8be21b6eee34382ce97e4ca280306360f861900d8c268e3ba80",
+      "final_missing": [
+        "empty",
+        "ignored",
+        "prefix"
+      ],
+      "final_failed": [],
+      "other_module": true
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "first_edit": 5,
+      "proposal": "21e61af7b6b60dac69a5236b1c140e0d71ac1cc21e5f05a3f4cd1dc44849cf94",
+      "final_missing": [
+        "ignored",
+        "failed"
+      ],
+      "final_failed": [],
+      "replay": {
+        "log": "e813206777be2fcd80f089d197786976e194cec825d697f41d27acd379282cd1",
+        "source": "28dd3466c4287a2f26bee61bd90c8bb8a288581a3f98cf4f27dba5c35297e03c",
+        "different_missing": [
+          "ignored",
+          "failed"
+        ],
+        "different_failed": []
+      }
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "first_edit": 6,
+      "proposal": "4044fa200996362dc1b660c8d648b2b6d6903b280e74ee5ee09fb480a6b691d1",
+      "final_missing": [
+        "ignored",
+        "failed"
+      ],
+      "final_failed": [],
+      "replay": {
+        "log": "fa79edeb882425d326a8e9ebb60a5ca8b6006d1134e3ddaa290ebeb3844f5c03",
+        "source": "ec2a658ebbb559a1a380b9811e8a907397e2e736d5cdcc32c3149c269453c13f",
+        "different_missing": [
+          "ignored",
+          "failed"
+        ],
+        "different_failed": []
+      }
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "first_edit": 4,
+      "proposal": "58d8ff71d267e9bb69d832fde955130bfedb0d70a93ae99f27f503fed091406d",
+      "final_missing": [
+        "failed"
+      ],
+      "final_failed": [],
+      "replay": {
+        "log": "8aec3ad2c97da3c53797bebb812d8f521e98e17d9f5e01e69870bf32104ff390",
+        "source": "2dedc03c5330a9264f1ae6911e4b2aa63c774a5f2b3a0d1d5180fad9e9e7fa8b",
+        "different_missing": [
+          "failed"
+        ],
+        "different_failed": []
+      }
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "first_edit": 4,
+      "proposal": "a20c6542542f1be51a49d685275b6643f31fd9e4a885d65e32bb1bb94d3f41ef",
+      "final_missing": [
+        "ignored",
+        "failed"
+      ],
+      "final_failed": [],
+      "replay": {
+        "log": "3d48ac1a0f77011d100ab2e119e3061b503da9e39ca0340bbe893685c0551e04",
+        "source": "b11a2b93e767c1fcdcb0e8fb37c2cac5c7360ab9d78a470a1c002a437033dfa7",
+        "different_missing": [
+          "ignored",
+          "failed"
+        ],
+        "different_failed": []
+      }
+    }
+  ]
+}

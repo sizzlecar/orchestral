@@ -2361,3 +2361,27 @@ D 组 Orch 的 174 次 `file_edit` 提案有 15 次使用数组。将模型连�
 [152 份命令结果的视图核对](../../testing/orchestral-coding-eval/reports/2026-12-24-suite-preview.json)通过 `search_lines.pages` 取首轮公开 A、D 的 Orch 工具记录，再按第二轮 A 计划取前九题 Orch 的 `action_trace.load` 记录。保留已执行且无工具错误、退出码非零的启动和轮询结果，包含内联结果。用 `search_lines.wire` 写入各自私有目录下的 `input.json`。将同一 `replay_command_previews` 测试分别用于 `f240d3a` 生产源码和新版，指定 `ORCH_EVAL_PREVIEW_DIR` 后运行 `cargo test --locked --offline -p orchestral-runtime --lib -- tools::builtin::model_output::tests::replay_command_previews --exact --ignored`。仅 5 份预览变化，首轮 A 两份、第二轮 A 三份，均从 512 字符变为 501，新增的计数引文均在原始输出中，除标准输出开头的残行外原预览完整保留。未验证真实模型是否减少归档读取。
 
 运行时库、`exec_wait`、`tool_runtime`、`unified_exec` 共 314 项通过，默认跳过 3 项。其中本次命令预览已另行执行，私有会话读取范围测量和搜索视图回放未重跑。
+
+在 `345dbf8` 复跑[完整 C 组](../../testing/orchestral-coding-eval/reports/2026-12-24-suite-preview-replays.json)。12 个场景各 5 次均通过，95 个具名测试逐项核对日志。
+
+### D10 首次补丁与最终交付
+
+[首次提案复查](../../testing/orchestral-coding-eval/reports/2026-12-24-d10-first-classifier.json)逐份匹配原始登记、初始工作区、变更摘要及原生工具记录。Orch 第 1 次首次专用修改落在其他模块。第 2 至 5 次首次补丁均因无改动的定位块遭拒绝。使用早先独立枚举且经真实工具回放确认的唯一结果，还原尚未被接受的生产代码，分别编译运行冻结的独立检查与六个输入的逐字段诊断。正确参考版全过，故障版只在空集、忽略及前缀三个输入上与参考行为不同。
+
+四份重建结果均修复零用例误报，却都改变了失败用例在 `missing_tests` 里的归类，第 2、3、5 份同时改变了忽略用例的归类。逐份核对首次补丁与最终提交，两个字段的差异清单均一致。修改执行器能消除一部分重试，错误归类已经出现在拒绝前的提案中。本次只测试独立还原的分类行为，不推断应用首次补丁后模型会如何行动。
+
+用首轮公开 D 原始目录和原始登记，在 agents 目录运行 `python3 -B first_classifier.py "$root" "$registration" ../reports/2026-12-23-ordered-replay.json ../reports/2026-12-23-selection-details.json "$output"`。日志中两个具名测试应当与逐字段结果一致。
+
+### 新增测试会否拒绝原有的字段含义
+
+在[三方交叉检查](../../testing/orchestral-coding-eval/reports/2026-12-24-d10-classifier-compatibility.json)里，取 14 份改到分类器的提交，每份建两个独立模块。一个保留提交源码，另一个先调用其分类函数，再仅将返回值的 `missing_tests` 替换为 `3036b67` 中的原始计算结果。两边保留提交的测试，均附加原独立测试。此处只检查字段含义，未把扩展字段的存在当作错误。
+
+| 客户端 | 有分类器改动 | 原提交通过独立检查 | 还原字段后通过独立检查 | 拒绝还原结果的提交 | 冲突的新增测试数 |
+|---|---:|---:|---:|---:|---:|
+| Orch | 4 | 0 | 4 | 4 | 6 |
+| Pi | 5 | 3 | 5 | 2 | 3 |
+| OpenCode | 5 | 4 | 5 | 1 | 1 |
+
+逐项核对 100 条测试结果。提交自带的测试原样全部通过。原先独立测试失败的 7 份都至少有一个新增测试在恢复旧字段语义后失败，另外 7 份均无此现象。原有测试两种版本均未报错。进一步区分了“没有测试”和“新增测试固化了有偏差的预期”。验证原有行为时应把拟新增的断言先对照修改前实际输出，区分本次要修的行为与仍应保留的行为。单题无法证明通用提示能改善结果。
+
+运行 `python3 -B classifier_compatibility.py "$root" "$registration" ../reports/2026-12-23-selection-details.json "$output"`。原始目录使用登记对应的首轮 D 实体目录，续跑目录内的引用链接会被证据读取器拒绝。只运行 `cross_` 模块，离线独立编译，原任务分数不变。评测器通过 431 项，含新增的测试布局、字段替换和缺失观察拒绝检查。
