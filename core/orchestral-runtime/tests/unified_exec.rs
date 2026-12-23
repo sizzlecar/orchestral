@@ -759,6 +759,14 @@ async fn check_guarded_interaction(explicit_stdin: bool) {
     );
     if explicit_stdin {
         interactive.arguments["stdin_open"] = json!(true);
+    } else {
+        let args = interactive.arguments.as_object_mut().unwrap();
+        args.remove("tty");
+        args.remove("yield_time_ms");
+        args.insert(
+            "session".into(),
+            json!({"kind":"tty","return_after_ms":100}),
+        );
     }
     let GuardedToolResult::ApprovalRequired { binding, .. } = runtime
         .invoke(
@@ -976,6 +984,15 @@ async fn workspace_auto_run_confines_reads_and_mutations_to_the_real_sandbox() {
         )
         .unwrap();
 
+    let schemas = runtime.model_tool_schemas().unwrap();
+    let props = &schemas[0].input_schema["properties"];
+    for name in ["yield_time_ms", "wait_mode", "tty", "stdin_open"] {
+        assert!(
+            props.get(name).is_none(),
+            "unexpected launch control: {name}"
+        );
+    }
+    assert_eq!(props["session"]["required"], json!(["kind"]));
     let result = runtime
         .invoke(
             invocation(

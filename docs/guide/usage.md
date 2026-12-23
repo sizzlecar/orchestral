@@ -22,7 +22,7 @@ Place model and task flags after the subcommand. A profile selects both service 
 
 `-C` selects the workspace for project configuration and local history. Relative `--config` paths resolve from the invoking directory. For MCP registration, `--server-cwd` selects the server process directory.
 
-With `--verify`, the built-in Agent must run the exact command in the primary workspace after the last potentially mutating tool in this Run. Leave both `tty` and `stdin_open` off. A check started before an edit stays stale even if its final status arrives after the edit. Reading a file preserves the result. Other commands and writes can invalidate it. Wait for a terminal exit code of 0. An unverified one-shot task exits with a nonzero status and retains the partial reply. The option grants no additional permissions and never triggers a separate execution. Keep secrets out of the command and supply the same flag when resuming an unfinished Run.
+With `--verify`, the built-in Agent must run the exact command in the primary workspace after the last potentially mutating tool in this Run. Run in the foreground and omit `session`. A check started before an edit stays stale even if its final status arrives after the edit. Reading a file preserves the result. Other commands and writes can invalidate it. Wait for a terminal exit code of 0. An unverified one-shot task exits with a nonzero status and retains the partial reply. The option grants no additional permissions and never triggers a separate execution. Keep secrets out of the command and supply the same flag when resuming an unfinished Run.
 
 ### Your own OpenAI-compatible server
 
@@ -400,20 +400,23 @@ restarts; existing Run directories from another Host or a crash are never silent
 SDK Hosts must include `ProcessSupervisor::runtime_temp_root()` in the Host/Run/exec Tool
 filesystem read/write grants. File Tools retain their workspace-only restrictions.
 
-Ordinary commands start with standard input connected to the null device. Shell pipelines
-and explicit redirections still work. Set `tty: true` for a terminal or `stdin_open: true`
-to send input through a pipe using `write_stdin`. Both options default to waiting for output
-on the first call.
+Use `exec_command` with just `cmd` for foreground work. Standard input is closed.
+Pipelines and redirections still work. The runtime consumes output while waiting up to
+60 seconds for exit. At the limit it returns a session ID and leaves the process running.
+Workdir, permissions and output limits remain separate options.
 
-Process waits support `wait_mode: "completion"` to collect output until exit or the observation
-deadline, and `wait_mode: "output"` to return after a short pause in output. Non-interactive commands
-and empty non-TTY `write_stdin` polls default to completion mode with a window of up to
-60 seconds per call. TTY sessions and input writes default to output mode,
-with up to 10 seconds for an initial command and 5 seconds for a subsequent poll. Host bounds
-can shorten these windows. `yield_time_ms` overrides the window within the Host execution limit;
-reaching that window leaves the process running and returns its session ID.
-New Steer input can yield either wait without stopping or
-replaying the process, so the Agent can consider the instruction alongside the collected output.
+| Intent | Optional launch argument | Default wait |
+|---|---|---|
+| Background with stdin closed | `"session":{"kind":"background"}` | 1 second or exit |
+| Interactive terminal | `"session":{"kind":"tty"}` | Up to 10 seconds or a pause in output |
+| Pipe for later input | `"session":{"kind":"pipe"}` | Up to 10 seconds or a pause in output |
+
+Use `return_after_ms` inside `session` to set a custom observation window.
+Use `write_stdin` to send input or poll. Empty non-TTY polls wait for exit for up to 60 seconds.
+TTY polls and writes wait up to 5 seconds for an output pause. For these follow-up calls
+use `wait_mode` to choose `completion` or `output` and `yield_time_ms` to set the window.
+Host limits can shorten either wait. Steer input can return control early without stopping
+or replaying the process.
 
 In output mode, a result without exit status includes `output_wait_ms`, the elapsed milliseconds
 for this observation. A pause in output can end even a long wait early. To check the exit code,

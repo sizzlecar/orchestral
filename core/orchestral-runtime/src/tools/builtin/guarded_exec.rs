@@ -296,6 +296,10 @@ impl GuardedWriteStdinExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedExecCommandExecutor {
+    fn hidden_model_arguments(&self) -> &'static [&'static str] {
+        DIRECT_LAUNCH_CONTROLS
+    }
+
     fn model_output_contract(&self) -> Value {
         self.output_budget.contract()
     }
@@ -314,7 +318,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
-            "contract": "orchestral.exec-command-operation-planner/v11",
+            "contract": "orchestral.exec-command-operation-planner/v12",
             "sandboxed_execution_enabled": self.sandboxed_execution_enabled,
             "shell": self.shell,
             "pipeline_exit_status": self.pipeline_exit_status,
@@ -424,8 +428,8 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             return Err(rejected("exec_host_execution_denied", message));
         };
         let classification = classify_command(cmd);
-        let interactive =
-            invocation.arguments["tty"] == true || invocation.arguments["stdin_open"] == true;
+        let launch = CommandLaunch::parse(&invocation.arguments)?;
+        let interactive = launch.tty || launch.stdin_open;
         let strictly_read_only = classification.read_only && !interactive;
         let mut required_capabilities = CapabilityRequest::from_effects(BTreeSet::from([
             EffectScope::Process,
@@ -691,17 +695,16 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             Ok(path) => path,
             Err(error) => return exec_error(error),
         };
-        let tty = execution
-            .invocation
-            .arguments
-            .get("tty")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
-        let stdin_open = execution.invocation.arguments["stdin_open"] == true;
-        let mode = match wait_mode(&execution.invocation.arguments, tty, stdin_open) {
-            Ok(mode) => mode,
+        let launch = match CommandLaunch::parse(&execution.invocation.arguments) {
+            Ok(launch) => launch,
             Err(outcome) => return outcome,
         };
+        let CommandLaunch {
+            tty,
+            stdin_open,
+            mode,
+            ..
+        } = launch;
         let classification = classify_command(cmd);
         let strictly_read_only = classification.read_only && !tty && !stdin_open;
         let expected_risk = if classification.destructive {
@@ -787,7 +790,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             environment.insert(name.to_owned(), runtime_temp.clone());
         }
         environment.insert("TMPPREFIX".to_owned(), format!("{runtime_temp}/zsh"));
-        let wait = command_wait(&execution.invocation.arguments, bounds.max_timeout_ms, mode);
+        let wait = launch.wait(&execution.invocation.arguments, bounds.max_timeout_ms);
         let max_output_bytes = self
             .output_budget
             .capture(&execution.invocation, bounds.max_output_bytes);
@@ -1090,6 +1093,16 @@ fn build_exec_command_descriptor(
         "properties": {
             "cmd": { "type": "string", "minLength": 1 },
             "workdir": { "type": "string", "minLength": 1 },
+            "session": {
+                "type":"object",
+                "description":"Only for background jobs, explicit early return or interaction. Keep cmd unchanged.",
+                "required":["kind"],
+                "properties":{
+                    "kind":{"type":"string","enum":["background","tty","pipe"],"description":"background closes stdin. tty opens a terminal. pipe keeps stdin open for later input."},
+                    "return_after_ms":{"type":"integer","minimum":1,"description":"Return a live session after this delay if still running."}
+                },
+                "additionalProperties":false
+            },
             "tty": { "type": "boolean" },
             "stdin_open": { "type": "boolean", "description": "Keep non-TTY stdin open for later input. Default closed." },
             "wait_mode": wait_mode_schema(),
@@ -1136,9 +1149,8 @@ fn build_exec_command_descriptor(
                     ""
                 },
                 concat!(
-                    "Defaults: wait for exit (60s), or output for tty/controlled input (10s). ",
-                    "Omit yield_time_ms for builds and tests. ",
-                    "Poll session_id with write_stdin until exit. stdout/stderr share a budget, ",
+                    "Wait for exit (up to 60s). Omit session for foreground work. ",
+                    "Use write_stdin for a returned session_id. stdout/stderr share a budget, ",
                     "keeping both ends. Avoid output filters that mask failures."
                 )
             ),
@@ -1173,7 +1185,7 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
         model_schema: ModelToolSchema {
             name: "write_stdin".to_owned(),
             description: concat!(
-                "Send chars to tty/stdin_open or omit for a poll. Returns new output and final status on exit. ",
+                "Send chars to tty/pipe or omit for a poll. Returns new output and final status on exit. ",
                 "Non-TTY polls wait for completion (60s), TTY/input for output. ",
                 "Omit yield_time_ms to wait for exit. Input may be undelivered if already exited."
             )
@@ -1808,6 +1820,74 @@ fn yield_time_schema() -> Value {
     })
 }
 
+const DIRECT_LAUNCH_CONTROLS: &[&str] = &["tty", "stdin_open", "wait_mode", "yield_time_ms"];
+
+/// The planner, executor and recovery guard must agree about input authority.
+pub(crate) struct CommandLaunch {
+    pub(crate) tty: bool,
+    pub(crate) stdin_open: bool,
+    mode: ExecWaitMode,
+    session_wait_ms: Option<u64>,
+}
+
+impl CommandLaunch {
+    pub(crate) fn parse(args: &Value) -> Result<Self, ToolOutcome> {
+        let Some(session) = args.get("session") else {
+            let tty = args["tty"] == true;
+            let stdin_open = args["stdin_open"] == true;
+            return Ok(Self {
+                tty,
+                stdin_open,
+                mode: wait_mode(args, tty, stdin_open)?,
+                session_wait_ms: None,
+            });
+        };
+        if DIRECT_LAUNCH_CONTROLS
+            .iter()
+            .any(|key| args.get(key).is_some())
+        {
+            return Err(rejected(
+                "exec_session_conflict",
+                "Use session alone for background or interactive work",
+            ));
+        }
+        let (tty, stdin_open) = match session["kind"].as_str() {
+            Some("background") => (false, false),
+            Some("tty") => (true, false),
+            Some("pipe") => (false, true),
+            _ => {
+                return Err(rejected(
+                    "exec_session_invalid",
+                    "Select background, tty or pipe",
+                ))
+            }
+        };
+        let ms = match session.get("return_after_ms") {
+            Some(v) => v.as_u64().filter(|ms| *ms > 0).ok_or_else(|| {
+                rejected(
+                    "exec_session_invalid",
+                    "return_after_ms must be a positive integer",
+                )
+            })?,
+            None if tty || stdin_open => 10_000,
+            None => 1_000,
+        };
+        Ok(Self {
+            tty,
+            stdin_open,
+            mode: ExecWaitMode::for_interaction(tty, stdin_open),
+            session_wait_ms: Some(ms),
+        })
+    }
+
+    fn wait(&self, args: &Value, maximum_ms: Option<u64>) -> Duration {
+        match self.session_wait_ms {
+            Some(ms) => Duration::from_millis(ms.min(maximum_ms.unwrap_or(ms))),
+            None => command_wait(args, maximum_ms, self.mode),
+        }
+    }
+}
+
 fn wait_mode_schema() -> Value {
     json!({
         "type": "string",
@@ -2206,6 +2286,50 @@ mod tests {
                     ShellPipelineExitStatus::Native
                 ),
             );
+        }
+    }
+
+    #[test]
+    fn launch_sessions_require_explicit_intent_and_preserve_wait_limits() {
+        use super::{CommandLaunch, ExecWaitMode};
+        for (args, tty, pipe, ms) in [
+            (json!({"cmd":"echo"}), false, false, 60_000),
+            (
+                json!({"session":{"kind":"background"}}),
+                false,
+                false,
+                1_000,
+            ),
+            (
+                json!({"session":{"kind":"background","return_after_ms":235}}),
+                false,
+                false,
+                235,
+            ),
+            (json!({"session":{"kind":"tty"}}), true, false, 10_000),
+            (
+                json!({"session":{"kind":"pipe","return_after_ms":450}}),
+                false,
+                true,
+                450,
+            ),
+        ] {
+            let launch = CommandLaunch::parse(&args).unwrap();
+            assert_eq!((launch.tty, launch.stdin_open), (tty, pipe));
+            assert_eq!(launch.mode, ExecWaitMode::for_interaction(tty, pipe));
+            assert_eq!(launch.wait(&args, None).as_millis(), ms);
+            assert_eq!(launch.wait(&args, Some(123)).as_millis(), 123);
+        }
+        for args in [
+            json!({"session":{"kind":"pipe"},"tty":true}),
+            json!({"session":{"kind":"background"},"stdin_open":true}),
+            json!({"session":{"kind":"tty"},"wait_mode":"completion"}),
+            json!({"session":{"kind":"pipe"},"yield_time_ms":50}),
+            json!({"session":{"kind":"background","return_after_ms":0}}),
+            json!({"session":{"kind":"unknown"}}),
+            json!({"session":{}}),
+        ] {
+            assert!(CommandLaunch::parse(&args).is_err(), "{args}");
         }
     }
 

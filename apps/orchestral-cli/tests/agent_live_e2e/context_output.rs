@@ -696,6 +696,66 @@ fn default_file_pages_fit_inline_and_reassemble_without_authorizing_a_rewrite() 
 }
 
 #[test]
+fn foreground_exit_and_explicit_background_have_distinct_handoffs() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("command-foreground");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|request| {
+            let shell = request.body["tools"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|tool| tool["function"]["name"] == "exec_command")
+                .unwrap();
+            let props = &shell["function"]["parameters"]["properties"];
+            assert!(props.get("yield_time_ms").is_none());
+            assert_eq!(props["session"]["required"], json!(["kind"]));
+            openai_tool_response(
+                "foreground",
+                "exec_command",
+                json!({"cmd":"printf first; sleep 1.2; printf last; exit 7"}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let output = &results.last().unwrap()["result"];
+            assert_eq!(output["exit_code"], 7, "{output}");
+            assert_eq!(output["stdout"], "firstlast");
+            openai_tool_response(
+                "background",
+                "exec_command",
+                json!({"cmd":"if read item; then exit 1; fi; sleep 1; printf done",
+                    "session":{"kind":"background", "return_after_ms":100}}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let output = &results.last().unwrap()["result"];
+            assert_eq!(output["alive"], true, "{output}");
+            openai_tool_response(
+                "wait",
+                "write_stdin",
+                json!({"session_id":output["session_id"]}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let output = &results.last().unwrap()["result"];
+            assert_eq!(output["exit_code"], 0, "{output}");
+            assert_eq!(output["stdout"], "done");
+            openai_text_response("Done")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "process-launch", "Check commands", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 4);
+}
+
+#[test]
 fn ordinary_commands_see_eof_but_explicit_pipes_accept_later_input() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("command-stdin");
@@ -715,7 +775,7 @@ fn ordinary_commands_see_eof_but_explicit_pipes_accept_later_input() {
             openai_tool_response(
                 "open",
                 "exec_command",
-                json!({"cmd": "printf ready; read item && printf 'got:%s' \"$item\"", "stdin_open": true}),
+                json!({"cmd": "printf ready; read item && printf 'got:%s' \"$item\"", "session":{"kind":"pipe"}}),
             )
         }),
         Box::new(|request| {

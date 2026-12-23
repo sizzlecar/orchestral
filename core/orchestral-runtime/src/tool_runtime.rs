@@ -154,6 +154,12 @@ pub struct GuardedToolExecution {
 /// Explicit opt-in SPI for implementations that enforce Host Tool policy.
 #[async_trait]
 pub trait GuardedToolExecutor: Send + Sync {
+    /// Optional input aliases accepted for direct calls and replay but omitted
+    /// from the model's tool list. The original descriptor validates every call.
+    fn hidden_model_arguments(&self) -> &'static [&'static str] {
+        &[]
+    }
+
     /// Deterministic model view of this producer's own successful output.
     /// The canonical output remains in the Effect Journal. A complete file
     /// read must retain its original content bytes in this view.
@@ -1084,8 +1090,32 @@ pub enum ToolArtifactError {
 
 struct RegisteredTool {
     descriptor: ToolDescriptor,
+    hidden_arguments: &'static [&'static str],
     executor: Arc<dyn GuardedToolExecutor>,
     global_gate: Arc<AsyncMutex<()>>,
+}
+
+impl RegisteredTool {
+    fn advertised_schema(&self) -> ModelToolSchema {
+        let mut schema = self.descriptor.model_schema().clone();
+        for &name in self.hidden_arguments {
+            let required = schema
+                .input_schema
+                .get("required")
+                .and_then(|v| v.as_array());
+            if required.is_some_and(|fields| fields.iter().any(|field| field == name)) {
+                continue;
+            }
+            if let Some(properties) = schema
+                .input_schema
+                .get_mut("properties")
+                .and_then(|v| v.as_object_mut())
+            {
+                properties.remove(name);
+            }
+        }
+        schema
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1216,6 +1246,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         descriptor
             .validate()
             .map_err(ToolRuntimeError::InvalidDescriptor)?;
+        let hidden_arguments = executor.hidden_model_arguments();
         let mut registry = self
             .registry
             .write()
@@ -1236,6 +1267,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             descriptor.tool_id.clone(),
             Arc::new(RegisteredTool {
                 descriptor,
+                hidden_arguments,
                 executor,
                 global_gate: Arc::new(AsyncMutex::new(())),
             }),
@@ -1254,11 +1286,16 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         let registrations = registry
             .values()
             .map(|registered| {
-                serde_json::json!({
+                let mut contract = serde_json::json!({
                     "descriptor": &registered.descriptor,
                     "planning_contract": registered.executor.planning_contract(),
                     "model_output_contract": registered.executor.model_output_contract(),
-                })
+                });
+                if !registered.hidden_arguments.is_empty() {
+                    contract["hidden_model_arguments"] =
+                        serde_json::json!(registered.hidden_arguments);
+                }
+                contract
             })
             .collect::<Vec<_>>();
         let artifact_contract = self.artifact_store.as_ref().map(|store| {
@@ -1304,7 +1341,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             .map_err(|_| ToolRuntimeError::StateUnavailable)?;
         Ok(registry
             .values()
-            .map(|registered| registered.descriptor.model_schema().clone())
+            .map(|registered| registered.advertised_schema())
             .collect())
     }
 

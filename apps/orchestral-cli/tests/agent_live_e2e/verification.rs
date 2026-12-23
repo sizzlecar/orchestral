@@ -125,6 +125,20 @@ fn verification_requires_an_exact_command_in_the_workspace_after_changes() {
 #[test]
 fn verification_requires_noninteractive_stdin_even_with_a_zero_exit() {
     let _guard = local_e2e_guard();
+    for kind in ["pipe", "background"] {
+        let ws = TestWorkspace::new("verification-session");
+        let output = verify_and_inspect(
+            &ws,
+            "true",
+            vec![tool(
+                "check",
+                "exec_command",
+                json!({"cmd":"true", "session":{"kind":kind}}),
+            )],
+            assert_last_exit_zero,
+        );
+        assert_incomplete(&output, "verification_missing");
+    }
     for stdin_open in [true, false] {
         let ws = TestWorkspace::new("verification-stdin");
         let output = verify_and_inspect(
