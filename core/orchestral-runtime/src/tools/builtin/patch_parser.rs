@@ -67,6 +67,7 @@ impl PatchPath {
 pub(super) struct UpdateHunk {
     before: Vec<String>,
     after: Vec<String>,
+    context_only: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -181,17 +182,21 @@ pub(super) fn parse_patch(input: &str) -> Result<ParsedPatch, PatchParseError> {
                         )));
                     }
                 }
-                if !changed {
+                if !changed && before.iter().all(|line| line.trim().is_empty()) {
                     return Err(PatchParseError::new(format!(
-                        "Update File '{}' contains a hunk with no change",
+                        "Update File '{}' contains an empty context hunk",
                         path.display()
                     )));
                 }
-                hunks.push(UpdateHunk { before, after });
+                hunks.push(UpdateHunk {
+                    before,
+                    after,
+                    context_only: !changed,
+                });
             }
-            if hunks.is_empty() {
+            if hunks.iter().all(|hunk| hunk.context_only) {
                 return Err(PatchParseError::new(format!(
-                    "Update File '{}' requires at least one hunk",
+                    "Update File '{}' requires at least one changed hunk",
                     path.display()
                 )));
             }
@@ -230,8 +235,31 @@ pub(super) fn apply_update_hunks(
 ) -> Result<String, PatchParseError> {
     let trailing_newline = original.ends_with('\n');
     let mut lines = split_lines(original);
+    if hunks.iter().any(|hunk| hunk.context_only) {
+        lines = apply_ordered(lines, hunks)?;
+    } else {
+        apply_sequential(&mut lines, hunks)?;
+    }
+    if lines.is_empty() {
+        return Ok(String::new());
+    }
+    let mut updated = lines.join("\n");
+    if trailing_newline {
+        updated.push('\n');
+    }
+    if updated == original {
+        return Err(PatchParseError::new(
+            "patch does not change the current file",
+        ));
+    }
+    Ok(updated)
+}
+
+// Keep the established sequential semantics for edits without context-only
+// hunks, including updates that depend on text inserted by a previous edit.
+fn apply_sequential(lines: &mut Vec<String>, hunks: &[UpdateHunk]) -> Result<(), PatchParseError> {
     for (index, hunk) in hunks.iter().enumerate() {
-        let positions = matching_positions(&lines, &hunk.before);
+        let positions = matching_positions(lines, &hunk.before);
         let position = match positions.as_slice() {
             [position] => *position,
             [] => {
@@ -249,19 +277,64 @@ pub(super) fn apply_update_hunks(
         };
         lines.splice(position..position + hunk.before.len(), hunk.after.clone());
     }
-    if lines.is_empty() {
-        return Ok(String::new());
+    Ok(())
+}
+
+// A context-only hunk constrains the whole update. All original spans must
+// occur in order, without overlap. Every valid placement lies between the
+// earliest forward match and the latest backward match for each hunk.
+fn apply_ordered(lines: Vec<String>, hunks: &[UpdateHunk]) -> Result<Vec<String>, PatchParseError> {
+    let mut starts = Vec::with_capacity(hunks.len());
+    let mut cursor = 0;
+    for (index, hunk) in hunks.iter().enumerate() {
+        if hunk.before.is_empty() {
+            return Err(PatchParseError::new(format!(
+                "update hunk {} needs adjacent original text for insertion",
+                index + 1
+            )));
+        }
+        let offset = lines[cursor..]
+            .windows(hunk.before.len())
+            .position(|span| span == hunk.before)
+            .ok_or_else(|| {
+                PatchParseError::new(format!(
+                    "update hunk {} did not match in order in the original file",
+                    index + 1
+                ))
+            })?;
+        let start = cursor + offset;
+        starts.push(start);
+        cursor = start + hunk.before.len();
     }
-    let mut updated = lines.join("\n");
-    if trailing_newline {
-        updated.push('\n');
+    cursor = lines.len();
+    for (index, (hunk, &start)) in hunks.iter().zip(&starts).enumerate().rev() {
+        if lines[start..cursor]
+            .windows(hunk.before.len())
+            .rposition(|span| span == hunk.before)
+            != Some(0)
+        {
+            return Err(PatchParseError::new(format!(
+                "update hunk {} matched more than one location in order",
+                index + 1
+            )));
+        }
+        cursor = start;
     }
-    if updated == original {
-        return Err(PatchParseError::new(
-            "patch does not change the current file",
-        ));
+    let mut result = Vec::with_capacity(lines.len());
+    let mut remaining = lines.into_iter();
+    cursor = 0;
+    for (hunk, start) in hunks.iter().zip(starts) {
+        if hunk.context_only {
+            continue;
+        }
+        result.extend(remaining.by_ref().take(start - cursor));
+        // Every original span is nonempty, and placement was validated above.
+        remaining.nth(hunk.before.len() - 1);
+        result.extend_from_slice(&hunk.after);
+        cursor = start + hunk.before.len();
     }
-    Ok(updated)
+    result.extend(remaining);
+    Ok(result)
 }
 
 pub(super) fn parse_path(raw: &str) -> Result<PatchPath, PatchParseError> {
@@ -329,6 +402,52 @@ fn matching_positions(lines: &[String], needle: &[String]) -> Vec<usize> {
 #[cfg(test)]
 mod tests {
     use super::{apply_update_hunks, parse_patch, PatchOperation};
+
+    #[test]
+    fn anchored_updates_match_exactly_one_of_all_possible_placements() {
+        let parsed = parse_patch(
+            "*** Begin Patch\n*** Update File: f\n@@\n a\n@@\n-b\n+changed\n@@\n a\n*** End Patch",
+        )
+        .unwrap();
+        let PatchOperation::Update { hunks, .. } = &parsed.operations[0] else {
+            panic!("expected update");
+        };
+        for length in 0..=9 {
+            for bits in 0..(1 << length) {
+                let mut lines: Vec<_> = (0..length)
+                    .map(|i| if bits & (1 << i) == 0 { "a" } else { "b" })
+                    .collect();
+                let mut matches = Vec::new();
+                for start in 0..length {
+                    for middle in start + 1..length {
+                        for end in middle + 1..length {
+                            if [lines[start], lines[middle], lines[end]] == ["a", "b", "a"] {
+                                matches.push(middle);
+                            }
+                        }
+                    }
+                }
+                let actual = apply_update_hunks(&lines.join("\n"), hunks);
+                if let [index] = matches.as_slice() {
+                    lines[*index] = "changed";
+                    assert_eq!(actual.unwrap(), lines.join("\n"));
+                } else {
+                    assert!(actual.is_err());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn ordinary_updates_still_match_the_result_of_the_previous_edit() {
+        let parsed = parse_patch(
+            "*** Begin Patch\n*** Update File: f\n@@\n-old\n+interim\n@@\n-interim\n+final\n*** End Patch",
+        ).unwrap();
+        let PatchOperation::Update { hunks, .. } = &parsed.operations[0] else {
+            panic!("expected update");
+        };
+        assert_eq!(apply_update_hunks("old\n", hunks).unwrap(), "final\n");
+    }
 
     #[test]
     fn parses_add_update_and_delete() {
