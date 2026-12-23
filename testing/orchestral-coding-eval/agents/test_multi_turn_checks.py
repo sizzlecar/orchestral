@@ -7,7 +7,8 @@ if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires the evaluation virtualenv")
 
 from exercises import save, sha
-from multi_turn_checks import observations, original_trial, validate_paths
+from multi_turn_checks import observations, validate_paths
+from public_replay import original_trial
 
 
 class MultiTurnTests(unittest.TestCase):

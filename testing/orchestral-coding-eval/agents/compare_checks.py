@@ -34,8 +34,26 @@ def row(task, rep, *times, status="passed"):
 
 def samples():
     template = next(reports(0))["report"]
+    # Report::save tests allow arbitrary mode strings. CLI reports with
+    # attempts are produced by the agent branch of the pinned run command.
     template.update(
-        base_commit="1" * 40, suite_digest="2" * 64, planned_attempts=12, validations=[]
+        mode="agent",
+        agent={
+            "name": "example",
+            "model": "local",
+            "invocation_digest": "3" * 64,
+            "binary_digest": "4" * 64,
+        },
+        execution={
+            "agent_timeout_secs_per_turn": 60,
+            "verification_timeout_secs_per_command": 60,
+            "runner_binary_digest": "5" * 64,
+            "orchestral_config_digest": "6" * 64,
+        },
+        base_commit="1" * 40,
+        suite_digest="2" * 64,
+        planned_attempts=12,
+        validations=[],
     )
 
     def report(*rows):

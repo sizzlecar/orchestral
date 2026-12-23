@@ -205,6 +205,11 @@ def exercise(base, output, attempt, schema, reference_cases):
             ):
                 raise ValueError("unexpected patch requires review")
         overlay(root, turn)
+    return run_cli(root, output, schema, reference_cases)
+
+
+def run_cli(root, output, schema, reference_cases):
+    base = root.parent
     sandbox = Sandbox(root)
     code, out, err = sandbox.run(
         "cargo",

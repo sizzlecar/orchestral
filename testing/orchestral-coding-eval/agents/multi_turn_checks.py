@@ -1,8 +1,6 @@
 """Replay each observed turn of D19 or D20 outside both measured directories."""
 
 import argparse
-import hashlib
-import json
 import os
 import shutil
 import subprocess
@@ -12,76 +10,9 @@ from pathlib import Path
 import rust_checks
 from diagnosis_sensitivity import clean_root
 from exercise_receipts import delivered, read
-from exercise_stage import match_registration
-from exercises import plan, practice, save, sha, snapshot
+from exercises import practice, save, sha, snapshot
 from holdout_checks import overlay
-
-
-def original_trial(root, folder, position):
-    # Storage recovery links retained attempts to the original campaign.
-    # Resolve only that top-level reference. The overlay still rejects links
-    # in every submitted file and its parent directories.
-    if not folder.is_symlink():
-        return folder
-    target = folder.resolve(strict=True)
-    recovery = read(root / "recovery.json")
-    if (
-        position in recovery["pending"]
-        or target.name != folder.name
-        or target.parent.parent != root.parent
-        or sha(target.parent / "plan.json") != recovery["original_plan"]
-    ):
-        raise ValueError("unexpected recovered directory")
-    return target
-
-
-def schedule(root, registration, continuation, name):
-    root = root.resolve(strict=True)
-    suffix = root.with_name(root.name + "-suffix")
-    meta = read(root / "plan.json")
-    handoff = read(continuation)
-    if (
-        name not in ("D19", "D20")
-        or meta["holdout"]
-        or match_registration(meta, registration) != handoff["registration"]
-        or handoff != read(suffix / "continuation.json")
-        or handoff["prior"] != sha(root / "recovery.json")
-        or read(root / "recovery.json")["original_plan"] != sha(root / "plan.json")
-        or meta["tasks"] != sha(practice.HERE / "tasks.json")
-        or list(map(tuple, meta["order"])) != plan(list(practice.TASKS.values()), 5)
-    ):
-        raise ValueError("unexpected multi-turn registration")
-    previous = []
-    selected = []
-    for position, entry in enumerate(meta["order"]):
-        key = "-".join(map(str, entry))
-        resumed = position in handoff["pending"]
-        folder = (suffix if resumed else root) / key
-        if not resumed:
-            previous.append(sha(folder / "result.json"))
-        if entry[0] != name:
-            continue
-        other = (root if resumed else suffix) / key
-        window = read(folder / "window.json")
-        result = read(folder / "result.json")
-        if (
-            other.exists()
-            or other.is_symlink()
-            or window["position"] != position
-            or window["order"] != entry
-            or result["task"] != name
-            or result["client"] != entry[2]
-        ):
-            raise ValueError("inconsistent or repeated trial")
-        selected.append((entry, original_trial(root, folder, position), result))
-    if (
-        len(selected) != 15
-        or len(previous) != handoff["retained"]
-        or hashlib.sha256(json.dumps(previous).encode()).hexdigest()
-        != handoff["results"]
-    ):
-        raise ValueError("changed results or missing attempts")
-    return selected
+from public_replay import schedule
 
 
 def validate_paths(changes):

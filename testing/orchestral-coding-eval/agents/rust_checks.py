@@ -80,25 +80,54 @@ class Sandbox:
     def run(self, *argv, timeout=180):
         with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
             proc = subprocess.Popen(
-                ["/usr/bin/sandbox-exec", "-p", self.policy, *argv],
+                # Keep the launcher alive until libproc has bound its identity.
+                # No argument is interpreted as shell syntax.
+                [
+                    "/bin/sh",
+                    "-c",
+                    'read -r ready && exec "$@" </dev/null',
+                    "replay",
+                    "/usr/bin/sandbox-exec",
+                    "-p",
+                    self.policy,
+                    *argv,
+                ],
                 cwd=self.root,
                 env=self.env,
                 start_new_session=True,
-                stdin=subprocess.DEVNULL,
+                stdin=subprocess.PIPE,
                 stdout=stdout,
                 stderr=stderr,
             )
-            tree = ClientTree(proc.pid)
-            tree.thread.start()
+            tree = None
             try:
+                pending = ClientTree(proc.pid)
+                pending.thread.start()
+                tree = pending
+                proc.stdin.write(b"go\n")
+                proc.stdin.close()
                 code = proc.wait(timeout=timeout)
             finally:
                 try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                killed = tree.close()
-                proc.wait()
+                    try:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    except PermissionError:
+                        # Darwin can return EPERM while the just-reaped group
+                        # disappears. Accept only a confirmed empty group.
+                        if proc.returncode is None:
+                            raise
+                        groups = subprocess.check_output(
+                            ["/bin/ps", "-ax", "-o", "pgid="], timeout=5
+                        ).split()
+                        if str(proc.pid).encode() in groups:
+                            raise
+                finally:
+                    if tree is not None:
+                        killed = tree.close()
+                    proc.wait()
+                    proc.stdin.close()
             if killed:
                 raise ValueError("unexpected live descendant")
             if max(stdout.tell(), stderr.tell()) > 8 * 1024 * 1024:
