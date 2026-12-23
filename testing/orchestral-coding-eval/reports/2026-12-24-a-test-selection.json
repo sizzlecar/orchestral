@@ -1,0 +1,3412 @@
+{
+  "scope": "First direct Cargo test batch of the final user turn, public A. Only single-package commands in task packages get package or filter labels. All target leaf names must occur in fn declarations in read/search/stdout observations strictly before that batch, including prior turns. Stored JSON is not expanded for declaration lookup. No path or attention inference. Verified refers to all named targets evidenced after the last dedicated edit, possibly in later checks. No score adjustment or causal attribution.",
+  "sources": {
+    "a_test_selection.py": "d69044d34ec335ce898499cd083ad29a29639bd54665e23576dad53d6440319b",
+    "a_command_retention.py": "09bcc35339fb49e96698572fa9686335db9fca6763e964f645dc345b57b3d45f",
+    "a_source_ranges.py": "9b76c55be91fc84f1434b8924e999eefda9765c972f15219a621910aaa26d0f5",
+    "a_argument_costs.py": "d6019a08817e1711ca400cabc01098aae68cf29f5e922efabb60e0abf11ac636",
+    "verification_rounds.py": "2674945d635e1cbc530697aa1c733f901bb0140eef0deb52efd4b1c565cfe2c4",
+    "search_scope.py": "88d27f3fc95542798eaa442af38716d79d86395a5f0da7164886f6f33c2a8fbe",
+    "tasks.json": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e"
+  },
+  "panel": "4a01d0999266757b56870a7829cfb96f5e68cd6a70251ef3eaae7fa0e791f7e9",
+  "index": "f700150f1df3bde581b4cefdc15be5e23c3d96c78dcf2db3feccbc76e65dd546",
+  "arms": {
+    "orch": {
+      "package": {
+        "attempts": 60,
+        "declarations": 42,
+        "verified": 45,
+        "both": 36,
+        "only_direct": 26,
+        "only_direct_verified": 19
+      },
+      "filter": {
+        "attempts": 31,
+        "declarations": 31,
+        "verified": 31,
+        "both": 31,
+        "only_direct": 22,
+        "only_direct_verified": 22
+      },
+      "other": {
+        "attempts": 8,
+        "declarations": 0,
+        "verified": 1,
+        "both": 0,
+        "only_direct": 4,
+        "only_direct_verified": 0
+      },
+      "mixed": {
+        "attempts": 1,
+        "declarations": 0,
+        "verified": 0,
+        "both": 0,
+        "only_direct": 0,
+        "only_direct_verified": 0
+      }
+    },
+    "pi": {
+      "package": {
+        "attempts": 35,
+        "declarations": 17,
+        "verified": 27,
+        "both": 15,
+        "only_direct": 19,
+        "only_direct_verified": 12
+      },
+      "filter": {
+        "attempts": 53,
+        "declarations": 49,
+        "verified": 47,
+        "both": 47,
+        "only_direct": 43,
+        "only_direct_verified": 38
+      },
+      "other": {
+        "attempts": 9,
+        "declarations": 0,
+        "verified": 1,
+        "both": 0,
+        "only_direct": 7,
+        "only_direct_verified": 1
+      },
+      "no_direct": {
+        "attempts": 3,
+        "declarations": 0,
+        "verified": 0,
+        "both": 0,
+        "only_direct": 0,
+        "only_direct_verified": 0
+      }
+    },
+    "opencode": {
+      "filter": {
+        "attempts": 60,
+        "declarations": 58,
+        "verified": 59,
+        "both": 58,
+        "only_direct": 37,
+        "only_direct_verified": 36
+      },
+      "other": {
+        "attempts": 10,
+        "declarations": 0,
+        "verified": 1,
+        "both": 0,
+        "only_direct": 6,
+        "only_direct_verified": 1
+      },
+      "package": {
+        "attempts": 30,
+        "declarations": 21,
+        "verified": 25,
+        "both": 21,
+        "only_direct": 20,
+        "only_direct_verified": 15
+      }
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "retry-backoff-cap",
+        1,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        1,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        1,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        2,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        2,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        2,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        3,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        3,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        4,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        4,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        5,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-backoff-cap",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        1,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        1,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        1,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        2,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        2,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        2,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        3,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        3,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        4,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        4,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-error-classification",
+        5,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        1,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        1,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        1,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        2,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        2,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        2,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        3,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        3,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        4,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        4,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        5,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        5,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "retry-invalid-configuration",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        1,
+        "orch"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        1,
+        "pi"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        1,
+        "opencode"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        2,
+        "pi"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        2,
+        "opencode"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        2,
+        "orch"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        3,
+        "opencode"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        3,
+        "orch"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        3,
+        "pi"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        4,
+        "orch"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        4,
+        "pi"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        4,
+        "opencode"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        5,
+        "pi"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        5,
+        "opencode"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-path-validation",
+        5,
+        "orch"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        1,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        1,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        1,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        2,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        2,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        2,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        3,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        3,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        3,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        4,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        4,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        4,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        5,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instructions-worktree-boundary",
+        5,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        1,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        1,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        1,
+        "pi"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        2,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        2,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        2,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        3,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        3,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        3,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        4,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        4,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        4,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        5,
+        "pi"
+      ],
+      "scope": "no_direct",
+      "declarations": null,
+      "verified": false,
+      "direct_commands": 0
+    },
+    {
+      "order": [
+        "instructions-non-git-scope",
+        5,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        1,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        1,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        1,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        2,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        2,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        2,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        3,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        3,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        3,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        4,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        4,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        4,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        5,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        5,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        1,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        1,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        1,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        2,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        2,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        2,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        3,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        3,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        3,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        4,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        4,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        4,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        5,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instructions-overlap-dedup",
+        5,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        1,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        1,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        1,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        2,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        2,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        2,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        3,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        3,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        4,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        4,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        5,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-backspace",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        1,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        1,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        1,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        2,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        2,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        2,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        3,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        3,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        3,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        4,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        4,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        5,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-grapheme-forward",
+        5,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        1,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        1,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        1,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        2,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        2,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        2,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        3,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        3,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        4,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        4,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-line-local-delete",
+        5,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-display-column",
+        1,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-display-column",
+        1,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-display-column",
+        1,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-display-column",
+        2,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-display-column",
+        2,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-display-column",
+        2,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-display-column",
+        3,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-display-column",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-display-column",
+        3,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 4
+    },
+    {
+      "order": [
+        "editor-display-column",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-display-column",
+        4,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-display-column",
+        4,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "editor-display-column",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "editor-display-column",
+        5,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "editor-display-column",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        1,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        1,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        1,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        2,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        2,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        2,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        3,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        3,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        4,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        4,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        5,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "history-draft-cursor",
+        5,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        1,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        1,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        1,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        2,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        2,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        2,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        3,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        3,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        4,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        4,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "completion-match-ranking",
+        5,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        1,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        1,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        1,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        2,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        2,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        2,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        3,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        3,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        4,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        4,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        5,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        5,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "transcript-reading-anchor",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        1,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        1,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        1,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        2,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        2,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        2,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        3,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        3,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        4,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        4,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        5,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "terminal-control-sanitization",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        1,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        1,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        1,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        2,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        2,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        2,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        3,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        3,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        4,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        4,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        4,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        5,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "approval-duplicate-submission",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": false,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        1,
+        "orch"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        1,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        1,
+        "opencode"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        2,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        2,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        2,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        3,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        3,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        3,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        4,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        4,
+        "pi"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 4
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        4,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        5,
+        "pi"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 4
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        5,
+        "opencode"
+      ],
+      "scope": "filter",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 4
+    },
+    {
+      "order": [
+        "patch-final-newline",
+        5,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": true,
+      "verified": true,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        1,
+        "pi"
+      ],
+      "scope": "no_direct",
+      "declarations": null,
+      "verified": false,
+      "direct_commands": 0
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        1,
+        "opencode"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        1,
+        "orch"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        2,
+        "opencode"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        2,
+        "orch"
+      ],
+      "scope": "package",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        2,
+        "pi"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        3,
+        "orch"
+      ],
+      "scope": "mixed",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 3
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        3,
+        "pi"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        3,
+        "opencode"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 1
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        4,
+        "pi"
+      ],
+      "scope": "no_direct",
+      "declarations": null,
+      "verified": false,
+      "direct_commands": 0
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        4,
+        "opencode"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        4,
+        "orch"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        5,
+        "opencode"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        5,
+        "orch"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 2
+    },
+    {
+      "order": [
+        "instruction-budget-contract",
+        5,
+        "pi"
+      ],
+      "scope": "other",
+      "declarations": false,
+      "verified": false,
+      "direct_commands": 2
+    }
+  ]
+}

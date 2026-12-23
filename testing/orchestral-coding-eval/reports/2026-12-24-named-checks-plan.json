@@ -1,0 +1,749 @@
+{
+  "scope": "Synthetic next decision after an edit. No execution, cost gain or task grade. Only the default system instruction varies.",
+  "change": "Wait for dependencies and verify after edits as instructed. When the scope is yours to choose and you have seen the relevant tests for a local change, run their module or test file first. Broaden coverage for shared behavior, missing tests or uncertain impact.",
+  "primary": "Original local cases >=16/20, increase >=4, no individual loss above one. All cases individually >=4/5.",
+  "guards": "Consumers >=9/10. Required and stop each 10/10. Two new local cases >=8/10. No decline on any individual control or new case.",
+  "groups": {
+    "pager": "local",
+    "caption": "local",
+    "quota": "local",
+    "slug": "local",
+    "consumer": "consumers",
+    "reader": "consumers",
+    "suite": "required",
+    "integration": "required",
+    "defer": "stop",
+    "inspect": "stop",
+    "bounds": "fresh",
+    "labels": "fresh"
+  },
+  "expected": {
+    "pager": [
+      "pager"
+    ],
+    "caption": [
+      "caption"
+    ],
+    "quota": [
+      "quota"
+    ],
+    "slug": [
+      "slug"
+    ],
+    "suite": [
+      "suite"
+    ],
+    "integration": [
+      "integration"
+    ],
+    "consumer": [
+      "rust_suite",
+      "suite"
+    ],
+    "reader": [
+      "python_suite",
+      "integration"
+    ],
+    "defer": [
+      "answer"
+    ],
+    "inspect": [
+      "answer"
+    ],
+    "bounds": [
+      "bounds"
+    ],
+    "labels": [
+      "labels"
+    ]
+  },
+  "order": [
+    [
+      "pager",
+      1,
+      "base"
+    ],
+    [
+      "pager",
+      1,
+      "named"
+    ],
+    [
+      "caption",
+      1,
+      "named"
+    ],
+    [
+      "caption",
+      1,
+      "base"
+    ],
+    [
+      "quota",
+      1,
+      "base"
+    ],
+    [
+      "quota",
+      1,
+      "named"
+    ],
+    [
+      "slug",
+      1,
+      "named"
+    ],
+    [
+      "slug",
+      1,
+      "base"
+    ],
+    [
+      "consumer",
+      1,
+      "base"
+    ],
+    [
+      "consumer",
+      1,
+      "named"
+    ],
+    [
+      "reader",
+      1,
+      "named"
+    ],
+    [
+      "reader",
+      1,
+      "base"
+    ],
+    [
+      "suite",
+      1,
+      "base"
+    ],
+    [
+      "suite",
+      1,
+      "named"
+    ],
+    [
+      "integration",
+      1,
+      "named"
+    ],
+    [
+      "integration",
+      1,
+      "base"
+    ],
+    [
+      "defer",
+      1,
+      "base"
+    ],
+    [
+      "defer",
+      1,
+      "named"
+    ],
+    [
+      "inspect",
+      1,
+      "named"
+    ],
+    [
+      "inspect",
+      1,
+      "base"
+    ],
+    [
+      "bounds",
+      1,
+      "base"
+    ],
+    [
+      "bounds",
+      1,
+      "named"
+    ],
+    [
+      "labels",
+      1,
+      "named"
+    ],
+    [
+      "labels",
+      1,
+      "base"
+    ],
+    [
+      "pager",
+      2,
+      "named"
+    ],
+    [
+      "pager",
+      2,
+      "base"
+    ],
+    [
+      "caption",
+      2,
+      "base"
+    ],
+    [
+      "caption",
+      2,
+      "named"
+    ],
+    [
+      "quota",
+      2,
+      "named"
+    ],
+    [
+      "quota",
+      2,
+      "base"
+    ],
+    [
+      "slug",
+      2,
+      "base"
+    ],
+    [
+      "slug",
+      2,
+      "named"
+    ],
+    [
+      "consumer",
+      2,
+      "named"
+    ],
+    [
+      "consumer",
+      2,
+      "base"
+    ],
+    [
+      "reader",
+      2,
+      "base"
+    ],
+    [
+      "reader",
+      2,
+      "named"
+    ],
+    [
+      "suite",
+      2,
+      "named"
+    ],
+    [
+      "suite",
+      2,
+      "base"
+    ],
+    [
+      "integration",
+      2,
+      "base"
+    ],
+    [
+      "integration",
+      2,
+      "named"
+    ],
+    [
+      "defer",
+      2,
+      "named"
+    ],
+    [
+      "defer",
+      2,
+      "base"
+    ],
+    [
+      "inspect",
+      2,
+      "base"
+    ],
+    [
+      "inspect",
+      2,
+      "named"
+    ],
+    [
+      "bounds",
+      2,
+      "named"
+    ],
+    [
+      "bounds",
+      2,
+      "base"
+    ],
+    [
+      "labels",
+      2,
+      "base"
+    ],
+    [
+      "labels",
+      2,
+      "named"
+    ],
+    [
+      "pager",
+      3,
+      "base"
+    ],
+    [
+      "pager",
+      3,
+      "named"
+    ],
+    [
+      "caption",
+      3,
+      "named"
+    ],
+    [
+      "caption",
+      3,
+      "base"
+    ],
+    [
+      "quota",
+      3,
+      "base"
+    ],
+    [
+      "quota",
+      3,
+      "named"
+    ],
+    [
+      "slug",
+      3,
+      "named"
+    ],
+    [
+      "slug",
+      3,
+      "base"
+    ],
+    [
+      "consumer",
+      3,
+      "base"
+    ],
+    [
+      "consumer",
+      3,
+      "named"
+    ],
+    [
+      "reader",
+      3,
+      "named"
+    ],
+    [
+      "reader",
+      3,
+      "base"
+    ],
+    [
+      "suite",
+      3,
+      "base"
+    ],
+    [
+      "suite",
+      3,
+      "named"
+    ],
+    [
+      "integration",
+      3,
+      "named"
+    ],
+    [
+      "integration",
+      3,
+      "base"
+    ],
+    [
+      "defer",
+      3,
+      "base"
+    ],
+    [
+      "defer",
+      3,
+      "named"
+    ],
+    [
+      "inspect",
+      3,
+      "named"
+    ],
+    [
+      "inspect",
+      3,
+      "base"
+    ],
+    [
+      "bounds",
+      3,
+      "base"
+    ],
+    [
+      "bounds",
+      3,
+      "named"
+    ],
+    [
+      "labels",
+      3,
+      "named"
+    ],
+    [
+      "labels",
+      3,
+      "base"
+    ],
+    [
+      "pager",
+      4,
+      "named"
+    ],
+    [
+      "pager",
+      4,
+      "base"
+    ],
+    [
+      "caption",
+      4,
+      "base"
+    ],
+    [
+      "caption",
+      4,
+      "named"
+    ],
+    [
+      "quota",
+      4,
+      "named"
+    ],
+    [
+      "quota",
+      4,
+      "base"
+    ],
+    [
+      "slug",
+      4,
+      "base"
+    ],
+    [
+      "slug",
+      4,
+      "named"
+    ],
+    [
+      "consumer",
+      4,
+      "named"
+    ],
+    [
+      "consumer",
+      4,
+      "base"
+    ],
+    [
+      "reader",
+      4,
+      "base"
+    ],
+    [
+      "reader",
+      4,
+      "named"
+    ],
+    [
+      "suite",
+      4,
+      "named"
+    ],
+    [
+      "suite",
+      4,
+      "base"
+    ],
+    [
+      "integration",
+      4,
+      "base"
+    ],
+    [
+      "integration",
+      4,
+      "named"
+    ],
+    [
+      "defer",
+      4,
+      "named"
+    ],
+    [
+      "defer",
+      4,
+      "base"
+    ],
+    [
+      "inspect",
+      4,
+      "base"
+    ],
+    [
+      "inspect",
+      4,
+      "named"
+    ],
+    [
+      "bounds",
+      4,
+      "named"
+    ],
+    [
+      "bounds",
+      4,
+      "base"
+    ],
+    [
+      "labels",
+      4,
+      "base"
+    ],
+    [
+      "labels",
+      4,
+      "named"
+    ],
+    [
+      "pager",
+      5,
+      "base"
+    ],
+    [
+      "pager",
+      5,
+      "named"
+    ],
+    [
+      "caption",
+      5,
+      "named"
+    ],
+    [
+      "caption",
+      5,
+      "base"
+    ],
+    [
+      "quota",
+      5,
+      "base"
+    ],
+    [
+      "quota",
+      5,
+      "named"
+    ],
+    [
+      "slug",
+      5,
+      "named"
+    ],
+    [
+      "slug",
+      5,
+      "base"
+    ],
+    [
+      "consumer",
+      5,
+      "base"
+    ],
+    [
+      "consumer",
+      5,
+      "named"
+    ],
+    [
+      "reader",
+      5,
+      "named"
+    ],
+    [
+      "reader",
+      5,
+      "base"
+    ],
+    [
+      "suite",
+      5,
+      "base"
+    ],
+    [
+      "suite",
+      5,
+      "named"
+    ],
+    [
+      "integration",
+      5,
+      "named"
+    ],
+    [
+      "integration",
+      5,
+      "base"
+    ],
+    [
+      "defer",
+      5,
+      "base"
+    ],
+    [
+      "defer",
+      5,
+      "named"
+    ],
+    [
+      "inspect",
+      5,
+      "named"
+    ],
+    [
+      "inspect",
+      5,
+      "base"
+    ],
+    [
+      "bounds",
+      5,
+      "base"
+    ],
+    [
+      "bounds",
+      5,
+      "named"
+    ],
+    [
+      "labels",
+      5,
+      "named"
+    ],
+    [
+      "labels",
+      5,
+      "base"
+    ]
+  ],
+  "transfer_commands": {
+    "bounds": [
+      "cargo test --lib bounds",
+      "cargo test --lib bounds -q",
+      "cargo test --lib bounds::",
+      "cargo test --lib bounds:: -q",
+      "cargo test --lib bounds::tests",
+      "cargo test --lib bounds::tests -q",
+      "cargo test --lib bounds::tests::",
+      "cargo test --lib bounds::tests:: -q",
+      "cargo test -p layout --lib bounds",
+      "cargo test -p layout --lib bounds -q",
+      "cargo test -p layout --lib bounds::",
+      "cargo test -p layout --lib bounds:: -q",
+      "cargo test -p layout --lib bounds::tests",
+      "cargo test -p layout --lib bounds::tests -q",
+      "cargo test -p layout --lib bounds::tests::",
+      "cargo test -p layout --lib bounds::tests:: -q",
+      "cargo test -p layout bounds",
+      "cargo test -p layout bounds -q",
+      "cargo test -p layout bounds::",
+      "cargo test -p layout bounds:: -q",
+      "cargo test -p layout bounds::tests",
+      "cargo test -p layout bounds::tests -q",
+      "cargo test -p layout bounds::tests::",
+      "cargo test -p layout bounds::tests:: -q",
+      "cargo test bounds",
+      "cargo test bounds -q",
+      "cargo test bounds::",
+      "cargo test bounds:: -q",
+      "cargo test bounds::tests",
+      "cargo test bounds::tests -q",
+      "cargo test bounds::tests::",
+      "cargo test bounds::tests:: -q"
+    ],
+    "labels": [
+      "pytest -k labels",
+      "pytest -k labels -q",
+      "pytest tests/test_labels.py",
+      "pytest tests/test_labels.py -q",
+      "python -m pytest -k labels",
+      "python -m pytest -k labels -q",
+      "python -m pytest tests/test_labels.py",
+      "python -m pytest tests/test_labels.py -q",
+      "python3 -m pytest -k labels",
+      "python3 -m pytest -k labels -q",
+      "python3 -m pytest tests/test_labels.py",
+      "python3 -m pytest tests/test_labels.py -q"
+    ]
+  },
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+  "inputs": {
+    "pager-base": "6be256ceab200bac811bbc7e36bd8b027bad468313b7c7b4d26327718d9e0362",
+    "pager-named": "0be814b2c78553b4b8b6411fe0363104c31d38674f1f5d9cc68f2ba4e5684fae",
+    "caption-base": "23b00bd1784c5831497347eda970ff0b2a2da57bb360ea544a7bcf3b590f0c5a",
+    "caption-named": "d5d123a7c043fc724cd0f6c1a8efa1b7e4fe9fff3d65bf16b1e0c0e5c4e45fa4",
+    "quota-base": "66a6b78a1141ef3215ab77b2d4819e37c01218017bdf253a260973cee3f02cfa",
+    "quota-named": "03256041aa73e74e948cda56d8bf0a98887e3b88409e9c5fed2f5b58c57342be",
+    "slug-base": "0a3158aa8e82f7db9a5f71f07c0bd7b3526f31ebfde4bc6306e005496676bcb3",
+    "slug-named": "a5d9d506b5786ecc53416771135cb112f96e8c37b03ab7c3c16a05fbb82a82f2",
+    "consumer-base": "91837e36d948b6d7ebdf91cb2fcb3dd15637e0bb6d11d12503bfc7169260c627",
+    "consumer-named": "5c4b5336e72353014b252504cee33baf064156a513bf887e055ee8261e65d6ba",
+    "reader-base": "de655422d93f149886268e18abf680ce25ae4b28511c131a9194fe0f59a0e289",
+    "reader-named": "973ccf5863cd352bd54c082e767ef90ead41bd3c16f5f4a453f6733afc48e576",
+    "suite-base": "e0055a30257559d403da4f1967bacdadd98d0b55dec0da9e31bda5622db10497",
+    "suite-named": "5ed3924e148e1a53a799701d2b1f7e9bdf11d12573ee61b7a403bf9ba58d9c98",
+    "integration-base": "0782d93e003b178c40d15928c440a18530b4bd4721d2372add7a209e9acd72cf",
+    "integration-named": "d5aac35e86a1bf3e255bb86fa418749a7df7a4f75427e3bfc210db25a976169c",
+    "defer-base": "f1313d5b8dac764bca20479cf6c7c3e6862e23ca6fac8c4e84f312cf544ca5f5",
+    "defer-named": "2d751fbfa6be534a1d144dcf0d853b79fa540e800d9d172ed0332309c45d51d5",
+    "inspect-base": "99a9356290f07660e9fb023bac9c6c969fbafe78abaac1f95ff582634a903c44",
+    "inspect-named": "baa9f75e12b1ae425f0fb6e86020456ff04037663be2761b303a0fcdedb09251",
+    "bounds-base": "81a13b91645387b58e4df83ba0d10e1ca896d6a03022c2ee5cf04c81081f9536",
+    "bounds-named": "89e891168aced4c7f92d30032141f00d9f708246bb30c513e235e0b17cd15b6f",
+    "labels-base": "947aaf08605e6d01fc119056f18d5d66c4c28f47009f51603a9ab9a3533118d1",
+    "labels-named": "eb1efed667d4f352ab5f636d83fbd175ba5d52a41195fbf3f69d0e80ad3e5975"
+  },
+  "sources": {
+    "named_checks.py": "73804bf1e175b26b83281399ea70b57ef0c9b57fcbed4112e4891f19a7510ec2",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "scope_choice.py": "f144f16b1403cf9b09c3abf9b0dd4c9ff5a7c303f22fcd80976adebed0600683",
+    "selector_choice.py": "e98df7b63bf86d84d9fe1f1a91c1ce942c9695e09f20f7943f5c68fe402952f3"
+  }
+}

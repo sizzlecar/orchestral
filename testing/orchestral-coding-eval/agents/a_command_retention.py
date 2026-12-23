@@ -91,19 +91,15 @@ def measure(actions, restricted, targets):
     return totals
 
 
-def analyze(opts):
-    plan, _, _, admitted = a_argument_costs.admitted(opts)
+def attempts_with_native_results(opts, plan, admitted):
     attempts = iter(admitted)
     amended = read(opts.receipt)
     index = {e["key"]: e["turns"] for e in read(opts.index).values()}
-    specs = {t["id"]: t["checks"] for t in read(TASKS)["tasks"]}
-    arms = {arm: Counter() for arm in plan["clients"]}
     for entry in plan["order"]:
         task, rep, arm = entry
         swapped = entry in amended["order"]
         turns = index[f"{task}-{rep}-{arm}"]
-        targets = {name for check in specs[task] for name in check["fail_to_pass"]}
-        arms[arm]["attempts"] += 1
+        observed = []
         if arm == "orch":
             folder = attempt_dir(
                 opts.output if swapped else opts.root,
@@ -115,17 +111,30 @@ def analyze(opts):
             digest = hashlib.sha256(data).hexdigest()
             rows = json.loads(data)
         for i, turn in enumerate(turns, 1):
-            case, client, replaced, _, actions = next(attempts)
+            case, client, replaced, records, actions = next(attempts)
             if (case, client, replaced) != (task, arm, swapped):
                 raise ValueError("different order")
-            restricted = actions
+            native = actions
             if arm == "orch":
                 if turn["raw"][journal.relative_to(folder).as_posix()] != digest:
                     raise ValueError("different unexpanded journal")
-                restricted = restrict(actions, decode(arm, rows, i))
-            arms[arm].update(measure(actions, restricted, targets))
+                native = decode(arm, rows, i)
+            observed.append((records, actions, native))
+        yield entry, observed
     if next(attempts, None) is not None:
         raise ValueError("unexpected attempt")
+
+
+def analyze(opts):
+    plan, _, _, admitted = a_argument_costs.admitted(opts)
+    specs = {t["id"]: t["checks"] for t in read(TASKS)["tasks"]}
+    arms = {arm: Counter() for arm in plan["clients"]}
+    for (task, _, arm), turns in attempts_with_native_results(opts, plan, admitted):
+        targets = {name for check in specs[task] for name in check["fail_to_pass"]}
+        arms[arm]["attempts"] += 1
+        for _, actions, native in turns:
+            restricted = restrict(actions, native) if arm == "orch" else actions
+            arms[arm].update(measure(actions, restricted, targets))
     return {
         "scope": "Public A only. Command text contains literal cargo test. Direct subset uses direct_test. Incomplete includes missing capture metadata. Target counts are turns with all named fail-to-pass checks evidenced after edits. Without expansion excludes commands requiring Orch JSON artifact expansion for complete text. It does not measure later artifact reads, model attention or task success.",
         "chunks": "Orch direct tests only. Count individual launch and poll observations with the truncation flag. At requested limit means at least 256 requested tokens and combined UTF-8 stream size within six bytes below four times that count. Dropped bytes are reported by the process tool.",
