@@ -786,6 +786,40 @@ async fn context_only_hunks_bound_one_ordered_update_and_preserve_other_text() {
 }
 
 #[tokio::test]
+async fn ambiguity_reports_only_viable_lines_and_distinguishes_uncommitted_edits() {
+    for (partial, expected) in [
+        ("@@\n-x\n+y\n", "lines 1 and 3 in the original file"),
+        (
+            "@@\n private\n@@\n-x\n+y\n@@\n end\n",
+            "lines 3 and 5 in the original file",
+        ),
+        (
+            "@@\n-private\n+z\n+z\n@@\n-z\n+w\n",
+            "lines 2 and 3 after earlier hunks",
+        ),
+    ] {
+        let workspace = TestWorkspace::new("ambiguous");
+        let path = workspace.path("stable");
+        let source = "x\nprivate\nx\nx\nx\nend\nx\n";
+        std::fs::write(&path, source).unwrap();
+        let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+        let patch = format!(
+            "*** Begin Patch\n*** Add File: extra\n+new\n*** Update File: stable\n{partial}*** End Patch"
+        );
+        let result = invoke(&runtime, &bounds, "ambiguous", &patch).await;
+        assert!(
+            matches!(&result, GuardedToolResult::Outcome {
+            outcome: ToolOutcome::Rejected { code, message }, ..
+        } if code == "patch_conflict" && message.contains(expected)
+            && !message.contains("private")),
+            "{result:?}"
+        );
+        assert_eq!(std::fs::read_to_string(path).unwrap(), source);
+        assert!(!workspace.path("extra").exists());
+    }
+}
+
+#[tokio::test]
 async fn invalid_context_only_hunks_never_commit_another_file() {
     for (input, partial, code) in [
         ("ab", "@@\n a\n", "patch_invalid"),

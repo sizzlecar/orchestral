@@ -268,11 +268,19 @@ fn apply_sequential(lines: &mut Vec<String>, hunks: &[UpdateHunk]) -> Result<(),
                     index + 1
                 )))
             }
-            _ => {
+            [first, second, ..] => {
+                let basis = if index == 0 {
+                    "in the original file"
+                } else {
+                    "after earlier hunks"
+                };
                 return Err(PatchParseError::new(format!(
-                    "update hunk {} matched more than one location",
-                    index + 1
-                )))
+                    "update hunk {} matched more than one location, including lines {} and {} \
+                     {basis}. No files changed. Include more unchanged context.",
+                    index + 1,
+                    first + 1,
+                    second + 1
+                )));
             }
         };
         lines.splice(position..position + hunk.before.len(), hunk.after.clone());
@@ -308,14 +316,15 @@ fn apply_ordered(lines: Vec<String>, hunks: &[UpdateHunk]) -> Result<Vec<String>
     }
     cursor = lines.len();
     for (index, (hunk, &start)) in hunks.iter().zip(&starts).enumerate().rev() {
-        if lines[start..cursor]
+        let last = lines[start..cursor]
             .windows(hunk.before.len())
             .rposition(|span| span == hunk.before)
-            != Some(0)
-        {
+            .ok_or_else(|| PatchParseError::new("inconsistent ordered hunk placement"))?;
+        if last != 0 {
             return Err(PatchParseError::new(format!(
-                "update hunk {} matched more than one location in order",
-                index + 1
+                "update hunk {} matched more than one location in order, including lines {} and {} \
+                 in the original file. No files changed. Include more unchanged context.",
+                index + 1, start + 1, start + last + 1
             )));
         }
         cursor = start;
@@ -394,8 +403,10 @@ fn matching_positions(lines: &[String], needle: &[String]) -> Vec<usize> {
     if needle.len() > lines.len() {
         return Vec::new();
     }
+    // Two witnesses suffice to reject ambiguity, even for very repetitive inputs.
     (0..=lines.len() - needle.len())
         .filter(|start| lines[*start..*start + needle.len()] == *needle)
+        .take(2)
         .collect()
 }
 
