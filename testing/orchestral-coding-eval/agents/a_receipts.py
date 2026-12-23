@@ -212,6 +212,7 @@ def collect(root, registered, ledger):
             manifest["client"] != client
             or manifest["binary"] != plan["clients"][arm]
             or manifest["sources"] != plan["native"]
+            or manifest.get("client_cargo_sha256") != plan.get("client_cargo_sha256")
             or manifest["reasoning"] != plan["effort"]
             or manifest["model"] != plan["model"]
             or manifest["limits"] != plan["limits"][1:]

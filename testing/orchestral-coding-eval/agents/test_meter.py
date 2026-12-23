@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from meter import Meter, digest, observed, quote, reserve
-from native import cleanup_receipt, environment
+from native import cargo_profile, cleanup_receipt, environment, prepare_profile
 from score import paired, quantile, stop_receipt, success_rates, summarize, tally
 from session import record_session
 from workspace_trace import events
@@ -51,6 +51,36 @@ class MeterTest(unittest.TestCase):
         (self.root / ".git").mkdir()
         with self.assertRaisesRegex(ValueError, "TMPDIR"):
             environment(self.root, self.root, {}, self.state)
+
+    def test_one_cargo_sdk_for_cold_and_prebuilt_clients_with_no_profile_reset(self):
+        sdk = self.root / 'macos sdk "test".sdk'
+        sdk.mkdir()
+        config = self.state / "config.toml"
+        initial = cargo_profile(None)
+        expected = (
+            initial + b"\n[env]\nSDKROOT = " + json.dumps(str(sdk)).encode() + b"\n"
+        )
+        for seed in (None, initial):
+            config.unlink(missing_ok=True)
+            if seed:
+                config.write_bytes(seed)
+            prepare_profile(config, sdk)
+            self.assertEqual(config.read_bytes(), expected)
+            stamp = config.stat().st_mtime_ns
+            prepare_profile(config, sdk, resume=True)
+            self.assertEqual(config.stat().st_mtime_ns, stamp)
+        config.write_bytes(initial)
+        with self.assertRaises(ValueError):
+            prepare_profile(config, sdk, resume=True)
+        config.unlink()
+        with self.assertRaises(ValueError):
+            prepare_profile(config, sdk, resume=True)
+        target = self.root / "other"
+        target.write_bytes(initial)
+        config.symlink_to(target)
+        with self.assertRaises(ValueError):
+            prepare_profile(config, sdk)
+        self.assertEqual(target.read_bytes(), initial)
 
     def test_cleanup_refuses_a_partial_ledger_missing_ids_and_misreported_usage(self):
         log = self.state / "turn-1.jsonl"

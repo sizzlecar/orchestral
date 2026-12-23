@@ -109,6 +109,7 @@ def check(args):
                 and not receipt["events"]
                 and len(server.rows) == 2
                 and row.get("warm")
+                and "xcrun:" not in row.get("details", "")
                 and lib.stat().st_mtime_ns == stamp
                 and len(list(lib.parent.glob("libitoa*.rlib"))) == 1
             )

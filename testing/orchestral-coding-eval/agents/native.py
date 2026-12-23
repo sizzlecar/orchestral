@@ -163,7 +163,42 @@ def client(
     return [*cmd, prompt]
 
 
-def environment(home, root, tools, tmp):
+def cargo_profile(sdk):
+    profile = Path(__file__).with_name("cargo-config.toml").read_bytes()
+    if sdk is None:
+        return profile
+    sdk = Path(sdk)
+    if not sdk.is_absolute() or not sdk.is_dir():
+        raise ValueError("macOS SDK is unavailable")
+    # rustc otherwise invokes xcrun inside each sandbox, which cannot write
+    # xcrun's user-wide cache. Keep this limited to Cargo and all clients alike.
+    return (
+        profile
+        + b"\n[env]\nSDKROOT = "
+        + json.dumps(str(sdk), ensure_ascii=False).encode()
+        + b"\n"
+    )
+
+
+def prepare_profile(config, sdk, *, resume=False):
+    if config.resolve() != config.absolute() or config.is_symlink():
+        raise ValueError("linked Cargo profile")
+    expected = cargo_profile(sdk)
+    if config.is_file():
+        raw = config.read_bytes()
+        if raw == expected:
+            return
+        # A prepares the common base profile with the dependency cache.
+        if resume or raw != cargo_profile(None):
+            raise ValueError("Cargo profile changed")
+        config.unlink()
+    elif resume or config.exists():
+        raise ValueError("missing or invalid Cargo profile")
+    with config.open("xb") as handle:
+        handle.write(expected)
+
+
+def environment(home, root, tools, tmp, *, resume=False):
     # A test may search its ancestors for .git. Never nest its scratch space in
     # the checkout producing the evaluation (or in a different Git repository).
     if any((p / ".git").exists() for p in [tmp, *tmp.parents]):
@@ -171,11 +206,7 @@ def environment(home, root, tools, tmp):
     cargo = root / "target" / "cargo-home"
     cargo.mkdir(exist_ok=True, parents=True)
     config = cargo / "config.toml"
-    expected = Path(__file__).with_name("cargo-config.toml").read_bytes()
-    if not config.exists():
-        config.write_bytes(expected)
-    elif config.read_bytes() != expected:
-        raise ValueError("Cargo profile changed")
+    prepare_profile(config, tools.get("macos_sdk"), resume=resume)
     for link, source in [
         (cargo / "registry", Path.home() / ".cargo/registry"),
         (home / ".rustup", Path.home() / ".rustup"),
@@ -278,6 +309,11 @@ def configure(args):
     )
     if not all(tools.values()) or sys.platform != "darwin":
         raise SystemExit("macOS, node, rg and rustup are required by this launcher")
+    sdk = subprocess.check_output(
+        ["/usr/bin/xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True, timeout=15
+    ).strip()
+    cargo_profile(sdk)
+    tools["macos_sdk"] = str(Path(sdk).resolve(strict=True))
     identities = {}
     for name in CLIENTS:
         binary = Path(tools[name])
@@ -355,7 +391,7 @@ def invoke(args, tmp):
     )
     portfile = state / "port"
     port = int(portfile.read_text()) if resume else 0
-    env = environment(home, root, tools, tmp)
+    env = environment(home, root, tools, tmp, resume=resume)
     identity = options["identities"][args.name]
     if hashlib.sha256(tools[args.name].read_bytes()).hexdigest() != identity["sha256"]:
         raise ValueError("executable changed since configuration")
@@ -367,6 +403,9 @@ def invoke(args, tmp):
         "context": CONTEXT,
         "reasoning": "medium",
         "session": args.session,
+        "client_cargo_sha256": hashlib.sha256(
+            (Path(env["CARGO_HOME"]) / "config.toml").read_bytes()
+        ).hexdigest(),
         "sources": {
             name: hashlib.sha256(
                 Path(__file__).with_name(name).read_bytes()

@@ -6,7 +6,7 @@ import math
 import time
 
 from meter import reservation
-from native import CLIENTS
+from native import CLIENTS, cargo_profile
 from native_evidence import ledger_check
 from score import read_lines
 
@@ -54,6 +54,9 @@ class Campaign:
             raise ValueError("use a finite cap and fresh campaign directory")
         self.model = base["model"]
         self.identities = base["identities"]
+        self.profile = hashlib.sha256(
+            cargo_profile(base["tools"].get("macos_sdk"))
+        ).hexdigest()
         self.rows = []
         self.spent = 0.0
 

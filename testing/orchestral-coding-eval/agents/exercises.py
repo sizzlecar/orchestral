@@ -385,6 +385,7 @@ def main():
         "started": time.time(),
         "model": campaign.model,
         "clients": campaign.identities,
+        "client_cargo_sha256": campaign.profile,
         "usd_cap": campaign.cap,
         "settings": {n: sha(p) for n, p in settings_by_limit.items()},
         "config": {n: sha(p) for n, p in configs.items()},

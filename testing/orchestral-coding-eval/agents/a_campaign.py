@@ -1,6 +1,7 @@
 """Freeze a native A rotation. Only an exact match to --live can start it."""
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -8,7 +9,7 @@ import sys
 from pathlib import Path
 
 from exercises import HERE, save, sha
-from native import CLIENTS
+from native import CLIENTS, cargo_profile
 from stage_budget import CAPS, MODEL, REPEATS
 
 # Prespecified before any calls on the three transfer cases. Use catalog order
@@ -125,6 +126,9 @@ def design(runner, current, baseline, *, launch=False):
         "catalog": sha(HERE.parent / "tasks.json"),
         "runner": sha(runner),
         "native": {k: sha(HERE / k) for k in NATIVE},
+        "client_cargo_sha256": hashlib.sha256(
+            cargo_profile(opts["tools"].get("macos_sdk"))
+        ).hexdigest(),
         "driver": sha(Path(__file__)),
         "python": sha(Path(sys.executable)),
         "clients": clients,

@@ -6,6 +6,8 @@
 
 使用 macOS、Python 3.10+、Git、tar、ripgrep 和 rustup。Cargo 离线缓存应包含任务快照锁定的依赖。运行受信任的本地测试不需要 API key。
 
+在 macOS 上，`native.py configure` 用系统的 `xcrun` 解析 SDK 目录。三方在评测用的 Cargo 配置中使用相同的 `SDKROOT`。这避免了沙箱内重复写入系统缓存的警告，不新增任何写入权限。预编译的基础配置和客户端实际配置分别保存摘要。续聊时验证原配置仍在，禁止静默修复。用 `warm_probe.py SETTINGS CONFIG NEW_OUTPUT` 检查依赖复用、目标测试和 SDK 警告，目录须事先创建并位于 Git 仓库外。
+
 ```bash
 export CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
 export CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=4

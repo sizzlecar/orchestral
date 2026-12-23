@@ -135,6 +135,8 @@ def collect(root, folder=None):
         if manifest["limits"] != meta["limits"][name][1:]:
             raise ValueError("different request or output ceiling")
         shared = {k: manifest[k] for k in ["model", "reasoning", "context", "sources"]}
+        if "client_cargo_sha256" in manifest:
+            shared["client_cargo_sha256"] = manifest["client_cargo_sha256"]
         contract = contract or shared
         if (
             shared != contract
@@ -213,6 +215,8 @@ def collect(root, folder=None):
         else:
             if (
                 contract["model"] != campaign["model"]
+                or contract.get("client_cargo_sha256")
+                != campaign.get("client_cargo_sha256")
                 or clients != campaign["clients"]
                 or len(billed) > campaign["max_requests"]
                 or campaign["guard"]
