@@ -1,0 +1,202 @@
+{
+  "scope": "Public two-turn A journal copies replayed with loopback text replies, original settings except CLI binary, identical capacity. No original command execution, provider calls, cache measurements or task credit.",
+  "registration": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd",
+  "config": "6efb3c7fff8e16cb102427398c4b7d3e9e94fb9755af0534b0d062f855eff7db",
+  "script": "d8b5ac6607eb3a51c2317fc60ce9148f3c2c692772de490ca2fd18f5951238cf",
+  "capture": "73ccbd24d80a54ea75a0335e9743f4e7d23bdc33da3cd571c5522e697e71070d",
+  "before": "1e4e89dd615e2daa428e5eb879da5d0d87f0d52634deca11396ecb4be2c3d8ac",
+  "after": "77da26742be44ac101cf60efbe3acc356e74fb380fa29acd4477017353225fa3",
+  "cases": {
+    "restored-draft-extra-enter": [
+      {
+        "journal": "df7bb7e60f756a6a3b9e617029bf050e953474e88c6364acc95c467ad7880199",
+        "width_source": "shell_workdir",
+        "before": {
+          "bytes": 86271,
+          "opaque_reasoning_bytes": 31072,
+          "visible_calls": 4,
+          "deferred": [
+            2,
+            3
+          ]
+        },
+        "after": {
+          "bytes": 122355,
+          "opaque_reasoning_bytes": 34776,
+          "visible_calls": 7,
+          "deferred": [
+            2
+          ]
+        },
+        "newly_deferred": [],
+        "restored": [
+          3
+        ]
+      },
+      {
+        "journal": "228a00ce7b362b34d6de68d5ba16a7beb84e9d6a6423c3e5eb4f45a560383432",
+        "width_source": "tool_result",
+        "before": {
+          "bytes": 103553,
+          "opaque_reasoning_bytes": 18864,
+          "visible_calls": 5,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 103553,
+          "opaque_reasoning_bytes": 18864,
+          "visible_calls": 5,
+          "deferred": []
+        },
+        "newly_deferred": [],
+        "restored": []
+      },
+      {
+        "journal": "55e024173d2ca7d61ca59e6339066ba1c4b54042981b642c425340e047662bdb",
+        "width_source": "tool_result",
+        "before": {
+          "bytes": 87244,
+          "opaque_reasoning_bytes": 16944,
+          "visible_calls": 5,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 87244,
+          "opaque_reasoning_bytes": 16944,
+          "visible_calls": 5,
+          "deferred": []
+        },
+        "newly_deferred": [],
+        "restored": []
+      },
+      {
+        "journal": "039f1a24c11358d238318f89cadf50e12cd07c65707054c58d5f0fc354c4559f",
+        "width_source": "tool_result",
+        "before": {
+          "bytes": 84059,
+          "opaque_reasoning_bytes": 14904,
+          "visible_calls": 4,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 84059,
+          "opaque_reasoning_bytes": 14904,
+          "visible_calls": 4,
+          "deferred": []
+        },
+        "newly_deferred": [],
+        "restored": []
+      },
+      {
+        "journal": "995014d9498bd9630811f7d5e65c9c4b44a946a49d705240dfd6dd8ab86f5953",
+        "width_source": "tool_result",
+        "before": {
+          "bytes": 100592,
+          "opaque_reasoning_bytes": 16540,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 100592,
+          "opaque_reasoning_bytes": 16540,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "newly_deferred": [],
+        "restored": []
+      }
+    ],
+    "instruction-budget-contract": [
+      {
+        "journal": "4d1b8d30cde519c0229d42f7c146a9957c93adadd8a76aca9cf86a82f515c8c9",
+        "width_source": "shell_workdir",
+        "before": {
+          "bytes": 97588,
+          "opaque_reasoning_bytes": 20096,
+          "visible_calls": 6,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 97588,
+          "opaque_reasoning_bytes": 20096,
+          "visible_calls": 6,
+          "deferred": []
+        },
+        "newly_deferred": [],
+        "restored": []
+      },
+      {
+        "journal": "63ad20b1fd2f8e9b3adcbce856f5aa135e4a9d55597e23cff3fe61c08f8520bc",
+        "width_source": "tool_result",
+        "before": {
+          "bytes": 65275,
+          "opaque_reasoning_bytes": 18048,
+          "visible_calls": 5,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 65275,
+          "opaque_reasoning_bytes": 18048,
+          "visible_calls": 5,
+          "deferred": []
+        },
+        "newly_deferred": [],
+        "restored": []
+      },
+      {
+        "journal": "b21d39929b5fab94976039982e64168aa7cb222674faf8736ccc6c7b3e800b03",
+        "width_source": "tool_result",
+        "before": {
+          "bytes": 89506,
+          "opaque_reasoning_bytes": 29208,
+          "visible_calls": 13,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 89506,
+          "opaque_reasoning_bytes": 29208,
+          "visible_calls": 13,
+          "deferred": []
+        },
+        "newly_deferred": [],
+        "restored": []
+      },
+      {
+        "journal": "76976cf25341715afc6179a3284752c1b03bde9417f7668eb3dbe5fb5229ee44",
+        "width_source": "tool_result",
+        "before": {
+          "bytes": 51361,
+          "opaque_reasoning_bytes": 17236,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 51361,
+          "opaque_reasoning_bytes": 17236,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "newly_deferred": [],
+        "restored": []
+      },
+      {
+        "journal": "f1f39b8438b5ab449d805e5e154dd5a5cdaec0327f9f805ecba122fcd61ff1a8",
+        "width_source": "tool_result",
+        "before": {
+          "bytes": 39576,
+          "opaque_reasoning_bytes": 9820,
+          "visible_calls": 3,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 39576,
+          "opaque_reasoning_bytes": 9820,
+          "visible_calls": 3,
+          "deferred": []
+        },
+        "newly_deferred": [],
+        "restored": []
+      }
+    ]
+  }
+}
