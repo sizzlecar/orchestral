@@ -2500,3 +2500,13 @@ D16 的 Orch 第 5 次初测 8 项有一项期望值写成 13，实际运行得�
 按 `cargo test --locked --offline -p orchestral-runtime --lib --test generic_agent --test guarded_inspection -- context compact history` 运行，分别通过 115、15、3 项，跳过一项依赖本机私有日志的读取统计。三项各一万组的生成测试覆盖长历史里的任务和安全约束、不同日志与预算策略的来源选择、持久化回放与在线投影的一致性。另通过 `cargo fmt --all -- --check` 和 `cargo clippy --locked --offline -p orchestral-runtime --lib --tests -- -D warnings`。
 
 [开发版 C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-24-context-projection-replays.json)使用 `practice/replay.py`，12 项各 5 次，60/60 通过。逐条核对 95 份独立进程日志中的测试全名和单项通过记录，并核对投影源码在测试前后的 SHA-256。C10 涵盖反复压缩并重启后的结果召回、保留原有访问权限和拒绝用其他会话的记录获取权限。此回放不计入三方实测成绩。
+
+### 长输出转存后的进程状态
+
+第二轮 A 前十二题用 `action_trace.decode` 取原生会话的模型可见引用，与 `action_trace.load` 的完整结果按工具名和参数逐条核对。102 条启动返回运行中，随后收到 99 条轮询终态，均只查一次，14 条终态保存在归档里。未取得终态的 3 条都是格式检查。第九题第 4 次的两条旧进程后来有新的成功验证，第 5 次的最后一条在答复中明确未确认完成。未追认原轮询状态。
+
+旧版 `23482e1` 在恢复时只读内联进程状态。用本地模型替身、真实子进程和 8,000 字节输出，复现两处相反的问题。启动记录被转存后重启，模型未收到未决操作提示。启动时尚无输出、最后一次轮询记录被转存后重启，已退出的命令仍触发未决提示。两项旧版测试在检查续接请求时失败，模型替身随断言退出，外层 CLI 随后超时。该复现没有实际重发重复命令，也没有证据表明当时的三方实测发生过这类重启。
+
+恢复与交付验证共用进程状态解析。归档必须经过 Host 校验，只有匹配的进程和可核验的终态才能清除未决记录。无法核验启动状态时阻止直接重试，无法核验轮询状态时保留上次的未决状态。损坏测试用长度相同、声明退出成功的 JSON 替换存储字节并保留原摘要。首次六项回归有一次在 200 毫秒时尚未产生输出，未触发归档。已把这条测试改成等待输出，进程在收到释放信号前保持运行。未改变产品等待时限。
+
+最终 6 项各通过 5 次，启动和轮询各覆盖内联、转存、摘要不匹配三种状态。另有 13 项 CLI 集成和 88 项运行时测试通过，含 4,000 组中断恢复与 1,000 次进程取消。复测使用 `cargo test --offline --locked -p orchestral-cli --test agent_live_e2e -- session_history::archived_ session_history::host_death_terminates session_history::a_terminal_poll_clears`。运行时库和测试、CLI 集成目标严格 Clippy 与格式检查通过。这些测试使用本地替身，未改动三方冻结版。
