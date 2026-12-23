@@ -14,6 +14,7 @@ from pathlib import Path
 
 import yaml
 
+import bytecode_cases
 import diagnosis_cases
 import greenfield_cases
 import preservation_cases
@@ -68,6 +69,7 @@ for name, spec in CASES.items():
 
 
 ENGINEERING = {
+    "bytecode": bytecode_cases,
     "greenfield": greenfield_cases,
     "diagnosis": diagnosis_cases,
     "preservation": preservation_cases,
