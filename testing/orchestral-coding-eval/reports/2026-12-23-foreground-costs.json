@@ -1,0 +1,609 @@
+{
+  "scope": "Estimated charges including failures per mechanically eligible delivery. First dedicated edit proposal includes that response. Shell edits, actual execution and verification require separate inspection.",
+  "registration": "7c42b13f3dc64179786b5968764fea596156d968009243f6a65e37a582face2d",
+  "model": "gpt-6-luna",
+  "usd_per_million": {
+    "ordinary": 0.1,
+    "cached": 0.01,
+    "cache_write": 0.125,
+    "output": 0.5
+  },
+  "arms": {
+    "baseline": {
+      "total": {
+        "attempts": 20,
+        "eligible": 19,
+        "tokens": {
+          "ordinary": 429,
+          "cached": 871214,
+          "cache_write": 135225,
+          "output": 30640
+        },
+        "usd": 0.040978165,
+        "usd_per_eligible_by_component": {
+          "ordinary": 2.257895e-06,
+          "cached": 0.000458533684,
+          "cache_write": 0.000889638158,
+          "output": 0.000806315789
+        },
+        "phases": {
+          "through_first_edit_proposal": {
+            "requests": 46,
+            "uncached": 46859,
+            "usd": 0.014508645
+          },
+          "after_first_edit_proposal": {
+            "requests": 97,
+            "uncached": 88795,
+            "usd": 0.02646952
+          }
+        }
+      },
+      "by_task": {
+        "retry-invalid-configuration": {
+          "attempts": 5,
+          "eligible": 5,
+          "tokens": {
+            "ordinary": 81,
+            "cached": 115752,
+            "cache_write": 16458,
+            "output": 3755
+          },
+          "usd": 0.00510037,
+          "usd_per_eligible_by_component": {
+            "ordinary": 1.62e-06,
+            "cached": 0.000231504,
+            "cache_write": 0.00041145,
+            "output": 0.0003755
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 10,
+              "uncached": 9472,
+              "usd": 0.00232127
+            },
+            "after_first_edit_proposal": {
+              "requests": 17,
+              "uncached": 7067,
+              "usd": 0.0027791
+            }
+          }
+        },
+        "instructions-path-validation": {
+          "attempts": 5,
+          "eligible": 4,
+          "tokens": {
+            "ordinary": 123,
+            "cached": 235643,
+            "cache_write": 30322,
+            "output": 11315
+          },
+          "usd": 0.01181648,
+          "usd_per_eligible_by_component": {
+            "ordinary": 3.075e-06,
+            "cached": 0.0005891075,
+            "cache_write": 0.0009475625,
+            "output": 0.001414375
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 14,
+              "uncached": 8311,
+              "usd": 0.004585255
+            },
+            "after_first_edit_proposal": {
+              "requests": 27,
+              "uncached": 22134,
+              "usd": 0.007231225
+            }
+          }
+        },
+        "terminal-control-sanitization": {
+          "attempts": 5,
+          "eligible": 5,
+          "tokens": {
+            "ordinary": 105,
+            "cached": 211142,
+            "cache_write": 41163,
+            "output": 7844
+          },
+          "usd": 0.011189295,
+          "usd_per_eligible_by_component": {
+            "ordinary": 2.1e-06,
+            "cached": 0.000422284,
+            "cache_write": 0.001029075,
+            "output": 0.0007844
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 10,
+              "uncached": 9830,
+              "usd": 0.00307332
+            },
+            "after_first_edit_proposal": {
+              "requests": 25,
+              "uncached": 31438,
+              "usd": 0.008115975
+            }
+          }
+        },
+        "patch-final-newline": {
+          "attempts": 5,
+          "eligible": 5,
+          "tokens": {
+            "ordinary": 120,
+            "cached": 308677,
+            "cache_write": 47282,
+            "output": 7726
+          },
+          "usd": 0.01287202,
+          "usd_per_eligible_by_component": {
+            "ordinary": 2.4e-06,
+            "cached": 0.000617354,
+            "cache_write": 0.00118205,
+            "output": 0.0007726
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 12,
+              "uncached": 19246,
+              "usd": 0.0045288
+            },
+            "after_first_edit_proposal": {
+              "requests": 28,
+              "uncached": 28156,
+              "usd": 0.00834322
+            }
+          }
+        }
+      }
+    },
+    "pi": {
+      "total": {
+        "attempts": 20,
+        "eligible": 20,
+        "tokens": {
+          "ordinary": 357,
+          "cached": 539845,
+          "cache_write": 120609,
+          "output": 20215
+        },
+        "usd": 0.030617775,
+        "usd_per_eligible_by_component": {
+          "ordinary": 1.785e-06,
+          "cached": 0.0002699225,
+          "cache_write": 0.00075380625,
+          "output": 0.000505375
+        },
+        "phases": {
+          "through_first_edit_proposal": {
+            "requests": 50,
+            "uncached": 32460,
+            "usd": 0.01051145
+          },
+          "after_first_edit_proposal": {
+            "requests": 69,
+            "uncached": 88506,
+            "usd": 0.020106325
+          }
+        }
+      },
+      "by_task": {
+        "retry-invalid-configuration": {
+          "attempts": 5,
+          "eligible": 5,
+          "tokens": {
+            "ordinary": 84,
+            "cached": 93869,
+            "cache_write": 11932,
+            "output": 2631
+          },
+          "usd": 0.00375409,
+          "usd_per_eligible_by_component": {
+            "ordinary": 1.68e-06,
+            "cached": 0.000187738,
+            "cache_write": 0.0002983,
+            "output": 0.0002631
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 13,
+              "uncached": 8401,
+              "usd": 0.00208834
+            },
+            "after_first_edit_proposal": {
+              "requests": 15,
+              "uncached": 3615,
+              "usd": 0.00166575
+            }
+          }
+        },
+        "instructions-path-validation": {
+          "attempts": 5,
+          "eligible": 5,
+          "tokens": {
+            "ordinary": 111,
+            "cached": 161008,
+            "cache_write": 22144,
+            "output": 6809
+          },
+          "usd": 0.00779368,
+          "usd_per_eligible_by_component": {
+            "ordinary": 2.22e-06,
+            "cached": 0.000322016,
+            "cache_write": 0.0005536,
+            "output": 0.0006809
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 14,
+              "uncached": 4211,
+              "usd": 0.002691005
+            },
+            "after_first_edit_proposal": {
+              "requests": 23,
+              "uncached": 18044,
+              "usd": 0.005102675
+            }
+          }
+        },
+        "terminal-control-sanitization": {
+          "attempts": 5,
+          "eligible": 5,
+          "tokens": {
+            "ordinary": 81,
+            "cached": 140923,
+            "cache_write": 48815,
+            "output": 5642
+          },
+          "usd": 0.010340205,
+          "usd_per_eligible_by_component": {
+            "ordinary": 1.62e-06,
+            "cached": 0.000281846,
+            "cache_write": 0.001220375,
+            "output": 0.0005642
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 11,
+              "uncached": 2888,
+              "usd": 0.001944085
+            },
+            "after_first_edit_proposal": {
+              "requests": 16,
+              "uncached": 46008,
+              "usd": 0.00839612
+            }
+          }
+        },
+        "patch-final-newline": {
+          "attempts": 5,
+          "eligible": 5,
+          "tokens": {
+            "ordinary": 81,
+            "cached": 144045,
+            "cache_write": 37718,
+            "output": 5133
+          },
+          "usd": 0.0087298,
+          "usd_per_eligible_by_component": {
+            "ordinary": 1.62e-06,
+            "cached": 0.00028809,
+            "cache_write": 0.00094295,
+            "output": 0.0005133
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 12,
+              "uncached": 16960,
+              "usd": 0.00378802
+            },
+            "after_first_edit_proposal": {
+              "requests": 15,
+              "uncached": 20839,
+              "usd": 0.00494178
+            }
+          }
+        }
+      }
+    },
+    "orch": {
+      "total": {
+        "attempts": 20,
+        "eligible": 19,
+        "tokens": {
+          "ordinary": 405,
+          "cached": 771858,
+          "cache_write": 123977,
+          "output": 26554
+        },
+        "usd": 0.036533205,
+        "usd_per_eligible_by_component": {
+          "ordinary": 2.131579e-06,
+          "cached": 0.000406241053,
+          "cache_write": 0.000815638158,
+          "output": 0.000698789474
+        },
+        "phases": {
+          "through_first_edit_proposal": {
+            "requests": 46,
+            "uncached": 38846,
+            "usd": 0.01209074
+          },
+          "after_first_edit_proposal": {
+            "requests": 89,
+            "uncached": 85536,
+            "usd": 0.024442465
+          }
+        }
+      },
+      "by_task": {
+        "retry-invalid-configuration": {
+          "attempts": 5,
+          "eligible": 5,
+          "tokens": {
+            "ordinary": 81,
+            "cached": 119752,
+            "cache_write": 24005,
+            "output": 3786
+          },
+          "usd": 0.006099245,
+          "usd_per_eligible_by_component": {
+            "ordinary": 1.62e-06,
+            "cached": 0.000239504,
+            "cache_write": 0.000600125,
+            "output": 0.0003786
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 10,
+              "uncached": 9854,
+              "usd": 0.00233797
+            },
+            "after_first_edit_proposal": {
+              "requests": 17,
+              "uncached": 14232,
+              "usd": 0.003761275
+            }
+          }
+        },
+        "instructions-path-validation": {
+          "attempts": 5,
+          "eligible": 5,
+          "tokens": {
+            "ordinary": 114,
+            "cached": 197098,
+            "cache_write": 26867,
+            "output": 8957
+          },
+          "usd": 0.009819255,
+          "usd_per_eligible_by_component": {
+            "ordinary": 2.28e-06,
+            "cached": 0.000394196,
+            "cache_write": 0.000671675,
+            "output": 0.0008957
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 14,
+              "uncached": 6569,
+              "usd": 0.003530165
+            },
+            "after_first_edit_proposal": {
+              "requests": 24,
+              "uncached": 20412,
+              "usd": 0.00628909
+            }
+          }
+        },
+        "terminal-control-sanitization": {
+          "attempts": 5,
+          "eligible": 5,
+          "tokens": {
+            "ordinary": 96,
+            "cached": 162029,
+            "cache_write": 24016,
+            "output": 6386
+          },
+          "usd": 0.00782489,
+          "usd_per_eligible_by_component": {
+            "ordinary": 1.92e-06,
+            "cached": 0.000324058,
+            "cache_write": 0.0006004,
+            "output": 0.0006386
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 10,
+              "uncached": 2916,
+              "usd": 0.00203257
+            },
+            "after_first_edit_proposal": {
+              "requests": 22,
+              "uncached": 21196,
+              "usd": 0.00579232
+            }
+          }
+        },
+        "patch-final-newline": {
+          "attempts": 5,
+          "eligible": 4,
+          "tokens": {
+            "ordinary": 114,
+            "cached": 292979,
+            "cache_write": 49089,
+            "output": 7425
+          },
+          "usd": 0.012789815,
+          "usd_per_eligible_by_component": {
+            "ordinary": 2.85e-06,
+            "cached": 0.0007324475,
+            "cache_write": 0.00153403125,
+            "output": 0.000928125
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 12,
+              "uncached": 19507,
+              "usd": 0.004190035
+            },
+            "after_first_edit_proposal": {
+              "requests": 26,
+              "uncached": 29696,
+              "usd": 0.00859978
+            }
+          }
+        }
+      }
+    },
+    "opencode": {
+      "total": {
+        "attempts": 20,
+        "eligible": 18,
+        "tokens": {
+          "ordinary": 603,
+          "cached": 1475793,
+          "cache_write": 254637,
+          "output": 38306
+        },
+        "usd": 0.065800855,
+        "usd_per_eligible_by_component": {
+          "ordinary": 3.35e-06,
+          "cached": 0.000819885,
+          "cache_write": 0.0017683125,
+          "output": 0.001064055556
+        },
+        "phases": {
+          "through_first_edit_proposal": {
+            "requests": 90,
+            "uncached": 158506,
+            "usd": 0.03340882
+          },
+          "after_first_edit_proposal": {
+            "requests": 111,
+            "uncached": 96734,
+            "usd": 0.032392035
+          }
+        }
+      },
+      "by_task": {
+        "retry-invalid-configuration": {
+          "attempts": 5,
+          "eligible": 5,
+          "tokens": {
+            "ordinary": 138,
+            "cached": 283304,
+            "cache_write": 51320,
+            "output": 6438
+          },
+          "usd": 0.01248084,
+          "usd_per_eligible_by_component": {
+            "ordinary": 2.76e-06,
+            "cached": 0.000566608,
+            "cache_write": 0.001283,
+            "output": 0.0006438
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 22,
+              "uncached": 36160,
+              "usd": 0.0071684
+            },
+            "after_first_edit_proposal": {
+              "requests": 24,
+              "uncached": 15298,
+              "usd": 0.00531244
+            }
+          }
+        },
+        "instructions-path-validation": {
+          "attempts": 5,
+          "eligible": 4,
+          "tokens": {
+            "ordinary": 147,
+            "cached": 306811,
+            "cache_write": 54287,
+            "output": 11353
+          },
+          "usd": 0.015545185,
+          "usd_per_eligible_by_component": {
+            "ordinary": 3.675e-06,
+            "cached": 0.0007670275,
+            "cache_write": 0.00169646875,
+            "output": 0.001419125
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 23,
+              "uncached": 33527,
+              "usd": 0.00817371
+            },
+            "after_first_edit_proposal": {
+              "requests": 26,
+              "uncached": 20907,
+              "usd": 0.007371475
+            }
+          }
+        },
+        "terminal-control-sanitization": {
+          "attempts": 5,
+          "eligible": 5,
+          "tokens": {
+            "ordinary": 162,
+            "cached": 417526,
+            "cache_write": 72286,
+            "output": 10902
+          },
+          "usd": 0.01867821,
+          "usd_per_eligible_by_component": {
+            "ordinary": 3.24e-06,
+            "cached": 0.000835052,
+            "cache_write": 0.00180715,
+            "output": 0.0010902
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 23,
+              "uncached": 40312,
+              "usd": 0.008730855
+            },
+            "after_first_edit_proposal": {
+              "requests": 31,
+              "uncached": 32136,
+              "usd": 0.009947355
+            }
+          }
+        },
+        "patch-final-newline": {
+          "attempts": 5,
+          "eligible": 4,
+          "tokens": {
+            "ordinary": 156,
+            "cached": 468152,
+            "cache_write": 76744,
+            "output": 9613
+          },
+          "usd": 0.01909662,
+          "usd_per_eligible_by_component": {
+            "ordinary": 3.9e-06,
+            "cached": 0.00117038,
+            "cache_write": 0.00239825,
+            "output": 0.001201625
+          },
+          "phases": {
+            "through_first_edit_proposal": {
+              "requests": 22,
+              "uncached": 48507,
+              "usd": 0.009335855
+            },
+            "after_first_edit_proposal": {
+              "requests": 30,
+              "uncached": 28393,
+              "usd": 0.009760765
+            }
+          }
+        }
+      }
+    }
+  }
+}

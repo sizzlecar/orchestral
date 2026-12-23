@@ -1,0 +1,211 @@
+{
+  "registration": "7c42b13f3dc64179786b5968764fea596156d968009243f6a65e37a582face2d",
+  "scope": "Completed development subsets from the original registration. Costs include failures. One task cannot estimate between-task uncertainty. Mechanical evidence only.",
+  "source": "ff0cf631fa3b1feb2fe9e3b6cc9c1f516115af6867a649c85090284db7f5837a",
+  "panels": {
+    "transfer": {
+      "tasks": [
+        "retry-invalid-configuration",
+        "instructions-path-validation",
+        "terminal-control-sanitization"
+      ],
+      "arms": {
+        "baseline": {
+          "eligible": 14,
+          "estimated_usd": 0.028106145,
+          "per_eligible": 0.0020075817857142858
+        },
+        "pi": {
+          "eligible": 15,
+          "estimated_usd": 0.021887975,
+          "per_eligible": 0.0014591983333333335
+        },
+        "orch": {
+          "eligible": 15,
+          "estimated_usd": 0.02374339,
+          "per_eligible": 0.0015828926666666666
+        },
+        "opencode": {
+          "eligible": 14,
+          "estimated_usd": 0.046704235,
+          "per_eligible": 0.0033360167857142855
+        }
+      },
+      "comparisons": {
+        "baseline": {
+          "usd": [
+            0.7884573758988767,
+            [
+              0.6647837596306176,
+              1.1958436348735484
+            ]
+          ],
+          "uncached": [
+            0.795076221124356,
+            [
+              0.5842783754967529,
+              1.4563153757784628
+            ]
+          ],
+          "pass@1": [
+            0.06666666666666665,
+            [
+              0.0,
+              0.19999999999999996
+            ]
+          ],
+          "local/p50": [
+            0.9849581150765343,
+            [
+              0.9086099410278011,
+              1.73230721633537
+            ]
+          ]
+        },
+        "pi": {
+          "usd": [
+            1.0847686914847077,
+            [
+              0.7567441844721648,
+              1.6246933344698713
+            ]
+          ],
+          "uncached": [
+            0.9039522887683817,
+            [
+              0.49312827225130884,
+              2.0044940079893476
+            ]
+          ],
+          "pass@1": [
+            0.0,
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "local/p50": [
+            1.0216521534478702,
+            [
+              0.9464179400674737,
+              2.191701732067717
+            ]
+          ]
+        },
+        "opencode": {
+          "usd": [
+            0.47448582196739403,
+            [
+              0.41893147148468735,
+              0.5119447987176242
+            ]
+          ],
+          "uncached": [
+            0.39344547867369445,
+            [
+              0.3328180212014134,
+              0.4680710482335108
+            ]
+          ],
+          "pass@1": [
+            0.06666666666666665,
+            [
+              0.0,
+              0.19999999999999996
+            ]
+          ],
+          "local/p50": [
+            0.7665646166780349,
+            [
+              0.7665646166780349,
+              0.8522514215460274
+            ]
+          ]
+        }
+      }
+    },
+    "original": {
+      "tasks": [
+        "patch-final-newline"
+      ],
+      "arms": {
+        "baseline": {
+          "eligible": 5,
+          "estimated_usd": 0.012872020000000001,
+          "per_eligible": 0.002574404
+        },
+        "pi": {
+          "eligible": 5,
+          "estimated_usd": 0.0087298,
+          "per_eligible": 0.00174596
+        },
+        "orch": {
+          "eligible": 4,
+          "estimated_usd": 0.012789815,
+          "per_eligible": 0.00319745375
+        },
+        "opencode": {
+          "eligible": 4,
+          "estimated_usd": 0.01909662,
+          "per_eligible": 0.004774155
+        }
+      },
+      "comparisons": {
+        "baseline": {
+          "usd": [
+            1.2420170843426284,
+            null
+          ],
+          "uncached": [
+            1.2974927218260834,
+            null
+          ],
+          "pass@1": [
+            -0.19999999999999996,
+            null
+          ],
+          "local/p50": [
+            0.8231575105729804,
+            null
+          ]
+        },
+        "pi": {
+          "usd": [
+            1.8313442175078467,
+            null
+          ],
+          "uncached": [
+            1.6271263790047354,
+            null
+          ],
+          "pass@1": [
+            -0.19999999999999996,
+            null
+          ],
+          "local/p50": [
+            1.051399819024377,
+            null
+          ]
+        },
+        "opencode": {
+          "usd": [
+            0.6697423418385032,
+            null
+          ],
+          "uncached": [
+            0.6398309492847855,
+            null
+          ],
+          "pass@1": [
+            0.0,
+            null
+          ],
+          "local/p50": [
+            0.988769694937982,
+            null
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,551 @@
+{
+  "registration": "7c42b13f3dc64179786b5968764fea596156d968009243f6a65e37a582face2d",
+  "scope": "Mechanical outcomes only. No content or release verdict. Success metrics are Orch minus peer, costs and latency are Orch divided by peer.",
+  "bootstrap": {
+    "unit": "source within stratum",
+    "seed": 20261223,
+    "draws": 10000,
+    "sources": 4
+  },
+  "arms": {
+    "baseline": {
+      "tasks": {
+        "instructions-path-validation": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.01181648,
+          "uncached": 30445
+        },
+        "patch-final-newline": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.2,
+          "usd": 0.012872020000000001,
+          "uncached": 47402
+        },
+        "retry-invalid-configuration": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00510037,
+          "uncached": 16539
+        },
+        "terminal-control-sanitization": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.011189295,
+          "uncached": 41268
+        }
+      },
+      "distribution": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        3
+      ],
+      "largest_pass_at_three_gaps": [
+        "instructions-path-validation",
+        "patch-final-newline",
+        "retry-invalid-configuration",
+        "terminal-control-sanitization"
+      ]
+    },
+    "pi": {
+      "tasks": {
+        "instructions-path-validation": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00779368,
+          "uncached": 22255
+        },
+        "patch-final-newline": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.6,
+          "usd": 0.0087298,
+          "uncached": 37799
+        },
+        "retry-invalid-configuration": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00375409,
+          "uncached": 12016
+        },
+        "terminal-control-sanitization": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.010340205,
+          "uncached": 48896
+        }
+      },
+      "distribution": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4
+      ],
+      "largest_pass_at_three_gaps": [
+        "instructions-path-validation",
+        "patch-final-newline",
+        "retry-invalid-configuration",
+        "terminal-control-sanitization"
+      ]
+    },
+    "orch": {
+      "tasks": {
+        "instructions-path-validation": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.009819254999999999,
+          "uncached": 26981
+        },
+        "patch-final-newline": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.6,
+          "usd": 0.012789815,
+          "uncached": 49203
+        },
+        "retry-invalid-configuration": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.006099245,
+          "uncached": 24086
+        },
+        "terminal-control-sanitization": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.007824890000000001,
+          "uncached": 24112
+        }
+      },
+      "distribution": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        3
+      ],
+      "largest_pass_at_three_gaps": [
+        "patch-final-newline",
+        "instructions-path-validation",
+        "retry-invalid-configuration",
+        "terminal-control-sanitization"
+      ]
+    },
+    "opencode": {
+      "tasks": {
+        "instructions-path-validation": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.015545185,
+          "uncached": 54434
+        },
+        "patch-final-newline": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.4,
+          "usd": 0.01909662,
+          "uncached": 76900
+        },
+        "retry-invalid-configuration": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.01248084,
+          "uncached": 51458
+        },
+        "terminal-control-sanitization": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.01867821,
+          "uncached": 72448
+        }
+      },
+      "distribution": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        2
+      ],
+      "largest_pass_at_three_gaps": [
+        "instructions-path-validation",
+        "patch-final-newline",
+        "retry-invalid-configuration",
+        "terminal-control-sanitization"
+      ]
+    }
+  },
+  "comparisons": {
+    "baseline": {
+      "task_pass@1_difference": {
+        "instructions-path-validation": 0.2,
+        "patch-final-newline": -0.2,
+        "retry-invalid-configuration": 0.0,
+        "terminal-control-sanitization": 0.0
+      },
+      "sd": 0.16329931618554522,
+      "wins": 1,
+      "ties": 2,
+      "losses": 1,
+      "latency": {
+        "local": {
+          "common": 18,
+          "covered_tasks": 4,
+          "p50": {
+            "orch_ms": 52459,
+            "peer_ms": 55988,
+            "ratio": 0.9369686361363149,
+            "sufficient": false
+          },
+          "p95": {
+            "orch_ms": 101161,
+            "peer_ms": 143036,
+            "ratio": 0.7072415335999329,
+            "sufficient": false
+          }
+        }
+      },
+      "metrics": {
+        "pass@1": {
+          "point": 0.0,
+          "interval_95": [
+            -0.14999999999999997,
+            0.14999999999999997
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass^3": {
+          "point": 0.0,
+          "interval_95": [
+            -0.44999999999999996,
+            0.44999999999999996
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass@3": {
+          "point": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": true
+        },
+        "half": {
+          "point": 0.14999999999999997,
+          "interval_95": [
+            0.0,
+            0.3
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "usd": {
+          "point": 0.8915285738148595,
+          "interval_95": [
+            0.6902497525077943,
+            1.1677826067898838
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "uncached": {
+          "point": 0.9169062467748832,
+          "interval_95": [
+            0.6412184680601843,
+            1.2735525284593958
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p50": {
+          "point": 0.9369686361363149,
+          "interval_95": [
+            0.8231575105729804,
+            1.557544498381877
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p95": {
+          "point": 0.7072415335999329,
+          "interval_95": [
+            0.7072415335999329,
+            1.1715293011595111
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        }
+      },
+      "excluding_repository": {
+        "orchestral": null
+      }
+    },
+    "pi": {
+      "task_pass@1_difference": {
+        "instructions-path-validation": 0.0,
+        "patch-final-newline": -0.2,
+        "retry-invalid-configuration": 0.0,
+        "terminal-control-sanitization": 0.0
+      },
+      "sd": 0.1,
+      "wins": 0,
+      "ties": 3,
+      "losses": 1,
+      "latency": {
+        "local": {
+          "common": 19,
+          "covered_tasks": 4,
+          "p50": {
+            "orch_ms": 53926,
+            "peer_ms": 55429,
+            "ratio": 0.97288423027657,
+            "sufficient": false
+          },
+          "p95": {
+            "orch_ms": 101161,
+            "peer_ms": 94578,
+            "ratio": 1.0696039248028082,
+            "sufficient": false
+          }
+        }
+      },
+      "metrics": {
+        "pass@1": {
+          "point": -0.04999999999999999,
+          "interval_95": [
+            -0.14999999999999997,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass^3": {
+          "point": -0.15,
+          "interval_95": [
+            -0.44999999999999996,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass@3": {
+          "point": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": true
+        },
+        "half": {
+          "point": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": true
+        },
+        "usd": {
+          "point": 1.2560026083919518,
+          "interval_95": [
+            0.8577748223946874,
+            1.6811942787419982
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "uncached": {
+          "point": 1.0823571999787673,
+          "interval_95": [
+            0.6075587256779917,
+            1.7021251050546282
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p50": {
+          "point": 0.97288423027657,
+          "interval_95": [
+            0.9464179400674737,
+            2.1379390125399103
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p95": {
+          "point": 1.0696039248028082,
+          "interval_95": [
+            1.0696039248028082,
+            1.268936372430882
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        }
+      },
+      "excluding_repository": {
+        "orchestral": null
+      }
+    },
+    "opencode": {
+      "task_pass@1_difference": {
+        "instructions-path-validation": 0.2,
+        "patch-final-newline": 0.0,
+        "retry-invalid-configuration": 0.0,
+        "terminal-control-sanitization": 0.0
+      },
+      "sd": 0.1,
+      "wins": 1,
+      "ties": 3,
+      "losses": 0,
+      "latency": {
+        "local": {
+          "common": 17,
+          "covered_tasks": 4,
+          "p50": {
+            "orch_ms": 52459,
+            "peer_ms": 63252,
+            "ratio": 0.8293650793650794,
+            "sufficient": false
+          },
+          "p95": {
+            "orch_ms": 101161,
+            "peer_ms": 133661,
+            "ratio": 0.7568475471528718,
+            "sufficient": false
+          }
+        }
+      },
+      "metrics": {
+        "pass@1": {
+          "point": 0.04999999999999999,
+          "interval_95": [
+            0.0,
+            0.14999999999999997
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass^3": {
+          "point": 0.15,
+          "interval_95": [
+            0.0,
+            0.44999999999999996
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass@3": {
+          "point": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": true
+        },
+        "half": {
+          "point": 0.09999999999999998,
+          "interval_95": [
+            0.0,
+            0.19999999999999996
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "usd": {
+          "point": 0.5259871583255583,
+          "interval_95": [
+            0.4418735749736151,
+            0.6226957172640629
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "uncached": {
+          "point": 0.46166580060871504,
+          "interval_95": [
+            0.35871012864487617,
+            0.576290445895614
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p50": {
+          "point": 0.8293650793650794,
+          "interval_95": [
+            0.7665646166780349,
+            1.1487240155484197
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p95": {
+          "point": 0.7568475471528718,
+          "interval_95": [
+            0.7568475471528718,
+            1.1070688225538972
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        }
+      },
+      "excluding_repository": {
+        "orchestral": null
+      }
+    }
+  }
+}
