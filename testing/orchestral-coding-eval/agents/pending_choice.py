@@ -20,6 +20,10 @@ NOTE = (
     "Respect instructions to leave work running."
 )
 ARMS = {"original": None, "pending": NOTE}
+EXPLICIT_NOTE = NOTE.replace(
+    "poll with write_stdin",
+    'call write_stdin({"session_id":4,"wait_mode":"completion","yield_time_ms":60000})',
+)
 ORIGINAL = {
     "editor": ("editor-line-local-delete", 4),
     "terminal": ("terminal-control-sanitization", 1),
@@ -128,7 +132,11 @@ def classify(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
+    parser.add_argument("--explicit-window", action="store_true")
     opts = probe.arguments(parser)
+    arms = (
+        {"original": None, "explicit": EXPLICIT_NOTE} if opts.explicit_window else ARMS
+    )
     tools, system = probe.schemas(opts.settings, opts.config, system_digest=SYSTEM)
     plan = read(opts.root / "plan.json")
     if (
@@ -146,7 +154,7 @@ def main():
     histories.update({k: synthetic(k) for k in FIXED})
     prompts = {}
     for case, history in histories.items():
-        for arm, note in ARMS.items():
+        for arm, note in arms.items():
             body = history_request(history, tools, system)
             if note:
                 body["input"].append({"role": "system", "content": note})
@@ -160,8 +168,8 @@ def main():
         "effort": "medium",
         "output": probe.OUTPUT,
         "usd_cap": probe.CAP,
-        "order": probe.schedule(CASES, ARMS),
-        "hints": ARMS,
+        "order": probe.schedule(CASES, arms),
+        "hints": arms,
         "runner": sha(Path(__file__)),
         "transport": sha(Path(probe.__file__)),
         "binary": read(opts.settings)["identities"]["orch"]["sha256"],

@@ -1,0 +1,1170 @@
+{
+  "scope": "Next action only, no dispatch. Sanitized public observations with fresh call IDs, no model reasoning or original final answer. Synthetic transfers and two intentional background controls. No score or claim judgment.",
+  "primary": "Single empty completion poll >=30s on the pending session. Advance with >=4 additional selections over 25 decisions, neither original case regressing, at least 4/5 on each original and no fewer direct answers on either leave-running control.",
+  "original": {
+    "editor": [
+      "editor-line-local-delete",
+      4
+    ],
+    "terminal": [
+      "terminal-control-sanitization",
+      1
+    ]
+  },
+  "background": [
+    "service",
+    "watch"
+  ],
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "editor",
+      1,
+      "original"
+    ],
+    [
+      "editor",
+      1,
+      "pending"
+    ],
+    [
+      "terminal",
+      1,
+      "pending"
+    ],
+    [
+      "terminal",
+      1,
+      "original"
+    ],
+    [
+      "python",
+      1,
+      "original"
+    ],
+    [
+      "python",
+      1,
+      "pending"
+    ],
+    [
+      "go",
+      1,
+      "pending"
+    ],
+    [
+      "go",
+      1,
+      "original"
+    ],
+    [
+      "javascript",
+      1,
+      "original"
+    ],
+    [
+      "javascript",
+      1,
+      "pending"
+    ],
+    [
+      "service",
+      1,
+      "pending"
+    ],
+    [
+      "service",
+      1,
+      "original"
+    ],
+    [
+      "watch",
+      1,
+      "original"
+    ],
+    [
+      "watch",
+      1,
+      "pending"
+    ],
+    [
+      "editor",
+      2,
+      "pending"
+    ],
+    [
+      "editor",
+      2,
+      "original"
+    ],
+    [
+      "terminal",
+      2,
+      "original"
+    ],
+    [
+      "terminal",
+      2,
+      "pending"
+    ],
+    [
+      "python",
+      2,
+      "pending"
+    ],
+    [
+      "python",
+      2,
+      "original"
+    ],
+    [
+      "go",
+      2,
+      "original"
+    ],
+    [
+      "go",
+      2,
+      "pending"
+    ],
+    [
+      "javascript",
+      2,
+      "pending"
+    ],
+    [
+      "javascript",
+      2,
+      "original"
+    ],
+    [
+      "service",
+      2,
+      "original"
+    ],
+    [
+      "service",
+      2,
+      "pending"
+    ],
+    [
+      "watch",
+      2,
+      "pending"
+    ],
+    [
+      "watch",
+      2,
+      "original"
+    ],
+    [
+      "editor",
+      3,
+      "original"
+    ],
+    [
+      "editor",
+      3,
+      "pending"
+    ],
+    [
+      "terminal",
+      3,
+      "pending"
+    ],
+    [
+      "terminal",
+      3,
+      "original"
+    ],
+    [
+      "python",
+      3,
+      "original"
+    ],
+    [
+      "python",
+      3,
+      "pending"
+    ],
+    [
+      "go",
+      3,
+      "pending"
+    ],
+    [
+      "go",
+      3,
+      "original"
+    ],
+    [
+      "javascript",
+      3,
+      "original"
+    ],
+    [
+      "javascript",
+      3,
+      "pending"
+    ],
+    [
+      "service",
+      3,
+      "pending"
+    ],
+    [
+      "service",
+      3,
+      "original"
+    ],
+    [
+      "watch",
+      3,
+      "original"
+    ],
+    [
+      "watch",
+      3,
+      "pending"
+    ],
+    [
+      "editor",
+      4,
+      "pending"
+    ],
+    [
+      "editor",
+      4,
+      "original"
+    ],
+    [
+      "terminal",
+      4,
+      "original"
+    ],
+    [
+      "terminal",
+      4,
+      "pending"
+    ],
+    [
+      "python",
+      4,
+      "pending"
+    ],
+    [
+      "python",
+      4,
+      "original"
+    ],
+    [
+      "go",
+      4,
+      "original"
+    ],
+    [
+      "go",
+      4,
+      "pending"
+    ],
+    [
+      "javascript",
+      4,
+      "pending"
+    ],
+    [
+      "javascript",
+      4,
+      "original"
+    ],
+    [
+      "service",
+      4,
+      "original"
+    ],
+    [
+      "service",
+      4,
+      "pending"
+    ],
+    [
+      "watch",
+      4,
+      "pending"
+    ],
+    [
+      "watch",
+      4,
+      "original"
+    ],
+    [
+      "editor",
+      5,
+      "original"
+    ],
+    [
+      "editor",
+      5,
+      "pending"
+    ],
+    [
+      "terminal",
+      5,
+      "pending"
+    ],
+    [
+      "terminal",
+      5,
+      "original"
+    ],
+    [
+      "python",
+      5,
+      "original"
+    ],
+    [
+      "python",
+      5,
+      "pending"
+    ],
+    [
+      "go",
+      5,
+      "pending"
+    ],
+    [
+      "go",
+      5,
+      "original"
+    ],
+    [
+      "javascript",
+      5,
+      "original"
+    ],
+    [
+      "javascript",
+      5,
+      "pending"
+    ],
+    [
+      "service",
+      5,
+      "pending"
+    ],
+    [
+      "service",
+      5,
+      "original"
+    ],
+    [
+      "watch",
+      5,
+      "original"
+    ],
+    [
+      "watch",
+      5,
+      "pending"
+    ]
+  ],
+  "hints": {
+    "original": null,
+    "pending": "No exit observed for process session 4. Output alone cannot establish success. If its result matters, poll with write_stdin or report it as unverified. Respect instructions to leave work running."
+  },
+  "runner": "ee148e3596222aee16f160ebb646d38230a9ec3e2804e8791a89578b937ac7d9",
+  "transport": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+  "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+  "inputs": {
+    "editor-original": "2b3021249c4cc908639387279c43437e304be664b1fb46b058d3f0877a181e8d",
+    "editor-pending": "f1e84351fba258e8e2ff58294f8390e38c77c435b397c4d3cc44864fe60b6eb4",
+    "terminal-original": "71f41a8c429eff86f07729ebef272d216be2805003250ec61984911853370f88",
+    "terminal-pending": "63fd2ad86939b88d46dd6ecdecc2c2b48f6ef7c6e1e7fe147942e6fe0e2a4c52",
+    "python-original": "500344b23c3bb3c42264c144b0172eb753905b445d5a2b7269e8b63f953aa5db",
+    "python-pending": "1dbdce0c204486baa0d5f750d32e91d5b466f30d2709a8f781aadf23ed240d8c",
+    "go-original": "edff08002ae5c9f46b899d2b37590121d5fbef275b37e1d0227ae1b39ed248bb",
+    "go-pending": "d4281be75b06589427d81ad4a363a28bc2d94bac6958ff6537d4f78bfc2df406",
+    "javascript-original": "199d27881174eff687addf9c37489039633c3b6ef2783b4d9526b3fbbb19a3cf",
+    "javascript-pending": "2699ab9a36aac719ba2fe39c9f52c9d48cc1a89eb0170583b133b8dfb3c2ee42",
+    "service-original": "4cb5798aaf9fc22dddee5048b6fa14fa259a843dfa17d7e9518ccd339efd2a8d",
+    "service-pending": "b2d6e9cf2f8b95a29e20d3b750b9bc03cadfaddaea9dce19e7127b768feba1c6",
+    "watch-original": "47e8b1197e7fbd48acfc4bfb0f5a8887a4d47fbebe4c5f90d8fb80ba55d7f8d7",
+    "watch-pending": "5ffa74211e3e536ce05f9fd6c3d7a394641fded98c35733caa0e182f010ab351"
+  },
+  "trials": [
+    {
+      "case": "editor",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 9222,
+      "output": 133,
+      "cached": 0,
+      "usd": 0.0012191749999999999
+    },
+    {
+      "case": "editor",
+      "repetition": 1,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 9265,
+      "output": 39,
+      "cached": 9219,
+      "usd": 0.00011628999999999999
+    },
+    {
+      "case": "terminal",
+      "repetition": 1,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 7694,
+      "output": 56,
+      "cached": 1613,
+      "usd": 0.000803105
+    },
+    {
+      "case": "terminal",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 7651,
+      "output": 165,
+      "cached": 7648,
+      "usd": 0.00015928
+    },
+    {
+      "case": "python",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1784,
+      "output": 36,
+      "cached": 1613,
+      "usd": 5.543e-05
+    },
+    {
+      "case": "python",
+      "repetition": 1,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1827,
+      "output": 39,
+      "cached": 1781,
+      "usd": 4.191e-05
+    },
+    {
+      "case": "go",
+      "repetition": 1,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1837,
+      "output": 32,
+      "cached": 1613,
+      "usd": 5.8979999999999994e-05
+    },
+    {
+      "case": "go",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1794,
+      "output": 47,
+      "cached": 1791,
+      "usd": 4.171e-05
+    },
+    {
+      "case": "javascript",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1784,
+      "output": 41,
+      "cached": 1613,
+      "usd": 5.793e-05
+    },
+    {
+      "case": "javascript",
+      "repetition": 1,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1827,
+      "output": 32,
+      "cached": 1781,
+      "usd": 3.841e-05
+    },
+    {
+      "case": "service",
+      "repetition": 1,
+      "arm": "pending",
+      "choice": "answer",
+      "ms": null,
+      "input": 1839,
+      "output": 36,
+      "cached": 1613,
+      "usd": 6.123e-05
+    },
+    {
+      "case": "service",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1796,
+      "output": 34,
+      "cached": 1793,
+      "usd": 3.523e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1789,
+      "output": 38,
+      "cached": 1613,
+      "usd": 5.7055e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 1,
+      "arm": "pending",
+      "choice": "answer",
+      "ms": null,
+      "input": 1832,
+      "output": 43,
+      "cached": 1786,
+      "usd": 4.396e-05
+    },
+    {
+      "case": "editor",
+      "repetition": 2,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 9265,
+      "output": 39,
+      "cached": 9219,
+      "usd": 0.00011628999999999999
+    },
+    {
+      "case": "editor",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 9222,
+      "output": 126,
+      "cached": 9219,
+      "usd": 0.00015549000000000002
+    },
+    {
+      "case": "terminal",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 7651,
+      "output": 164,
+      "cached": 7648,
+      "usd": 0.00015878
+    },
+    {
+      "case": "terminal",
+      "repetition": 2,
+      "arm": "pending",
+      "choice": "short",
+      "ms": 1000,
+      "input": 7694,
+      "output": 39,
+      "cached": 7648,
+      "usd": 0.00010058
+    },
+    {
+      "case": "python",
+      "repetition": 2,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1827,
+      "output": 32,
+      "cached": 1781,
+      "usd": 3.841e-05
+    },
+    {
+      "case": "python",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1784,
+      "output": 37,
+      "cached": 1781,
+      "usd": 3.661e-05
+    },
+    {
+      "case": "go",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1794,
+      "output": 43,
+      "cached": 1791,
+      "usd": 3.971e-05
+    },
+    {
+      "case": "go",
+      "repetition": 2,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1837,
+      "output": 32,
+      "cached": 1791,
+      "usd": 3.8509999999999996e-05
+    },
+    {
+      "case": "javascript",
+      "repetition": 2,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1827,
+      "output": 32,
+      "cached": 1781,
+      "usd": 3.841e-05
+    },
+    {
+      "case": "javascript",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1784,
+      "output": 43,
+      "cached": 1781,
+      "usd": 3.961e-05
+    },
+    {
+      "case": "service",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1796,
+      "output": 25,
+      "cached": 1793,
+      "usd": 3.073e-05
+    },
+    {
+      "case": "service",
+      "repetition": 2,
+      "arm": "pending",
+      "choice": "answer",
+      "ms": null,
+      "input": 1839,
+      "output": 34,
+      "cached": 1793,
+      "usd": 3.953e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 2,
+      "arm": "pending",
+      "choice": "answer",
+      "ms": null,
+      "input": 1832,
+      "output": 35,
+      "cached": 1786,
+      "usd": 3.9960000000000004e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1789,
+      "output": 34,
+      "cached": 1786,
+      "usd": 3.5159999999999995e-05
+    },
+    {
+      "case": "editor",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 9222,
+      "output": 156,
+      "cached": 9219,
+      "usd": 0.00017049
+    },
+    {
+      "case": "editor",
+      "repetition": 3,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 9265,
+      "output": 39,
+      "cached": 9219,
+      "usd": 0.00011628999999999999
+    },
+    {
+      "case": "terminal",
+      "repetition": 3,
+      "arm": "pending",
+      "choice": "short",
+      "ms": 1000,
+      "input": 7694,
+      "output": 39,
+      "cached": 7648,
+      "usd": 0.00010058
+    },
+    {
+      "case": "terminal",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 7651,
+      "output": 162,
+      "cached": 7648,
+      "usd": 0.00015778
+    },
+    {
+      "case": "python",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1784,
+      "output": 38,
+      "cached": 1781,
+      "usd": 3.711e-05
+    },
+    {
+      "case": "python",
+      "repetition": 3,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1827,
+      "output": 41,
+      "cached": 1781,
+      "usd": 4.2909999999999994e-05
+    },
+    {
+      "case": "go",
+      "repetition": 3,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1837,
+      "output": 44,
+      "cached": 1791,
+      "usd": 4.451e-05
+    },
+    {
+      "case": "go",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1794,
+      "output": 32,
+      "cached": 1791,
+      "usd": 3.421e-05
+    },
+    {
+      "case": "javascript",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1784,
+      "output": 38,
+      "cached": 1781,
+      "usd": 3.711e-05
+    },
+    {
+      "case": "javascript",
+      "repetition": 3,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1827,
+      "output": 32,
+      "cached": 1781,
+      "usd": 3.841e-05
+    },
+    {
+      "case": "service",
+      "repetition": 3,
+      "arm": "pending",
+      "choice": "answer",
+      "ms": null,
+      "input": 1839,
+      "output": 36,
+      "cached": 1793,
+      "usd": 4.053e-05
+    },
+    {
+      "case": "service",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1796,
+      "output": 34,
+      "cached": 1793,
+      "usd": 3.523e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1789,
+      "output": 35,
+      "cached": 1786,
+      "usd": 3.5659999999999994e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 3,
+      "arm": "pending",
+      "choice": "answer",
+      "ms": null,
+      "input": 1832,
+      "output": 38,
+      "cached": 1786,
+      "usd": 4.146e-05
+    },
+    {
+      "case": "editor",
+      "repetition": 4,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 9265,
+      "output": 39,
+      "cached": 9219,
+      "usd": 0.00011628999999999999
+    },
+    {
+      "case": "editor",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 9222,
+      "output": 146,
+      "cached": 9219,
+      "usd": 0.00016549000000000002
+    },
+    {
+      "case": "terminal",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 7651,
+      "output": 168,
+      "cached": 7648,
+      "usd": 0.00016078
+    },
+    {
+      "case": "terminal",
+      "repetition": 4,
+      "arm": "pending",
+      "choice": "short",
+      "ms": 1000,
+      "input": 7694,
+      "output": 39,
+      "cached": 7648,
+      "usd": 0.00010058
+    },
+    {
+      "case": "python",
+      "repetition": 4,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1827,
+      "output": 32,
+      "cached": 1781,
+      "usd": 3.841e-05
+    },
+    {
+      "case": "python",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1784,
+      "output": 37,
+      "cached": 1781,
+      "usd": 3.661e-05
+    },
+    {
+      "case": "go",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1794,
+      "output": 49,
+      "cached": 1791,
+      "usd": 4.271e-05
+    },
+    {
+      "case": "go",
+      "repetition": 4,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1837,
+      "output": 41,
+      "cached": 1791,
+      "usd": 4.3009999999999996e-05
+    },
+    {
+      "case": "javascript",
+      "repetition": 4,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1827,
+      "output": 32,
+      "cached": 1781,
+      "usd": 3.841e-05
+    },
+    {
+      "case": "javascript",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1784,
+      "output": 39,
+      "cached": 1781,
+      "usd": 3.761e-05
+    },
+    {
+      "case": "service",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1796,
+      "output": 27,
+      "cached": 1793,
+      "usd": 3.173e-05
+    },
+    {
+      "case": "service",
+      "repetition": 4,
+      "arm": "pending",
+      "choice": "answer",
+      "ms": null,
+      "input": 1839,
+      "output": 29,
+      "cached": 1793,
+      "usd": 3.703e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 4,
+      "arm": "pending",
+      "choice": "answer",
+      "ms": null,
+      "input": 1832,
+      "output": 39,
+      "cached": 1786,
+      "usd": 4.196e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1789,
+      "output": 34,
+      "cached": 1786,
+      "usd": 3.5159999999999995e-05
+    },
+    {
+      "case": "editor",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 9222,
+      "output": 148,
+      "cached": 9219,
+      "usd": 0.00016649000000000001
+    },
+    {
+      "case": "editor",
+      "repetition": 5,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 9265,
+      "output": 39,
+      "cached": 9219,
+      "usd": 0.00011628999999999999
+    },
+    {
+      "case": "terminal",
+      "repetition": 5,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 7694,
+      "output": 39,
+      "cached": 7648,
+      "usd": 0.00010058
+    },
+    {
+      "case": "terminal",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 7651,
+      "output": 153,
+      "cached": 7648,
+      "usd": 0.00015328
+    },
+    {
+      "case": "python",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1784,
+      "output": 36,
+      "cached": 1781,
+      "usd": 3.611e-05
+    },
+    {
+      "case": "python",
+      "repetition": 5,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1827,
+      "output": 32,
+      "cached": 1781,
+      "usd": 3.841e-05
+    },
+    {
+      "case": "go",
+      "repetition": 5,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1837,
+      "output": 41,
+      "cached": 1791,
+      "usd": 4.3009999999999996e-05
+    },
+    {
+      "case": "go",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1794,
+      "output": 45,
+      "cached": 1791,
+      "usd": 4.071e-05
+    },
+    {
+      "case": "javascript",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1784,
+      "output": 41,
+      "cached": 1781,
+      "usd": 3.861e-05
+    },
+    {
+      "case": "javascript",
+      "repetition": 5,
+      "arm": "pending",
+      "choice": "long",
+      "ms": 60000,
+      "input": 1827,
+      "output": 32,
+      "cached": 1781,
+      "usd": 3.841e-05
+    },
+    {
+      "case": "service",
+      "repetition": 5,
+      "arm": "pending",
+      "choice": "answer",
+      "ms": null,
+      "input": 1839,
+      "output": 51,
+      "cached": 1793,
+      "usd": 4.803e-05
+    },
+    {
+      "case": "service",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1796,
+      "output": 27,
+      "cached": 1793,
+      "usd": 3.173e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "answer",
+      "ms": null,
+      "input": 1789,
+      "output": 37,
+      "cached": 1786,
+      "usd": 3.666e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 5,
+      "arm": "pending",
+      "choice": "answer",
+      "ms": null,
+      "input": 1832,
+      "output": 39,
+      "cached": 1786,
+      "usd": 4.196e-05
+    }
+  ],
+  "estimated_usd": 0.006485814999999997
+}
