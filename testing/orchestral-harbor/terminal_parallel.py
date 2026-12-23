@@ -37,7 +37,7 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def check_handoff(root, meta, key, record):
+def original_deadline(root, meta, key, record):
     prefix = record["serial"]
     expected = layout(meta, key, prefix)
     if (
@@ -50,6 +50,12 @@ def check_handoff(root, meta, key, record):
         raise ValueError("invalid initial deadline")
     if (root / "stop.json").exists() or (root / "summary.json").exists():
         raise ValueError("campaign stopped or complete")
+    return start["time"] + meta["wall_seconds"]
+
+
+def check_handoff(root, meta, key, record):
+    deadline = original_deadline(root, meta, key, record)
+    prefix = record["serial"]
     names = [frozen.identify(meta, key, i)[0] for i in range(prefix + 1)]
     if {p.name for p in root.glob("trial-*")} != set(names) or any(
         (root / names[-1]).iterdir()
@@ -59,7 +65,97 @@ def check_handoff(root, meta, key, record):
     for job, row in zip(names[:prefix], summary["trials"], strict=True):
         if read(root / job / "checked.json") != row:
             raise ValueError("unverified serial prefix")
-    return start["time"] + meta["wall_seconds"]
+    return deadline
+
+
+def remote_inventory(root, key):
+    """Collect only job names, receipt hashes and socket state on the worker."""
+    if frozen.sha256(root / f"plan-{key}.json") != key:
+        raise ValueError("wrong remote plan")
+    receipts = {}
+    for trial in root.glob("trial-*"):
+        if trial.is_dir():
+            (result,) = (trial / "trial").glob("*/result.json")
+            receipts[trial.name] = frozen.sha256(result)
+    return {
+        "plan": key,
+        "receipts": receipts,
+        "open": sorted(p.name for p in root.glob("trial-*.sock")),
+    }
+
+
+def checkpoint(root, meta, key, record, remote):
+    """A failed transport before launch is resumable. Never repeat a started job."""
+    deadline = original_deadline(root, meta, key, record)
+    old = read(root / "parallel.json")
+    if (
+        old["deadline"] != deadline
+        or old["handoff"] != frozen.sha256(root / "handoff.json")
+        or remote["plan"] != key
+        or remote["open"]
+    ):
+        raise ValueError("active worker or changed campaign identity")
+    completed, empty, receipts = set(), set(), {}
+    rows, windows, streams = [], {}, []
+    known = set()
+    for lane in record["lanes"]:
+        positions = []
+        gap = False
+        for i in lane:
+            job, _, _ = frozen.identify(meta, key, i)
+            known.add(job)
+            path = root / job
+            if not path.exists() or not any(path.iterdir()):
+                if i < record["serial"]:
+                    raise ValueError("missing serial prefix")
+                if path.exists():
+                    if gap:
+                        raise ValueError("unexpected claim after a gap")
+                    empty.add(i)
+                gap = True
+                continue
+            if gap or not (path / "result.json").is_file():
+                raise ValueError("noncontiguous or partially executed trial")
+            trial = read(path / "result.json")
+            if (
+                trial["index"] != i
+                or trial["order"] != meta["order"][i]
+                or trial["job"] != job
+                or trial["plan"] != key
+                or not trial["receipt"]
+            ):
+                raise ValueError("trial identity changed")
+            receipts[job] = trial["receipt"]
+            if i < record["serial"]:
+                end = (path / "checked.json").stat().st_mtime_ns
+                start = (path / "meter.starts").stat().st_mtime_ns
+                if read(path / "checked.json")["receipt"] != trial["receipt"]:
+                    raise ValueError("prefix receipt differs")
+            else:
+                window = read(path / "window.json")
+                if window["plan"] != key or window["index"] != i:
+                    raise ValueError("wrong execution window")
+                start, end = window["start_ns"], window["end_ns"]
+            positions.append(len(rows))
+            windows[len(rows)] = (start, end)
+            rows.append(requests(path))
+            completed.add(i)
+        streams.append(positions)
+    if (
+        not empty
+        or receipts != remote["receipts"]
+        or len(set(receipts.values())) != len(receipts)
+        or any(t.name not in known for t in root.glob("trial-*"))
+    ):
+        raise ValueError("missing empty claim or remote receipt mismatch")
+    ledger = frozen.read_lines(root / "ledger.jsonl")
+    charged = chronological(ledger, rows, streams, windows, meta["usd_cap"])
+    if len(charged) > meta["request_cap"] or any(
+        len({r[k] for r in charged}) != len(charged)
+        for k in ("provider_request_id", "response_id")
+    ):
+        raise ValueError("unreconciled charge before restart")
+    return deadline, completed, empty
 
 
 def requests(path):
@@ -134,19 +230,40 @@ def execute(args):
         if frozen.digest(prompt) != task["instruction_sha256"]:
             raise ValueError("changed terminal prompt")
         prompts[slot] = prompt
-    if not args.live:
+    if args.resume:
+        deadline, completed, claimed = checkpoint(
+            root, meta, key, record, read(args.resume)
+        )
+        if not args.live:
+            print(
+                json.dumps(
+                    {
+                        "completed": sorted(completed),
+                        "unstarted_claims": sorted(claimed),
+                        "deadline": deadline,
+                    }
+                )
+            )
+            return
+    elif not args.live:
         print(json.dumps(layout(meta, key, record["serial"])))
         return
     if args.live != frozen.sha256(root / "handoff.json"):
         raise ValueError("handoff changed")
-    deadline = check_handoff(root, meta, key, record)
+    if not args.resume:
+        deadline = check_handoff(root, meta, key, record)
+        completed = set(range(record["serial"]))
+        claimed = {record["serial"]}
     secret = frozen.provider_key()
     frozen.write(
-        root / "parallel.json",
+        root / (f"resume-{len(completed)}.json" if args.resume else "parallel.json"),
         {
             "runner": frozen.sha256(Path(__file__)),
             "handoff": args.live,
             "deadline": deadline,
+            "completed": sorted(completed),
+            "claimed": sorted(claimed),
+            "remote_inventory": frozen.sha256(args.resume) if args.resume else None,
         },
     )
     stopped = threading.Event()
@@ -154,7 +271,7 @@ def execute(args):
     def lane(positions):
         try:
             for i in positions:
-                if i < record["serial"]:
+                if i in completed:
                     continue
                 if stopped.is_set():
                     return
@@ -175,8 +292,10 @@ def execute(args):
                         "insufficient time under original campaign deadline"
                     )
                 path = root / job
-                if i != record["serial"]:
+                if i not in claimed:
                     path.mkdir(mode=0o700)
+                elif any(path.iterdir()):
+                    raise ValueError("trial no longer empty")
                 start = time.time_ns()
                 slot = meta["order"][i][0]
                 with frozen.serving(
@@ -250,4 +369,9 @@ if __name__ == "__main__":
     for name in ("plan", "tasks", "reserves", "output"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--live", help="confirmed digest of exclusive handoff file")
+    parser.add_argument(
+        "--resume",
+        type=Path,
+        help="inventory from the idle worker after a pre-launch transport interruption",
+    )
     execute(parser.parse_args())

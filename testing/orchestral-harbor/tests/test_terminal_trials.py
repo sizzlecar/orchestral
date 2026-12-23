@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -202,6 +203,66 @@ class TrialTests(unittest.TestCase):
         ledger.write_bytes(original.split(b"\n", 1)[1])
         with self.assertRaises(ValueError):
             parallel.audit(self.root, self.plan, self.key, record)
+
+    def test_restart_requires_an_idle_remote_no_unmatched_calls_and_an_empty_slot(self):
+        # Slots from different queues can be complete in different orders.
+        self.plan = json.loads(json.dumps(self.plan))
+        record = {**parallel.layout(self.plan, self.key, 3), "time": 3}
+        runner.write(self.root / "plan.json", self.plan)
+        runner.write(self.root / "handoff.json", record)
+        runner.write(self.root / "start.json", {"time": 1, "sha256": self.key})
+        deadline = 1 + self.plan["wall_seconds"]
+        runner.write(
+            self.root / "parallel.json",
+            {
+                "deadline": deadline,
+                "handoff": runner.sha256(self.root / "handoff.json"),
+            },
+        )
+        jobs = {}
+        for i in [0, 1, 2, 6, 3]:
+            folder = self.add_result(i)
+            jobs[folder.name] = "receipt-" + folder.name
+            if i < 3:
+                runner.write(folder / "checked.json", {"receipt": jobs[folder.name]})
+                os.utime(folder / "meter.starts", (i * 2 + 1, i * 2 + 1))
+                os.utime(folder / "checked.json", (i * 2 + 2, i * 2 + 2))
+            else:
+                runner.write(
+                    folder / "window.json",
+                    {
+                        "plan": self.key,
+                        "index": i,
+                        "start_ns": 10**10,
+                        "end_ns": 10**11,
+                    },
+                )
+        next_path = self.root / runner.identify(self.plan, self.key, 4)[0]
+        next_path.mkdir()
+        remote = {"plan": self.key, "open": [], "receipts": jobs}
+
+        def resume():
+            return parallel.checkpoint(self.root, self.plan, self.key, record, remote)
+
+        self.assertEqual(resume(), (deadline, {0, 1, 2, 3, 6}, {4}))
+        remote["open"].append("live.sock")
+        with self.assertRaisesRegex(ValueError, "active"):
+            resume()
+        remote["open"].clear()
+        jobs[next_path.name] = "already launched"
+        with self.assertRaisesRegex(ValueError, "receipt"):
+            resume()
+        del jobs[next_path.name]
+        (next_path / "meter.starts").touch()
+        with self.assertRaisesRegex(ValueError, "partially"):
+            resume()
+        (next_path / "meter.starts").unlink()
+        with (self.root / "ledger.jsonl").open("a") as f:
+            print(
+                json.dumps({"id": "unmatched", "phase": "reserve", "usd": 0.04}), file=f
+            )
+        with self.assertRaises(ValueError):
+            resume()
 
     def test_exit_and_verification_are_separate_even_with_full_reward(self):
         self.add_result(0)
