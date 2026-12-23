@@ -25,6 +25,34 @@ python3 -B "$suite/practice/replay.py" "$trial/replay"
 
 `replay.py` 只重放 Orch。每个场景由一个或多个真实测试组成，每次使用新进程，日志和 `replays.json` 均在指定目录下。C03 单次真实等待约 34 秒。用 `--case C12` 可单独运行一项。C07 的模型提示属于建议，独立判分仍检查实际用例。
 
+### 跨包测试位置开发对照
+
+这组开发题[另存目录](../development/search-locations.json)。正式 A 组继续使用原始 20 题。仅在独立副本中让 Rust 运行器、计量驱动和复核脚本读取开发题库。下面从根目录开始，首次构建和验证不调用模型。
+
+```sh
+set -eu
+root="$PWD"
+study=$(mktemp -d)
+mkdir "$study/source"
+git archive 544c634 | tar xf - -C "$study/source"
+suite="$study/source/testing/orchestral-coding-eval"
+cp "$suite/development/search-locations.json" "$suite/tasks.json"
+export CARGO_TARGET_DIR="$study/build"
+cargo build --offline --locked --manifest-path "$study/source/Cargo.toml" -p orchestral-coding-eval
+runner="$CARGO_TARGET_DIR/debug/orchestral-coding-eval"
+unset CARGO_TARGET_DIR
+"$runner" validate --repo "$root" --output "$study/checks"
+```
+
+本轮运行器从 `c5020ba` 的副本构建，驱动为 `544c634`。两份运行器的 Rust 源文件逐个一致。核对输出中 4 个参考版本的成功测试、故障版的指定失败断言和保护测试。将原生设置按下文准备在全新目录，旧版和新版设置除 Orch 二进制身份和位置外相同。使用同一解释器运行 `"$suite/agents/a_campaign.py" "$runner" "$settings" --baseline "$baseline" --locations`，先保存计划，核对目录与摘要，确认后再按已授权预算附加 `--repo "$root" --live "$plan" --output "$trial"`。仅接受配套题库，拒绝以此题库启动正式 A。对账、命令审计也在该副本中进行。
+
+离线复核可用 `ORCH_SEARCH_SNAPSHOT` 指向一次性还原的编辑前工作区，`ORCH_SEARCH_QUERIES` 设为[回放报告](../reports/2026-12-23-locations-replay.json)中各 `args` 组成的 JSON 数组。运行以下命令得到模型可见的搜索结果。内容可能含有项目正文，只保留在本地。对照归档时移除新增的 `nearby_tests`，将其余 JSON 按键排序、紧凑编码为 UTF-8 后核对摘要。位置本身要回查原始文件中的行号与测试声明。
+
+```sh
+cargo test --offline --locked -p orchestral-runtime --test guarded_inspection \
+  replay_text_search_projection -- --ignored --exact --nocapture
+```
+
 ## 配置三方
 
 需要 Node、Pi、OpenCode、本机支持的 sandbox-exec 及独立的无敏感数据环境。传入真实的 CLI 可执行文件。示例兼容性试跑使用 Pi 1.11.0 和 OpenCode 1.19.6。程序调用三个 CLI 的 `--version` 并记录入口文件摘要。缓存首次安装所需依赖时不要开放评测工作区。
@@ -226,6 +254,18 @@ C03 在没有可比等待接口的客户端上观察阻塞执行和启动次数�
 ```
 
 轮次、文本行号从 1 开始，数组下标从 0 开始。路径起点是对应轮次，可引用具体字段或空的变更记录。逐轮复核必须引用本轮材料。未提供复核表或只有一份时可以核对完整性，缺少第二人的答卷记为 `unreviewed`。意见不一致记为 `disputed`。即使两人意见一致也仅报告内容和约束意见，仍需核验人员独立性、证据充分性、独立测试及零容忍项。不能凭两份文件推导正式成绩。
+
+### D05、D06 独立行为观察
+
+一次只检查已经完成全部 15 份记录的公开任务，保留初始工作区、原生记录和完整顺序。用计量环境的 Python 执行以下命令。检查器会在隔离环境中执行候选代码。首次使用全新目录，复算时去掉 `--run` 使用已有材料。
+
+```sh
+"$PY" -B practice_diagnostics.py "$campaign" "$registration" "$new_directory" D05 --run
+```
+
+分别核对轮换、计量、答复交付、最终差异和检查器日志。按请求中的工具提议分组，优先归入专用编辑工具，再区分只有进程续接、其他工具和无工具。Shell 可另行修改文件。指令提议不能证明工具成功执行。用时为全部五次的中位数，包含失败尝试。行为探针不评价手工检查项。
+
+首个请求与后续请求的未缓存输入都包括缓存写入。按 `meter.py` 的定价分别计费，普通输入应先扣除写入。推理计入输出，任何一笔缺失推理明细时，该组推理用量为未知。编辑类请求包含整个响应，不能将该组非推理输出都视为补丁正文。
 
 ### D17、D18 的中间进度
 

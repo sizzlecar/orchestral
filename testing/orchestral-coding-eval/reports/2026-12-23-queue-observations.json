@@ -1,0 +1,140 @@
+{
+  "scope": "Single public task, all attempts. Commands proposed by the model do not prove execution. Overlapping intervals are not additive. No content, constraint, timing or release verdict.",
+  "task": "D05",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "private_probes": "f49c198aec141a88ca047e24d4a518483646f8a445fb8fe3a9689a67c2723d2f",
+  "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+  "analysis": "656274bb033020700cd5ca6502502b60676f17887b3ac80d440a79e38f70453c",
+  "arms": {
+    "orch": {
+      "attempts": 5,
+      "delivered": 5,
+      "behavior": 5,
+      "delivered_and_behavior": 5,
+      "all_cli_median_ms": 68290,
+      "all_cli_total_ms": 331377,
+      "uncached": 52201,
+      "tokens": {
+        "first_uncached": 9205,
+        "later_uncached": 42996,
+        "cached": 351137,
+        "cache_write": 52027,
+        "output": 33201
+      },
+      "reasoning_in_output": 9176,
+      "estimated_usd": 0.026632645,
+      "proposals": {
+        "edit": {
+          "requests": 13,
+          "request_ms": 153469,
+          "estimated_usd": 0.01370257,
+          "output": 23591,
+          "reasoning_in_output": 4246
+        },
+        "no_tool": {
+          "requests": 5,
+          "request_ms": 22704,
+          "estimated_usd": 0.00166217,
+          "output": 2014,
+          "reasoning_in_output": 1107
+        },
+        "other_tools": {
+          "requests": 34,
+          "request_ms": 114691,
+          "estimated_usd": 0.010194295,
+          "output": 7206,
+          "reasoning_in_output": 3679
+        },
+        "stdin_only": {
+          "requests": 6,
+          "request_ms": 13240,
+          "estimated_usd": 0.00107361,
+          "output": 390,
+          "reasoning_in_output": 144
+        }
+      }
+    },
+    "pi": {
+      "attempts": 5,
+      "delivered": 5,
+      "behavior": 5,
+      "delivered_and_behavior": 5,
+      "all_cli_median_ms": 47027,
+      "all_cli_total_ms": 239959,
+      "uncached": 39340,
+      "tokens": {
+        "first_uncached": 6284,
+        "later_uncached": 33056,
+        "cached": 238070,
+        "cache_write": 39178,
+        "output": 26623
+      },
+      "reasoning_in_output": 9796,
+      "estimated_usd": 0.02060565,
+      "proposals": {
+        "edit": {
+          "requests": 21,
+          "request_ms": 140377,
+          "estimated_usd": 0.014287415,
+          "output": 21047,
+          "reasoning_in_output": 6627
+        },
+        "no_tool": {
+          "requests": 5,
+          "request_ms": 17647,
+          "estimated_usd": 0.00139656,
+          "output": 1668,
+          "reasoning_in_output": 842
+        },
+        "other_tools": {
+          "requests": 28,
+          "request_ms": 61154,
+          "estimated_usd": 0.004921675,
+          "output": 3908,
+          "reasoning_in_output": 2327
+        }
+      }
+    },
+    "opencode": {
+      "attempts": 5,
+      "delivered": 5,
+      "behavior": 5,
+      "delivered_and_behavior": 5,
+      "all_cli_median_ms": 68823,
+      "all_cli_total_ms": 355020,
+      "uncached": 78934,
+      "tokens": {
+        "first_uncached": 20517,
+        "later_uncached": 58417,
+        "cached": 590029,
+        "cache_write": 78730,
+        "output": 38301
+      },
+      "reasoning_in_output": 15913,
+      "estimated_usd": 0.03491244,
+      "proposals": {
+        "edit": {
+          "requests": 13,
+          "request_ms": 123608,
+          "estimated_usd": 0.013651875,
+          "output": 19456,
+          "reasoning_in_output": 5665
+        },
+        "no_tool": {
+          "requests": 5,
+          "request_ms": 14741,
+          "estimated_usd": 0.001462785,
+          "output": 971,
+          "reasoning_in_output": 72
+        },
+        "other_tools": {
+          "requests": 50,
+          "request_ms": 180661,
+          "estimated_usd": 0.01979778,
+          "output": 17874,
+          "reasoning_in_output": 10176
+        }
+      }
+    }
+  }
+}
