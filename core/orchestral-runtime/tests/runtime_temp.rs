@@ -31,6 +31,11 @@ struct Host {
 
 impl Host {
     fn new(grant_temp: bool) -> Self {
+        Self::with_runtime(grant_temp, vec![])
+    }
+
+    fn with_runtime(grant_temp: bool, mut readable: Vec<PathBuf>) -> Self {
+        readable.extend([PathBuf::from("/bin"), PathBuf::from("/usr/bin")]);
         let workspace = tempfile::tempdir().unwrap();
         let root = std::fs::canonicalize(workspace.path()).unwrap();
         std::fs::create_dir(root.join(".git")).unwrap();
@@ -90,7 +95,7 @@ impl Host {
                     GuardedExecCommandExecutor::new(
                         manager.clone(),
                         shell,
-                        [PathBuf::from("/bin"), PathBuf::from("/usr/bin")],
+                        readable,
                         [],
                         CommandEnvironmentSnapshot::default(),
                     )
@@ -113,13 +118,25 @@ impl Host {
         command: &str,
         cancellation: CancellationToken,
     ) -> GuardedToolResult {
+        self.exec_with_wait(run, call, command, cancellation, 100)
+            .await
+    }
+
+    async fn exec_with_wait(
+        &self,
+        run: &str,
+        call: &str,
+        command: &str,
+        cancellation: CancellationToken,
+        wait_ms: u64,
+    ) -> GuardedToolResult {
         self.runtime
             .invoke(
                 ToolInvocation {
                     run_id: RunId::new(run),
                     call_id: ToolCallId::new(call),
                     tool_id: ToolId::new("orchestral/exec_command/v2"),
-                    arguments: json!({"cmd": command, "yield_time_ms": 100}),
+                    arguments: json!({"cmd": command, "yield_time_ms": wait_ms}),
                 },
                 RunToolGrant {
                     bounds: self.bounds.clone(),
@@ -203,6 +220,108 @@ async fn temporary_files_are_outside_the_project_shared_within_a_run_and_isolate
     );
     first.cancel();
     removed(&first_path).await;
+}
+
+#[tokio::test]
+async fn sandboxed_python_cache_is_run_scoped_without_touching_workspace_caches() {
+    let host = Host::new(true);
+    let existing = host.workspace.path().join("__pycache__");
+    std::fs::create_dir(&existing).unwrap();
+    std::fs::write(existing.join("keep"), "user cache").unwrap();
+    let first = CancellationToken::new();
+    let result = output(
+        host.exec_with_wait(
+            "cache",
+            "prefix",
+            concat!(
+                "test \"$PYTHONPYCACHEPREFIX\" = \"$TMPDIR/pycache\" || exit 12; ",
+                "mkdir \"$PYTHONPYCACHEPREFIX\" && ",
+                "printf cached > \"$PYTHONPYCACHEPREFIX/marker\" && printf '%s' \"$TMPDIR\""
+            ),
+            first.clone(),
+            3000,
+        )
+        .await,
+    );
+    assert_eq!(result["exit_code"], 0, "{result}");
+    let path = PathBuf::from(result["stdout"].as_str().unwrap());
+    let same = output(
+        host.exec_with_wait(
+            "cache",
+            "read",
+            "cat \"$PYTHONPYCACHEPREFIX/marker\"",
+            first.clone(),
+            3000,
+        )
+        .await,
+    );
+    assert_eq!(same["exit_code"], 0, "{same}");
+    assert_eq!(same["stdout"], "cached", "{same}");
+    let second = CancellationToken::new();
+    let isolated = output(
+        host.exec_with_wait(
+            "other",
+            "check",
+            "test ! -e \"$PYTHONPYCACHEPREFIX/marker\"",
+            second.clone(),
+            3000,
+        )
+        .await,
+    );
+    assert_eq!(isolated["exit_code"], 0);
+    first.cancel();
+    second.cancel();
+    removed(&path).await;
+    assert_eq!(
+        std::fs::read_to_string(existing.join("keep")).unwrap(),
+        "user cache"
+    );
+}
+
+#[tokio::test]
+#[ignore = "requires a local Python 3.8+ installation"]
+async fn real_python_imports_and_explicit_compilation_keep_the_workspace_clean() {
+    let python = std::env::split_paths(&std::env::var_os("PATH").unwrap())
+        .map(|directory| directory.join("python3"))
+        .find(|candidate| candidate.is_file())
+        .unwrap()
+        .canonicalize()
+        .unwrap();
+    let readable = ["/usr", "/opt/homebrew", "/Library", "/System/Library"]
+        .into_iter()
+        .filter_map(|path| std::fs::canonicalize(path).ok())
+        .collect();
+    let host = Host::with_runtime(true, readable);
+    let workspace = host.workspace.path();
+    std::fs::write(workspace.join("sample.py"), "value = 42\n").unwrap();
+    std::fs::write(workspace.join("other.py"), "value = 43\n").unwrap();
+    let token = CancellationToken::new();
+    let executable = python.to_str().unwrap().replace('\'', "'\\''");
+    let command = format!(
+        "'{executable}' -S -c 'import sample; assert sample.value == 42' && \
+         '{executable}' -S -m py_compile other.py && printf '%s' \"$TMPDIR\""
+    );
+    let result = output(
+        host.exec_with_wait("imports", "verify", &command, token.clone(), 3000)
+            .await,
+    );
+    assert_eq!(result["exit_code"], 0, "{result}");
+    let temp = PathBuf::from(result["stdout"].as_str().unwrap());
+    let imported = temp
+        .join("pycache")
+        .join(workspace.canonicalize().unwrap().strip_prefix("/").unwrap());
+    let names = std::fs::read_dir(imported)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect::<Vec<_>>();
+    for module in ["sample.", "other."] {
+        assert!(names
+            .iter()
+            .any(|n| n.starts_with(module) && n.ends_with(".pyc")));
+    }
+    assert!(!workspace.join("__pycache__").exists());
+    token.cancel();
+    removed(&temp).await;
 }
 
 #[tokio::test]
