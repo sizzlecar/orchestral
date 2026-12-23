@@ -172,6 +172,13 @@ pub trait GuardedToolExecutor: Send + Sync {
         None
     }
 
+    /// Optional tighter inline byte budget when the Host supports paged
+    /// artifacts. This cannot raise the Host limit or bypass schema validation.
+    /// Version changes with the producer's model output contract.
+    fn inline_output_budget(&self, _invocation: &ToolInvocation) -> Option<std::num::NonZeroU64> {
+        None
+    }
+
     /// Version the model view separately from execution and output schemas.
     fn model_output_contract(&self) -> serde_json::Value {
         serde_json::json!({ "contract": "orchestral.model-output/identity/v1" })
@@ -2640,7 +2647,13 @@ async fn normalize_completed_outcome(
         }
     };
     let policy_max = effective_policy.bounds().max_output_bytes;
-    let model_max = artifact_store.and_then(ToolArtifactStore::inline_output_limit);
+    let model_max = artifact_store
+        .and_then(ToolArtifactStore::inline_output_limit)
+        .map(|host| {
+            executor
+                .inline_output_budget(invocation)
+                .map_or(host, |limit| host.min(limit.get()))
+        });
     let model_fits = match model_max {
         Some(maximum) => {
             match serde_jcs::to_vec(&executor.project_model_output(invocation, &output)) {

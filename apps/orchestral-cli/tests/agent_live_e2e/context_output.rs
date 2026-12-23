@@ -235,6 +235,27 @@ fn read_page(artifact: &Value, offset: usize, ordinal: usize) -> FixtureHttpResp
 
 #[test]
 fn cli_large_exec_output_preserves_nonzero_status_and_reads_without_reexecution() {
+    check_stored_output(OutputLimit::Host);
+}
+
+#[test]
+fn launch_output_budget_does_not_discard_the_middle_of_a_command_result() {
+    check_stored_output(OutputLimit::Launch);
+}
+
+#[test]
+fn poll_output_budget_does_not_discard_the_middle_of_a_command_result() {
+    check_stored_output(OutputLimit::Poll);
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum OutputLimit {
+    Host,
+    Launch,
+    Poll,
+}
+
+fn check_stored_output(limited: OutputLimit) {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("stored-command-output");
     let expected_stdout = (0..90)
@@ -246,11 +267,17 @@ fn cli_large_exec_output_preserves_nonzero_status_and_reads_without_reexecution(
         // budget for this window. Do not override the tool inline threshold.
         config["agent"]["max_context_tokens"] = serde_yaml::to_value(12_288).unwrap();
         config["agent"]["reserved_output_tokens"] = serde_yaml::to_value(4_096).unwrap();
+        if limited != OutputLimit::Host {
+            // The Host can inline the whole result. Only the model requests
+            // a smaller response, at either launch or the final poll.
+            config["tools"]["max_inline_output_bytes"] = serde_yaml::to_value(16384).unwrap();
+        }
     });
+    let release = workspace.path("release");
     let observation = Arc::new(Mutex::new(OutputObservation::default()));
     let handler_observation = observation.clone();
     let (endpoint, server) = spawn_fixture_http_server(vec![
-        Box::new(|request| {
+        Box::new(move |request| {
             let schema = request.body["tools"]
                 .as_array()
                 .unwrap()
@@ -263,14 +290,17 @@ fn cli_large_exec_output_preserves_nonzero_status_and_reads_without_reexecution(
             for field in ["digest", "media_type", "byte_size"] {
                 assert!(parameters["properties"].get(field).is_none());
             }
-            openai_tool_response(
-                "execute-once",
-                "exec_command",
-                json!({
-                    "cmd":"cat output.txt; printf 'compiler diagnostic\\n' >&2; printf 'run\\n' >> runs.txt; exit 17",
-                    "wait_mode":"completion", "yield_time_ms":10000,
-                }),
-            )
+            let cmd = "cat output.txt; printf 'compiler diagnostic\\n' >&2; printf 'run\\n' >> runs.txt; exit 17";
+            let mut args = json!({"cmd":cmd, "wait_mode":"completion", "yield_time_ms":10000});
+            if limited == OutputLimit::Poll {
+                args["cmd"] = json!(format!(
+                    "while [ ! -f release ]; do sleep 0.02; done; {cmd}"
+                ));
+                args["yield_time_ms"] = json!(150);
+            } else if limited == OutputLimit::Launch {
+                args["max_output_tokens"] = json!(256);
+            }
+            openai_tool_response("execute-once", "exec_command", args)
         }),
         Box::new(move |request| {
             let envelopes = model_tool_result_envelopes(&request.body);
@@ -280,11 +310,19 @@ fn cli_large_exec_output_preserves_nonzero_status_and_reads_without_reexecution(
             state.call_sequence += 1;
             let ordinal = state.call_sequence;
             let result = &envelope["result"];
+            let maximum = match limited {
+                OutputLimit::Host => 2048,
+                _ if result["artifact_ref"].is_null() => 1024,
+                _ => 16384,
+            };
             assert!(
-                serde_json::to_vec(result).unwrap().len() <= 2048,
+                serde_json::to_vec(result).unwrap().len() <= maximum,
                 "{result}"
             );
             if result["kind"] == "artifact" {
+                if limited != OutputLimit::Host {
+                    assert!(result["summary"].as_str().unwrap().contains("exit_code=17"));
+                }
                 assert!(state.artifact.is_none());
                 state.artifact = Some((result.clone(), Vec::new()));
                 return read_page(result, 0, ordinal);
@@ -315,11 +353,13 @@ fn cli_large_exec_output_preserves_nonzero_status_and_reads_without_reexecution(
             state.stderr.push_str(result["stderr"].as_str().unwrap());
             assert_ne!(result["truncated"], true);
             if result["alive"] == true {
-                let mut response = openai_tool_response(
-                    &format!("poll-output-{ordinal}"),
-                    "write_stdin",
-                    json!({"session_id":result["session_id"], "wait_mode":"completion", "yield_time_ms":10000}),
-                );
+                let mut args = json!({"session_id":result["session_id"], "wait_mode":"completion", "yield_time_ms":10000});
+                if limited == OutputLimit::Poll {
+                    fs::write(&release, "").unwrap();
+                    args["max_output_tokens"] = json!(256);
+                }
+                let mut response =
+                    openai_tool_response(&format!("poll-output-{ordinal}"), "write_stdin", args);
                 response.repeat_handler = true;
                 return response;
             }

@@ -223,10 +223,24 @@ fn verification_requires_the_terminal_poll_for_a_running_command() {
 
 #[test]
 fn spilled_running_command_exposes_poll_target_and_requires_real_exit_status() {
+    check_spilled_running_command(None);
+}
+
+#[test]
+fn requested_output_budget_does_not_hide_live_poll_target_or_failure() {
+    check_spilled_running_command(Some(256));
+}
+
+fn check_spilled_running_command(requested_tokens: Option<u64>) {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("spilled-live-verification");
     ws.rewrite_config(|config| {
-        config["tools"]["max_inline_output_bytes"] = serde_yaml::to_value(2048).unwrap();
+        let limit = if requested_tokens.is_some() {
+            16384
+        } else {
+            2048
+        };
+        config["tools"]["max_inline_output_bytes"] = serde_yaml::to_value(limit).unwrap();
     });
     // Wait for actual output, then let the simulated client release the child.
     // Sandbox startup can exceed a short fixed observation window on CI.
@@ -237,15 +251,15 @@ fn spilled_running_command_exposes_poll_target_and_requires_real_exit_status() {
     .unwrap();
     let release = ws.path("release");
     let check = "cat log.txt; while [ ! -f release ]; do sleep 0.05; done; cat log.txt; exit 7";
+    let mut arguments = json!({"cmd":check,"wait_mode":"output","yield_time_ms":5000});
+    if let Some(tokens) = requested_tokens {
+        arguments["max_output_tokens"] = json!(tokens);
+    }
     let output = verify(
         &ws,
         check,
         vec![
-            tool(
-                "check",
-                "exec_command",
-                json!({"cmd":check,"wait_mode":"output","yield_time_ms":5000}),
-            ),
+            tool("check", "exec_command", arguments),
             Box::new(move |request| {
                 fs::write(&release, "").unwrap();
                 let results = model_tool_result_envelopes(&request.body);

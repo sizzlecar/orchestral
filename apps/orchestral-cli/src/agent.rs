@@ -1404,6 +1404,7 @@ fn build_cli_tool_runtime(
         })
         .map_err(anyhow::Error::msg)
         .context("configure guarded exec_command Tool")?
+        .with_output_artifacts(&artifact_store)
         .with_primary_workspace(workspaces.primary.clone())
         .with_sandboxed_execution_enabled(config.tools.exec.sandboxed_execution_enabled)
         .with_full_access(full_access);
@@ -1424,7 +1425,10 @@ fn build_cli_tool_runtime(
                 workspace_write_stdin_descriptor(ToolRestriction {
                     bounds: exec_bounds,
                 }),
-                Arc::new(GuardedWriteStdinExecutor::new(process_supervisor.clone())),
+                Arc::new(
+                    GuardedWriteStdinExecutor::new(process_supervisor.clone())
+                        .with_output_artifacts(&artifact_store),
+                ),
             )
             .context("register guarded write_stdin Tool")?;
     } else {
