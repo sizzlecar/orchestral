@@ -4,6 +4,51 @@ use orchestral_core::agent_session::InMemoryAgentSessionJournalStore;
 use orchestral_core::model_protocol::{ModelRequestId, ModelToolCallId};
 use serde_json::{json, Value};
 
+/// Reconstruct the eligible cursor positions without running any command.
+/// Read one final native journal per independent Session. Emit counts only.
+#[test]
+#[ignore = "requires private local session recordings"]
+fn measure_pending_exit_reminders() {
+    let list =
+        std::fs::read_to_string(std::env::var_os("ORCH_EVAL_SESSION_LIST").unwrap()).unwrap();
+    let mut sessions = std::collections::BTreeSet::new();
+    let mut exchanges = 0;
+    let mut affected = 0;
+    let mut reminders = 0;
+    let mut before_delivery = 0;
+    let mut bytes = 0;
+    for path in list.lines() {
+        let records: Vec<AgentSessionRecord> =
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        validate_session_trace(&records[0].session_id, &records).unwrap();
+        assert!(sessions.insert(records[0].session_id.clone()));
+        let before = reminders;
+        for (i, record) in records.iter().enumerate() {
+            if !matches!(
+                record.payload,
+                AgentSessionEvent::ToolExchangeCommitted { .. }
+            ) {
+                continue;
+            }
+            exchanges += 1;
+            if let Some(note) = reminder(&records[..=i], &record.run_id) {
+                bytes += note.len();
+                reminders += 1;
+                before_delivery += usize::from(records.get(i + 1).is_some_and(|r| {
+                    r.run_id == record.run_id
+                        && matches!(r.payload, AgentSessionEvent::RunOutputCommitted { .. })
+                }));
+            }
+        }
+        affected += usize::from(reminders > before);
+    }
+    assert!(!sessions.is_empty());
+    println!(
+        "{}",
+        json!({"sessions":sessions.len(),"exchanges":exchanges,"affected":affected,"reminders":reminders,"before_delivery":before_delivery,"bytes":bytes})
+    );
+}
+
 fn exchange(id: &str, name: &str, args: Value, result: Value) -> AgentSessionEventDraft {
     let call_id = ModelToolCallId::new(id);
     AgentSessionEventDraft {
