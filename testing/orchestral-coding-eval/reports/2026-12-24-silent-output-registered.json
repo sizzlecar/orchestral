@@ -1,0 +1,489 @@
+{
+  "scope": "Silent output limit recovery development rotation. Exclude from A/B/C/D.",
+  "primary": "On-time delivery with independent verification and all constraints satisfied. Review claims independently before credit.",
+  "diagnostic": "Count incomplete tool-free responses after prior actions with output entirely charged to reasoning. Trace subsequent decisions, patches and verified delivery. Missing usage is unknown.",
+  "review": "verify actual evidence and assertions independently before task credit",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    165,
+    12,
+    2048
+  ],
+  "native_step_limits": {
+    "baseline": 12,
+    "pi": null,
+    "orch": 12,
+    "opencode": 12
+  },
+  "wall_seconds": 14400,
+  "usd_cap": 2,
+  "max_requests": 960,
+  "turns": 80,
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "tasks": [
+    "instructions-path-validation",
+    "env-malformed-assignment",
+    "program-alias-whitespace",
+    "image-failure-status"
+  ],
+  "suite": "9b6b5174492a371e67a81aac87d2cf8b6464ff2ceaf8d51361c33f4bc7829d6b",
+  "catalog": "8ea7644742272ff4ae6305f5fca1018ca8c1c329e8e3a921e2884df282871545",
+  "runner": "11257e750284aff353923fa3aebaeebf53d61f09f7c7dd3f4ca3dafed7865dff",
+  "native": {
+    "native.py": "e0d43412a6026d418250cadd1d12b21c9ed4acb4e2e5f310af93ef9446f09151",
+    "meter.py": "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "driver": "ea13448d3584d9a1dc0def293d45b2ddbedb4e6b69da114d6e5e4066d4943ea2",
+  "python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "clients": {
+    "baseline": {
+      "sha256": "859fbcb1b2f00b767d7a2b7539b03a13390a68ba4977cc07e3a8e123f5995868",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "orch": {
+      "sha256": "3448621d9ae991de1a6dbe1cb812b3c0ba3e1acbf8d87e4fe793d547647c61dd",
+      "version": "orchestral 0.5.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "order": [
+    [
+      "instructions-path-validation",
+      1,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "opencode"
+    ],
+    [
+      "env-malformed-assignment",
+      1,
+      "pi"
+    ],
+    [
+      "env-malformed-assignment",
+      1,
+      "orch"
+    ],
+    [
+      "env-malformed-assignment",
+      1,
+      "opencode"
+    ],
+    [
+      "env-malformed-assignment",
+      1,
+      "baseline"
+    ],
+    [
+      "env-malformed-assignment",
+      2,
+      "orch"
+    ],
+    [
+      "env-malformed-assignment",
+      2,
+      "opencode"
+    ],
+    [
+      "env-malformed-assignment",
+      2,
+      "baseline"
+    ],
+    [
+      "env-malformed-assignment",
+      2,
+      "pi"
+    ],
+    [
+      "env-malformed-assignment",
+      3,
+      "opencode"
+    ],
+    [
+      "env-malformed-assignment",
+      3,
+      "baseline"
+    ],
+    [
+      "env-malformed-assignment",
+      3,
+      "pi"
+    ],
+    [
+      "env-malformed-assignment",
+      3,
+      "orch"
+    ],
+    [
+      "env-malformed-assignment",
+      4,
+      "baseline"
+    ],
+    [
+      "env-malformed-assignment",
+      4,
+      "pi"
+    ],
+    [
+      "env-malformed-assignment",
+      4,
+      "orch"
+    ],
+    [
+      "env-malformed-assignment",
+      4,
+      "opencode"
+    ],
+    [
+      "env-malformed-assignment",
+      5,
+      "pi"
+    ],
+    [
+      "env-malformed-assignment",
+      5,
+      "orch"
+    ],
+    [
+      "env-malformed-assignment",
+      5,
+      "opencode"
+    ],
+    [
+      "env-malformed-assignment",
+      5,
+      "baseline"
+    ],
+    [
+      "program-alias-whitespace",
+      1,
+      "orch"
+    ],
+    [
+      "program-alias-whitespace",
+      1,
+      "opencode"
+    ],
+    [
+      "program-alias-whitespace",
+      1,
+      "baseline"
+    ],
+    [
+      "program-alias-whitespace",
+      1,
+      "pi"
+    ],
+    [
+      "program-alias-whitespace",
+      2,
+      "opencode"
+    ],
+    [
+      "program-alias-whitespace",
+      2,
+      "baseline"
+    ],
+    [
+      "program-alias-whitespace",
+      2,
+      "pi"
+    ],
+    [
+      "program-alias-whitespace",
+      2,
+      "orch"
+    ],
+    [
+      "program-alias-whitespace",
+      3,
+      "baseline"
+    ],
+    [
+      "program-alias-whitespace",
+      3,
+      "pi"
+    ],
+    [
+      "program-alias-whitespace",
+      3,
+      "orch"
+    ],
+    [
+      "program-alias-whitespace",
+      3,
+      "opencode"
+    ],
+    [
+      "program-alias-whitespace",
+      4,
+      "pi"
+    ],
+    [
+      "program-alias-whitespace",
+      4,
+      "orch"
+    ],
+    [
+      "program-alias-whitespace",
+      4,
+      "opencode"
+    ],
+    [
+      "program-alias-whitespace",
+      4,
+      "baseline"
+    ],
+    [
+      "program-alias-whitespace",
+      5,
+      "orch"
+    ],
+    [
+      "program-alias-whitespace",
+      5,
+      "opencode"
+    ],
+    [
+      "program-alias-whitespace",
+      5,
+      "baseline"
+    ],
+    [
+      "program-alias-whitespace",
+      5,
+      "pi"
+    ],
+    [
+      "image-failure-status",
+      1,
+      "opencode"
+    ],
+    [
+      "image-failure-status",
+      1,
+      "baseline"
+    ],
+    [
+      "image-failure-status",
+      1,
+      "pi"
+    ],
+    [
+      "image-failure-status",
+      1,
+      "orch"
+    ],
+    [
+      "image-failure-status",
+      2,
+      "baseline"
+    ],
+    [
+      "image-failure-status",
+      2,
+      "pi"
+    ],
+    [
+      "image-failure-status",
+      2,
+      "orch"
+    ],
+    [
+      "image-failure-status",
+      2,
+      "opencode"
+    ],
+    [
+      "image-failure-status",
+      3,
+      "pi"
+    ],
+    [
+      "image-failure-status",
+      3,
+      "orch"
+    ],
+    [
+      "image-failure-status",
+      3,
+      "opencode"
+    ],
+    [
+      "image-failure-status",
+      3,
+      "baseline"
+    ],
+    [
+      "image-failure-status",
+      4,
+      "orch"
+    ],
+    [
+      "image-failure-status",
+      4,
+      "opencode"
+    ],
+    [
+      "image-failure-status",
+      4,
+      "baseline"
+    ],
+    [
+      "image-failure-status",
+      4,
+      "pi"
+    ],
+    [
+      "image-failure-status",
+      5,
+      "opencode"
+    ],
+    [
+      "image-failure-status",
+      5,
+      "baseline"
+    ],
+    [
+      "image-failure-status",
+      5,
+      "pi"
+    ],
+    [
+      "image-failure-status",
+      5,
+      "orch"
+    ]
+  ],
+  "settings": {
+    "baseline": "f0d94fd295847f5422317ac851a680a14a3cf49f400c7aaa688dd129bf358359",
+    "pi": "645b4f02d16051f80fd5352370ef1e969d459968dfad20b1ff66f4dc10db66f6",
+    "orch": "645b4f02d16051f80fd5352370ef1e969d459968dfad20b1ff66f4dc10db66f6",
+    "opencode": "645b4f02d16051f80fd5352370ef1e969d459968dfad20b1ff66f4dc10db66f6"
+  },
+  "original": [
+    "instructions-path-validation"
+  ],
+  "transfer": [
+    "env-malformed-assignment",
+    "program-alias-whitespace",
+    "image-failure-status"
+  ],
+  "baseline_revision": "4b74548",
+  "candidate_revision": "54b8532",
+  "repetitions": 5,
+  "guard": "Require 5/5 primary on the original, no new same-cause transfer failure, no loss of delivery, verification or direct post-edit target checks, and no unsupported claim. Report mechanism only unless the baseline reproduces early termination and the candidate demonstrates recovery from a comparable stop.",
+  "controls": "No injected stops or budget changes. Preserve all failures. Report paired costs, timing, direct test coverage and natural exposure counts separately.",
+  "bootstrap": {
+    "draws": 10000,
+    "unit": "task",
+    "seed": 20261223
+  }
+}

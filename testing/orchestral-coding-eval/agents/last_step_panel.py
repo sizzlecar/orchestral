@@ -1,10 +1,16 @@
-"""Reconcile the registered last-step study, keeping proposals distinct from execution."""
+"""Reconcile registered output-limit studies, separating proposals from execution."""
 
 import argparse
 import os
 from pathlib import Path
 
-from a_campaign import CATALOG, LAST_STEP_CATALOG, LAST_STEP_TASKS
+from a_campaign import (
+    CATALOG,
+    LAST_STEP_CATALOG,
+    LAST_STEP_TASKS,
+    SILENT_CATALOG,
+    SILENT_TASKS,
+)
 from a_receipts import collect, read
 from a_replacement import attempt_dir
 from action_trace import load
@@ -16,6 +22,7 @@ from score import calls_in_order
 REGISTRATION = (
     Path(__file__).resolve().parents[1] / "reports/2026-12-23-last-step-registered.json"
 )
+SILENT_REGISTRATION = REGISTRATION.with_name("2026-12-24-silent-output-registered.json")
 EXHAUSTED = "Error: Agent Run incomplete: LimitReached { limit: ModelSteps }"
 
 
@@ -61,18 +68,58 @@ def metrics(obs, checks, actions, records, limit, process, error_lines, empty_st
     }
 
 
+def silent_limits(records, limit):
+    """Detect the measured symptom without inferring what a model intended."""
+    paid = [r for r in records if "reserved_usd" in r]
+    prior_actions = False
+    unknown = 0
+    events = []
+    for index, row in enumerate(paid):
+        if prior_actions and row.get("status") == "incomplete" and not row["calls"]:
+            usage = row.get("usage") or {}
+            output = usage.get("output_tokens")
+            details = usage.get("output_tokens_details") or {}
+            reasoning = details.get("reasoning_tokens")
+            if type(output) is not int or type(reasoning) is not int:
+                unknown += 1
+            elif not 0 <= reasoning <= output:
+                raise ValueError("inconsistent reasoning usage")
+            elif output == reasoning and output > 0:
+                following = paid[index + 1 :]
+                events.append(
+                    {
+                        "request": index + 1,
+                        "output": output,
+                        "at_output_cap": output == limit,
+                        "subsequent_requests": len(following),
+                        "next_proposals": following[0]["calls"] if following else None,
+                    }
+                )
+        prior_actions |= bool(row["calls"])
+    return {
+        "events": events,
+        "unknown_breakdown": unknown,
+    }
+
+
 def analyze(root, registration, ledger):
     plan = read(registration)
+    silent = plan["catalog"] == SILENT_CATALOG
+    pinned, catalog, names = (
+        (SILENT_REGISTRATION, SILENT_CATALOG, SILENT_TASKS)
+        if silent
+        else (REGISTRATION, LAST_STEP_CATALOG, LAST_STEP_TASKS)
+    )
     if (
-        sha(registration) != sha(REGISTRATION)
-        or sha(CATALOG) != LAST_STEP_CATALOG
-        or plan["tasks"] != list(LAST_STEP_TASKS)
+        sha(registration) != sha(pinned)
+        or sha(CATALOG) != catalog
+        or plan["tasks"] != list(names)
         or plan["original"] != plan["tasks"][:1]
         or plan["transfer"] != plan["tasks"][1:]
         or list(plan["clients"]) != list(ARMS)
         or plan["bootstrap"] != {"unit": "task", "draws": DRAWS, "seed": SEED}
     ):
-        raise ValueError("use the isolated last-step harness and frozen registration")
+        raise ValueError("use the isolated study harness and frozen registration")
     receipt = collect(root, registration, ledger)
     tasks = {t["id"]: t for t in read(CATALOG)["tasks"]}
     rows = []
@@ -85,16 +132,25 @@ def analyze(root, registration, ledger):
         client = "orch" if obs["arm"] == "baseline" else obs["arm"]
         logs = folder / "turn-1"
         err = logs / "stderr.txt"
+        meter = folder / "meter/turn-1.jsonl"
+        records = calls_in_order(meter)
         data = metrics(
             obs,
             task["checks"],
             load(folder, client, 1),
-            calls_in_order(folder / "meter/turn-1.jsonl"),
+            records,
             plan["limits"][1],
             process,
             err.read_text().splitlines(),
             (logs / "stdout.txt").stat().st_size == 0,
         )
+        if silent:
+            evidence = silent_limits(records, plan["limits"][2])
+            identity.update(meter=sha(meter), silent_limits=evidence)
+            data.update(
+                silent_attempt=int(bool(evidence["events"])),
+                silent_unknown=evidence["unknown_breakdown"],
+            )
         rows.append(
             {**identity, "metrics": data, "result": sha(result), "stderr": sha(err)}
         )

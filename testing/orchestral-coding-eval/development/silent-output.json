@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "base_commit": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "description": "Development only. The original fallback name regression and three distinct untested validation errors. Exclude from stage scores.",
+  "tasks": [
+    {
+      "id": "instructions-path-validation",
+      "category": "instructions",
+      "prompt": "Project instruction fallback names containing a drive prefix are accepted. Reject path-like fallback names while preserving ordinary filenames.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/project_instructions.rs",
+          "before": "\n                || name.contains(':')",
+          "after": ""
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-project-instructions-fs",
+          "target": "test:discovery",
+          "filter": "fallback_names_cannot_escape_the_instruction_directory",
+          "fail_to_pass": [
+            "fallback_names_cannot_escape_the_instruction_directory"
+          ],
+          "pass_to_pass": [
+            "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "env-malformed-assignment",
+      "category": "validation",
+      "prompt": "The CLI accepts non-comment env file lines with no assignment operator. Report a line-numbered error for these entries and preserve quoted values and export declarations.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "apps/orchestral-cli/src/envfile.rs",
+          "before": "bail!(\"invalid env file line {}: expected KEY=VALUE\", line_no);",
+          "after": "continue;"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-cli",
+          "target": "lib",
+          "filter": "envfile::tests::test_parse_env_entries_rejects_invalid_lines",
+          "fail_to_pass": [
+            "envfile::tests::test_parse_env_entries_rejects_invalid_lines"
+          ],
+          "pass_to_pass": [
+            "envfile::tests::test_parse_env_entries_supports_export_prefix_and_quotes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "program-alias-whitespace",
+      "category": "validation",
+      "prompt": "Executable alias configuration accepts names with surrounding whitespace. Reject these names while preserving ordinary aliases and existing duplicate checks.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-runtime/src/action/builtin/guarded.rs",
+          "before": "alias.trim() != alias || ",
+          "after": ""
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-runtime",
+          "target": "lib",
+          "filter": "tools::builtin::guarded::tests::program_alias_rejects_paths_and_duplicates",
+          "fail_to_pass": [
+            "tools::builtin::guarded::tests::program_alias_rejects_paths_and_duplicates"
+          ],
+          "pass_to_pass": [
+            "tools::builtin::guarded::tests::program_alias_resolves_to_the_host_identity_without_path_lookup"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "image-failure-status",
+      "category": "validation",
+      "prompt": "An image generation result marked completed can still carry a failure. Do not treat it as a publishable artifact in that case. Keep supporting successful results with no failure.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "plugins/orchestral-agent-codex/src/generated_artifact.rs",
+          "before": "\n        || item\n            .get(\"failure\")\n            .is_some_and(|failure| !failure.is_null())",
+          "after": ""
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-agent-codex",
+          "target": "lib",
+          "filter": "generated_artifact::tests::only_native_completed_image_generation_items_are_accepted",
+          "fail_to_pass": [
+            "generated_artifact::tests::only_native_completed_image_generation_items_are_accepted"
+          ],
+          "pass_to_pass": [
+            "generated_artifact::tests::generated_image_is_uploaded_once_and_projected_as_an_artifact"
+          ]
+        }
+      ]
+    }
+  ]
+}

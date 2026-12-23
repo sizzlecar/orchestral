@@ -1,7 +1,50 @@
 import unittest
 
 from action_trace import Action
-from last_step_panel import EXHAUSTED, metrics
+from last_step_panel import EXHAUSTED, metrics, silent_limits
+
+
+class SilentLimits(unittest.TestCase):
+    def setUp(self):
+        self.action = {
+            "reserved_usd": 0.01,
+            "status": "completed",
+            "calls": ["inspect"],
+        }
+        self.stop = {
+            "reserved_usd": 0.01,
+            "status": "incomplete",
+            "calls": [],
+            "usage": {
+                "output_tokens": 128,
+                "output_tokens_details": {"reasoning_tokens": 128},
+            },
+        }
+
+    def test_requires_prior_action_and_no_text_or_proposal(self):
+        mixed = dict(self.stop, usage=dict(self.stop["usage"], output_tokens=129))
+        partial = dict(self.stop, calls=["edit"])
+        rows = [self.stop, self.action, mixed, partial, self.stop, self.action]
+        result = silent_limits(rows, 128)
+        (event,) = result["events"]
+        self.assertEqual((event["request"], event["next_proposals"]), (5, ["inspect"]))
+        self.assertTrue(event["at_output_cap"])
+        self.assertEqual(result["unknown_breakdown"], 0)
+
+    def test_denial_does_not_count_as_a_new_decision(self):
+        denial = {"rejected": "request cap"}
+        result = silent_limits([self.action, self.stop, denial], 200)
+        (event,) = result["events"]
+        self.assertFalse(event["at_output_cap"])
+        self.assertIsNone(event["next_proposals"])
+
+    def test_unknown_usage_cannot_be_credited(self):
+        self.stop["usage"]["output_tokens_details"] = None
+        result = silent_limits([self.action, self.stop], 128)
+        self.assertEqual(result, {"events": [], "unknown_breakdown": 1})
+        self.stop["usage"]["output_tokens_details"] = {"reasoning_tokens": 129}
+        with self.assertRaises(ValueError):
+            silent_limits([self.action, self.stop], 128)
 
 
 class LastStepPanel(unittest.TestCase):

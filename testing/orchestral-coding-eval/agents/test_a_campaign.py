@@ -116,8 +116,18 @@ class ACampaignTest(unittest.TestCase):
             self.assertEqual(plan["cost_ratio_max"], 0.9)
 
     def test_last_step_uses_one_original_and_three_distinct_regressions(self):
-        alternate = a_campaign.HERE.parent / "development/last-step.json"
-        self.assertEqual(sha(alternate), a_campaign.LAST_STEP_CATALOG)
+        self.assert_repair_controls(
+            "last-step", a_campaign.LAST_STEP_CATALOG, last_step=True
+        )
+
+    def test_silent_output_uses_the_original_and_three_distinct_regressions(self):
+        self.assert_repair_controls(
+            "silent-output", a_campaign.SILENT_CATALOG, silent_output=True
+        )
+
+    def assert_repair_controls(self, catalog, expected, **flags):
+        alternate = a_campaign.HERE.parent / "development" / (catalog + ".json")
+        self.assertEqual(sha(alternate), expected)
         previous = {
             t["id"]: t
             for path in [a_campaign.CATALOG, *alternate.parent.glob("*.json")]
@@ -134,22 +144,22 @@ class ACampaignTest(unittest.TestCase):
             )
         )
         with self.assertRaisesRegex(ValueError, "wrong catalog"):
-            design(self.runner, self.current, self.old, last_step=True)
+            design(self.runner, self.current, self.old, **flags)
         with (
             patch.object(a_campaign, "CATALOG", alternate),
             patch.object(a_campaign, "SUITE", a_campaign.SUITES[sha(alternate)]),
         ):
             with self.assertRaises(ValueError):
-                design(self.runner, self.current, None, last_step=True)
+                design(self.runner, self.current, None, **flags)
             with self.assertRaises(ValueError):
                 design(
                     self.runner,
                     self.current,
                     self.old,
-                    last_step=True,
                     pending_exit=True,
+                    **flags,
                 )
-            plan = design(self.runner, self.current, self.old, last_step=True)
+            plan = design(self.runner, self.current, self.old, **flags)
             self.assertEqual(plan["original"], [original["id"]])
             self.assertEqual(plan["transfer"], [t["id"] for t in new])
             self.assertEqual(

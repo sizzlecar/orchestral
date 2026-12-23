@@ -42,6 +42,13 @@ EXIT_TASKS = (
     "context-history-priority",
     "openai-history-link",
 )
+SILENT_TASKS = (
+    "instructions-path-validation",
+    "env-malformed-assignment",
+    "program-alias-whitespace",
+    "image-failure-status",
+)
+SILENT_CATALOG = "8ea7644742272ff4ae6305f5fca1018ca8c1c329e8e3a921e2884df282871545"
 LAST_STEP_TASKS = (
     "approval-duplicate-submission",
     "provider-replay-outcome",
@@ -64,6 +71,7 @@ CATALOG = HERE.parent / "tasks.json"
 # The development copy has a separate compiled runner, catalog and receipts.
 # All judges consume the copy's own tasks.json, including the inspection flags.
 SUITES = {
+    SILENT_CATALOG: "9b6b5174492a371e67a81aac87d2cf8b6464ff2ceaf8d51361c33f4bc7829d6b",
     LAST_STEP_CATALOG: "ba4aef77e3a60cdb51a760d7845c276115cecfb2a5a909adef7cc88d3370abee",
     PENDING_CATALOG: "208a994498c992adfca9ba5d30ab92e66dc80a007bd0a19e6e9fc38cb4d38e20",
     EXIT_CATALOG: "ecb80ef7e576dcdab73042810a9773fa220f9dc598c4b62b5d59d3867efd27f5",
@@ -137,6 +145,7 @@ def design(
     exit_policy=False,
     pending_exit=False,
     last_step=False,
+    silent_output=False,
 ):
     studies = [
         (catalog, tasks)
@@ -146,6 +155,7 @@ def design(
             (exit_policy, EXIT_CATALOG, EXIT_TASKS),
             (pending_exit, PENDING_CATALOG, PENDING_TASKS),
             (last_step, LAST_STEP_CATALOG, LAST_STEP_TASKS),
+            (silent_output, SILENT_CATALOG, SILENT_TASKS),
         )
         if selected
     ]
@@ -203,6 +213,20 @@ def design(
         "order": rotation(names, arms),
         "settings": {arm: sha(path) for arm, path in paths.items()},
     }
+    if silent_output:
+        plan.update(
+            scope="Silent output limit recovery development rotation. Exclude from A/B/C/D.",
+            original=names[:1],
+            transfer=names[1:],
+            baseline_revision="4b74548",
+            candidate_revision="54b8532",
+            repetitions=REPEATS,
+            primary="On-time delivery with independent verification and all constraints satisfied. Review claims independently before credit.",
+            diagnostic="Count incomplete tool-free responses after prior actions with output entirely charged to reasoning. Trace subsequent decisions, patches and verified delivery. Missing usage is unknown.",
+            guard="Require 5/5 primary on the original, no new same-cause transfer failure, no loss of delivery, verification or direct post-edit target checks, and no unsupported claim. Report mechanism only unless the baseline reproduces early termination and the candidate demonstrates recovery from a comparable stop.",
+            controls="No injected stops or budget changes. Preserve all failures. Report paired costs, timing, direct test coverage and natural exposure counts separately.",
+            bootstrap={"draws": 10000, "unit": "task", "seed": 20261223},
+        )
     if last_step:
         plan.update(
             scope="Last-step policy development comparison only. Exclude from A/B/C/D.",
@@ -274,6 +298,7 @@ def run(args):
         exit_policy=getattr(args, "exit_policy", False),
         pending_exit=getattr(args, "pending_exit", False),
         last_step=getattr(args, "last_step", False),
+        silent_output=getattr(args, "silent_output", False),
     )
     if args.live and (args.settings.parent / "ledger.jsonl").exists():
         raise ValueError("use a fresh spending ledger")
@@ -344,6 +369,11 @@ if __name__ == "__main__":
     for name in ["runner", "settings"]:
         ap.add_argument(name, type=lambda s: Path(s).resolve(strict=True))
     ap.add_argument("--baseline", type=lambda s: Path(s).resolve(strict=True))
+    ap.add_argument(
+        "--silent-output",
+        action="store_true",
+        help="Use only with the isolated output recovery development catalog",
+    )
     ap.add_argument(
         "--last-step",
         action="store_true",
