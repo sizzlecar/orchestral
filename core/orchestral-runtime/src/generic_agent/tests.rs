@@ -214,7 +214,26 @@ mod context_planning_tests {
         request: &AgentStartRequest,
         result: serde_json::Value,
     ) -> ModelMessage {
-        let call_id = ModelToolCallId::new("observation-call");
+        append_named_observation(
+            journal,
+            request,
+            "observation",
+            "file_read",
+            serde_json::json!({"path":"src/lib.rs"}),
+            result,
+        )
+        .await
+    }
+
+    async fn append_named_observation(
+        journal: &InMemoryAgentSessionJournalStore,
+        request: &AgentStartRequest,
+        id: &str,
+        name: &str,
+        arguments: serde_json::Value,
+        result: serde_json::Value,
+    ) -> ModelMessage {
+        let call_id = ModelToolCallId::new(format!("{id}-call"));
         let tool = ModelMessage {
             role: ModelRole::Tool,
             content: vec![ModelContent::ToolResult {
@@ -225,17 +244,17 @@ mod context_planning_tests {
         };
         journal
             .append(AgentSessionEventDraft {
-                event_id: AgentSessionEventId::new("observation"),
+                event_id: AgentSessionEventId::new(id),
                 session_id: request.run.spec.session_id.clone(),
                 run_id: request.run.spec.run_id.clone(),
                 payload: AgentSessionEvent::ToolExchangeCommitted {
-                    request_id: ModelRequestId::new("observation-request"),
+                    request_id: ModelRequestId::new(format!("{id}-request")),
                     assistant: ModelMessage {
                         role: ModelRole::Assistant,
                         content: vec![ModelContent::ToolCall {
                             call_id,
-                            name: "file_read".to_owned(),
-                            arguments: serde_json::json!({"path": "src/lib.rs"}),
+                            name: name.to_owned(),
+                            arguments,
                             extensions: Default::default(),
                         }],
                     },
@@ -671,6 +690,116 @@ mod context_planning_tests {
                 "stop after recording the model request",
             ))
         }
+    }
+
+    #[tokio::test]
+    async fn recovery_matches_committed_exchange_without_transient_process_advice() {
+        use crate::tools::{guarded_exec_command_descriptor, guarded_write_stdin_descriptor};
+        use orchestral_core::tool_protocol::{
+            HostApprovalVerifier, HostToolPolicy, InMemoryApprovalCapabilityStore,
+            ToolPolicyBounds, ToolRestriction,
+        };
+        use serde_json::json;
+        struct NeverDispatch;
+        #[async_trait]
+        impl crate::GuardedToolExecutor for NeverDispatch {
+            async fn execute(&self, _: crate::GuardedToolExecution) -> ToolOutcome {
+                panic!("projection cannot execute")
+            }
+        }
+        let bounds = ToolPolicyBounds::default();
+        let verifier = HostApprovalVerifier::new(
+            b"0123456789abcdef0123456789abcdef",
+            InMemoryApprovalCapabilityStore::default(),
+        )
+        .unwrap();
+        let runtime = Arc::new(
+            crate::GuardedToolRuntime::new(
+                HostToolPolicy {
+                    bounds: bounds.clone(),
+                },
+                verifier,
+            )
+            .unwrap(),
+        );
+        for make in [
+            guarded_exec_command_descriptor,
+            guarded_write_stdin_descriptor,
+        ] {
+            runtime
+                .register(
+                    make(ToolRestriction {
+                        bounds: bounds.clone(),
+                    }),
+                    Arc::new(NeverDispatch),
+                )
+                .unwrap();
+        }
+        let journal = Arc::new(InMemoryAgentSessionJournalStore::default());
+        let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+        config.reserved_output_tokens = 512;
+        let provider = InternalGenericAgentProvider::new_with_tools_and_session_journal(
+            Arc::new(TailBackend::default()),
+            config,
+            runtime,
+            RunToolGrant { bounds },
+            journal.clone(),
+            Arc::new(PlanningMeter { estimate: 900 }),
+        )
+        .unwrap();
+        let req = request(&provider, RunLimits::default());
+        let inner = &provider.inner;
+        let defs = &inner.tools.as_ref().unwrap().model_definitions;
+        project_model_context(
+            inner,
+            &req,
+            defs,
+            None,
+            Some(ModelMessage::text(ModelRole::User, "review the change")),
+            None,
+            ModelContextBudget::default(),
+        )
+        .await
+        .unwrap();
+        append_named_observation(
+            &journal,
+            &req,
+            "launch",
+            "exec_command",
+            json!({"cmd":"check"}),
+            json!({"alive":true,"session_id":21}),
+        )
+        .await;
+        append_observation(&journal, &req, json!({"content":"unrelated"})).await;
+        let records = journal
+            .load_session(&req.run.spec.session_id)
+            .await
+            .unwrap();
+        let AgentSessionEvent::ToolExchangeCommitted {
+            assistant, tool, ..
+        } = &records.last().unwrap().payload
+        else {
+            unreachable!()
+        };
+        let decision = project_model_context(
+            inner,
+            &req,
+            defs,
+            None,
+            None,
+            Some(3),
+            ModelContextBudget::default(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(decision.messages.last().unwrap().role, ModelRole::System);
+        let committed = project_model_messages(inner, &req, defs, None, None, Some(3), None)
+            .await
+            .unwrap();
+        assert!(crate::session_context::ends_with_exchange(
+            &committed, assistant, tool
+        ));
+        assert_eq!(committed, decision.messages[..decision.messages.len() - 1]);
     }
 
     #[tokio::test]

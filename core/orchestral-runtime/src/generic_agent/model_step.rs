@@ -183,6 +183,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             None,
             None,
             ModelContextBudget {
+                committed_history: false,
                 final_instruction: round_tools.final_instruction.as_deref(),
                 remaining_input_tokens: remaining_input,
                 input_capacity_tokens: context_recovery
