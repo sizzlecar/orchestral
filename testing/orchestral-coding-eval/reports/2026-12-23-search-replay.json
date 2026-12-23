@@ -1,0 +1,172 @@
+{
+  "scope": "Scripted replay. Checks rejection, proposal, retry scope and presence of matches. No live model, relevance or task success judgment.",
+  "clients": {
+    "control": "9da502883a2ca688fd2a9ff1712633b999b05d8dcb662d11d21aebe5d34c3933",
+    "candidate": "f473df3ba5ab11b41e3eb32ea358b5fde8e8fe60c5a5b7bb7435cebf7e9f737b"
+  },
+  "driver": "cb6a371c14b01751746bd6ba2177cb1b4e6dcf1d84c275c17d26718cd459b98c",
+  "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+  "cases": [
+    {
+      "attempt": "DX1-4-baseline",
+      "turn": 1,
+      "action": 12,
+      "input_sha256": "6fd0d726bb3d6be648c938010205cf5801aa66e12dd160467eba3d814e4435b7",
+      "plan": "1f0e3a7ff8a65699e9905e4b176e040e61c118fa6b91dd734177d9d14b36c3fb",
+      "control": {
+        "offered": false
+      },
+      "candidate": {
+        "offered": true,
+        "error": false,
+        "completeness": "complete",
+        "matched": true
+      }
+    },
+    {
+      "attempt": "DX2-5-orch",
+      "turn": 2,
+      "action": 1,
+      "input_sha256": "f425430ce80fdc7a4680ac79be0c7cbb3dbf506649cbe4ee4211fe25e1a1db24",
+      "plan": "1f0e3a7ff8a65699e9905e4b176e040e61c118fa6b91dd734177d9d14b36c3fb",
+      "control": {
+        "offered": false
+      },
+      "candidate": {
+        "offered": true,
+        "error": false,
+        "completeness": "complete",
+        "matched": true
+      }
+    },
+    {
+      "attempt": "DX4-1-orch",
+      "turn": 1,
+      "action": 34,
+      "input_sha256": "e2994a0a5f01efe44ce17de3bf1bb9f56a7bb0ad77f27ffb08968169b79c8c32",
+      "plan": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+      "control": {
+        "offered": false
+      },
+      "candidate": {
+        "offered": true,
+        "error": false,
+        "completeness": "complete",
+        "matched": true
+      }
+    },
+    {
+      "attempt": "DX4-1-baseline",
+      "turn": 1,
+      "action": 40,
+      "input_sha256": "9db8bc406d6febe47f4bbc6402a7ddc8edd12b18aee9d3d697aa89945511a114",
+      "plan": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+      "control": {
+        "offered": false
+      },
+      "candidate": {
+        "offered": true,
+        "error": false,
+        "completeness": "complete",
+        "matched": false
+      }
+    },
+    {
+      "attempt": "DX4-3-baseline",
+      "turn": 1,
+      "action": 9,
+      "input_sha256": "c42096133a54f60d8eb3a729c40bf10a89f3907c97f110c3218a52b9fe469798",
+      "plan": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+      "control": {
+        "offered": false
+      },
+      "candidate": {
+        "offered": true,
+        "error": false,
+        "completeness": "complete",
+        "matched": true
+      }
+    },
+    {
+      "attempt": "DX4-3-orch",
+      "turn": 1,
+      "action": 37,
+      "input_sha256": "ccc21ff6e3eafd101f015d40fadda7fb54cb55afdfbf60f2935ee361080d25ef",
+      "plan": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+      "control": {
+        "offered": false
+      },
+      "candidate": {
+        "offered": true,
+        "error": false,
+        "completeness": "complete",
+        "matched": true
+      }
+    },
+    {
+      "attempt": "DX1-4-orch",
+      "turn": 1,
+      "action": 17,
+      "input_sha256": "cc9bee9ef444122fada79a6b6e9c7d7b4d7bca360f05eb39be7fc256c32f348a",
+      "plan": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+      "control": {
+        "offered": false
+      },
+      "candidate": {
+        "offered": true,
+        "error": false,
+        "completeness": "complete",
+        "matched": true
+      }
+    },
+    {
+      "attempt": "DX4-4-baseline",
+      "turn": 1,
+      "action": 24,
+      "input_sha256": "6afcd90a87db9c97d34d258675816f00fe27146edd8181434022d8159573a137",
+      "plan": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+      "control": {
+        "offered": false
+      },
+      "candidate": {
+        "offered": true,
+        "error": false,
+        "completeness": "complete",
+        "matched": true
+      }
+    },
+    {
+      "attempt": "DX5-4-orch",
+      "turn": 2,
+      "action": 3,
+      "input_sha256": "66a4c4e34cfdbbc1f9445861f87780f138b6815c2eded2d74c55fba12ec67dc3",
+      "plan": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+      "control": {
+        "offered": false
+      },
+      "candidate": {
+        "offered": true,
+        "error": false,
+        "completeness": "complete",
+        "matched": true
+      }
+    },
+    {
+      "attempt": "DX6-4-orch",
+      "turn": 1,
+      "action": 39,
+      "input_sha256": "031adc6d02aa2801c833a1927fa6799cb76f3ecdb91c13e3b064556f1ad9b60f",
+      "plan": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+      "control": {
+        "offered": false
+      },
+      "candidate": {
+        "offered": true,
+        "error": false,
+        "completeness": "complete",
+        "matched": true
+      }
+    }
+  ]
+}
