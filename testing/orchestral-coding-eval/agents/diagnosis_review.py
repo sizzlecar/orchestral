@@ -1,0 +1,133 @@
+"""Check frozen localization submissions without using the submitted tests as oracles."""
+
+import argparse
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+import diagnosis_checks
+import rust_checks
+from exercise_receipts import read
+from exercises import practice, save, sha, snapshot
+from holdout_checks import overlay
+from study_receipts import collect, design
+
+
+def check_extra_paths(changes):
+    """Only the reviewed source trees can be present alongside the target package."""
+    extra = []
+    for path in map(Path, changes):
+        if path.is_absolute() or ".." in path.parts:
+            raise ValueError("unreviewed path outside package")
+        if path.is_relative_to(rust_checks.PACKAGE / "src") and path.suffix == ".rs":
+            continue
+        if not (
+            path.suffix == ".rs"
+            and any(
+                path.is_relative_to(tree)
+                for tree in (
+                    "apps/orchestral-cli/src",
+                    "plugins/orchestral-agent-claude/src",
+                )
+            )
+            or path.suffix in (".py", ".pyc")
+            and path.is_relative_to("testing/orchestral-harbor")
+        ):
+            raise ValueError("unreviewed path outside package")
+        extra.append(str(path))
+    return extra
+
+
+def original(task, attempt, dest):
+    """Retain all observed files, but flag out-of-package changes for scope review."""
+    turn = attempt / "turn-1"
+    delta = turn / "delta.json"
+    extra = check_extra_paths(read(delta))
+    if not extra:
+        rust_checks.assess(task, attempt, 1, dest)
+        return []
+    with tempfile.TemporaryDirectory(prefix="diagnosis-extra-") as tmp:
+        root = Path(tmp).resolve() / "workspace"
+        practice.prepare(task, root)
+        if snapshot(root)[0] != read(attempt / "initial.json"):
+            raise ValueError("changed fixture")
+        overlay(root, turn)
+        dest.mkdir()
+        result = rust_checks.inspect(root, task["id"], 1, dest)
+        save(
+            dest / "checks.json",
+            dict(
+                result,
+                driver=sha(Path(rust_checks.__file__)),
+                task=task["id"],
+                turn=1,
+                delta=sha(delta),
+                extra=extra,
+            ),
+        )
+    return extra
+
+
+def review(root, ledger, registration, output):
+    plan = design(root)
+    if plan["panel"] != "diagnosis" or read(registration) != {
+        k: v for k, v in plan.items() if k not in ("config", "started")
+    }:
+        raise ValueError("expected registered diagnosis panel")
+    report = collect(root, ledger)
+    if report["missing"] or report["recorded"] != 80:
+        raise ValueError("incomplete study")
+    output.mkdir()
+    rows = []
+    for name, rep, arm in sorted(
+        plan["order"], key=lambda x: (x[0] != "D09", x[2] != "orch")
+    ):
+        key = f"{name}-{rep}-{arm}"
+        if shutil.disk_usage(output).free < 6 * 2**30:
+            raise ValueError("insufficient free space")
+        dest = output / key
+        task = plan["cases"][name]
+        attempt = root / key
+        extra = []
+        if name == "D09":
+            extra = original(task, attempt, dest)
+        else:
+            diagnosis_checks.assess(task, dest, attempt=attempt)
+        receipt = read(dest / "checks.json")
+        if (
+            receipt["delta"] != sha(attempt / "turn-1/delta.json")
+            or receipt["task"] != name
+        ):
+            raise ValueError("mismatched evidence")
+        row = {
+            "order": [name, rep, arm],
+            "delta": receipt["delta"],
+            "receipt": sha(dest / "checks.json"),
+            "log": sha(dest / "cargo.log"),
+            "extra_scope": bool(extra),
+            "verified": receipt["verified"],
+            "exit": receipt["exit"],
+        }
+        if receipt.get("log", row["log"]) != row["log"]:
+            raise ValueError("changed log")
+        rows.append(row)
+        print(key, receipt["exit"], receipt["verified"], bool(extra), flush=True)
+    save(
+        output / "review.json",
+        {
+            "registration": sha(registration),
+            "plan": report["plan_digest"],
+            "scope": "Independent behavior only. Scope, explanation, reproduction and regression sensitivity remain separate.",
+            "rows": rows,
+        },
+    )
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    cli = argparse.ArgumentParser(description=__doc__)
+    for key in ("root", "ledger", "registration", "output"):
+        cli.add_argument(key, type=Path)
+    args = cli.parse_args()
+    review(**vars(args))

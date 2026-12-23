@@ -14,7 +14,7 @@ from exercises import save, sha
 TEST = "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
 
 
-def timeline(actions):
+def timeline(actions, test=TEST):
     edits = [
         a for a in actions if a.tool in EDITS and a.error is False and a.end is not None
     ]
@@ -31,7 +31,7 @@ def timeline(actions):
             run.end < first
             and direct_test(run.command)
             and run.exit_code == 101
-            and f"test {TEST} ... FAILED" in out.splitlines()
+            and f"test {test} ... FAILED" in out.splitlines()
             and re.search(
                 r"^test result: FAILED\. \d+ passed; [1-9]\d* failed;",
                 out,
@@ -44,7 +44,7 @@ def timeline(actions):
         # Read-only format check on the left of &&. A zero exit requires
         # that the test command on the right actually finished successfully.
         cmd = run.command.removeprefix("cargo fmt --all -- --check && ")
-        if direct_test(cmd) and TEST in passing_tests(out):
+        if direct_test(cmd) and test in passing_tests(out):
             passed = True
     return {"edited": True, "prior_failure": early, "later_pass": passed}
 
