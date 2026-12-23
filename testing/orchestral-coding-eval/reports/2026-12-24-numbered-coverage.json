@@ -1,0 +1,28 @@
+{
+  "scope": "Frozen public Orch tool observations. Counts launches and polls independently. Necessary shape only, ignoring line length, placement and actual summary budget. No inference about truncated observations or task outcomes.",
+  "script": "bc61b5f58984e589e5d4da59a5f4a796eec7583f114e8603c64ce9a8ae4dc7dc",
+  "source": "95321075ef81826e031798fce6207a3ebf33f34e49b69654bced4e8cc30dbf51",
+  "sessions": "7d811cfce4f2b941c80db30a2c8fc18ac6206f925531bf3971bf4165a20b7fd9",
+  "panel": "4a01d0999266757b56870a7829cfb96f5e68cd6a70251ef3eaae7fa0e791f7e9",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "totals": {
+    "A": {
+      "turns": 110,
+      "observations": 806,
+      "nonzero": 45,
+      "intact": 13,
+      "intact_512_or_more": 10,
+      "possible": 0,
+      "truncated": 32
+    },
+    "D": {
+      "turns": 129,
+      "observations": 1436,
+      "nonzero": 102,
+      "intact": 91,
+      "intact_512_or_more": 71,
+      "possible": 0,
+      "truncated": 11
+    }
+  }
+}
