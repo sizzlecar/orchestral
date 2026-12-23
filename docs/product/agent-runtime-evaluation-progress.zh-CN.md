@@ -950,6 +950,19 @@ python3 -B -c 'import runpy,sys; sys.path.append(sys.argv.pop(1)); runpy.run_mod
   "$new_agents" "$root" "$registration" "$continuation" "$output"
 ```
 
+#### 公开工程组复核材料
+
+使用 `d_packets.py` 将原始批次和续跑记录按原编号合在一起，生成匿名编号的本地复核材料。再次从原生记录重建并逐份比对，共 300 份、389 轮，能取得当轮可见答复 371 份。282 次满足初步交付条件，其他 18 次保留完整失败记录。每轮工具记录均能解析，不代表每条命令的输出都完整或每条主张都成立。未结算故障仍保留在原位置。
+
+在 agents 目录复算，先生成一次，随后带 `--check` 核对。保留本地原始材料和编号索引，判读时不要向评审者提供索引。
+
+```sh
+python3 -B d_packets.py "$root" "$registration" "$continuation" \
+  ../reports/2026-12-23-d-collection.json "$private_folder"
+python3 -B d_packets.py "$root" "$registration" "$continuation" \
+  ../reports/2026-12-23-d-collection.json "$private_folder" --check
+```
+
 ### Python 项目中的缓存清理
 
 在已收集的 D 组 30 次 Orch Python 任务中，29 次在命令输出中见到字节码缓存路径后，清理该缓存的命令被拒绝。D05、D11、D12、D15、D16 各 5 次，D06 有 4 次。出现拒绝后，本轮只允许只读检查。这些命令有时还包含状态检查或测试，拒绝后无法把其中的验证视为已执行。
