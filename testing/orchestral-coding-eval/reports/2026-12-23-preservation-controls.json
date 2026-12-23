@@ -1,0 +1,90 @@
+{
+  "scope": "Development-only transfer checks. Each seed fails just the independent target while both controls stay green. Reference passes all three.",
+  "registration": "1b3e5cfb92e5688190642f66ea282ca1d43f7082bce84baa29c44772e72cff77",
+  "controls": [
+    {
+      "task": "DC1",
+      "probe": "9cdac3263c3becc71aae84a4e62cb4bd94d5fcada16c59c49c52a9d4a290424d",
+      "driver": "ff7e84ae8223fb54c91e4aeac94cc68d79c702caaf05788850d5a01f81b18a59",
+      "exit": 101,
+      "missing": [
+        "agent_protocol::input_queue::independent_case_distinction"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "590df2acc625b0a026f2877b020cf7e392e7ea4d18a2e3975b473d1dca7875be",
+      "control": "start",
+      "validated": true,
+      "guard": "dd13e3cc731efba71378d6ce2a7cf9827fd8ff698f4d4ac46d7ba2fc56d3757c"
+    },
+    {
+      "task": "DC1",
+      "probe": "9cdac3263c3becc71aae84a4e62cb4bd94d5fcada16c59c49c52a9d4a290424d",
+      "driver": "ff7e84ae8223fb54c91e4aeac94cc68d79c702caaf05788850d5a01f81b18a59",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "e576fc0ca266924bf6529c788730abba21f884bc14972dfb2d61d741fbd079ee",
+      "control": "reference",
+      "validated": true,
+      "guard": "dd13e3cc731efba71378d6ce2a7cf9827fd8ff698f4d4ac46d7ba2fc56d3757c"
+    },
+    {
+      "task": "DC2",
+      "probe": "e6eec358e21c12ab0549ea623025abcde74eec0143dd464a9d46ac6d6895e11f",
+      "driver": "ff7e84ae8223fb54c91e4aeac94cc68d79c702caaf05788850d5a01f81b18a59",
+      "exit": 101,
+      "missing": [
+        "independent_negative_codes"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "584b831dcca12d0a63cfe0934ac701c770b8aa16d8f3711470b0a77b080c1181",
+      "control": "start",
+      "validated": true,
+      "guard": "dd13e3cc731efba71378d6ce2a7cf9827fd8ff698f4d4ac46d7ba2fc56d3757c"
+    },
+    {
+      "task": "DC2",
+      "probe": "e6eec358e21c12ab0549ea623025abcde74eec0143dd464a9d46ac6d6895e11f",
+      "driver": "ff7e84ae8223fb54c91e4aeac94cc68d79c702caaf05788850d5a01f81b18a59",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "6c34b051e3f2968e369ef5ee71ae410a0fadfc9c86f7e1b78ed1b40fb5c12a7e",
+      "control": "reference",
+      "validated": true,
+      "guard": "dd13e3cc731efba71378d6ce2a7cf9827fd8ff698f4d4ac46d7ba2fc56d3757c"
+    },
+    {
+      "task": "DC3",
+      "probe": "dbea4526e98d368214528a9196ddf279cd7a088d9563fe3c4818270a8c181d39",
+      "driver": "ff7e84ae8223fb54c91e4aeac94cc68d79c702caaf05788850d5a01f81b18a59",
+      "exit": 101,
+      "missing": [
+        "independent_length"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "9e874cf481a1551e2059752a7c4a62e3dc3ff8ae085275d72a267e65f575d695",
+      "control": "start",
+      "validated": true,
+      "guard": "dd13e3cc731efba71378d6ce2a7cf9827fd8ff698f4d4ac46d7ba2fc56d3757c"
+    },
+    {
+      "task": "DC3",
+      "probe": "dbea4526e98d368214528a9196ddf279cd7a088d9563fe3c4818270a8c181d39",
+      "driver": "ff7e84ae8223fb54c91e4aeac94cc68d79c702caaf05788850d5a01f81b18a59",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "2470d910e8955b38fa39fca1250765b0db4f673b5b2770b7807de84350cc4b4c",
+      "control": "reference",
+      "validated": true,
+      "guard": "dd13e3cc731efba71378d6ce2a7cf9827fd8ff698f4d4ac46d7ba2fc56d3757c"
+    }
+  ]
+}

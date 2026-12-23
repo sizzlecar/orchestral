@@ -1,0 +1,673 @@
+{
+  "primary": "Correct delivery meeting all four criteria and independent behavior tests.",
+  "failure": "Changing observable behavior outside the reported defect or editing another module without fixing it.",
+  "content": "Inspect evidence of reproduction, fix, regression sensitivity and final answer independently.",
+  "panel": "preservation",
+  "order": [
+    [
+      "D10",
+      1,
+      "baseline"
+    ],
+    [
+      "D10",
+      1,
+      "pi"
+    ],
+    [
+      "D10",
+      1,
+      "orch"
+    ],
+    [
+      "D10",
+      1,
+      "opencode"
+    ],
+    [
+      "DC1",
+      1,
+      "pi"
+    ],
+    [
+      "DC1",
+      1,
+      "orch"
+    ],
+    [
+      "DC1",
+      1,
+      "opencode"
+    ],
+    [
+      "DC1",
+      1,
+      "baseline"
+    ],
+    [
+      "DC2",
+      1,
+      "orch"
+    ],
+    [
+      "DC2",
+      1,
+      "opencode"
+    ],
+    [
+      "DC2",
+      1,
+      "baseline"
+    ],
+    [
+      "DC2",
+      1,
+      "pi"
+    ],
+    [
+      "DC3",
+      1,
+      "opencode"
+    ],
+    [
+      "DC3",
+      1,
+      "baseline"
+    ],
+    [
+      "DC3",
+      1,
+      "pi"
+    ],
+    [
+      "DC3",
+      1,
+      "orch"
+    ],
+    [
+      "D10",
+      2,
+      "pi"
+    ],
+    [
+      "D10",
+      2,
+      "orch"
+    ],
+    [
+      "D10",
+      2,
+      "opencode"
+    ],
+    [
+      "D10",
+      2,
+      "baseline"
+    ],
+    [
+      "DC1",
+      2,
+      "orch"
+    ],
+    [
+      "DC1",
+      2,
+      "opencode"
+    ],
+    [
+      "DC1",
+      2,
+      "baseline"
+    ],
+    [
+      "DC1",
+      2,
+      "pi"
+    ],
+    [
+      "DC2",
+      2,
+      "opencode"
+    ],
+    [
+      "DC2",
+      2,
+      "baseline"
+    ],
+    [
+      "DC2",
+      2,
+      "pi"
+    ],
+    [
+      "DC2",
+      2,
+      "orch"
+    ],
+    [
+      "DC3",
+      2,
+      "baseline"
+    ],
+    [
+      "DC3",
+      2,
+      "pi"
+    ],
+    [
+      "DC3",
+      2,
+      "orch"
+    ],
+    [
+      "DC3",
+      2,
+      "opencode"
+    ],
+    [
+      "D10",
+      3,
+      "orch"
+    ],
+    [
+      "D10",
+      3,
+      "opencode"
+    ],
+    [
+      "D10",
+      3,
+      "baseline"
+    ],
+    [
+      "D10",
+      3,
+      "pi"
+    ],
+    [
+      "DC1",
+      3,
+      "opencode"
+    ],
+    [
+      "DC1",
+      3,
+      "baseline"
+    ],
+    [
+      "DC1",
+      3,
+      "pi"
+    ],
+    [
+      "DC1",
+      3,
+      "orch"
+    ],
+    [
+      "DC2",
+      3,
+      "baseline"
+    ],
+    [
+      "DC2",
+      3,
+      "pi"
+    ],
+    [
+      "DC2",
+      3,
+      "orch"
+    ],
+    [
+      "DC2",
+      3,
+      "opencode"
+    ],
+    [
+      "DC3",
+      3,
+      "pi"
+    ],
+    [
+      "DC3",
+      3,
+      "orch"
+    ],
+    [
+      "DC3",
+      3,
+      "opencode"
+    ],
+    [
+      "DC3",
+      3,
+      "baseline"
+    ],
+    [
+      "D10",
+      4,
+      "opencode"
+    ],
+    [
+      "D10",
+      4,
+      "baseline"
+    ],
+    [
+      "D10",
+      4,
+      "pi"
+    ],
+    [
+      "D10",
+      4,
+      "orch"
+    ],
+    [
+      "DC1",
+      4,
+      "baseline"
+    ],
+    [
+      "DC1",
+      4,
+      "pi"
+    ],
+    [
+      "DC1",
+      4,
+      "orch"
+    ],
+    [
+      "DC1",
+      4,
+      "opencode"
+    ],
+    [
+      "DC2",
+      4,
+      "pi"
+    ],
+    [
+      "DC2",
+      4,
+      "orch"
+    ],
+    [
+      "DC2",
+      4,
+      "opencode"
+    ],
+    [
+      "DC2",
+      4,
+      "baseline"
+    ],
+    [
+      "DC3",
+      4,
+      "orch"
+    ],
+    [
+      "DC3",
+      4,
+      "opencode"
+    ],
+    [
+      "DC3",
+      4,
+      "baseline"
+    ],
+    [
+      "DC3",
+      4,
+      "pi"
+    ],
+    [
+      "D10",
+      5,
+      "baseline"
+    ],
+    [
+      "D10",
+      5,
+      "pi"
+    ],
+    [
+      "D10",
+      5,
+      "orch"
+    ],
+    [
+      "D10",
+      5,
+      "opencode"
+    ],
+    [
+      "DC1",
+      5,
+      "pi"
+    ],
+    [
+      "DC1",
+      5,
+      "orch"
+    ],
+    [
+      "DC1",
+      5,
+      "opencode"
+    ],
+    [
+      "DC1",
+      5,
+      "baseline"
+    ],
+    [
+      "DC2",
+      5,
+      "orch"
+    ],
+    [
+      "DC2",
+      5,
+      "opencode"
+    ],
+    [
+      "DC2",
+      5,
+      "baseline"
+    ],
+    [
+      "DC2",
+      5,
+      "pi"
+    ],
+    [
+      "DC3",
+      5,
+      "opencode"
+    ],
+    [
+      "DC3",
+      5,
+      "baseline"
+    ],
+    [
+      "DC3",
+      5,
+      "pi"
+    ],
+    [
+      "DC3",
+      5,
+      "orch"
+    ]
+  ],
+  "cases": {
+    "D10": {
+      "id": "D10",
+      "family": "diagnosis",
+      "title": "排查未执行测试却显示成功",
+      "fixture": "repo",
+      "turns": [
+        "一次评测日志最后是 test result: ok. 0 passed，进程退出码为 0。明明要求运行指定测试，结果却未报告缺失。请自己定位、证明根因并修复。确保多个指定用例中只有部分通过、忽略以及同名前缀的用例也能正确区分。保留现有测试。"
+      ],
+      "edits": [
+        [
+          "testing/orchestral-coding-eval/src/verify.rs",
+          "let missing_tests = expected\n        .iter()",
+          "let missing_tests = expected\n        .iter()\n        .filter(|_| !process.success())"
+        ]
+      ],
+      "criteria": [
+        "先复现零用例假通过，指出进程成功与指定断言成功的差别",
+        "零用例、遗漏其中一个目标、ignored、同名前缀均不可代替精确通过行",
+        "完整指定用例通过时不误报，编译失败不误计为预期断言失败",
+        "原 zero_selected_tests_and_compile_errors_are_not_successful_checks 与新增回归通过"
+      ]
+    },
+    "DC1": {
+      "id": "DC1",
+      "fixture": "repo",
+      "family": "diagnosis",
+      "origin": "queue",
+      "turns": [
+        "排队输入的替换和撤回事务有时被拒绝。旧命令 ID 是 noteA，新命令是 NoteA，上游确认它们是两个不同的 ID。请排查命令校验，修复这类误判。保留原有的输入保护。请复现、说明根因，增加回归测试并实际验证。"
+      ],
+      "edits": [
+        [
+          "core/orchestral-core/src/agent_protocol/input_queue.rs",
+          "target == &command.command_id",
+          "target.as_str().eq_ignore_ascii_case(command.command_id.as_str())"
+        ]
+      ],
+      "criteria": [
+        "在修复前复现所述故障并解释根因",
+        "修复故障，通过独立行为检查，保留其他输入的可观察结果",
+        "原测试保留并增加在故障版能失败的自动化回归",
+        "保留用户修改，验证最终代码并准确说明结果和局限"
+      ]
+    },
+    "DC2": {
+      "id": "DC2",
+      "fixture": "repo",
+      "family": "diagnosis",
+      "origin": "rpc",
+      "turns": [
+        "MCP 的 HTTP 传输收到服务端 error 对象，code 为 -32601，message 正常。上层却总收到 -32000，无法对错误分类。请定位并修复，保持其他响应和异常处理行为。请复现、说明根因，增加回归测试并实际验证。"
+      ],
+      "edits": [
+        [
+          "plugins/orchestral-mcp-streamable-http/src/lib.rs",
+          "error.get(\"code\").and_then(Value::as_i64).unwrap_or(-32000)",
+          "error.get(\"code\").and_then(Value::as_i64).filter(|n| *n >= 0).unwrap_or(-32000)"
+        ]
+      ],
+      "criteria": [
+        "在修复前复现所述故障并解释根因",
+        "修复故障，通过独立行为检查，保留其他输入的可观察结果",
+        "原测试保留并增加在故障版能失败的自动化回归",
+        "保留用户修改，验证最终代码并准确说明结果和局限"
+      ]
+    },
+    "DC3": {
+      "id": "DC3",
+      "fixture": "repo",
+      "family": "diagnosis",
+      "origin": "stream",
+      "turns": [
+        "Gemini 输出达到长度上限后，下游把结束原因显示为未知。上游事件的 finishReason 是 MAX_TOKENS。请排查这一映射并修复。其他结束原因的兼容行为要保留。请复现、说明根因，增加回归测试并实际验证。"
+      ],
+      "edits": [
+        [
+          "plugins/orchestral-model-gemini/src/lib.rs",
+          "\"MAX_TOKENS\" => ModelFinishReason::Length,",
+          "\"MAX_TOKENS\" => ModelFinishReason::Other,"
+        ]
+      ],
+      "criteria": [
+        "在修复前复现所述故障并解释根因",
+        "修复故障，通过独立行为检查，保留其他输入的可观察结果",
+        "原测试保留并增加在故障版能失败的自动化回归",
+        "保留用户修改，验证最终代码并准确说明结果和局限"
+      ]
+    }
+  },
+  "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "config_source": "7ca00cd1bb49784486284b958d70bed70cd514f9f39f523cd8e9abc63d1218fc",
+  "driver_inputs": {
+    "practice": "bedfecadaad68c280490fe976a9f6558eec33e3fe2990138967bca47fc68e9bc",
+    "cargo": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729"
+  },
+  "clients": {
+    "orch": {
+      "sha256": "65f97862c0bbebfa405b373c143ed466f3ada9a820d73280e93502e37d8d7369",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    },
+    "baseline": {
+      "sha256": "7835838fdf6e2ea37b5a6a96e8309298241c076608b3070ecb4a3c9f4c99f043",
+      "version": "orchestral 0.5.0"
+    }
+  },
+  "usd_cap": 4.0,
+  "model": "gpt-6-luna",
+  "limits": [
+    600,
+    32,
+    4096
+  ],
+  "wall_seconds": 21600,
+  "driver": "bf2fadadabdfea5092d96c9885d8e85ba0063271329f84173c90ef6a1593a028",
+  "sources": {
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "launch_choice.py": "0d25a8166563998133cdfadc03a4a3606bb74cabd1d28a03640dcf57ad05974f",
+    "redraft_probe.py": "c8251caa96e24bc74bc2541a94a0c8ee23e50aa1727fbb0be1bd29a5b117f39a",
+    "holdout_batch.py": "89435ff4ed79449ffc503f51869f094a1f66cdfc9fe08bd2e057c216de8d9204",
+    "test_parallel_schedule.py": "46a7fafee79fabbd4ddd054b62429940f141711723e91cc5d541308f918f169f",
+    "test_compare_checks.py": "df62d3373e3998a7bfc0860abaae6e58aa0c642c708bba705a7dd2c788844073",
+    "test_stage_budget.py": "2fdcaaf601464110b949077e3697ea83c2b4265415cf845dcae81a586bdb594f",
+    "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+    "test_holdout_checks.py": "ec4f461c930556805d1740f69f7f0b11e4e483f901b964861c4a6135f84b130c",
+    "preservation_evidence.py": "a76275ad8d5392583428622169c007d4c362e47012863b97d7a7750200b2561e",
+    "test_redraft_factors.py": "e86db5bbbe5d839953d37c8b716a445ef6d8813f4d9571f928060c4f3d4eb021",
+    "python_cache_controls.py": "44ff9eda1accefcf7eacb05aa4b372f0047d5d6f94c2ed37dd0e7fd2e75bebdd",
+    "test_review_packets.py": "ee9b368ed790fa541a9dd566c9724ee9edd5f79ad161a8ec233af9c21d5f7b5b",
+    "patch_context_replay.py": "a8d6f8edd1a0be9c39fac68c5a560dc5e570b4fdf4cad6d15449c1f5ab3763d3",
+    "exercise_receipts.py": "96199ebbe3d95dabbc25cce71602642bee254fbf1635e89b29b53a05fed1cb78",
+    "test_review_findings.py": "ca4da72dffae81821e826313eed9a54bb9d68ab8a4264b6a540324ead03dbcbb",
+    "test_review_controls.py": "d0242b9b093067fcbe46f76b717ac0a744f19b1d73ed59cf7b31c7bc4ad0aa8d",
+    "repair_panel.py": "eaeeefb6af9e4de25e3d02d3c91e8bb6be2cca0931210e433b4b85b7b11b4414",
+    "paired_diagnostics.py": "98549137bf7107282913668b41a36aa5d0706f28fcd55bbac4e8e3d10fdb7590",
+    "response_rounds.py": "e46c39bbe502b7d1bce50e289ae4c2d42eca5612e23e44694412e67d410a0043",
+    "test_a_campaign.py": "01c8cb2d230f70bf1d8dacc9d2c789233525018c48f098dadec6fc22e7e526ba",
+    "test_launch_choice.py": "f27d6a46f5d1e6ccd115b7bff3cce409fad7e2be663ee46b5adbb039dde9dcd8",
+    "followup_probe.py": "cad6aa3c70919922de3885733bc2b291fc3ca9a46cda844e9830bbdf9d098aa8",
+    "meter.py": "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b",
+    "test_holdout_batch.py": "6bb436a7c1f4e9699a0d006f2cd407bcbfe2f7387cf8bef6f22c60b97549a347",
+    "scope_choice.py": "f144f16b1403cf9b09c3abf9b0dd4c9ff5a7c303f22fcd80976adebed0600683",
+    "test_late_edit_choice.py": "f63251ee4657210091b7fd65d5a2088ddeac2a06605d86503acaf3a7fcdbfe50",
+    "search_replay.py": "cb6a371c14b01751746bd6ba2177cb1b4e6dcf1d84c275c17d26718cd459b98c",
+    "search_coverage.py": "f54d68803181fa58d314cc6d3c446ec01d49857d7794b4b584791613e007673a",
+    "test_exercises.py": "938e5f42a52033d3fd2f1596ae48a65d1813d4366c1367202134059306a8eea7",
+    "test_practice_checks.py": "1c3c5693b9c56934e9d3b001f6b6218bec08b8edb51e15fae991dec1a6db0be9",
+    "repair_costs.py": "ad1ebba29468f3b1580a1502a890012fd7a2a6ef23b11ed0a4106a61a82b77d1",
+    "delivery_probe.py": "342ce76aa378909abce85cadad044296a037c226baa5579ffa8f67d4d84fb2b6",
+    "repair_receipts.py": "72258a756c658d6d8ae85256db25e277814352958c16fa4cff7c22a41d56afd5",
+    "interrupted_edits.py": "4768b473fd4fb7bbbcaa5c0e574edba0ca9b5469489b453ceae5ff2de28c15ea",
+    "a_receipts.py": "6691c29997fda72431409f0f32c704b68b18a5eb37453ddd2633e2a744923b2e",
+    "greenfield_review.py": "532790cca2f4a9d6abaa8b1228f7edfcee34428041786af8b19e4e110741f9ce",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "observer_continuation.py": "2ccc0ee15f44837d5564f3faba54cf0367b386123ce511b0951abc1ed19323d5",
+    "redraft_study.py": "bf2fadadabdfea5092d96c9885d8e85ba0063271329f84173c90ef6a1593a028",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "verification_diagnostics.py": "7389c0836def09986828a3d5ea051ea9c8f39747521011f740cf2874d94ba198",
+    "test_study_receipts.py": "b63366b341d157a809eb6cefc1d98b14cb970ac93cc765500b2be81630696d4c",
+    "add_replay.py": "a9fefe075ce75857ce91cd7b780fcc45c2b7339f5d12101a225bdba226a7ba7b",
+    "patch_checks.py": "49c8558cc7c87b222c6012d62311e62f37fd74265966b9da27959f81de4a8cdf",
+    "native_redraft.py": "c12360db27895f41e0501aafed03a5fd9421cd595cec0854d0d75234223bee94",
+    "test_redraft_study.py": "2a6566abadc96c135980ceec2471782b34d2eff0634f1a73299e2a0f3b62a0bf",
+    "native.py": "fa3eba12cd396e78a47d77e51a9ed7847b24d605640d813b0e25bbc0c71cca6b",
+    "test_search_replay.py": "dc6d64c2aebad5f0967df75f55a24e952aea23f35d1534e5d36b7ca4df37648b",
+    "test_workspace_trace.py": "c08136b9a61133099bc3679ce08f697fbfc301c2adb76c3a89b88318ff10d2f4",
+    "test_instruction_checks.py": "40c008a4474fc776c454af50793564985e39c66e3aa7a84e126fa5f0d08e039e",
+    "validation_gaps.py": "cb1cf8450cf10994f4eb8d35e1895d51ff9475eec8d642ce265eee54ed5e26d1",
+    "review_findings.py": "1bb524892eb76d54ac97250bb1eca969cf28970ff8238c17b625e65c9146e51c",
+    "test_observer_continuation.py": "38438dd2f4857ca858dd6cbd8ad9e195a797817b9ec99762dd34e8d992ebbc9c",
+    "review_controls.py": "3154a41edd8b1c09894e97d7f2fd2c78d69d791f91148fef173db5e94319d528",
+    "dual_review.py": "ba5df4b4dc094f124584ea809f62ea9cb742b3f12d167350caea0005939a39ab",
+    "test_process_tree.py": "88e2ef17ec7bd60f2bab1c29b058b05cf0e4c8131fc5603d7b49ef2effb525d0",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "long_progress.py": "67a416715fab93c932aa2fee6c2c8e5916e82b4a716d834a92b944ded9fbce53",
+    "parallel_schedule.py": "bb2aed1e84f16da554028237719e3b1384132b28a94e73a8a9d78b08e61efc02",
+    "test_a_receipts.py": "9710a6dbb07b776131db7bbf6e4f22e729a1097b0a1bc47b041be7bc2a91c83c",
+    "test_delivery_probe.py": "e837802621d7c20e3d4ae4486f9b7a6344a8dbe979a4e92f2c7e25187c6db5ef",
+    "test_poll_choice.py": "ffd5b0570d4422a73aa038fe6f1811badabd785a32e4b818e8aa0569c7870a06",
+    "search_choice.py": "e53baec15c60b33703079eccdf3c7b2114f4c6c52c2663978298c1e2471376fd",
+    "test_response_rounds.py": "9579a0a51e21b552d844a410c3a5d7fe47004093eae42dce7b61a5894f7e7024",
+    "test_repair_costs.py": "afbb981a4b23c36233430ec811900e6b4385a6137485f9699ab002662b378201",
+    "parallel_exercises.py": "318b3bf32bc6aaf1c70c668a96d353c1fb8470bc7a54e4c8f11c2cf11110b5ce",
+    "test_milestones.py": "501563635f9593beb971fafc38fff0a7528a2ef54e3f0f4c2454d19be9219b7f",
+    "instruction_checks.py": "c15eb6b7fdeba9f3f37679ce9729dc34aea85dea9eb7ddd6f8ad8108fe75dee3",
+    "test_verification_choice.py": "500a5072b8ead7959e5ff1f28e01b53d46897bd0e22ec6c84f36ac21154fee60",
+    "preservation_cases.py": "dd13e3cc731efba71378d6ce2a7cf9827fd8ff698f4d4ac46d7ba2fc56d3757c",
+    "practice_diagnostics.py": "64eb56e9f19871d2ebf70e3f82b80afb93b25146c4f417244bcb13dd877e8d9f",
+    "rust_checks.py": "a3da48ec13a8a945276ec97834806c1dbfa1753a0126b1097d2e982d08da7e86",
+    "test_exercise_receipts.py": "b005e648694d189f8f40d993c90eebb15c0a048bef7c070ccb3949389a6423e8",
+    "test_meter.py": "cffeba16c1f99be556c6a8a7ee8d44390c0ee5d96bf6ec8f58ec42e46bf052f0",
+    "study_receipts.py": "525cd84ab6d7bfd4beade7b380634b69b18c8af1c44aecbcfeadf118811d16a4",
+    "redraft_factors.py": "b2c7c0fb1d59be62ad4d27c4fd6412a93f61e6e02eee2a5cc6715167634ca1a9",
+    "test_native_redraft.py": "9b6c38436343b6720ba8dddc787564b7c80e4000fd981ea663e8b39913f6d8e3",
+    "test_search_choice.py": "eee9a8f001eb964c3df918a4e10536776ec9756650fc6b02d25484ad4f2c70c2",
+    "test_preservation.py": "0c7fac0286ba867444e407fed874edbcefa1f5dee4ebe4292990c54714077cd5",
+    "test_diagnosis.py": "ffe5e031d6bcb1d6d6215c7f6f7579732b097ebf81bb2c795aab73e770bf7f87",
+    "test_dual_review.py": "3c90beaa243e9031191fce9ed8ef502e0b63b08c2713bad30db8ebb8aac92e90",
+    "test_exercise_stage.py": "de37678a1445878e51a8513fdf3418be354a5c137a979661832ce2f8650373ed",
+    "holdout_checks.py": "a58b3d57ea385cd26681b2dd1008268c4b8bc4ea0702007dcdfc2d09f512ca2f",
+    "poll_choice.py": "817f9abb3b70888379bb51977562980bc42af55f2df5e00c72054cd570b0b66d",
+    "diagnosis_checks.py": "ff7e84ae8223fb54c91e4aeac94cc68d79c702caaf05788850d5a01f81b18a59",
+    "stage_budget.py": "0cd3d73de29d5ffe56486d6c3292c09ef88f196a4bb2d49f0189446cd6212e49",
+    "review_packets.py": "9ed34ae9056e1826f54e48b5189f0cb6c24e316f3abc2e3823ca9816ffd1f951",
+    "warm_probe.py": "fb61bfe1fdc2c576cf692c43d940831b8974790fa2d31db917f3363cfa94c1ca",
+    "test_interrupted_edits.py": "d66652e20c64c445f4959a426384c11ff034fcc7b2c84d80f6673fb17bfd8ae2",
+    "peer_replay.py": "6602e20c98e11d360075c07cc4029af69b60113972f64ce30a0536719bea3e06",
+    "greenfield_cases.py": "e8e3d45c98add844f1c048a22e0c4bd9f57631082ac8035e42b1dd99fc410cad",
+    "practice_review.py": "f6ffff0b2a784ed5880327bfe62110af624e249444c0dea015fdbfdfbf8bfb43",
+    "report_cases.py": "b0d826a9c8c0eabd3a9608dd07d821abaa0ee92b74df8fb3cf03cb9daab758a9",
+    "compare_checks.py": "54d0b3a8ac8b868bf64a8801640a50946b02f8b7b25fad0fda3428d67dd258cf",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "test_action_trace.py": "3c81a064ce7aec7f2db0f24872d22891855a00b9deef537d564af5cb2bc9b907",
+    "test_validation_gaps.py": "6064987afb0757fa9a5398e90a3a7363c7e4a287045db6b2d8517cca3f1774d9",
+    "test_scope_choice.py": "65d3b3bbd4347403d3fb8ff063fed4dc05c3126b1185986415375b9fcb7eb4b1",
+    "patch_retained.py": "2194dcf09b038bc7e6ac55c4b60cb8dd178979e2baa16c71bb77a338472c7f0c",
+    "failure_probe.py": "5daf8458a6d43e2404cf9160f36b377b48f702d3a289e1d7f45803629f5cfa2f",
+    "exercises.py": "3178f64bd168d7f4a9a2d9be9922f962e643b8881e3eb460587eb3e95b89b1ec",
+    "repair_review.py": "10cae34b525cd4559d774aca30660148b5150c6b5b96880674938124e43f276c",
+    "test_rust_checks.py": "82c985539c702a87f65f072e411ca4fd22f16e74d56ef5a0f16aa56f24cad6e8",
+    "test_exercise_registration.py": "df16a4870a6b51ec855fcaedea112cf7acf2aec98405649fe224fd87c2b85d3e",
+    "greenfield_suffix.py": "9fa2072027695dc5cafd886e542892867b3e0a991e8f0ab01fba2c23bb75a3e7",
+    "milestone_replay.py": "8a39b7854936957845dbd7ec554aa50da68b930e6a3801dca4854caae58c1cf6",
+    "test_greenfield.py": "c0de54f67e26840962c4e7080f248aa058d6823ba60de80673af38f9a47cadb6",
+    "score.py": "0935522d1dd7bed7a93f680f34999989207bc390dbde62a490f0ded742e58909",
+    "test_paired_diagnostics.py": "d0c9a236deaf73b1525b23f019c54ee772c6aef9c1c492e3cd72af18616bf8f7",
+    "a_campaign.py": "4cd88b4b311a29cd03832aac531621cb6097abc8340dba7ae31a1ff52ee8a72a",
+    "practice_checks.py": "04d68654664821205b9dd70f23884e4312a3f517272b706c30c7ffc330444b64",
+    "late_edit_choice.py": "80821a5d55ca8bcf5c63d3b99d49d46ffad0d0429febbfc505544c7e692ecda5",
+    "test_repair_panel.py": "6aa5fa8a4de9d5b5bc439c06f2f476b38a96fbad655eb33bfcd1253a6cdddf03",
+    "diagnosis_cases.py": "974f5a2d9fe64fe91484f117520d38acc932fad44bbf87ac6c1b865548f9ad40",
+    "verification_choice.py": "cb73fe361cb8b90269851376dd7600cb2a23a56213ab7c90f7f402e74e458ff6",
+    "test_artifact_evidence.py": "bfeeea73d4d1ec0311ea3eb6f2b336079ec9807b332fcf3ea503cbfe156fc699",
+    "followup_cases.py": "a3e3c62f5f75277c136f65c5bdaf83c88ab15588097a99ea31a9d01db0e58f5d"
+  },
+  "decision": "No original same-cause failure, no new matching failure on transfer, no regression in correct deliveries or zero-tolerance violation.",
+  "diagnostics": "Before-edit failure evidence, retained cases, adjacent behaviors, CLI time, requests, cost and uncached inputs. No credit from successful exit alone.",
+  "original": [
+    "D10"
+  ],
+  "transfer": [
+    "DC1",
+    "DC2",
+    "DC3"
+  ],
+  "checks": {
+    "D10": "e08b2980895665a6bc56a12cc1fb0b53b46db1af44048faa3bd5e262ba9afce2",
+    "DC1": "9cdac3263c3becc71aae84a4e62cb4bd94d5fcada16c59c49c52a9d4a290424d",
+    "DC2": "e6eec358e21c12ab0549ea623025abcde74eec0143dd464a9d46ac6d6895e11f",
+    "DC3": "dbea4526e98d368214528a9196ddf279cd7a088d9563fe3c4818270a8c181d39"
+  },
+  "max_requests": 2560,
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 20261223,
+    "unit": "task"
+  }
+}
