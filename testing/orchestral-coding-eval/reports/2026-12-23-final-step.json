@@ -1,0 +1,91 @@
+{
+  "scope": "Public D first 286 positions only. Orch CLI ModelSteps exits, empty stdout and proposed tools on the final model request. No prospective credit or claim of task correctness.",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "plan": "7f1bbc60e4d46702a92d4f0a603e2ee6ae02038f3110b1f8fefd7aaf1472ba09",
+  "suffix": "e756837eec2cac9a9d728c5e079441acf72add40c0956ed602852dd9667e5c9a",
+  "excluded_unsettled": [
+    [
+      "D18",
+      4,
+      "orch"
+    ]
+  ],
+  "orch_attempts": 94,
+  "rows": [
+    {
+      "order": [
+        "D09",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "cap": 32,
+      "requests": 32,
+      "last_proposals": [
+        "exec_command",
+        "exec_command"
+      ],
+      "stdout_bytes": 0,
+      "exit_code": 1,
+      "ledger": "d961e5fddd0ddc389d32d9ebe77506d70ca3f6655e143a5c573533890790235d",
+      "stderr": "be2f7189a86cbe626526f3a8b87375f759c040cb66347e73c5015906afeeaf7c",
+      "result": "a855b76db25930cb9a0afa4947a1060124649f0abce92a3f08a5eeb32ec3fd7f"
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "cap": 32,
+      "requests": 32,
+      "last_proposals": [
+        "write_stdin",
+        "exec_command",
+        "exec_command"
+      ],
+      "stdout_bytes": 0,
+      "exit_code": 1,
+      "ledger": "bd37af7e14ce8455f701fa1bbffa14f1e95f23a546071bc5b7b4a090ae38e9db",
+      "stderr": "5f493a285eed83d26625b1825e36edb181f673b55324f041769120b7ba1f7a75",
+      "result": "562a6ab8895dc9684d671ef4c08f1f2ee3bd5afa6c54e51065e79c2e7fc1be56"
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "cap": 96,
+      "requests": 96,
+      "last_proposals": [
+        "write_stdin"
+      ],
+      "stdout_bytes": 0,
+      "exit_code": 1,
+      "ledger": "e34dc9b1289c5c66b7dc34a8edf8eb3d82e1e9b32052ec799d117ca4617df371",
+      "stderr": "6b93abf4a413246385d7bdf94fea5520acc33cc4619179fa00bb678251d9f337",
+      "result": "ef7f051d342599f976a6aba1f562e1c676e3f2216e1ae9bb2e5b4218ff1bd461"
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "orch"
+      ],
+      "turn": 2,
+      "cap": 32,
+      "requests": 32,
+      "last_proposals": [
+        "exec_command"
+      ],
+      "stdout_bytes": 0,
+      "exit_code": 1,
+      "ledger": "7513c4e9efaaf25cf620155a8a80dc175b8d6698d8be9bd7615bb0ca0265164d",
+      "stderr": "fbb3c46e3d589534ead9c45f3cc5bbdb1d1f79b33f02fe09373ffccefca2bea1",
+      "result": "3a91ee13987b4e21d719c45a9eb5eb1b79b17eac7e3c41a8f7ed9b2116a40872"
+    }
+  ]
+}
