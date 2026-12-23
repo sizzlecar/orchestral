@@ -980,6 +980,17 @@ python3 -B -c 'import sys,runpy; sys.path.append(sys.argv.pop(1)); runpy.run_mod
 
 两道长任务在 30、60、100 次工具调用处共有 90 个观察点。33 个有对应快照，9 个处在并行批次内，保留批次两侧记录，47 个未达到，1 个未确认。快照中变更文件数只描述进度，不代表交付项已实现。D18 中一次未交付的记录通过全部行为探测，仍保留失败和未结算请求。
 
+[D18 原提交测试补充复核](../../testing/orchestral-coding-eval/reports/2026-12-23-d18-supplement.json)覆盖 15 份原提交。原脚本执行加载器测试 98 项和顶层 CLI 集成测试 21 项。另从 10 份提交中找到 20 项新增 CLI 单元测试，从 4 份中找到 9 项嵌套集成测试。在独立的断网工作区逐一核对编译后列出的测试全名，精确选择并执行，全部通过。没有把空测试集合计成成功。
+
+检查每份新增命令的工作区解析调用，排除同文件里原有的对话入口。12 份传入固定空列表，3 份传入用户指定的附加目录，后者均通过重叠工作区探测。即使底层加载器可以去重，单工作区命令也不能解释同时选中父目录和子目录时的行为。报告保留每份新增调用和中英文示例行号，仍须判定每个示例是否可重放、测试覆盖和交付声明。原判分条件未变。
+
+```sh
+python3 -B instruction_test_replay.py "$root" "$registration" "$continuation" \
+  "$d18_tests" "$new_supplement"
+python3 -B instruction_review.py "$root" "$registration" "$continuation" \
+  ../reports/2026-12-23-d18-verification.json "$d18_tests" "$new_supplement" "$new_report"
+```
+
 复算时在 agents 目录执行下列命令。D20 与 D19 同法。D17 使用本题的映射和测试目录，无须 `--reference`。
 
 ```sh

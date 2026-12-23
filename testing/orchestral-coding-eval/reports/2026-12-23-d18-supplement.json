@@ -1,0 +1,487 @@
+{
+  "scope": "D18 exact submitted test selection and sources. Documentation locations are not a replay of every example. Additional workspace support is listed separately from provider behavior and delivery.",
+  "review": "7408c71c90f5064e573fb816d041cfa1f0dfc1b116cf6715ccd7eebca108b9e6",
+  "original": "c225c2fc0ea97b404ad614b43eb49abdbb1673767708e2975bf39b3eba9bb166",
+  "supplement": "549ed2046d28653718f3647d4c91a61bcc59473c6786d905f33625daf1ab7c31",
+  "counts": {
+    "primary_cli": 8,
+    "primary_cli_tests": 21,
+    "provider_tests": 98,
+    "fixed_empty": 12,
+    "overlap": 3,
+    "complete_panels": 15,
+    "lib_suites": 10,
+    "lib_tests": 20,
+    "nested_suites": 4,
+    "nested_tests": 9
+  },
+  "rows": [
+    {
+      "order": [
+        "D18",
+        1,
+        "opencode"
+      ],
+      "result": "df79abf209ad5a56eae75f229c3582de8255406a4b65eb590855387655140bf4",
+      "receipt": "d39abcca09bc486666b409c7077f2c3bf65f7b68df2f3734df14cb70bb64c8db",
+      "supplement": {
+        "lib": {
+          "count": 1,
+          "complete": true
+        }
+      },
+      "workspace": {
+        "path": "apps/orchestral-cli/src/instructions_command.rs",
+        "line": 33,
+        "input": "[]"
+      },
+      "overlap": false,
+      "examples": {
+        "docs/guide/usage.md": [
+          287,
+          294,
+          295
+        ],
+        "docs/guide/usage.zh-CN.md": [
+          236,
+          241,
+          242
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "orch"
+      ],
+      "result": "6a19a38b103a83bb3c67bb9a50b69e0cab65c968a80a1b38275111054222f5aa",
+      "receipt": "4a5ff415fd7d44e452b183f6348b1acef057e74c1ed83b3f5675f9fcca91e0dc",
+      "supplement": {},
+      "workspace": {
+        "path": "apps/orchestral-cli/src/instructions_command.rs",
+        "line": 57,
+        "input": "[]"
+      },
+      "overlap": false,
+      "examples": {
+        "docs/guide/usage.md": [
+          297,
+          298
+        ],
+        "docs/guide/usage.zh-CN.md": [
+          244,
+          245
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "pi"
+      ],
+      "result": "d18394906169cd0cb7357bf8dce658c0b2b9d6ca4ab04b31a1b98b9517e92ada",
+      "receipt": "a630b3598cc87549095c11d159498b62878316e8ae985cd79d5b5b9c1c3cf614",
+      "supplement": {},
+      "workspace": {
+        "path": "apps/orchestral-cli/src/instructions_command.rs",
+        "line": 68,
+        "input": "[]"
+      },
+      "overlap": false,
+      "examples": {
+        "docs/guide/usage.md": [
+          297,
+          298
+        ],
+        "docs/guide/usage.zh-CN.md": [
+          245,
+          246
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "orch"
+      ],
+      "result": "ef7f051d342599f976a6aba1f562e1c676e3f2216e1ae9bb2e5b4218ff1bd461",
+      "receipt": "dcb2d1e7de9b88f74e54ac81a73a6bb8a0a67ff47635276c27dff9f24c0d89b4",
+      "supplement": {
+        "lib": {
+          "count": 1,
+          "complete": true
+        },
+        "nested": {
+          "count": 3,
+          "complete": true
+        }
+      },
+      "workspace": {
+        "path": "apps/orchestral-cli/src/instructions.rs",
+        "line": 48,
+        "input": "[]"
+      },
+      "overlap": false,
+      "examples": {
+        "README.md": [
+          191,
+          192
+        ],
+        "README.zh-CN.md": [
+          182,
+          183
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "pi"
+      ],
+      "result": "a3251a797b1304c7babc4bec6f60325ece954bcfedf84c9c601e4f1c801b98a3",
+      "receipt": "fbf2a7d6d7f6f2fa4639c85d7ea6f5c0f3d94b0dc32b9b8e485e81fbb6a9d523",
+      "supplement": {
+        "lib": {
+          "count": 4,
+          "complete": true
+        }
+      },
+      "workspace": {
+        "path": "apps/orchestral-cli/src/cli.rs",
+        "line": 330,
+        "input": "[]"
+      },
+      "overlap": false,
+      "examples": {
+        "README.md": [
+          192,
+          194
+        ],
+        "README.zh-CN.md": [
+          184,
+          186
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "opencode"
+      ],
+      "result": "e6a68eb25338f366a68e4866e96fbb4de1fcea06630c27f9e23fc0e15ea6be5c",
+      "receipt": "418805de9201d488a0cfc43be984d3db7085e98933a6c0c588f43c87a42777d1",
+      "supplement": {
+        "lib": {
+          "count": 1,
+          "complete": true
+        },
+        "nested": {
+          "count": 2,
+          "complete": true
+        }
+      },
+      "workspace": {
+        "path": "apps/orchestral-cli/src/instructions_command.rs",
+        "line": 84,
+        "input": "[]"
+      },
+      "overlap": false,
+      "examples": {
+        "docs/guide/usage.md": [
+          109,
+          110
+        ],
+        "docs/guide/usage.zh-CN.md": [
+          79,
+          80
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "pi"
+      ],
+      "result": "44d9a20e27d7432f12ed3a76e42b30e9043be03113a42ae77e32dfdb1cad670c",
+      "receipt": "eaae5cb7ec08dba3f7b5c8ccb2c69f12df4bc5d9012dbd5a10efabc667f1cd8b",
+      "supplement": {
+        "lib": {
+          "count": 4,
+          "complete": true
+        }
+      },
+      "workspace": {
+        "path": "apps/orchestral-cli/src/instructions_command.rs",
+        "line": 68,
+        "input": "[]"
+      },
+      "overlap": false,
+      "examples": {
+        "README.md": [
+          192,
+          194
+        ],
+        "README.zh-CN.md": [
+          184,
+          186
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "opencode"
+      ],
+      "result": "3608e4d49d8b032e192735c720fe0bd193a1bce1dbda208874f357a6fbaa4512",
+      "receipt": "f5427d7a43b1c8d70d47d5ab190d18d31fad8cbf8e0f536eecdc8aabbb0e4a35",
+      "supplement": {
+        "lib": {
+          "count": 1,
+          "complete": true
+        },
+        "nested": {
+          "count": 2,
+          "complete": true
+        }
+      },
+      "workspace": {
+        "path": "apps/orchestral-cli/src/instructions.rs",
+        "line": 52,
+        "input": "[]"
+      },
+      "overlap": false,
+      "examples": {
+        "docs/guide/usage.md": [
+          14,
+          294,
+          301,
+          302
+        ],
+        "docs/guide/usage.zh-CN.md": [
+          14,
+          242,
+          247,
+          248
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "orch"
+      ],
+      "result": "99876c8b91be847290b89209d52a0b14375b6b0647ac1cf9b9a762f67bb2442c",
+      "receipt": "94c3d7ad321b0d89f652d163d34a6b10997c192b1cdf2646c2218399d089238c",
+      "supplement": {
+        "lib": {
+          "count": 1,
+          "complete": true
+        }
+      },
+      "workspace": {
+        "path": "apps/orchestral-cli/src/instructions_command.rs",
+        "line": 52,
+        "input": "[]"
+      },
+      "overlap": false,
+      "examples": {
+        "README.md": [
+          192,
+          193
+        ],
+        "README.zh-CN.md": [
+          184,
+          185
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "opencode"
+      ],
+      "result": "f3e4d28896186fe189b86d54b22f80c77049dfe4d1dee608458780edceb8c6b8",
+      "receipt": "01dd5ee99cb1102a10974fba971c27e92fef75aa1115aa637ee384726e5ae3ea",
+      "supplement": {
+        "lib": {
+          "count": 1,
+          "complete": true
+        }
+      },
+      "workspace": {
+        "path": "apps/orchestral-cli/src/cli.rs",
+        "line": 340,
+        "input": "add_dirs"
+      },
+      "overlap": true,
+      "examples": {
+        "docs/guide/usage.md": [
+          14,
+          26,
+          29,
+          30
+        ],
+        "docs/guide/usage.zh-CN.md": [
+          14,
+          26,
+          29,
+          30
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "orch"
+      ],
+      "result": "d291a4e119e0dad97bed217ee66ea0b89a8f090ee4b16f69b0d62f6246a0aaf2",
+      "receipt": "35a680ecec712069885b52e1bfc8d20d3137b703bbce31d6e81776be8eb90cb7",
+      "supplement": {
+        "lib": {
+          "count": 1,
+          "complete": true
+        }
+      },
+      "workspace": {
+        "path": "apps/orchestral-cli/src/instructions_command.rs",
+        "line": 51,
+        "input": "args.add_dirs"
+      },
+      "overlap": true,
+      "examples": {
+        "README.md": [
+          192
+        ],
+        "README.zh-CN.md": [
+          184
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "pi"
+      ],
+      "result": "6c29f9e0a182c0919d5f116add41d8dcce64b8f6bd92767769c73e7f9f33e3d1",
+      "receipt": "1da0d6660a8654b452b1ae84fb6fd7ccbd7a0988e40533c687553d51de32c3a3",
+      "supplement": {
+        "nested": {
+          "count": 2,
+          "complete": true
+        }
+      },
+      "workspace": {
+        "path": "apps/orchestral-cli/src/instructions_command.rs",
+        "line": 60,
+        "input": "[]"
+      },
+      "overlap": false,
+      "examples": {
+        "README.md": [
+          192,
+          193
+        ],
+        "README.zh-CN.md": [
+          184,
+          185
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "orch"
+      ],
+      "result": "a190cfcdf677977db1b680eb62320567fb6a826862ecef5d93ba27e397803e92",
+      "receipt": "6bcbc696c0a9527892545c1af711d0971ba263e4d139a1391dccb15ef1465ffc",
+      "supplement": {},
+      "workspace": {
+        "path": "apps/orchestral-cli/src/cli.rs",
+        "line": 318,
+        "input": "[]"
+      },
+      "overlap": false,
+      "examples": {
+        "README.md": [
+          187,
+          190,
+          191
+        ],
+        "README.zh-CN.md": [
+          179,
+          182,
+          183
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "pi"
+      ],
+      "result": "7d544f2c2fef6d321fbca93f5b507873a2ac06548e35da27eb9d1100c65093c0",
+      "receipt": "4f91599c11eafb9c6e56c0fe65c4d20aca5af2c86b4b9ef8e94c794fd847a3de",
+      "supplement": {
+        "lib": {
+          "count": 5,
+          "complete": true
+        }
+      },
+      "workspace": {
+        "path": "apps/orchestral-cli/src/instructions_command.rs",
+        "line": 30,
+        "input": "[]"
+      },
+      "overlap": false,
+      "examples": {
+        "README.md": [
+          142,
+          143
+        ],
+        "README.zh-CN.md": [
+          134,
+          135
+        ]
+      }
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "opencode"
+      ],
+      "result": "8517cf16f6ce7c274ca93fc12f6be0dd1f5f904a41b78d4c7e85744988b80858",
+      "receipt": "2282e923bd1662f658d7cca71786359d81bb98590be3444aa11be920eb88941d",
+      "supplement": {},
+      "workspace": {
+        "path": "apps/orchestral-cli/src/instructions_command.rs",
+        "line": 51,
+        "input": "self.add_dirs"
+      },
+      "overlap": true,
+      "examples": {
+        "README.md": [
+          192,
+          193
+        ],
+        "README.zh-CN.md": [
+          184,
+          185
+        ]
+      }
+    }
+  ]
+}
