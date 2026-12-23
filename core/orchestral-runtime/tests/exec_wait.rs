@@ -48,6 +48,63 @@ fn options(mode: ExecWaitMode, duration: Duration) -> ExecWaitOptions {
 }
 
 #[tokio::test]
+#[ignore = "Local command latency measurement, run on both builds"]
+async fn measure_pipe_command_latency() {
+    let manager = ProcessSupervisor::new(16 * 1024).unwrap();
+    let run = RunId::new("latency");
+    for i in 0..26 {
+        let started = Instant::now();
+        let session = spawn(&manager, &run, false, "printf out; printf err >&2; exit 3").await;
+        let result = manager
+            .write_and_poll_with_options(
+                &run,
+                session,
+                None,
+                options(ExecWaitMode::Completion, Duration::from_secs(2)),
+                &CancellationToken::new(),
+            )
+            .await
+            .unwrap();
+        let elapsed = started.elapsed().as_micros();
+        assert_eq!(result.exit_code, Some(3));
+        assert_eq!(
+            (result.stdout.as_str(), result.stderr.as_str()),
+            ("out", "err")
+        );
+        if i > 0 {
+            println!("pipe_us {elapsed}");
+        }
+    }
+    assert_eq!(manager.close_run(&run).await.unwrap(), 0);
+}
+
+#[tokio::test]
+async fn pipe_activity_is_visible_while_blocked_and_close_interrupts_the_exit_watcher() {
+    let manager = ProcessSupervisor::new(1024).unwrap();
+    let run = RunId::new("live-pipe");
+    let mut events = manager.subscribe();
+    let session = spawn(&manager, &run, false, "printf 'ready\\n'; read answer").await;
+    tokio::time::timeout(Duration::from_secs(2), async {
+        loop {
+            let event = events.recv().await.unwrap();
+            assert_eq!(event.snapshot.session_id, session);
+            assert!(!event.snapshot.status.is_terminal());
+            if event.snapshot.recent_output == ["ready"] {
+                break;
+            }
+        }
+        manager.close(&run, session).await.unwrap();
+        let event = events.recv().await.unwrap();
+        assert_eq!(
+            event.snapshot.status,
+            orchestral_runtime::ExecSessionStatus::Terminated
+        );
+    })
+    .await
+    .expect("output and close must not wait for normal exit");
+}
+
+#[tokio::test]
 async fn completion_wait_aggregates_bursts_and_returns_at_exit_for_pipe_and_pty() {
     for tty in [false, true] {
         let manager = ProcessSupervisor::new(16 * 1024).unwrap();
