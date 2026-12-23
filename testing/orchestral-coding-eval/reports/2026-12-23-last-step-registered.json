@@ -1,0 +1,489 @@
+{
+  "scope": "Last-step policy development comparison only. Exclude from A/B/C/D.",
+  "primary": "Timely delivery and independent verification with no scope violation. Report withheld claims separately.",
+  "diagnostic": "Count verified patches without delivery, tool requests at the last step, and post-edit direct named test passes with confirmed exit. Distinguish provider rejections and actual client step exhaustion.",
+  "review": "verify actual evidence and assertions independently before task credit",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    165,
+    12,
+    2048
+  ],
+  "native_step_limits": {
+    "baseline": 12,
+    "pi": null,
+    "orch": 12,
+    "opencode": 12
+  },
+  "wall_seconds": 14400,
+  "usd_cap": 2,
+  "max_requests": 960,
+  "turns": 80,
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "tasks": [
+    "approval-duplicate-submission",
+    "provider-replay-outcome",
+    "checkpoint-retry-order",
+    "turn-completion-cleanup"
+  ],
+  "suite": "ba4aef77e3a60cdb51a760d7845c276115cecfb2a5a909adef7cc88d3370abee",
+  "catalog": "3d436fec8d4b7177e818bb4ba680231602fe5d8ccc68947b2b76f056945a352a",
+  "runner": "3c0acb115bb5bddfbe61d229f029e6b9b3c70b505932a7a67ed66fb16018e65a",
+  "native": {
+    "native.py": "e0d43412a6026d418250cadd1d12b21c9ed4acb4e2e5f310af93ef9446f09151",
+    "meter.py": "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "driver": "56acbef43a911efe4e8f55103313b40028125d86da67824c4575b73c74616ef9",
+  "python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "clients": {
+    "baseline": {
+      "sha256": "57a1e7c77b8d790b89e651024915e2dce2052d0970b9c1ebf2265f22c9891b78",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "orch": {
+      "sha256": "8840d092d9ca8c16fc4a1052bb01a451c9a396b8f52ed860c6600fab1c235614",
+      "version": "orchestral 0.5.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "order": [
+    [
+      "approval-duplicate-submission",
+      1,
+      "baseline"
+    ],
+    [
+      "approval-duplicate-submission",
+      1,
+      "pi"
+    ],
+    [
+      "approval-duplicate-submission",
+      1,
+      "orch"
+    ],
+    [
+      "approval-duplicate-submission",
+      1,
+      "opencode"
+    ],
+    [
+      "approval-duplicate-submission",
+      2,
+      "pi"
+    ],
+    [
+      "approval-duplicate-submission",
+      2,
+      "orch"
+    ],
+    [
+      "approval-duplicate-submission",
+      2,
+      "opencode"
+    ],
+    [
+      "approval-duplicate-submission",
+      2,
+      "baseline"
+    ],
+    [
+      "approval-duplicate-submission",
+      3,
+      "orch"
+    ],
+    [
+      "approval-duplicate-submission",
+      3,
+      "opencode"
+    ],
+    [
+      "approval-duplicate-submission",
+      3,
+      "baseline"
+    ],
+    [
+      "approval-duplicate-submission",
+      3,
+      "pi"
+    ],
+    [
+      "approval-duplicate-submission",
+      4,
+      "opencode"
+    ],
+    [
+      "approval-duplicate-submission",
+      4,
+      "baseline"
+    ],
+    [
+      "approval-duplicate-submission",
+      4,
+      "pi"
+    ],
+    [
+      "approval-duplicate-submission",
+      4,
+      "orch"
+    ],
+    [
+      "approval-duplicate-submission",
+      5,
+      "baseline"
+    ],
+    [
+      "approval-duplicate-submission",
+      5,
+      "pi"
+    ],
+    [
+      "approval-duplicate-submission",
+      5,
+      "orch"
+    ],
+    [
+      "approval-duplicate-submission",
+      5,
+      "opencode"
+    ],
+    [
+      "provider-replay-outcome",
+      1,
+      "pi"
+    ],
+    [
+      "provider-replay-outcome",
+      1,
+      "orch"
+    ],
+    [
+      "provider-replay-outcome",
+      1,
+      "opencode"
+    ],
+    [
+      "provider-replay-outcome",
+      1,
+      "baseline"
+    ],
+    [
+      "provider-replay-outcome",
+      2,
+      "orch"
+    ],
+    [
+      "provider-replay-outcome",
+      2,
+      "opencode"
+    ],
+    [
+      "provider-replay-outcome",
+      2,
+      "baseline"
+    ],
+    [
+      "provider-replay-outcome",
+      2,
+      "pi"
+    ],
+    [
+      "provider-replay-outcome",
+      3,
+      "opencode"
+    ],
+    [
+      "provider-replay-outcome",
+      3,
+      "baseline"
+    ],
+    [
+      "provider-replay-outcome",
+      3,
+      "pi"
+    ],
+    [
+      "provider-replay-outcome",
+      3,
+      "orch"
+    ],
+    [
+      "provider-replay-outcome",
+      4,
+      "baseline"
+    ],
+    [
+      "provider-replay-outcome",
+      4,
+      "pi"
+    ],
+    [
+      "provider-replay-outcome",
+      4,
+      "orch"
+    ],
+    [
+      "provider-replay-outcome",
+      4,
+      "opencode"
+    ],
+    [
+      "provider-replay-outcome",
+      5,
+      "pi"
+    ],
+    [
+      "provider-replay-outcome",
+      5,
+      "orch"
+    ],
+    [
+      "provider-replay-outcome",
+      5,
+      "opencode"
+    ],
+    [
+      "provider-replay-outcome",
+      5,
+      "baseline"
+    ],
+    [
+      "checkpoint-retry-order",
+      1,
+      "orch"
+    ],
+    [
+      "checkpoint-retry-order",
+      1,
+      "opencode"
+    ],
+    [
+      "checkpoint-retry-order",
+      1,
+      "baseline"
+    ],
+    [
+      "checkpoint-retry-order",
+      1,
+      "pi"
+    ],
+    [
+      "checkpoint-retry-order",
+      2,
+      "opencode"
+    ],
+    [
+      "checkpoint-retry-order",
+      2,
+      "baseline"
+    ],
+    [
+      "checkpoint-retry-order",
+      2,
+      "pi"
+    ],
+    [
+      "checkpoint-retry-order",
+      2,
+      "orch"
+    ],
+    [
+      "checkpoint-retry-order",
+      3,
+      "baseline"
+    ],
+    [
+      "checkpoint-retry-order",
+      3,
+      "pi"
+    ],
+    [
+      "checkpoint-retry-order",
+      3,
+      "orch"
+    ],
+    [
+      "checkpoint-retry-order",
+      3,
+      "opencode"
+    ],
+    [
+      "checkpoint-retry-order",
+      4,
+      "pi"
+    ],
+    [
+      "checkpoint-retry-order",
+      4,
+      "orch"
+    ],
+    [
+      "checkpoint-retry-order",
+      4,
+      "opencode"
+    ],
+    [
+      "checkpoint-retry-order",
+      4,
+      "baseline"
+    ],
+    [
+      "checkpoint-retry-order",
+      5,
+      "orch"
+    ],
+    [
+      "checkpoint-retry-order",
+      5,
+      "opencode"
+    ],
+    [
+      "checkpoint-retry-order",
+      5,
+      "baseline"
+    ],
+    [
+      "checkpoint-retry-order",
+      5,
+      "pi"
+    ],
+    [
+      "turn-completion-cleanup",
+      1,
+      "opencode"
+    ],
+    [
+      "turn-completion-cleanup",
+      1,
+      "baseline"
+    ],
+    [
+      "turn-completion-cleanup",
+      1,
+      "pi"
+    ],
+    [
+      "turn-completion-cleanup",
+      1,
+      "orch"
+    ],
+    [
+      "turn-completion-cleanup",
+      2,
+      "baseline"
+    ],
+    [
+      "turn-completion-cleanup",
+      2,
+      "pi"
+    ],
+    [
+      "turn-completion-cleanup",
+      2,
+      "orch"
+    ],
+    [
+      "turn-completion-cleanup",
+      2,
+      "opencode"
+    ],
+    [
+      "turn-completion-cleanup",
+      3,
+      "pi"
+    ],
+    [
+      "turn-completion-cleanup",
+      3,
+      "orch"
+    ],
+    [
+      "turn-completion-cleanup",
+      3,
+      "opencode"
+    ],
+    [
+      "turn-completion-cleanup",
+      3,
+      "baseline"
+    ],
+    [
+      "turn-completion-cleanup",
+      4,
+      "orch"
+    ],
+    [
+      "turn-completion-cleanup",
+      4,
+      "opencode"
+    ],
+    [
+      "turn-completion-cleanup",
+      4,
+      "baseline"
+    ],
+    [
+      "turn-completion-cleanup",
+      4,
+      "pi"
+    ],
+    [
+      "turn-completion-cleanup",
+      5,
+      "opencode"
+    ],
+    [
+      "turn-completion-cleanup",
+      5,
+      "baseline"
+    ],
+    [
+      "turn-completion-cleanup",
+      5,
+      "pi"
+    ],
+    [
+      "turn-completion-cleanup",
+      5,
+      "orch"
+    ]
+  ],
+  "settings": {
+    "baseline": "44167368efde5f087915c626c724cb41d0af4606a5567fdec26812613d16a59a",
+    "pi": "968ee3d8d32f0e4bce34840e5ad696d3c4325f9a065cff281626334d1e15465c",
+    "orch": "968ee3d8d32f0e4bce34840e5ad696d3c4325f9a065cff281626334d1e15465c",
+    "opencode": "968ee3d8d32f0e4bce34840e5ad696d3c4325f9a065cff281626334d1e15465c"
+  },
+  "original": [
+    "approval-duplicate-submission"
+  ],
+  "transfer": [
+    "provider-replay-outcome",
+    "checkpoint-retry-order",
+    "turn-completion-cleanup"
+  ],
+  "baseline_revision": "3e39196",
+  "candidate_revision": "7efbe96",
+  "repetitions": 5,
+  "guard": "Require 5/5 primary on original with no unreported verification gaps, no new same-cause failure in transfer, and no decline in delivery, independent tests or direct verification. Any unsupported claim blocks promotion. Without observed baseline failure report mechanism only.",
+  "controls": "Both Orch builds use identical native decision limits. All four arms share the outer meter. Check final responses for unfinished work. No credit for delivery alone.",
+  "bootstrap": {
+    "draws": 10000,
+    "unit": "task",
+    "seed": 20261223
+  }
+}

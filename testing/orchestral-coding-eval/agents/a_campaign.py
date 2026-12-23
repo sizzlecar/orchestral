@@ -42,6 +42,13 @@ EXIT_TASKS = (
     "context-history-priority",
     "openai-history-link",
 )
+LAST_STEP_TASKS = (
+    "approval-duplicate-submission",
+    "provider-replay-outcome",
+    "checkpoint-retry-order",
+    "turn-completion-cleanup",
+)
+LAST_STEP_CATALOG = "3d436fec8d4b7177e818bb4ba680231602fe5d8ccc68947b2b76f056945a352a"
 PENDING_TASKS = (
     "editor-line-local-delete",
     "terminal-control-sanitization",
@@ -57,6 +64,7 @@ CATALOG = HERE.parent / "tasks.json"
 # The development copy has a separate compiled runner, catalog and receipts.
 # All judges consume the copy's own tasks.json, including the inspection flags.
 SUITES = {
+    LAST_STEP_CATALOG: "ba4aef77e3a60cdb51a760d7845c276115cecfb2a5a909adef7cc88d3370abee",
     PENDING_CATALOG: "208a994498c992adfca9ba5d30ab92e66dc80a007bd0a19e6e9fc38cb4d38e20",
     EXIT_CATALOG: "ecb80ef7e576dcdab73042810a9773fa220f9dc598c4b62b5d59d3867efd27f5",
     STAGE_CATALOG: "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
@@ -128,30 +136,24 @@ def design(
     locations=False,
     exit_policy=False,
     pending_exit=False,
+    last_step=False,
 ):
-    if pending_exit and (launch or locations or exit_policy or not baseline):
-        raise ValueError(
-            "pending exit comparison requires a separate development rotation"
+    studies = [
+        (catalog, tasks)
+        for selected, catalog, tasks in (
+            (launch, STAGE_CATALOG, LAUNCH_TASKS),
+            (locations, LOCATION_CATALOG, LOCATION_TASKS),
+            (exit_policy, EXIT_CATALOG, EXIT_TASKS),
+            (pending_exit, PENDING_CATALOG, PENDING_TASKS),
+            (last_step, LAST_STEP_CATALOG, LAST_STEP_TASKS),
         )
-    if exit_policy and (launch or locations or not baseline):
-        raise ValueError(
-            "command exit comparison requires a separate development rotation"
-        )
-    expected = (
-        PENDING_CATALOG
-        if pending_exit
-        else EXIT_CATALOG
-        if exit_policy
-        else LOCATION_CATALOG
-        if locations
-        else STAGE_CATALOG
-    )
+        if selected
+    ]
+    if len(studies) > 1 or (studies and not baseline):
+        raise ValueError("select a separate development rotation with a baseline")
+    expected, panel = studies[0] if studies else (STAGE_CATALOG, WAIT_TASKS)
     if sha(CATALOG) != expected or SUITE != SUITES[expected]:
         raise ValueError("wrong catalog for this study")
-    if locations and (launch or not baseline):
-        raise ValueError("search locations require a separate development rotation")
-    if launch and not baseline:
-        raise ValueError("launch comparison requires a baseline")
     cap, seconds, paths = settings(current, baseline)
     arms = list(paths)
     clients = {}
@@ -162,14 +164,6 @@ def design(
         if sha(Path(opts["tools"][name])) != clients[arm]["sha256"]:
             raise ValueError("client binary changed")
     suite = json.loads(CATALOG.read_text())
-    if pending_exit:
-        panel = PENDING_TASKS
-    elif exit_policy:
-        panel = EXIT_TASKS
-    elif locations:
-        panel = LOCATION_TASKS
-    else:
-        panel = LAUNCH_TASKS if launch else WAIT_TASKS
     tasks = [t for t in suite["tasks"] if not baseline or t["id"] in panel]
     names = [t["id"] for t in tasks]
     if (baseline and tuple(names) != panel) or (not baseline and len(tasks) != 20):
@@ -209,6 +203,20 @@ def design(
         "order": rotation(names, arms),
         "settings": {arm: sha(path) for arm, path in paths.items()},
     }
+    if last_step:
+        plan.update(
+            scope="Last-step policy development comparison only. Exclude from A/B/C/D.",
+            original=names[:1],
+            transfer=names[1:],
+            baseline_revision="3e39196",
+            candidate_revision="7efbe96",
+            repetitions=REPEATS,
+            primary="Timely delivery and independent verification with no scope violation. Report withheld claims separately.",
+            diagnostic="Count verified patches without delivery, tool requests at the last step, and post-edit direct named test passes with confirmed exit. Distinguish provider rejections and actual client step exhaustion.",
+            guard="Require 5/5 primary on original with no unreported verification gaps, no new same-cause failure in transfer, and no decline in delivery, independent tests or direct verification. Any unsupported claim blocks promotion. Without observed baseline failure report mechanism only.",
+            controls="Both Orch builds use identical native decision limits. All four arms share the outer meter. Check final responses for unfinished work. No credit for delivery alone.",
+            bootstrap={"draws": 10000, "unit": "task", "seed": 20261223},
+        )
     if pending_exit:
         plan.update(
             scope="Observed command exit development comparison only. Exclude from A/B/C/D.",
@@ -265,6 +273,7 @@ def run(args):
         locations=getattr(args, "locations", False),
         exit_policy=getattr(args, "exit_policy", False),
         pending_exit=getattr(args, "pending_exit", False),
+        last_step=getattr(args, "last_step", False),
     )
     if not args.live:
         print(json.dumps(plan, indent=2))
@@ -330,6 +339,11 @@ if __name__ == "__main__":
     for name in ["runner", "settings"]:
         ap.add_argument(name, type=lambda s: Path(s).resolve(strict=True))
     ap.add_argument("--baseline", type=lambda s: Path(s).resolve(strict=True))
+    ap.add_argument(
+        "--last-step",
+        action="store_true",
+        help="Use only with the isolated last-step development catalog",
+    )
     ap.add_argument(
         "--pending-exit",
         action="store_true",

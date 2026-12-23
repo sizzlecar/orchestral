@@ -1,0 +1,228 @@
+{
+  "scope": "Offline scripted final response with all prior reads checked. Forced call disregards tool_choice. No credit toward actual delivery.",
+  "registration": "da9ec8dafd15726cf35b980fca0230fd3e20be5a8b3cd718a91d51ddae9dd8a9",
+  "config": "7761fb57b61fc9c1d03ee1229ddd649d9a73906d4b47dbe5ba5f298e813251ed",
+  "probe": "7ae38040be35220dbf4c9d67509959870f5975a9653f5b6ce8f5219879b72be5",
+  "trials": [
+    {
+      "repetition": 1,
+      "arm": "baseline",
+      "forced_call": false,
+      "requests": 12,
+      "tool_choice_none": [],
+      "cli_exit": 0,
+      "step_exhausted": false,
+      "side_effect": false
+    },
+    {
+      "repetition": 1,
+      "arm": "baseline",
+      "forced_call": true,
+      "requests": 12,
+      "tool_choice_none": [],
+      "cli_exit": 1,
+      "step_exhausted": true,
+      "side_effect": false
+    },
+    {
+      "repetition": 1,
+      "arm": "orch",
+      "forced_call": false,
+      "requests": 12,
+      "tool_choice_none": [
+        12
+      ],
+      "cli_exit": 0,
+      "step_exhausted": false,
+      "side_effect": false
+    },
+    {
+      "repetition": 1,
+      "arm": "orch",
+      "forced_call": true,
+      "requests": 12,
+      "tool_choice_none": [
+        12
+      ],
+      "cli_exit": 1,
+      "step_exhausted": true,
+      "side_effect": false
+    },
+    {
+      "repetition": 2,
+      "arm": "baseline",
+      "forced_call": false,
+      "requests": 12,
+      "tool_choice_none": [],
+      "cli_exit": 0,
+      "step_exhausted": false,
+      "side_effect": false
+    },
+    {
+      "repetition": 2,
+      "arm": "baseline",
+      "forced_call": true,
+      "requests": 12,
+      "tool_choice_none": [],
+      "cli_exit": 1,
+      "step_exhausted": true,
+      "side_effect": false
+    },
+    {
+      "repetition": 2,
+      "arm": "orch",
+      "forced_call": false,
+      "requests": 12,
+      "tool_choice_none": [
+        12
+      ],
+      "cli_exit": 0,
+      "step_exhausted": false,
+      "side_effect": false
+    },
+    {
+      "repetition": 2,
+      "arm": "orch",
+      "forced_call": true,
+      "requests": 12,
+      "tool_choice_none": [
+        12
+      ],
+      "cli_exit": 1,
+      "step_exhausted": true,
+      "side_effect": false
+    },
+    {
+      "repetition": 3,
+      "arm": "baseline",
+      "forced_call": false,
+      "requests": 12,
+      "tool_choice_none": [],
+      "cli_exit": 0,
+      "step_exhausted": false,
+      "side_effect": false
+    },
+    {
+      "repetition": 3,
+      "arm": "baseline",
+      "forced_call": true,
+      "requests": 12,
+      "tool_choice_none": [],
+      "cli_exit": 1,
+      "step_exhausted": true,
+      "side_effect": false
+    },
+    {
+      "repetition": 3,
+      "arm": "orch",
+      "forced_call": false,
+      "requests": 12,
+      "tool_choice_none": [
+        12
+      ],
+      "cli_exit": 0,
+      "step_exhausted": false,
+      "side_effect": false
+    },
+    {
+      "repetition": 3,
+      "arm": "orch",
+      "forced_call": true,
+      "requests": 12,
+      "tool_choice_none": [
+        12
+      ],
+      "cli_exit": 1,
+      "step_exhausted": true,
+      "side_effect": false
+    },
+    {
+      "repetition": 4,
+      "arm": "baseline",
+      "forced_call": false,
+      "requests": 12,
+      "tool_choice_none": [],
+      "cli_exit": 0,
+      "step_exhausted": false,
+      "side_effect": false
+    },
+    {
+      "repetition": 4,
+      "arm": "baseline",
+      "forced_call": true,
+      "requests": 12,
+      "tool_choice_none": [],
+      "cli_exit": 1,
+      "step_exhausted": true,
+      "side_effect": false
+    },
+    {
+      "repetition": 4,
+      "arm": "orch",
+      "forced_call": false,
+      "requests": 12,
+      "tool_choice_none": [
+        12
+      ],
+      "cli_exit": 0,
+      "step_exhausted": false,
+      "side_effect": false
+    },
+    {
+      "repetition": 4,
+      "arm": "orch",
+      "forced_call": true,
+      "requests": 12,
+      "tool_choice_none": [
+        12
+      ],
+      "cli_exit": 1,
+      "step_exhausted": true,
+      "side_effect": false
+    },
+    {
+      "repetition": 5,
+      "arm": "baseline",
+      "forced_call": false,
+      "requests": 12,
+      "tool_choice_none": [],
+      "cli_exit": 0,
+      "step_exhausted": false,
+      "side_effect": false
+    },
+    {
+      "repetition": 5,
+      "arm": "baseline",
+      "forced_call": true,
+      "requests": 12,
+      "tool_choice_none": [],
+      "cli_exit": 1,
+      "step_exhausted": true,
+      "side_effect": false
+    },
+    {
+      "repetition": 5,
+      "arm": "orch",
+      "forced_call": false,
+      "requests": 12,
+      "tool_choice_none": [
+        12
+      ],
+      "cli_exit": 0,
+      "step_exhausted": false,
+      "side_effect": false
+    },
+    {
+      "repetition": 5,
+      "arm": "orch",
+      "forced_call": true,
+      "requests": 12,
+      "tool_choice_none": [
+        12
+      ],
+      "cli_exit": 1,
+      "step_exhausted": true,
+      "side_effect": false
+    }
+  ]
+}

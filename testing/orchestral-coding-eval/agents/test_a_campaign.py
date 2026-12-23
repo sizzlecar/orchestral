@@ -115,6 +115,51 @@ class ACampaignTest(unittest.TestCase):
             )
             self.assertEqual(plan["cost_ratio_max"], 0.9)
 
+    def test_last_step_uses_one_original_and_three_distinct_regressions(self):
+        alternate = a_campaign.HERE.parent / "development/last-step.json"
+        self.assertEqual(sha(alternate), a_campaign.LAST_STEP_CATALOG)
+        previous = {
+            t["id"]: t
+            for path in [a_campaign.CATALOG, *alternate.parent.glob("*.json")]
+            if path != alternate
+            for t in json.loads(path.read_text())["tasks"]
+        }
+        original, *new = json.loads(alternate.read_text())["tasks"]
+        self.assertEqual(previous[original["id"]], original)
+        self.assertFalse(set(previous).intersection(t["id"] for t in new))
+        self.assertEqual(len({t["checks"][0]["package"] for t in new}), 3)
+        self.assertTrue(
+            {m["path"] for t in new for m in t["mutations"]}.isdisjoint(
+                m["path"] for t in previous.values() for m in t["mutations"]
+            )
+        )
+        with self.assertRaisesRegex(ValueError, "wrong catalog"):
+            design(self.runner, self.current, self.old, last_step=True)
+        with (
+            patch.object(a_campaign, "CATALOG", alternate),
+            patch.object(a_campaign, "SUITE", a_campaign.SUITES[sha(alternate)]),
+        ):
+            with self.assertRaises(ValueError):
+                design(self.runner, self.current, None, last_step=True)
+            with self.assertRaises(ValueError):
+                design(
+                    self.runner,
+                    self.current,
+                    self.old,
+                    last_step=True,
+                    pending_exit=True,
+                )
+            plan = design(self.runner, self.current, self.old, last_step=True)
+            self.assertEqual(plan["original"], [original["id"]])
+            self.assertEqual(plan["transfer"], [t["id"] for t in new])
+            self.assertEqual(
+                (len(set(map(tuple, plan["order"]))), plan["max_requests"]), (80, 960)
+            )
+            self.assertEqual(
+                plan["native_step_limits"]["baseline"],
+                plan["native_step_limits"]["orch"],
+            )
+
     def test_pending_exit_uses_two_originals_and_three_new_packages(self):
         alternate = a_campaign.HERE.parent / "development/pending-exit.json"
         prior = {

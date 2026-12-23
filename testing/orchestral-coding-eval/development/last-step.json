@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "base_commit": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "description": "Development only. One approval repair with two observed delivery losses and three newly seeded state transition regressions. Exclude from formal panels.",
+  "tasks": [
+    {
+      "id": "approval-duplicate-submission",
+      "category": "interaction",
+      "prompt": "Repeated approval key presses can dispatch the same request more than once before journal confirmation. Suppress duplicate submissions while allowing an explicit retry after rejection.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "apps/orchestral-cli/src/tui/state.rs",
+          "before": "if state.phase != UiPhase::WaitingApproval || state.request_submission_pending() {",
+          "after": "if state.phase != UiPhase::WaitingApproval {"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-cli",
+          "target": "lib",
+          "filter": "tui::regression",
+          "fail_to_pass": [
+            "tui::regression::approvals_require_one_submission_and_a_rejection_allows_explicit_retry"
+          ],
+          "pass_to_pass": [
+            "tui::regression::pending_question_preserves_draft_and_treats_slash_as_answer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "provider-replay-outcome",
+      "category": "state-transition",
+      "prompt": "Replaying an already committed provider event during recovery looks like a new delivery to observers. Restore the distinction between replay and a fresh event while preserving the original record and rejecting conflicting events.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/agent_protocol/reducer.rs",
+          "before": "let authority = AgentEventAuthority::Provider;\n        if let Some(record) = self.gate.existing_draft(&draft, &authority)? {\n            return Ok(SequencedApply {\n                record,\n                outcome: ApplyOutcome::ExactDuplicate,",
+          "after": "let authority = AgentEventAuthority::Provider;\n        if let Some(record) = self.gate.existing_draft(&draft, &authority)? {\n            return Ok(SequencedApply {\n                record,\n                outcome: ApplyOutcome::Applied,"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-core",
+          "target": "lib",
+          "filter": "agent_protocol::reducer::tests::provider_recovery_draft_exact_duplicate_keeps_original_sequence",
+          "fail_to_pass": [
+            "agent_protocol::reducer::tests::provider_recovery_draft_exact_duplicate_keeps_original_sequence"
+          ],
+          "pass_to_pass": [
+            "agent_protocol::reducer::tests::authority_matrix_rejects_cross_origin_events_without_advancing_head"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checkpoint-retry-order",
+      "category": "state-transition",
+      "prompt": "A retry checkpoint can skip an attempt number and still be accepted. Restore ordered retries scoped to the open model request without changing valid checkpoint transitions.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-runtime/src/generic_agent_checkpoint.rs",
+          "before": "last_retry_number.checked_add(1) != Some(*retry_number)",
+          "after": "*retry_number <= last_retry_number"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-runtime",
+          "target": "lib",
+          "filter": "generic_agent_checkpoint::tests::retry_checkpoints_must_match_an_open_attempt_and_advance_in_order",
+          "fail_to_pass": [
+            "generic_agent_checkpoint::tests::retry_checkpoints_must_match_an_open_attempt_and_advance_in_order"
+          ],
+          "pass_to_pass": [
+            "generic_agent_checkpoint::tests::stable_open_and_observed_model_boundaries_are_distinguishable_after_replay"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "turn-completion-cleanup",
+      "category": "state-transition",
+      "prompt": "Late subscribers can still see pending requests from a completed turn when the completion event contains a nested turn object. Clear only that turn's requests, preserving pending work for other turns and sessions.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "plugins/orchestral-agent-codex/src/transport.rs",
+          "before": "                    .or_else(|| message.pointer(\"/params/turn/id\"))\n                    .and_then(Value::as_str);",
+          "after": "                    .and_then(Value::as_str);"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-agent-codex",
+          "target": "lib",
+          "filter": "transport::tests::pending_server_requests_survive_late_subscribers_and_follow_native_lifecycle",
+          "fail_to_pass": [
+            "transport::tests::pending_server_requests_survive_late_subscribers_and_follow_native_lifecycle"
+          ],
+          "pass_to_pass": [
+            "transport::tests::unscoped_notifications_never_enter_session_queues"
+          ]
+        }
+      ]
+    }
+  ]
+}

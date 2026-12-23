@@ -4,7 +4,14 @@ import argparse
 import os
 from pathlib import Path
 
-from a_campaign import HERE, PENDING_CATALOG, PENDING_TASKS, SUITES
+from a_campaign import (
+    HERE,
+    LAST_STEP_CATALOG,
+    LAST_STEP_TASKS,
+    PENDING_CATALOG,
+    PENDING_TASKS,
+    SUITES,
+)
 from a_receipts import read, validate_checks
 from exercises import save, sha
 
@@ -54,15 +61,19 @@ def check_run(folder, plan, tasks, names):
 
 def check(registration, dirs):
     plan = read(registration)
-    catalog = HERE.parent / "development/pending-exit.json"
+    if plan["catalog"] == LAST_STEP_CATALOG:
+        source, expected, names, n = "last-step", LAST_STEP_CATALOG, LAST_STEP_TASKS, 1
+    else:
+        source, expected, names, n = "pending-exit", PENDING_CATALOG, PENDING_TASKS, 2
+    catalog = HERE.parent / "development" / (source + ".json")
     tasks = {t["id"]: t for t in read(catalog)["tasks"]}
     if (
-        sha(catalog) != PENDING_CATALOG
-        or plan["catalog"] != PENDING_CATALOG
-        or plan["suite"] != SUITES[PENDING_CATALOG]
-        or plan["tasks"] != list(PENDING_TASKS)
-        or plan["original"] != plan["tasks"][:2]
-        or plan["transfer"] != plan["tasks"][2:]
+        sha(catalog) != expected
+        or plan["catalog"] != expected
+        or plan["suite"] != SUITES[expected]
+        or plan["tasks"] != list(names)
+        or plan["original"] != plan["tasks"][:n]
+        or plan["transfer"] != plan["tasks"][n:]
         or len(dirs) != 3
         or len({p.resolve() for p in dirs}) != 3
     ):

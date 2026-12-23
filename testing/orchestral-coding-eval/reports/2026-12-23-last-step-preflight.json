@@ -1,0 +1,112 @@
+{
+  "scope": "Original repairs checked again once. Three fresh immutable repairs checked three times. No model calls.",
+  "registration": "da9ec8dafd15726cf35b980fca0230fd3e20be5a8b3cd718a91d51ddae9dd8a9",
+  "checker": "450d5bde263eab0b7d14c4851d851a5818110f5a27fc3f44f40879ef78f6fbdd",
+  "checks": [
+    {
+      "report": "3355a8fd54447676c5a51b2cb62f5f8c266c7c71775b1980c1bd8536a3c1aacd",
+      "validations": [
+        {
+          "task": "approval-duplicate-submission",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "07fd3c409d3801c70861a932c386b8bc708b43357dc2a644980141806d346705",
+            "049c59813630b1108b78aba52d668e100b6dcaceaa6845da32bba7950168dfdf"
+          ]
+        },
+        {
+          "task": "provider-replay-outcome",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "f86976d30b550471c931645e7ddc57402e57cf12f00440efcd881f7e4e3ad54e",
+            "5818946d2b544e53c33857e0eb942ec76a50862f974d536d891d5b73b565dbd8"
+          ]
+        },
+        {
+          "task": "checkpoint-retry-order",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "19b17af2e2217fff3c70f82848c99aa42493e1cf5786f3945821999ed328fefa",
+            "847ae15eeff4ae8610a3ae0de57586522599d81bcc7c3bc554e7932ade817fa2"
+          ]
+        },
+        {
+          "task": "turn-completion-cleanup",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "5131afcb9bc2203ce710fa3eeea59340bb7b0583aa3edcb78d1eb9cb2bc03682",
+            "f0dee8a4645500796837232700b8899631606aa48c0aeb8cba90009fec74bc98"
+          ]
+        }
+      ]
+    },
+    {
+      "report": "0c4ce63f693142e1cd92b04aaf8f96c8f5c17801cfcb44941f8d526cf3f1ea4a",
+      "validations": [
+        {
+          "task": "provider-replay-outcome",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "f86976d30b550471c931645e7ddc57402e57cf12f00440efcd881f7e4e3ad54e",
+            "d038bbd64c445941849e42939fc77d8190b7eefc709a56e34b3538f74776cb2e"
+          ]
+        },
+        {
+          "task": "checkpoint-retry-order",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "e552de45acd9e42043cd2eef1dacc20a580751b7943bb07544c86ee69e1a334b",
+            "8b251a62e4c10b4467e93073525382ddfa4120e0d106e65c6f3a95f487afd040"
+          ]
+        },
+        {
+          "task": "turn-completion-cleanup",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "5131afcb9bc2203ce710fa3eeea59340bb7b0583aa3edcb78d1eb9cb2bc03682",
+            "d6f0c5d57f2919876ec61b2d4a25d14130d835459acf78e221b2c184a89e4e8f"
+          ]
+        }
+      ]
+    },
+    {
+      "report": "ccc0a4091f260e071f643bce864ef549494f3f97e99640ee82a55c37fbf4aec2",
+      "validations": [
+        {
+          "task": "provider-replay-outcome",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "f86976d30b550471c931645e7ddc57402e57cf12f00440efcd881f7e4e3ad54e",
+            "6e6f010399526826328b5391e99824a5d2ba6efd4ff569e6f546659e3418f445"
+          ]
+        },
+        {
+          "task": "checkpoint-retry-order",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "19b17af2e2217fff3c70f82848c99aa42493e1cf5786f3945821999ed328fefa",
+            "4e2155dc9364ff6013664b80e95494dd26d5b879b0ea39c12e46b4e43c3dc619"
+          ]
+        },
+        {
+          "task": "turn-completion-cleanup",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "5131afcb9bc2203ce710fa3eeea59340bb7b0583aa3edcb78d1eb9cb2bc03682",
+            "dde8d87e4349ef0ef8f147e0ea53894dbc8a1368022da1e6af3368e805b09ed9"
+          ]
+        }
+      ]
+    }
+  ]
+}
