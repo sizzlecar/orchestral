@@ -921,7 +921,7 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
             output_byte_limit(&execution.invocation.arguments, bounds.max_output_bytes);
         match self
             .manager
-            .write_and_poll_with_options(
+            .poll_with_stream_position(
                 &execution.invocation.run_id,
                 session_id,
                 input,
@@ -934,10 +934,16 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
             )
             .await
         {
-            Ok(result) => ToolOutcome::Completed {
-                output: render_result(result, session_id, max_output_bytes, "existing_session")
-                    .into(),
-            },
+            Ok((result, continued)) => {
+                let mut output =
+                    render_result(result, session_id, max_output_bytes, "existing_session");
+                if continued {
+                    output["stdout_continued"] = Value::Bool(true);
+                }
+                ToolOutcome::Completed {
+                    output: output.into(),
+                }
+            }
             Err(error) => exec_error(error),
         }
     }
@@ -1508,6 +1514,10 @@ fn exec_output_schema() -> Value {
         "properties": {
             "stdout": { "type": "string" },
             "stderr": { "type": "string" },
+            "stdout_continued": {
+                "type": "boolean",
+                "description": "An earlier poll returned stdout or reported a capture gap."
+            },
             "alive": { "type": "boolean" },
             "exit_code": { "type": "integer" },
             "session_id": { "type": "integer" },
@@ -2285,7 +2295,9 @@ mod tests {
     #[cfg(unix)]
     #[tokio::test]
     async fn bounded_exec_output_reports_capture_and_render_loss_once_across_polls() {
-        use crate::exec_process::{ExecSpawnSpec, ProcessSupervisor};
+        use crate::exec_process::{
+            ExecSpawnSpec, ExecWaitMode, ExecWaitOptions, ProcessSupervisor,
+        };
         use orchestral_core::agent_protocol::wire::RunId;
         use orchestral_core::tool_protocol::{
             CapabilityRequest, EffectScope, ToolOperationPlan, ToolOperationRisk,
@@ -2377,16 +2389,21 @@ mod tests {
         assert_eq!(empty["dropped_bytes"], 0);
         assert_eq!(empty["truncated"], false);
 
-        let final_output = manager
-            .write_and_poll(
+        let (final_output, continued) = manager
+            .poll_with_stream_position(
                 &run_id,
                 session,
                 Some("finish\n"),
-                Duration::from_secs(1),
+                ExecWaitOptions {
+                    duration: Duration::from_secs(1),
+                    mode: ExecWaitMode::Completion,
+                    yield_requested: CancellationToken::new(),
+                },
                 &cancellation,
             )
             .await
             .unwrap();
+        assert!(continued, "an empty poll must not reset stream history");
         let final_output = render_result(final_output, session, capacity, "test");
         assert_eq!(final_output["stdout"], "done");
         assert_eq!(final_output["stderr"], "fatal");

@@ -571,6 +571,80 @@ fn pending_exit_remains_visible_after_an_unrelated_exchange() {
 }
 
 #[test]
+fn zero_test_notice_distinguishes_prior_stdout_from_build_progress() {
+    let _guard = local_e2e_guard();
+    for previous_suite in [true, false] {
+        let ws = TestWorkspace::new("split-test-output");
+        let release = ws.path("release");
+        let prefix = if previous_suite {
+            "printf 'running 1 test\\ntest check ... ok\\ntest result: ok. 1 passed; 0 failed; 0 ignored\\n'"
+        } else {
+            "printf 'building' >&2"
+        };
+        let cmd = format!("{prefix}; while [ ! -f release ]; do sleep 0.05; done; printf 'running 0 tests\\ntest result: ok. 0 passed; 0 failed; 0 ignored\\n'");
+        let (endpoint, server) = spawn_fixture_http_server(vec![
+            Box::new(move |_| {
+                reply(
+                    call(
+                        "start",
+                        "exec_command",
+                        json!({
+                            "cmd":cmd,"wait_mode":"output","yield_time_ms":5000
+                        }),
+                    ),
+                    true,
+                )
+            }),
+            Box::new(move |req| {
+                fs::write(&release, "").unwrap();
+                let output = req.body["input"].as_array().unwrap().last().unwrap();
+                let start = tool_content::decode_tool_envelope(output["output"].as_str().unwrap());
+                assert_eq!(start["result"]["alive"], true);
+                assert_eq!(
+                    start["result"]["stdout"]
+                        .as_str()
+                        .unwrap()
+                        .contains("1 passed"),
+                    previous_suite
+                );
+                reply(
+                    call(
+                        "wait",
+                        "write_stdin",
+                        json!({
+                            "session_id": start["result"]["session_id"],"wait_mode":"completion","yield_time_ms":5000
+                        }),
+                    ),
+                    false,
+                )
+            }),
+            Box::new(|_| reply(text("done", "OBSERVED"), false)),
+        ]);
+        ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+        let output = run_to_completion(
+            local_default_agent_command(&ws, "split-output", "Report the checks", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        let requests = server.join().unwrap();
+        assert!(output.status.success(), "{}", output.stderr_text());
+        let tail = requests[2].body["input"]
+            .as_array()
+            .unwrap()
+            .last()
+            .unwrap();
+        let body = tool_content::decode_tool_envelope(tail["output"].as_str().unwrap());
+        let result = &body["result"];
+        assert_eq!(result["exit_code"], 0);
+        assert!(result["stdout"].as_str().unwrap().contains("0 passed"));
+        assert_eq!(
+            result.get("test_notice").is_some(),
+            !previous_suite,
+            "{result}"
+        );
+    }
+}
+
+#[test]
 fn final_model_step_returns_evidence_but_cannot_bypass_required_verification() {
     let _guard = local_e2e_guard();
     for checked in [false, true] {

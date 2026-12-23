@@ -125,7 +125,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v5"
+        "orchestral.builtin-exec-model-output/v6"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -216,6 +216,14 @@ fn zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture() {
         assert!(exec(&mixed).get("test_notice").is_none());
         assert!(!exec_summary(&mixed, 512).unwrap().contains("zero tests"));
     }
+    let mut continued = output.clone();
+    continued["stdout_continued"] = json!(true);
+    let view = exec(&continued);
+    assert_eq!(view["stdout_continued"], true);
+    assert!(view.get("test_notice").is_none());
+    let summary = exec_summary(&continued, 512).unwrap();
+    assert!(summary.contains("Continued stdout."));
+    assert!(!summary.contains("zero tests"));
     let mut truncated = output;
     truncated["truncated"] = json!(true);
     truncated["dropped_bytes"] = json!(5);

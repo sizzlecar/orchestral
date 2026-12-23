@@ -1,3 +1,4 @@
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 use orchestral_core::agent_protocol::wire::RunId;
@@ -44,6 +45,8 @@ pub struct ExecSessionEvent {
 pub(super) struct SessionLifecycle {
     status: Mutex<ExecSessionStatus>,
     pub(super) changed: Notify,
+    // Monotonic across reads, even after the output buffers are drained.
+    pub(super) stdout_started: AtomicBool,
 }
 
 impl SessionLifecycle {
@@ -51,6 +54,7 @@ impl SessionLifecycle {
         Arc::new(Self {
             status: Mutex::new(ExecSessionStatus::Running),
             changed: Notify::new(),
+            stdout_started: AtomicBool::new(false),
         })
     }
 

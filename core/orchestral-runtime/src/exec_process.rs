@@ -679,6 +679,21 @@ impl ProcessSupervisor {
         options: ExecWaitOptions,
         cancellation: &CancellationToken,
     ) -> Result<ExecPollResult, ExecProcessError> {
+        self.poll_with_stream_position(run_id, session_id, input, options, cancellation)
+            .await
+            .map(|(result, _)| result)
+    }
+
+    /// Return the same chunk plus whether earlier polls may already have
+    /// consumed stdout. No stream contents are retained for this purpose.
+    pub(crate) async fn poll_with_stream_position(
+        &self,
+        run_id: &RunId,
+        session_id: ExecSessionId,
+        input: Option<&str>,
+        options: ExecWaitOptions,
+        cancellation: &CancellationToken,
+    ) -> Result<(ExecPollResult, bool), ExecProcessError> {
         if options.duration.is_zero() {
             return Err(ExecProcessError::Invalid(
                 "exec poll duration must be positive".to_owned(),
@@ -764,6 +779,12 @@ impl ProcessSupervisor {
                 }
             }
         };
+        // A capture gap is reported jointly for both streams. Conservatively
+        // count it even if the remaining stdout in this poll was empty.
+        let continued = session.lifecycle.stdout_started.fetch_or(
+            !result.stdout.is_empty() || result.dropped_bytes != 0,
+            Ordering::Relaxed,
+        );
         if !result.alive {
             if let Some(exit_code) = result.exit_code {
                 transition_session(
@@ -776,7 +797,7 @@ impl ProcessSupervisor {
             }
             self.remove_finished(run_id, session_id, session).await;
         }
-        Ok(result)
+        Ok((result, continued))
     }
 
     pub async fn close(

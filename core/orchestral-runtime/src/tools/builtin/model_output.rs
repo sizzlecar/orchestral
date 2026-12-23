@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 5,
+        "exec" => 6,
         "text-search" => 5,
         "file-read" => 2,
         _ => 1,
@@ -144,7 +144,11 @@ fn valid_exec(output: &Value) -> bool {
             ("dropped_bytes", unsigned),
             ("sandbox_backend", Value::is_string),
         ],
-        &[("session_id", unsigned), ("exit_code", integer)],
+        &[
+            ("session_id", unsigned),
+            ("exit_code", integer),
+            ("stdout_continued", Value::is_boolean),
+        ],
     ) {
         return false;
     }
@@ -166,7 +170,10 @@ fn wait_hint(session: &Value) -> String {
 // A diagnostic about visible libtest output only. A command can run multiple
 // suites (including empty doc tests). Never turn stream text into a verdict.
 fn test_notice(output: &Value) -> Option<&'static str> {
-    if output["exit_code"] != 0 || output["truncated"] != false {
+    if output["exit_code"] != 0
+        || output["truncated"] != false
+        || output["stdout_continued"] == true
+    {
         return None;
     }
     let mut empty = false;
@@ -239,6 +246,9 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
     if output["truncated"] == true {
         summary.push_str(&format!(" Dropped {} bytes.", output["dropped_bytes"]));
     }
+    if output["stdout_continued"] == true {
+        summary.push_str(" Continued stdout.");
+    }
     if let Some(notice) = test_notice(output) {
         summary.push(' ');
         summary.push_str(notice);
@@ -280,7 +290,10 @@ pub(super) fn exec(output: &Value) -> Value {
         return output.clone();
     }
     let alive = output["alive"] == true;
-    let mut view = select(output, &["stdout", "stderr", "exit_code"]);
+    let mut view = select(
+        output,
+        &["stdout", "stderr", "exit_code", "stdout_continued"],
+    );
     if alive {
         view.insert("next".to_owned(), wait_hint(&output["session_id"]).into());
     }
