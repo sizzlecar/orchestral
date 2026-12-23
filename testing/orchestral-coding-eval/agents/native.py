@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shlex
 import shutil
 import signal
@@ -291,6 +292,14 @@ def sandbox(command, home, root, port, tools, tmp, evidence_root):
         allowed.append(
             next((p for p in binary.parents if p.name == "node_modules"), binary.parent)
         )
+    # Orch's native shell can open a fresh PTY. Only permit data writes,
+    # and exclude every numbered terminal present before the client starts.
+    occupied = sorted(
+        str(p) for p in Path("/dev").iterdir() if re.fullmatch(r"ttys[0-9]+", p.name)
+    )
+    excluded = "\n".join(
+        f'(deny file-write-data (literal "{path}"))' for path in occupied
+    )
     profile = home / "client.sb"
     profile.write_text(f"""(version 1)
 (allow default)
@@ -298,6 +307,8 @@ def sandbox(command, home, root, port, tools, tmp, evidence_root):
 (allow network-outbound (remote ip "localhost:{port}"))
 (deny file-write*)
 (allow file-write* {paths([root, home, tmp])} (literal "/dev/null") (subpath "/dev/fd"))
+(allow file-write-data (literal "/dev/ptmx") (regex #"^/dev/ttys[0-9]+$"))
+{excluded}
 (deny file-read-data {paths([Path.home(), home.parent, evidence_root])})
 (allow file-read-data {paths(allowed)})
 """)

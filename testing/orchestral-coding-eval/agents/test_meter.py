@@ -71,6 +71,61 @@ class MeterTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "TMPDIR"):
             environment(self.root, self.root, {}, self.state)
 
+    @unittest.skipUnless(sys.platform == "darwin", "macOS native client sandbox")
+    def test_peer_can_use_a_new_pty_but_cannot_write_an_existing_one_or_bind(self):
+        import os
+
+        # Use only our own pair for the negative control.
+        master, slave = os.openpty()
+        self.addCleanup(os.close, master)
+        self.addCleanup(os.close, slave)
+        work = self.root / "work"
+        work.mkdir()
+        scratch = self.root / "tmp"
+        scratch.mkdir()
+        outside = self.root / "outside"
+        code = """
+import os, socket, sys
+def denied(action):
+    try:
+        action()
+    except PermissionError:
+        return
+    raise AssertionError("unexpected permission")
+denied(lambda: os.open(sys.argv[1], os.O_WRONLY | os.O_NOCTTY))
+denied(lambda: open(sys.argv[2], "wb"))
+with socket.socket() as sock:
+    denied(lambda: sock.bind(("127.0.0.1", 0)))
+a,b=os.openpty()
+os.write(a,b'ping\\n')
+assert os.read(b,5)==b'ping\\n'
+os.close(a)
+os.close(b)
+"""
+        tools = dict.fromkeys(
+            ("pi", "opencode", "rustbin", "node", "rg"), self.root / "bin"
+        )
+        args = [
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-B",
+            "-c",
+            code,
+            os.ttyname(slave),
+            str(outside),
+        ]
+        cmd = sandbox(args, self.state, work, 32123, tools, scratch, self.root)
+        proc = subprocess.run(
+            cmd,
+            check=False,
+            cwd=work,
+            env={"HOME": str(self.state), "PATH": "/usr/bin:/bin"},
+            capture_output=True,
+            timeout=5,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertFalse(outside.exists())
+
     def test_one_cargo_sdk_for_cold_and_prebuilt_clients_with_no_profile_reset(self):
         sdk = self.root / 'macos sdk "test".sdk'
         sdk.mkdir()

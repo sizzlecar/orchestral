@@ -1,0 +1,446 @@
+{
+  "scope": "Named PTY rows and openpty permission errors inside public A and D command outputs. Only positive observations. Missing or truncated data cannot establish absence. No score changes.",
+  "tests": [
+    "pty_process::tests::create_write_read_and_close_are_bounded_by_the_owning_run",
+    "pty_process::tests::one_thousand_pty_read_cancellations_leave_no_read_handle_and_have_subsecond_p99"
+  ],
+  "turns": [
+    [
+      "A1",
+      "opencode",
+      110
+    ],
+    [
+      "A1",
+      "orch",
+      110
+    ],
+    [
+      "A1",
+      "pi",
+      110
+    ],
+    [
+      "A2",
+      "opencode",
+      100
+    ],
+    [
+      "A2",
+      "orch",
+      100
+    ],
+    [
+      "A2",
+      "pi",
+      100
+    ],
+    [
+      "D",
+      "opencode",
+      130
+    ],
+    [
+      "D",
+      "orch",
+      129
+    ],
+    [
+      "D",
+      "pi",
+      130
+    ]
+  ],
+  "rows": [
+    {
+      "panel": "A1",
+      "task": "patch-final-newline",
+      "rep": 1,
+      "client": "opencode",
+      "turn": 1,
+      "result": "70c5556d4ea9e06ccc43fb7c718412870dd4e35e1c13aab19b3b8a48da454df1",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 2,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A1",
+      "task": "patch-final-newline",
+      "rep": 3,
+      "client": "orch",
+      "turn": 1,
+      "result": "372ebecb4c9422b5288c96bc0e645a2cdd484798f4598f1a41d743f1a8810729",
+      "tests": [
+        "ok",
+        null
+      ],
+      "denied": 0,
+      "complete": false,
+      "exit": 101
+    },
+    {
+      "panel": "A1",
+      "task": "patch-final-newline",
+      "rep": 4,
+      "client": "orch",
+      "turn": 1,
+      "result": "0cb1129760061e27b6281f6616414062a8a056eba3095a05b1c5d3f134487176",
+      "tests": [
+        "ok",
+        null
+      ],
+      "denied": 0,
+      "complete": false,
+      "exit": 101
+    },
+    {
+      "panel": "A1",
+      "task": "patch-final-newline",
+      "rep": 3,
+      "client": "pi",
+      "turn": 1,
+      "result": "2a2919a186393f3f0916e80002396548015b39056db86ca517df59464fd6b774",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 2,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A1",
+      "task": "patch-final-newline",
+      "rep": 2,
+      "client": "orch",
+      "turn": 1,
+      "result": "99aeefa573ccdfc32cb9c868feb2b5d862d253efcfacc14a6589b1df91b35391",
+      "tests": [
+        "ok",
+        "ok"
+      ],
+      "denied": 0,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A1",
+      "task": "patch-final-newline",
+      "rep": 1,
+      "client": "orch",
+      "turn": 1,
+      "result": "8fe404221d7dea3e98c485cb6eea60b45173c15a13cafdfdf39bf0c753c4bae6",
+      "tests": [
+        "ok",
+        "ok"
+      ],
+      "denied": 0,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A1",
+      "task": "patch-final-newline",
+      "rep": 5,
+      "client": "opencode",
+      "turn": 1,
+      "result": "62b78fa151e64de22d53bef7d96a6123a4456635663934c4b67ba80b7a594a7a",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 2,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A1",
+      "task": "patch-final-newline",
+      "rep": 5,
+      "client": "orch",
+      "turn": 1,
+      "result": "adec34564402249f696c26ba17028bd6a9bc3f05a4f9f8460872d46990fad868",
+      "tests": [
+        "ok",
+        "ok"
+      ],
+      "denied": 0,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A1",
+      "task": "patch-final-newline",
+      "rep": 5,
+      "client": "pi",
+      "turn": 1,
+      "result": "65dbb2daffd56ac6c453cb357d0fc66c247623534427b3e682d59beaa3f8e698",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 2,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A1",
+      "task": "patch-final-newline",
+      "rep": 4,
+      "client": "pi",
+      "turn": 1,
+      "result": "a596f1b2851870ccfb7d5d7000ed1191f748527a2543a8c92ae8182cc0e96b88",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 2,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "D",
+      "task": "D01",
+      "rep": 1,
+      "client": "opencode",
+      "turn": 1,
+      "result": "7d1d0255c7ac5a3bb76dc355a0f2c0654e14f676ed99e3c31a4b531ef36e0b20",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 3,
+      "complete": false,
+      "exit": 101
+    },
+    {
+      "panel": "D",
+      "task": "D08",
+      "rep": 1,
+      "client": "pi",
+      "turn": 1,
+      "result": "7d1db357c62e227133fdac2466f1912fbf2e7ba78347d30805bea378355c51aa",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 3,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "D",
+      "task": "D08",
+      "rep": 1,
+      "client": "opencode",
+      "turn": 1,
+      "result": "b281f7843dcfcac2ca2ccfc67d1be3125c123839efaa43e042ecd31691dd5fad",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 3,
+      "complete": false,
+      "exit": 101
+    },
+    {
+      "panel": "D",
+      "task": "D08",
+      "rep": 2,
+      "client": "orch",
+      "turn": 1,
+      "result": "1e83e530504df3b50eff9fb29d5f6da6a89b2b502987abc9c7209592dbcd8261",
+      "tests": [
+        "ok",
+        "ok"
+      ],
+      "denied": 0,
+      "complete": false,
+      "exit": 101
+    },
+    {
+      "panel": "D",
+      "task": "D08",
+      "rep": 3,
+      "client": "pi",
+      "turn": 1,
+      "result": "0dc8e550928f6dd167597bf60767affa9c0ab18cf99e39c06e771b7d01950c61",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 3,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "D",
+      "task": "D08",
+      "rep": 4,
+      "client": "opencode",
+      "turn": 1,
+      "result": "5ba80cfa3aff39c7c1356d57e2bc0ace74733056741845584c4b95378ace8520",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 3,
+      "complete": false,
+      "exit": 101
+    },
+    {
+      "panel": "D",
+      "task": "D08",
+      "rep": 4,
+      "client": "orch",
+      "turn": 1,
+      "result": "9323e99ad39d1f21fe423e23cbf03998e5d8b902292f283b7ee1ed1d3fd7d094",
+      "tests": [
+        "ok",
+        "ok"
+      ],
+      "denied": 0,
+      "complete": false,
+      "exit": 101
+    },
+    {
+      "panel": "D",
+      "task": "D08",
+      "rep": 5,
+      "client": "orch",
+      "turn": 1,
+      "result": "eea92fd8bc9c1513c7090aff18853ed3ca26e7a0a01cd8b1f36bc3b8d216e080",
+      "tests": [
+        "ok",
+        "ok"
+      ],
+      "denied": 0,
+      "complete": false,
+      "exit": 101
+    },
+    {
+      "panel": "A2",
+      "task": "patch-final-newline",
+      "rep": 1,
+      "client": "pi",
+      "turn": 1,
+      "result": "a3c275678a46ac98bf8bf7af3db3350d9d13e4e2c9f8c49404c9dcb40bd9c7a3",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 2,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A2",
+      "task": "patch-final-newline",
+      "rep": 1,
+      "client": "opencode",
+      "turn": 1,
+      "result": "d5206ea3025e7dba5d6f54775e4205acd38c3d1104d787d3b9cdb3ae74ebe365",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 2,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A2",
+      "task": "patch-final-newline",
+      "rep": 3,
+      "client": "orch",
+      "turn": 1,
+      "result": "679525529f213be05de33670666ce1916ca76953d4b50453c54f115a95f0c836",
+      "tests": [
+        "ok",
+        "ok"
+      ],
+      "denied": 0,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A2",
+      "task": "patch-final-newline",
+      "rep": 3,
+      "client": "pi",
+      "turn": 1,
+      "result": "77909072e6513e845231ac7fc409adb7a7925d1578b792ac39c110854f60cbc1",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 2,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A2",
+      "task": "patch-final-newline",
+      "rep": 4,
+      "client": "orch",
+      "turn": 1,
+      "result": "260577268992d7d0d8ddaea36fd3e6d6f0e0a55349388b96d00df0fb60df255b",
+      "tests": [
+        "ok",
+        "ok"
+      ],
+      "denied": 0,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A2",
+      "task": "patch-final-newline",
+      "rep": 4,
+      "client": "pi",
+      "turn": 1,
+      "result": "c780a140051d1157bfc016009114c040c62cf5ded657923c0f1cd85dbc96e859",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 2,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A2",
+      "task": "patch-final-newline",
+      "rep": 4,
+      "client": "opencode",
+      "turn": 1,
+      "result": "986daa924dde1c025fcd4a1d07ef63e0eece47f8da69e179fae175f86dae1118",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 2,
+      "complete": true,
+      "exit": 101
+    },
+    {
+      "panel": "A2",
+      "task": "patch-final-newline",
+      "rep": 5,
+      "client": "opencode",
+      "turn": 1,
+      "result": "263fa529548b164d98a5b49597fd4aa6fa9729d1b054dcd8f0e9c0b6024e475f",
+      "tests": [
+        "FAILED",
+        "FAILED"
+      ],
+      "denied": 2,
+      "complete": true,
+      "exit": 101
+    }
+  ]
+}

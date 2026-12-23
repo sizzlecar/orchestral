@@ -67,6 +67,8 @@ python3 -B "$suite/agents/turn_budget_replay.py" "$settings" "$original_config" 
 
 需要 Node、Pi、OpenCode、本机支持的 sandbox-exec 及独立的无敏感数据环境。传入真实的 CLI 可执行文件。示例兼容性试跑使用 Pi 1.11.0 和 OpenCode 1.19.6。程序调用三个 CLI 的 `--version` 并记录入口文件摘要。缓存首次安装所需依赖时不要开放评测工作区。
 
+在 macOS 上，Orch 的工具沙箱可创建伪终端。Pi 和 OpenCode 使用相同的外层评测配置，允许向 `/dev/ptmx` 和新出现的数字编号 `/dev/ttys*` 写数据。生成配置时已存在的编号终端单独拒绝写入。该快照无法判断随后新建终端的所有者，应在专用评测环境中串行运行，避免同时开启无关终端。网络、监听和普通文件的写入规则不变。可用 `python3 -B -m unittest test_meter.MeterTest.test_peer_can_use_a_new_pty_but_cannot_write_an_existing_one_or_bind` 在 agents 目录检查。旧沙箱采集的受影响结果单列，不与新配置合并。
+
 ```bash
 umask 077
 python3 -B "$suite/agents/native.py" configure "$trial/clients" \

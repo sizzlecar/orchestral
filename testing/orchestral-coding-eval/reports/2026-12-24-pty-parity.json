@@ -1,0 +1,133 @@
+{
+  "scope": "Offline same Rust test binary under both macOS peer profiles. No model, client or task credit.",
+  "tests": [
+    "pty_process::tests::closed_output_keeps_waiting_for_the_child_until_the_observation_deadline",
+    "pty_process::tests::create_write_read_and_close_are_bounded_by_the_owning_run",
+    "pty_process::tests::one_thousand_pty_read_cancellations_leave_no_read_handle_and_have_subsecond_p99"
+  ],
+  "binary": "dfc10af4c8489c17d04339be0fc38ea062fe08ee11b9d320d9be19e6e3964d55",
+  "previous": "e0d43412a6026d418250cadd1d12b21c9ed4acb4e2e5f310af93ef9446f09151",
+  "candidate": "adbb174b2cc751c83f431334526eb2f3fcacafd4713aa819741fb571984c9865",
+  "rows": [
+    {
+      "pass_flags": [
+        false,
+        false,
+        false
+      ],
+      "denied": 3,
+      "exit": 101,
+      "trial": 1,
+      "arm": "previous",
+      "log": "26d7922efb5b4d6bd3fb6fbc32c6d6fb1ede6790392cdefe9fb1e9edf9c90e7d"
+    },
+    {
+      "pass_flags": [
+        true,
+        true,
+        true
+      ],
+      "denied": 0,
+      "exit": 0,
+      "trial": 1,
+      "arm": "candidate",
+      "log": "fb9a05b0cb5eced34471fcf6678e836097018f704aa5138ef84d639200635ef9"
+    },
+    {
+      "pass_flags": [
+        true,
+        true,
+        true
+      ],
+      "denied": 0,
+      "exit": 0,
+      "trial": 2,
+      "arm": "candidate",
+      "log": "210d17047d741cad0f56ffe7d4da6bc6736e024f8de9bcef12610a795384d8da"
+    },
+    {
+      "pass_flags": [
+        false,
+        false,
+        false
+      ],
+      "denied": 3,
+      "exit": 101,
+      "trial": 2,
+      "arm": "previous",
+      "log": "529eec9817dd58b2d9783f883e5fe5f459f4fb8378127e6845f25deb40179cc7"
+    },
+    {
+      "pass_flags": [
+        false,
+        false,
+        false
+      ],
+      "denied": 3,
+      "exit": 101,
+      "trial": 3,
+      "arm": "previous",
+      "log": "fe58979aca6839b17b0545d3ba8610b6b3ceeef666da81a55a52d7f1bafc0a68"
+    },
+    {
+      "pass_flags": [
+        true,
+        true,
+        true
+      ],
+      "denied": 0,
+      "exit": 0,
+      "trial": 3,
+      "arm": "candidate",
+      "log": "a3a01b211eb3def3b223195c22a069e565ef318963e8f6b26db5bf7dc792a3a4"
+    },
+    {
+      "pass_flags": [
+        true,
+        true,
+        true
+      ],
+      "denied": 0,
+      "exit": 0,
+      "trial": 4,
+      "arm": "candidate",
+      "log": "a94039acbbd2881c33764e5476f90ffeb4a4e1dd0503403364e462d11b6fa6a2"
+    },
+    {
+      "pass_flags": [
+        false,
+        false,
+        false
+      ],
+      "denied": 3,
+      "exit": 101,
+      "trial": 4,
+      "arm": "previous",
+      "log": "b35d77bbb9372f0189568ef45756732bd09570a3afe24ed42527ae6b21d9964f"
+    },
+    {
+      "pass_flags": [
+        false,
+        false,
+        false
+      ],
+      "denied": 3,
+      "exit": 101,
+      "trial": 5,
+      "arm": "previous",
+      "log": "3adc2d74f9c39821f6f10c04be15a704249b7b4877e3cf40890d597ae93b4ad1"
+    },
+    {
+      "pass_flags": [
+        true,
+        true,
+        true
+      ],
+      "denied": 0,
+      "exit": 0,
+      "trial": 5,
+      "arm": "candidate",
+      "log": "08fe26e7a4439f9fa03edbdbe2c6c35eca62f0906f69e0ffac62f3b597400dc3"
+    }
+  ]
+}
