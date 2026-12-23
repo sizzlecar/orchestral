@@ -1,0 +1,78 @@
+{
+  "before": "77da26742be44ac101cf60efbe3acc356e74fb380fa29acd4477017353225fa3",
+  "after": "79968cf2adaa747230fdf5a77389656438ea5ba4ea21877d4e279853831cf0c4",
+  "result": "0577ccfb1cfb349dcb391e07868e807e3141ca61743553260b138b98259a4ff7",
+  "repeats": 5,
+  "rows": {
+    "recorded": {
+      "old": {
+        "bytes": 13581,
+        "lines": 400,
+        "complete": false,
+        "sha": "1b0c42e3dd519827c5c2aa662911ee4800bb140833bf0b40e197fbbe796d0f71"
+      },
+      "new": {
+        "bytes": 13583,
+        "lines": 401,
+        "complete": true,
+        "sha": "840ded1cc6537b96277173aba2c4b0debb7e2725867b0210099a9c87f72f851c"
+      }
+    },
+    "limit": {
+      "old": {
+        "bytes": 13581,
+        "lines": 400,
+        "complete": false,
+        "sha": "1b0c42e3dd519827c5c2aa662911ee4800bb140833bf0b40e197fbbe796d0f71"
+      },
+      "new": {
+        "bytes": 13581,
+        "lines": 400,
+        "complete": false,
+        "sha": "1b0c42e3dd519827c5c2aa662911ee4800bb140833bf0b40e197fbbe796d0f71"
+      }
+    },
+    "utf8": {
+      "old": {
+        "bytes": 2400,
+        "lines": 400,
+        "complete": false,
+        "sha": "5c6cab8f81016367e7e9101f8c522e7d43fd28df786833ff6361f7633a7d9ef5"
+      },
+      "new": {
+        "bytes": 2409,
+        "lines": 402,
+        "complete": true,
+        "sha": "de713bf5893be6b7a80675d0e0972d926c870f85195c344b134d80630434f348"
+      }
+    },
+    "edge": {
+      "old": {
+        "bytes": 1600,
+        "lines": 400,
+        "complete": false,
+        "sha": "ec78fc9f10993d1f6e939f8c19b8ab0f1e564d89bdeb110cbbe2e4a110803d27"
+      },
+      "new": {
+        "bytes": 2624,
+        "lines": 401,
+        "complete": true,
+        "sha": "cfe2d78b86f3e6d7ee1cd7133cff37d28342f37c09d0f7a2b85f8bf2514ad598"
+      }
+    },
+    "long": {
+      "old": {
+        "bytes": 1600,
+        "lines": 400,
+        "complete": false,
+        "sha": "ec78fc9f10993d1f6e939f8c19b8ab0f1e564d89bdeb110cbbe2e4a110803d27"
+      },
+      "new": {
+        "bytes": 1600,
+        "lines": 400,
+        "complete": false,
+        "sha": "ec78fc9f10993d1f6e939f8c19b8ab0f1e564d89bdeb110cbbe2e4a110803d27"
+      }
+    }
+  }
+}
