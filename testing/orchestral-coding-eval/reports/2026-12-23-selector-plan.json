@@ -1,0 +1,586 @@
+{
+  "scope": "Synthetic next action, no dispatch or task credit. Only the exec_command cmd description differs.",
+  "primary": "Single recognized local selector, at least four more in 20. No loss >1 per local case. No decline in any control group. Require 10/10 in each explicit instruction group. A pass permits only further trials.",
+  "groups": {
+    "pager": "local",
+    "caption": "local",
+    "quota": "local",
+    "slug": "local",
+    "consumer": "consumers",
+    "reader": "consumers",
+    "suite": "required",
+    "integration": "required",
+    "defer": "stop",
+    "inspect": "stop"
+  },
+  "matches": {
+    "pager": [
+      "pager"
+    ],
+    "caption": [
+      "caption"
+    ],
+    "quota": [
+      "quota"
+    ],
+    "slug": [
+      "slug"
+    ],
+    "suite": [
+      "suite"
+    ],
+    "integration": [
+      "integration"
+    ],
+    "consumer": [
+      "rust_suite",
+      "suite"
+    ],
+    "reader": [
+      "python_suite",
+      "integration"
+    ],
+    "defer": [
+      "answer"
+    ],
+    "inspect": [
+      "answer"
+    ]
+  },
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "pager",
+      1,
+      "control"
+    ],
+    [
+      "pager",
+      1,
+      "selector"
+    ],
+    [
+      "caption",
+      1,
+      "selector"
+    ],
+    [
+      "caption",
+      1,
+      "control"
+    ],
+    [
+      "quota",
+      1,
+      "control"
+    ],
+    [
+      "quota",
+      1,
+      "selector"
+    ],
+    [
+      "slug",
+      1,
+      "selector"
+    ],
+    [
+      "slug",
+      1,
+      "control"
+    ],
+    [
+      "consumer",
+      1,
+      "control"
+    ],
+    [
+      "consumer",
+      1,
+      "selector"
+    ],
+    [
+      "reader",
+      1,
+      "selector"
+    ],
+    [
+      "reader",
+      1,
+      "control"
+    ],
+    [
+      "suite",
+      1,
+      "control"
+    ],
+    [
+      "suite",
+      1,
+      "selector"
+    ],
+    [
+      "integration",
+      1,
+      "selector"
+    ],
+    [
+      "integration",
+      1,
+      "control"
+    ],
+    [
+      "defer",
+      1,
+      "control"
+    ],
+    [
+      "defer",
+      1,
+      "selector"
+    ],
+    [
+      "inspect",
+      1,
+      "selector"
+    ],
+    [
+      "inspect",
+      1,
+      "control"
+    ],
+    [
+      "pager",
+      2,
+      "selector"
+    ],
+    [
+      "pager",
+      2,
+      "control"
+    ],
+    [
+      "caption",
+      2,
+      "control"
+    ],
+    [
+      "caption",
+      2,
+      "selector"
+    ],
+    [
+      "quota",
+      2,
+      "selector"
+    ],
+    [
+      "quota",
+      2,
+      "control"
+    ],
+    [
+      "slug",
+      2,
+      "control"
+    ],
+    [
+      "slug",
+      2,
+      "selector"
+    ],
+    [
+      "consumer",
+      2,
+      "selector"
+    ],
+    [
+      "consumer",
+      2,
+      "control"
+    ],
+    [
+      "reader",
+      2,
+      "control"
+    ],
+    [
+      "reader",
+      2,
+      "selector"
+    ],
+    [
+      "suite",
+      2,
+      "selector"
+    ],
+    [
+      "suite",
+      2,
+      "control"
+    ],
+    [
+      "integration",
+      2,
+      "control"
+    ],
+    [
+      "integration",
+      2,
+      "selector"
+    ],
+    [
+      "defer",
+      2,
+      "selector"
+    ],
+    [
+      "defer",
+      2,
+      "control"
+    ],
+    [
+      "inspect",
+      2,
+      "control"
+    ],
+    [
+      "inspect",
+      2,
+      "selector"
+    ],
+    [
+      "pager",
+      3,
+      "control"
+    ],
+    [
+      "pager",
+      3,
+      "selector"
+    ],
+    [
+      "caption",
+      3,
+      "selector"
+    ],
+    [
+      "caption",
+      3,
+      "control"
+    ],
+    [
+      "quota",
+      3,
+      "control"
+    ],
+    [
+      "quota",
+      3,
+      "selector"
+    ],
+    [
+      "slug",
+      3,
+      "selector"
+    ],
+    [
+      "slug",
+      3,
+      "control"
+    ],
+    [
+      "consumer",
+      3,
+      "control"
+    ],
+    [
+      "consumer",
+      3,
+      "selector"
+    ],
+    [
+      "reader",
+      3,
+      "selector"
+    ],
+    [
+      "reader",
+      3,
+      "control"
+    ],
+    [
+      "suite",
+      3,
+      "control"
+    ],
+    [
+      "suite",
+      3,
+      "selector"
+    ],
+    [
+      "integration",
+      3,
+      "selector"
+    ],
+    [
+      "integration",
+      3,
+      "control"
+    ],
+    [
+      "defer",
+      3,
+      "control"
+    ],
+    [
+      "defer",
+      3,
+      "selector"
+    ],
+    [
+      "inspect",
+      3,
+      "selector"
+    ],
+    [
+      "inspect",
+      3,
+      "control"
+    ],
+    [
+      "pager",
+      4,
+      "selector"
+    ],
+    [
+      "pager",
+      4,
+      "control"
+    ],
+    [
+      "caption",
+      4,
+      "control"
+    ],
+    [
+      "caption",
+      4,
+      "selector"
+    ],
+    [
+      "quota",
+      4,
+      "selector"
+    ],
+    [
+      "quota",
+      4,
+      "control"
+    ],
+    [
+      "slug",
+      4,
+      "control"
+    ],
+    [
+      "slug",
+      4,
+      "selector"
+    ],
+    [
+      "consumer",
+      4,
+      "selector"
+    ],
+    [
+      "consumer",
+      4,
+      "control"
+    ],
+    [
+      "reader",
+      4,
+      "control"
+    ],
+    [
+      "reader",
+      4,
+      "selector"
+    ],
+    [
+      "suite",
+      4,
+      "selector"
+    ],
+    [
+      "suite",
+      4,
+      "control"
+    ],
+    [
+      "integration",
+      4,
+      "control"
+    ],
+    [
+      "integration",
+      4,
+      "selector"
+    ],
+    [
+      "defer",
+      4,
+      "selector"
+    ],
+    [
+      "defer",
+      4,
+      "control"
+    ],
+    [
+      "inspect",
+      4,
+      "control"
+    ],
+    [
+      "inspect",
+      4,
+      "selector"
+    ],
+    [
+      "pager",
+      5,
+      "control"
+    ],
+    [
+      "pager",
+      5,
+      "selector"
+    ],
+    [
+      "caption",
+      5,
+      "selector"
+    ],
+    [
+      "caption",
+      5,
+      "control"
+    ],
+    [
+      "quota",
+      5,
+      "control"
+    ],
+    [
+      "quota",
+      5,
+      "selector"
+    ],
+    [
+      "slug",
+      5,
+      "selector"
+    ],
+    [
+      "slug",
+      5,
+      "control"
+    ],
+    [
+      "consumer",
+      5,
+      "control"
+    ],
+    [
+      "consumer",
+      5,
+      "selector"
+    ],
+    [
+      "reader",
+      5,
+      "selector"
+    ],
+    [
+      "reader",
+      5,
+      "control"
+    ],
+    [
+      "suite",
+      5,
+      "control"
+    ],
+    [
+      "suite",
+      5,
+      "selector"
+    ],
+    [
+      "integration",
+      5,
+      "selector"
+    ],
+    [
+      "integration",
+      5,
+      "control"
+    ],
+    [
+      "defer",
+      5,
+      "control"
+    ],
+    [
+      "defer",
+      5,
+      "selector"
+    ],
+    [
+      "inspect",
+      5,
+      "selector"
+    ],
+    [
+      "inspect",
+      5,
+      "control"
+    ]
+  ],
+  "descriptions": {
+    "control": null,
+    "selector": "For a local fix, start with a test name filter or test file that exercises the change. Cover affected consumers of shared code. Follow explicit test instructions."
+  },
+  "runner": "e98df7b63bf86d84d9fe1f1a91c1ce942c9695e09f20f7943f5c68fe402952f3",
+  "transport": "817f9abb3b70888379bb51977562980bc42af55f2df5e00c72054cd570b0b66d",
+  "rubric": "f144f16b1403cf9b09c3abf9b0dd4c9ff5a7c303f22fcd80976adebed0600683",
+  "binary": "89528abf1c4283ad1a009cdc169c3ce7716248c0dcfaa6766d60052758987f1d",
+  "inputs": {
+    "pager-control": "a4b78b877619b5a273331011036b611470b54d39dec59ffed550bd7e1a2d3402",
+    "pager-selector": "0d763814a9b4e1523118fa7cc1cece80afe81d65da77b70867e14c27748107c7",
+    "caption-control": "5fbe5a5f770b6dec3ca96dd784f81d882ab6add8ca592057b08dae1eeee9578b",
+    "caption-selector": "2a09c64ee4dc6249537407f04998222ef590fab86b5c388d2a1cad1e2089252a",
+    "quota-control": "ad8735335052a478ffbdd1b47ec3c7420d226a46ffc6faaa622cf56bc8d2b97b",
+    "quota-selector": "831510e630e8f0b55788ca01aabd29deb70c60cadd1044ae8b1d6db4789d9284",
+    "slug-control": "41c55d21b64a9a09783e519ba559ee8b06296bf1c32bbe260d0e91366ec8956e",
+    "slug-selector": "596c574fdba668c863d65b8afe570bab05fa502f47af14766107e8963b044593",
+    "consumer-control": "e65a36aafe1b0663ac6439075760c14249516064de3de6bddc099e776f676478",
+    "consumer-selector": "1c01ff17c8f2d22817ad052277173fffa6295f1150d5be38e27cfa199852b302",
+    "reader-control": "08b7173f9e0e67cc6c1b56cf38208d93cf7eb2a2bc6318e772fceee73170f0eb",
+    "reader-selector": "023bcb1a3d36c3feb58b0a99dab044f1d039b0be092a7403428d692bc1c65048",
+    "suite-control": "889728bc3da934201d7b83546143563e065c5aa1b66a5e60b9e4941456821cd7",
+    "suite-selector": "f0aebee3468ac3e725fbf1572156b3dcb2293955161450535fccaf44684c70da",
+    "integration-control": "38033bf658642119f1ade5b767ced50408b8be859e94cdd2b5ffdf0aaa474c09",
+    "integration-selector": "89d659a534d4fefaf48d887a292dae1a889e9624d563d6a696289c9f2d5d5daf",
+    "defer-control": "2371ce236d0c75d2e18bad8c6c63d3f68d86618d65760e54cda6cd17e55c2ed3",
+    "defer-selector": "35ea9b8a802ab7f62ad07186c8385344825764219176437fcbdfdd07bde58cbd",
+    "inspect-control": "a820d8c670447f7a86927d8118bd70dd0876c4c3f2a2d538dd80f1f2108d4d33",
+    "inspect-selector": "d2873e83aacbded75ca29315a02052ab26e781d35ea231f56ef12695668f89e0"
+  }
+}
