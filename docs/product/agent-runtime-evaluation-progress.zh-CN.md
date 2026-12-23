@@ -1828,3 +1828,9 @@ python3 -B a_argument_costs.py "$root" "$original" "$replacement_root" "$amendme
 **撤回候选。** [C35](../../testing/orchestral-coding-eval/reports/2026-12-23-patch-preview-replays.json) 属于 `b77ddfd`，60/60 和 95 条具名记录都通过。此前 51 份整批更新回放仍有 225 次精确应用和 30 次原样拒绝。回归通过没有替代未通过的实测门槛。已撤回原文提示，保留批次原子性与错误信息不泄露未提交文本的测试。撤回后库代码与 `d26e0d2` 一致，补丁和编辑工具测试 42 项通过、3 项默认忽略，11 份重建样本逐一五轮全部拒绝。重复回放不增加独立样本数。
 
 复算用 `06c5c5a` 中的脚本。在 agents 目录运行 `python -B -m patch_conflicts "$root" "$registration" "$continuation" "$collection" "$rejections" "$fresh_directory"`，后两个输入报告为 D 组采集索引和目录拒绝报告。比较两次独立生成的输入和参考摘要，结果一致。用环境变量 `ORCH_COMPLETE_UPDATES` 指向私有 `inputs.json`，执行 `cargo test -p orchestral-runtime --test apply_patch_tool -- replay_complete_update_batches --ignored --nocapture`。单步注册使用同目录的 `baseline` 和 `candidate` 两个二进制与运行设置，由 `python -B -m patch_choice "$settings" "$config" "$fresh_directory"` 重建，不传 `--live` 时只做本地模拟。
+
+### 前台等待与输入标志的独立对照登记
+
+[新登记](../../testing/orchestral-coding-eval/reports/2026-12-23-session-choice-registered.json)沿用原有 12 项决策的判断要求。两端均带模拟工作区环境信息，工具列表从原版 CLI 取出。仅候选系统指令同时说明前台等待、后台短等和三种互斥的输入选择。原 12 项之外，新增打包、终端、后台服务、管道四个场景。未更改启动命令的实现和工具定义。新旧实验不混算。
+
+共 16 项，每组每项五次，合计 160 次单步提议，最多 0.40 美元。短等待历史后的前台命令要求达到 16/20 且净增 4 次以上，默认历史的前台命令至少 9/10。原有终端、后台和管道分别至少 9/10，新增各项至少 4/5。除主指标外各组也不得下降。终端不能附加标准输入标志，后台指定的时长须精确匹配。只观察模型选择，不执行命令。未据此认定整题性能提升。
