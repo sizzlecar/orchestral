@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from meter import Meter, digest, observed, quote, reserve
-from native import cargo_profile, cleanup_receipt, environment, prepare_profile
+from native import cargo_profile, cleanup_receipt, environment, prepare_profile, sandbox
 from score import paired, quantile, stop_receipt, success_rates, summarize, tally
 from session import record_session
 from workspace_trace import events
@@ -46,6 +46,23 @@ class MeterTest(unittest.TestCase):
             {"cached_tokens": 1, "cache_write_tokens_details": {"ttl_12h_tokens": 1}},
         ]:
             self.assertIsNone(quote(MODEL, dict(USAGE, input_tokens_details=detail)))
+
+    def test_peer_profile_permits_outbound_meter_but_not_server_sockets(self):
+        tools = dict.fromkeys(
+            ("pi", "opencode", "rustbin", "node", "rg"), self.root / "bin"
+        )
+        argv = sandbox(
+            ["client"], self.state, self.root, 32123, tools, self.root, self.root
+        )
+        profile = Path(argv[2]).read_text()
+        rules = [s for s in profile.splitlines() if " network" in s]
+        self.assertEqual(
+            rules,
+            [
+                "(deny network*)",
+                '(allow network-outbound (remote ip "localhost:32123"))',
+            ],
+        )
 
     def test_temp_root_never_inherits_outer_git_rules(self):
         (self.root / ".git").mkdir()

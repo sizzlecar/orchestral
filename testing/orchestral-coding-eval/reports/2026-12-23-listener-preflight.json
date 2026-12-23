@@ -1,0 +1,68 @@
+{
+  "scope": "Offline synthetic CLI Cargo test and loopback listener control. No D06 task or benchmark outcome.",
+  "fixture_sha256": "fb61bfe1fdc2c576cf692c43d940831b8974790fa2d31db917f3363cfa94c1ca",
+  "before": {
+    "orch": {
+      "binary_sha256": "9da502883a2ca688fd2a9ff1712633b999b05d8dcb662d11d21aebe5d34c3933",
+      "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+      "denied_loopback_listener": true,
+      "xcrun_warning": false,
+      "dependency_reused": true,
+      "local_requests": 2,
+      "workspace_events": 0,
+      "exit_code": 0
+    },
+    "pi": {
+      "binary_sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+      "denied_loopback_listener": false,
+      "xcrun_warning": false,
+      "dependency_reused": true,
+      "local_requests": 2,
+      "workspace_events": 0,
+      "exit_code": 0
+    },
+    "opencode": {
+      "binary_sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+      "denied_loopback_listener": false,
+      "xcrun_warning": false,
+      "dependency_reused": true,
+      "local_requests": 2,
+      "workspace_events": 0,
+      "exit_code": 0
+    }
+  },
+  "after": {
+    "orch": {
+      "binary_sha256": "9da502883a2ca688fd2a9ff1712633b999b05d8dcb662d11d21aebe5d34c3933",
+      "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+      "denied_loopback_listener": true,
+      "xcrun_warning": false,
+      "dependency_reused": true,
+      "local_requests": 2,
+      "workspace_events": 0,
+      "exit_code": 0
+    },
+    "pi": {
+      "binary_sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+      "denied_loopback_listener": true,
+      "xcrun_warning": false,
+      "dependency_reused": true,
+      "local_requests": 2,
+      "workspace_events": 0,
+      "exit_code": 0
+    },
+    "opencode": {
+      "binary_sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+      "denied_loopback_listener": true,
+      "xcrun_warning": false,
+      "dependency_reused": true,
+      "local_requests": 2,
+      "workspace_events": 0,
+      "exit_code": 0
+    }
+  }
+}

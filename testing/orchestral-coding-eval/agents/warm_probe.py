@@ -1,6 +1,7 @@
-"""Offline preflight. Confirm identical Cargo profiles and cache hits via each native CLI."""
+"""Offline preflight for Cargo caches and the client command network boundary."""
 
 import argparse
+import hashlib
 import http.server
 import json
 import shutil
@@ -16,6 +17,7 @@ from workspace_trace import WorkspaceTrace
 
 def check(args):
     failures = []
+    evidence = {}
     tools = {
         k: Path(v) for k, v in json.loads(args.settings.read_text())["tools"].items()
     }
@@ -39,7 +41,13 @@ def check(args):
             )
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
             (root / "src/lib.rs").write_text(
-                '#[test] fn format(){assert_eq!(itoa::Buffer::new().format(42), "42");}\n'
+                """#[test]
+fn cache_and_listener_policy() {
+    assert_eq!(itoa::Buffer::new().format(42), "42");
+    let result = std::net::TcpListener::bind(("127.0.0.1", 0));
+    assert_eq!(result.unwrap_err().kind(), std::io::ErrorKind::PermissionDenied);
+}
+"""
             )
             env = environment(home, root, tools, tmp)
             if who == "prebuild":
@@ -104,14 +112,30 @@ def check(args):
                     server.shutdown()
                     thread.join()
             row = server.rows[-1] if server.rows else {}
+            details = row.get("details", "")
+            evidence[who] = {
+                "binary_sha256": hashlib.sha256(tools[who].read_bytes()).hexdigest(),
+                "profile_sha256": hashlib.sha256(
+                    (root / "target/cargo-home/config.toml").read_bytes()
+                ).hexdigest(),
+                "denied_loopback_listener": "test cache_and_listener_policy ... ok"
+                in details,
+                "xcrun_warning": "xcrun:" in details,
+                "dependency_reused": lib.stat().st_mtime_ns == stamp
+                and len(list(lib.parent.glob("libitoa*.rlib"))) == 1
+                and "Compiling itoa" not in details,
+                "local_requests": len(server.rows),
+                "workspace_events": len(receipt["events"]),
+                "exit_code": proc.returncode,
+            }
             ok = (
                 proc.returncode == 0
                 and not receipt["events"]
                 and len(server.rows) == 2
                 and row.get("warm")
-                and "xcrun:" not in row.get("details", "")
-                and lib.stat().st_mtime_ns == stamp
-                and len(list(lib.parent.glob("libitoa*.rlib"))) == 1
+                and evidence[who]["denied_loopback_listener"]
+                and not evidence[who]["xcrun_warning"]
+                and evidence[who]["dependency_reused"]
             )
             root.rename(parent / "workspace")
             print(who, "ok" if ok else "failed", flush=True)
@@ -122,6 +146,9 @@ def check(args):
                     proc.stderr[-260:],
                     proc.stdout[-350:],
                 )
+    (args.output / "summary.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    if len({e["profile_sha256"] for e in evidence.values()}) != 1:
+        raise SystemExit("Different client Cargo profiles")
     if failures:
         raise SystemExit("Cargo preflight failed: " + ", ".join(failures))
 

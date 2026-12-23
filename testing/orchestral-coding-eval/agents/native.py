@@ -253,6 +253,8 @@ def environment(home, root, tools, tmp, *, resume=False):
 
 def sandbox(command, home, root, port, tools, tmp, evidence_root):
     # Orch sandboxes its tools internally. The other clients need an external boundary.
+    # Only the Responses meter needs to listen. Granting the client's entire
+    # subprocess tree its own listeners would change the available test surface.
     def paths(items):
         return " ".join(f"(subpath {json.dumps(str(p))})" for p in items)
 
@@ -275,8 +277,6 @@ def sandbox(command, home, root, port, tools, tmp, evidence_root):
 (allow default)
 (deny network*)
 (allow network-outbound (remote ip "localhost:{port}"))
-(allow network-bind (local ip "localhost:*"))
-(allow network-inbound (local ip "localhost:*"))
 (deny file-write*)
 (allow file-write* {paths([root, home, tmp])} (literal "/dev/null") (subpath "/dev/fd"))
 (deny file-read-data {paths([Path.home(), home.parent, evidence_root])})
