@@ -101,3 +101,51 @@ class LogReceiptTests(unittest.TestCase):
             metrics(samples[1:], draws=12)
         with self.assertRaises(ValueError):
             metrics([*samples, samples[0]], draws=12)
+
+    def test_numbered_original_requires_zero_extra_pages(self):
+        from log_diagnosis import FOLLOWUP
+
+        rows = []
+        for order in schedule(FOLLOWUP):
+            rows.append(
+                dict.fromkeys(
+                    (
+                        "passed",
+                        "once",
+                        "single_exit",
+                        "allowed",
+                        "clean",
+                        "delivered",
+                        "evidence",
+                        "exact",
+                        "complete",
+                        "exact_log",
+                    ),
+                    True,
+                )
+                | {
+                    "order": order,
+                    "starts": 1,
+                    "commands": 1,
+                    "timeout": False,
+                    "pages": int(order == ("migration", 1, "orch")),
+                    "ms": 200,
+                    "usage": {
+                        "issues": [],
+                        "uncached": 100,
+                        "usd": 0.01,
+                        "observed": {
+                            "input": 100,
+                            "cached": 0,
+                            "uncached": 100,
+                            "requests": 2,
+                            "output": 5,
+                        },
+                    },
+                }
+            )
+        gates = metrics(rows, draws=12, numbered=True)["gates"]
+        self.assertTrue(gates["all_cases"])
+        self.assertFalse(gates["original_without_pages"])
+        with self.assertRaises(ValueError):
+            metrics(rows, draws=12)

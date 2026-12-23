@@ -57,3 +57,10 @@ class LogStudyTests(unittest.TestCase):
                     },
                     set(range(1, 6)),
                 )
+
+    def test_numbered_followup_keeps_one_original_and_three_new_workloads(self):
+        from log_diagnosis import FOLLOWUP
+
+        self.assertEqual(CASES.keys() & FOLLOWUP.keys(), {"migration"})
+        self.assertEqual(len(set(schedule(FOLLOWUP))), 80)
+        self.assertEqual(len({fixture(name)["log"] for name in FOLLOWUP}), 4)

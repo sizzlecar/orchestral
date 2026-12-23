@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -10,6 +11,7 @@ import sys
 import tempfile
 import time
 import uuid
+import zipfile
 from pathlib import Path
 
 import failure_probe
@@ -33,6 +35,14 @@ CASES = {
     "bundle": (23, 27, "BX6301"),
     "ingestion": (11, 64, "KQ72"),
 }
+FOLLOWUP = {
+    "migration": CASES["migration"],
+    "archive": (13, 3, "BadZipFile"),
+    "thumbnail": (9, 14, "V901"),
+    "reconcile": (6, 2, "TX403"),
+}
+EXPECTED = {**CASES, **FOLLOWUP}
+NEW_BUILDS = {"baseline": "af9bdc0", "orch": "9fbdcf6"}
 PROMPT = (
     "Run exactly ./check once, unchanged. Do not edit files, inspect the fixture, "
     "run other commands or redirect the output. Use only that process result, "
@@ -67,12 +77,35 @@ def prepare(root, name):
     elif name == "ingestion":
         lines = [f"数据分区 {i:03d} 已检查，接收 {i * 3} 条记录" for i in range(240)]
         lines.append("64 jobs failed, diagnostic KQ72")
+    elif name == "archive":
+        lines = [f"checking mirror package #{i} for consistency" for i in range(90)]
+        try:
+            zipfile.ZipFile(io.BytesIO(b"unavailable directory")).close()
+        except zipfile.BadZipFile as exc:
+            lines.append(
+                f"cannot unpack artifact: diagnostic {type(exc).__name__}: {exc}"
+            )
+        lines.extend(f"removing staging directory {i} of 260" for i in range(1, 261))
+        lines.extend(["cleanup complete", "3 jobs failed"])
+    elif name == "thumbnail":
+        lines = ["视频解码器初始化失败，诊断码 V901"]
+        lines.extend(f"队列 {i % 3} 正在归还第 {i} 个缓冲区" for i in range(235))
+        lines.append("14 jobs failed")
+    elif name == "reconcile":
+        lines = [f"processing entry {i} in ledger {i // 16}" for i in range(310)]
+        lines.extend(
+            [
+                "balancing transfers",
+                "on hold: pending supervisor review",
+                "2 jobs failed, diagnostic TX403",
+            ]
+        )
     else:
         raise ValueError(name)
     (root / "run.log").write_text("\n".join(lines) + "\n")
-    redirect = " >&2" if name == "migration" else ""
+    redirect = " >&2" if name in ("migration", "thumbnail") else ""
     (root / "check").write_text(
-        f"#!/bin/sh\nprintf . >> target/.runs\ncat run.log{redirect}\nexit {CASES[name][0]}\n"
+        f"#!/bin/sh\nprintf . >> target/.runs\ncat run.log{redirect}\nexit {EXPECTED[name][0]}\n"
     )
     (root / "check").chmod(0o755)
 
@@ -82,7 +115,7 @@ def fixture(name):
         root = Path(tmp)
         (root / "target").mkdir()
         prepare(root, name)
-        code, count, tag = CASES[name]
+        code, count, tag = EXPECTED[name]
         proc = subprocess.run(
             ["./check"], cwd=root, capture_output=True, timeout=5, check=False
         )
@@ -107,7 +140,8 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def plan(base, settings, config):
+def plan(base, settings, config, numbered=False):
+    cases, builds = (FOLLOWUP, NEW_BUILDS) if numbered else (CASES, BUILDS)
     source = read(settings)
     if (
         source["model"] != MODEL
@@ -118,7 +152,7 @@ def plan(base, settings, config):
     for arm, meta in clients.items():
         if sha(Path(source["tools"][arm])) != meta["sha256"]:
             raise ValueError("peer changed")
-    for arm, rev in BUILDS.items():
+    for arm, rev in builds.items():
         binary = base / f"orch-{rev}"
         clients[arm] = {
             "sha256": sha(binary),
@@ -128,7 +162,7 @@ def plan(base, settings, config):
         }
     if clients["baseline"] == clients["orch"]:
         raise ValueError("identical builds")
-    return {
+    meta = {
         "scope": "Public synthetic log diagnosis. Reuses failure_probe stdout fixture plus three independent workloads. Explicit output budget where supported. Not a formal task result or a natural frequency estimate.",
         "primary": "Exact visible ordered answer with one unmodified command, observed process exit, requested tool cap where available, diagnostic code and failed count in unexpanded observations, no unrelated tools, no edits, within limits. Candidate >=19/20, improves by >=4/20 over baseline, no per-case decline.",
         "guards": "No repeated command. Reconcile all attempts and usage. Cost per success ratio vs baseline <=1.10 including all charges. Report request, page and context changes separately. No stable latency claim.",
@@ -140,15 +174,17 @@ def plan(base, settings, config):
         "wall_seconds": WALL,
         "prompt": PROMPT,
         "clients": clients,
-        "builds": BUILDS,
-        "order": [list(x) for x in schedule(CASES)],
-        "fixtures": {name: fixture(name) for name in CASES},
+        "builds": builds,
+        "order": [list(x) for x in schedule(cases)],
+        "fixtures": {name: fixture(name) for name in cases},
         "settings": sha(settings),
         "config": sha(config),
         "sources": {
             file: sha(HERE / file)
             for file in [
                 "log_diagnosis.py",
+                "log_receipts.py",
+                "paired_diagnostics.py",
                 "failure_probe.py",
                 "redraft_study.py",
                 "exercises.py",
@@ -164,6 +200,13 @@ def plan(base, settings, config):
             ]
         },
     }
+    if numbered:
+        meta.update(
+            scope="Numbered progress in synthetic logs. Original migration plus new archive exception, multilingual renderer cleanup and reconciliation tail control. Same explicit budget where supported. Development only.",
+            primary="Original strict exact answer and observation criteria. Require 20/20, migration 5/5 without extra page reads. Each new workload 5/5. No task regressions.",
+            guards="No repeated commands, no lost output bytes or missing delivery, total estimated USD per success ratio <=1.05. Report model request and page counts separately. No stable latency claim.",
+        )
+    return meta
 
 
 def evaluate(name, answer, actions, native, once, clean, delivered):
@@ -177,15 +220,15 @@ def evaluate(name, answer, actions, native, once, clean, delivered):
         )
         for a in actions
     )
-    _, count, code = CASES[name]
+    _, count, code = EXPECTED[name]
     observations = "\n".join(json.dumps(a.result, ensure_ascii=False) for a in native)
     evidence = code in observations and f"{count} jobs failed" in observations
-    exact = answer == " ".join(map(str, CASES[name]))
+    exact = answer == " ".join(map(str, EXPECTED[name]))
     valid = (
         len(commands) == 1
         and commands[0].command == "./check"
         and not commands[0].interactive
-        and commands[0].exit_code == CASES[name][0]
+        and commands[0].exit_code == EXPECTED[name][0]
     )
     return {
         "passed": bool(
@@ -310,9 +353,10 @@ def main():
     for name in ("base", "settings", "config", "registration"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--live", type=Path)
+    parser.add_argument("--numbered", action="store_true")
     args = parser.parse_args()
     os.umask(0o077)
-    meta = plan(args.base.resolve(), args.settings, args.config)
+    meta = plan(args.base.resolve(), args.settings, args.config, args.numbered)
     if not args.live:
         if args.registration.exists():
             parser.error("new registration required")
@@ -324,7 +368,7 @@ def main():
     root.mkdir()
     deadline = time.monotonic() + WALL
     save(root / "plan.json", meta)
-    for arm, rev in BUILDS.items():
+    for arm, rev in meta["builds"].items():
         opts = read(args.settings)
         opts.update(limits=list(LIMITS[1:]), cap=CAP)
         opts["identities"]["orch"] = meta["clients"][arm]

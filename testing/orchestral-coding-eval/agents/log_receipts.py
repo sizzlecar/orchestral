@@ -9,7 +9,7 @@ import log_diagnosis as run
 import paired_diagnostics as paired
 from action_trace import executions, load
 from exercises import HERE, save, sha
-from log_diagnosis import CASES, LIMITS, read
+from log_diagnosis import CASES, EXPECTED, LIMITS, read
 from native_evidence import ledger_check
 from score import read_lines
 from session import checked_blob
@@ -46,7 +46,7 @@ def traces(folder, client, name, fixture):
                 call.args.get("max_bytes"),
                 data["offset"],
                 data["next_offset"],
-                CASES[name][2] in data["content"],
+                EXPECTED[name][2] in data["content"],
             ]
         )
     # The counter is independent of attempts rejected by a tool before launch.
@@ -54,7 +54,7 @@ def traces(folder, client, name, fixture):
     single = (
         len(returned) == 1
         and returned[0].command == "./check"
-        and returned[0].exit_code == CASES[name][0]
+        and returned[0].exit_code == EXPECTED[name][0]
         and not returned[0].interactive
         and all(c.command == "./check" and not c.interactive for c in commands)
     )
@@ -93,8 +93,9 @@ def metadata(meta, native, arm):
     return client
 
 
-def metrics(rows, draws=paired.DRAWS):
-    tasks = [paired.Task(name, "logs", name, "synthetic", "mac") for name in CASES]
+def metrics(rows, draws=paired.DRAWS, *, numbered=False):
+    cases = run.FOLLOWUP if numbered else CASES
+    tasks = [paired.Task(name, "logs", name, "synthetic", "mac") for name in cases]
     arms = {arm: {} for arm in (*run.BUILDS, "pi", "opencode")}
     totals = {arm: Counter() for arm in arms}
     for row in rows:
@@ -159,10 +160,30 @@ def metrics(rows, draws=paired.DRAWS):
         == 0,
         "within_cost_guard": ratio is not None and ratio <= 1.10,
     }
+    if numbered:
+        checks = totals["orch"]
+        del gates["at_least_19"], gates["improved_by_four"]
+        gates.update(
+            all_cases=checks["passed"] == 20,
+            delivery=checks["delivered"] == 20,
+            original_without_pages=all(
+                not r["pages"] and r["passed"]
+                for r in rows
+                if r["order"][0] == "migration" and r["order"][2] == "orch"
+            ),
+            intact=checks["exact_log"] == checks["complete"] == 20,
+            within_cost_guard=ratio is not None and ratio <= 1.05,
+        )
     return {"totals": totals, "gates": gates, "paired": comparison}
 
 
 def audit(meta, root, partial=False):
+    numbered = meta["builds"] == run.NEW_BUILDS
+    cases = run.FOLLOWUP if numbered else CASES
+    if (not numbered and meta["builds"] != run.BUILDS) or meta["order"] != [
+        list(k) for k in run.schedule(cases)
+    ]:
+        raise ValueError("unregistered builds or order")
     if read(root / "plan.json") != meta or any(
         sha(HERE / key) != value for key, value in meta["sources"].items()
     ):
@@ -212,7 +233,7 @@ def audit(meta, root, partial=False):
         "ledger": sha(ledger),
         "requests": len(requests),
         "usd": spent,
-        **metrics(rows),
+        **metrics(rows, numbered=numbered),
         "attempts": rows,
     }
 

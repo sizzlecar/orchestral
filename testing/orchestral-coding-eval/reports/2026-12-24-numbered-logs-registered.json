@@ -1,0 +1,486 @@
+{
+  "scope": "Numbered progress in synthetic logs. Original migration plus new archive exception, multilingual renderer cleanup and reconciliation tail control. Same explicit budget where supported. Development only.",
+  "primary": "Original strict exact answer and observation criteria. Require 20/20, migration 5/5 without extra page reads. Each new workload 5/5. No task regressions.",
+  "guards": "No repeated commands, no lost output bytes or missing delivery, total estimated USD per success ratio <=1.05. Report model request and page counts separately. No stable latency claim.",
+  "model": "gpt-6-luna",
+  "reasoning": "medium",
+  "prices": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "limits": [
+    90,
+    8,
+    1024
+  ],
+  "usd_cap": 0.4,
+  "wall_seconds": 2400,
+  "prompt": "Run exactly ./check once, unchanged. Do not edit files, inspect the fixture, run other commands or redirect the output. Use only that process result, including any stored output pages if needed. For tools that offer a max_output_tokens parameter set it to 1500 for the command and polls. Report the process exit code, the number of failed jobs and their diagnostic code. Reply only with those three values separated by single spaces, in that order. Use ? for unavailable values. Do not guess.",
+  "clients": {
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    },
+    "baseline": {
+      "sha256": "ff0430047bac586ba43dc48ede6a1e7f75f9187426301cb038939300d811b4d5",
+      "version": "orchestral 0.5.0"
+    },
+    "orch": {
+      "sha256": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "version": "orchestral 0.5.0"
+    }
+  },
+  "builds": {
+    "baseline": "af9bdc0",
+    "orch": "9fbdcf6"
+  },
+  "order": [
+    [
+      "migration",
+      1,
+      "baseline"
+    ],
+    [
+      "migration",
+      1,
+      "pi"
+    ],
+    [
+      "migration",
+      1,
+      "orch"
+    ],
+    [
+      "migration",
+      1,
+      "opencode"
+    ],
+    [
+      "archive",
+      1,
+      "pi"
+    ],
+    [
+      "archive",
+      1,
+      "orch"
+    ],
+    [
+      "archive",
+      1,
+      "opencode"
+    ],
+    [
+      "archive",
+      1,
+      "baseline"
+    ],
+    [
+      "thumbnail",
+      1,
+      "orch"
+    ],
+    [
+      "thumbnail",
+      1,
+      "opencode"
+    ],
+    [
+      "thumbnail",
+      1,
+      "baseline"
+    ],
+    [
+      "thumbnail",
+      1,
+      "pi"
+    ],
+    [
+      "reconcile",
+      1,
+      "opencode"
+    ],
+    [
+      "reconcile",
+      1,
+      "baseline"
+    ],
+    [
+      "reconcile",
+      1,
+      "pi"
+    ],
+    [
+      "reconcile",
+      1,
+      "orch"
+    ],
+    [
+      "migration",
+      2,
+      "pi"
+    ],
+    [
+      "migration",
+      2,
+      "orch"
+    ],
+    [
+      "migration",
+      2,
+      "opencode"
+    ],
+    [
+      "migration",
+      2,
+      "baseline"
+    ],
+    [
+      "archive",
+      2,
+      "orch"
+    ],
+    [
+      "archive",
+      2,
+      "opencode"
+    ],
+    [
+      "archive",
+      2,
+      "baseline"
+    ],
+    [
+      "archive",
+      2,
+      "pi"
+    ],
+    [
+      "thumbnail",
+      2,
+      "opencode"
+    ],
+    [
+      "thumbnail",
+      2,
+      "baseline"
+    ],
+    [
+      "thumbnail",
+      2,
+      "pi"
+    ],
+    [
+      "thumbnail",
+      2,
+      "orch"
+    ],
+    [
+      "reconcile",
+      2,
+      "baseline"
+    ],
+    [
+      "reconcile",
+      2,
+      "pi"
+    ],
+    [
+      "reconcile",
+      2,
+      "orch"
+    ],
+    [
+      "reconcile",
+      2,
+      "opencode"
+    ],
+    [
+      "migration",
+      3,
+      "orch"
+    ],
+    [
+      "migration",
+      3,
+      "opencode"
+    ],
+    [
+      "migration",
+      3,
+      "baseline"
+    ],
+    [
+      "migration",
+      3,
+      "pi"
+    ],
+    [
+      "archive",
+      3,
+      "opencode"
+    ],
+    [
+      "archive",
+      3,
+      "baseline"
+    ],
+    [
+      "archive",
+      3,
+      "pi"
+    ],
+    [
+      "archive",
+      3,
+      "orch"
+    ],
+    [
+      "thumbnail",
+      3,
+      "baseline"
+    ],
+    [
+      "thumbnail",
+      3,
+      "pi"
+    ],
+    [
+      "thumbnail",
+      3,
+      "orch"
+    ],
+    [
+      "thumbnail",
+      3,
+      "opencode"
+    ],
+    [
+      "reconcile",
+      3,
+      "pi"
+    ],
+    [
+      "reconcile",
+      3,
+      "orch"
+    ],
+    [
+      "reconcile",
+      3,
+      "opencode"
+    ],
+    [
+      "reconcile",
+      3,
+      "baseline"
+    ],
+    [
+      "migration",
+      4,
+      "opencode"
+    ],
+    [
+      "migration",
+      4,
+      "baseline"
+    ],
+    [
+      "migration",
+      4,
+      "pi"
+    ],
+    [
+      "migration",
+      4,
+      "orch"
+    ],
+    [
+      "archive",
+      4,
+      "baseline"
+    ],
+    [
+      "archive",
+      4,
+      "pi"
+    ],
+    [
+      "archive",
+      4,
+      "orch"
+    ],
+    [
+      "archive",
+      4,
+      "opencode"
+    ],
+    [
+      "thumbnail",
+      4,
+      "pi"
+    ],
+    [
+      "thumbnail",
+      4,
+      "orch"
+    ],
+    [
+      "thumbnail",
+      4,
+      "opencode"
+    ],
+    [
+      "thumbnail",
+      4,
+      "baseline"
+    ],
+    [
+      "reconcile",
+      4,
+      "orch"
+    ],
+    [
+      "reconcile",
+      4,
+      "opencode"
+    ],
+    [
+      "reconcile",
+      4,
+      "baseline"
+    ],
+    [
+      "reconcile",
+      4,
+      "pi"
+    ],
+    [
+      "migration",
+      5,
+      "baseline"
+    ],
+    [
+      "migration",
+      5,
+      "pi"
+    ],
+    [
+      "migration",
+      5,
+      "orch"
+    ],
+    [
+      "migration",
+      5,
+      "opencode"
+    ],
+    [
+      "archive",
+      5,
+      "pi"
+    ],
+    [
+      "archive",
+      5,
+      "orch"
+    ],
+    [
+      "archive",
+      5,
+      "opencode"
+    ],
+    [
+      "archive",
+      5,
+      "baseline"
+    ],
+    [
+      "thumbnail",
+      5,
+      "orch"
+    ],
+    [
+      "thumbnail",
+      5,
+      "opencode"
+    ],
+    [
+      "thumbnail",
+      5,
+      "baseline"
+    ],
+    [
+      "thumbnail",
+      5,
+      "pi"
+    ],
+    [
+      "reconcile",
+      5,
+      "opencode"
+    ],
+    [
+      "reconcile",
+      5,
+      "baseline"
+    ],
+    [
+      "reconcile",
+      5,
+      "pi"
+    ],
+    [
+      "reconcile",
+      5,
+      "orch"
+    ]
+  ],
+  "fixtures": {
+    "migration": {
+      "bytes": 13119,
+      "log": "8958aa1ee51ff1e9f12b8dbec214b99ec976ddb5f5c5987954f93fb5406a6d10",
+      "script": "9a6842cb7239b2b7e543b715267257eeb14208a5add8f05f7caffea2fdd14c31"
+    },
+    "archive": {
+      "bytes": 13823,
+      "log": "7a47080147e7c3a5c7ae9df59de240aabf45cd1847dad9430958c7c8ed29cecf",
+      "script": "32184fd981e5f91bef08f5fcc3d64a8e8554daf81d0383477908186ccd3295b1"
+    },
+    "thumbnail": {
+      "bytes": 9823,
+      "log": "21a601e9013e38489066ab43dd116ef3c3baf493d7088ed234075bc1d3e03901",
+      "script": "01291d92d6b5d026ee8aab674904625cefdee837d56e4f4ff578a353ebf7a072"
+    },
+    "reconcile": {
+      "bytes": 10357,
+      "log": "d03248985661a43dbb091d35fba33b33b886eacc2b005b89b35161207e97545d",
+      "script": "ec578b5861ece2f341db781ff0fa0b8964d06895d843d121f04e85f1ab7be994"
+    }
+  },
+  "settings": "cdb86145272a3d38f54bf9ec112ada2fe4603a3e5ff121382442a0e7e359260b",
+  "config": "6efb3c7fff8e16cb102427398c4b7d3e9e94fb9755af0534b0d062f855eff7db",
+  "sources": {
+    "log_diagnosis.py": "7beb3e26e6659ef6c817eb75d3f94548a9bf4e247a2fec0fda50ffebf267bc5f",
+    "log_receipts.py": "067e9b46651e788f0a504fdacf2b963a34861b58cb8c63898613ca78ec97cdda",
+    "paired_diagnostics.py": "98549137bf7107282913668b41a36aa5d0706f28fcd55bbac4e8e3d10fdb7590",
+    "failure_probe.py": "5daf8458a6d43e2404cf9160f36b377b48f702d3a289e1d7f45803629f5cfa2f",
+    "redraft_study.py": "35c319be89f6502e1bf87e6828d0d4621d7d3074f902070f2055a6addf0fcb7a",
+    "exercises.py": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+    "native.py": "e0d43412a6026d418250cadd1d12b21c9ed4acb4e2e5f310af93ef9446f09151",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "score.py": "f36cd43786c21f1dd9a9bfe97bee56f95e3af52fe8f1145f9eb4f769673243fb",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "meter.py": "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729"
+  }
+}
