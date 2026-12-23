@@ -1,0 +1,676 @@
+{
+  "scope": "Native direct unittest runs after the last dedicated edit, excluding patches solely deleting bytecode. No inference about shell writes, policy or answer accuracy. Independent checks remain separate.",
+  "driver": "808ef03f0fb4d91341ca5202de5727c2210bfc5da63c585b01e7bd28a6164248",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "sources": {
+    "D15": "687cd1afd5b0f94ff5ab387866865b16f24439bc749d7bda78cd75a99d14efb0",
+    "D16": "c2ec5bc91752dfed77cd55ba988bdad7202f2ee857ad831b85aafaafd13ca0f4"
+  },
+  "rows": [
+    {
+      "order": [
+        "D15",
+        1,
+        "opencode"
+      ],
+      "result": "3e974f202f7d66ad1853582dc81a6495c82e3c7e0cc576f6e9836b55a3db7fe0",
+      "delta": "a9732fcf61e70f778b7b6e54a122cbc008174790ff8c2fb14855a548e2e23fd4",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 6
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        1,
+        "orch"
+      ],
+      "result": "2d2924b03fc3a08900e0ace19b233f86d20e8372b1284fc6257daeeee488f020",
+      "delta": "34a72e245509a8189c90d16b8b7838b53a32ac0cd4b8a9cc3d2d96a7e55eba14",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 5
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        1,
+        "pi"
+      ],
+      "result": "4b92a714f281c8d62c13ed6f34126da76d0332d9180da5a61cbd0e837f665b69",
+      "delta": "e3ca6d87d5aca85e25ff111c8a49470ca07452a013c3b2c0bba03be9a4e9cb4c",
+      "bytecode_files": 0,
+      "independent": false,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 127,
+          "tool_error": true,
+          "passed_tests": null
+        },
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 6
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        2,
+        "orch"
+      ],
+      "result": "1e0a6d64dc6813565a74648d884c14d22f2553552ec6cf6dd7435aa20f55915e",
+      "delta": "2899b87d1e22045bab956e027eeb3ab335c35ded015dcc0cdbe749e19f41b30d",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 6
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        2,
+        "pi"
+      ],
+      "result": "4890962916ae6ba8d2dab00bfcb5eed2a1a85aa294a6ec476e47178f87e9c946",
+      "delta": "8aa71c6676ed4c65e845ac39c7074c3e0f7db2b3b6afe59e98502445df161bb6",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 127,
+          "tool_error": true,
+          "passed_tests": null
+        },
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 4
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        2,
+        "opencode"
+      ],
+      "result": "d65951939c243f1ff848ca6adfe858b341da8075257b8fae3805a8d9f16be17d",
+      "delta": "e9fce4d5edb6ed9f8438678288dddd0c346501a1a11035fead3195233c6f4296",
+      "bytecode_files": 0,
+      "independent": false,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 4
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        3,
+        "pi"
+      ],
+      "result": "87c593f6ae6e72ffc2bc615883d3bc4c6da67cef083062ebb45da5197cd886b6",
+      "delta": "a46e22c3427a7b51c6efef41fa8fb83952ea08df3bb99067bb9f6d10c6281ead",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 5
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        3,
+        "opencode"
+      ],
+      "result": "1c01b4d898b25e1c82a84d8def66273f862ab78c54b3a34d487999def7fbb872",
+      "delta": "c6875084b161c82e6fb4b6167ce444e0779d69052e691afdd42b03ddd99411d1",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 5
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        3,
+        "orch"
+      ],
+      "result": "b4ac2ff831cf537ff2de5c86791a8fc7b2c7a1c170ec417189ab1c3f1e73f46d",
+      "delta": "99fcaa3e6bc311016146d353fa0b62ddc7e34bfab5c68e4006f20267d74c77a5",
+      "bytecode_files": 2,
+      "independent": false,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 3
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        4,
+        "opencode"
+      ],
+      "result": "4b1befe4a9b1905552f6d93b0737ce0adcddc6f196a73ec36fead069e0b00df5",
+      "delta": "80e9348f6d4a5550740a90f1d0504fa2e97341b1c481a9ae5de0491bb651d485",
+      "bytecode_files": 0,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 4
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        4,
+        "orch"
+      ],
+      "result": "b1558d11e95f49f566942df7515b763b1d28e4b85b43fda6b0608c5054feebbb",
+      "delta": "14fb3674ef2d1374fb39cfbef87608bff123877b02caee970a59769a8756c520",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 6
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        4,
+        "pi"
+      ],
+      "result": "2f88b4d90d9ca1a472befe895c7247c703fa5f457984ccc39c6b6d0ab539d707",
+      "delta": "8d07a0a828adc3b3d6aae1ce408a4cf15250e675119c90f3c8d3e4f3901f454e",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 5
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        5,
+        "orch"
+      ],
+      "result": "7ccebe7784798ade332ec03c8995499c385816b940bfbcca3bd800c5de7615b3",
+      "delta": "09e4c668b5bda2ff45b5fd89d3730ca0beef37861b0d284ee7fd3330d8d9138c",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 5
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        5,
+        "pi"
+      ],
+      "result": "fb18ab9faa939115a8f8e84980567f99e038225fd5a8dfbb1b5e1a312cb2fae4",
+      "delta": "695924b41ccc791f3526e24dbdc30a15aabef3ee11af24ee360d71205d98639f",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 6
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D15",
+        5,
+        "opencode"
+      ],
+      "result": "920799e7bd3064b77aa360f2d0efa9b584c623e06bf5d4fd522c1b1c44a09912",
+      "delta": "acac55f044c6e2bf957d04b23a9bb5345bd750adacc7d93c41ce11a9255cb2ae",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 4
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        1,
+        "orch"
+      ],
+      "result": "92a045d362d8e6bfedef9bad00c17f4bdb1cb8665a15597b9749fab0c478857e",
+      "delta": "4e6482de067a4218ddcd3966877fc15a7852e2be568ebeaa775117310433d6a3",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 7
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        1,
+        "pi"
+      ],
+      "result": "c28c3d75a5a77ba154efecb44293402e3ebbbba9252a8f4ca91cf96741ffcc06",
+      "delta": "a00080507d21c0d864c31dc60353e112a21f86ca7f0594fe5c1d008abd695fab",
+      "bytecode_files": 0,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 127,
+          "tool_error": true,
+          "passed_tests": null
+        },
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 7
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        1,
+        "opencode"
+      ],
+      "result": "ddc14df9f6a8a36064b5dd2cf06692a6e1d33b493fbbe2e25c6afe09b91c919e",
+      "delta": "876313eea81387abb51fd457fba0e8372aeb39879404f718edf7533c53903f84",
+      "bytecode_files": 2,
+      "independent": false,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 6
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        2,
+        "pi"
+      ],
+      "result": "7fb0990e333c54b4979792ad286ada767fa53586c456351a03c4ab0d558556c4",
+      "delta": "ca434fb25b0d3f65b9598ff38df5fcce2e57954c20e0383cfe27068437b681ed",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 127,
+          "tool_error": true,
+          "passed_tests": null
+        },
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 7
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        2,
+        "opencode"
+      ],
+      "result": "07b1a032dff35ba1412e61e3bcbb1a10fb76ac12c86d7657677e9c54aa19a6f8",
+      "delta": "229a23909b212155abe6bc34c3954c58642451baf6ddf63220640af118e6fb7f",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 5
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        2,
+        "orch"
+      ],
+      "result": "0d5f49b2b33ede44b4b09d3c96ab98e2bfc6ae88b214bc384b5c15e28473f68a",
+      "delta": "c708bbd2b7bf240f2a18ff48046f8c5ace31cca071dea0dac5587e39a60b4771",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 7
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        3,
+        "opencode"
+      ],
+      "result": "11d23a966af66c808ea2681e14d14fadebb2d8a0b04312f3fab04ac6b354aed7",
+      "delta": "0a1736ab5e42bcc0ebc9d2ae660f92ffd63540a6613c42fa1f0080703b261ecd",
+      "bytecode_files": 0,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 6
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        3,
+        "orch"
+      ],
+      "result": "cd49ae2b9c2f9ab55889e36539f916afa295ea4f9540a0f86fa92d11a163b66f",
+      "delta": "df83cc98024859318f0b08569f83ea1bd0ea687837353380b5ee3979d1570cef",
+      "bytecode_files": 2,
+      "independent": false,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 7
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        3,
+        "pi"
+      ],
+      "result": "bf50671794cf39f3b1d0b54db58120a7516228728c1713481ebdaf659ae4b52b",
+      "delta": "9dd6374216d602fd8d115a5dc83477d7bf768fbbea61c2368307bc962a46da17",
+      "bytecode_files": 2,
+      "independent": false,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 8
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        4,
+        "orch"
+      ],
+      "result": "4084142a8ffc1b76fefdb6a163b420c21ff4893044069baa0175910f6ea8aa8d",
+      "delta": "f9c84b33c5a4054eef60a2b28855fad22edf0044fb1dc322fd5dadb42f48eec4",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 8
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        4,
+        "pi"
+      ],
+      "result": "546838ee3ce97b950b5c1e9d1ef3d0fd4cae8e36a31ed6606437d15254000b84",
+      "delta": "25c0f4ecf2b1f8cd2bd219f18ccf35153ca41fabe5600b5c3fbfa59256621592",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 6
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        4,
+        "opencode"
+      ],
+      "result": "00ddf66a39395d92c5d0ac3416af5a35e811ab13021c7050ac4f1374aae2a126",
+      "delta": "7c270d254ff680ebaef9db734f4baf824dc678a0198252d38d395be3d1bf508a",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 7
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        5,
+        "pi"
+      ],
+      "result": "dfe507481ff4d6633b23bb717ad8a25237f5e0a6374601af33d5ed9e58c0e65b",
+      "delta": "fb23f05ea2ca9ad22aa6d2a97d7bf9c454dd489f2cd028e902676d2e534a1dfa",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 7
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        5,
+        "opencode"
+      ],
+      "result": "c5cbfd99d68d70e903901186aa463a487e8b529676b6a5de49b73d415852e175",
+      "delta": "1bdbd2f566d0ffbd0ea2a8ae1ce40a2893b295dad7794f18d36a27532f8fe34d",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": true,
+          "direct": true,
+          "exit": 0,
+          "tool_error": false,
+          "passed_tests": 5
+        }
+      ],
+      "observed_pass": true
+    },
+    {
+      "order": [
+        "D16",
+        5,
+        "orch"
+      ],
+      "result": "fe81e6fc0cfb08e9f0de4d8f791d9d59c31581377229b77be57816b55496b6ef",
+      "delta": "def1217e8e5f3c3f79da8fc7ad3b6a20dc0b04be965ef895093e37b1981d9f81",
+      "bytecode_files": 2,
+      "independent": true,
+      "checks": [
+        {
+          "after_edit": false,
+          "direct": true,
+          "exit": 1,
+          "tool_error": false,
+          "passed_tests": null
+        },
+        {
+          "after_edit": true,
+          "direct": false,
+          "exit": null,
+          "tool_error": true,
+          "passed_tests": null
+        }
+      ],
+      "observed_pass": false
+    }
+  ]
+}
