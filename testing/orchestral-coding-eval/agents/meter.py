@@ -135,7 +135,13 @@ class Meter(http.server.ThreadingHTTPServer):
         self.exhausted = False
         self.lock = threading.Lock()
         self.closing = threading.Event()
+        # Relative times permit interval unions within this meter lifetime.
+        # Never compare offsets from different servers or infer wall-clock time.
+        self.origin_ns = time.monotonic_ns()
         super().__init__(("127.0.0.1", port), Handler)
+
+    def elapsed_ns(self):
+        return time.monotonic_ns() - self.origin_ns
 
     def success(self):
         return bool(
@@ -185,7 +191,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         with server.lock:
             server.rows.append(row)
             row["index"] = len(server.rows)
-        start = time.monotonic()
+        timing = row["timing_ns"] = {"received": server.elapsed_ns()}
         try:
             self.relay(row)
         except (
@@ -198,7 +204,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         ) as exc:
             row.update(rejected=type(exc).__name__, delivered=False)
         finally:
-            row["ms"] = round(1000 * (time.monotonic() - start))
+            timing["finished"] = server.elapsed_ns()
+            row["ms"] = round((timing["finished"] - timing["received"]) / 1_000_000)
             append(server.evidence, row)
 
     def reject(self, row, reason):
@@ -285,22 +292,27 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if denied:
             return self.reject(row, "campaign cap")
         row["reserved_usd"] = bound
+        row["streamed"] = bool(body.get("stream"))
         append(
             server.evidence.with_suffix(".starts"),
             {"id": row["id"], "index": row["index"]},
         )
         conn = http.client.HTTPSConnection("api.openai.com", timeout=90)
         try:
+            timing = row["timing_ns"]
+            payload = json.dumps(body, ensure_ascii=False).encode()
+            timing["upstream"] = server.elapsed_ns()
             conn.request(
                 "POST",
                 self.path,
-                json.dumps(body, ensure_ascii=False).encode(),
+                payload,
                 {
                     "Content-Type": "application/json",
                     "Authorization": "Bearer " + server.key,
                 },
             )
             response = conn.getresponse()
+            timing["headers"] = server.elapsed_ns()
             row["http_status"] = response.status
             row["provider_request_id"] = response.getheader("x-request-id")
             try:
@@ -315,6 +327,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if response.status != 200:
                 self.wfile.write(b'{"error":{"message":"provider request failed"}}')
                 return
+            # Observe first available body data without consuming a byte of
+            # either the JSON document or the SSE framing.
+            if response.length != 0 and response.peek(1):
+                timing["body"] = server.elapsed_ns()
             if body.get("stream"):
                 for line in response:
                     if line.startswith(b"data:") and line[5:].strip() not in (
@@ -322,6 +338,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         b"[DONE]",
                     ):
                         event = json.loads(line[5:])
+                        if (
+                            "first_delta" not in timing
+                            and event.get("type")
+                            in {
+                                "response.output_text.delta",
+                                "response.function_call_arguments.delta",
+                            }
+                            and isinstance(event.get("delta"), str)
+                            and event["delta"]
+                        ):
+                            timing["first_delta"] = server.elapsed_ns()
                         if event.get("type") in {
                             "response.completed",
                             "response.incomplete",
@@ -338,8 +365,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             self.wfile.write(line)
                         except OSError:
                             row["disconnected"] = True
+                timing["eof"] = server.elapsed_ns()
             else:
                 payload = response.read()
+                timing["eof"] = server.elapsed_ns()
                 row.update(
                     observed(
                         json.loads(payload), with_ids=server.milestones is not None

@@ -1,6 +1,7 @@
 """No external credentials or paid requests."""
 
 import http.client
+import io
 import json
 import subprocess
 import sys
@@ -13,6 +14,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from meter import Meter, digest, observed, quote, reserve
+from meter_timing import measure
 from native import cargo_profile, cleanup_receipt, environment, prepare_profile, sandbox
 from score import paired, quantile, stop_receipt, success_rates, summarize, tally
 from session import record_session
@@ -241,6 +243,43 @@ class MeterTest(unittest.TestCase):
             stop_receipt(logs, 0, meter.ledger, meter.cap)["settled_usd_before_stop"]
         )
 
+    def test_meter_timing_distinguishes_headers_body_and_stream_content(self):
+        meter = self.request(streaming=True, cap=1, repeat=True)
+        row, denied = map(json.loads, meter.evidence.read_text().splitlines())
+        timing = row["timing_ns"]
+        stamps = [
+            timing[key]
+            for key in (
+                "received",
+                "upstream",
+                "headers",
+                "body",
+                "first_delta",
+                "eof",
+                "finished",
+            )
+        ]
+        self.assertEqual(stamps, sorted(stamps))
+        self.assertEqual(row["ms"], round((stamps[-1] - stamps[0]) / 1_000_000))
+        self.assertEqual(denied["rejected"], "request cap")
+        self.assertEqual(set(denied["timing_ns"]), {"received", "finished"})
+        self.assertEqual(row["usage"], USAGE)
+        sample = measure([row, denied], [{"id": row["id"], "index": 1}])
+        self.assertEqual(sample["rejected_before_send"], 1)
+        self.assertEqual(
+            sample["samples"][0]["to_delta"], timing["first_delta"] - timing["upstream"]
+        )
+
+    def test_meter_does_not_invent_delta_timing_for_json(self):
+        meter = self.request()
+        row = json.loads(meter.evidence.read_text())
+        timing = row["timing_ns"]
+        self.assertNotIn("first_delta", timing)
+        self.assertLessEqual(timing["body"], timing["eof"])
+        self.assertTrue(row["delivered"])
+        sample = measure([row], [{"id": row["id"], "index": 1}])
+        self.assertIsNone(sample["samples"][0]["to_delta"])
+
     def request(self, *, streaming=False, model=MODEL, cap=1, repeat=False, usd=2):
         path = self.state / "turn-1.jsonl"
         result = {
@@ -256,19 +295,33 @@ class MeterTest(unittest.TestCase):
             ],
         }
         with patch("meter.http.client.HTTPSConnection") as transport:
-            response = transport.return_value.getresponse.return_value
-            response.status = 200
-            response.getheader.side_effect = lambda k, *_: (
-                "req_1" if k == "x-request-id" else "application/json"
+            # Exercise HTTPResponse.peek with actual HTTP framing. Split the
+            # first SSE field across chunks to detect lost or duplicated bytes.
+            headers = b"HTTP/1.1 200 OK\r\nx-request-id: req_1\r\n"
+            if streaming:
+                headers += b"Content-Type: text/event-stream\r\nTransfer-Encoding: chunked\r\n\r\n"
+                payload = (
+                    b'data: {"type":"response.created"}\n\n'
+                    b'data: {"type":"response.output_text.delta","delta":"private-answer"}\n\n'
+                    b"data: "
+                    + json.dumps(
+                        {"type": "response.completed", "response": result}
+                    ).encode()
+                    + b"\n\ndata: [DONE]\n\n"
+                )
+                wire = b"".join(
+                    f"{len(chunk):x}\r\n".encode() + chunk + b"\r\n"
+                    for chunk in (payload[:1], payload[1:], b"")
+                )
+            else:
+                wire = payload = json.dumps(result).encode()
+                headers += f"Content-Type: application/json\r\nContent-Length: {len(wire)}\r\n\r\n".encode()
+            reader = io.BufferedReader(io.BytesIO(headers + wire))
+            response = http.client.HTTPResponse(
+                SimpleNamespace(makefile=lambda _: reader)
             )
-            response.read.return_value = json.dumps(result).encode()
-            response.__iter__.return_value = [
-                b"data: "
-                + json.dumps(
-                    {"type": "response.completed", "response": result}
-                ).encode()
-                + b"\n\n"
-            ]
+            response.begin()
+            transport.return_value.getresponse.return_value = response
             with Meter(
                 0,
                 "private-key",
@@ -284,7 +337,7 @@ class MeterTest(unittest.TestCase):
                 )
                 server.start()
                 try:
-                    for _ in range(2 if repeat else 1):
+                    for attempt in range(2 if repeat else 1):
                         conn = http.client.HTTPConnection(
                             "127.0.0.1", meter.server_port, timeout=3
                         )
@@ -296,8 +349,10 @@ class MeterTest(unittest.TestCase):
                             "temperature": 1,
                         }
                         conn.request("POST", "/v1/responses", json.dumps(body))
-                        conn.getresponse().read()
+                        returned = conn.getresponse().read()
                         conn.close()
+                        if attempt == 0:
+                            self.assertEqual(returned, payload)
                 finally:
                     meter.shutdown()
                     server.join()
