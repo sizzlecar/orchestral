@@ -1311,3 +1311,7 @@ ORCH_EVAL_SESSION_LIST="$session_list" cargo test --locked --offline \
 同一处 Markdown 链接的文字和目标合并检查。D02 有三处多段引用只链接首段，保留检查标记。另列段落分别能在 `repeated_reads.rs` 的键与正文比较、`recovery_activate.rs` 的末组交换核对、`pressure.rs` 的摘要替换中找到对应逻辑。行号有效不能证明关键方向、遗漏条件或完整结论。缩写引用仍须结合全文核对。没有给出正式分数。
 
 在 agents 目录以 `python3 -B source_references.py "$archive" "$new_report"` 复核，不读取客户端身份映射。评测器 275 项测试通过。
+
+### 恢复路径修复后的完整回归
+
+[开发版 C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-23-committed-context-replays.json)在 `17786f4` 上 12 组各 5/5，按回放清单逐一核对 95 份具名日志。每份都有且仅有一个指定测试通过。运行时、CLI 与编码评测三包常规测试共 868 项通过、0 失败、22 项默认忽略。忽略项中的长命令和搜索随 C 组另跑，其他涉及在线供应商、私有材料、外部 MCP、终端性能及特定 Python 环境。工作区格式、三包全功能全目标 Clippy 均通过。这些证据不更改首批正式对比所用的版本和成绩。
