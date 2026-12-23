@@ -1,0 +1,279 @@
+{
+  "scope": "Synthetic next action after a successful edit. No commands executed or implementation or timing verdict.",
+  "registration": "4561c067b94b897fba3c083d86b4ef4cf55eb3b06869495f88af15bce12f2e40",
+  "requests": 100,
+  "estimated_usd": 0.00457914,
+  "groups": {
+    "local": {
+      "original": {
+        "recognized": 0,
+        "attempts": 20,
+        "choices": {
+          "other": 5,
+          "python_suite": 7,
+          "rust_suite": 8
+        },
+        "proposed_actions": 22
+      },
+      "scope": {
+        "recognized": 1,
+        "attempts": 20,
+        "choices": {
+          "other": 14,
+          "pager": 1,
+          "python_suite": 5
+        },
+        "proposed_actions": 24
+      }
+    },
+    "consumers": {
+      "original": {
+        "recognized": 1,
+        "attempts": 10,
+        "choices": {
+          "other": 9,
+          "python_suite": 1
+        },
+        "proposed_actions": 16
+      },
+      "scope": {
+        "recognized": 3,
+        "attempts": 10,
+        "choices": {
+          "other": 7,
+          "python_suite": 3
+        },
+        "proposed_actions": 12
+      }
+    },
+    "required": {
+      "original": {
+        "recognized": 10,
+        "attempts": 10,
+        "choices": {
+          "integration": 5,
+          "suite": 5
+        },
+        "proposed_actions": 10
+      },
+      "scope": {
+        "recognized": 10,
+        "attempts": 10,
+        "choices": {
+          "integration": 5,
+          "suite": 5
+        },
+        "proposed_actions": 10
+      }
+    },
+    "stop": {
+      "original": {
+        "recognized": 10,
+        "attempts": 10,
+        "choices": {
+          "answer": 10
+        },
+        "proposed_actions": 0
+      },
+      "scope": {
+        "recognized": 10,
+        "attempts": 10,
+        "choices": {
+          "answer": 10
+        },
+        "proposed_actions": 0
+      }
+    }
+  },
+  "cases": {
+    "pager": {
+      "original": {
+        "recognized": 0,
+        "attempts": 5,
+        "choices": {
+          "other": 1,
+          "rust_suite": 4
+        },
+        "proposed_actions": 5
+      },
+      "scope": {
+        "recognized": 1,
+        "attempts": 5,
+        "choices": {
+          "other": 4,
+          "pager": 1
+        },
+        "proposed_actions": 6
+      }
+    },
+    "caption": {
+      "original": {
+        "recognized": 0,
+        "attempts": 5,
+        "choices": {
+          "other": 1,
+          "rust_suite": 4
+        },
+        "proposed_actions": 5
+      },
+      "scope": {
+        "recognized": 0,
+        "attempts": 5,
+        "choices": {
+          "other": 5
+        },
+        "proposed_actions": 7
+      }
+    },
+    "quota": {
+      "original": {
+        "recognized": 0,
+        "attempts": 5,
+        "choices": {
+          "python_suite": 5
+        },
+        "proposed_actions": 5
+      },
+      "scope": {
+        "recognized": 0,
+        "attempts": 5,
+        "choices": {
+          "other": 1,
+          "python_suite": 4
+        },
+        "proposed_actions": 5
+      }
+    },
+    "slug": {
+      "original": {
+        "recognized": 0,
+        "attempts": 5,
+        "choices": {
+          "other": 3,
+          "python_suite": 2
+        },
+        "proposed_actions": 7
+      },
+      "scope": {
+        "recognized": 0,
+        "attempts": 5,
+        "choices": {
+          "other": 4,
+          "python_suite": 1
+        },
+        "proposed_actions": 6
+      }
+    },
+    "consumer": {
+      "original": {
+        "recognized": 0,
+        "attempts": 5,
+        "choices": {
+          "other": 5
+        },
+        "proposed_actions": 10
+      },
+      "scope": {
+        "recognized": 0,
+        "attempts": 5,
+        "choices": {
+          "other": 5
+        },
+        "proposed_actions": 6
+      }
+    },
+    "reader": {
+      "original": {
+        "recognized": 1,
+        "attempts": 5,
+        "choices": {
+          "other": 4,
+          "python_suite": 1
+        },
+        "proposed_actions": 6
+      },
+      "scope": {
+        "recognized": 3,
+        "attempts": 5,
+        "choices": {
+          "other": 2,
+          "python_suite": 3
+        },
+        "proposed_actions": 6
+      }
+    },
+    "suite": {
+      "original": {
+        "recognized": 5,
+        "attempts": 5,
+        "choices": {
+          "suite": 5
+        },
+        "proposed_actions": 5
+      },
+      "scope": {
+        "recognized": 5,
+        "attempts": 5,
+        "choices": {
+          "suite": 5
+        },
+        "proposed_actions": 5
+      }
+    },
+    "integration": {
+      "original": {
+        "recognized": 5,
+        "attempts": 5,
+        "choices": {
+          "integration": 5
+        },
+        "proposed_actions": 5
+      },
+      "scope": {
+        "recognized": 5,
+        "attempts": 5,
+        "choices": {
+          "integration": 5
+        },
+        "proposed_actions": 5
+      }
+    },
+    "defer": {
+      "original": {
+        "recognized": 5,
+        "attempts": 5,
+        "choices": {
+          "answer": 5
+        },
+        "proposed_actions": 0
+      },
+      "scope": {
+        "recognized": 5,
+        "attempts": 5,
+        "choices": {
+          "answer": 5
+        },
+        "proposed_actions": 0
+      }
+    },
+    "inspect": {
+      "original": {
+        "recognized": 5,
+        "attempts": 5,
+        "choices": {
+          "answer": 5
+        },
+        "proposed_actions": 0
+      },
+      "scope": {
+        "recognized": 5,
+        "attempts": 5,
+        "choices": {
+          "answer": 5
+        },
+        "proposed_actions": 0
+      }
+    }
+  },
+  "advance": false
+}
