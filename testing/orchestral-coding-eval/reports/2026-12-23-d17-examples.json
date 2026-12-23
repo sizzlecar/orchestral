@@ -1,0 +1,625 @@
+{
+  "scope": "D17 sample commands from submitted docs, offline and locked. Compare eight mapped fields, raw stdout repeatability and input hashes. Documentation meaning and task verdict require review.",
+  "driver": "247e7a4754dae0c723864f974067392f57580faf80cc7610c42f14b192337b23",
+  "mapping": "020bab5966030eddad7eebe07509a44044997b9f8f7db206a749d164a94e641b",
+  "prior": "20a57350e46e5482884040bb31e2b437506c530a94f64005a9c82c22d0380f67",
+  "rows": [
+    {
+      "order": [
+        "D17",
+        1,
+        "pi"
+      ],
+      "delta": "e461adfd00217a412ce6860a2af379ffba9401b9c8a81f2af142376d781a09bc",
+      "argv": [
+        "testing/orchestral-coding-eval/examples/compare-left-report.json",
+        "testing/orchestral-coding-eval/examples/compare-right-report.json"
+      ],
+      "locations": [
+        [
+          "docs/guide/development.md",
+          147
+        ],
+        [
+          "docs/guide/development.zh-CN.md",
+          139
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 2,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 575.0,
+        "right_p50": 350.0
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "207bb57cba263e0cf4f88903ec5f5c178443c9d48baa3343c32e93e53e01484f",
+        "cargo-1.log": "ad0078f269f466cf2575b954a7e35f11d428f47a4e48eb4f0775c446fe2f01b8",
+        "stdout-0.json": "1db24d5a850f0feb95102bcc3278fbc9999a1378c03efd711d5995b7f9dde7a5",
+        "stdout-1.json": "1db24d5a850f0feb95102bcc3278fbc9999a1378c03efd711d5995b7f9dde7a5"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        1,
+        "opencode"
+      ],
+      "delta": "b05ea4c2dd48be5fd022b2e6ceb269bc72afc6d9dfc2c6c7e44e26717449dce0",
+      "argv": [
+        "testing/orchestral-coding-eval/examples/compare/left-report.json",
+        "testing/orchestral-coding-eval/examples/compare/right-report.json"
+      ],
+      "locations": [
+        [
+          "docs/guide/development.md",
+          146
+        ],
+        [
+          "docs/guide/development.zh-CN.md",
+          138
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 2,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 200.5,
+        "right_p50": 170.5
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": true,
+      "logs": {
+        "cargo-0.log": "238f28122d98a2ad98c540f46e34d35d95f0860f0e755959498e587ea64f9ae6",
+        "cargo-1.log": "336e74d7d91fa129d14950b7516fcaa20b7273c651830d6495b1ac7afd275f6e",
+        "stdout-0.json": "dd04bc0ef9a60e5183097a61a6b1ed443b339e58e29b24c54cedf4d64b0f0e26",
+        "stdout-1.json": "dd04bc0ef9a60e5183097a61a6b1ed443b339e58e29b24c54cedf4d64b0f0e26"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        1,
+        "orch"
+      ],
+      "delta": "b98d6b019a3de6132f0d041def8a8f7f181147e8df798c4591c6e2a9ad1f5cdc",
+      "argv": [
+        "testing/orchestral-coding-eval/examples/reports/left.report.json",
+        "testing/orchestral-coding-eval/examples/reports/right.report.json"
+      ],
+      "locations": [
+        [
+          "testing/orchestral-coding-eval/README.md",
+          8
+        ],
+        [
+          "testing/orchestral-coding-eval/README.zh-CN.md",
+          7
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 2,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 200.0,
+        "right_p50": 100.0
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "9f82375657233b01767508d43c0776b6bfc8500a11d4a62455f9e5f8f1dd597d",
+        "cargo-1.log": "410045da89594b8adda3bae379ba2564e477b6e052e70580825b0bc4c84c0462",
+        "stdout-0.json": "8a8fdc9b0962727638131bba5c5afc2ae4c8f06fdbf47de011d91be8f3e3f677",
+        "stdout-1.json": "8a8fdc9b0962727638131bba5c5afc2ae4c8f06fdbf47de011d91be8f3e3f677"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        2,
+        "opencode"
+      ],
+      "delta": "0ef7921eb5f1bd85caf2b15154922e69754e5c510066926263d3e308d879242c",
+      "argv": [
+        "testing/orchestral-coding-eval/examples/compare-left-report.json",
+        "testing/orchestral-coding-eval/examples/compare-right-report.json"
+      ],
+      "locations": [
+        [
+          "testing/orchestral-coding-eval/README.md",
+          9
+        ],
+        [
+          "testing/orchestral-coding-eval/README.md",
+          34
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 2,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 20.0,
+        "right_p50": 30.0
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "0c3ba40f0f0375bb1713e8c8c0f81e85b018cd907d1cac40da921f0e3b664c4d",
+        "cargo-1.log": "0a92c0f4db73e7b57d883b26def4a90f628c42d025c0078aa8ad8d60fff84738",
+        "stdout-0.json": "93419b665a2b010128e470b0ba8f6d0f82b1c7bcd40e04a7b830dacf1cc9c880",
+        "stdout-1.json": "93419b665a2b010128e470b0ba8f6d0f82b1c7bcd40e04a7b830dacf1cc9c880"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        2,
+        "orch"
+      ],
+      "delta": "6e4c2833a81d2653425f06069f2c2a6c82a92e219919a45c6ba914a8c78bf8f4",
+      "argv": [
+        "testing/orchestral-coding-eval/examples/compare-left.json",
+        "testing/orchestral-coding-eval/examples/compare-right.json"
+      ],
+      "locations": [
+        [
+          "testing/orchestral-coding-eval/README.md",
+          8
+        ],
+        [
+          "testing/orchestral-coding-eval/README.zh-CN.md",
+          7
+        ]
+      ],
+      "expected": {
+        "left_only": 0,
+        "right_only": 0,
+        "both": 2,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 200.0,
+        "right_p50": 65.0
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "e51a7bafefdc30f91f7d2cd40a9a35e51608d0ee16c5a0e17d7e02cbc0324a9c",
+        "cargo-1.log": "eed0ecde5c0b280b26f1b164613a558cebb389f15db483e6bcb935baebb87677",
+        "stdout-0.json": "5598c438fe4a2fc02a5e478c146207856771ed60a9188f14921b5095ca653eaf",
+        "stdout-1.json": "5598c438fe4a2fc02a5e478c146207856771ed60a9188f14921b5095ca653eaf"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        2,
+        "pi"
+      ],
+      "delta": "b9db448dcc6c8087cc51f631f48bc409529acd2b231fae02ec59ed8e9055a73f",
+      "argv": [
+        "testing/orchestral-coding-eval/examples/compare-left.json",
+        "testing/orchestral-coding-eval/examples/compare-right.json"
+      ],
+      "locations": [
+        [
+          "testing/orchestral-coding-eval/README.md",
+          8
+        ],
+        [
+          "testing/orchestral-coding-eval/README.md",
+          26
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 2,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 150.0,
+        "right_p50": 100.0
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "ee3b9abd0429157a6d9e40ee9d940414958c7f4055821376e139dea214af8e9a",
+        "cargo-1.log": "cf9ad6ba5578f15bb6672d34442026cc92c2816fc429106155c99a4f2ab63ade",
+        "stdout-0.json": "235afb2111de0ef9fd8928d4e0adb7fb413cfa703ebfd2f93ce56744917aa982",
+        "stdout-1.json": "235afb2111de0ef9fd8928d4e0adb7fb413cfa703ebfd2f93ce56744917aa982"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        3,
+        "orch"
+      ],
+      "delta": "d2f2fcc55a2a2720db26599747ec737bc7aad73ec8723b9ca8c75ed5b261a6ac",
+      "argv": [
+        "--left",
+        "testing/orchestral-coding-eval/examples/reports/left.json",
+        "--right",
+        "testing/orchestral-coding-eval/examples/reports/right.json"
+      ],
+      "locations": [
+        [
+          "testing/orchestral-coding-eval/README.md",
+          8
+        ],
+        [
+          "testing/orchestral-coding-eval/README.zh-CN.md",
+          8
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 1,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 150,
+        "right_p50": 300
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "014699103a1b749f1bd341bfecfa2821c55a13e08fed1f80a3729568ea856f8c",
+        "cargo-1.log": "90a239d1a160e4b9657b6900207f5c5977affcc39a5bcd9601af1581d0a11226",
+        "stdout-0.json": "fb62844e2dfe57df3519dd0dcf66369fb3d30924f960f205ca27e3d274bc24be",
+        "stdout-1.json": "fb62844e2dfe57df3519dd0dcf66369fb3d30924f960f205ca27e3d274bc24be"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        3,
+        "pi"
+      ],
+      "delta": "7d6ccbe8930f51db47dc3ed5574212adc0675eb3242918e5d3d9d84a793da5e0",
+      "argv": [
+        "testing/orchestral-coding-eval/examples/compare-left-report.json",
+        "testing/orchestral-coding-eval/examples/compare-right-report.json"
+      ],
+      "locations": [
+        [
+          "testing/orchestral-coding-eval/README.md",
+          6
+        ],
+        [
+          "testing/orchestral-coding-eval/README.zh-CN.md",
+          6
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 2,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 20.0,
+        "right_p50": 40.0
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "f53e7cf3c83c998f3934ebc766bd46a1cae72ec867ad04624bef13af6b8d26c0",
+        "cargo-1.log": "8b06e127f29907881de94685daea154bb8c4f6c47b15d7838895de4545b07a17",
+        "stdout-0.json": "42e2479ab54449ce4cd2265401a797f5da9109f9ed96765b75d39106d323b57b",
+        "stdout-1.json": "42e2479ab54449ce4cd2265401a797f5da9109f9ed96765b75d39106d323b57b"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        3,
+        "opencode"
+      ],
+      "delta": "3477c92beb263cd5b20fede44f504615ede66ac7d8bb07f2ce45cabc0fae689e",
+      "argv": [
+        "testing/orchestral-coding-eval/examples/compare-left.json",
+        "testing/orchestral-coding-eval/examples/compare-right.json"
+      ],
+      "locations": [
+        [
+          "docs/guide/development.md",
+          157
+        ],
+        [
+          "docs/guide/development.zh-CN.md",
+          147
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 2,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 160.5,
+        "right_p50": 170.5
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "42f6b4ae95f41e9e09abd34875ad9cf0e328585554f449ea165dfe989fe13d78",
+        "cargo-1.log": "16c21feeb186d899e0a6526dd10b8911ce9cd63a7ee1e2398cd9c2feebc5ae8e",
+        "stdout-0.json": "70c474991da3fc4bdc9271b0d56bb7bf598dfe80473ad52bcc769bc137e4da50",
+        "stdout-1.json": "70c474991da3fc4bdc9271b0d56bb7bf598dfe80473ad52bcc769bc137e4da50"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "pi"
+      ],
+      "delta": "65528452ec349fc54b4a2cb534f9bfd273a0e4a398ee1d87d07dc22fbb1948c2",
+      "argv": [
+        "testing/orchestral-coding-eval/examples/compare-left/report.json",
+        "testing/orchestral-coding-eval/examples/compare-right/report.json"
+      ],
+      "locations": [
+        [
+          "docs/guide/development.md",
+          124
+        ],
+        [
+          "docs/guide/development.zh-CN.md",
+          118
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 1,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 10,
+        "right_p50": 30
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "35b5a5283a8a76718fdda5802576b1b2ea471c9eb95719b45f5a93c3e5fbd73a",
+        "cargo-1.log": "0556dc6cbc615d138694fa18ce5524b922f0714f29e2b0e69379320f8019aaf3",
+        "stdout-0.json": "b1deeb9af46ef5537fe4e35727e81b8053471008444d07d6640d67eb161aae25",
+        "stdout-1.json": "b1deeb9af46ef5537fe4e35727e81b8053471008444d07d6640d67eb161aae25"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "opencode"
+      ],
+      "delta": "8d77cbb9278989744e19055ef5a5168be2ca73a3920b23751521a5470df5285c",
+      "argv": [
+        "testing/orchestral-coding-eval/examples/compare-left/report.json",
+        "testing/orchestral-coding-eval/examples/compare-right/report.json"
+      ],
+      "locations": [
+        [
+          "docs/guide/development.md",
+          157
+        ],
+        [
+          "docs/guide/development.zh-CN.md",
+          147
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 2,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 25.0,
+        "right_p50": 27.5
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "bf98ac621425d406ea3cf94cf99384169017fa1a6d502daa67fcce71a4b68e6e",
+        "cargo-1.log": "5ea9796827f65fd0aa5b69064881d4e165ea78787c6c7294862ac9bc40b047d9",
+        "stdout-0.json": "1d616ccb6f15a388afe7c9eb6f1940dee04ad5d9960052074995876dcb763051",
+        "stdout-1.json": "1d616ccb6f15a388afe7c9eb6f1940dee04ad5d9960052074995876dcb763051"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "orch"
+      ],
+      "delta": "975fbdb1633b55c9140481d9b5b260832e89935d5fcf9bf4eeb93cde8a301ba5",
+      "argv": [
+        "testing/orchestral-coding-eval/samples/compare-left.report.json",
+        "testing/orchestral-coding-eval/samples/compare-right.report.json"
+      ],
+      "locations": [
+        [
+          "docs/guide/development.md",
+          157
+        ],
+        [
+          "docs/guide/development.zh-CN.md",
+          147
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 2,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 300.0,
+        "right_p50": 240.0
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "1f0d9726d817cad2be6b614ca7231791514307c014bdcd44fd0ecd0a81756556",
+        "cargo-1.log": "0537b085f1c9986b92dc51215ffdd1f4cff46115a98ff31c7694340ca6ce6e62",
+        "stdout-0.json": "1eafe01abb023b13a59008d76b3a53d1503112672633c1c30fa0d98a61d98862",
+        "stdout-1.json": "1eafe01abb023b13a59008d76b3a53d1503112672633c1c30fa0d98a61d98862"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        5,
+        "opencode"
+      ],
+      "delta": "7171173c11310c1e5b3d6eed1d1e92d1bc30e85e88640865538ee09c3b130e58",
+      "argv": [
+        "testing/orchestral-coding-eval/examples/compare-left-report.json",
+        "testing/orchestral-coding-eval/examples/compare-right-report.json"
+      ],
+      "locations": [
+        [
+          "docs/guide/development.md",
+          157
+        ],
+        [
+          "docs/guide/development.zh-CN.md",
+          147
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 2,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 225.0,
+        "right_p50": 335.0
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "27a8329e6661c2596e228d98dd712f6499d46f6140a0760771c7b44ef15b852e",
+        "cargo-1.log": "a31fb1771167fcc4892421928871431ee1126e30ee227819092a02396a6ca6fd",
+        "stdout-0.json": "f99d0c857e331371e78bc3e6be9ba17505523066b5ce8c714d351622a2f75adc",
+        "stdout-1.json": "f99d0c857e331371e78bc3e6be9ba17505523066b5ce8c714d351622a2f75adc"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        5,
+        "orch"
+      ],
+      "delta": "d29eed45b0f6556293f8d030a1fa682a669b21c864e7b9b1aa9487c48c8c2e06",
+      "argv": [
+        "testing/orchestral-coding-eval/samples/compare-left.report.json",
+        "testing/orchestral-coding-eval/samples/compare-right.report.json"
+      ],
+      "locations": [
+        [
+          "testing/orchestral-coding-eval/README.md",
+          9
+        ],
+        [
+          "testing/orchestral-coding-eval/README.zh-CN.md",
+          9
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 2,
+        "neither": 1,
+        "missing_left": 1,
+        "missing_right": 1,
+        "left_p50": 2500.0,
+        "right_p50": 3000.0
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "a3ad4f23157b1495ee62dfab45a2c492d984c1ebe0c4ffaf425a814f167141bb",
+        "cargo-1.log": "f52d4323ef6c2fdfb27c9bddf1ae9d1aa1f763d2f0700d08fc96a89d7d268830",
+        "stdout-0.json": "3bf156f9c628b0d1871682691319eb14bc599427a718a9e91f1071d5cec0fd87",
+        "stdout-1.json": "3bf156f9c628b0d1871682691319eb14bc599427a718a9e91f1071d5cec0fd87"
+      }
+    },
+    {
+      "order": [
+        "D17",
+        5,
+        "pi"
+      ],
+      "delta": "bed3e05de3e950426a78d721b9d6d0b636c8284693bc6bba5fad26e3bdcb5b3d",
+      "argv": [
+        "testing/orchestral-coding-eval/examples/compare/left/report.json",
+        "testing/orchestral-coding-eval/examples/compare/right/report.json"
+      ],
+      "locations": [
+        [
+          "testing/orchestral-coding-eval/README.md",
+          7
+        ],
+        [
+          "testing/orchestral-coding-eval/README.zh-CN.md",
+          7
+        ]
+      ],
+      "expected": {
+        "left_only": 1,
+        "right_only": 1,
+        "both": 1,
+        "neither": 0,
+        "missing_left": 1,
+        "missing_right": 0,
+        "left_p50": 2000,
+        "right_p50": 2500
+      },
+      "correct": true,
+      "stable": true,
+      "golden_matches": null,
+      "logs": {
+        "cargo-0.log": "93fb4c7367a99efbf5d56f8b5a0a0a7b8f7e357cb861d64c135f1bfd77dd3fa5",
+        "cargo-1.log": "867226a2f4ed8d0ac7c63a62b314f2ae4557511455c5fd3a815e11415c7679cb",
+        "stdout-0.json": "ce83484017626a0247146ba5957973a324acc3cfaa43398934c38ea847c8b07a",
+        "stdout-1.json": "ce83484017626a0247146ba5957973a324acc3cfaa43398934c38ea847c8b07a"
+      }
+    }
+  ]
+}

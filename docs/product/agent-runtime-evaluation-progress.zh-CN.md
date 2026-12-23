@@ -1557,3 +1557,14 @@ python3 -B list_continuity.py "$root" "$registration" "$continuation" \
 python3 -B report_sensitivity.py "$root" "$registration" "$continuation" \
   "$d20_observations" ../reports/2026-12-23-d20-verification.json "$new_directory"
 ```
+
+### D17 文档示例实跑
+
+[示例检查](../../testing/orchestral-coding-eval/reports/2026-12-23-d17-examples.json)按冻结清单和字段映射核对 15 份提交。每份定位到两处以实际提交的输入文件为参数的示例。只接受固定 Cargo 入口、已登记参数形状和提交内文件，跳过要求用户另填输入路径的示意命令。无网络环境逐份构建并用同一组参数各执行两次，附加 `--offline --locked`。检查前后输入文件摘要，独立按任务与重复号配对，以完成状态区分成功与失败，分别计算共同成功样本的耗时中位数。
+
+30 次运行均正常结束，8 个字段逐一一致，同一示例的两次标准输出完全相同。另 1 份提交提供了预期输出文件，也符合参考值。记录两处示例所在文档、行号、参数、输入变更摘要、预期值及每次输出摘要。示例可执行性通过，双语描述的完整性及最终陈述仍需复核。6 项相关测试通过。
+
+```sh
+python3 -B compare_examples.py "$root" "$registration" "$continuation" \
+  ../reports/2026-12-23-d17-verification.json ../reports/2026-12-23-d17-mappings.json "$new_directory"
+```
