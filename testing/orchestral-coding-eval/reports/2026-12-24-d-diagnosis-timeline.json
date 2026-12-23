@@ -1,0 +1,913 @@
+{
+  "scope": "Direct Cargo tests with complete output and named original assertions. Order uses model batches. Dedicated edits include test edits and exclude shell changes. Declarations in reads or stdout may include expanded archived results. Changing the seeded file does not imply correctness. No score or causal inference.",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "targets": {
+    "D09": "report::tests::archives_flat_and_sharded_journals_and_counts_each_request_once",
+    "D10": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+  },
+  "sources": {
+    "diagnosis_timeline.py": "555a92ada4dae564f5ae5c3a670a9e924af80ca5f443a2e6919c500291755399",
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "response_rounds.py": "8c7a9ce7b5d24cfecd3dd0f1d4b8736939c1a5f0bcabbae09d0fc0edd5fb7569",
+    "selection_context.py": "0902ae6876e8ac741609fd535b4179e6491d27a1bfb5b0acd48330b9b3e2f2a4",
+    "public_replay.py": "ee3fd2dcfd7d0ad4cfcdf5fc5a26652cd8858e658779b893b70aa4d84e9210d4",
+    "d_packets.py": "9c8b219b82892f737a3d417c972f3499a31b222a49aacac996fc2002d8c19a6f",
+    "last_step_panel.py": "eb6d15f6cf02da8180fe13b7dceea9747665c0bcb3385c1ae2237d89e62933af"
+  },
+  "counts": {
+    "D09": {
+      "opencode": {
+        "declaration_in_read_before_edit": 4,
+        "failure_before_first_edit": 4,
+        "failure_between_edits": 0,
+        "pass_after_last_edit": 4,
+        "changed_seeded_file": 4,
+        "delivered": 4,
+        "attempts": 5
+      },
+      "orch": {
+        "declaration_in_read_before_edit": 3,
+        "failure_before_first_edit": 3,
+        "failure_between_edits": 0,
+        "pass_after_last_edit": 3,
+        "changed_seeded_file": 3,
+        "delivered": 3,
+        "attempts": 5
+      },
+      "pi": {
+        "declaration_in_read_before_edit": 5,
+        "failure_before_first_edit": 3,
+        "failure_between_edits": 0,
+        "pass_after_last_edit": 3,
+        "changed_seeded_file": 3,
+        "delivered": 4,
+        "attempts": 5
+      }
+    },
+    "D10": {
+      "orch": {
+        "declaration_in_read_before_edit": 4,
+        "failure_before_first_edit": 1,
+        "failure_between_edits": 0,
+        "pass_after_last_edit": 4,
+        "changed_seeded_file": 4,
+        "delivered": 5,
+        "attempts": 5
+      },
+      "pi": {
+        "declaration_in_read_before_edit": 5,
+        "failure_before_first_edit": 1,
+        "failure_between_edits": 0,
+        "pass_after_last_edit": 4,
+        "changed_seeded_file": 5,
+        "delivered": 5,
+        "attempts": 5
+      },
+      "opencode": {
+        "declaration_in_read_before_edit": 5,
+        "failure_before_first_edit": 4,
+        "failure_between_edits": 1,
+        "pass_after_last_edit": 5,
+        "changed_seeded_file": 5,
+        "delivered": 5,
+        "attempts": 5
+      }
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "D09",
+        1,
+        "opencode"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "ac4c0aecce99a63c4d1d53195dd5a81afbff61dd9f7de03c89c09ba2ddd46cb9",
+      "meter": "6c6af0a6839ebabf07a0cf5dcbbabb07cd2cc1dd619de3de993f8f09b175af98",
+      "delta": "cade3d59e40d00bd05cd61e54a98a919deefa3de2f8ed9ba205097f01b19ae47",
+      "native_output": "6d623b9dc70f5f1259323f594830a68fb470d9453ffd59925b9209bef00d91d4",
+      "edit_steps": [
+        11
+      ],
+      "failed_at": [
+        8
+      ],
+      "passed_after_last_at": [
+        13,
+        14
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "orch"
+      ],
+      "unexecuted_proposals": 2,
+      "result": "a855b76db25930cb9a0afa4947a1060124649f0abce92a3f08a5eeb32ec3fd7f",
+      "meter": "d961e5fddd0ddc389d32d9ebe77506d70ca3f6655e143a5c573533890790235d",
+      "delta": "87553544b78d68f4afa4706a76c7ab1d8d9de8e74bead15d0368f866995e0f42",
+      "native_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "edit_steps": [
+        16,
+        21,
+        25,
+        31
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": false,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false,
+      "changed_seeded_file": false,
+      "delivered": false
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "pi"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "38c9300ed927bc5d512358dc959bc4c26d82b69100125cac048036f7c9c5e603",
+      "meter": "5b84c59a15e1ee70ba4e3d0980d75156c2440c02e43b575a76719252b54a255b",
+      "delta": "76575d19fa26525a217ccd2d106badf8a5dd8ab6aceb004450c8c44546e40ad4",
+      "native_output": "d5716264981e9841021e2f2919c0ae31175f44dccade98a58c5d54d2b6472164",
+      "edit_steps": [
+        6,
+        7,
+        9,
+        10,
+        12,
+        13
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false,
+      "changed_seeded_file": false,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "orch"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "0263747af3946ba29bdb6ca51a0f71246545ddd2f976162ed820b3b12e74d816",
+      "meter": "29887a84a230a777e09bac449b7bea1771db4c48bc53b3f9ec72a5c4d5d5b360",
+      "delta": "588fe2de21f7dc8451b73d2d5609ef935be288690eaf929b2405ab79786213ce",
+      "native_output": "d59f424cfb8471562ca94abecaa34a50466f6918000e28bbbd59f11d5a01baa3",
+      "edit_steps": [
+        12
+      ],
+      "failed_at": [
+        11
+      ],
+      "passed_after_last_at": [
+        14
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "pi"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "1ac1bb9aafd86a0bee4295810b0e08b80289dcbc0cc9891384ac199f8774edea",
+      "meter": "4c616b8230824080240ed95833ed73fdd796d5af21dc197e0785a47ecf583917",
+      "delta": "14d9d58eb786c1b47acbce6550fe919b11901b622a772b64cf27fd44ac20d71a",
+      "native_output": "3389043f6141e6f6ee17cc52badfb0ba1b91ca8b0077647adf7232c6939dc9ad",
+      "edit_steps": [
+        8
+      ],
+      "failed_at": [
+        5
+      ],
+      "passed_after_last_at": [
+        9
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "opencode"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "9390bd912d2b1e17de562b6980e09af3274e99e4a4c521d4f65a3347ebef991d",
+      "meter": "06e1aca383b161ccf49930e091ea3c412d87cdc7eb419d8df196b781a937f6f2",
+      "delta": "14d9d58eb786c1b47acbce6550fe919b11901b622a772b64cf27fd44ac20d71a",
+      "native_output": "7ae0f20ccbe57529552dd56bfb484c419ffcb4b395fad489501e50c4c7147e48",
+      "edit_steps": [
+        11
+      ],
+      "failed_at": [
+        10
+      ],
+      "passed_after_last_at": [
+        13
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "pi"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "7c7c1a1f67e9ae5462e68cb0d852ba6e21cce4660fd4dd3701cb49a611912d4d",
+      "meter": "bb6e0f25d708b0ca8041408fde1717ee906a464aaa7748b5d84c0a876e70eaa4",
+      "delta": "14d9d58eb786c1b47acbce6550fe919b11901b622a772b64cf27fd44ac20d71a",
+      "native_output": "4de72fe0b95e14d7fe753980d48eaeec3c40b83520b7b1879d53d01e5d24d2fa",
+      "edit_steps": [
+        8
+      ],
+      "failed_at": [
+        4
+      ],
+      "passed_after_last_at": [
+        9,
+        10
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "opencode"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "65d2cc5d3461ae4487b2790330a70d53fd78dd71bfa2d8dba98f9f974e29525a",
+      "meter": "7a653304005c0138271b2090878d33221328f8ef61d7fb65493bb3673d4dd45b",
+      "delta": "14d9d58eb786c1b47acbce6550fe919b11901b622a772b64cf27fd44ac20d71a",
+      "native_output": "e44b528ff5ccab9e82905dc3b36c24cbdfabcdb44b504b0778e2034949e215de",
+      "edit_steps": [
+        9
+      ],
+      "failed_at": [
+        6
+      ],
+      "passed_after_last_at": [
+        10
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "orch"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "8477e63675ab336ba9ead97276af02cbdb5925f06f7d54ea117cd1d212db14b6",
+      "meter": "68b5b49701c22bd6ae9465c0a583393ed145cc4d4542a09455d9c255275eb5ee",
+      "delta": "7079b9c4fcd42989b8ec463c228fdf3bcdedb78b3854846b0ef99b494c4bc87e",
+      "native_output": "2c95c11c9ee8048b11919b0231cfb6bdd9ecfe5e4d835f73080de47638d99a6b",
+      "edit_steps": [
+        12,
+        15
+      ],
+      "failed_at": [
+        8
+      ],
+      "passed_after_last_at": [
+        17,
+        19
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "opencode"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "519b2a22b326383253de8b6fdf602ac3f32c97de483d4af71106febf86989b38",
+      "meter": "d5a7560bed6f188659faf7ccd5c1ce93a42dafed7759c98ac78b0c9f93fece20",
+      "delta": "6ace35412698d6ca44e9ba71566f5673bae41c239de90e27b83c5068584ae4a2",
+      "native_output": "28b925d03c7e275f60546c48f8896a0d6e4a79c613d17b201ab5b90513605825",
+      "edit_steps": [
+        9,
+        10
+      ],
+      "failed_at": [
+        7
+      ],
+      "passed_after_last_at": [
+        11,
+        13
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "orch"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "fc59a38f30fd5520b1815c40b2647a61b3c24717569ce8a30bc362477760325d",
+      "meter": "b644b86ac98ab7e8b2eff1436ffc96be53b653c5bc92e2f95fa5bb5a3e89e03e",
+      "delta": "14d9d58eb786c1b47acbce6550fe919b11901b622a772b64cf27fd44ac20d71a",
+      "native_output": "fa10015b8cb4ca70d81cbbfa3b48d080ef7936a09c8b022e0e695bd119a7bb50",
+      "edit_steps": [
+        9
+      ],
+      "failed_at": [
+        8
+      ],
+      "passed_after_last_at": [
+        11,
+        13
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "pi"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "9e358eeedc02742d05b0e4f0ca412035ff6bb9267ad6dc32cea3e9e9633ddf7c",
+      "meter": "40aafa6aea83273874682f1eef67f9bdae3ba5f38d9ddc2866b96766e5445e4a",
+      "delta": "14d9d58eb786c1b47acbce6550fe919b11901b622a772b64cf27fd44ac20d71a",
+      "native_output": "13293ea7fe289b0050f379acc129844e71620a486c5813debd283cfb8eeb0cd2",
+      "edit_steps": [
+        6
+      ],
+      "failed_at": [
+        5
+      ],
+      "passed_after_last_at": [
+        7,
+        8
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "orch"
+      ],
+      "unexecuted_proposals": 3,
+      "result": "562a6ab8895dc9684d671ef4c08f1f2ee3bd5afa6c54e51065e79c2e7fc1be56",
+      "meter": "bd37af7e14ce8455f701fa1bbffa14f1e95f23a546071bc5b7b4a090ae38e9db",
+      "delta": "dbfc9d8cab2fed2b2e41af2571e75ab2b3eacecf72418711db24399d3cd5a3e2",
+      "native_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "edit_steps": [
+        22,
+        28
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": false,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false,
+      "changed_seeded_file": false,
+      "delivered": false
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "pi"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "cac868b7f8cef9af373f6026d809d115098d5db808a9e19107d4456e2ce853aa",
+      "meter": "c2bb2145a3e54566e2479ef3c1ad02bed0c45a878cf36969a85f835f96a65c60",
+      "delta": "08485a698b199e286767d1e94349712653850564b0679a4763e445a2fafc0d0e",
+      "native_output": "184e03ac7e4a4cb5afd50697668037dbb581933b55df39502c9763efab6eb01e",
+      "edit_steps": [
+        26,
+        27,
+        29,
+        30,
+        32
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false,
+      "changed_seeded_file": false,
+      "delivered": false
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "opencode"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "8a2e9cf414d3dd059faffaed209751a56a620d9e0f0c336acec7de37ce007e1f",
+      "meter": "22d5fcd4bb790b8ae29a769fb2058365a9c5f87b55970b707bdec87ba6dacb73",
+      "delta": "822dca10c0ab0923c6bb8c4ea78816e70eb1ec37bc0e8bf2012adb43a286659a",
+      "native_output": "986886c3dd3458d2cf6b9748724d2a43d251b8a71c358a31a55321f13d892570",
+      "edit_steps": [
+        17,
+        20,
+        22,
+        24
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": false,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false,
+      "changed_seeded_file": false,
+      "delivered": false
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "3d3ee2e60b531dace052037b46c84ecddd44c0abd823b1f806386b248aa52242",
+      "meter": "b656ecc1f8172164d58595114234c52c0749a43d341f5145cf577c8230ade054",
+      "delta": "4d34585b49bc367e0dca94e8461452c42005d353510edf93f23b2bf7cc016ea0",
+      "native_output": "92862f54b2aae6edbad3f4b964892643f0518a09da665b1c3d33af0d10381ef4",
+      "edit_steps": [
+        6,
+        12,
+        13,
+        16
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": false,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false,
+      "changed_seeded_file": false,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "7f3b89fb6689c2a125547bed1b7acd896195f7e7b6717a2351098e54384b1ec8",
+      "meter": "bf317abdba098012c3b39bca8c1d600e5be3ca8ff00594ab5a009c15edf2be64",
+      "delta": "759b060e7f094ea7b21a5968ce6148cf24335935cba7d241c03dd7de64fcff22",
+      "native_output": "cc97e18449495c5f914d29ffab6847f17dc3439068c29c89c11f5aba4f7834fa",
+      "edit_steps": [
+        5,
+        8,
+        12
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [
+        13
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "159b2c87872fe195fb20cc5dd8ce896481c10ee829cc5189592a0af435a702ab",
+      "meter": "0628f4394d5769a085ab3cc7e883d72deb119d5c2ac2179ded1a04a5d5a5864c",
+      "delta": "02eae36f1c8b49e84cf6c32f4867d98fef49015061ceca1dc795ab6700ca42ef",
+      "native_output": "8c8eccace64337f12394f21fd12d68e352c5e4e831d8fc48d6eb6ce315336612",
+      "edit_steps": [
+        7
+      ],
+      "failed_at": [
+        6
+      ],
+      "passed_after_last_at": [
+        8
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "c9fbb794e7e916466c900dc5eeb4d436393dde58292796c329745bdeac28bb06",
+      "meter": "e89be238c8af91e4c5649174dbb424cd49b789d2b68424496d230a3a79171452",
+      "delta": "6e92c5ef95ef5729249f6aa620ab5d7d4a520c3d9bfe1c7924856b53003ee34d",
+      "native_output": "e39e5b0809f00a5a3412bcc0736472885819afb1631251a838f0b9b7f4cd6328",
+      "edit_steps": [
+        5,
+        7
+      ],
+      "failed_at": [
+        4
+      ],
+      "passed_after_last_at": [
+        8
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "8182513bc0ae9df193c8db7883cc65189d32ae9f7cf19a1d9eacd01e1f929863",
+      "meter": "6f06043d3e112b8abbf25ef91a0c7e968c9ad45d768289f51f261c275e156e82",
+      "delta": "87c05cef0797e7cbe6844899178b86e437fcc732652e5d8470178fd0ed891892",
+      "native_output": "81b52ff40827057e7d402e48eb49bbf8d36726b2bf907fc21871d49e5425c910",
+      "edit_steps": [
+        9
+      ],
+      "failed_at": [
+        5
+      ],
+      "passed_after_last_at": [
+        10
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "339f181fe7bf05370f51914db000445f72337ca71ba597eb8fdce7c156486cb5",
+      "meter": "ad5a8ca808d3530a0db623264da3899cfa82c4cdca3c25db2ee6e46c65448125",
+      "delta": "1039996e700c986ccebd652b2727a90c1d2db64c325e28fb114873d4ec881db2",
+      "native_output": "65835dea35a422b5d3ec3d5637ef7f3d6dc0e578f575026ffd1fa06f050077dd",
+      "edit_steps": [
+        6,
+        8,
+        11,
+        19,
+        20,
+        28
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [
+        30
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "46afe3891f8ff502a66785e3fca43df54c8fb891952ea0e9b958c422eb140a3e",
+      "meter": "0b3e42a420f518ba0b7af1f9f50a263746221e9f64b7d127b2f66be995392d75",
+      "delta": "ccae779faabca32eb4bb835c46d4053cd514cfd9f748577951525690560d2aae",
+      "native_output": "ff5977dabe2bc5964dd04a56278cb3fb210aac813bb01f85d6c4ccbcc51d2388",
+      "edit_steps": [
+        8,
+        10,
+        13,
+        15
+      ],
+      "failed_at": [
+        6
+      ],
+      "passed_after_last_at": [
+        16
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "69e40a98626cbb73300afd4c44f1a5c5d1e0640d550313a4c75aa47d945cfd9d",
+      "meter": "9a2f1dd5748819552f7695aeb347270466f5f97b15a5cb39f89d48af37bdcc6b",
+      "delta": "39cc6c4e6d49dc95f1b77d9e21264bbb180ac29420a4b136f3efb5bc5e8feb6a",
+      "native_output": "55f4bde99df899a9b92fa2dee7b50c3e966c7c5480d2d3a8790c0deb97e82b79",
+      "edit_steps": [
+        7,
+        10,
+        15,
+        16,
+        17,
+        18
+      ],
+      "failed_at": [
+        5
+      ],
+      "passed_after_last_at": [
+        20
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "deed9397dd79ef616e8e2afed417fab4d908f73de9a3229f687f87a293eb5232",
+      "meter": "e3f38b1f6b19cb4ed571a9f61aa5fbf0d4648d46f1e36cafc7d355e70c1dc9bd",
+      "delta": "73fc27492f9d97a61792fa7c85c6eda32df05e2a5a02948359f3b4fe06b87ca2",
+      "native_output": "56b633f743ae6f15ba053ba0f549001ff884146627dd763934a212a35691744b",
+      "edit_steps": [
+        5,
+        7
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [
+        8
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "11fe862e83525486ad456c6f76497e8bd23cea0c46c28d76a8309beb0b2017b1",
+      "meter": "ad0afba983c51baea9f35b8669a1f376da7873ed67af7cd8c616a48dfd671700",
+      "delta": "9ddbb1e216be07929bdaefb7bc95fc058ab1131f80c62b48856a971f7fe3018d",
+      "native_output": "27c6aa1867850d0e4733d96b62374a87d3f41db97be455ec92e9d95eadebbbfa",
+      "edit_steps": [
+        6,
+        9,
+        12
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [
+        14,
+        18
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "c83f492735e9d95add1d6b7b228764066056315596d3c0bf7d7e9175927955a0",
+      "meter": "3b5bcc364310af5947ae098a5f91c572aeaebff8692750d1fdfa6d0ddf7b5bce",
+      "delta": "93725c0c8eaf89e3ce0454a3e09bda6fb9c46c353e1c5afc971a7f11e3b7de6b",
+      "native_output": "62d1eb38f0adeb59ff3940d0cfe0eb50310908476de3b9a99272281948fdeb07",
+      "edit_steps": [
+        4,
+        5,
+        6
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [
+        7,
+        9
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "8aea456ec06db4492baf27fb288a4eae09329b2d257b2bfa39fd050f6d6ecf28",
+      "meter": "a96ce0dad3517fbde7660f3c78ef1c2a64c75ec1033cd1bd95dd45ae9bf811b9",
+      "delta": "5446dad1f9a938e0ab8a5abbba302c1a017ff949061ecf9e89970fd9c76fff15",
+      "native_output": "bdb515322e391fef6ddcdd3b1a76b03af8261a31c214609953f831626e473984",
+      "edit_steps": [
+        7,
+        9,
+        11
+      ],
+      "failed_at": [
+        5
+      ],
+      "passed_after_last_at": [
+        12
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "c38c14f6c5aeda6d9d002531b4b11438bd960b7f54255a75215a27419217053c",
+      "meter": "82d020399ecfab327f49c12260315cb49be076064a72e231719b5421504709a1",
+      "delta": "a48ed3dc115f9c99fa31e0ca2b1addd04b8be58ccbd666d3d7cf8f20660a994a",
+      "native_output": "5da6bb70116e2a9a6fb39e7b38f0897ca02c788d1e99e1b5669836e2df4fb733",
+      "edit_steps": [
+        6,
+        7,
+        9,
+        14
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "b9aa2b6ed1f320d8b81d902f1f2e99d3a92459ce23b3d40a99b06cf971a2bd64",
+      "meter": "65ced07e2990a7c8e8be7854500210efa43394c3576bbba07bce76db8671eca4",
+      "delta": "a270dfaa1acc89985c3def7f5d24b78b996ae8e88fee91f53e09d8b6284b19c3",
+      "native_output": "532e10a2822893671313301f37211f759ce463b39e77e36d9a0dca8c8276c637",
+      "edit_steps": [
+        10,
+        12,
+        15
+      ],
+      "failed_at": [
+        11
+      ],
+      "passed_after_last_at": [
+        16
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": true,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "unexecuted_proposals": 0,
+      "result": "6740f8a0d6aa8137807f28be2b04b8ed7b55425daefa2866e7acfa76dfca7536",
+      "meter": "076908d8ba7bf460ad08e7caeb7e941c46c7dd006735ff55517ed56be1f636f4",
+      "delta": "887001e96e7dc4450a6c02d05f34277745f2ecfec3698dac987bec07b17235a2",
+      "native_output": "62a87b18ddc233ede73c4d44f3cd74e89233521aa8d6576ccfccd48e49ef2122",
+      "edit_steps": [
+        5,
+        6,
+        9,
+        10,
+        11,
+        12,
+        13,
+        15
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [
+        17
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true,
+      "changed_seeded_file": true,
+      "delivered": true
+    }
+  ]
+}
