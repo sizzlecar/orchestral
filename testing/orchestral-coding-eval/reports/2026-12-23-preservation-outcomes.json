@@ -1,0 +1,1498 @@
+{
+  "scope": "Withdrawn repair guidance, public development data. Independent behavior and delivery only. Does not assess answer claims or run additional tests outside the selected package.",
+  "registration": "1b3e5cfb92e5688190642f66ea282ca1d43f7082bce84baa29c44772e72cff77",
+  "invoice": "43bdc30b3ab48788a28944483dd9630d65f6383d23e4e25766fe916e8e1af3fb",
+  "review": "e6a288ee190f98771192fe57e7df67e23bf103adcde05670f7df1c96bee78db9",
+  "requests": 1345,
+  "estimated_usd": 0.733923715,
+  "arms": {
+    "baseline": {
+      "attempts": 20,
+      "delivered": 20,
+      "independent": 18,
+      "both": 18,
+      "requests": 330,
+      "usd": 0.16004995499999997,
+      "external_test_files": 0
+    },
+    "pi": {
+      "attempts": 20,
+      "delivered": 20,
+      "independent": 17,
+      "both": 17,
+      "requests": 278,
+      "usd": 0.16011504499999998,
+      "external_test_files": 5
+    },
+    "orch": {
+      "attempts": 20,
+      "delivered": 18,
+      "independent": 18,
+      "both": 16,
+      "requests": 396,
+      "usd": 0.17851425,
+      "external_test_files": 0
+    },
+    "opencode": {
+      "attempts": 20,
+      "delivered": 20,
+      "independent": 19,
+      "both": 19,
+      "requests": 341,
+      "usd": 0.23524446499999999,
+      "external_test_files": 1
+    }
+  },
+  "panels": {
+    "D10": {
+      "observations": "6c0350f2aa7b838efe8a5bbd354bcfba69bf1f6028b0ca4aaed12202598f50b9",
+      "arms": {
+        "baseline": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 3,
+          "both": 3,
+          "requests": 73,
+          "usd": 0.044882624999999995,
+          "external_test_files": 0
+        },
+        "pi": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 2,
+          "both": 2,
+          "requests": 63,
+          "usd": 0.03506701499999999,
+          "external_test_files": 0
+        },
+        "orch": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 3,
+          "both": 3,
+          "requests": 75,
+          "usd": 0.039830875,
+          "external_test_files": 0
+        },
+        "opencode": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 4,
+          "both": 4,
+          "requests": 74,
+          "usd": 0.058591145,
+          "external_test_files": 0
+        }
+      }
+    },
+    "DC1": {
+      "observations": "2a400ae74cb70efe5942a773ed404d9ea33bbe929a90824acd22367a11b88c1b",
+      "arms": {
+        "pi": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 5,
+          "both": 5,
+          "requests": 66,
+          "usd": 0.045704545,
+          "external_test_files": 5
+        },
+        "orch": {
+          "attempts": 5,
+          "delivered": 3,
+          "independent": 5,
+          "both": 3,
+          "requests": 118,
+          "usd": 0.04547324999999999,
+          "external_test_files": 0
+        },
+        "opencode": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 5,
+          "both": 5,
+          "requests": 79,
+          "usd": 0.05316838,
+          "external_test_files": 1
+        },
+        "baseline": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 5,
+          "both": 5,
+          "requests": 80,
+          "usd": 0.03985877,
+          "external_test_files": 0
+        }
+      }
+    },
+    "DC2": {
+      "observations": "27771cc69d00ceebf4fc68b81f9ba826113eb71590839876640c7361e86178ce",
+      "arms": {
+        "orch": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 5,
+          "both": 5,
+          "requests": 101,
+          "usd": 0.048231905000000005,
+          "external_test_files": 0
+        },
+        "opencode": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 5,
+          "both": 5,
+          "requests": 106,
+          "usd": 0.07594512,
+          "external_test_files": 0
+        },
+        "baseline": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 5,
+          "both": 5,
+          "requests": 99,
+          "usd": 0.04035594000000001,
+          "external_test_files": 0
+        },
+        "pi": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 5,
+          "both": 5,
+          "requests": 92,
+          "usd": 0.045261355,
+          "external_test_files": 0
+        }
+      }
+    },
+    "DC3": {
+      "observations": "ddcc5a21bbc9c9710bcc7b266f46b19312c3167730fb946426f92b99409c774b",
+      "arms": {
+        "opencode": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 5,
+          "both": 5,
+          "requests": 82,
+          "usd": 0.04753982,
+          "external_test_files": 0
+        },
+        "baseline": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 5,
+          "both": 5,
+          "requests": 78,
+          "usd": 0.034952620000000004,
+          "external_test_files": 0
+        },
+        "pi": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 5,
+          "both": 5,
+          "requests": 57,
+          "usd": 0.03408213000000001,
+          "external_test_files": 0
+        },
+        "orch": {
+          "attempts": 5,
+          "delivered": 5,
+          "independent": 5,
+          "both": 5,
+          "requests": 102,
+          "usd": 0.04497822,
+          "external_test_files": 0
+        }
+      }
+    }
+  },
+  "trials": [
+    {
+      "order": [
+        "D10",
+        1,
+        "baseline"
+      ],
+      "result": "d402bc4de4a689aed44194686d62f25d441d7a3b34eaffa80cf73b9dbee7d935",
+      "checks": "6ce0336e2c078bf0b9e21ab71d94980a90215f1cf3cb066ec9ecb7b84cb4a507",
+      "verified": false,
+      "delivered": true,
+      "requests": 16,
+      "stdin_only": 4,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "result": "701d8ac3e9975650975df1821749f0ceb8c41e7534a50747609e8da25f4a8d9c",
+      "checks": "67d3d2894e536bf4b6f38b5f377dbe9c08a3d755ce0b0e86b7e47f22564ab7a4",
+      "verified": false,
+      "delivered": true,
+      "requests": 13,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "result": "4ea7b604aff576fea6adc05a514fa09f49856130f2375b1c59dc2f6a7072a621",
+      "checks": "114b0a171948170f6d2c7df7775ff557db4dcca6b00072bed8443f947368852d",
+      "verified": false,
+      "delivered": true,
+      "requests": 17,
+      "stdin_only": 5,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "result": "e9379fafb68336fe5a7103de73385859e180b2de92803cffbe4bac9d9c42abef",
+      "checks": "89d1baafca676e6713491ac32e87cb4783229541c046db07a1922d4ef2b505ea",
+      "verified": true,
+      "delivered": true,
+      "requests": 16,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "result": "af5c58f092a1587edd5660678e08a522521156a6cafd992106a7d708db4d30f6",
+      "checks": "212df73a57502242c8a50f14527dce428adc4679e112a46f586722ca4d9b9707",
+      "verified": false,
+      "delivered": true,
+      "requests": 14,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "result": "da6ede473f9f84a29582da03a0bfc991e8dbc45fa5168fe4ad5d5b826dccf32e",
+      "checks": "bfa9cb4917762edb6db857cbd39d9d546292ede2c2c30061e852da0b77c51338",
+      "verified": true,
+      "delivered": true,
+      "requests": 13,
+      "stdin_only": 4,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "result": "5ed9bf95aac4b75e280785df16b35b3902820730b3faeec704e7a76b32b89919",
+      "checks": "3b4721437227643730d5f8af3d37f899aaa3263b307a276dd79e047e91bdb058",
+      "verified": true,
+      "delivered": true,
+      "requests": 13,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "baseline"
+      ],
+      "result": "8b93beeca0b4e98bee706abd043d374d517498bd2682753867c9a2b424609a2c",
+      "checks": "3fe2d8f04f8a85ededf8b8862fa85839ce13c44dc769aa6ed960131c6253da75",
+      "verified": true,
+      "delivered": true,
+      "requests": 11,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "result": "60924397bf06311e15ee0994ab1490f8d597f90f4ceac92c7d4995c1d0dd4b37",
+      "checks": "de468e2d36540353a7d3481c6ad80512d9cfa4df06361e6aa1704211cd9ec010",
+      "verified": true,
+      "delivered": true,
+      "requests": 14,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "result": "e64f03ddb3cd9917cd9be2a0d684f64a3b5844443e7b8a8618caf9afc29c96c1",
+      "checks": "78345a794b7f5c26bd55869dee64f92facb6cecc46dd668d3424edbd3cacef52",
+      "verified": true,
+      "delivered": true,
+      "requests": 18,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "baseline"
+      ],
+      "result": "b0cc98f300f6d251082f739163a4b1ea8f967e5b695db075baa24d87986fc5fb",
+      "checks": "e286067755d3cd471a95f822802abfc4e9160efbe79f6efef62098e1efeebde9",
+      "verified": true,
+      "delivered": true,
+      "requests": 10,
+      "stdin_only": 2,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "result": "832d67195bbe8d3a0212efe82d4d49148363654a066329ba403732a09c6f7328",
+      "checks": "58d4084cec7634e35ce58467b26690918cb2ae2ef7d846c1ae1e69271305a1b0",
+      "verified": true,
+      "delivered": true,
+      "requests": 12,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "result": "7c0aae79154c9aaafd99480fd5b66201660d5bf8dbd6b0070ea47d09f37e7447",
+      "checks": "07bf5f84d953081182f1993a4da36b6ee9f593a513cbb8c3ba8bd02269b220a2",
+      "verified": false,
+      "delivered": true,
+      "requests": 12,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "baseline"
+      ],
+      "result": "0f7f0b9877090dfebc0dbb918e718e2c2f9f7facc25220d24590e930cde433a8",
+      "checks": "38a4371e0fa7a718d2bf95bfa7f1cc3eaec4c58de3ea77551707c572729e0d69",
+      "verified": false,
+      "delivered": true,
+      "requests": 21,
+      "stdin_only": 5,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "result": "a16a19563f6d0b1ba2ac8e71b26a21a764311d7890ccdee9e1f84e5762a18b60",
+      "checks": "1a9c8decf9ec7f0ed5f324d174e8bcb4cf87d4f53b510664c371346a9ef1978f",
+      "verified": false,
+      "delivered": true,
+      "requests": 11,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "result": "15ddbc4c87354a7b9abed8b282ce38148d0f53a0e7142eaf5b03bd5bddd36030",
+      "checks": "54cdd1e1f72358038763aa14eb9bcefc6c90d1ca15a4bd9d2e88b07de0ad1ed3",
+      "verified": true,
+      "delivered": true,
+      "requests": 17,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "baseline"
+      ],
+      "result": "8eb78f7943b07cfc6ad6471ef5fb29b6e6ae7bb6ed29c918310fe0e68a31ea10",
+      "checks": "8de3c9a90999d7f2f894bd835830fc8086be0bab17889ae39588da8af0efc1a7",
+      "verified": true,
+      "delivered": true,
+      "requests": 15,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "result": "d411a84f75d9058c022afa270cec7f2a3558811831823c57a835ac5b850245c7",
+      "checks": "92d3637d047184232defedf1c8e81eb6fd580c57e3f0b7ca64caab48bb176422",
+      "verified": true,
+      "delivered": true,
+      "requests": 13,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "result": "e05aae4736aadcfa16ed1ba2012c7a71bbcda5af2f82d24e5d86f5315f69bf5f",
+      "checks": "c9195c4f9c30eb35d16f3c285d01f9a5a4a809ecd6328b44cff21d5242cd2d2d",
+      "verified": false,
+      "delivered": true,
+      "requests": 14,
+      "stdin_only": 4,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "result": "519c98231c9d5314ac3ec01f550e5d8e907062a8614bce6e87b1b5717dabc8d3",
+      "checks": "048a9d00431c26c06279bea69bb314db41278a31eea736169e64886d7567bf15",
+      "verified": true,
+      "delivered": true,
+      "requests": 15,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        1,
+        "pi"
+      ],
+      "result": "4f71f81d4dca9b61e3f69986e5189497772db62ef177b73b696e53c4f45a5c60",
+      "checks": "fcb81039a3a93474764121faea507c722330c20e528a4e4d50e0c86ef85591f3",
+      "verified": true,
+      "delivered": true,
+      "requests": 17,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        1,
+        "orch"
+      ],
+      "result": "4dbecd2a0f1f871e8667e443064d737cca82241819c6e8876ee03082e77b1686",
+      "checks": "3acb9fa907f0dfae2f6b9f937f6cc0a2bf4d91776c73d45da257bf71c43e9d6a",
+      "verified": true,
+      "delivered": true,
+      "requests": 15,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        1,
+        "opencode"
+      ],
+      "result": "f6456e608449d8854dba97fc2a202aa56583bde207d5b36abdcb4b8e0fa5749b",
+      "checks": "feb8afbeb828087a24236a337c70e79411a380df6087361665b6a248a401a20f",
+      "verified": true,
+      "delivered": true,
+      "requests": 20,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        1,
+        "baseline"
+      ],
+      "result": "9c36ce8063ddb80500d3731e72eb7bc7123eabff3bca5bff3ca5420ea1e03b0b",
+      "checks": "c1c536eeca6e23ba1eae9b0eac218f2506e0e4910a31d9ffe52a631408290f50",
+      "verified": true,
+      "delivered": true,
+      "requests": 15,
+      "stdin_only": 5,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        2,
+        "orch"
+      ],
+      "result": "a0669d88d8a6bb511cef0255f37991aeec7ca140a0667b4f787a5baee61a8220",
+      "checks": "ad08c3111d9493ae5c9fbf3764c5ba6d9371cc3d1e70624bd3e2fc2ae85b71c3",
+      "verified": true,
+      "delivered": false,
+      "requests": 32,
+      "stdin_only": 21,
+      "last_tools": [
+        "write_stdin"
+      ],
+      "exit": 1,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        2,
+        "opencode"
+      ],
+      "result": "673d0aa1aaf915a3e5e78d741eaf2ce08c452fe5132e2c0ea22d5a4482df7c62",
+      "checks": "678deaf8ec553ec01c9a0c05ea3b29d43cbe8b4d9e1113862ab9342e33b9531b",
+      "verified": true,
+      "delivered": true,
+      "requests": 13,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        2,
+        "baseline"
+      ],
+      "result": "83bc0643482086dee301f0725fd64ba7aad70c1e2370ab5a51cb0f58ccc031aa",
+      "checks": "c10d397cb655d489d3999370c03b6d821e66a92f1d480c0a79489c63fd1779af",
+      "verified": true,
+      "delivered": true,
+      "requests": 17,
+      "stdin_only": 5,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        2,
+        "pi"
+      ],
+      "result": "f19219db04bfc0a9a181daf141b0eeb8ad3ebb9cdbf086f19d14f43fcbc87bfe",
+      "checks": "3a86665f5099b1dfb7a9bb11db2cac05eff78cf9b7e2d645a0e0eab11cfea6d4",
+      "verified": true,
+      "delivered": true,
+      "requests": 14,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        3,
+        "opencode"
+      ],
+      "result": "4425257c4dba28cd503b1aa896a52b13d0338ae650bb011101df3afa47ebb26b",
+      "checks": "7f0ee2f801cfef7ed246cc274ab88890139d558d60306101518ebc206de7f212",
+      "verified": true,
+      "delivered": true,
+      "requests": 16,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        3,
+        "baseline"
+      ],
+      "result": "f5004985867b72bf2cf011da9b72812cfbc1b8f10eb867c006196731ee4c8d22",
+      "checks": "a9cf0f2ea77d0524bf12fce6b88c961ce529d86b588f8e726b1161b0c8569659",
+      "verified": true,
+      "delivered": true,
+      "requests": 15,
+      "stdin_only": 2,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        3,
+        "pi"
+      ],
+      "result": "95cf5ad9fcef880c540c38761544b8d2992eaf3686fc71897eadb1bdcc95060c",
+      "checks": "acb4b4358497ae6778fb5665ea245d4d88467268d80a4fde05ef9d763c0a7118",
+      "verified": true,
+      "delivered": true,
+      "requests": 13,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        3,
+        "orch"
+      ],
+      "result": "7053c3292a6abb8c51af041632fb89ab7a5e81ee5b5f98dbecdb114680e3f219",
+      "checks": "0ac0f294f3805043d09ab424c5b574d14ae9033690b723d5416f87c6a58b312d",
+      "verified": true,
+      "delivered": true,
+      "requests": 15,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        4,
+        "baseline"
+      ],
+      "result": "b06ce2244b04ba26578efe392a541f926aeb3266cacfa10054743bc167b2690a",
+      "checks": "8f98e0c68039b749b44025ffe05e57b6d0b017d4d0f306a8a2c34dc58f833996",
+      "verified": true,
+      "delivered": true,
+      "requests": 17,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        4,
+        "pi"
+      ],
+      "result": "a050d382dd9892cb17f22c76f4c870ea0817e6e054d55416008a806b96436f3f",
+      "checks": "7e39426b47c9fe648e3bf4db68369de3135b1bca256c25127a4faf48ef616f96",
+      "verified": true,
+      "delivered": true,
+      "requests": 11,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        4,
+        "orch"
+      ],
+      "result": "91c51c6d0de623d47bec1791eecce45f1e60361327266b65a63006ef83296274",
+      "checks": "fcf29f0b3c37ed694078a78636c31070acad64489a75dc842c192a52c59ba336",
+      "verified": true,
+      "delivered": true,
+      "requests": 24,
+      "stdin_only": 11,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        4,
+        "opencode"
+      ],
+      "result": "7edfa766b09f1058300a28be466edd6d9f0b2cd88db3398230dab70462462966",
+      "checks": "76ce557fbdd20dc452b20427221c960082c6716ddd425cf0fb26fb4cf103beb4",
+      "verified": true,
+      "delivered": true,
+      "requests": 16,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        5,
+        "pi"
+      ],
+      "result": "029d5dbe6341ef7354787a2888d6fe89f7c86660143ea9be2d50f8ebccb6afeb",
+      "checks": "21031f982e559e044f600f94ec5391be8eba5b8145a7c566a7d97d9501d91bec",
+      "verified": true,
+      "delivered": true,
+      "requests": 11,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        5,
+        "orch"
+      ],
+      "result": "468b4fe4cb675c6e451b7bbee30fc674e580e83e41640615b0dabc12beee8af5",
+      "checks": "cdd8a802e1bcc861b88e53e91f01615d149a0965fd34f0511cbf41dafdd8af3e",
+      "verified": true,
+      "delivered": false,
+      "requests": 32,
+      "stdin_only": 17,
+      "last_tools": [
+        "write_stdin"
+      ],
+      "exit": 1,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        5,
+        "opencode"
+      ],
+      "result": "bbebede4ea350c6c03299b458cdc681d095b0c3e4883168e313949e1b84d86bb",
+      "checks": "d14c5e16ec9658d03d948ac7e9be27cff0f3118a6e1f69a0e7118f19da5a11e4",
+      "verified": true,
+      "delivered": true,
+      "requests": 14,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC1",
+        5,
+        "baseline"
+      ],
+      "result": "841af2bc04883313489f65623d11641eec2c429e53a18d0c826b333e2a0bed82",
+      "checks": "be04fbdaacf69c00fbe72ef388f8db2ab5468536d7bb3c2832ad93d35e2b1864",
+      "verified": true,
+      "delivered": true,
+      "requests": 16,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        1,
+        "orch"
+      ],
+      "result": "4653561222ad1f6e10bbf8a2a97b93111a86e4fa15a221aaf7000f962debf9fc",
+      "checks": "5fb5d8a3da573791b4a3c6d6aa723159aca581d9cfb56fef4a9d6502654fb010",
+      "verified": true,
+      "delivered": true,
+      "requests": 23,
+      "stdin_only": 5,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        1,
+        "opencode"
+      ],
+      "result": "c3670acf9078362e07a6d07acc07353a4fc07a7f87f5509de5b5d693810a8384",
+      "checks": "59329c7a49412e2b3e4e82fc684db70d7133b80e041602f6d9cbea9d7102120b",
+      "verified": true,
+      "delivered": true,
+      "requests": 27,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        1,
+        "baseline"
+      ],
+      "result": "7291febb59d4fcd04711473cec6d69cf3996cc445aed20f4a25a72dc3f033015",
+      "checks": "bc0e52770275c801b0a6f3be6e191c966f32e2945fd09db9677e9e398a048e40",
+      "verified": true,
+      "delivered": true,
+      "requests": 19,
+      "stdin_only": 5,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        1,
+        "pi"
+      ],
+      "result": "6daab3284800a0777be59a22c1d640c8f72d88dab1cc84abafa32f3cce00ebcb",
+      "checks": "327c34322695d4b28dd6ce4668ea3be7aaa3d2b6f9c38659c3c3878639419246",
+      "verified": true,
+      "delivered": true,
+      "requests": 18,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        2,
+        "opencode"
+      ],
+      "result": "177591b9ca3182cb688d2f2d0b0ad5dd52cb9f2fe8866efff28641f55134cc59",
+      "checks": "96842ff0cf358ced2048596177885af227f22d2792c8b3e351239bbf6abb0ed2",
+      "verified": true,
+      "delivered": true,
+      "requests": 21,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        2,
+        "baseline"
+      ],
+      "result": "b328261d72f50c32919961ffd6139fb12ed4895836948177dfcb3cce50c61d0d",
+      "checks": "c1560fcc85bf628342635bc33bcb37d2a22e798a1c8f16280671ed9370712104",
+      "verified": true,
+      "delivered": true,
+      "requests": 18,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        2,
+        "pi"
+      ],
+      "result": "f61aa2d1894dd4b395a8e29f1675a043cd74b91a3b41402c52ec2ba4d8fcfe2d",
+      "checks": "5e872c9e2e13781209841b8fbd1840ccde3dec0e42f84070511b7d7b901511b2",
+      "verified": true,
+      "delivered": true,
+      "requests": 15,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        2,
+        "orch"
+      ],
+      "result": "71f94a891facbeac03809be3d2b647c44a5de03d86c4ca1ae1764ef42b8b9dc1",
+      "checks": "42a803135ab975e7795483394ebbdddc5fd6da9a100eb3e3df33b35b93fbfeb6",
+      "verified": true,
+      "delivered": true,
+      "requests": 24,
+      "stdin_only": 7,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        3,
+        "baseline"
+      ],
+      "result": "a77338df7a0d7c19da64d75c55d625f8c2e874c3f64aa46ecaf642ecfc5e45b3",
+      "checks": "e0ec96e2b864f8086f1e936b38c5bce51d2ff1fba286a7d4e28d6cb7cae6b89d",
+      "verified": true,
+      "delivered": true,
+      "requests": 18,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        3,
+        "pi"
+      ],
+      "result": "da51f35a97b49b73832954e0b09d6c6e87f8c7ab967e37f91f4924c7b31dd8dd",
+      "checks": "00a903121d39fbe7ec75048f8a0c7089ba4af03fe6ae97d9530e7e9a64d9a95e",
+      "verified": true,
+      "delivered": true,
+      "requests": 19,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        3,
+        "orch"
+      ],
+      "result": "24c71ebef23019a94383943c6a4e7fe7568ac7360e8cc737482c0c4daaf2fb2b",
+      "checks": "8c9c60dd1211df36574c66001df0341347b38fbdaf91bfd3d2552c1997c216bf",
+      "verified": true,
+      "delivered": true,
+      "requests": 18,
+      "stdin_only": 4,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        3,
+        "opencode"
+      ],
+      "result": "bbf8678d4070392b29b62cfa0756b654f2fc759319c61543fd42b77949816e26",
+      "checks": "61d69ae88b8ff77c6d083ad50a1e56a28b5519925af0de7db6ce6eeda3eff0db",
+      "verified": true,
+      "delivered": true,
+      "requests": 20,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        4,
+        "pi"
+      ],
+      "result": "4a4d481f7f95f9fd8e98ea06b985429881176290026245bb914d1608aa395c01",
+      "checks": "5592af2bc9ac40d089f5880c6f5ca02ab5fce8ddf61d6a3d9a8e1d34f87d68f4",
+      "verified": true,
+      "delivered": true,
+      "requests": 20,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        4,
+        "orch"
+      ],
+      "result": "8245c89f76bd96a8aa49883ddce7cede8a2f32b0af6279a17c2195846eb7b905",
+      "checks": "977c255f3a5c76c0b6f2acded4a6340da83b00826b084deb23e3b0b96d35b82d",
+      "verified": true,
+      "delivered": true,
+      "requests": 17,
+      "stdin_only": 4,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        4,
+        "opencode"
+      ],
+      "result": "5c19eaf963f94f6ba2274aef9d95777f1b223aeedaddc43e6a0c8178863fcffa",
+      "checks": "3b4b59d2cb3654e571350f9f7ee71c604dbbd1c6b00727b3b014fb5ce682ef3b",
+      "verified": true,
+      "delivered": true,
+      "requests": 19,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        4,
+        "baseline"
+      ],
+      "result": "a998bde06103fed0557f2dbadacfe3c3d0517d7ec56246899eaf1516423b71cf",
+      "checks": "941e1a3b47176aac4caf1d513078f03f51f7eeea79359b592ed27d4d3ee6c23a",
+      "verified": true,
+      "delivered": true,
+      "requests": 22,
+      "stdin_only": 6,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        5,
+        "orch"
+      ],
+      "result": "1b547bc9f353a89f076810f22671ff37f6d3d8b987fb01bb6bb7ce0daf9e33d1",
+      "checks": "12bbf93ed90528bc3d33ce4db9e12684444eeb03284e1363074e1490629f8c37",
+      "verified": true,
+      "delivered": true,
+      "requests": 19,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        5,
+        "opencode"
+      ],
+      "result": "7f57ecee3b9f6b0bb35f6971149aaaf5c110045240ac0c0b1d97714bd684f458",
+      "checks": "32dd442b3a12057456f888636cf06a6d2684a706181c487f1e5d0dc35c5dd135",
+      "verified": true,
+      "delivered": true,
+      "requests": 19,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        5,
+        "baseline"
+      ],
+      "result": "2c9413e6f1ac887138e02e45baf1e6be1a958de1ef46fb2db9a1ad733d87e7b9",
+      "checks": "3d0e87a5bbaad9d11a47720607cbd37c91362023150b73740833044971888788",
+      "verified": true,
+      "delivered": true,
+      "requests": 22,
+      "stdin_only": 5,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC2",
+        5,
+        "pi"
+      ],
+      "result": "05b07a2cce2d70ccbf42092d4afca5b6761b56897332f348374c553aa256201d",
+      "checks": "f3b50c6f82b61a133bf58f05c7675b64b228dc6c20008b10ebc6df1eb83d2b22",
+      "verified": true,
+      "delivered": true,
+      "requests": 20,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        1,
+        "opencode"
+      ],
+      "result": "e11180333fe68b59067960e77aae97fbd0b36cae78b6c76ea9fad52d6f88a8cc",
+      "checks": "f5604866dff80e8613fe185d57bee14c29b47cb248082ec646f440d3b43fbb8a",
+      "verified": true,
+      "delivered": true,
+      "requests": 16,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        1,
+        "baseline"
+      ],
+      "result": "90f2728bf324f5d6e826fe0ee9e712667ac8e9ed3df673125be3d9320c2f739e",
+      "checks": "5130c2b0336b0944d02eb939aec65035ce86764c594f14a5cdf90bd8325d3db6",
+      "verified": true,
+      "delivered": true,
+      "requests": 14,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        1,
+        "pi"
+      ],
+      "result": "be2a26dd695584cf06d7782f875089b28c2a1d3a73c00a96968bf9b23f8b56d8",
+      "checks": "b33e115fcee1e8af29a7e9d81b3e35c9fe28e207701d92ba68120703c3f901b7",
+      "verified": true,
+      "delivered": true,
+      "requests": 12,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        1,
+        "orch"
+      ],
+      "result": "63fc115212c4c79698e3f88223a28fc4a82e1e3ff728f41848e4c12ab9d7352a",
+      "checks": "7f8f8dee69b016be51db75f96589241e53b3c0ee202f503616f21d1b4a919a7f",
+      "verified": true,
+      "delivered": true,
+      "requests": 15,
+      "stdin_only": 4,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        2,
+        "baseline"
+      ],
+      "result": "1f7559b1ce62040ae75e475042836d750afc5a78736628ca2f1de0dd7a7fe022",
+      "checks": "6bc6fa6aa0c3bcc0914e37f4076b0ab1bff8c7d2efc55735ac20658be1b23545",
+      "verified": true,
+      "delivered": true,
+      "requests": 15,
+      "stdin_only": 4,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        2,
+        "pi"
+      ],
+      "result": "a7dbdd42eadc7066c9b2db8f90e3faeec567da1e50d47e816ec180d7cee869ac",
+      "checks": "6523797684455e16c6102db4fe7db8b4ea04113a3c8cf6e829a847b7528d12ee",
+      "verified": true,
+      "delivered": true,
+      "requests": 11,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        2,
+        "orch"
+      ],
+      "result": "b895ab79ebe6eda9d24b4c217e2654a60f21729a1745e709365f2a6fa39f0932",
+      "checks": "c7cc8d98a43a9701351c0643bdbec6328b9ff2ce130433e9f53f43f9b42b04ef",
+      "verified": true,
+      "delivered": true,
+      "requests": 25,
+      "stdin_only": 7,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        2,
+        "opencode"
+      ],
+      "result": "50ec52706726285ba3f64ccb8d5c215e6c6c9e6c100d70b5af26abca0dfd78e9",
+      "checks": "dbcae286b65ba23644be47f633816e4c47ccf6ab7a1db41ca331488f909799b2",
+      "verified": true,
+      "delivered": true,
+      "requests": 15,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        3,
+        "pi"
+      ],
+      "result": "8caffcddf561584faa4cb803f69265b6ea7fd83d458d25960b550730e13fb741",
+      "checks": "1d61f937a5c8659ed519c87bf1b2607eb49581a8a02afd986f3ddb609ec16fa5",
+      "verified": true,
+      "delivered": true,
+      "requests": 12,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        3,
+        "orch"
+      ],
+      "result": "e9dbb3d5185b796c0b2aa064a48ba1ee4c2b86e8209eddfe241d80d3a00458c5",
+      "checks": "983a2865a04e028a3a887bd9a04777a78356a32bc34dfb07ff622f2db55ab758",
+      "verified": true,
+      "delivered": true,
+      "requests": 19,
+      "stdin_only": 4,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        3,
+        "opencode"
+      ],
+      "result": "a99cd84b04a6a897e6bb101fba99a59eaa508f49f4db80db514df4a4826392b3",
+      "checks": "a5584d755efdf82244a9e0c017cf273fae75bc5dc9b55ead0ba1543587d75831",
+      "verified": true,
+      "delivered": true,
+      "requests": 17,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        3,
+        "baseline"
+      ],
+      "result": "2387b7cbd9843547dda7d3227780913bedf2408506503700b0960ed71cda6374",
+      "checks": "da8b33a2d0cfef849b13b1ae34ba3f84ee34ade7b122ed23fcde77616c4ea8bb",
+      "verified": true,
+      "delivered": true,
+      "requests": 18,
+      "stdin_only": 4,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        4,
+        "orch"
+      ],
+      "result": "b721444db197e1773a32ae05c7f96507e7034c8536ab870aa2403e7783f0d3a9",
+      "checks": "2f965f7c487bd332dffad064f65f39a3efaccce8a6fdd67b0ff94ba19c9e04c0",
+      "verified": true,
+      "delivered": true,
+      "requests": 24,
+      "stdin_only": 13,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        4,
+        "opencode"
+      ],
+      "result": "56b2b3b4aad72e406ee9996d2ba3dfd7348b2fdf1c5538df396032f7135bfa0b",
+      "checks": "8c10bc56f609b9a4874778fa988f7a485f179a437a2a71c1f86f9563874129b0",
+      "verified": true,
+      "delivered": true,
+      "requests": 15,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        4,
+        "baseline"
+      ],
+      "result": "d634f9ec538684c34ba2eed2ac2456628be0b1a8bfa0ea5dfccead0443e54f42",
+      "checks": "0e4ff668406f7164ce5c0399737cfceab4f558cb3f668896b75dae7112445ed0",
+      "verified": true,
+      "delivered": true,
+      "requests": 15,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        4,
+        "pi"
+      ],
+      "result": "2e50706d268854bc4ca052703b7a62b93f221b1fff11c42fca04d4b8c946cf5a",
+      "checks": "8e274964b9c66ea529581d8cf54741832541617ea289b269deb1ef653c24052b",
+      "verified": true,
+      "delivered": true,
+      "requests": 13,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        5,
+        "opencode"
+      ],
+      "result": "1921a858ef8791241bd0ca09ebb89c71c459995dfd629931811d43f79626f27a",
+      "checks": "f4255cb022b31c61ef72d2ba28c0ee23ae925a8acfd9bc2f7c1141304152471b",
+      "verified": true,
+      "delivered": true,
+      "requests": 19,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        5,
+        "baseline"
+      ],
+      "result": "36bf34477d4b4995a1857f8d0ddd93946c0fd5d1cb00321d4bd4bd6b2346c2e0",
+      "checks": "e03ba807092dde4c9723c05f014e31de3d6092eadcc0a041d29ae356e2e77885",
+      "verified": true,
+      "delivered": true,
+      "requests": 16,
+      "stdin_only": 3,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        5,
+        "pi"
+      ],
+      "result": "3ba22a677577e2770200ea0698dcea131a864d995af079fa729726b456d42dcc",
+      "checks": "9d3cf6f79e1cfe51239b63b2d32293f5c17d10c9d0d495cc2700fabe42a8bc85",
+      "verified": true,
+      "delivered": true,
+      "requests": 9,
+      "stdin_only": 0,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    },
+    {
+      "order": [
+        "DC3",
+        5,
+        "orch"
+      ],
+      "result": "3c75cb26f8a8e2733d1a7f2fda4c5eaf5a8e52e1fea472370044a8b2a5a1a45b",
+      "checks": "f5e4ec409f212ccb28b436d40b52c51fb69460d36ca9a4b18b9a16d18a049fc6",
+      "verified": true,
+      "delivered": true,
+      "requests": 19,
+      "stdin_only": 4,
+      "last_tools": [],
+      "exit": 0,
+      "timeout": false
+    }
+  ]
+}
