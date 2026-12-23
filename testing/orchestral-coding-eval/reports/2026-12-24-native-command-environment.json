@@ -1,0 +1,139 @@
+{
+  "scope": "Offline only. Frozen A2 clients and config, 5 alternating pairs. New external sandbox exercised separately. No retroactive resource or release credit.",
+  "registration": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+  "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+  "drivers": {
+    "warm_probe.py": "7f56c74255e93f68c07c42d3f3d2a208d9fe9c96406ddbcd47892c5eac68167a",
+    "peer_replay.py": "77864cfa61f9ad5b42bce9b8d6bd65ac4babbb3ed743ffc0aa41776e9c73ece2",
+    "a_full_panel.py": "01c1839064b6d7d290c6d775bbb66d4399ba16567b8d99822e8959b138c1f129"
+  },
+  "arms": {
+    "old": {
+      "rows": {
+        "orch": {
+          "binary_sha256": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+          "driver_sha256": "e0d43412a6026d418250cadd1d12b21c9ed4acb4e2e5f310af93ef9446f09151",
+          "lock_sha256": "04df2dfd4f9e0be20f1d6425c16c29bd5288fd8ea0763a7d70bda6c55dd7668c",
+          "two_tests_passed": true,
+          "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+          "denied_loopback_listener": true,
+          "fresh_terminal": true,
+          "xcrun_warning": false,
+          "dependency_reused": true,
+          "local_requests": 2,
+          "workspace_events": 0,
+          "exit_code": 0
+        },
+        "pi": {
+          "binary_sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+          "driver_sha256": "e0d43412a6026d418250cadd1d12b21c9ed4acb4e2e5f310af93ef9446f09151",
+          "lock_sha256": "04df2dfd4f9e0be20f1d6425c16c29bd5288fd8ea0763a7d70bda6c55dd7668c",
+          "two_tests_passed": false,
+          "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+          "denied_loopback_listener": true,
+          "fresh_terminal": false,
+          "xcrun_warning": false,
+          "dependency_reused": true,
+          "local_requests": 2,
+          "workspace_events": 0,
+          "exit_code": 0
+        },
+        "opencode": {
+          "binary_sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+          "driver_sha256": "e0d43412a6026d418250cadd1d12b21c9ed4acb4e2e5f310af93ef9446f09151",
+          "lock_sha256": "04df2dfd4f9e0be20f1d6425c16c29bd5288fd8ea0763a7d70bda6c55dd7668c",
+          "two_tests_passed": false,
+          "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+          "denied_loopback_listener": true,
+          "fresh_terminal": false,
+          "xcrun_warning": false,
+          "dependency_reused": true,
+          "local_requests": 2,
+          "workspace_events": 0,
+          "exit_code": 0
+        }
+      },
+      "summaries": [
+        "3b83f7f554e3623d3c29f585f704436c0ff159edc3384b2d9044fc5e3b094fe2",
+        "3b83f7f554e3623d3c29f585f704436c0ff159edc3384b2d9044fc5e3b094fe2",
+        "3b83f7f554e3623d3c29f585f704436c0ff159edc3384b2d9044fc5e3b094fe2",
+        "3b83f7f554e3623d3c29f585f704436c0ff159edc3384b2d9044fc5e3b094fe2",
+        "3b83f7f554e3623d3c29f585f704436c0ff159edc3384b2d9044fc5e3b094fe2"
+      ],
+      "check": {
+        "scope": "Offline Cargo reuse, listener denial and fresh PTY checks only. No release verdict or exclusions.",
+        "status": "failed",
+        "probe": "3b83f7f554e3623d3c29f585f704436c0ff159edc3384b2d9044fc5e3b094fe2",
+        "failures": {
+          "pi": [
+            "fresh_terminal",
+            "two_tests_passed"
+          ],
+          "opencode": [
+            "fresh_terminal",
+            "two_tests_passed"
+          ]
+        }
+      }
+    },
+    "new": {
+      "rows": {
+        "orch": {
+          "binary_sha256": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+          "driver_sha256": "adbb174b2cc751c83f431334526eb2f3fcacafd4713aa819741fb571984c9865",
+          "lock_sha256": "04df2dfd4f9e0be20f1d6425c16c29bd5288fd8ea0763a7d70bda6c55dd7668c",
+          "two_tests_passed": true,
+          "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+          "denied_loopback_listener": true,
+          "fresh_terminal": true,
+          "xcrun_warning": false,
+          "dependency_reused": true,
+          "local_requests": 2,
+          "workspace_events": 0,
+          "exit_code": 0
+        },
+        "pi": {
+          "binary_sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+          "driver_sha256": "adbb174b2cc751c83f431334526eb2f3fcacafd4713aa819741fb571984c9865",
+          "lock_sha256": "04df2dfd4f9e0be20f1d6425c16c29bd5288fd8ea0763a7d70bda6c55dd7668c",
+          "two_tests_passed": true,
+          "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+          "denied_loopback_listener": true,
+          "fresh_terminal": true,
+          "xcrun_warning": false,
+          "dependency_reused": true,
+          "local_requests": 2,
+          "workspace_events": 0,
+          "exit_code": 0
+        },
+        "opencode": {
+          "binary_sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+          "driver_sha256": "adbb174b2cc751c83f431334526eb2f3fcacafd4713aa819741fb571984c9865",
+          "lock_sha256": "04df2dfd4f9e0be20f1d6425c16c29bd5288fd8ea0763a7d70bda6c55dd7668c",
+          "two_tests_passed": true,
+          "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+          "denied_loopback_listener": true,
+          "fresh_terminal": true,
+          "xcrun_warning": false,
+          "dependency_reused": true,
+          "local_requests": 2,
+          "workspace_events": 0,
+          "exit_code": 0
+        }
+      },
+      "summaries": [
+        "4893f427c337c666ed31736c798fdeeac5c0cdec86800574de8a4cea30a14a27",
+        "4893f427c337c666ed31736c798fdeeac5c0cdec86800574de8a4cea30a14a27",
+        "4893f427c337c666ed31736c798fdeeac5c0cdec86800574de8a4cea30a14a27",
+        "4893f427c337c666ed31736c798fdeeac5c0cdec86800574de8a4cea30a14a27",
+        "4893f427c337c666ed31736c798fdeeac5c0cdec86800574de8a4cea30a14a27"
+      ],
+      "check": {
+        "scope": "Offline Cargo reuse, listener denial and fresh PTY checks only. No release verdict or exclusions.",
+        "status": "checks_passed",
+        "probe": "4893f427c337c666ed31736c798fdeeac5c0cdec86800574de8a4cea30a14a27",
+        "failures": {}
+      }
+    }
+  }
+}

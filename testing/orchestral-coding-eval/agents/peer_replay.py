@@ -203,7 +203,7 @@ class Replay(http.server.BaseHTTPRequestHandler):
                 "index": index,
                 **(
                     {
-                        "warm": "1 passed" in latest
+                        "warm": "test result: ok. 2 passed; 0 failed; 0 ignored;" in latest
                         and "unoptimized]" in latest
                         and "Compiling itoa" not in latest,
                         "details": latest,

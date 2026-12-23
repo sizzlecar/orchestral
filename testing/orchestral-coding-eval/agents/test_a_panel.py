@@ -10,7 +10,7 @@ if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires evaluation virtualenv")
 
 from a_campaign import rotation
-from a_full_panel import admitted, host_load
+from a_full_panel import admitted, command_environment, host_load
 from a_panel import combine, followup, review_attempts, summary
 from exercises import save
 from meter import digest
@@ -38,6 +38,50 @@ def row(rep, passed, requests):
 
 
 class PanelTests(unittest.TestCase):
+    def test_command_probe_is_tied_to_all_registered_binaries_and_the_driver(self):
+        plan = {"clients": {arm: {} for arm in self.plan["clients"]}}
+        plan.update(native={"native.py": "driver"}, client_cargo_sha256="profile")
+        observations = {}
+        for arm in plan["clients"]:
+            plan["clients"][arm] = {"sha256": arm}
+            observations[arm] = {
+                "binary_sha256": arm,
+                "driver_sha256": "driver",
+                "profile_sha256": "profile",
+                "lock_sha256": "0" * 64,
+                "denied_loopback_listener": True,
+                "fresh_terminal": True,
+                "two_tests_passed": True,
+                "xcrun_warning": False,
+                "dependency_reused": True,
+                "local_requests": 2,
+                "workspace_events": 0,
+                "exit_code": 0,
+            }
+        self.assertEqual(command_environment(plan, None)["status"], "unverified")
+        with tempfile.TemporaryDirectory() as d:
+            file = Path(d) / "summary.json"
+
+            def probe(obs):
+                file.write_text(json.dumps(obs))
+                return command_environment(plan, file)
+
+            self.assertEqual(probe(observations)["status"], "checks_passed")
+            for key in (
+                "driver_sha256",
+                "profile_sha256",
+                "binary_sha256",
+                "lock_sha256",
+            ):
+                with self.assertRaises(ValueError):
+                    probe(observations | {"pi": observations["pi"] | {key: "other"}})
+            del observations["orch"]["fresh_terminal"]
+            observations["pi"]["fresh_terminal"] = False
+            observations["opencode"]["exit_code"] = False
+            result = probe(observations)
+            self.assertEqual(result["status"], "failed")
+            self.assertEqual(set(result["failures"]), set(plan["clients"]))
+
     def setUp(self):
         clients = ["orch", "pi", "opencode"]
         order = [list(x) for x in rotation(["task"], clients)]

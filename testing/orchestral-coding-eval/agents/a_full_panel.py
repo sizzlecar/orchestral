@@ -116,7 +116,62 @@ def admitted(plan, receipt, runner_exit):
     return arms, cost
 
 
-def collect(root, registration, runner, settings, private_review):
+def command_environment(plan, probe):
+    """Keep observations from unequal or untested profiles out of formal comparisons."""
+    result = {
+        "scope": "Offline Cargo reuse, listener denial and fresh PTY checks only. No release verdict or exclusions.",
+        "status": "unverified",
+    }
+    if probe is None:
+        return result
+    records = read(probe)
+    if set(records) != set(plan["clients"]) or set(records) != {
+        "orch",
+        "pi",
+        "opencode",
+    }:
+        raise ValueError("need all three native clients")
+    expected = {
+        "denied_loopback_listener": True,
+        "fresh_terminal": True,
+        "two_tests_passed": True,
+        "xcrun_warning": False,
+        "dependency_reused": True,
+        "local_requests": 2,
+        "workspace_events": 0,
+        "exit_code": 0,
+    }
+    failures = {}
+    for arm, row in records.items():
+        if (
+            row["binary_sha256"] != plan["clients"][arm]["sha256"]
+            or row["driver_sha256"] != plan["native"]["native.py"]
+            or row["profile_sha256"] != plan["client_cargo_sha256"]
+        ):
+            raise ValueError(
+                "probe and campaign use different binaries, driver or profile"
+            )
+        missing = [
+            k
+            for k, v in expected.items()
+            if type(row.get(k)) is not type(v) or row[k] != v
+        ]
+        if missing:
+            failures[arm] = missing
+    locks = {r["lock_sha256"] for r in records.values()}
+    if len(locks) != 1 or any(
+        len(k) != 64 or any(c not in "0123456789abcdef" for c in k) for k in locks
+    ):
+        raise ValueError("unverified probe dependency set")
+    result.update(
+        probe=sha(probe),
+        failures=failures,
+        status="failed" if failures else "checks_passed",
+    )
+    return result
+
+
+def collect(root, registration, runner, settings, private_review, command_probe=None):
     plan = read(registration)
     if plan != a_campaign.design(runner, settings, None):
         raise ValueError("changed runner, client, driver or registration")
@@ -128,6 +183,7 @@ def collect(root, registration, runner, settings, private_review):
     }
     result = {
         "amendment": None,
+        "command_environment": command_environment(plan, command_probe),
         "collector": sha(Path(__file__)),
         "panel": sha(Path(a_panel.__file__)),
         "receipts": sha(Path(a_receipts.__file__)),
@@ -164,10 +220,16 @@ if __name__ == "__main__":
         "report",
     ):
         ap.add_argument(name, type=Path)
+    ap.add_argument("--command-probe", type=Path)
     args = ap.parse_args()
     if args.private_review.exists() or args.report.exists():
         ap.error("fresh review and report paths required")
     report = collect(
-        args.root, args.registration, args.runner, args.settings, args.private_review
+        args.root,
+        args.registration,
+        args.runner,
+        args.settings,
+        args.private_review,
+        args.command_probe,
     )
     save(args.report, report)

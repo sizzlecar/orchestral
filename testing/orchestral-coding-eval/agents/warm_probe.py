@@ -1,4 +1,4 @@
-"""Offline preflight for Cargo caches and the client command network boundary."""
+"""Offline preflight for native command caches, listener restrictions and PTYs."""
 
 import argparse
 import hashlib
@@ -13,6 +13,14 @@ from pathlib import Path
 import peer_replay
 from native import client, environment, sandbox
 from workspace_trace import WorkspaceTrace
+
+
+def dependencies(root):
+    stamps = {}
+    for dep in ("itoa", "libc"):
+        (lib,) = (root / "target/debug/deps").glob(f"lib{dep}-*.rlib")
+        stamps[lib.name] = lib.stat().st_mtime_ns
+    return stamps
 
 
 def check(args):
@@ -37,15 +45,39 @@ def check(args):
             for p in [home, root, tmp, root / "src"]:
                 p.mkdir()
             (root / "Cargo.toml").write_text(
-                '[workspace]\n[package]\nname="fixture"\nversion="0.1.0"\nedition="2021"\n[dependencies]\nitoa="1"\n'
+                '[workspace]\n[package]\nname="fixture"\nversion="0.1.0"\nedition="2021"\n[dependencies]\nitoa="1"\nlibc="0.2"\n'
             )
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
             (root / "src/lib.rs").write_text(
-                """#[test]
+                r"""#[test]
 fn cache_and_listener_policy() {
     assert_eq!(itoa::Buffer::new().format(42), "42");
     let result = std::net::TcpListener::bind(("127.0.0.1", 0));
     assert_eq!(result.unwrap_err().kind(), std::io::ErrorKind::PermissionDenied);
+}
+
+#[test]
+fn fresh_terminal_round_trip() {
+    use std::fs::File;
+    use std::io::{Read, Write};
+    use std::os::fd::FromRawFd;
+    use std::ptr::null_mut;
+
+    let (mut master, mut slave) = (-1, -1);
+    // Both outputs are valid pointers. Default attributes and size are
+    // requested, and no device name is written to caller memory.
+    let status = unsafe {
+        libc::openpty(&mut master, &mut slave, null_mut(), null_mut(), null_mut())
+    };
+    assert_eq!(status, 0, "openpty: {}", std::io::Error::last_os_error());
+    // Success transfers two new descriptors to this process, each used once.
+    let (mut writer, mut reader) = unsafe {
+        (File::from_raw_fd(master), File::from_raw_fd(slave))
+    };
+    writer.write_all(b"ping\n").unwrap();
+    let mut line = [0; 5];
+    reader.read_exact(&mut line).unwrap();
+    assert_eq!(&line, b"ping\n");
 }
 """
             )
@@ -68,8 +100,8 @@ fn cache_and_listener_policy() {
             for sub in ["Cargo.lock", "target/debug"]:
                 src = base / "prebuild" / "workspace" / sub
                 (shutil.copytree if src.is_dir() else shutil.copy2)(src, root / sub)
-            lib = next((root / "target/debug/deps").glob("libitoa*.rlib"))
-            stamp = lib.stat().st_mtime_ns
+
+            stamps = dependencies(root)
             with http.server.HTTPServer(("127.0.0.1", 0), peer_replay.Replay) as server:
                 server.rows = []
                 server.case, server.root, server.peer = "warm", root, who
@@ -115,15 +147,22 @@ fn cache_and_listener_policy() {
             details = row.get("details", "")
             evidence[who] = {
                 "binary_sha256": hashlib.sha256(tools[who].read_bytes()).hexdigest(),
+                "driver_sha256": hashlib.sha256(
+                    Path(sandbox.__code__.co_filename).read_bytes()
+                ).hexdigest(),
+                "lock_sha256": hashlib.sha256(
+                    (root / "Cargo.lock").read_bytes()
+                ).hexdigest(),
+                "two_tests_passed": row.get("warm") is True,
                 "profile_sha256": hashlib.sha256(
                     (root / "target/cargo-home/config.toml").read_bytes()
                 ).hexdigest(),
                 "denied_loopback_listener": "test cache_and_listener_policy ... ok"
                 in details,
+                "fresh_terminal": "test fresh_terminal_round_trip ... ok" in details,
                 "xcrun_warning": "xcrun:" in details,
-                "dependency_reused": lib.stat().st_mtime_ns == stamp
-                and len(list(lib.parent.glob("libitoa*.rlib"))) == 1
-                and "Compiling itoa" not in details,
+                "dependency_reused": dependencies(root) == stamps
+                and all(f"Compiling {dep}" not in details for dep in ("itoa", "libc")),
                 "local_requests": len(server.rows),
                 "workspace_events": len(receipt["events"]),
                 "exit_code": proc.returncode,
@@ -132,8 +171,9 @@ fn cache_and_listener_policy() {
                 proc.returncode == 0
                 and not receipt["events"]
                 and len(server.rows) == 2
-                and row.get("warm")
+                and evidence[who]["two_tests_passed"]
                 and evidence[who]["denied_loopback_listener"]
+                and evidence[who]["fresh_terminal"]
                 and not evidence[who]["xcrun_warning"]
                 and evidence[who]["dependency_reused"]
             )
@@ -147,8 +187,9 @@ fn cache_and_listener_policy() {
                     proc.stdout[-350:],
                 )
     (args.output / "summary.json").write_text(json.dumps(evidence, indent=2) + "\n")
-    if len({e["profile_sha256"] for e in evidence.values()}) != 1:
-        raise SystemExit("Different client Cargo profiles")
+    for field in ("profile_sha256", "lock_sha256"):
+        if len({e[field] for e in evidence.values()}) != 1:
+            raise SystemExit(f"Different client Cargo inputs: {field}")
     if failures:
         raise SystemExit("Cargo preflight failed: " + ", ".join(failures))
 
