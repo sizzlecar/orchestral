@@ -1,0 +1,26 @@
+{
+  "scope": "A, Orch only. The next model response polls exactly the set of still-running launches from the previous response. No savings or duration inferred. Output limits compare explicit arguments. Intervening edits count successful dedicated edit calls between launch and poll.",
+  "driver": "be87a6eed2eb1341c76a505fa21e72dac1ab633fbd51b95de0d2ca4098287d2f",
+  "mix": "750266a02629d99714f365a311640720d3e1888297d84ed2fc969ea61c08677c",
+  "index": "f700150f1df3bde581b4cefdc15be5e23c3d96c78dcf2db3feccbc76e65dd546",
+  "turns": 110,
+  "stats": {
+    "attempts": 100,
+    "poll_batches": 141,
+    "after_intervening_edit": 2,
+    "immediate": 131,
+    "immediate_usd": 0.02933608,
+    "sessions": 185,
+    "one_session": 78,
+    "no_other_tools_at_launch": 51,
+    "short_then_completion": 185,
+    "different_output_arg": 19,
+    "early_text": 111,
+    "incomplete_output": 32,
+    "known_exit": 178,
+    "nonzero": 40,
+    "all_exited": 124,
+    "no_text_same_limit_complete": 15,
+    "no_text_same_limit_complete_usd": 0.00343886
+  }
+}
