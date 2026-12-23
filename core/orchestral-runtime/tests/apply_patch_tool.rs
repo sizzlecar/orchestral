@@ -272,6 +272,7 @@ async fn file_write_creates_and_conditionally_replaces_complete_text() {
     let output = completed(&created);
     assert_eq!(output["changed_files"], 1);
     assert_eq!(output["changes"][0]["operation"], "add");
+    assert!(output["changes"][0].get("final_newline").is_none());
     let original = std::fs::read(workspace.path("src.rs")).unwrap();
     let expected_digest = orchestral_core::agent_protocol::wire::Digest::sha256(&original);
 
@@ -290,6 +291,10 @@ async fn file_write_creates_and_conditionally_replaces_complete_text() {
     let output = completed(&replaced);
     assert_eq!(output["changed_files"], 1);
     assert_eq!(output["changes"][0]["operation"], "update");
+    assert_eq!(
+        output["changes"][0]["final_newline"],
+        json!({"before":"lf","after":"lf"})
+    );
     assert_eq!(
         std::fs::read_to_string(workspace.path("src.rs")).unwrap(),
         "pub fn value() -> u32 { 2 }\n"
@@ -580,6 +585,12 @@ async fn one_patch_tool_adds_updates_and_deletes_without_shell() {
     assert_eq!(output["changes"][0]["operation"], json!("add"));
     assert_eq!(output["changes"][1]["operation"], json!("update"));
     assert_eq!(output["changes"][2]["operation"], json!("delete"));
+    assert!(output["changes"][0].get("final_newline").is_none());
+    assert_eq!(
+        output["changes"][1]["final_newline"],
+        json!({"before":"lf","after":"lf"})
+    );
+    assert!(output["changes"][2].get("final_newline").is_none());
     assert_eq!(
         std::fs::read_to_string(workspace.path("src/new.rs")).unwrap(),
         "pub fn added() -> bool { true }\n"

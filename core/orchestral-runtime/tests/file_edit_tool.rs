@@ -170,6 +170,37 @@ fn assert_rejected(result: &GuardedToolResult) {
 }
 
 #[tokio::test]
+async fn file_edit_reports_real_final_newlines_before_and_after_in_the_model_view() {
+    for (original, replacement, before, after) in [
+        ("one\n", "two\n", "lf", "lf"),
+        ("one\r\n", "two\r\n", "crlf", "crlf"),
+        ("one\\n", "two\n", "none", "lf"),
+        ("one\r\n", "two\n", "crlf", "lf"),
+        ("one\n", "two", "lf", "none"),
+        ("one\r", "", "cr", "none"),
+    ] {
+        let workspace = Workspace::new();
+        let policy = bounds(&[&workspace.0], ApprovalPolicy::NotRequired);
+        let runtime = runtime(&workspace, &[], &policy);
+        std::fs::write(workspace.file(), original).unwrap();
+        let arguments = args(original, replacement);
+        let result = invoke(&runtime, &policy, "suffix", arguments.clone()).await;
+        let output = completed(&result);
+        let view = runtime
+            .project_model_output(&call("suffix", arguments), output)
+            .unwrap();
+        let expected = json!({"before": before, "after": after});
+        assert_eq!(output["changes"][0]["final_newline"], expected);
+        assert_eq!(view["changes"][0]["final_newline"], expected);
+        assert!(view["changes"][0].get("after_digest").is_none());
+        assert_eq!(
+            std::fs::read(workspace.file()).unwrap(),
+            replacement.as_bytes()
+        );
+    }
+}
+
+#[tokio::test]
 async fn file_edit_preserves_multiline_source_bytes_and_reports_real_digests() {
     for newline in ["\n", "\r\n"] {
         let workspace = Workspace::new();

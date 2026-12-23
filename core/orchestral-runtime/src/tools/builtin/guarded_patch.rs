@@ -968,6 +968,7 @@ pub fn guarded_file_write_descriptor(restriction: ToolRestriction) -> ToolDescri
 }
 
 fn file_change_output_schema() -> Value {
+    let ending = json!({"type":"string", "enum":["lf","crlf","cr","none"]});
     json!({
         "type": "object",
         "required": ["workspace", "changed_files", "changes"],
@@ -984,7 +985,13 @@ fn file_change_output_schema() -> Value {
                         "path": { "type": "string" },
                         "bytes": { "type": "integer" },
                         "before_digest": { "type": "string" },
-                        "after_digest": { "type": "string" }
+                        "after_digest": { "type": "string" },
+                        "final_newline": {
+                            "type": "object",
+                            "required": ["before","after"],
+                            "properties": {"before": ending, "after": ending},
+                            "additionalProperties": false
+                        }
                     },
                     "additionalProperties": false
                 }
@@ -1087,6 +1094,17 @@ impl PreparedChange {
     }
 }
 
+// Report the actual terminator, independent of the line endings in the
+// replacement text. This does not imply a uniform style across the file.
+fn final_newline(bytes: &[u8]) -> &'static str {
+    match bytes {
+        [.., b'\r', b'\n'] => "crlf",
+        [.., b'\n'] => "lf",
+        [.., b'\r'] => "cr",
+        _ => "none",
+    }
+}
+
 fn change_output(
     operation: &str,
     path: &PatchPath,
@@ -1111,6 +1129,12 @@ fn change_output(
         value.insert(
             "after_digest".to_owned(),
             Value::String(Digest::sha256(after).to_string()),
+        );
+    }
+    if let (Some(before), Some(after)) = (before, after) {
+        value.insert(
+            "final_newline".to_owned(),
+            json!({"before": final_newline(before), "after": final_newline(after)}),
         );
     }
     Value::Object(value)

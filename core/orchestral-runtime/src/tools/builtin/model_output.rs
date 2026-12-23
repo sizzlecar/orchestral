@@ -12,6 +12,7 @@ pub(super) fn contract(kind: &str) -> Value {
         "exec" => 6,
         "text-search" => 5,
         "file-read" => 3,
+        "mutation" | "patch-with-parents" => 2,
         _ => 1,
     };
     json!({ "contract": format!("orchestral.builtin-{kind}-model-output/v{version}") })
@@ -354,6 +355,13 @@ pub(super) fn exec(output: &Value) -> Value {
     Value::Object(view)
 }
 
+fn newline_change(value: &Value) -> bool {
+    fn ending(value: &Value) -> bool {
+        matches!(value.as_str(), Some("lf" | "crlf" | "cr" | "none"))
+    }
+    shape(value, &[("before", ending), ("after", ending)], &[])
+}
+
 pub(super) fn mutation(invocation: &ToolInvocation, output: &Value) -> Value {
     if !shape(
         output,
@@ -384,6 +392,7 @@ pub(super) fn mutation(invocation: &ToolInvocation, output: &Value) -> Value {
             &[
                 ("before_digest", Value::is_string),
                 ("after_digest", Value::is_string),
+                ("final_newline", newline_change),
             ],
         ) {
             return output.clone();
@@ -398,12 +407,13 @@ pub(super) fn mutation(invocation: &ToolInvocation, output: &Value) -> Value {
             change.get("before_digest").is_some(),
             change.get("after_digest").is_some(),
         ) != expected
+            || (change.get("final_newline").is_some() && expected != (true, true))
         {
             return output.clone();
         }
         projected.push(Value::Object(select(
             change,
-            &["operation", "path", "bytes"],
+            &["operation", "path", "bytes", "final_newline"],
         )));
     }
     let mut view = select(output, &["changed_files", "created_directories"]);
