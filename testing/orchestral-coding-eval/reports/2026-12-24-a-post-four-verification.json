@@ -1,0 +1,1738 @@
+{
+  "scope": "Public A prefix only. Last turn, direct complete successful Cargo commands after dedicated edit batches with every F2P test named. Other verification, shell edits and claims need review. Subsequent tool use can be necessary. No score adjustment.",
+  "sources": {
+    "verification_rounds.py": "2674945d635e1cbc530697aa1c733f901bb0140eef0deb52efd4b1c565cfe2c4",
+    "response_rounds.py": "8c7a9ce7b5d24cfecd3dd0f1d4b8736939c1a5f0bcabbae09d0fc0edd5fb7569",
+    "command_costs.py": "8ec8d05f82a6326e3ed8ebd6dfd268370b370a40b013b96d6d5c94c1d0e14d85",
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "score.py": "f36cd43786c21f1dd9a9bfe97bee56f95e3af52fe8f1145f9eb4f769673243fb"
+  },
+  "checkpoint": {
+    "registration": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+    "tasks": [
+      "instructions-path-validation",
+      "retry-backoff-cap",
+      "retry-error-classification",
+      "retry-invalid-configuration"
+    ],
+    "per_arm": 20,
+    "arms": {
+      "orch": {
+        "normal_and_verified": 19,
+        "all_five": 3,
+        "usd_all": 0.032661485,
+        "usd_per_delivered_verified": 0.0017190255,
+        "requests": 130,
+        "uncached": 104640
+      },
+      "pi": {
+        "normal_and_verified": 20,
+        "all_five": 4,
+        "usd_all": 0.02229154,
+        "usd_per_delivered_verified": 0.001114577,
+        "requests": 119,
+        "uncached": 71473
+      },
+      "opencode": {
+        "normal_and_verified": 20,
+        "all_five": 4,
+        "usd_all": 0.060567415,
+        "usd_per_delivered_verified": 0.0030283707,
+        "requests": 209,
+        "uncached": 221641
+      }
+    }
+  },
+  "counts": {
+    "orch": {
+      "attempts": 20,
+      "eligible": 19,
+      "target_observed": 16,
+      "target_and_eligible": 16,
+      "later_tool_use": 7,
+      "verified_cap_losses": 0,
+      "cap_losses": 0,
+      "whole_package_first": 10,
+      "whole_package_nonzero_first": 0
+    },
+    "pi": {
+      "attempts": 20,
+      "eligible": 20,
+      "target_observed": 15,
+      "target_and_eligible": 15,
+      "later_tool_use": 13,
+      "verified_cap_losses": 0,
+      "cap_losses": 0,
+      "whole_package_first": 5,
+      "whole_package_nonzero_first": 0
+    },
+    "opencode": {
+      "attempts": 20,
+      "eligible": 20,
+      "target_observed": 15,
+      "target_and_eligible": 15,
+      "later_tool_use": 14,
+      "verified_cap_losses": 0,
+      "cap_losses": 0,
+      "whole_package_first": 1,
+      "whole_package_nonzero_first": 0
+    }
+  },
+  "rows": [
+    {
+      "task": "retry-backoff-cap",
+      "client": "orch",
+      "rep": 1,
+      "result": "045cdc976595d0df60d9cb324ee613dd2a5a66f9fe9df8b213d041223ba67eaf",
+      "meter": "f79b528dd40a3192721ef4faeac666dfb3ab06452be582d0dfbc48c35950d9ec",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 6,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 1977
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "orch",
+      "rep": 2,
+      "result": "411645994f84b737d1c233e1e1733ab1f29468e0b0880de31540f59064af0d38",
+      "meter": "46499aa5bab91b8aa58a87c9eaadb0d8a66108495a67c5f0b434cba59be0a656",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 1978
+      },
+      "subsequent_tool_batches": 0,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "orch",
+      "rep": 3,
+      "result": "0c82f70c8211705800a880c38240a6771b23b92abb8464801baca9f071a647eb",
+      "meter": "2d10511680e6055fc4b960fe1b5e58426f35f4044ec43a8a601aec464135dc82",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 10,
+      "poll_only": 2,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 5,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 6,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 224
+      },
+      "subsequent_tool_batches": 3,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "orch",
+      "rep": 4,
+      "result": "6d298f3eacda737fd66bb3d902f95ed1cbf73e096bc4ff1a6d0c10ba4189712c",
+      "meter": "b27092305d776c69eb25da521a9c3a557b3208c507a4c3125d8bf560e487d1cb",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 7,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 5,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 1977
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "orch",
+      "rep": 5,
+      "result": "d13fb5911b9bd156326c668f134cd40c6367bcdbb759904c6a3dac5a60ed0432",
+      "meter": "070fda5c4b7bbdbf5914ddb33dd4f53534d95520529f99d1d263dc0c96257eec",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 1998
+      },
+      "subsequent_tool_batches": 0,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "orch",
+      "rep": 1,
+      "result": "500d1a71b27dc8279278c1bb4e196a120ff825bb32d0e01d95242827048f1cb3",
+      "meter": "853c77b08613eab03b8c9f5bbd47293784f5f837851991348476e5079c00e34c",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 8,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 5,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 6,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          89
+        ],
+        "next_uncached": 2304
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "orch",
+      "rep": 2,
+      "result": "e3ff83be187650effe7c8040b95a6878a8cfef8012285c2acf959259e170f73e",
+      "meter": "7588fe70655255147cb32571ff6e3ca045a6d368a57b95dedd793671d1d59344",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 9,
+      "poll_only": 2,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 5,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 220
+      },
+      "subsequent_tool_batches": 3,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "orch",
+      "rep": 3,
+      "result": "60258ddd327d6d8cd421bdf6460d4d273224199068628d054e3ad839563245a5",
+      "meter": "55e0b0792456797487776669e73c0767db8215bcb6ba2a52edc2379ebeddfbc1",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 8,
+      "poll_only": 2,
+      "denied": 0,
+      "last_edit": 5,
+      "first_test": 2,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 7,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 220
+      },
+      "subsequent_tool_batches": 0,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "orch",
+      "rep": 4,
+      "result": "38e586b5303f36d00ec90c6619912f93e6637b87261eb22f5e838e44e1f810ce",
+      "meter": "bf2153478b2d102539138a3e20c58e5881ddbbd845b700b9c2a807a671b4c6c7",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 8,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 5,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 6,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 299
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "orch",
+      "rep": 5,
+      "result": "3b82343d0d412de9e39844fc6587606617922e34523cbb895127bd4c22fc9c9b",
+      "meter": "123f1b0ffd2af8b906f2a803e67d1e0c22521ad2e10ab1ac7e17310b00f58248",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 7,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 5,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 6,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 2056
+      },
+      "subsequent_tool_batches": 0,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "orch",
+      "rep": 1,
+      "result": "f1d853af33cc1c2f3aca8ca25e34412eae3e969509d91cea9a9d4a07534b60d6",
+      "meter": "7fec5e521556d95327e4645aef6e4c8f2bac9157843dc1fadc0c060a5dc57f8b",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 1989
+      },
+      "subsequent_tool_batches": 0,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "orch",
+      "rep": 2,
+      "result": "a6161bc3293e579e1808e8a6b2a94f8aa71a49f9a30a1666da2c7748ddc9ec88",
+      "meter": "f7f14c69c86942b23fb6b8a5284f85513548728c9af9653ce5a7578d56d5e51d",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 1978
+      },
+      "subsequent_tool_batches": 0,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "orch",
+      "rep": 3,
+      "result": "3b8661ff2bf1856e3c4e276bcafffc2db592ce0eb72d38c603c3c11740d4a3f3",
+      "meter": "00ab89f480053790a70e1f235994f3ac85550dee89bbfa60564b37541c66dbd0",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 1977
+      },
+      "subsequent_tool_batches": 0,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "orch",
+      "rep": 4,
+      "result": "ef32becfabd4e189f5a5c4e7136e4af758bc3958ede791c302fe91053947baf5",
+      "meter": "aa96c261b2af21b432382217cba5c3c153f7426cffb8bf51a2917eb7161c732f",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 1978
+      },
+      "subsequent_tool_batches": 0,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "orch",
+      "rep": 5,
+      "result": "80ab44fb3d37979d1954ec87fcc95f54c8a67df50a524b917125346515b1150a",
+      "meter": "d71c0b11bade0b83398f0647873a969be51c8d7d5bc1d95ea0d5106980a1ce4e",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 1977
+      },
+      "subsequent_tool_batches": 0,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "orch",
+      "rep": 1,
+      "result": "bb9cb79df4769396c09a3d891ce03e0e77329db91d66d52128b09fd907051944",
+      "meter": "f06dc431022dc56d15fb213e5db9944b412f313d33555dded8529ece27dac93c",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 7,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "orch",
+      "rep": 2,
+      "result": "0b3ebb95aec14662401c601d38c37d59f14459c0aec0becf2579da7cdb7e05be",
+      "meter": "176de44ffa78194bdbe3c4173d175e03f32f0835e204b32ce0193b18d8161e5c",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 9,
+      "poll_only": 2,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 7,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          5
+        ],
+        "next_uncached": 496
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "orch",
+      "rep": 3,
+      "result": "ff8aa28c394ca01e9acf1815161e8f7afc2e9cba8f2bf51048a97bd2dd6cd35b",
+      "meter": "fe8524ce7cfcacd4a481f26db5689bec8a6a2374f3dd738779c948b43a1be014",
+      "patch": false,
+      "delivered": true,
+      "eligible": false,
+      "requests": 4,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": null,
+      "first_test": null,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "orch",
+      "rep": 4,
+      "result": "3982116e305179a774949490ae108aa2bddbfee6c9334ab105ad0df0583ba6f5",
+      "meter": "2216e8e0eab9ee4e338dd4f0e7c4def0a1bb3add76c81d104d40778339af5cfa",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "orch",
+      "rep": 5,
+      "result": "dca1f20698dc49c91d640268972eaeff4224fd0186ef685c76d3d9ee3849651a",
+      "meter": "b299c688a83dc60dcf0c49c01e31bbf9cd337514726aa0c8b1cfeee073484876",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 7,
+      "poll_only": 1,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "pi",
+      "rep": 1,
+      "result": "44fb9c337abc4c95c826ee60900359ab118940a0e73ff944e80968d6d82bfee0",
+      "meter": "e3387643f57d0ac58e6c6284a05fa27d8b9a2a928aca4ff10723cb2b87d07fa2",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 6,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 467
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "pi",
+      "rep": 2,
+      "result": "78870cf0d8b090d1d6f3fe5803148bfda4a9f6b85b99b5d2108523bafd4f51c4",
+      "meter": "c508d99d0b0d45a54f6ff50a2f0063d5fdad7773c5fc1c464786b12dee3123db",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 3,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 2028
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "pi",
+      "rep": 3,
+      "result": "9458d473eb8c72f72457f98227edbd92dc1ee2b071aa63d9e07c89442bc650b0",
+      "meter": "f660fa2dda9b6b31138e904bc4fa3c62e84222ffd1de19ef74596aded2590174",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 6,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 1995
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "pi",
+      "rep": 4,
+      "result": "2ca6f97407e4ed3970d39959650d7be7d1cc28b6521a21fd8d6f63f9b4e6611b",
+      "meter": "5aa20232697165f1a9a096ad97338767b41e1f84d94d0a1a486326a2fe9cd508",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 4,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 3,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 2224
+      },
+      "subsequent_tool_batches": 0,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "pi",
+      "rep": 5,
+      "result": "49e4eebac8d0a62511fb873bdc668456d048a52b42c389278405b18f1b69cec9",
+      "meter": "4d92f8625e6909689af4ff062cd92ac538bac4472a670d4579d557626881781f",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 481
+      },
+      "subsequent_tool_batches": 0,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "pi",
+      "rep": 1,
+      "result": "225362dacb580341269c7b1194d36df9e5e9552ee74bd6437381edde903cf9a4",
+      "meter": "f4c773b62a358fb5f711bb1faa6ee219cc93936e029ff5ac1bcebedd7625adb2",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 6,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 2023
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "pi",
+      "rep": 2,
+      "result": "87362944bb488d37ba35048f5d562c985e23aef83ee8b8187e218c2c1dad51ce",
+      "meter": "ce7ce6165026099eaf122b28525177a4d5580d1422f369bfbc84115741ef00da",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 8,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 5,
+      "first_test": 6,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 6,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 327
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "pi",
+      "rep": 3,
+      "result": "7d74a5a0b1044b0f6f39e2c6b0c0fe66edc55613d0dbf1ab647bf45e721fb7e5",
+      "meter": "fa1d2adb564ea021fa4f8526304a002a920323d881e908cc8712040f7c474cfa",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 3,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 225
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "pi",
+      "rep": 4,
+      "result": "0db5042c3ed8280f62957cf6855b86e0f62f2c080422dfb281bcc3e8dd7ea2a6",
+      "meter": "28935beb3658893bca1626df2cca8ac08a3721d1392a26440b93e72478c27aea",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 8,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 5,
+      "first_test": 6,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 6,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 233
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "pi",
+      "rep": 5,
+      "result": "31f984eaf1ad2f105c8a71bc9dec66503e863fdfbb49b18b38966d9254b1af9e",
+      "meter": "0c267416a104b06ec413096a10b7dee8436d0d43c4bf709f94955e427950a125",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 7,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 5,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 5,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 237
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "pi",
+      "rep": 1,
+      "result": "16c56eb585b7c7c7e26dac2b04ebfd8cbc0faa323192e3852f280033f8fa5aa3",
+      "meter": "2301d81c35ed47d1ea53b009cbeeccee95c06573b6e1a919ee675df4b4625585",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 6,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 244
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "pi",
+      "rep": 2,
+      "result": "649b7ad1f17858053541cc2cedd541145cc353de6dcc5f3caf1e5597f4914989",
+      "meter": "91e4e390e6859dd466a06b852278ba38aa9b1ae1f9e58130ad42129a000e763b",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 6,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 1985
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "pi",
+      "rep": 3,
+      "result": "df363414fdbc34bde7f6a51843d6ba147ed6a662135223a67da2ffcfe3167243",
+      "meter": "f793e9b5f0be5c9f9ccadbe96d850d11e997fcf71a077b4745a1e5ecb7103c1e",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 3,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 241
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "pi",
+      "rep": 4,
+      "result": "8fd2911651def392b4f14c8434f39148564fbb381bdefb1a620b1b19a7e2f677",
+      "meter": "bbc4e34537254dc25874f655744eec06a43567189d4b439eced0b162c7ece697",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 6,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 247
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "pi",
+      "rep": 5,
+      "result": "3d2ff9f234a97b89c4f397cd992ad3d15acf6fc07f2622c4f5a9afc6520671db",
+      "meter": "373f25f949a39301300678d17031355a755666765d926410794dd99a48b3e01b",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 3,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 3,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 217
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "pi",
+      "rep": 1,
+      "result": "da989cf0257197f5758a7dc6f1f5ecc94836271c75983736717c0a8ff063b3fd",
+      "meter": "f7dd25dcdbc74485ae08ea918e4f21cd03cc8ee20ab7201fd4fc4eef5c759ef2",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "pi",
+      "rep": 2,
+      "result": "0e73bb78fa6f87501426a4196ccbc2a21642469b9dd62bd2372b82f7ad68f275",
+      "meter": "78bfece81e777a9e36dbe9c4edd279108851f542b23cad18418f82193ded5e11",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 6,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "pi",
+      "rep": 3,
+      "result": "3235c77ef6c931d1acf4e773058fe417b8dd964e43f4fd98f3c35c0af0df9342",
+      "meter": "7e682606f75c4d1ede38383fa9e26c1b9768892940f00b651ef9dcad2ef2d254",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 3,
+      "first_test": 4,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "pi",
+      "rep": 4,
+      "result": "c3ebc247516dc88167d75816e967d5796ae13341cf67c60627d9131088825cc7",
+      "meter": "102f1857ce6aef693203ee134e1fa290dbf7ffbb1319e8abf7745e4a8106573a",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 8,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 6,
+      "first_test": 5,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "pi",
+      "rep": 5,
+      "result": "a498846bbcff6e282636c6a36f084ead412c8e15c9cc614b6e5d55d989aa18b1",
+      "meter": "ec31e7bf2f2c5b7dbb96a613433e6bd5c08fe55e63f1ba91cd64243faf9c67b5",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 7,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 5,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "opencode",
+      "rep": 1,
+      "result": "027f14a7e4e910fc5fbc8425e45d6a6712c786e17f7895d1b90730940604fa2c",
+      "meter": "ba7ec740d039a519a84ae740e7515965b470e9b21e982342623f4b5a6d199fff",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 10,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 7,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 7,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 235
+      },
+      "subsequent_tool_batches": 2,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "opencode",
+      "rep": 2,
+      "result": "30f88bbbc0df7b0ad9c1b8b1708f5c82faddff234590e160e2ec629013daf7eb",
+      "meter": "938ab639a74932ae451a4e5fd315271ead9b3f995d582b23a0c076bd136efdb4",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 9,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 5,
+      "first_test": 7,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 7,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 473
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "opencode",
+      "rep": 3,
+      "result": "e7f20894f38ebb1bcc57ddfa1e5cb10426da7a84691c1a77d699eb61aa623454",
+      "meter": "dbc6cbbdb66c8cc6cc1608481de039ed1ec2e931dbcad07876b1781c8386a5b5",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 10,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 7,
+      "whole_package_first": true,
+      "whole_package_nonzero_first": false,
+      "target_at": 7,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          86
+        ],
+        "next_uncached": 1990
+      },
+      "subsequent_tool_batches": 2,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "opencode",
+      "rep": 4,
+      "result": "88e2e27863df28e1ec73014b6db1b55e5e9ac060a4b22f0e5f41486b4b6cae2e",
+      "meter": "ed681a363184a8cad96917f0871be066686591d3dc296cbf493c71225efedd02",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 11,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 7,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 7,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 235
+      },
+      "subsequent_tool_batches": 3,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-backoff-cap",
+      "client": "opencode",
+      "rep": 5,
+      "result": "183f4266b87d4ac3b850e611fec1017e6621beea69640d51086e8f9ce7f3913f",
+      "meter": "f5ada4898317dc3890599b602cab0740685f2e7b62b43f685527fa9f8998209d",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 11,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 5,
+      "first_test": 6,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 6,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 569
+      },
+      "subsequent_tool_batches": 4,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "opencode",
+      "rep": 1,
+      "result": "b0911b64b7966a0da87dc93205a31684639db1202d77626e892e2589372d4a3f",
+      "meter": "329d3ac8f170e0326298fc168c446875d4ea3f4a43d871999a78bf3b316438b4",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 11,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 7,
+      "first_test": 9,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 9,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 484
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "opencode",
+      "rep": 2,
+      "result": "ba76d19dbaa53b8840ce63ed06686f532336b8e71c5e7e9888169fc101a2e64b",
+      "meter": "2b5cda95c3fbbaec19d2cbc38a8fc7443bf1500cdfa2bdc97c61242042fd425a",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 10,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 6,
+      "first_test": 8,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 8,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 477
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "opencode",
+      "rep": 3,
+      "result": "5e369c6791f8af2b7172b3100a3dd8d1b215d82c7578a0a2bf43568309663e3f",
+      "meter": "c9eb4c94d254e5d4e8da11c87567ecea1e5f3b0b8e6b2bffd683fbc943904858",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 11,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 6,
+      "first_test": 9,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 9,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 479
+      },
+      "subsequent_tool_batches": 1,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "opencode",
+      "rep": 4,
+      "result": "9f7814fd76d2eb2a5adc5328bb8e6ad32190d10a567f6449b61bfd9531b226ac",
+      "meter": "92f4568c8022b613684fefe0445ef14cf871d02df698fc08a96527184982d179",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 12,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 6,
+      "first_test": 9,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 9,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 235
+      },
+      "subsequent_tool_batches": 2,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-error-classification",
+      "client": "opencode",
+      "rep": 5,
+      "result": "f50331bfed2777c87eb58b23c23035ff66841474554bc1887f0270210cb52947",
+      "meter": "f12fa9d14f5004071c1a9faaf373e5dd23bda7010251e887c4e31ef38629a3c6",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 11,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 5,
+      "first_test": 7,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 7,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 560
+      },
+      "subsequent_tool_batches": 3,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "opencode",
+      "rep": 1,
+      "result": "fe3596633704eebb6423381930d82f46d796b7b7f40bbae02a944bac13eaf217",
+      "meter": "0762dd99e2a5529a94058406442106e378ff9117a396b1c335f58a41b243fda0",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 10,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 7,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 7,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 235
+      },
+      "subsequent_tool_batches": 2,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "opencode",
+      "rep": 2,
+      "result": "cef1c1240ccbb7a9079b22a0d73cb9063c9565f7b1d1e6555331a57d664df9e8",
+      "meter": "389a7d51fd0a70e358b022eb838476e4c17e02947c6fcb266234529c61c9adb9",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 11,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 8,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 8,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 239
+      },
+      "subsequent_tool_batches": 2,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "opencode",
+      "rep": 3,
+      "result": "0d2da917be200c42d9d7c656aca704e3c5cca2c518c3e33a14f55319cda8c556",
+      "meter": "dc86be19e718782c4e628c253e66f6330cf900a52bc585e105d5abdd7e28c93d",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 11,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 7,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 7,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 237
+      },
+      "subsequent_tool_batches": 3,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "opencode",
+      "rep": 4,
+      "result": "66215343b573c8c178a9f04c23493f770b6a6f5a8501b2bcfcb57e561df7a8b7",
+      "meter": "0bba6a5c92267abb0e4d7af45433c05a468c54d9ab4cc3b40bdef2f9d0dd93a0",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 5,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 2,
+      "first_test": 4,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 4,
+      "verification_batch": {
+        "tool_results": 2,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 558
+      },
+      "subsequent_tool_batches": 0,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "retry-invalid-configuration",
+      "client": "opencode",
+      "rep": 5,
+      "result": "1d787f9de71ae23094dc10a7eeb3e42b6570ed365588e7390ab4ba24eb88e8d7",
+      "meter": "5930aa0085dc6c1353103dd4b1605cc95a9eef31890b7c85911feeadd79e3e58",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 11,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 4,
+      "first_test": 7,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": 7,
+      "verification_batch": {
+        "tool_results": 1,
+        "test_commands": 1,
+        "named_passes": [
+          2
+        ],
+        "next_uncached": 237
+      },
+      "subsequent_tool_batches": 3,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "opencode",
+      "rep": 1,
+      "result": "0d959939f38f4424dd766a776d049f16d4d5810290eb5c3393c762e010a22fab",
+      "meter": "15ba712304082bbf228829f0372f867873c43ce56e649e3db4b2c0b633624cba",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 12,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 10,
+      "first_test": 8,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "opencode",
+      "rep": 2,
+      "result": "37584d776637152e797300699cdfa7cc84dc7b6be08d8ef558dd7580585ef570",
+      "meter": "e36956366581f16b1579daf79b32351cd6f9d59b8a57f7bf4ab6d3b3a28228f0",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 12,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 9,
+      "first_test": 6,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "opencode",
+      "rep": 3,
+      "result": "cbe23663f29ceffc13f114327a6e295475cca05523d4ee578b07c7d00c18b4a2",
+      "meter": "d8de2a3a1bed7a7c5909f0083da371c63986d2afbd31415eabde8ad9435e869f",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 11,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 8,
+      "first_test": 7,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "opencode",
+      "rep": 4,
+      "result": "6b7795f19a948f6c918f7f261173eae8db28f82bd4086ba65d7534d3e162640a",
+      "meter": "4b0a5786a05ebbaa0b95a5273686b17cdb282c5876322c821e4243b8b5f6e343",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 10,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 7,
+      "first_test": 6,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    },
+    {
+      "task": "instructions-path-validation",
+      "client": "opencode",
+      "rep": 5,
+      "result": "da69018eab5adff09b6ea31b72419115481d6608967dc72d9549f98c54353599",
+      "meter": "684f975f625b375a4dd7257884ec1a2d290491f4e6275fa71e9dcc66e91f2e65",
+      "patch": true,
+      "delivered": true,
+      "eligible": true,
+      "requests": 10,
+      "poll_only": 0,
+      "denied": 0,
+      "last_edit": 5,
+      "first_test": 7,
+      "whole_package_first": false,
+      "whole_package_nonzero_first": false,
+      "target_at": null,
+      "verification_batch": null,
+      "subsequent_tool_batches": null,
+      "last_batch": "without_tools"
+    }
+  ],
+  "orch_stops": {
+    "scope": "First four complete public A tasks, every Orch attempt and turn. Show requests in order for any attempt with a non-completed response. Model action proposals and tool error flags are matched with the recorded actions. No private reasoning text or generated content.",
+    "requests": 130,
+    "attempts_with_noncompleted_responses": [
+      {
+        "task": "instructions-path-validation",
+        "client": "orch",
+        "rep": 3,
+        "result": "ff8aa28c394ca01e9acf1815161e8f7afc2e9cba8f2bf51048a97bd2dd6cd35b",
+        "meter": "fe8524ce7cfcacd4a481f26db5689bec8a6a2374f3dd738779c948b43a1be014",
+        "patch": false,
+        "delivered": true,
+        "eligible": false,
+        "requests": 4,
+        "poll_only": 0,
+        "denied": 0,
+        "last_edit": null,
+        "first_test": null,
+        "whole_package_first": false,
+        "whole_package_nonzero_first": false,
+        "target_at": null,
+        "verification_batch": null,
+        "subsequent_tool_batches": null,
+        "last_batch": "without_tools",
+        "sequence": [
+          {
+            "request": 1,
+            "status": "completed",
+            "proposed": [
+              "exec_command",
+              "file_read"
+            ],
+            "errors": [
+              false,
+              false
+            ],
+            "output": 99,
+            "reasoning": 10
+          },
+          {
+            "request": 2,
+            "status": "completed",
+            "proposed": [
+              "text_search",
+              "exec_command"
+            ],
+            "errors": [
+              false,
+              false
+            ],
+            "output": 226,
+            "reasoning": 117
+          },
+          {
+            "request": 3,
+            "status": "incomplete",
+            "proposed": [],
+            "errors": [],
+            "output": 2048,
+            "reasoning": 2048
+          },
+          {
+            "request": 4,
+            "status": "completed",
+            "proposed": [],
+            "errors": [],
+            "output": 99,
+            "reasoning": 66
+          }
+        ]
+      }
+    ]
+  }
+}
