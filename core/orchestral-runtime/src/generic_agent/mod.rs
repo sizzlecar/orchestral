@@ -252,10 +252,7 @@ impl GenericAgentConfig {
                 "files, file_write for creation or full rewrites. ",
                 "Correct failures within budget. Check final exit status and actual test counts. ",
                 "Zero tests or a running process cannot establish a pass. ",
-                "Report results, checks and gaps concisely from evidence. Avoid redundant work and raw logs. ",
-                "Honor explicit wait times. Otherwise set yield_time_ms=60000 when waiting for exit, ",
-                "or yield_time_ms=1000 for interaction or background work. ",
-                "Use a TTY only for terminal interaction."
+                "Report results, checks and gaps concisely from evidence. Avoid redundant work and raw logs."
             )
             .to_owned(),
             stream_buffer: 128,
