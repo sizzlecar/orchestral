@@ -1,0 +1,330 @@
+{
+  "costs": "f1fd2bccabfe05d8959f92890a480859bc070737162e8a6e35645d6661220e02",
+  "collectors": {
+    "a_request_mix.py": "0e48a25f4241178824ecf2cdcd74dd6b9ff139d53273ed044e942ead74a999fd",
+    "a_argument_costs.py": "d6019a08817e1711ca400cabc01098aae68cf29f5e922efabb60e0abf11ac636"
+  },
+  "arms": {
+    "orch": {
+      "successful": 49,
+      "by_response": {
+        "before_edit": {
+          "requests": 98,
+          "usd": 0.019594205,
+          "uncached": 60723,
+          "cached": 350518,
+          "cache_write": 60429,
+          "output": 17012,
+          "reasoning": 7716,
+          "per_success_usd": 0.0003998817346938775
+        },
+        "with_edit": {
+          "requests": 62,
+          "usd": 0.02315302,
+          "uncached": 75820,
+          "cached": 297667,
+          "cache_write": 75634,
+          "output": 21407,
+          "reasoning": 12958,
+          "per_success_usd": 0.0004725106122448979
+        },
+        "after_edit": {
+          "requests": 100,
+          "usd": 0.02448108,
+          "uncached": 68308,
+          "cached": 671508,
+          "cache_write": 68008,
+          "output": 18470,
+          "reasoning": 5900,
+          "per_success_usd": 0.0004996138775510204
+        },
+        "poll_only": {
+          "requests": 58,
+          "usd": 0.009900645,
+          "uncached": 31431,
+          "cached": 385512,
+          "cache_write": 31257,
+          "output": 4242,
+          "reasoning": 607,
+          "per_success_usd": 0.0002020539795918368
+        },
+        "without_tools": {
+          "requests": 50,
+          "usd": 0.01238286,
+          "uncached": 28870,
+          "cached": 399486,
+          "cache_write": 28720,
+          "output": 9566,
+          "reasoning": 3687,
+          "per_success_usd": 0.00025271142857142864
+        }
+      },
+      "by_previous_response": {
+        "first": {
+          "requests": 50,
+          "uncached": 4341
+        },
+        "before_edit_other": {
+          "requests": 54,
+          "uncached": 67420
+        },
+        "with_edit": {
+          "requests": 62,
+          "uncached": 24490
+        },
+        "after_edit_shell": {
+          "requests": 88,
+          "uncached": 43195
+        },
+        "poll_only": {
+          "requests": 58,
+          "uncached": 57480
+        },
+        "after_edit_other": {
+          "requests": 7,
+          "uncached": 7177
+        },
+        "after_edit_read": {
+          "requests": 5,
+          "uncached": 3958
+        },
+        "before_edit_shell": {
+          "requests": 25,
+          "uncached": 38336
+        },
+        "before_edit_read": {
+          "requests": 19,
+          "uncached": 18755
+        }
+      },
+      "arguments": {
+        "before_edit": {
+          "requests": 98,
+          "calls": 172,
+          "reasoning": 7716,
+          "other_output": 9296,
+          "launches": 87,
+          "exact_root": 75,
+          "redundant_argument_bytes": 5700,
+          "argument_bytes": 21352,
+          "shell_calls": 87,
+          "shell_argument_bytes": 14613,
+          "implicit": 12,
+          "other_output_usd_per_success": 9.485714285714287e-05
+        },
+        "after_edit": {
+          "requests": 100,
+          "calls": 178,
+          "reasoning": 5900,
+          "other_output": 12570,
+          "launches": 166,
+          "exact_root": 156,
+          "redundant_argument_bytes": 11856,
+          "argument_bytes": 31027,
+          "shell_calls": 166,
+          "shell_argument_bytes": 30062,
+          "implicit": 10,
+          "other_output_usd_per_success": 0.00012826530612244897
+        }
+      }
+    },
+    "pi": {
+      "successful": 50,
+      "by_response": {
+        "before_edit": {
+          "requests": 102,
+          "usd": 0.014481745,
+          "uncached": 44627,
+          "cached": 288452,
+          "cache_write": 44321,
+          "output": 12053,
+          "reasoning": 5706,
+          "per_success_usd": 0.0002896349000000001
+        },
+        "with_edit": {
+          "requests": 56,
+          "usd": 0.01974355,
+          "uncached": 56598,
+          "cached": 211450,
+          "cache_write": 56430,
+          "output": 21117,
+          "reasoning": 12995,
+          "per_success_usd": 0.00039487100000000003
+        },
+        "after_edit": {
+          "requests": 97,
+          "usd": 0.022919035,
+          "uncached": 99966,
+          "cached": 480806,
+          "cache_write": 99675,
+          "output": 11245,
+          "reasoning": 4888,
+          "per_success_usd": 0.00045838070000000017
+        },
+        "without_tools": {
+          "requests": 50,
+          "usd": 0.013046725,
+          "uncached": 43559,
+          "cached": 332210,
+          "cache_write": 43409,
+          "output": 8567,
+          "reasoning": 3161,
+          "per_success_usd": 0.00026093449999999995
+        }
+      },
+      "by_previous_response": {
+        "first": {
+          "requests": 50,
+          "uncached": 3664
+        },
+        "before_edit_shell": {
+          "requests": 39,
+          "uncached": 21653
+        },
+        "before_edit_read": {
+          "requests": 35,
+          "uncached": 36778
+        },
+        "with_edit": {
+          "requests": 56,
+          "uncached": 22942
+        },
+        "after_edit_shell": {
+          "requests": 93,
+          "uncached": 122399
+        },
+        "before_edit_other": {
+          "requests": 28,
+          "uncached": 34029
+        },
+        "after_edit_other": {
+          "requests": 1,
+          "uncached": 870
+        },
+        "after_edit_read": {
+          "requests": 3,
+          "uncached": 2415
+        }
+      },
+      "arguments": {
+        "before_edit": {
+          "requests": 102,
+          "calls": 145,
+          "reasoning": 5706,
+          "other_output": 6347,
+          "argument_bytes": 14718,
+          "shell_calls": 82,
+          "shell_argument_bytes": 9635,
+          "other_output_usd_per_success": 6.347e-05
+        },
+        "after_edit": {
+          "requests": 97,
+          "calls": 156,
+          "reasoning": 4888,
+          "other_output": 6357,
+          "argument_bytes": 14431,
+          "shell_calls": 152,
+          "shell_argument_bytes": 14067,
+          "other_output_usd_per_success": 6.357e-05
+        }
+      }
+    },
+    "opencode": {
+      "successful": 47,
+      "by_response": {
+        "before_edit": {
+          "requests": 186,
+          "usd": 0.0796861,
+          "uncached": 402552,
+          "cached": 669305,
+          "cache_write": 401994,
+          "output": 45376,
+          "reasoning": 22404,
+          "per_success_usd": 0.0016954489361702132
+        },
+        "with_edit": {
+          "requests": 53,
+          "usd": 0.012407815,
+          "uncached": 32442,
+          "cached": 431204,
+          "cache_write": 32283,
+          "output": 8089,
+          "reasoning": 1290,
+          "per_success_usd": 0.0002639960638297873
+        },
+        "after_edit": {
+          "requests": 207,
+          "usd": 0.055415195,
+          "uncached": 137800,
+          "cached": 2001722,
+          "cache_write": 137179,
+          "output": 36377,
+          "reasoning": 14932,
+          "per_success_usd": 0.0011790467021276598
+        },
+        "without_tools": {
+          "requests": 47,
+          "usd": 0.00990598,
+          "uncached": 14421,
+          "cached": 530988,
+          "cache_write": 14280,
+          "output": 5594,
+          "reasoning": 238,
+          "per_success_usd": 0.00021076553191489358
+        }
+      },
+      "by_previous_response": {
+        "first": {
+          "requests": 50,
+          "uncached": 200639
+        },
+        "before_edit_other": {
+          "requests": 172,
+          "uncached": 203913
+        },
+        "before_edit_read": {
+          "requests": 14,
+          "uncached": 28094
+        },
+        "with_edit": {
+          "requests": 53,
+          "uncached": 9810
+        },
+        "after_edit_other": {
+          "requests": 110,
+          "uncached": 59757
+        },
+        "after_edit_shell": {
+          "requests": 88,
+          "uncached": 77559
+        },
+        "after_edit_read": {
+          "requests": 6,
+          "uncached": 7443
+        }
+      },
+      "arguments": {
+        "before_edit": {
+          "requests": 186,
+          "calls": 338,
+          "reasoning": 22404,
+          "other_output": 22972,
+          "argument_bytes": 66928,
+          "shell_calls": 56,
+          "shell_argument_bytes": 8781,
+          "other_output_usd_per_success": 0.00024438297872340426
+        },
+        "after_edit": {
+          "requests": 207,
+          "calls": 304,
+          "reasoning": 14932,
+          "other_output": 21445,
+          "argument_bytes": 65035,
+          "shell_calls": 167,
+          "shell_argument_bytes": 27158,
+          "other_output_usd_per_success": 0.00022813829787234042
+        }
+      }
+    }
+  }
+}

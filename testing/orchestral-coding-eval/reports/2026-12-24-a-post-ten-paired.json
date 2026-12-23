@@ -1,0 +1,568 @@
+{
+  "costs": "c0d86147b630b72fe428227dcb3826192b50116eef72cb59f178c5e6b6a13c45",
+  "collector": "98549137bf7107282913668b41a36aa5d0706f28fcd55bbac4e8e3d10fdb7590",
+  "scope": "Mechanical outcomes only. No content or release verdict. Success metrics are Orch minus peer, costs and latency are Orch divided by peer.",
+  "bootstrap": {
+    "unit": "source within stratum",
+    "seed": 20261223,
+    "draws": 10000,
+    "sources": 10
+  },
+  "arms": {
+    "orch": {
+      "tasks": {
+        "editor-grapheme-backspace": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.014327040000000001,
+          "uncached": 45789
+        },
+        "editor-grapheme-forward": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.010410850000000001,
+          "uncached": 33072
+        },
+        "instructions-empty-override": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.010066545000000001,
+          "uncached": 29210
+        },
+        "instructions-non-git-scope": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00769184,
+          "uncached": 22286
+        },
+        "instructions-overlap-dedup": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00875396,
+          "uncached": 23086
+        },
+        "instructions-path-validation": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.009585825,
+          "uncached": 23218
+        },
+        "instructions-worktree-boundary": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.011789085,
+          "uncached": 31882
+        },
+        "retry-backoff-cap": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00808201,
+          "uncached": 27137
+        },
+        "retry-error-classification": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.009435955,
+          "uncached": 33627
+        },
+        "retry-invalid-configuration": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.005557695,
+          "uncached": 20658
+        }
+      },
+      "distribution": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        9
+      ],
+      "largest_pass_at_three_gaps": [
+        "instructions-path-validation",
+        "editor-grapheme-backspace",
+        "editor-grapheme-forward",
+        "instructions-empty-override",
+        "instructions-non-git-scope"
+      ]
+    },
+    "pi": {
+      "tasks": {
+        "editor-grapheme-backspace": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.007116015,
+          "uncached": 25888
+        },
+        "editor-grapheme-forward": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.007480944999999999,
+          "uncached": 31705
+        },
+        "instructions-empty-override": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00498909,
+          "uncached": 15089
+        },
+        "instructions-non-git-scope": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.0048204699999999994,
+          "uncached": 15232
+        },
+        "instructions-overlap-dedup": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.0062337650000000005,
+          "uncached": 16170
+        },
+        "instructions-path-validation": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.007738035,
+          "uncached": 23648
+        },
+        "instructions-worktree-boundary": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.011310015,
+          "uncached": 27557
+        },
+        "retry-backoff-cap": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.0055373,
+          "uncached": 19988
+        },
+        "retry-error-classification": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.005259374999999999,
+          "uncached": 16779
+        },
+        "retry-invalid-configuration": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00375683,
+          "uncached": 11058
+        }
+      },
+      "distribution": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        10
+      ],
+      "largest_pass_at_three_gaps": [
+        "editor-grapheme-backspace",
+        "editor-grapheme-forward",
+        "instructions-empty-override",
+        "instructions-non-git-scope",
+        "instructions-overlap-dedup"
+      ]
+    },
+    "opencode": {
+      "tasks": {
+        "editor-grapheme-backspace": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.020222915,
+          "uncached": 72650
+        },
+        "editor-grapheme-forward": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.01847406,
+          "uncached": 75803
+        },
+        "instructions-empty-override": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.013824185000000001,
+          "uncached": 53406
+        },
+        "instructions-non-git-scope": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.013124985,
+          "uncached": 49881
+        },
+        "instructions-overlap-dedup": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.018132719999999998,
+          "uncached": 59242
+        },
+        "instructions-path-validation": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.6,
+          "usd": 0.018220939999999998,
+          "uncached": 62615
+        },
+        "instructions-worktree-boundary": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.016689225,
+          "uncached": 55997
+        },
+        "retry-backoff-cap": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.015248524999999999,
+          "uncached": 56868
+        },
+        "retry-error-classification": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.014383100000000001,
+          "uncached": 54236
+        },
+        "retry-invalid-configuration": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.012714849999999998,
+          "uncached": 47922
+        }
+      },
+      "distribution": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        10
+      ],
+      "largest_pass_at_three_gaps": [
+        "editor-grapheme-backspace",
+        "editor-grapheme-forward",
+        "instructions-empty-override",
+        "instructions-non-git-scope",
+        "instructions-overlap-dedup"
+      ]
+    }
+  },
+  "comparisons": {
+    "pi": {
+      "task_pass@1_difference": {
+        "editor-grapheme-backspace": 0.0,
+        "editor-grapheme-forward": 0.0,
+        "instructions-empty-override": 0.0,
+        "instructions-non-git-scope": 0.0,
+        "instructions-overlap-dedup": 0.0,
+        "instructions-path-validation": -0.2,
+        "instructions-worktree-boundary": 0.0,
+        "retry-backoff-cap": 0.0,
+        "retry-error-classification": 0.0,
+        "retry-invalid-configuration": 0.0
+      },
+      "sd": 0.0632455532033676,
+      "wins": 0,
+      "ties": 9,
+      "losses": 1,
+      "latency": {
+        "local": {
+          "common": 49,
+          "covered_tasks": 10,
+          "p50": {
+            "orch_ms": 42344,
+            "peer_ms": 32341,
+            "ratio": 1.3092977953681086,
+            "sufficient": true
+          },
+          "p95": {
+            "orch_ms": 65022,
+            "peer_ms": 49884,
+            "ratio": 1.3034640365648305,
+            "sufficient": false
+          }
+        }
+      },
+      "metrics": {
+        "pass@1": {
+          "point": -0.019999999999999997,
+          "interval_95": [
+            -0.059999999999999984,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass^3": {
+          "point": -0.06,
+          "interval_95": [
+            -0.18,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass@3": {
+          "point": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": true
+        },
+        "half": {
+          "point": -0.019999999999999997,
+          "interval_95": [
+            -0.059999999999999984,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "usd": {
+          "point": 1.5200978467158044,
+          "interval_95": [
+            1.3218732032412486,
+            1.7429761303770408
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "uncached": {
+          "point": 1.4567319488623358,
+          "interval_95": [
+            1.2604626778879282,
+            1.6908182588194673
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p50": {
+          "point": 1.3092977953681086,
+          "interval_95": [
+            1.0032443479371567,
+            1.665457099379609
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p95": {
+          "point": 1.3034640365648305,
+          "interval_95": [
+            1.115442585259931,
+            1.4983408609088396
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        }
+      },
+      "excluding_repository": {
+        "orchestral": null
+      }
+    },
+    "opencode": {
+      "task_pass@1_difference": {
+        "editor-grapheme-backspace": 0.0,
+        "editor-grapheme-forward": 0.0,
+        "instructions-empty-override": 0.0,
+        "instructions-non-git-scope": 0.0,
+        "instructions-overlap-dedup": 0.0,
+        "instructions-path-validation": -0.2,
+        "instructions-worktree-boundary": 0.0,
+        "retry-backoff-cap": 0.0,
+        "retry-error-classification": 0.0,
+        "retry-invalid-configuration": 0.0
+      },
+      "sd": 0.0632455532033676,
+      "wins": 0,
+      "ties": 9,
+      "losses": 1,
+      "latency": {
+        "local": {
+          "common": 49,
+          "covered_tasks": 10,
+          "p50": {
+            "orch_ms": 42344,
+            "peer_ms": 40342,
+            "ratio": 1.0496257002627534,
+            "sufficient": true
+          },
+          "p95": {
+            "orch_ms": 65022,
+            "peer_ms": 72405,
+            "ratio": 0.8980319038740419,
+            "sufficient": false
+          }
+        }
+      },
+      "metrics": {
+        "pass@1": {
+          "point": -0.019999999999999997,
+          "interval_95": [
+            -0.059999999999999984,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass^3": {
+          "point": -0.06,
+          "interval_95": [
+            -0.18,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass@3": {
+          "point": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": true
+        },
+        "half": {
+          "point": 0.020000000000000007,
+          "interval_95": [
+            0.0,
+            0.06000000000000002
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "usd": {
+          "point": 0.6064121241651723,
+          "interval_95": [
+            0.5458400683214245,
+            0.6630120904605418
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "uncached": {
+          "point": 0.5026717628711639,
+          "interval_95": [
+            0.45149572419736184,
+            0.5563747376791357
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p50": {
+          "point": 1.0496257002627534,
+          "interval_95": [
+            0.7534654893351068,
+            1.1236956792429336
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p95": {
+          "point": 0.8980319038740419,
+          "interval_95": [
+            0.6764955292450704,
+            1.0484526368481493
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        }
+      },
+      "excluding_repository": {
+        "orchestral": null
+      }
+    }
+  }
+}
