@@ -325,3 +325,22 @@ The interpreter selected inside a worker may use CPython 3.11 or 3.13. Check tha
 Run at most two Oracle references concurrently. Their pip socket reads use a 90-second timeout within the original task deadline. On the worker, place the separate private reference wheel set in `oracle-wheels/`. Only a reference with both PyPI hosts in its original allowlist gets a copy during setup. The runner checks the filename and SHA-256 manifest against `ORACLE_WHEELS`, records staging and checks the exact pip environment for each receipt. Keep the reference dependency names and locks private. All three measured clients keep their original configuration and receive no reference files.
 
 Require 24 verified Oracle outcomes, including the exact original test identity digests. A control failure blocks use of this transport for the affected panel. Keep the assignment of replacement positions separate from the original and use the original trial indices throughout reconciliation.
+
+### Reconcile the paired sample
+
+After both runs finish, collect a private inventory on the replacement worker using the amended plan digest. The worker only holds the registered replacement positions. The local checker requires every one of those positions and rejects extras.
+
+```bash
+.venv/bin/python -B "$H/terminal_incidents.py" "$REMOTE" "$AMENDED_KEY" "$EXTRA" --partial
+```
+
+Transfer the inventory privately. From the frozen amended harness directory, run the separate review script with the frozen modules first on the import path. This command does not issue model requests.
+
+```bash
+PYTHONPATH="$PWD/src:$PWD" "$PYTHON" -B -c \
+  'import runpy,sys; sys.path.append(sys.argv.pop(1)); runpy.run_module("terminal_review",run_name="__main__")' \
+  "$REVIEW_CODE" "$ORIGINAL" "$REPLACEMENTS" "$REMOTE" "$INCIDENTS" "$REFERENCES" \
+  "$TASKS" "$RESERVES" "$EXTRA" "$NEW_REPORT"
+```
+
+The report separates total spend including superseded attempts from the selected trials. An unresolved verifier withholds all three entries in its rotation. A client timeout counts as a failure. Keep the receipts and raw inventories private. Task constraints and answer evidence still require review.
