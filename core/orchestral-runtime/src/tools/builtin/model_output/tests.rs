@@ -129,7 +129,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("text-search")["contract"],
-        "orchestral.builtin-text-search-model-output/v3"
+        "orchestral.builtin-text-search-model-output/v4"
     );
     assert_eq!(
         contract("file-search")["contract"],
@@ -436,6 +436,15 @@ fn plain_text_matches_share_columns_without_losing_order_or_positions() {
     assert_eq!(rich["matches"][1]["rows"][0][5], json!(["before"]));
     assert_eq!(rich["matches"][0]["rows"][1][6], json!(["after"]));
     assert_eq!(rich["matches"][0]["rows"][0][6], json!([]));
+    let location = json!({"line_number":1,"name":"handles_timeout"});
+    output["matches"][1]["nearby_test"] = location.clone();
+    let located = search(&invocation, &output, true);
+    assert_eq!(located["matches"][0]["nearby_tests"], json!([location]));
+    assert!(located["matches"][1].get("nearby_tests").is_none());
+    assert_eq!(located["matches"][0]["rows"], rich["matches"][0]["rows"]);
+    let mut unknown = output.clone();
+    unknown["matches"][1]["nearby_test"]["new_field"] = json!(true);
+    assert_eq!(search(&invocation, &unknown, true), unknown);
     output["matches"][2]["preview_truncated"] = json!(true);
     let clipped = search(&invocation, &output, true);
     assert!(clipped.get("match_columns").is_none());

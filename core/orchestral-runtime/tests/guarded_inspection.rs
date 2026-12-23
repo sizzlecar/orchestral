@@ -470,6 +470,102 @@ async fn search_ignore_resolution_never_reads_rules_above_the_workspace() {
 }
 
 #[tokio::test]
+#[ignore = "Requires a disposable local search snapshot and recorded arguments"]
+async fn replay_text_search_projection() {
+    let workspace = fs::canonicalize(std::env::var_os("ORCH_SEARCH_SNAPSHOT").unwrap()).unwrap();
+    let policy = bounds(&workspace, 512 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_text_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    let queries: Vec<Value> =
+        serde_json::from_str(&std::env::var("ORCH_SEARCH_QUERIES").unwrap()).unwrap();
+    for (index, arguments) in queries.into_iter().enumerate() {
+        let invocation = ToolInvocation {
+            run_id: RunId::new("inspection-run"),
+            call_id: ToolCallId::new(format!("replay-{index}")),
+            tool_id: ToolId::new("orchestral/text_search/v1"),
+            arguments,
+        };
+        let output = completed(
+            runtime
+                .invoke(
+                    invocation.clone(),
+                    RunToolGrant {
+                        bounds: policy.clone(),
+                    },
+                    None,
+                    CancellationToken::new(),
+                )
+                .await,
+        );
+        let view = runtime.project_model_output(&invocation, &output).unwrap();
+        println!("projection {view}");
+    }
+}
+
+#[tokio::test]
+async fn text_search_locates_nearby_test_declarations_without_expanding_line_context() {
+    let workspace = temp_workspace("test-locations");
+    fs::write(
+        workspace.join("adapter.rs"),
+        "#[test]\nfn retains_expiry_on_import() {\n    let n = 3;\n    let x = decode_packet(n);\n    decode_packet(x);\n}\nfn helper() {\n    decode_packet(0);\n}\n",
+    ).unwrap();
+    fs::write(
+        workspace.join("consumer.py"),
+        "class Parse:\r\n    async def test_bad_unit(self):\r\n        n = 3\r\n        decode_packet(n)\r\n    def setup(self):\r\n        decode_packet(0)\r\n",
+    ).unwrap();
+    fs::write(
+        workspace.join("notes.md"),
+        "#[test]\nfn example() {\n    decode_packet(1);\n}\n",
+    )
+    .unwrap();
+    let policy = bounds(&workspace, 64 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_text_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    let result = completed(
+        invoke(
+            &runtime,
+            policy,
+            "grep-declarations",
+            "orchestral/text_search/v1",
+            json!({"pattern":"decode_packet", "context":0}),
+        )
+        .await,
+    );
+    assert_eq!(result["count"], 6);
+    let hits = result["matches"].as_array().unwrap();
+    assert_eq!(
+        hits[0]["nearby_test"],
+        json!({"line_number":2,"name":"retains_expiry_on_import"})
+    );
+    assert_eq!(
+        hits[3]["nearby_test"],
+        json!({"line_number":2,"name":"test_bad_unit"})
+    );
+    for index in [1, 2, 4, 5] {
+        assert!(hits[index].get("nearby_test").is_none());
+    }
+    for hit in hits {
+        assert_eq!(hit["context_before"], json!([]));
+        assert_eq!(hit["context_after"], json!([]));
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn text_search_supports_regex_literal_filters_context_and_binary_accounting() {
     let workspace = temp_workspace("text-search");
     fs::create_dir_all(workspace.join("src")).unwrap();

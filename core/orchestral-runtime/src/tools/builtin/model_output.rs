@@ -10,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 5,
-        "text-search" => 3,
+        "text-search" => 4,
         "file-read" => 2,
         _ => 1,
     };
@@ -404,6 +404,13 @@ fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
         let mut file = Map::new();
         file.insert("path".into(), group[0]["path"].clone());
         file.insert("rows".into(), Value::Array(rows));
+        let tests: Vec<_> = group
+            .iter()
+            .filter_map(|hit| hit.get("nearby_test").cloned())
+            .collect();
+        if !tests.is_empty() {
+            file.insert("nearby_tests".into(), Value::Array(tests));
+        }
         groups.push(Value::Object(file));
     }
     view.insert("match_columns".into(), json!(columns));
@@ -466,7 +473,13 @@ pub(super) fn search(invocation: &ToolInvocation, output: &Value, text_matches: 
                 ("context_before", strings),
                 ("context_after", strings),
             ],
-            &[],
+            &[("nearby_test", |item| {
+                shape(
+                    item,
+                    &[("line_number", unsigned), ("name", Value::is_string)],
+                    &[],
+                )
+            })],
         )
     }) {
         return output.clone();
