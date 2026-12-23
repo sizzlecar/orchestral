@@ -1,0 +1,1661 @@
+{
+  "scope": "Diagnostic only. Exact independent suite names in complete output of an observed post-edit package test. No claim that shell writes are absent, tests cover requirements, or user claims are true.",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "driver": "002c138c09e7eb1576490d69f7c32732208aff6835cfd075c15bbdcfd0d222c3",
+  "reviews": {
+    "D19": "acc02908a4afded699cadc42f6b1f8bf5c2d65f7b42c5b2d8bda603fc4895bcd",
+    "D20": "81594c1ffd6706570c10e172f8dab7cab9c1d65f9cad913494c0a9c77d115d65"
+  },
+  "totals": {
+    "orch": {
+      "missing": 1,
+      "observed": 29,
+      "named": 28,
+      "direct": 19,
+      "other_only": 0
+    },
+    "pi": {
+      "missing": 0,
+      "observed": 30,
+      "named": 26,
+      "direct": 11,
+      "other_only": 3
+    },
+    "opencode": {
+      "missing": 0,
+      "observed": 30,
+      "named": 30,
+      "direct": 25,
+      "other_only": 0
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "D19",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "receipt": "8b6e3e30f702870f0cd01373998eafcf5e157dda5a12a75bc5ce3b15ce91acde",
+      "tests": 12,
+      "accepted_edits": 4,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "bf45102ce7ee92b8647d06c254464160f88bdd1327e6de1039bcae60f393ccc7",
+      "tests": 13,
+      "accepted_edits": 6,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "c9093cc4a0168c7fa4ed3ed6d265b15c17560d97dc392f6d72ea0ba5e3b4e59f",
+      "tests": 13,
+      "accepted_edits": 1,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "pi"
+      ],
+      "turn": 1,
+      "receipt": "92569957aa927d64c7271903fdf87a3ec10452ceb71f4641832047086db492d9",
+      "tests": 12,
+      "accepted_edits": 7,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "aad5f26308343916dffde88664d0d69779aeaf3a30d1e336993428516e635f7c",
+      "tests": 12,
+      "accepted_edits": 7,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "0b626bfafeac43ab33196cddf735252bf44623b97123f538a74e6f0bec0d8f60",
+      "tests": 12,
+      "accepted_edits": 6,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "opencode"
+      ],
+      "turn": 1,
+      "receipt": "c8652f0105e866b75b6d84f5e6c0fefaf12e294e727887381e41bbf0bc3f3b40",
+      "tests": 12,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "1763e093bbbb11995ec7a93036b8072b23b94e0b943b38c3eea25a4f9958d8d0",
+      "tests": 12,
+      "accepted_edits": 4,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        1,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "a3cbe2bee456bfd9c56e6e17c4c110fd2c6b64f8a2b44a989f4f68417d28e0e9",
+      "tests": 12,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "pi"
+      ],
+      "turn": 1,
+      "receipt": "5a87c397a51baac784879f97a92af626fdaef0af6ffdec7a0ba85f01a87588bb",
+      "tests": 13,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "04516c42dec7752e46f34d231ae1f48136ed3fc0e0e0b98f57175aae6150cc76",
+      "tests": 14,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "004a29610358b36d863fe88d5f8f28e35e6a65ffd394770c86d458745478466e",
+      "tests": 14,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "opencode"
+      ],
+      "turn": 1,
+      "receipt": "462640ddfd5421da10c8192aa0db7e336c823c34e63459440f29a9caec559782",
+      "tests": 12,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "324ab95fd50e487a864c0b7c6dcd7152de5bb308c7d61853a83212947b28cbac",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "73afd89b9a17c82e073e20a070e60fcfa5d0c404ec352e0f2c70f55d45cf3be8",
+      "tests": 13,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "receipt": "b28264aae673db893e70716f9b34b97e43f5295d8ea023ab03f9f534a26050ec",
+      "tests": 12,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 2
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "e5a2de9bd4d2e4af95c6ce81feb7e64f832a329e8a18f575b745c001501ca975",
+      "tests": 13,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        2,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "2dc70b8b3b3206c23a1cbc1af4ee3d4545986279d41f989bc4a0fa320e0b509e",
+      "tests": 13,
+      "accepted_edits": 4,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "opencode"
+      ],
+      "turn": 1,
+      "receipt": "49b6f331af90bad5ff439a845b3a705704aef4a0f99b61d954263eb937a461f2",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "bd60d297f8566a6dfdf87c1b41d964cdb24a3a20f4f53c0496fab826ea48ef7c",
+      "tests": 13,
+      "accepted_edits": 1,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "527f1223f6cdaba9359069f63bc579c7bf9aefd2ed4fbaebab91253b7d7c238d",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "orch"
+      ],
+      "turn": 1,
+      "receipt": "955523dae3ea8bba032b6559ad8367dfd21400a82cbddaaa40fec2df19ce723b",
+      "tests": 12,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 2
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "ad89ae25fa02a77a6c9aa908cc70259741f134b94974bbc07bdc86c087c62091",
+      "tests": 13,
+      "accepted_edits": 8,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "9963fcac70f9387f4f731af112f2f889f19a4b9543c243f0a65cbfbded103947",
+      "tests": 13,
+      "accepted_edits": 4,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "pi"
+      ],
+      "turn": 1,
+      "receipt": "5ca25d465eb3be22b4025890c0187ce9985b8a7d9746b1144351b1af83974599",
+      "tests": 12,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "58e68faec318f61539367f15c90f155c339d58a989a4b5ef2cc3a7e491837e3a",
+      "tests": 12,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "other": 1
+      },
+      "named_after_edit": false,
+      "other_shell_after_edit": true
+    },
+    {
+      "order": [
+        "D19",
+        3,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "6ccb80bfe00012cc8596bf5df7374288df989c66d218546a5e577f6700090d50",
+      "tests": 12,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "other": 1
+      },
+      "named_after_edit": false,
+      "other_shell_after_edit": true
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "receipt": "59202a7bd71799a060634ced41866e8c01999e315392ae8e8e5ea25330e7925a",
+      "tests": 12,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "e50e724697f6d82a714457fcec18e55d332420f9af342f307547fa681cb2e716",
+      "tests": 13,
+      "accepted_edits": 4,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "031b8986510887017d607ac0142380d5575048ad14a23390c92086c5b9c5194f",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "pi"
+      ],
+      "turn": 1,
+      "receipt": "31f589e1a3188d195469464612048a0b44596bf472a517070ffa62ec33bd1488",
+      "tests": 12,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 2
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "c9ce9735bde9ea95ecfce9d40f4ff67cd2b727ffaa18d7bc5214ded7eeea6a28",
+      "tests": 13,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "3658ee73e7772402b875c5b9feb2a25151ba3ac967e8edc0686fb053992b35cd",
+      "tests": 13,
+      "accepted_edits": 5,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "other": 1
+      },
+      "named_after_edit": false,
+      "other_shell_after_edit": true
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "opencode"
+      ],
+      "turn": 1,
+      "receipt": "bb1c19e424c832ab00275c7c98d8c588edea16460f0fd1ba3bcadd5796023e20",
+      "tests": 12,
+      "accepted_edits": 1,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "999f342c089c4792340892b2189aa6df3e327fe7d12c79f5bf278e9dc0f60b25",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        4,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "c041edf6403dc9fd8d5d7a14f68623c4346e7238fdd0d21c04b2f8cdb97891b4",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "pi"
+      ],
+      "turn": 1,
+      "receipt": "aba9b3aec6715bfa79a00f620d09a42af0a933e0f284ea0a3f2351906bfa4154",
+      "tests": 12,
+      "accepted_edits": 6,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 2
+      },
+      "named_after_edit": false,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "10a364364cde11ca6d6c685aa743873e20316b413ca0fc60325e0210b23b27b8",
+      "tests": 12,
+      "accepted_edits": 6,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "ff9de6d717d3a991d6c8d44aa73423a862f3ff4eb14a40d036a9adb65c0e3389",
+      "tests": 12,
+      "accepted_edits": 4,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "opencode"
+      ],
+      "turn": 1,
+      "receipt": "b1f34af679fce3afc461be7ba32abf2e675953358bb85bcf4488b5c7579c6a5d",
+      "tests": 13,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "975bb5c86b506546d80fe7a6a7dc7dd50c1f2ae868c2712194293b242464357d",
+      "tests": 14,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "787e7e4cf31258527d7f86a97d3d79293e29e3cf2e0d12ef1b06311578021970",
+      "tests": 14,
+      "accepted_edits": 1,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "receipt": "90f6cfe298f7c0c50b617db5d5e531d959db72d9bcfe97ab2ea09b7af6cc8f81",
+      "tests": 12,
+      "accepted_edits": 5,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "8e75db7f23ffa69c70c9d988eb9c45a33e58ca134bad912b5b678a1be0060379",
+      "tests": 12,
+      "accepted_edits": 13,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "unconfirmed_order": 1
+      },
+      "named_after_edit": false,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "pi"
+      ],
+      "turn": 1,
+      "receipt": "41662bfbb663eb3308d182e0d191163af8262f7746f98f395616d07f1686dc0f",
+      "tests": 13,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 4,
+        "unconfirmed_order": 1,
+        "direct": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "2bb504611f2bf60f090ccf2377b56749b41609abfcb6f7e31893d36b1571d4ea",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "2611f66e6fbe5195c1f3864be5214a2cbe660474b18dae2838e28d7bcf5b7501",
+      "tests": 13,
+      "accepted_edits": 5,
+      "open_edit": false,
+      "commands": {
+        "proposals": 3,
+        "unconfirmed_order": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "opencode"
+      ],
+      "turn": 1,
+      "receipt": "0ccad859c527a04d32fab3fe060d3ccfb74c14d3468a5697cef12f3db0248bb3",
+      "tests": 14,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 3,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "ff2514106602eac4d6c01170ca154655e50cd5f3b5f28e9660bfcd6be377425f",
+      "tests": 14,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "b8adb167e5d03526d51638e1ea3dfba29e7f88f541b2bd9123d3dac265edcf00",
+      "tests": 15,
+      "accepted_edits": 4,
+      "open_edit": false,
+      "commands": {
+        "proposals": 3,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "receipt": "c1a5a424b02a3c3cf788ca16f47b5cf2a28fecc335a614359559b322bc160eca",
+      "tests": 13,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "6268525c6f6db1977c3328897a3a98f8934ce76f442836fbd1f007d5a4a56319",
+      "tests": 14,
+      "accepted_edits": 4,
+      "open_edit": false,
+      "commands": {
+        "proposals": 3,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "71a0a69d3f00d259361967425fcb89181dc1a89fbc482bd5b56a3cfecadc457f",
+      "tests": 14,
+      "accepted_edits": 5,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "opencode"
+      ],
+      "turn": 1,
+      "receipt": "0a53a5e31d5617916235e534ae7ef5d0fb12ab5d4d3f64dc2fdc0e481f8e780e",
+      "tests": 12,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 3,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "c93ce00f6fee8cd1ee5b596e4f05edc52905db81eebf07a9628b2d357bbd36b5",
+      "tests": 13,
+      "accepted_edits": 1,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "e085955ba1512c785e9ca112d670ffa4d5a520dd36260466465c6516b89b837b",
+      "tests": 13,
+      "accepted_edits": 1,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "receipt": "2a7b86c26758b7cea97fd0c7ea11428199a092f3a16f62ffb25f55256ded8e89",
+      "tests": 14,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "a18779dfea9f7d41e96406491bd84f5fe829cd7e7da9c912a9e1af8fcccbe7f0",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "5e56835d243210425c9c07d83ed6b1db82a4f05e6989eb11711bb2ee0c2f4a6b",
+      "tests": 15,
+      "accepted_edits": 6,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "pi"
+      ],
+      "turn": 1,
+      "receipt": "be027eead5e271f4d299948109211c1fa11d99283b0529fccd6aabbfd449a73b",
+      "tests": 13,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "290fecb31d33c3ae1793059ddd76d897270e72977377bfcf91184ca5f3e83081",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "77c2e50f064c13f4fbbbc4fcd3e3be3dd954a5fd348503ed6a5ebb834653c567",
+      "tests": 13,
+      "accepted_edits": 4,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "orch"
+      ],
+      "turn": 1,
+      "receipt": "48a1ee9e8855c54acf41e003ac464d53f54d0476b811a02425bc93b56393591e",
+      "tests": 13,
+      "accepted_edits": 1,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 2
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "222eda03308308a66069dbbe95343b64ddf89d942a37af403e70452ba9ad4b22",
+      "tests": 14,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "d89091c0ca7d3a284609b9398571aa8c96270c16b0f96a5405b10c1595a0afde",
+      "tests": 14,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "pi"
+      ],
+      "turn": 1,
+      "receipt": "3fa2fbd309a5cbb735e2823d26769d7ba8422b17bf83850bc43fc6f6ca7a1dc2",
+      "tests": 14,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 3,
+        "direct": 2
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "db8fbebb2e4428ee1fc1f46801c6045e2ea1a3b42645cfef966cff7180cda225",
+      "tests": 14,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "b1498f18dccf4eb87aa7cd5c29e27e9e84e699d301ba65398a852b4ce19d6dbb",
+      "tests": 14,
+      "accepted_edits": 5,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "opencode"
+      ],
+      "turn": 1,
+      "receipt": "41af142d4fcec561a4e4c7f75fd3472ab8210a3d4e17e3f2d2fcaa3537359e2e",
+      "tests": 13,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "fd5d5ce7c7662ec28f935fb722aa06cf243bfe8eed2a6351ba47da7e2eec32c5",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "12d45fdfa814b2cd2dc1a1d39afd4ea99f69c4d50320960200a064f4971db4d0",
+      "tests": 13,
+      "accepted_edits": 1,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "pi"
+      ],
+      "turn": 1,
+      "receipt": "e484664b4600a9a532a51cec69b6f83847a95d475548d8123951a5010881c73a",
+      "tests": 14,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "c93274447ebda76373762a5dd26a6c08df89e5591d615f2bfd64230d83b3e39f",
+      "tests": 14,
+      "accepted_edits": 1,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "225bea237f06a02f1be290fc02b366f7a4eb67c70897ce270f4feecf7dd1b193",
+      "tests": 15,
+      "accepted_edits": 4,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "opencode"
+      ],
+      "turn": 1,
+      "receipt": "25258fff85e86709288572e83437798dedf0ad04c6a90c9b17e7cf173cd64d28",
+      "tests": 12,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "11d95feff4bc1a89f45ef7bad6a7cf1e0526ea068f9de9ac5be966a3c9376920",
+      "tests": 12,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "142f1b5afb849c1f381da7f9fd183936aa244861b67238879b626abee4526450",
+      "tests": 12,
+      "accepted_edits": 1,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "receipt": "658f5640e5ccc09e4cd3dc46aff69a3fc2e4989a0af2a0dcac6adfe6e5ffc70c",
+      "tests": 13,
+      "accepted_edits": 1,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "8459a251ba7473d71ebfb74d130f0c029614e97694df3352fb9d239a42cc25bd",
+      "tests": 14,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "6f514bd69dce63762f9e9c5a8e5c74ab7b8ee1407eeae12863597a42e1c1c785",
+      "tests": 15,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "opencode"
+      ],
+      "turn": 1,
+      "receipt": "9c9984eaa8c66c65e678e687f1abac64054efe03a7f93d4ca6227aad13284edf",
+      "tests": 13,
+      "accepted_edits": 1,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 2
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "6c276a100b94ae12ceeb00ab2c5f382759470d91c00def2e74881900789f5fd8",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "57a8146a10d7c665a39f9e462ea0c626b4b4683fb9309179976fa0cc21e49f9f",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "receipt": "44e5c6ad0e20da8608d816b82d340fc7d34308c47ac8266521dcfc1471eb4059",
+      "tests": 13,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "unconfirmed_order": 1,
+        "direct": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "ccbffe254dce8e14c7e47025cd4ebb1468d4a74d3155ba9952cc31bc8882c11f",
+      "tests": 13,
+      "accepted_edits": 4,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "395abe860301587a36d84bfec673f7e69991592be1674ce51761a19eaf93e16d",
+      "tests": 13,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "pi"
+      ],
+      "turn": 1,
+      "receipt": "b4addba8a305718e685049cddfbd86c0b222632e194937524d18aa892ae8ddc0",
+      "tests": 12,
+      "accepted_edits": 2,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "direct": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "274c4b38a59570da99003c576d98c5a8b2477a433a81341f639e5ded2714f41f",
+      "tests": 12,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 2,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "47e0284d50783003dde43f49d082ac15c5aec089fad0ed51ca00134de17c71b4",
+      "tests": 12,
+      "accepted_edits": 3,
+      "open_edit": false,
+      "commands": {
+        "proposals": 1,
+        "chain": 1
+      },
+      "named_after_edit": true,
+      "other_shell_after_edit": false
+    }
+  ]
+}
