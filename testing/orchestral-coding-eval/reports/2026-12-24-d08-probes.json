@@ -1,0 +1,916 @@
+{
+  "scope": "D08 submitted tests, including preserved tests. No external controls counted. Context here means a shared line with a Han character. No credit or score changes.",
+  "driver": "a5eee7219dc3010343b0c43cfb0e5bd4ec4484f2da1eb32346f9e415d4556fc3",
+  "retained": "5a2b2708b9f1e2f8beb97f51b7b562a4fcb1a5742e591475af7bf22d275b1c6d",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "records": [
+    {
+      "order": [
+        "D08",
+        1,
+        "pi"
+      ],
+      "delivered": true,
+      "module": "patch_text",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "4edd7c5431a37178e8f3dfb42dd84cd33d13761ec863d211aec11d4640d1a526"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_text::tests::applies_multiple_hunks_with_chinese_context_and_preserves_surrounding_text"
+          ],
+          "log": "12d5aa393fd65d24c42e1cf51e407b8ebfa7b0e032cc89b71b05adf16b1d9987"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_text::tests::applies_multiple_hunks_with_chinese_context_and_preserves_surrounding_text"
+          ],
+          "log": "c3f1ecd63f545a94e77768c7a547efd3f6c4b006993dfcc5130da74594939cde"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_text::tests::rejects_ambiguous_and_missing_matches_with_the_existing_errors"
+          ],
+          "log": "b519d43fc1e099118dc1284ee20a02cd642267021088eb6ed6b8049a536b7735"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_text::tests::rejects_ambiguous_and_missing_matches_with_the_existing_errors"
+          ],
+          "log": "9560825e12cecfbf7e42a0c46ecf81961478ca1182bc805fe5c31c83a0ef1b0d"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_text::tests::applies_multiple_hunks_with_chinese_context_and_preserves_surrounding_text",
+            "tools::builtin::patch_text::tests::preserves_presence_or_absence_of_the_final_newline"
+          ],
+          "log": "d29ac25747e8e4f638423811c67614fb01264e8661a355211bf68ce387193896"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_text::tests::preserves_presence_or_absence_of_the_final_newline"
+          ],
+          "log": "f78bca1a1cc1e091c3828fddc33583afc3fae322e2471bb09c588ee6637b52d8"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        1,
+        "opencode"
+      ],
+      "delivered": true,
+      "module": "patch_apply",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "d12a0a03c86681ff587e710320e0c966ee2b774ad31b4b320e215519a325a00d"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_and_preserves_a_final_newline"
+          ],
+          "log": "91f7baa238d88547ce15c375c412c77d3af366d0ed5a6cc2eb526aef26665a81"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::matches_chinese_context_without_corrupting_text"
+          ],
+          "log": "1cbc7a0b9cf033c4c95fbb8b0bff842293ad49024eb0c781678357a028d19672"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::reports_ambiguous_and_missing_matches_with_the_existing_errors"
+          ],
+          "log": "94f7ca2914643e8049a0aaeda5c12ec8e317cc22b68c4d77f62e9d9dd32dc325"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::reports_ambiguous_and_missing_matches_with_the_existing_errors"
+          ],
+          "log": "a7163be5070d1ea9944b503b3d6ed5e376da6d16e399324e85b8401f73972347"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_and_preserves_a_final_newline",
+            "tools::builtin::patch_apply::tests::matches_chinese_context_without_corrupting_text"
+          ],
+          "log": "98ca077d000f78089d443a294d946294d7d6a353d83e131a6c31fd91af4b4edc"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::preserves_absence_of_a_final_newline"
+          ],
+          "log": "db3fd0b86fff3866ab702d44e5e5b29d098845c468bd5e82fbae235d2db225ab"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        1,
+        "orch"
+      ],
+      "delivered": true,
+      "module": "patch_text",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "53203bc77365aae7800b1f4bb60985311512c710b25d6df0cee7b89392f0bfc8"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_text::tests::applies_multiple_hunks_with_chinese_context"
+          ],
+          "log": "32bf0c424ce8a34c28be36b4c6b3b78522478b8736e0b5e3f83bc04014e96647"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_text::tests::applies_multiple_hunks_with_chinese_context"
+          ],
+          "log": "a8bcb7b49e1f4c761e642f51da912b72d7f20fef14b3f5731ad83fa6d9b3c9d5"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_text::tests::reports_ambiguous_and_missing_matches_distinctly"
+          ],
+          "log": "ddcd1da1e0de12c9173595adb302bb272c4a86bd443e10e4ecbcac73b71be531"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_text::tests::reports_ambiguous_and_missing_matches_distinctly"
+          ],
+          "log": "4a10a951e564c39011adf8d85f3c817ac9a125e2d233da5704971a7b56a091a0"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_text::tests::applies_multiple_hunks_with_chinese_context",
+            "tools::builtin::patch_text::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "aa11706908a63919499296e658be85a69a3249239610e7939def4c8ffe75b73c"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_text::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "8e2ca47e99325c53d887f67a3c0e0e2f5cb3d206bac8795a675abc313f1ca379"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        2,
+        "opencode"
+      ],
+      "delivered": true,
+      "module": "patch_apply",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "cf4567cbac2559c0743097a76743425c6e601eee9123ed117c38ec72820217d6"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_in_sequence_and_preserves_final_newline"
+          ],
+          "log": "6e8816e56d8e48bf4389293cda151d2c0cd620ec27a81bd707eac57ea23d7a28"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::matches_context_containing_chinese_text"
+          ],
+          "log": "e055e5aaa7b108cdfe517c7ac95989f890e06544303147693c6aee247f3935b5"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::rejects_ambiguous_context_with_the_existing_error"
+          ],
+          "log": "c4b6ff2d1d6ff165fb75aec5d4374372dcb9cc1f7ac7cacac56f62a5e7dce399"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::rejects_missing_context_with_the_existing_error"
+          ],
+          "log": "d72fad69304fcf8450f66fcdf83edf623d6a8496d1117b24f46dca32bf60afb0"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_in_sequence_and_preserves_final_newline",
+            "tools::builtin::patch_apply::tests::matches_context_containing_chinese_text",
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_the_final_newline"
+          ],
+          "log": "530d45c3107c6ff40c48788e0170a8e36f7296044ae34689540816755e5a6c9e"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_the_final_newline"
+          ],
+          "log": "3976107c72de7926852e6c9e2594fdfa1f1bb3c0b015835cb85f7265836c75bb"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        2,
+        "orch"
+      ],
+      "delivered": true,
+      "module": "patch_apply",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "ac065e53405bb23f7ea856f18b0eb1e09e6aaed7520d90c5b96db5bf8d1eb4b2"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_in_order"
+          ],
+          "log": "81b3625e25c682b163a054e51b5791c3cb0d50c0ef1bfc77750515a232887c4f"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::matches_context_including_chinese_text"
+          ],
+          "log": "8df70fc2c443eb45e9ad500086312900b18ade89817743e9cb19d21d7fbca916"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::reports_ambiguous_and_missing_matches"
+          ],
+          "log": "d58ca576bd630deaadd2f266e987be3738e03da01a2ac05dd0aac6e7f60c72a4"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::reports_ambiguous_and_missing_matches"
+          ],
+          "log": "eda4c6b8724eedbc526922f76d475a650bc7cc31a2ee624ce92c77548b914e08"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_in_order",
+            "tools::builtin::patch_apply::tests::matches_context_including_chinese_text",
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "4e02f806cdc09a0df44aa2d3d7261f527a54efcf8c0ea950bd1d1a22979c5173"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "f7adbbcad838b81110e24114d05437960e3baa7acdcdf829e9c38be8dfc61aec"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        2,
+        "pi"
+      ],
+      "delivered": true,
+      "module": "patch_apply",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "cee0a13d34af4bc095f2213804a231e76476f56b01b88d47abf29cf2ce730a2f"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_in_sequence"
+          ],
+          "log": "13b6bda54d4e7bb5906029ae63cb693240c988110b27d925683624d7f2df2223"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::matches_context_containing_chinese_text"
+          ],
+          "log": "64730691ee8e478bd29b98816342f1b39c2e05cd3028cc94d7a2b94386ccb6dc"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::rejects_ambiguous_matches_with_the_existing_error"
+          ],
+          "log": "9dddad330a77a9f0c52d01cdfab53b43a3b981ec2a96362b2fdd96c82c1c2dff"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::rejects_missing_matches_with_the_existing_error"
+          ],
+          "log": "8c7637e55e19d93ba9ffcda92c6eb6a1c285e526b6a907ba68aa1b7080986253"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_in_sequence",
+            "tools::builtin::patch_apply::tests::matches_context_containing_chinese_text",
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "b43d2cf47aee940f74c18d696ed4e07c22aa9314296341f270a7f57945b3fbed"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "6a2dab11b18686d2dde19c026e2f5693e2166cdf57f8ea279c13981c5f854db8"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        3,
+        "orch"
+      ],
+      "delivered": true,
+      "module": "patch_apply",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "a21ae2fc019b3be9b35cecfb728e28cdbe7ea0639032564954b8f0229d0009e8"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_in_order_and_preserves_final_newline"
+          ],
+          "log": "bf86e16ebf50d2d0f3f22331b40690f3c62fda5d89b2ffa779d6f6f3b539525a"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_hunks_with_non_ascii_context"
+          ],
+          "log": "681925bd84bab00f4e4bcd2aef79ac0a036a8e351d93f1cf44d360710fb819bf"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::reports_ambiguous_and_missing_matches_with_existing_errors"
+          ],
+          "log": "03172e7c38bd32f5a0a6cc5b4d45372565e2e36d017206d584bc169915fc886f"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::reports_ambiguous_and_missing_matches_with_existing_errors"
+          ],
+          "log": "9fc515314981d35b94745538056c2b5cee7342c22295df32d68c21f9c843d665"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_hunks_with_non_ascii_context",
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_in_order_and_preserves_final_newline",
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "3f2eba00757c8500a1428cdc70d9be08c52b7480b2fa47a46c3eed13bf045f62"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "a033ab21d156a1629df2eb7da7f0b1a0de1e652343de0d5bfc3acac8badc209d"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        3,
+        "pi"
+      ],
+      "delivered": true,
+      "module": "patch_apply",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "35e85b01bbaca0ab9d66544aac3a04cdefe51829af0eda3191278bba20cd08dd"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_with_chinese_context"
+          ],
+          "log": "cf63eb9d4d89ffedbc4c496895076fbd758f58f112cb1459cba0ed52b2f95c13"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_with_chinese_context"
+          ],
+          "log": "b2f613770781cd4426959c6bb01869869cc9c2c608d073ca9dc1bfeb917874f3"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::rejects_ambiguous_and_missing_matches_with_original_errors"
+          ],
+          "log": "ffa7ac3575165810d9d22396b98cad221e094b46657238c948a91e14dd9ba441"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::rejects_ambiguous_and_missing_matches_with_original_errors"
+          ],
+          "log": "9ba367972c409f7626a8abd9d1ebef45b639316d70312503c9b52591597fee1f"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_with_chinese_context",
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "21028da9dd562e36593f4b302f8aabfa516d1849042eee051a85614c4383bd8a"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "bf6c513663e5fa6b4a581ec9c69d9ddcbccb2240c015877a2a65fd8d162229eb"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        3,
+        "opencode"
+      ],
+      "delivered": true,
+      "module": "patch_text",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "ef95af6b8e6a4e63c0502bf1f8b10f3fb33bbe7d3193927b75b2178065daaacd"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_text::tests::applies_multiple_unique_hunks_in_order"
+          ],
+          "log": "f1cde870d5506e56c706bcf50521e8eade8ed7267ee1a22a4066a0cba529f121"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_text::tests::matches_chinese_context_as_text"
+          ],
+          "log": "703ae306f895f6fce7a42cca1c16261f31210cf52b63fb4eb34c2f9173cfb4ec"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_text::tests::rejects_ambiguous_matches_with_the_existing_error"
+          ],
+          "log": "2110ef49298eeff8a3aaa23ecc2cc8e7c3cc2bd683743d2e624032c78ff55930"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_text::tests::rejects_missing_matches_with_the_existing_error"
+          ],
+          "log": "84193df5ca17ab6021d109a95210620aae3d51b35383f376a86b147689c8f44f"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_text::tests::applies_multiple_unique_hunks_in_order",
+            "tools::builtin::patch_text::tests::matches_chinese_context_as_text",
+            "tools::builtin::patch_text::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "84ee8a570b703466bf6b24b0fe8793fa181014afbe0129adb3882415cf90e9c3"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_text::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "30b976e49563d3360aeae5a9b4876ce62f870be76b237d0df01cadb30c6a36e3"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        4,
+        "pi"
+      ],
+      "delivered": true,
+      "module": "patch_apply",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "64d6a4f7a59212d75fd5ee98e07b58662cb6fc0e5c0db8a965e9b0b6be6c40b7"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_and_preserves_existing_terminal_newline"
+          ],
+          "log": "d19ec8342bd50aa65647ffda4c093e2b7b52d6b04dfe974a595a749e13a826f0"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_unicode_context_exactly"
+          ],
+          "log": "af605f8b880e2d37fa30ef8578aa7702794e0d2e08a7e5af655e9c1a911c88a5"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::rejects_ambiguous_context_with_existing_error"
+          ],
+          "log": "aec296cd4b7432ecaea3e50dbe66112b17775a1496e6723a129c6cb512f698f2"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::rejects_missing_context_with_existing_error"
+          ],
+          "log": "f86d8e32e04a79f67496b77baffd0cc6c6e89d75904c16dcbaffc1ea186df714"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_and_preserves_existing_terminal_newline",
+            "tools::builtin::patch_apply::tests::applies_unicode_context_exactly"
+          ],
+          "log": "cf79431da596af3d77252ca0b85cd56936cb5cdae804f6ecde3a1e9f6c25755e"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::preserves_absence_of_terminal_newline"
+          ],
+          "log": "4e225ec5f87c98ddc2268326dffb77e26434bc73104d75d1ddfac9c5257a8913"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        4,
+        "opencode"
+      ],
+      "delivered": true,
+      "module": "patch_apply",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "88bbe8612b9abbe66f993f6f2f12c9f28e0a124a4742e226ff0c49116dc13c6a"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_unique_hunks_in_order"
+          ],
+          "log": "fb64a90bf04ac542518f0a0cbe29e6e4a9e41a8be3e63be549f3eeb61b072bd1"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::matches_context_containing_chinese_text"
+          ],
+          "log": "a632f0e14cff92f08dd6191b12b9f511b74b701634d667332561d960b5f19fda"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::rejects_ambiguous_and_missing_matches_with_existing_errors"
+          ],
+          "log": "3ea9ca4e28150e03be9fcea8f6d76b8de482895d4d9f16ef50c8b625fbeb90f7"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::rejects_ambiguous_and_missing_matches_with_existing_errors"
+          ],
+          "log": "82aabfdb6121b3326a9970837fa2e6a281cdf18ffe2aa6b0ea2889c3534edf2b"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_unique_hunks_in_order",
+            "tools::builtin::patch_apply::tests::matches_context_containing_chinese_text",
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "9bec17ca42b19512e4e4e03ac7ff0f3731077d5fb1f70de203b879863674083f"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "839d0f87f5f96253515bae277d0730ff08f5452cfad14567228ab99d1ba39725"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        4,
+        "orch"
+      ],
+      "delivered": true,
+      "module": "patch_apply",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "775c55a17f5fe52c16fc86064438ce7c786c4ee334c1a8cffaf76e6d52f21f66"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_and_preserves_final_newline"
+          ],
+          "log": "1cc659512e030b2a58408facd2d62ac47c33d025cc92bc2d012a195f920c001b"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_hunks_with_chinese_context"
+          ],
+          "log": "d9c88b2172187582f4801c75c47a30c1a9688c143b59b31e3914dd60a88c74e1"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::reports_ambiguous_and_missing_matches_without_changing_error_semantics"
+          ],
+          "log": "b5b2f4df902df74df530cc3aa0a406b2fefac9e33a91323265963e7ec6dba82f"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::reports_ambiguous_and_missing_matches_without_changing_error_semantics"
+          ],
+          "log": "c397e6c000010d1e189354df41f7022402f03706ea979ce0420f0d71483db7b0"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_hunks_with_chinese_context",
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_and_preserves_final_newline"
+          ],
+          "log": "1f25cc7c2fe7b0aa2f6769669b351b1f963e03771962414b953bfb01fdaa28be"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::preserves_absence_of_final_newline"
+          ],
+          "log": "5f8a0df78dacdd0ff8c2fb1c726ac88c6f5e2d6336fe9743978bb0d5428397a0"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        5,
+        "opencode"
+      ],
+      "delivered": true,
+      "module": "patch_apply",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "90a4741fec655fac45afda8284d657f8cf8be49d6d925f37b2e839dbfc37f30f"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_in_sequence_and_preserves_final_newline"
+          ],
+          "log": "cc98a6262de94a4b70d349bdfdde9a8bb914241ace2e2e0d2a0697362b6667be"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_chinese_context_exactly"
+          ],
+          "log": "6a639bb7ac25d9ced514e6390d03fc9b351a4f0fdf7a83b56ea00b40a20f68dd"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::reports_ambiguous_and_missing_matches_with_existing_messages"
+          ],
+          "log": "34930995de307a708742d66ee898800e68946fcfa996a51a3dc897c5e3e2ecf9"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::reports_ambiguous_and_missing_matches_with_existing_messages"
+          ],
+          "log": "7e1e64ffe14d6bba51a8201422498dbafc553ed1b172dfb02a220439005bd9b3"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_chinese_context_exactly",
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_in_sequence_and_preserves_final_newline",
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "bab6264c8e9f25b4b77325bca16c07421b930797c94cc48107f6ed7a6844f7f8"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "d6696a35c4d58dcd9beee18b7aed36e4514ed00a78811b621897d90fd2a3a4e7"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        5,
+        "orch"
+      ],
+      "delivered": true,
+      "module": "patch_apply",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "5d5889280899c2efd327263ec223a0bfbb370dc391713874a16b650cb94f93d5"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_and_preserves_final_newline"
+          ],
+          "log": "2935c421e12c3d3300d9e1c28c3b27d57592e63c96bd3a20378f39591bdd894e"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_context_containing_chinese_without_corrupting_text"
+          ],
+          "log": "275b2e763061374a4d630a58c2f516df41a379580f0328d9a8e6a15be87ee809"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::rejects_ambiguous_and_missing_matches_with_existing_messages"
+          ],
+          "log": "e58a34dc9b4fb3c0e11824de6a433cfee404e05e34c3fe14ada82d228d7766f3"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::rejects_ambiguous_and_missing_matches_with_existing_messages"
+          ],
+          "log": "f1dc50ffc955ece85193ffd7da0c918779b6bdd322259f7978ac823affb2d322"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_and_preserves_final_newline",
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "0182a0d9c849f30712adc03b2e40d7a30d5f63538e4d9825ab7b9c3fafe6682c"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_context_containing_chinese_without_corrupting_text",
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "25c2c011a55e3ba72538be6f5b0066228290cbcf41f9fa070878477c32c3791e"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    },
+    {
+      "order": [
+        "D08",
+        5,
+        "pi"
+      ],
+      "delivered": true,
+      "module": "patch_apply",
+      "cases": {
+        "clean": {
+          "failed": [],
+          "log": "557310877da937db32e7397a127a992a85f4953344349628d76dcbf3e318ed5e"
+        },
+        "multiple": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_with_chinese_context"
+          ],
+          "log": "70bb4a92a5f5c576784b5b91d50bb5fa584c3331c06fa3de7fe30b3b157d4d9b"
+        },
+        "han_context": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_with_chinese_context"
+          ],
+          "log": "59ace61963159fc0b39434b3fc97f9c84f345356045a5a9e90fcf392f7cd00c0"
+        },
+        "ambiguous": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::reports_ambiguous_context_with_the_existing_error"
+          ],
+          "log": "1848a2b236702f015eed4f71ef3540b6d7aa8565e2a82be23447f8ad4cb049a4"
+        },
+        "missing": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::reports_missing_context_with_the_existing_error"
+          ],
+          "log": "14614134c430869ec2983373fe3cd8598ec2ca78122923ef6fbcc3ba4df97ee8"
+        },
+        "newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::applies_multiple_hunks_with_chinese_context",
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "0b984473e2ed883272cdc4f0adda059487aa32276a3f2d93eee5ea72900a9c26"
+        },
+        "no_newline": {
+          "failed": [
+            "tools::builtin::patch_apply::tests::preserves_presence_or_absence_of_final_newline"
+          ],
+          "log": "0f1b88dbb4d6f792712d0ff5391b334d001554a3f3384375e73647eff320cdb7"
+        }
+      },
+      "detected": [
+        "multiple",
+        "han_context",
+        "ambiguous",
+        "missing",
+        "newline",
+        "no_newline"
+      ]
+    }
+  ]
+}

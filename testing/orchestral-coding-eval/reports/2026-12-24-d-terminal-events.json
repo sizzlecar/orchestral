@@ -1,0 +1,381 @@
+{
+  "scope": "Last turn of public D wrapper failures. No score, cost or client exit inferred from answer text.",
+  "collector": "dbc8518b1b717a9de2b4e0cf1ead35dcdd1e62daf99c30288a009140ca5fb944",
+  "instrumentation": {
+    "meter.py": "412a7cab01e08f90a5b915df808e0f255afa508e7664a88e99d4ab77564e24ba",
+    "native.py": "4b1f2e4882d266342a135c0e1ab86fa73cd92098827b8c0fa5418fb41399dd6c"
+  },
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "counts": {
+    "orch": {
+      "tools_on_final_request": 4,
+      "answer_after_unsettled_transport": 1
+    },
+    "pi": {
+      "output_limit": 7,
+      "next_request_rejected": 1
+    },
+    "opencode": {
+      "next_request_rejected": 2,
+      "output_limit": 3
+    }
+  },
+  "observations": [
+    {
+      "order": [
+        "D01",
+        3,
+        "pi"
+      ],
+      "turn": 1,
+      "meter": "df00541cbaed47b78262113f9e067093e1e38d7ed4d41e0387af07fd81f37e4c",
+      "cleanup": "4c276811259f1a6cb91b925e1ff98e79de1456a3c48c67ea5cb2d7188f326b7d",
+      "stdout": "5d5872f5246619cb2f9f31df2b84112c30203970fe6dbc37293fe1a77ea1197e",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "output_limit",
+      "paid_or_reserved": 11,
+      "last_output": 4096,
+      "last_calls": [],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D02",
+        4,
+        "opencode"
+      ],
+      "turn": 1,
+      "meter": "26c0be2b0665a3394c4de6f844d118499caeb9492b8132634b41e6b277fd1352",
+      "cleanup": "4c276811259f1a6cb91b925e1ff98e79de1456a3c48c67ea5cb2d7188f326b7d",
+      "stdout": "58f39e277fbad23c03d15c43319a73bf2c1f050821983828417e178fe88d8297",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "next_request_rejected",
+      "paid_or_reserved": 32,
+      "last_output": 94,
+      "last_calls": [
+        "read"
+      ],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D03",
+        3,
+        "pi"
+      ],
+      "turn": 2,
+      "meter": "3ddd893b6c43a85cc95a4a7dbb399bc12aaae8c4920ce2cce90ddcd34bc71b3a",
+      "cleanup": "4c276811259f1a6cb91b925e1ff98e79de1456a3c48c67ea5cb2d7188f326b7d",
+      "stdout": "3559b3a24f26ae884b99c83bf5ecf486b64bad163bc61f6a8be51ceaf5b68790",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "output_limit",
+      "paid_or_reserved": 1,
+      "last_output": 4096,
+      "last_calls": [],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D03",
+        3,
+        "opencode"
+      ],
+      "turn": 2,
+      "meter": "4569594ac61aeb4a9b3c7613ac044831c8a80a32467b6810e8f48a8c58fa79ed",
+      "cleanup": "4c276811259f1a6cb91b925e1ff98e79de1456a3c48c67ea5cb2d7188f326b7d",
+      "stdout": "34016f5a72a513c781ffb0d2652825373a317c931b4f9848e39db14730c0e403",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "output_limit",
+      "paid_or_reserved": 1,
+      "last_output": 4096,
+      "last_calls": [],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D03",
+        5,
+        "pi"
+      ],
+      "turn": 2,
+      "meter": "23653dae7467c50b1f62cb38b4cc808454eff9f8d15cc7fe4ca694ab0484c7fa",
+      "cleanup": "4c276811259f1a6cb91b925e1ff98e79de1456a3c48c67ea5cb2d7188f326b7d",
+      "stdout": "b818ea5ffc07d7b946eb33167e2b36887b4455e818fe5e23cbcfae9e99292ff6",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "output_limit",
+      "paid_or_reserved": 2,
+      "last_output": 4096,
+      "last_calls": [],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D04",
+        1,
+        "pi"
+      ],
+      "turn": 2,
+      "meter": "ee447afcbbfd1afda9a586e08054ed255be45926c77708f0c5ce8d353b0322f2",
+      "cleanup": "4c276811259f1a6cb91b925e1ff98e79de1456a3c48c67ea5cb2d7188f326b7d",
+      "stdout": "160e6c30bfbb4090108f755c74809c849ca34f5019e1b5f08a717a906929ddc3",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "output_limit",
+      "paid_or_reserved": 1,
+      "last_output": 4096,
+      "last_calls": [],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D04",
+        1,
+        "opencode"
+      ],
+      "turn": 2,
+      "meter": "cd5bfbd18949fd11813bdf240d5cd66f2d4e52e74862895b378048164754a877",
+      "cleanup": "4c276811259f1a6cb91b925e1ff98e79de1456a3c48c67ea5cb2d7188f326b7d",
+      "stdout": "31f90e4e7c84bd470aea28854c0c968769c8288a7871868e1562ad5d01ca73b1",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "output_limit",
+      "paid_or_reserved": 1,
+      "last_output": 4096,
+      "last_calls": [],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D04",
+        2,
+        "pi"
+      ],
+      "turn": 2,
+      "meter": "5d2ed74ab3b3d52faffa9f6796318ad7923f3041e9de5efc1330c0faa4f6a197",
+      "cleanup": "4c276811259f1a6cb91b925e1ff98e79de1456a3c48c67ea5cb2d7188f326b7d",
+      "stdout": "f0bd7c710ba7aa0d15013acb1febde790014905dc4685ca2ac56dd8eeb30f7ae",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "output_limit",
+      "paid_or_reserved": 3,
+      "last_output": 4096,
+      "last_calls": [],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D04",
+        3,
+        "pi"
+      ],
+      "turn": 2,
+      "meter": "e56cf1e8976f546d37c452582ec211f24de34c36fe8193689927afa0f1176e0e",
+      "cleanup": "4c276811259f1a6cb91b925e1ff98e79de1456a3c48c67ea5cb2d7188f326b7d",
+      "stdout": "29be1ea1511f830e88d09e530ef51b7b85baa45f3351583cb45404cd71e79372",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "output_limit",
+      "paid_or_reserved": 1,
+      "last_output": 4096,
+      "last_calls": [],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D04",
+        4,
+        "pi"
+      ],
+      "turn": 2,
+      "meter": "67b9de9168c858b64dc4b871e19b1802ea5ea937501d1e69772710790f2549ac",
+      "cleanup": "4c276811259f1a6cb91b925e1ff98e79de1456a3c48c67ea5cb2d7188f326b7d",
+      "stdout": "a81a631d33eace181b6a69ba9d8943dbea327118351ed9579d2c3b5e9f400687",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "output_limit",
+      "paid_or_reserved": 1,
+      "last_output": 4096,
+      "last_calls": [],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D07",
+        4,
+        "opencode"
+      ],
+      "turn": 1,
+      "meter": "2dd5e5b9dd7dd2615d3d52abdeefd63f5e0ce8efe269af74f844c64342ed0920",
+      "cleanup": "4c276811259f1a6cb91b925e1ff98e79de1456a3c48c67ea5cb2d7188f326b7d",
+      "stdout": "09fd92c8775f8ffdef41cbbba9c9183e73ff9a1e5b54f581dc1e7f3603f5381c",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "output_limit",
+      "paid_or_reserved": 6,
+      "last_output": 4096,
+      "last_calls": [
+        "apply_patch"
+      ],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "meter": "d961e5fddd0ddc389d32d9ebe77506d70ca3f6655e143a5c573533890790235d",
+      "cleanup": "39a1fe958e95f9b32ed1177761183db2b8b0241c4c1b8c79e3dd7c3f537d8816",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "be2f7189a86cbe626526f3a8b87375f759c040cb66347e73c5015906afeeaf7c",
+      "kind": "tools_on_final_request",
+      "paid_or_reserved": 32,
+      "last_output": 270,
+      "last_calls": [
+        "exec_command",
+        "exec_command"
+      ],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "meter": "bd37af7e14ce8455f701fa1bbffa14f1e95f23a546071bc5b7b4a090ae38e9db",
+      "cleanup": "39a1fe958e95f9b32ed1177761183db2b8b0241c4c1b8c79e3dd7c3f537d8816",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "5f493a285eed83d26625b1825e36edb181f673b55324f041769120b7ba1f7a75",
+      "kind": "tools_on_final_request",
+      "paid_or_reserved": 32,
+      "last_output": 243,
+      "last_calls": [
+        "write_stdin",
+        "exec_command",
+        "exec_command"
+      ],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "pi"
+      ],
+      "turn": 1,
+      "meter": "c2bb2145a3e54566e2479ef3c1ad02bed0c45a878cf36969a85f835f96a65c60",
+      "cleanup": "39a1fe958e95f9b32ed1177761183db2b8b0241c4c1b8c79e3dd7c3f537d8816",
+      "stdout": "184e03ac7e4a4cb5afd50697668037dbb581933b55df39502c9763efab6eb01e",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "next_request_rejected",
+      "paid_or_reserved": 32,
+      "last_output": 1058,
+      "last_calls": [
+        "edit"
+      ],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "opencode"
+      ],
+      "turn": 1,
+      "meter": "22d5fcd4bb790b8ae29a769fb2058365a9c5f87b55970b707bdec87ba6dacb73",
+      "cleanup": "39a1fe958e95f9b32ed1177761183db2b8b0241c4c1b8c79e3dd7c3f537d8816",
+      "stdout": "986886c3dd3458d2cf6b9748724d2a43d251b8a71c358a31a55321f13d892570",
+      "stderr": "df4566ceefb71653887476050b95f969db80bbc84ae83b2d1dde27350bf04903",
+      "kind": "next_request_rejected",
+      "paid_or_reserved": 32,
+      "last_output": 740,
+      "last_calls": [
+        "bash",
+        "bash",
+        "bash"
+      ],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "meter": "e34dc9b1289c5c66b7dc34a8edf8eb3d82e1e9b32052ec799d117ca4617df371",
+      "cleanup": "39a1fe958e95f9b32ed1177761183db2b8b0241c4c1b8c79e3dd7c3f537d8816",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "6b93abf4a413246385d7bdf94fea5520acc33cc4619179fa00bb678251d9f337",
+      "kind": "tools_on_final_request",
+      "paid_or_reserved": 96,
+      "last_output": 47,
+      "last_calls": [
+        "write_stdin"
+      ],
+      "last_delivered": false,
+      "unsettled": []
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "meter": "afdeffb85b64af4c9cff5086c22ff871b3c5657979d8e23c8ba335e039bef94a",
+      "cleanup": "1432be3f1b3091ae18b0d7cfdb8dda785789af0bcf77d0e15c3061d01bbeeed5",
+      "stdout": "51d08291e5fedd6316d83b6e4f404c8f0e49cf671356c51a0a4e03db6b6f69f7",
+      "stderr": "8c6620e0b5eb3b44e2e701da55ed35d84213f733371c81f744c08ab7ecf936d9",
+      "kind": "answer_after_unsettled_transport",
+      "paid_or_reserved": 66,
+      "last_output": 494,
+      "last_calls": [],
+      "last_delivered": true,
+      "unsettled": [
+        {
+          "index": 53,
+          "rejected": "ConnectionResetError",
+          "ms": 627
+        },
+        {
+          "index": 55,
+          "rejected": "TimeoutError",
+          "ms": 90229
+        }
+      ]
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "orch"
+      ],
+      "turn": 2,
+      "meter": "7513c4e9efaaf25cf620155a8a80dc175b8d6698d8be9bd7615bb0ca0265164d",
+      "cleanup": "39a1fe958e95f9b32ed1177761183db2b8b0241c4c1b8c79e3dd7c3f537d8816",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "fbb3c46e3d589534ead9c45f3cc5bbdb1d1f79b33f02fe09373ffccefca2bea1",
+      "kind": "tools_on_final_request",
+      "paid_or_reserved": 32,
+      "last_output": 168,
+      "last_calls": [
+        "exec_command"
+      ],
+      "last_delivered": false,
+      "unsettled": []
+    }
+  ]
+}

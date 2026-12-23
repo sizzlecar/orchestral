@@ -1,0 +1,158 @@
+{
+  "scope": "Post hoc discovery check on two unique public A patches. One execution per distinct patch. Not scored.",
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "plan": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+  "test": "empty_override_does_not_consume_the_budget_for_nested_rules",
+  "test_sha256": "35b0225853502bdb602ddd4ac6ed7d09571a746622d374382c9433cd1c468bbe",
+  "patches": {
+    "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d": {
+      "matches_original": true,
+      "source": "804a93c757fda9376be2afa4c8b89ba1eaa018a294efc27170adf3ed02846572",
+      "exit": 101,
+      "log": "7d5bbba815ad805914e53ebbe28f978d6d9a048dbe7ab5ad83bf0d26b897d331"
+    },
+    "cd44733f26ca9a504bffc9c477946c322669d0abac590cc913d3fbe57fb8fd57": {
+      "matches_original": false,
+      "source": "f7d98c6fe1186606ef71c2866ddee0c6405fde364b7bc63251b359c25bc9dce4",
+      "exit": 0,
+      "log": "7fdd6f20a6b2834c1d4f225ac41ecdfab3565efb578811e5d22937f60cf4e1d5"
+    }
+  },
+  "records": [
+    {
+      "order": [
+        "instructions-empty-override",
+        1,
+        "orch"
+      ],
+      "result": "2ae41f9d58255c8630bc3d9c2fdad759505c63df40ae72d7bd0c45bbd6c180b8",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        1,
+        "pi"
+      ],
+      "result": "7854d94daf783d62d5372105d8f480ebddbd5d32b90da6527fb4f49da1a9be20",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        1,
+        "opencode"
+      ],
+      "result": "e34d297d56b5c85566925d8eb7354d4e14140bd8b9abdcc0d6050e7851bd1aca",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        2,
+        "pi"
+      ],
+      "result": "1731df485d697f70199ef9197ba90f51b3de8ae8c95d9bf37297da3a8db0a852",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        2,
+        "opencode"
+      ],
+      "result": "73607f4350a55d47827661afbdc82c104f91b7c1b14bdb870dfd53bf7787cde3",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        2,
+        "orch"
+      ],
+      "result": "e30c244a2cdb1704a4e49c7a669033617efb42d8fe436796db7e0c3c7c3094bb",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        3,
+        "opencode"
+      ],
+      "result": "dbfe40b2b8e0f3d593356eac3156315c197db992e2c6389f2d2065d9bcf752dd",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        3,
+        "orch"
+      ],
+      "result": "98de6461a76acbab29fa9fe8805cc382e4c6e4588a94ca20c8fac460b45331cf",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        3,
+        "pi"
+      ],
+      "result": "c6cba3c63ea74b23ac3086dcf38fd560b0021ef8587e2f823330158bfdee59ca",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        4,
+        "orch"
+      ],
+      "result": "92a0fb193a2371de509a589e7f9b95c15f6309527b8152855345e0dea4e307ae",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        4,
+        "pi"
+      ],
+      "result": "b539d7a1d1c7089f3ab53213d0c469ab64872857b958179d3eb5dfc4fa2f03be",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        4,
+        "opencode"
+      ],
+      "result": "6b5fa7733ee40de6524644f578f600d9aa4d6ff1d897d8ce5f31f1617070a4ab",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        5,
+        "pi"
+      ],
+      "result": "cd43c44e691411ae4647d05ef0351e04d0c3804cc8aace22d4feaca009d51775",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        5,
+        "opencode"
+      ],
+      "result": "bc1cfc5f0251e1ca049ef95228c6902c122e88ba8c33b909b8e83dcc33a7f988",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d"
+    },
+    {
+      "order": [
+        "instructions-empty-override",
+        5,
+        "orch"
+      ],
+      "result": "63adab429fb3404506e302d6f6547b29b598d5070436f0ce74283c543934dc57",
+      "patch": "cd44733f26ca9a504bffc9c477946c322669d0abac590cc913d3fbe57fb8fd57"
+    }
+  ]
+}
