@@ -275,6 +275,7 @@ impl AgentSessionContextEngine {
         }
 
         let mut summary_budget_exhausted = false;
+        let mut outputs = Vec::new();
         for group in groups
             .values()
             .rev()
@@ -294,9 +295,34 @@ impl AgentSessionContextEngine {
             }
             selected.insert(group.key);
             let candidate = self.assemble(&request, &groups, &selected);
-            if self.context_input_tokens(&candidate, &request.tools, policy)? <= historical_budget {
+            let previous_len = outputs.len();
+            if policy == ContextTokenPolicy::Planning {
+                outputs.extend(group.observed_output(records));
+            }
+            let fits = if policy == ContextTokenPolicy::UpperBound {
+                self.count_request_input(&candidate, &request.tools)? <= historical_budget
+            } else {
+                let estimate = self
+                    .token_meter
+                    .estimate_context_input(&candidate, &request.tools)
+                    .map_err(|e| SessionContextError::InvalidRequest(e.to_string()))?;
+                // Only the historical share uses the correction. Full capacity
+                // and pressure planning still see the entire request.
+                estimate.tokens <= historical_budget
+                    || (estimate.tokens <= input_budget
+                        && estimate.accounting == ModelTokenAccounting::Estimated
+                        && !outputs.is_empty()
+                        && estimate.tokens - historical_budget
+                            <= self.token_meter.historical_transport_overhead(
+                                &candidate,
+                                &request.tools,
+                                &outputs,
+                            ))
+            };
+            if fits {
                 messages = candidate;
             } else {
+                outputs.truncate(previous_len);
                 selected.remove(&group.key);
                 // Never skip a recent summary to admit an older one.
                 summary_budget_exhausted |= is_summary;
@@ -419,6 +445,26 @@ struct MessageGroup {
     /// The group is a complete Tool exchange (or an existing summary of such
     /// exchanges) and may participate in active-Run pressure compaction.
     active_compactable: bool,
+}
+
+impl MessageGroup {
+    fn observed_output<'a>(
+        &'a self,
+        records: &[AgentSessionRecord],
+    ) -> Option<(&'a ModelMessage, u64)> {
+        let record = records.get(usize::try_from(self.producer_seq.checked_sub(1)?).ok()?)?;
+        let (original, usage) = match &record.payload {
+            AgentSessionEvent::ToolExchangeCommitted {
+                assistant, usage, ..
+            } => (assistant, usage),
+            AgentSessionEvent::RunOutputCommitted { message, usage, .. } => (message, usage),
+            _ => return None,
+        };
+        let tokens = usage.as_ref()?.output_tokens?;
+        let assistant = self.messages.first()?;
+        (tokens > 0 && assistant.role == ModelRole::Assistant && assistant == original)
+            .then_some((assistant, tokens))
+    }
 }
 
 fn replay_groups(

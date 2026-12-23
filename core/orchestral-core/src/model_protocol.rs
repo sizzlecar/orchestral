@@ -141,6 +141,20 @@ pub trait ModelTokenMeter: Send + Sync {
         false
     }
 
+    /// Token overestimate attributable to opaque transport in previous Runs.
+    /// Each pair is a selected original Assistant message and the producing
+    /// response's observed total output tokens. Only applies to the historical
+    /// share of a soft estimate. Never reduce the full request estimate, a
+    /// hard bound or a reservation. Bind opt-in to the meter descriptor.
+    fn historical_transport_overhead(
+        &self,
+        _messages: &[ModelMessage],
+        _tools: &[ModelToolDefinition],
+        _outputs: &[(&ModelMessage, u64)],
+    ) -> u64 {
+        0
+    }
+
     fn count_request_input(
         &self,
         messages: &[ModelMessage],

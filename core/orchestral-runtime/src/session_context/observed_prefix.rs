@@ -53,6 +53,22 @@ impl ObservedPrefixAnchor {
             && self.observed_input_tokens > 0
     }
 
+    fn matches(
+        &self,
+        messages: &[ModelMessage],
+        tools: &[ModelToolDefinition],
+    ) -> Result<bool, ModelError> {
+        let Some(prefix) = messages.get(..self.input.messages_len) else {
+            return Ok(false);
+        };
+        Ok(digest(prefix)? == self.input.messages_digest
+            && digest(tools)? == self.input.tools_digest
+            && messages[self.input.messages_len..].iter().all(|message| {
+                matches!(message.role, ModelRole::Assistant | ModelRole::Tool)
+                    || placement::is_summary_context(message)
+            }))
+    }
+
     fn estimate(
         &self,
         meter: &dyn ModelTokenMeter,
@@ -60,17 +76,7 @@ impl ObservedPrefixAnchor {
         tools: &[ModelToolDefinition],
     ) -> Result<ModelContextEstimate, ModelError> {
         let raw = meter.estimate_context_input(messages, tools)?;
-        let Some(prefix) = messages.get(..self.input.messages_len) else {
-            return Ok(raw);
-        };
-        if raw.accounting != ModelTokenAccounting::Estimated
-            || digest(prefix)? != self.input.messages_digest
-            || digest(tools)? != self.input.tools_digest
-            || messages[self.input.messages_len..].iter().any(|message| {
-                !matches!(message.role, ModelRole::Assistant | ModelRole::Tool)
-                    && !placement::is_summary_context(message)
-            })
-        {
+        if raw.accounting != ModelTokenAccounting::Estimated || !self.matches(messages, tools)? {
             return Ok(raw);
         }
         let Some(tokens) = raw
@@ -98,6 +104,21 @@ struct ObservedPrefixMeter {
 }
 
 impl ModelTokenMeter for ObservedPrefixMeter {
+    fn historical_transport_overhead(
+        &self,
+        messages: &[ModelMessage],
+        tools: &[ModelToolDefinition],
+        outputs: &[(&ModelMessage, u64)],
+    ) -> u64 {
+        // An observed prefix already accounts for the historical payload.
+        if self.anchor.matches(messages, tools) == Ok(false) {
+            self.inner
+                .historical_transport_overhead(messages, tools, outputs)
+        } else {
+            0
+        }
+    }
+
     fn meter_descriptor(&self) -> ModelTokenMeterDescriptor {
         self.inner.meter_descriptor()
     }
