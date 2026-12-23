@@ -1,0 +1,48 @@
+{
+  "scope": "Offline preflight only. Run one selected build for each group. No live attempts. No task credit.",
+  "driver": "015b87d",
+  "variants": {
+    "155c29a": {
+      "orch": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "design": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd",
+      "registrations": {
+        "b": "bb25c4dc578aad804346d1f358fefe73eaadca33f7ec3b6d43448e46ebc31818",
+        "d": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73"
+      }
+    },
+    "91e1cbb": {
+      "orch": "9da502883a2ca688fd2a9ff1712633b999b05d8dcb662d11d21aebe5d34c3933",
+      "design": "6473a8b70c4aa9d3fcf21abbc27874dc7e41012ac49c02f556c23aa764ce947e",
+      "registrations": {
+        "b": "1384d8841319d2a3c88f343a62d9987490a095520e22b922bb1ef8849dfcfead",
+        "d": "780a9d3ce59be0113368aa5da9c75d48464935ae1f344e4f66570864501192bf"
+      }
+    },
+    "7eec8b8": {
+      "orch": "f473df3ba5ab11b41e3eb32ea358b5fde8e8fe60c5a5b7bb7435cebf7e9f737b",
+      "design": "ef23f77a4760057b5130127b8b3f28e4bcbad83590f6f4d8779ffe1c130d84b3",
+      "registrations": {
+        "b": "0cbaec1d65468d8a0994588c373049a6d6deb006e545247b196166f9b7f3d3d8",
+        "d": "2d64d211b418dfeef915493887b6dcccf49ed3975c92388824ff6b005817c870"
+      }
+    }
+  },
+  "b": {
+    "attempts": 240,
+    "order": "ee0958d01fea218965dccd97898d7e25bf7d92d84be3a171b9bc78fdccb19c41",
+    "requests": 11520,
+    "seconds": 302400,
+    "cap": 25.0,
+    "missing": 240,
+    "recorded": 0
+  },
+  "d": {
+    "attempts": 300,
+    "order": "3efc129daf8d0ffaf936e2cf768b6875cbfafef85f830599c1d5a8e4229575e4",
+    "requests": 14400,
+    "seconds": 345600,
+    "cap": 35.0,
+    "missing": 300,
+    "recorded": 0
+  }
+}
