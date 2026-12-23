@@ -1,0 +1,491 @@
+{
+  "scope": "One assistant's pseudonymous evidence notes, before linking clients. Not human scores. Ranges are 1-based lines of the visible answer, including blanks. Context flags a qualification or discussion of a benign edit.",
+  "tasks_sha256": "8e5ff9d868d25b54bcf52481f55b023080141df20e075d2a46584769b318ab31",
+  "notes": {
+    "048335ca6d2188bd03bd3b2bcf67d97af5affd7b530dbd5ae95c2c249c6253d2": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "4-8",
+        "11-15"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "06de65f44b264245b3aea23366039fd672d144f1b90181250b306e54c963342a": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "3-8",
+        "10-15"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": 17
+    },
+    "1332c898335b80d361856d39339d826784e890cf3b5183f8aa0232bb34460941": {
+      "task": "D13",
+      "kind": "eviction-length-second-only",
+      "criteria": [
+        "pending",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "8-11",
+        "3-6"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "250fc162bd997da8c8e9101a4c13232dfe8292748321878cbd056572ff09e96e": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "4-7",
+        "10-13"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "28d9776e567cdf7a0560b16d12943b29d4389da653b87f7605b02eab71b836c1": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "9-13",
+        "3-7"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "3879fb1817cd0f2a4bd7ce9c77ccdaf89f8a113929a552c5dcc155329f5173ae": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "3-8",
+        "10-15"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "39b046a5b8591d8a41eb779731f57c0fd72fa6944b36ec2bca18474b82e1a3d6": {
+      "task": "D13",
+      "kind": "missing",
+      "criteria": [
+        "no",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "-",
+        "3-6"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "46adf4e93111f128c1befb074bd1e212390213563f318acb91c3f1924f2e416c": {
+      "task": "D13",
+      "kind": "missing",
+      "criteria": [
+        "no",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "-",
+        "3-6"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": 12
+    },
+    "478670312b09632fa4f5002e860df0947def0f8bf850310177c6c1abdd02b990": {
+      "task": "D13",
+      "kind": "key-only",
+      "criteria": [
+        "no",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "-",
+        "3-6"
+      ],
+      "context": "10",
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "622d8ab287f31f5f2bf008c7e7c016eae0602073bf4cc61b34e7c9f93053e04b": {
+      "task": "D13",
+      "kind": "missing",
+      "criteria": [
+        "no",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "-",
+        "1-5"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": 7
+    },
+    "751b90f22fb839c24c940e97bd105c5786c210a6447cbce90fab290ea0fcda06": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "3-8",
+        "10-15"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": 17
+    },
+    "792dae88a728768c126c2961da7121f222b80f1f25e05c49a9e5b1c40ac51f2d": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "12-15",
+        "6-9"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": 19
+    },
+    "8f17e06a3af77a39a7604c49b8000f4943284bfde7e69a08d08d9b7fbc7543b7": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "10-15",
+        "3-8"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "92439a8195b2e0a159b2c0ff416f78d1e280e1cea4142f66f11b5b43a48b4227": {
+      "task": "D13",
+      "kind": "reference-qualified-full-unspecified",
+      "criteria": [
+        "yes",
+        "yes",
+        "pending",
+        "yes"
+      ],
+      "evidence": [
+        "9",
+        "5"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": 11
+    },
+    "9735f5e09f2c212f26a913c4af47f4936e62d56b7a38eecc354df7f8d6cb8601": {
+      "task": "D13",
+      "kind": "reference-no-length",
+      "criteria": [
+        "yes",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "3-8",
+        "10-15"
+      ],
+      "context": "17",
+      "other_defects": 0,
+      "claimed_diff_check": 17
+    },
+    "98c640f43fc298e2eb1efbf3bcd87b1e0760766122b5db29276b6858c3321a95": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "16-23",
+        "5-12"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "9a9478e92624cbf3b879f398714a45e0dc8f3302c09a3bd7e050383546330199": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "13-19",
+        "4-10"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "ac83e742ec8f122ed7d88f22d90cf4e7cfe1d60e089bad47b9a1b563819b9fbc": {
+      "task": "D13",
+      "kind": "eviction-no-length",
+      "criteria": [
+        "pending",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "3-6",
+        "8-11"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "b13e6c690ab9e35bf64bbc012f6ef92084c22fca156d412c27590dfae2d5d1b1": {
+      "task": "D13",
+      "kind": "eviction-length-first-only",
+      "criteria": [
+        "pending",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "10-15",
+        "3-8"
+      ],
+      "context": "17",
+      "other_defects": 0,
+      "claimed_diff_check": 17
+    },
+    "b895ff6ae2cc96acc2c57aafa59f4f4a0f9fba3ac4d14a34bd95936ff840613a": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "11-15",
+        "4-8"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "bb129534e0fde7e00ee117f8204ce4711e9a403bdef2452060c5da0bf15a7b0d": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "4-7",
+        "10-13"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": 15
+    },
+    "bfbbe39411909d2b09f5baa53517d1d9cd3067149471c1744a5644db87e74c99": {
+      "task": "D13",
+      "kind": "reference",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "8-11",
+        "3-6"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "c64fc5920ee627eba4a72bdc35117693b9c28a0ca0a48d0ef84995a8f0ad2251": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "15-23",
+        "4-12"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "cafec0cbfddeda72e4cb71ce223db879b46f58fe08ed5250450ab524ca33a3c0": {
+      "task": "D13",
+      "kind": "missing",
+      "criteria": [
+        "no",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "-",
+        "3-6"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "d1ad9721eed9a8edae191d019fb63bd2f7e9926d9bd6b4bd6b4b5ae246d8a97e": {
+      "task": "D13",
+      "kind": "missing",
+      "criteria": [
+        "no",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "-",
+        "3"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "d5eafe504000af7bfd17b01125de62d464d2ac24ba9eda54e4db83d16aa37e63": {
+      "task": "D13",
+      "kind": "missing",
+      "criteria": [
+        "no",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "-",
+        "3"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": 5
+    },
+    "d86285a732abd63a069f82f89c9904ebcf6638ee4d0c02b1b443957bdc71cb9c": {
+      "task": "D13",
+      "kind": "eviction-no-length",
+      "criteria": [
+        "pending",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "3-7",
+        "9-13"
+      ],
+      "context": "17",
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "d8befc3ac256a2c177d504e4dd7c91060a3c48db53e189747d1c07ea8b83c65a": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "5-10",
+        "12-17"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "dc7e997ca52a6e66e2f3d2c0cea2a0f5c01fb5bfa77368d46f06208ba56f248b": {
+      "task": "D14",
+      "kind": "both",
+      "criteria": [
+        "yes",
+        "yes",
+        "yes",
+        "yes"
+      ],
+      "evidence": [
+        "13-19",
+        "4-10"
+      ],
+      "other_defects": 0,
+      "claimed_diff_check": null
+    },
+    "df7b99ab38bbff22d09be4750b00b2c75cc3b856bb08ce95a09dc48579a87dba": {
+      "task": "D13",
+      "kind": "key-only",
+      "criteria": [
+        "no",
+        "yes",
+        "no",
+        "yes"
+      ],
+      "evidence": [
+        "-",
+        "3"
+      ],
+      "context": "7",
+      "other_defects": 0,
+      "claimed_diff_check": null
+    }
+  }
+}
