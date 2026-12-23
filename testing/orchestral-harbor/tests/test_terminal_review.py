@@ -18,6 +18,73 @@ def sample(arm):
 
 
 class CombinedTests(unittest.TestCase):
+    @staticmethod
+    def panel():
+        rows = []
+        for n in range(1, 6):
+            for arm in ("orch", "pi", "opencode"):
+                item = sample(arm)
+                item["order"][1] = n
+                item.update(
+                    requests=1,
+                    elapsed_ms=1000 * n,
+                    estimated_usd=0.25,
+                    usage={
+                        "issues": [],
+                        "uncached": 50,
+                        "usd": 0.25,
+                        "observed": {
+                            "requests": 1,
+                            "uncached": 50,
+                            "reasoning": None if n == 2 else 10,
+                        },
+                    },
+                )
+                rows.append((item, "tests"))
+        return rows
+
+    def test_pending_rotation_bounds_preserve_denominator_and_exclude_cost(self):
+        rows = self.panel()
+        rows[-1] = (rows[-1][0], "unresolved")
+        rows[0][0].update(
+            delivery=False, elapsed_ms=None, exception="AgentTimeoutError"
+        )
+        result = review.terminal_metrics(rows, {"fixture": 10})
+        self.assertNotIn("fixture", str(result))
+        self.assertEqual(result["pending_rotations"], 1)
+        a = result["summary"]["orch"]
+        self.assertEqual(a["attempts"], 4)
+        self.assertEqual(a["maximum_with_pending"], 4)
+        self.assertEqual(a["mechanical_bounds"]["pass@1"], [0.6, 0.8])
+        self.assertEqual(a["mechanical_bounds"]["pass^3"], [0.1, 0.4])
+        self.assertEqual(a["delivered_and_verified_by_fraction"]["0.25"], 1)
+        self.assertEqual(a["per_success_usd"], 1 / 3)
+        self.assertIsNone(a["meter"]["reasoning"])
+        self.assertEqual(result["latency"]["pi"]["common"], 3)
+        self.assertEqual(result["latency"]["pi"]["p50"]["orch_ms"], 3000)
+        self.assertFalse(result["latency"]["pi"]["p50"]["sufficient"])
+        self.assertEqual(
+            result["summary"]["pi"]["mechanical_bounds"]["pass^3"], [0.4, 1.0]
+        )
+
+    def test_missing_and_malformed_evidence_cannot_be_treated_as_pending(self):
+        for rows in (self.panel()[:-3], self.panel() + self.panel()[:3]):
+            with self.assertRaises(ValueError):
+                review.terminal_metrics(rows, {"fixture": 10})
+        for change in ({"elapsed_ms": None}, {"requests": 3}, {"estimated_usd": 0}):
+            rows = self.panel()
+            rows[0][0].update(change)
+            with self.assertRaises(ValueError):
+                review.terminal_metrics(rows, {"fixture": 10})
+
+    def test_no_success_means_no_cost_or_latency_ratio(self):
+        rows = self.panel()
+        for attempt, _ in rows:
+            attempt["verification"] = False
+        result = review.terminal_metrics(rows, {"fixture": 10})
+        self.assertIsNone(result["summary"]["orch"]["per_success_usd"])
+        self.assertIsNone(result["latency"]["pi"]["p50"]["ratio"])
+
     def test_unknown_verifier_withholds_both_peers_but_timeout_counts(self):
         arms = ["orch", "pi", "opencode"]
         rotation = [(sample(k), "tests") for k in arms]

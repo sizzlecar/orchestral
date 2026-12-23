@@ -1,6 +1,7 @@
 """Reconcile paired terminal replacements offline without exporting sealed trial details."""
 
 import argparse
+import math
 import os
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -93,18 +94,27 @@ def position_proof(local, attempt, row):
     return "unresolved"
 
 
-def paired_totals(population):
+def rotations(population):
     if len(population) % 3:
         raise ValueError("partial rotation")
-    arms = defaultdict(Counter)
-    pending = 0
     for i in range(0, len(population), 3):
         rotation = population[i : i + 3]
         if len({tuple(x["order"][:2]) for x, _ in rotation}) != 1 or {
             x["order"][2] for x, _ in rotation
         } != {"orch", "pi", "opencode"}:
             raise ValueError("unbalanced rotation")
-        if any(status == "unresolved" for _, status in rotation):
+        if any(
+            status not in ("tests", "timeout", "unresolved") for _, status in rotation
+        ):
+            raise ValueError("unclassified receipt")
+        yield rotation, any(status == "unresolved" for _, status in rotation)
+
+
+def paired_totals(population):
+    arms = defaultdict(Counter)
+    pending = 0
+    for rotation, withheld in rotations(population):
+        if withheld:
             pending += 3
             continue
         for attempt, status in rotation:
@@ -119,6 +129,101 @@ def paired_totals(population):
                 ),
             )
     return {"pending_positions": pending, "arms": dict(arms)}
+
+
+def diagnostic_bounds(results, pending):
+    """Range over unresolved rotations only, before reviewing user constraints."""
+    from score import success_rates
+
+    if not results or set(pending) - set(results):
+        raise ValueError("missing terminal problem")
+    bounds = {}
+    for key in ("pass@1", "pass^3", "pass@3"):
+        endpoints = []
+        for unresolved in (False, True):
+            rates = []
+            for task, values in results.items():
+                rate = success_rates(values + [unresolved] * pending[task])
+                if rate is None:
+                    raise ValueError("not five attempts per problem")
+                rates.append(rate[key])
+            endpoints.append(math.fsum(rates) / len(rates))
+        bounds[key] = endpoints
+    return bounds
+
+
+def terminal_metrics(entries, seconds):
+    """Publish no task keys, prompts or per-trial data from this sealed subset."""
+    from score import paired
+
+    arms = ("orch", "pi", "opencode")
+    plan = {(task, n) for task in seconds for n in range(1, 6)}
+    seen, pending = set(), Counter()
+    kept = {arm: {} for arm in arms}
+    for rotation, withheld in rotations(entries):
+        task, n = rotation[0][0]["order"][:2]
+        key = task, n
+        if key not in plan or key in seen:
+            raise ValueError("unexpected or duplicate rotation")
+        seen.add(key)
+        if withheld:
+            pending[task] += 1
+            continue
+        for row, _ in rotation:
+            passed = row["delivery"] and row["verification"]
+            ms = row["elapsed_ms"]
+            if passed and (type(ms) is not int or not 0 < ms <= seconds[task] * 1000):
+                raise ValueError("unverified timing")
+            usage = row["usage"]
+            if (
+                usage["issues"]
+                or usage["usd"] != row["estimated_usd"]
+                or usage["observed"]["requests"] != row["requests"]
+                or usage["uncached"] is None
+                or usage["uncached"] != usage["observed"].get("uncached")
+                or usage["usd"] is None
+                or not math.isfinite(usage["usd"])
+            ):
+                raise ValueError("unverified charges")
+            kept[row["order"][2]][key] = {"automated": passed, "ms": ms, "usage": usage}
+    if seen != plan:
+        raise ValueError("missing rotation")
+    summary = {}
+    for arm, index in kept.items():
+        by_task = {task: [] for task in seconds}
+        for (task, _), row in index.items():
+            by_task[task].append(row["automated"])
+        passed = sum(map(sum, by_task.values()))
+        cost = math.fsum(row["usage"]["usd"] for row in index.values())
+        observations = [r["usage"]["observed"] for r in index.values()]
+        totals = {}
+        for token in sorted(set().union(*observations)):
+            values = [r.get(token) for r in observations]
+            totals[token] = None if None in values else sum(values)
+        summary[arm] = {
+            "attempts": len(index),
+            "successful": passed,
+            "maximum_with_pending": passed + pending.total(),
+            "mechanical_bounds": diagnostic_bounds(by_task, pending),
+            "delivered_and_verified_by_fraction": {
+                str(f): sum(
+                    r["automated"] and r["ms"] <= 1000 * f * seconds[task]
+                    for (task, _), r in index.items()
+                )
+                for f in (0.25, 0.5, 1)
+            },
+            "meter": totals,
+            "estimated_usd": cost,
+            "per_attempt_usd": cost / len(index) if index else None,
+            "per_success_usd": cost / passed if passed else None,
+            "per_success_uncached": totals["uncached"] / passed if passed else None,
+        }
+    return {
+        "scope": "Spark only. Withhold every member of a disputed rotation. Bounds cover missing verifier outcomes only, not sampling error. No imputation, ranking or acceptance.",
+        "pending_rotations": pending.total(),
+        "summary": summary,
+        "latency": {arm: paired(kept["orch"], kept[arm], plan) for arm in arms[1:]},
+    }
 
 
 def bind_proofs(root, key, meta, positions, summary, proof):
@@ -193,6 +298,13 @@ def review(original, updated, remote, evidence, references, tasks, reserves, ext
         ),
         "requests_selected": sum(x["requests"] for x, _ in entries),
         "estimated_usd_selected": round(sum(x["estimated_usd"] for x, _ in entries), 9),
+        "metrics": terminal_metrics(
+            entries,
+            {
+                key: task["agent_seconds"]
+                for key, task in meta["inventory"]["qualified"].items()
+            },
+        ),
         **paired_totals(entries),
     }
 

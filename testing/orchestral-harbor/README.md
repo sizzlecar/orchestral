@@ -344,3 +344,16 @@ PYTHONPATH="$PWD/src:$PWD" "$PYTHON" -B -c \
 ```
 
 The report separates total spend including superseded attempts from the selected trials. An unresolved verifier withholds all three entries in its rotation. A client timeout counts as a failure. Keep the receipts and raw inventories private. Task constraints and answer evidence still require review.
+
+The `metrics` section describes the Spark subset only. Costs in this section include all
+attempts in adjudicated rotations, including failed attempts. The top-level selected
+cost also includes the withheld rotations. Each pair uses common successes on the same
+problem and repetition for latency. The report retains the full planned denominator
+for coverage checks even if a rotation was withheld.
+
+For each problem, the endpoints in `mechanical_bounds` assign every unresolved
+rotation first a failure and then a success, keeping five slots per client. The report
+averages each endpoint across problems. These limits describe uncertainty from
+missing verdicts. They provide neither a sampling confidence interval nor credit
+for any missing check. A missing receipt, inconsistent charge or duplicated trial
+still stops reconciliation.
