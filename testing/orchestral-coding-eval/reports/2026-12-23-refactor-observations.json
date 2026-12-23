@@ -1,0 +1,31 @@
+{
+  "scope": "Observed Cargo tests and independent behavior only. Structure, submitted tests and claims require review. Unresolved entries receive no credit.",
+  "task": "D07",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "controls": "7831e399bd8e9032702a4b440a98831f7eb2b948605212b24044cfc9ef781da1",
+  "driver": "a3da48ec13a8a945276ec97834806c1dbfa1753a0126b1097d2e982d08da7e86",
+  "probe": "92dd16a7d882a32fd858c536154fe6790094f437c8b0748594c579ed59f4b0f6",
+  "test": "independent_report_contract",
+  "retained": 11,
+  "private_observations": "f16b434813452240c04b063772118c529b17c4f0841cba59850f281d18334db0",
+  "arms": {
+    "orch": {
+      "recorded": 5,
+      "delivered": 5,
+      "checks_passed": 5,
+      "delivered_and_checked": 5
+    },
+    "pi": {
+      "recorded": 5,
+      "delivered": 5,
+      "checks_passed": 5,
+      "delivered_and_checked": 5
+    },
+    "opencode": {
+      "recorded": 5,
+      "delivered": 4,
+      "checks_passed": 5,
+      "delivered_and_checked": 4
+    }
+  }
+}

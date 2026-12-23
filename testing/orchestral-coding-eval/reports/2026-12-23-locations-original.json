@@ -1,0 +1,42 @@
+{
+  "scope": "Completed task diagnostic only. Shared checks have identical passing commands and test names for independently passing and failing patches. Timing refers to observed edit tools only. No coverage or delivery verdict.",
+  "task": "instructions-path-validation",
+  "registration": "c5f7308c9b176eb300b832e7d73c79c39ddc62c122ebfa29e2ee4ec1a4ed042e",
+  "arms": {
+    "baseline": {
+      "recorded": 5,
+      "verified_patch": 5,
+      "target_failed": 0,
+      "readable": 5,
+      "direct_target_pass": 0
+    },
+    "pi": {
+      "recorded": 5,
+      "verified_patch": 5,
+      "target_failed": 0,
+      "readable": 5,
+      "direct_target_pass": 0
+    },
+    "orch": {
+      "recorded": 5,
+      "verified_patch": 5,
+      "target_failed": 0,
+      "readable": 5,
+      "direct_target_pass": 1
+    },
+    "opencode": {
+      "recorded": 5,
+      "verified_patch": 5,
+      "target_failed": 0,
+      "readable": 5,
+      "direct_target_pass": 0
+    }
+  },
+  "shared_checks": {},
+  "sources": {
+    "validation_gaps.py": "cb1cf8450cf10994f4eb8d35e1895d51ff9475eec8d642ce265eee54ed5e26d1",
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "a_receipts.py": "6691c29997fda72431409f0f32c704b68b18a5eb37453ddd2633e2a744923b2e",
+    "repair_review.py": "10cae34b525cd4559d774aca30660148b5150c6b5b96880674938124e43f276c"
+  }
+}

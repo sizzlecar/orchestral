@@ -267,6 +267,28 @@ C03 在没有可比等待接口的客户端上观察阻塞执行和启动次数�
 
 首个请求与后续请求的未缓存输入都包括缓存写入。按 `meter.py` 的定价分别计费，普通输入应先扣除写入。推理计入输出，任何一笔缺失推理明细时，该组推理用量为未知。编辑类请求包含整个响应，不能将该组非推理输出都视为补丁正文。
 
+### 新建文件的开发对照
+
+用 `2a297e1` 的独立副本，从仓库根目录执行。第一步要求 D05、D06 的两组三方轮换和独立检查齐全。导出的文件包含原始补丁，保留在本机私有目录。Rust 回放只写入独立的临时工作区，按独立解码的内容逐个核对文件，不执行补丁中的程序。
+
+```bash
+suite="$PWD/testing/orchestral-coding-eval"
+"$PY" -B "$suite/agents/add_replay.py" "$campaign" "$registration" "$probe_parent" "$new_file"
+ORCH_ADD_BATCHES="$new_file" cargo test --locked --offline -p orchestral-runtime \
+  --test apply_patch_tool replay_captured_add_batches_in_fresh_workspaces -- --exact --ignored
+```
+
+用 `f772ab3`、`eaab153` 的 CLI 准备同一新目录中的两份设置。除 Orch 文件和身份外设置必须一致，共用一份新总账。登记前运行 `test_greenfield.py`，确认三份新参考实现通过、三份错误变体在预期断言失败。另用原始行为检查核对两题各自的既有交付和空工作区。五道题各执行三轮正负对照。以下首条命令只保存计划。实测消耗模型额度，使用已获授权的预算。最后的检查器在隔离环境中执行交付的程序。
+
+```bash
+study="$suite/agents/redraft_study.py"
+"$PY" -B "$study" "$run" "$old" "$new" --panel greenfield > "$plan"
+"$PY" -B "$study" "$run" "$old" "$new" --panel greenfield --registered "$plan" --live
+"$PY" -B "$suite/agents/greenfield_review.py" "$run" "$ledger" "$plan" "$review"
+```
+
+结果中的 `comparison` 统计交付，`primary_comparison` 的分母还要求独立行为检查通过。两者都保留失败费用。完整结论须补内容和约束复核。禁止把开发记录混入主评。
+
 ### D17、D18 的中间进度
 
 用评测环境的 Python 从仓库根目录运行。第一条仅调用本地模拟接口，向三家真实客户端逐批返回固定动作。第二条从一份真实的长程任务记录导出可复核的文件差异。两条命令都要求新的输出目录。
