@@ -363,7 +363,7 @@ pub(super) async fn recovered_tool_exchange_record(
 ) -> Result<Option<AgentSessionRecord>, AgentProtocolError> {
     let records = inner
         .session_journal
-        .load_session(&request.run.spec.session_id)
+        .load_checked_session(&request.run.spec.session_id)
         .await
         .map_err(|error| session_context_recovery_error(SessionContextError::Journal(error)))?;
     recovered_tool_exchange_record_from(&records, request, round, request_id)
@@ -474,7 +474,7 @@ pub(super) async fn prepare_recovered_skill(
 ) -> Result<RecoveredSkillPreparation, AgentProtocolError> {
     let records = inner
         .session_journal
-        .load_session(&request.run.spec.session_id)
+        .load_checked_session(&request.run.spec.session_id)
         .await
         .map_err(|error| session_context_recovery_error(SessionContextError::Journal(error)))?;
     let expected_load_id = skill_load_event_id(&request.run.spec.run_id, round, &call.call_id);

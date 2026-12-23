@@ -6,9 +6,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use orchestral_core::agent_protocol::spi::AgentJournalStore;
 use orchestral_core::agent_protocol::wire::Digest;
-use orchestral_core::agent_session::{
-    validate_session_trace, AgentSessionEvent, AgentSessionJournalStore,
-};
+use orchestral_core::agent_session::{AgentSessionEvent, AgentSessionJournalStore};
 use orchestral_core::session_recall::{
     SessionReadChunk, SessionReadHit, SessionReadPage, SessionReadRequest,
 };
@@ -68,10 +66,9 @@ impl GuardedSessionReadExecutor {
         }
         let records = self
             .sessions
-            .load_session(&spec.session_id)
+            .load_checked_session(&spec.session_id)
             .await
             .map_err(|error| error.to_string())?;
-        validate_session_trace(&spec.session_id, &records).map_err(|error| error.to_string())?;
         let head = records.last().map(|record| record.session_seq).unwrap_or(0);
         let through = args.through_seq.unwrap_or(head);
         if through > head || args.after_seq > through {

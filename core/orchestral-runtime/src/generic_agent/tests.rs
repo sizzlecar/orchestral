@@ -175,6 +175,62 @@ mod context_planning_tests {
         assert_eq!(model.starts.load(Ordering::SeqCst), 0);
     }
 
+    #[tokio::test]
+    async fn effect_guard_rejects_foreign_or_damaged_session_records() {
+        struct ExternalStore(AgentSessionRecord);
+
+        #[async_trait]
+        impl AgentSessionJournalStore for ExternalStore {
+            async fn load_session(
+                &self,
+                _: &AgentSessionId,
+            ) -> Result<Vec<AgentSessionRecord>, AgentSessionError> {
+                Ok(vec![self.0.clone()])
+            }
+
+            async fn append(
+                &self,
+                _: AgentSessionEventDraft,
+            ) -> Result<orchestral_core::agent_session::AgentSessionAppend, AgentSessionError>
+            {
+                unreachable!()
+            }
+        }
+
+        let (_, _, model) = fixture();
+        for (foreign, damaged) in [(false, false), (true, false), (false, true)] {
+            let mut record = AgentSessionRecord::seal(
+                AgentSessionEventDraft {
+                    event_id: AgentSessionEventId::new("input"),
+                    session_id: AgentSessionId::new(if foreign {
+                        "other"
+                    } else {
+                        "planning-session"
+                    }),
+                    run_id: RunId::new("previous"),
+                    payload: AgentSessionEvent::RunInputCommitted {
+                        message: ModelMessage::text(ModelRole::User, "Prior input"),
+                    },
+                },
+                1,
+            )
+            .unwrap();
+            if damaged {
+                record.event_digest = Digest::sha256("different");
+            }
+            let provider = InternalGenericAgentProvider::new_with_session_journal(
+                model.clone(),
+                GenericAgentConfig::new("test/provider", "test/agent"),
+                Arc::new(ExternalStore(record)),
+                Arc::new(PlanningMeter { estimate: 150 }),
+            )
+            .unwrap();
+            let request = request(&provider, RunLimits::default());
+            let outcome = effect_guard::UnresolvedEffects::load(&provider.inner, &request).await;
+            assert_eq!(outcome.is_err(), foreign || damaged);
+        }
+    }
+
     fn request(provider: &InternalGenericAgentProvider, limits: RunLimits) -> AgentStartRequest {
         let mut spec = AgentRunEnvelope::new(
             AGENT_PROTOCOL_V1,

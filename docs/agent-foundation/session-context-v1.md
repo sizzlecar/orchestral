@@ -4,6 +4,13 @@
 
 ## 原始记录与压缩
 
+运行时通过 `dyn AgentSessionJournalStore` 的 `load_checked_session` 读取会话。
+已有存储只需实现 `load_session` 和 `append`。默认的 `load_session_trace` 会对读取结果
+执行全量校验。自行在 I/O 线程校验的存储可以重写该方法，用
+`ValidatedSessionTrace::new` 检查原始记录并返回快照。运行时取出记录时还会核对请求的
+会话 ID。快照仅用于本次读取，不能跨追加复用。恢复指定历史位置时也先校验完整日志，
+再截取所需范围。历史压缩和当前 Run 压缩都只能覆盖序号严格早于摘要记录的范围。
+
 Session journal 保存原始用户输入、完整 Tool call/result 对和输出。压缩追加摘要事实，
 不覆盖原始记录。摘要的 `source` 与 `source_digest` 继续绑定被替代的直接生产记录。
 再次压缩时，runtime 沿已验证的压缩引用回到原始记录，按 `session_seq` 去重、排序，

@@ -28,7 +28,7 @@ pub(super) async fn execute_skill_read(
 ) -> Result<SkillCallObservation, AgentFailure> {
     let records = inner
         .session_journal
-        .load_session(&request.run.spec.session_id)
+        .load_checked_session(&request.run.spec.session_id)
         .await
         .map_err(session_journal_failure)?;
     let loaded = LoadedSkillSet::replay_for_run(&records, &request.run.spec.run_id)

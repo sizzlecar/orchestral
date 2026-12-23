@@ -1,0 +1,91 @@
+{
+  "scope": "Offline context projection through the penultimate record of 70 A2 and 10 D histories using unoptimized Rust test builds. One warmup per binary excluded. Alternating order, old first on odd trials. Elapsed ns include file read, validation and projection with the JSON meter, exclude hashing the results. Concurrent model evaluation. No agent outcome or end-to-end claim.",
+  "old": "53b4c53",
+  "sources": {
+    "core/orchestral-core/src/agent_session.rs": "51a52d419dd4aecf8b2fda8ab8a648f316c4e1e073aab256421bb0c7f84a2159",
+    "plugins/orchestral-agent-journal-fs/src/lib.rs": "55b608cf1f86874aecdc75512c2fe47e402d408eabdd3b2f88724e2b30a065c5",
+    "core/orchestral-runtime/src/session_context.rs": "5b342b4f8ecf537534e7602986c63d00e0bb46ad884072828117aae122f8d0e1",
+    "plugins/orchestral-agent-journal-fs/tests/session_projection.rs": "5faf142d9d424506eacc900e021c7b03fa6b8963e60b34a23d8bb12a5bcfb885"
+  },
+  "matched_histories_sha256": "2fb82694cf6d28d7ff3e728b1088ac19c3e07dad5fa6c75dd0c85e8c0d43911b",
+  "samples": {
+    "A2": {
+      "old_medians_ns": [
+        11697125.0,
+        11846604.5,
+        11723917.0,
+        11869520.5,
+        11807687.5,
+        12340292.0
+      ],
+      "old_median_ns": 11827146.0,
+      "old_total_ns": [
+        833940953,
+        826111418,
+        818350835,
+        842397375,
+        843800502,
+        882866627
+      ],
+      "new_medians_ns": [
+        7836042.0,
+        7920188.0,
+        7738770.5,
+        8110312.0,
+        7966750.0,
+        8322625.0
+      ],
+      "new_median_ns": 7943469.0,
+      "new_total_ns": [
+        583138460,
+        566262462,
+        544136458,
+        564614995,
+        572430501,
+        588893791
+      ],
+      "histories": 70,
+      "faster_histories": 70,
+      "change": -0.3283697520940386
+    },
+    "D17-D18": {
+      "old_medians_ns": [
+        95127292.0,
+        94895375.5,
+        95039833.5,
+        96351521.0,
+        95790021.0,
+        100456583.0
+      ],
+      "old_median_ns": 95458656.5,
+      "old_total_ns": [
+        1000120420,
+        994444918,
+        1002470959,
+        1022656001,
+        1027280457,
+        1032825958
+      ],
+      "new_medians_ns": [
+        64960791.5,
+        66813916.5,
+        63918812.5,
+        65227687.5,
+        66649041.5,
+        66019291.5
+      ],
+      "new_median_ns": 65623489.5,
+      "new_total_ns": [
+        679145875,
+        689407166,
+        676246669,
+        697865625,
+        708881416,
+        701827833
+      ],
+      "histories": 10,
+      "faster_histories": 10,
+      "change": -0.3125454316445361
+    }
+  }
+}

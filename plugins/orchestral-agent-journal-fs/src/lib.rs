@@ -21,8 +21,8 @@ use orchestral_core::agent_protocol::{
     wire::{AgentEvent, AgentJournalRecord, AgentSessionId, Digest, PendingRequestPayload, RunId},
 };
 use orchestral_core::agent_session::{
-    validate_session_trace, AgentSessionAppend, AgentSessionError, AgentSessionEventDraft,
-    AgentSessionJournalStore, AgentSessionRecord,
+    AgentSessionAppend, AgentSessionError, AgentSessionEventDraft, AgentSessionJournalStore,
+    AgentSessionRecord, ValidatedSessionTrace,
 };
 use orchestral_core::tool_effect::{
     replay_tool_effect, ToolEffectAppend, ToolEffectError, ToolEffectEventDraft,
@@ -280,19 +280,20 @@ impl FileAgentJournalStore {
     fn load_session_sync(
         &self,
         session_id: &AgentSessionId,
-    ) -> Result<Vec<AgentSessionRecord>, AgentSessionError> {
+    ) -> Result<ValidatedSessionTrace, AgentSessionError> {
         let path = self.session_path(session_id);
         let bytes = match fs::read(&path) {
             Ok(bytes) => bytes,
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                return ValidatedSessionTrace::new(session_id, Vec::new())
+            }
             Err(error) => return Err(session_unavailable(error)),
         };
         let records =
             serde_json::from_slice::<Vec<AgentSessionRecord>>(&bytes).map_err(|error| {
                 AgentSessionError::Corrupt(format!("could not decode {}: {error}", path.display()))
             })?;
-        validate_session_trace(session_id, &records)?;
-        Ok(records)
+        ValidatedSessionTrace::new(session_id, records)
     }
 
     fn persist_validated_session_sync(
@@ -786,6 +787,15 @@ impl AgentSessionJournalStore for FileAgentJournalStore {
         &self,
         session_id: &AgentSessionId,
     ) -> Result<Vec<AgentSessionRecord>, AgentSessionError> {
+        self.load_session_trace(session_id)
+            .await?
+            .into_records(session_id)
+    }
+
+    async fn load_session_trace(
+        &self,
+        session_id: &AgentSessionId,
+    ) -> Result<ValidatedSessionTrace, AgentSessionError> {
         let session_id = session_id.clone();
         self.session_blocking(move |store| store.load_session_sync(&session_id))
             .await
@@ -806,7 +816,9 @@ impl AgentSessionJournalStore for FileAgentJournalStore {
             })?;
             // Validate the entire persisted prefix once under the writer lock,
             // including on retries. Only the newly sealed record can be added.
-            let mut records = store.load_session_sync(&draft.session_id)?;
+            let mut records = store
+                .load_session_sync(&draft.session_id)?
+                .into_records(&draft.session_id)?;
             if let Some(existing) = records
                 .iter()
                 .find(|record| record.event_id == draft.event_id)

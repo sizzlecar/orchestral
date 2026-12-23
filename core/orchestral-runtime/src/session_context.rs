@@ -19,10 +19,11 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use orchestral_core::agent_protocol::wire::{AgentSessionId, Digest, RunId};
+#[cfg(test)]
+use orchestral_core::agent_session::validate_session_trace;
 use orchestral_core::agent_session::{
-    session_range_digest, validate_session_trace, AgentSessionError, AgentSessionEvent,
-    AgentSessionEventDraft, AgentSessionEventId, AgentSessionJournalStore, AgentSessionRecord,
-    SessionSourceRange,
+    session_range_digest, AgentSessionError, AgentSessionEvent, AgentSessionEventDraft,
+    AgentSessionEventId, AgentSessionJournalStore, AgentSessionRecord, SessionSourceRange,
 };
 use orchestral_core::model_protocol::{
     ModelContent, ModelContextEstimate, ModelError, ModelMessage, ModelRole, ModelTokenAccounting,
@@ -187,8 +188,10 @@ impl AgentSessionContextEngine {
         policy: ContextTokenPolicy,
     ) -> Result<SessionContextProjection, SessionContextError> {
         validate_context_request(&request)?;
-        let records = self.journal.load_session(&request.session_id).await?;
-        validate_session_trace(&request.session_id, &records)?;
+        let records = self
+            .journal
+            .load_checked_session(&request.session_id)
+            .await?;
         let records = match request.through_session_seq {
             Some(through) if through > records.len() as u64 => {
                 return Err(SessionContextError::InvalidRequest(format!(
@@ -2227,8 +2230,7 @@ impl AgentSessionCompactor {
         session_id: &AgentSessionId,
         current_run_id: &RunId,
     ) -> Result<bool, SessionContextError> {
-        let records = self.journal.load_session(session_id).await?;
-        validate_session_trace(session_id, &records)?;
+        let records = self.journal.load_checked_session(session_id).await?;
         Ok(select_compaction_source(&records, current_run_id, &self.policy).is_some())
     }
 
@@ -2264,8 +2266,7 @@ impl AgentSessionCompactor {
         current_run_id: &RunId,
         allow_fallback: bool,
     ) -> Result<Option<AgentSessionRecord>, SessionContextError> {
-        let records = self.journal.load_session(session_id).await?;
-        validate_session_trace(session_id, &records)?;
+        let records = self.journal.load_checked_session(session_id).await?;
         let Some(source) = select_compaction_source(&records, current_run_id, &self.policy) else {
             return Ok(None);
         };
@@ -2340,8 +2341,7 @@ impl AgentSessionCompactor {
         session_id: &AgentSessionId,
         current_run_id: &RunId,
     ) -> Result<Option<AgentSessionRecord>, SessionContextError> {
-        let records = self.journal.load_session(session_id).await?;
-        validate_session_trace(session_id, &records)?;
+        let records = self.journal.load_checked_session(session_id).await?;
         let Some(source) =
             select_active_run_compaction_source(&records, current_run_id, &self.policy)
         else {
