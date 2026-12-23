@@ -1721,3 +1721,7 @@ python3 -B a_argument_costs.py "$root" "$original" "$replacement_root" "$amendme
 [计划](../../testing/orchestral-coding-eval/reports/2026-12-23-directory-history-registered.json)使用 `f60bc80` 的原生工具和系统指令。唯一变量为 `exec_command.workdir` 的说明，提示仅有一个工作区且在根目录执行时可省略目录，子目录或多工作区时需指定。每个场景的先前调用均显式指定目录。四项根目录调用中两项从子目录切回，另设进入子目录和选择第二工作区两个对照。均使用合成路径、命令和结果，不执行提议。
 
 每项每端 5 次，共 60 次决策，上限 0.40 美元，每次最多输出 2,048 token。根目录场景正确省略至少 16/20 且净增至少 4 次，四项合计输出至少下降 10%，包含推理和失败。各题命令和路径同时正确的次数均不得下降，两项非根目录对照要求各 5/5，总估算费用不能增加。未完成计量时不判断通过。离线输入重建两次一致，目录相关测试 4 项通过。复算用 `python -B -m directory_history "$settings" "$config" "$new_directory"`，默认不调用模型。
+
+### 实际执行时的默认命令目录
+
+使用真实 CLI、固定模型回复和三个不同内容的同名文件。第一组先传入相对子目录，第二组先传入 `--add-dir` 指定的另一工作区绝对路径。后续调用均省略目录。验证两组各自先读到指定文件，再读到主工作区文件，两条命令均正常退出。用 `cargo test --locked --offline -p orchestral-cli --test agent_live_e2e -- omitted_command_directory_does_not_inherit` 连续通过 5 次。工作区格式和 CLI 集成目标严格 Clippy 通过。该结果只覆盖实际执行的目录解析，不能表明模型会主动省略冗余参数。
