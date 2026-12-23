@@ -1,0 +1,252 @@
+{
+  "scope": "Public D Orch only. Workspace equality uses the entire turn. The next relevant batch may concern another task or file. No success or causal inference.",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "driver": "d6aab4ca8d556c184fc0f078772c48ebfdf2899b29d247d4d8355eb474ac6149",
+  "attempts": 100,
+  "turns": 129,
+  "commands": {
+    "exact": 911,
+    "omitted": 58,
+    "other": 9,
+    "unresolved": 123
+  },
+  "patches": {
+    "patch_parent_missing": 10,
+    "accepted": 201,
+    "ambiguous": 6,
+    "patch_invalid": 75,
+    "other_conflict": 1,
+    "no_match": 11
+  },
+  "rows": [
+    {
+      "order": [
+        "D02",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 13,
+      "kind": "invalid_directory",
+      "selection": "other",
+      "next_commands": 1,
+      "same_command": true,
+      "changed_directory": true,
+      "omitted": false,
+      "exit_zero": false
+    },
+    {
+      "order": [
+        "D02",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 14,
+      "kind": "invalid_directory",
+      "selection": "other",
+      "next_commands": 1,
+      "same_command": true,
+      "changed_directory": true,
+      "omitted": false,
+      "exit_zero": false
+    },
+    {
+      "order": [
+        "D02",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 15,
+      "kind": "invalid_directory",
+      "selection": "other",
+      "next_commands": 1,
+      "same_command": false,
+      "changed_directory": true,
+      "omitted": true,
+      "exit_zero": true
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 26,
+      "kind": "no_match",
+      "next_edits": 1,
+      "same_file_reads": 1,
+      "same_file_changed": true,
+      "intervening_batches": 1,
+      "next_edits_accepted": true
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 7,
+      "kind": "no_match",
+      "next_edits": 1,
+      "same_file_reads": 1,
+      "same_file_changed": true,
+      "intervening_batches": 1,
+      "next_edits_accepted": true
+    },
+    {
+      "order": [
+        "D12",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 1,
+      "kind": "invalid_directory",
+      "selection": "other",
+      "next_commands": 1,
+      "same_command": true,
+      "changed_directory": true,
+      "omitted": true,
+      "exit_zero": true
+    },
+    {
+      "order": [
+        "D17",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 22,
+      "kind": "no_match",
+      "next_edits": 1,
+      "same_file_reads": 1,
+      "same_file_changed": true,
+      "intervening_batches": 1,
+      "next_edits_accepted": true
+    },
+    {
+      "order": [
+        "D17",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 34,
+      "kind": "no_match",
+      "next_edits": 1,
+      "same_file_reads": 1,
+      "same_file_changed": false,
+      "intervening_batches": 1,
+      "next_edits_accepted": true
+    },
+    {
+      "order": [
+        "D17",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 17,
+      "kind": "no_match",
+      "next_edits": 1,
+      "same_file_reads": 0,
+      "same_file_changed": true,
+      "intervening_batches": 1,
+      "next_edits_accepted": true
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 14,
+      "kind": "no_match",
+      "next_edits": 1,
+      "same_file_reads": 0,
+      "same_file_changed": true,
+      "intervening_batches": 2,
+      "next_edits_accepted": true
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 18,
+      "kind": "no_match",
+      "next_edits": 1,
+      "same_file_reads": 2,
+      "same_file_changed": true,
+      "intervening_batches": 2,
+      "next_edits_accepted": true
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 24,
+      "kind": "no_match",
+      "next_edits": 1,
+      "same_file_reads": 1,
+      "same_file_changed": true,
+      "intervening_batches": 1,
+      "next_edits_accepted": true
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "orch"
+      ],
+      "turn": 2,
+      "at": 31,
+      "kind": "no_match",
+      "next_edits": 1,
+      "same_file_reads": 2,
+      "same_file_changed": true,
+      "intervening_batches": 2,
+      "next_edits_accepted": true
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "at": 14,
+      "kind": "no_match",
+      "next_edits": 1,
+      "same_file_reads": 1,
+      "same_file_changed": true,
+      "intervening_batches": 1,
+      "next_edits_accepted": true
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "orch"
+      ],
+      "turn": 2,
+      "at": 30,
+      "kind": "no_match",
+      "next_edits": 1,
+      "same_file_reads": 1,
+      "same_file_changed": true,
+      "intervening_batches": 1,
+      "next_edits_accepted": true
+    }
+  ]
+}
