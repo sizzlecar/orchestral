@@ -1,0 +1,337 @@
+{
+  "scope": "Synthetic first edit after a complete read. No execution, task credit or latency comparison. Both arms use the current tool help.",
+  "primary": "On the first four cases require at least 16/20 exact single-call file_edit outcomes and gain at least 4/20 exact disjoint arrays. No case may lose exact outcomes. Require both controls 5/5 exact. Count whole-span edits as exact if bytes agree. No more than 5% increase in total estimated charges. Report all failures.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "ports",
+      1,
+      "base"
+    ],
+    [
+      "ports",
+      1,
+      "batch"
+    ],
+    [
+      "roles",
+      1,
+      "batch"
+    ],
+    [
+      "roles",
+      1,
+      "base"
+    ],
+    [
+      "rename",
+      1,
+      "base"
+    ],
+    [
+      "rename",
+      1,
+      "batch"
+    ],
+    [
+      "settings",
+      1,
+      "batch"
+    ],
+    [
+      "settings",
+      1,
+      "base"
+    ],
+    [
+      "single",
+      1,
+      "base"
+    ],
+    [
+      "single",
+      1,
+      "batch"
+    ],
+    [
+      "ordered",
+      1,
+      "batch"
+    ],
+    [
+      "ordered",
+      1,
+      "base"
+    ],
+    [
+      "ports",
+      2,
+      "batch"
+    ],
+    [
+      "ports",
+      2,
+      "base"
+    ],
+    [
+      "roles",
+      2,
+      "base"
+    ],
+    [
+      "roles",
+      2,
+      "batch"
+    ],
+    [
+      "rename",
+      2,
+      "batch"
+    ],
+    [
+      "rename",
+      2,
+      "base"
+    ],
+    [
+      "settings",
+      2,
+      "base"
+    ],
+    [
+      "settings",
+      2,
+      "batch"
+    ],
+    [
+      "single",
+      2,
+      "batch"
+    ],
+    [
+      "single",
+      2,
+      "base"
+    ],
+    [
+      "ordered",
+      2,
+      "base"
+    ],
+    [
+      "ordered",
+      2,
+      "batch"
+    ],
+    [
+      "ports",
+      3,
+      "base"
+    ],
+    [
+      "ports",
+      3,
+      "batch"
+    ],
+    [
+      "roles",
+      3,
+      "batch"
+    ],
+    [
+      "roles",
+      3,
+      "base"
+    ],
+    [
+      "rename",
+      3,
+      "base"
+    ],
+    [
+      "rename",
+      3,
+      "batch"
+    ],
+    [
+      "settings",
+      3,
+      "batch"
+    ],
+    [
+      "settings",
+      3,
+      "base"
+    ],
+    [
+      "single",
+      3,
+      "base"
+    ],
+    [
+      "single",
+      3,
+      "batch"
+    ],
+    [
+      "ordered",
+      3,
+      "batch"
+    ],
+    [
+      "ordered",
+      3,
+      "base"
+    ],
+    [
+      "ports",
+      4,
+      "batch"
+    ],
+    [
+      "ports",
+      4,
+      "base"
+    ],
+    [
+      "roles",
+      4,
+      "base"
+    ],
+    [
+      "roles",
+      4,
+      "batch"
+    ],
+    [
+      "rename",
+      4,
+      "batch"
+    ],
+    [
+      "rename",
+      4,
+      "base"
+    ],
+    [
+      "settings",
+      4,
+      "base"
+    ],
+    [
+      "settings",
+      4,
+      "batch"
+    ],
+    [
+      "single",
+      4,
+      "batch"
+    ],
+    [
+      "single",
+      4,
+      "base"
+    ],
+    [
+      "ordered",
+      4,
+      "base"
+    ],
+    [
+      "ordered",
+      4,
+      "batch"
+    ],
+    [
+      "ports",
+      5,
+      "base"
+    ],
+    [
+      "ports",
+      5,
+      "batch"
+    ],
+    [
+      "roles",
+      5,
+      "batch"
+    ],
+    [
+      "roles",
+      5,
+      "base"
+    ],
+    [
+      "rename",
+      5,
+      "base"
+    ],
+    [
+      "rename",
+      5,
+      "batch"
+    ],
+    [
+      "settings",
+      5,
+      "batch"
+    ],
+    [
+      "settings",
+      5,
+      "base"
+    ],
+    [
+      "single",
+      5,
+      "base"
+    ],
+    [
+      "single",
+      5,
+      "batch"
+    ],
+    [
+      "ordered",
+      5,
+      "batch"
+    ],
+    [
+      "ordered",
+      5,
+      "base"
+    ]
+  ],
+  "client": {
+    "sha256": "b3b7a01f8e8a538d08f4b0eaf37dd06a313bed3cd3acd21afcc3ffb7d68aa1f1",
+    "version": "orchestral 0.5.0"
+  },
+  "old": "Use file_edit for exact replacements, apply_patch across files, file_write for creation or full rewrites.",
+  "new": "Use file_edit for exact replacements. Batch independent changes to one file in one edits array. Keep matches short, unique and disjoint in the original. Use apply_patch across files, file_write for creation or full rewrites.",
+  "sources": {
+    "edit_batch_choice.py": "6465ab92142ba8c1f97f4550ed27541724e42640bc3dee905bdd376f6502d770",
+    "edit_groups.py": "678c6a67fd0c9319cb21964976f450472de2221e2027b38069412e638fef4943",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "tool_footprint.py": "b3029c99f33f74e5a41cf046a760709d0dd4fe30c5bdcf65ce91494a7d39f247",
+    "final_choice.py": "40e26194d9885d28505dfc59f47d507916154ee385450c15d1225e661e21dc03"
+  },
+  "inputs": {
+    "ports-base": "2be8d598f31d88e2a0a8b8ce340a000a4a6cc921821bf63bf7edf29b6b7c3a20",
+    "ports-batch": "6cee14bc1916c66d06008b7d538e70121b09cd72f9bd6f40d22c8facad047d83",
+    "roles-base": "6768cdf4f3a8a35adc8d1071aeedb0c174d9343665d53d9b16f97b1d76a61734",
+    "roles-batch": "3a6c357abd7e005065e14dce372c2de75982663c99ea1ee56ddb4562a26ff120",
+    "rename-base": "e8475b493873d3893f01d901fc49f8074607832faa00edf7e0d924e6432c1727",
+    "rename-batch": "533dd0220c2f2e4eb56c062fb906d0328d206081c7deaae672bbf2bd1c6d4e20",
+    "settings-base": "9b31d53e89d326c3b60cf660c6d395ea0f14fc51b3402eb51f84e3403190e906",
+    "settings-batch": "07c19a50855cc469cc4bf9f617c194b0988f78607bdda7cff0d64518b7899f1d",
+    "single-base": "f4de2476795f4d7f876d7f7f2c4c6a061b65d4276fb948588c548f6c3aa6d535",
+    "single-batch": "7899de0f3cfb6de4410a51aaa6bc9ea97202b13d37daab2b3f223dcad14b8020",
+    "ordered-base": "f51be62ef79636013e4dee5470db9832a1758c07eb71543b502ec4648b99c770",
+    "ordered-batch": "83f386948e3a7af5ecdd184d4ac4d0c62e51f272cb4bd091935129534d17c1b7"
+  }
+}

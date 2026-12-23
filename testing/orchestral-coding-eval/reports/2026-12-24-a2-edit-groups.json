@@ -1,0 +1,143 @@
+{
+  "scope": "Frozen A2. Consecutive single-action same-file edits. Compare exact sequential and atomic replacements on reconstructed original contents. No task credit or savings inferred.",
+  "registration": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+  "source": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+  "private": "6c8607af2fb19faccee8213d1df776c0b5bafd9e4e507bcec2191817604c029b",
+  "records": [
+    {
+      "task": "instructions-worktree-boundary",
+      "repetition": 1,
+      "turn": 1,
+      "first_action": 6,
+      "actions": 2,
+      "status": "identical",
+      "patch": "66dc75d13f9939dd3d2f43ed923fddbe2369b342319c28de7444bb3fc23d5d1a"
+    },
+    {
+      "task": "instructions-worktree-boundary",
+      "repetition": 3,
+      "turn": 1,
+      "first_action": 7,
+      "actions": 2,
+      "status": "identical",
+      "patch": "be6b7256c9435bc954db04988e182d1b11e9dea433cd86c965cc809a106182d6"
+    },
+    {
+      "task": "instructions-empty-override",
+      "repetition": 5,
+      "turn": 1,
+      "first_action": 8,
+      "actions": 2,
+      "status": "identical",
+      "patch": "cd44733f26ca9a504bffc9c477946c322669d0abac590cc913d3fbe57fb8fd57"
+    },
+    {
+      "task": "instructions-overlap-dedup",
+      "repetition": 5,
+      "turn": 1,
+      "first_action": 5,
+      "actions": 2,
+      "status": "identical",
+      "patch": "26115c54fb29442b3f605be0b70c837338bb0a3c85c5c3bcec1d5ebb38915b47"
+    },
+    {
+      "task": "editor-grapheme-backspace",
+      "repetition": 4,
+      "turn": 1,
+      "first_action": 3,
+      "actions": 2,
+      "status": "identical",
+      "patch": "3a2ff2b53a7b1f7239510dcc5e4d9abc0585a0aa52d32980df07a99882b21fe7"
+    },
+    {
+      "task": "editor-grapheme-backspace",
+      "repetition": 4,
+      "turn": 1,
+      "first_action": 12,
+      "actions": 2,
+      "status": "identical",
+      "patch": "3a2ff2b53a7b1f7239510dcc5e4d9abc0585a0aa52d32980df07a99882b21fe7"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 3,
+      "turn": 1,
+      "first_action": 5,
+      "actions": 2,
+      "status": "identical",
+      "patch": "2f0795386088a2c99083d0e3787dbdb9175da0c8a6533bf5239139206f95eefb"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 4,
+      "turn": 1,
+      "first_action": 2,
+      "actions": 2,
+      "status": "identical",
+      "patch": "2f0795386088a2c99083d0e3787dbdb9175da0c8a6533bf5239139206f95eefb"
+    },
+    {
+      "task": "completion-match-ranking",
+      "repetition": 1,
+      "turn": 1,
+      "first_action": 5,
+      "actions": 2,
+      "status": "identical",
+      "patch": "953835b894f4560923b92a606d6e04a447389272cd8a2ea3530b7e0973af8adf"
+    },
+    {
+      "task": "completion-match-ranking",
+      "repetition": 3,
+      "turn": 1,
+      "first_action": 3,
+      "actions": 3,
+      "status": "identical",
+      "patch": "d05823fde1c7938c95c8bacb68dbf42be85fbf2f7e5426d08f5be9110db0f8c1"
+    },
+    {
+      "task": "completion-match-ranking",
+      "repetition": 4,
+      "turn": 1,
+      "first_action": 3,
+      "actions": 2,
+      "status": "identical",
+      "patch": "d05823fde1c7938c95c8bacb68dbf42be85fbf2f7e5426d08f5be9110db0f8c1"
+    },
+    {
+      "task": "completion-match-ranking",
+      "repetition": 5,
+      "turn": 1,
+      "first_action": 5,
+      "actions": 2,
+      "status": "identical",
+      "patch": "eb5a01fad316d63016b4f44859fdcd36c3bc6177b7f62b770d3b4ece7ad2a31e"
+    },
+    {
+      "task": "instruction-budget-contract",
+      "repetition": 2,
+      "turn": 2,
+      "first_action": 5,
+      "actions": 2,
+      "status": "missing",
+      "patch": "753c0eafdc2c3ce01fa98d31f05a8890cafe7a58a753b2a64a7c47138231a557"
+    },
+    {
+      "task": "instruction-budget-contract",
+      "repetition": 3,
+      "turn": 2,
+      "first_action": 3,
+      "actions": 2,
+      "status": "missing",
+      "patch": "753c0eafdc2c3ce01fa98d31f05a8890cafe7a58a753b2a64a7c47138231a557"
+    },
+    {
+      "task": "instruction-budget-contract",
+      "repetition": 5,
+      "turn": 2,
+      "first_action": 2,
+      "actions": 2,
+      "status": "missing",
+      "patch": "e2bafb1b09a4482b935d82fe5953ff57503f07126e99072bc16079fefbd1cb4c"
+    }
+  ]
+}
