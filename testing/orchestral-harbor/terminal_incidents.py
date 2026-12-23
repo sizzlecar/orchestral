@@ -16,7 +16,14 @@ def read(file):
     return json.loads(file.read_bytes())
 
 
-def classify(exception, reward, complete, transcript, *, uv_installer):
+def pip_requirement(source):
+    pins = re.findall(
+        rb"(?m)\bpip install\b[^\n]*\b(pytest==\d+(?:\.\d+)+)(?=\s|$)", source
+    )
+    return pins[0].decode("ascii") if len(pins) == 1 else None
+
+
+def classify(exception, reward, complete, transcript, *, uv_installer, pip_pin=None):
     """Identify pre-test infrastructure failures without consulting client results."""
     if complete:
         if exception == "VerifierTimeoutError":
@@ -36,6 +43,20 @@ def classify(exception, reward, complete, transcript, *, uv_installer):
         log,
     ):
         return "review"
+    if pip_pin and exception is None and reward == {"reward": 0.0}:
+        pin = re.escape(pip_pin)
+        diagnostics = "\n".join(
+            line for line in lines[-12:] if not line.startswith("[notice] ")
+        )
+        # Require the same exact package in both diagnostics, then proof that
+        # this particular test runner could not be started.
+        if re.search(
+            rf"(?m)^error: could not find a version that satisfies the requirement {pin} "
+            rf"\(from versions: none\)\s+error: no matching distribution found for {pin}"
+            r"\s+[^\n]*\bpytest: command not found\s*\Z",
+            diagnostics,
+        ):
+            return "pip-runner-missing"
     if not uv_installer:
         return "review"
     if "uvx: command not found" in tail and (
@@ -79,6 +100,7 @@ def classify(exception, reward, complete, transcript, *, uv_installer):
 
 
 FAILURES = {
+    "pip-runner-missing",
     "installer-network",
     "wheel-network",
     "index-network",
@@ -88,7 +110,7 @@ FAILURES = {
 }
 
 
-def installation_controls(task):
+def installation_controls(task, pip_pin=None):
     """Confirm the same pre-test installer marker on all three locked Oracles."""
     base = Path(task["task_dir"]).parent.parent
     rows = read(base / "controls.json")[task["name"]]["trials"]
@@ -104,6 +126,12 @@ def installation_controls(task):
         )
         marker = re.search(r"installed \d+ packages?", log)
         install = log.find("everything's installed!")
+        start = log.find("test session starts")
+        confirmed = (
+            0 <= log.find(pip_pin) < start
+            if pip_pin
+            else marker and 0 <= install < marker.start() < start
+        )
         if (
             not row["pass"]
             or data["agent_info"]["name"] != "oracle"
@@ -112,8 +140,7 @@ def installation_controls(task):
             != task["lock_digest"]
             or (proof["tests"], proof["identities"])
             != (task["test_count"], task["test_digest"])
-            or not marker
-            or not 0 <= install < marker.start() < log.find("test session starts")
+            or not confirmed
         ):
             raise ValueError("unconfirmed pre-test installer stage")
         digests.append(proof["stdout"])
@@ -145,11 +172,13 @@ def inspect_trial(folder, task):
         )
     script = Path(task["task_dir"]) / "tests/test.sh"
     source = script.read_bytes()
+    pip_pin = pip_requirement(source)
     evidence = classify(
         status,
         reward,
         complete,
         transcript,
+        pip_pin=pip_pin,
         uv_installer=all(
             k in source for k in (b"uvx", b"pytest", b"apt-get", b"0.9.5")
         ),
@@ -178,8 +207,10 @@ def inspect_trial(folder, task):
         "exception": status,
         "reward": reward,
         "classification": evidence,
-        "installation_controls": installation_controls(task)
-        if evidence == "post-install-stall"
+        "installation_controls": installation_controls(
+            task, pip_pin if evidence == "pip-runner-missing" else None
+        )
+        if evidence in ("post-install-stall", "pip-runner-missing")
         else None,
         "last_write_fraction": elapsed_fraction,
         "packages_installed": bool(
@@ -231,6 +262,12 @@ def affected(root, meta, key, report):
         ):
             raise ValueError("remote evidence differs from original trial")
         reason = row["classification"]
+        if reason == "pip-runner-missing" and (
+            len(row["installation_controls"] or []) != 3
+            or row["exception"] is not None
+            or row["reward"] != {"reward": 0.0}
+        ):
+            raise ValueError("missing pinned runner controls")
         if reason == "post-install-stall" and (
             len(row["installation_controls"] or []) != 3
             or row["packages_installed"]

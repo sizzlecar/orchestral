@@ -1,0 +1,32 @@
+{
+  "agent_attempts_with_quoted_argv": 20,
+  "agent_order": "unchanged",
+  "attempts": 120,
+  "classifier": "9ff313d4cf2a52049d7f48f0cc7cf923091b1bf7268ca5363c2aac1cbdf8541b",
+  "estimated_usd": 0.36663391500000087,
+  "incidents": "c8f8a5883feb88fed2d8336e6617117ef62ddabbfe5440d86a83e3aeb3d3b5da",
+  "new_controls_required": 24,
+  "original_checks_per_task": 3,
+  "original_ledger": "fa1b5ed45f8538cf581405ec9111204893ccb4fe3d70710ef888a249ec05f6a9",
+  "paired_replacements": 96,
+  "paired_rotations": 32,
+  "plan": "b8af790876564e9db4d0eec750acb17022f76d3f2260595431da376822887507",
+  "replacements_launched": 0,
+  "request_budget": 11520,
+  "requests": 1127,
+  "scoring": "pending",
+  "summary": "71eae4c0be4befa738ffe6a69739e91ab9e478ba7c38903e025337d57f94152c",
+  "usd_budget": 35.0,
+  "verifier_evidence": {
+    "agent-timeout": 6,
+    "apt-stall": 2,
+    "archive-stall": 3,
+    "index-network": 7,
+    "installer-network": 5,
+    "pip-runner-missing": 2,
+    "post-install-stall": 5,
+    "tests": 43,
+    "wheel-network": 47
+  },
+  "verifier_incidents": 71
+}

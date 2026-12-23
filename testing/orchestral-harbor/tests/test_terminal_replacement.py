@@ -1,6 +1,10 @@
+import hashlib
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -10,6 +14,34 @@ from terminal_trials import REQUESTS, sha256
 
 
 class ReplacementTests(unittest.TestCase):
+    def test_oracle_cache_only_for_allowed_package_registries(self):
+        controls = runner.terminal_controls
+        hosts = ["pypi.org", "files.pythonhosted.org"]
+        for mode, allowed, expected in (
+            ("no-network", hosts, False),
+            ("allowlist", hosts[:1], False),
+            ("allowlist", hosts[1:], False),
+            ("allowlist", hosts, True),
+        ):
+            policy = {"network_mode": mode, "allowed_hosts": allowed}
+            env = controls.oracle_env({"policy": policy})
+            self.assertEqual(env.get("PIP_NO_INDEX") == "1", expected)
+            self.assertEqual("PIP_FIND_LINKS" in env, expected)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            f = folder / "file.whl"
+            f.write_bytes(b"data")
+            key = hashlib.sha256(json.dumps({f.name: sha256(f)}).encode()).hexdigest()
+            with patch.object(controls, "ORACLE_WHEELS", key):
+                controls.verify_oracle_wheels(folder)
+                f.write_bytes(b"other")
+                with self.assertRaises(ValueError):
+                    controls.verify_oracle_wheels(folder)
+                f.unlink()
+                f.symlink_to(folder)
+                with self.assertRaises(ValueError):
+                    controls.verify_oracle_wheels(folder)
+
     def test_inflight_exposure_includes_other_workers(self):
         capacity = RequestCapacity(2 * REQUESTS)
         capacity.claim()
@@ -84,7 +116,12 @@ class ReplacementTests(unittest.TestCase):
         meta = {
             "inventory": {
                 "qualified": {
-                    str(i): {"test_count": 3, "test_digest": str(i)} for i in range(8)
+                    str(i): {
+                        "test_count": 3,
+                        "test_digest": str(i),
+                        "policy": {"network_mode": "no-network"},
+                    }
+                    for i in range(8)
                 }
             },
             "verifier_transport": {},
@@ -92,6 +129,7 @@ class ReplacementTests(unittest.TestCase):
         rows = [
             {
                 "identities": str(i % 8),
+                "oracle_env": {"PIP_DEFAULT_TIMEOUT": "90"},
                 "tests": 3,
                 "receipt": str(i),
                 "lock": "a",
@@ -106,9 +144,16 @@ class ReplacementTests(unittest.TestCase):
             "files": {},
             "runner": sha256(Path(runner.terminal_controls.__file__)),
             "oracle_env": {"PIP_DEFAULT_TIMEOUT": "90"},
+            "oracle_wheels": runner.terminal_controls.ORACLE_WHEELS,
             "references": rows,
         }
         runner.verify_references(meta, "new", "base", report)
+        with self.assertRaises(ValueError):
+            runner.verify_references(
+                meta, "new", "base", dict(report, oracle_wheels="changed")
+            )
+        with patch.dict(rows[2], oracle_env={}), self.assertRaises(ValueError):
+            runner.verify_references(meta, "new", "base", report)
         for env in (
             None,
             {},

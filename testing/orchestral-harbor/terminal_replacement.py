@@ -22,6 +22,7 @@ def verify_references(meta, key, previous, report):
         or report["plan"] != key
         or report["runner"] != sha256(Path(terminal_controls.__file__))
         or report.get("oracle_env") != terminal_controls.ORACLE_ENV
+        or report.get("oracle_wheels") != terminal_controls.ORACLE_WHEELS
         or report["files"] != meta["verifier_transport"]
         or len(tasks) != 8
         or len(rows) != 3 * len(tasks)
@@ -30,6 +31,8 @@ def verify_references(meta, key, previous, report):
         raise ValueError("insufficient reference controls")
     for i, row in enumerate(rows):
         task = tasks[i % len(tasks)]
+        if row.get("oracle_env") != terminal_controls.oracle_env(task):
+            raise ValueError("changed reference environment")
         if (row["identities"], row["tests"]) != (
             task["test_digest"],
             task["test_count"],
@@ -96,7 +99,8 @@ def preflight(args):
         or not start["time"] <= handoff["time"] <= time.time()
     ):
         raise ValueError("inconsistent first campaign")
-    summary = parallel.audit(root, prior, previous, handoff)
+    prompts = parallel.locked_prompts(meta, args.tasks, args.reserves)
+    summary = parallel.audit(root, prior, previous, handoff, prompts=prompts)
     if summary != read(root / "summary.json"):
         raise ValueError("original ledger mismatch")
     positions = terminal_incidents.affected(root, prior, previous, read(args.incidents))
@@ -116,13 +120,6 @@ def preflight(args):
         "lanes": selection(meta, positions),
         **budget(meta, summary, start, previous, time.time()),
     }
-    prompts = {}
-    for slot, task in meta["inventory"]["qualified"].items():
-        folder = args.tasks if task["name"] == slot else args.reserves
-        prompt = frozen.Task((folder / task["name"]).resolve()).instruction
-        if frozen.digest(prompt) != task["instruction_sha256"]:
-            raise ValueError("different task")
-        prompts[slot] = prompt
     return record, meta, prompts
 
 
@@ -175,7 +172,9 @@ def run(args):
         record["usd_remaining"],
         record["requests_remaining"],
     )
-    summary = parallel.audit(root, meta, key, record, positions=record["positions"])
+    summary = parallel.audit(
+        root, meta, key, record, positions=record["positions"], prompts=prompts
+    )
     initial = read(args.original / "summary.json")
     validate_usage(initial, summary, record)
     for field in ("response_id", "provider_request_id", "id"):

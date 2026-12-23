@@ -11,6 +11,35 @@ from verifier_wheels import pins, select, tags
 
 
 class IncidentTests(unittest.TestCase):
+    def test_pip_failure_requires_locked_version_and_absent_runner_before_tests(self):
+        script = b"pip install -q pytest==8.1.0\npytest -v\n"
+        pin = inc.pip_requirement(script)
+        self.assertEqual(pin, "pytest==8.1.0")
+        self.assertIsNone(inc.pip_requirement(script + script))
+        self.assertIsNone(inc.pip_requirement(b"pip install pytest>=8.1"))
+        log = (
+            "ERROR: Could not find a version that satisfies the requirement pytest==8.1.0 (from versions: none)\n"
+            "ERROR: No matching distribution found for pytest==8.1.0\n"
+            "sh: pytest: command not found\n"
+        )
+
+        def kind(text):
+            return inc.classify(
+                None, {"reward": 0.0}, False, text, uv_installer=False, pip_pin=pin
+            )
+
+        self.assertEqual(kind(log), "pip-runner-missing")
+        with_notice = log.replace("\nERROR:", "\n\n[notice] pip update\nERROR:")
+        self.assertEqual(kind(with_notice), "pip-runner-missing")
+        for text in (
+            "test session starts\n" + log,
+            log.replace("8.1.0", "8.2.0", 1),
+            log.replace("pytest:", "another:"),
+            log.replace("versions: none", "versions: 8.1.0"),
+            log + "succeeded\n",
+        ):
+            self.assertEqual(kind(text), "review")
+
     def test_zero_is_not_automatically_an_agent_failure_or_retry(self):
         text = "Everything's installed!\nfailed to download\nfailed to extract\nnetwork timeout"
         zero = {"reward": 0.0}
@@ -97,6 +126,7 @@ class IncidentTests(unittest.TestCase):
                 }
             self.assertEqual(inc.affected(root, meta, key, report), [3, 4, 5])
             for change in [
+                {"classification": "pip-runner-missing", "installation_controls": []},
                 {"receipt": "changed"},
                 {"classification": "review"},
                 {"classification": "wheel-network", "ctrf": "present"},

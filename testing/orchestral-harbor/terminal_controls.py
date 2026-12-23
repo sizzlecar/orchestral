@@ -18,9 +18,59 @@ from terminal_trials import write
 from verifier_cache import ARCHIVES, wheel_manifest
 from verifier_evidence import verifier_evidence
 
-# This applies only to the reference installer's socket reads. The task's
-# wall limit, network allowlist and all three measured agents are unchanged.
+# Oracle-only transport, separate from the verifier cache and all client runs.
 ORACLE_ENV = {"PIP_DEFAULT_TIMEOUT": "90"}
+ORACLE_WHEELS = "0e0e530efda442e9e628ef592809107767ca1defadde13240b2f4276ed552583"
+ORACLE_STAGING = "/tmp/harbor-oracle-wheels"
+
+
+def oracle_env(task):
+    policy = task["policy"]
+    if policy["network_mode"] == "allowlist" and {
+        "pypi.org",
+        "files.pythonhosted.org",
+    } <= set(policy.get("allowed_hosts", [])):
+        return {
+            **ORACLE_ENV,
+            "PIP_NO_INDEX": "1",
+            "PIP_FIND_LINKS": "file://" + ORACLE_STAGING,
+        }
+    return dict(ORACLE_ENV)
+
+
+def verify_oracle_wheels(folder):
+    entries = list(folder.iterdir())
+    if folder.is_symlink() or any(
+        f.is_symlink() or not f.is_file() or f.suffix != ".whl" for f in entries
+    ):
+        raise ValueError("invalid reference cache")
+    hashes = {f.name: sha256(f) for f in entries}
+    if (
+        hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
+        != ORACLE_WHEELS
+    ):
+        raise ValueError("changed reference downloads")
+
+
+def cached_oracle():
+    """Only the dedicated Oracle subprocess installs this setup hook."""
+    from harbor.agents.oracle import OracleAgent
+
+    from phase_network import harbor
+
+    if sys.argv[1:2] != ["run"] or sys.argv[4:6] != ["-a", "oracle"]:
+        raise ValueError("expected Oracle launch")
+    source = Path.cwd() / "oracle-wheels"
+    verify_oracle_wheels(source)
+    original = OracleAgent.setup
+
+    async def stage(agent, environment):
+        await original(agent, environment)
+        await environment.upload_dir(source_dir=source, target_dir=ORACLE_STAGING)
+        print("staged reference downloads " + ORACLE_WHEELS, flush=True)
+
+    OracleAgent.setup = stage
+    harbor()
 
 
 def read(path):
@@ -74,21 +124,28 @@ def check_environment(meta):
             raise ValueError("different task image")
 
 
-def reference(target, root, job, extra):
+def reference(target, root, job, extra, env):
+    launcher = (
+        [Path(__file__).resolve(), "cached-oracle"]
+        if "PIP_NO_INDEX" in env
+        else [HERE / "phase_network.py", "harbor"]
+    )
     with (root / f"{job}.log").open("xb") as log:
         result = subprocess.run(
             [
                 sys.executable,
                 "-B",
-                HERE / "phase_network.py",
-                "harbor",
+                *launcher,
                 "run",
                 "-p",
                 target,
                 "-a",
                 "oracle",
-                "--agent-env",
-                "PIP_DEFAULT_TIMEOUT=" + ORACLE_ENV["PIP_DEFAULT_TIMEOUT"],
+                *(
+                    v
+                    for k, value in env.items()
+                    for v in ("--agent-env", f"{k}={value}")
+                ),
                 "-n",
                 "1",
                 "-k",
@@ -122,9 +179,13 @@ def attest(root, job, task, cache):
     target = Path(task["task_dir"])
     validate_lock(path, target, task["lock_digest"], cache)
     data = read(path)
+    env = oracle_env(task)
+    staged = ("staged reference downloads " + ORACLE_WHEELS).encode()
+    if (root / f"{job}.log").read_bytes().count(staged) != int("PIP_NO_INDEX" in env):
+        raise ValueError("unexpected reference cache staging")
     if (
         data["agent_info"]["name"] != "oracle"
-        or data["config"]["agent"].get("env") != ORACLE_ENV
+        or data["config"]["agent"].get("env") != env
         or data["config"]["agent"].get("kwargs")
         or data.get("exception_info")
         or data["verifier_result"]["rewards"] != {"reward": 1.0}
@@ -139,6 +200,7 @@ def attest(root, job, task, cache):
     ):
         raise ValueError("test identity drift")
     return {
+        "oracle_env": env,
         "receipt": sha256(path),
         "lock": sha256(path.with_name("lock.json")),
         **tests,
@@ -146,6 +208,7 @@ def attest(root, job, task, cache):
 
 
 def qualify(original, key, cache, root, live):
+    verify_oracle_wheels(Path("oracle-wheels"))
     plan = amended(original, key, cache)
     check_environment(plan)
     extra, files = archive_options(cache)
@@ -162,7 +225,7 @@ def qualify(original, key, cache, root, live):
         task = tasks[i % len(tasks)]
         job = f"control-{i:02d}"
         if live:
-            reference(Path(task["task_dir"]), root, job, extra)
+            reference(Path(task["task_dir"]), root, job, extra, oracle_env(task))
         row = attest(root, job, task, files)
         if live:
             write(root / f"{job}.json", row)
@@ -181,6 +244,7 @@ def qualify(original, key, cache, root, live):
         "plan": sha256(root / "plan.json"),
         "runner": sha256(Path(__file__)),
         "oracle_env": ORACLE_ENV,
+        "oracle_wheels": ORACLE_WHEELS,
         "files": files,
         "references": rows,
     }
@@ -192,6 +256,10 @@ def qualify(original, key, cache, root, live):
 
 if __name__ == "__main__":
     os.umask(0o077)
+    if sys.argv[1:2] == ["cached-oracle"]:
+        del sys.argv[1]
+        cached_oracle()
+        sys.exit(0)
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("original", "cache", "output"):
         parser.add_argument(name, type=Path)

@@ -275,6 +275,21 @@ A zero reward can occur before pytest starts. Inspect the original worker in pla
 
 A completed test report keeps its verdict. An agent timeout remains a client failure. Setup failures require evidence of a failed download or a stalled installer with no evidence of test startup. A timeout ending on the shell activation message also requires the later package installation marker in all three locked Oracle runs. Missing reports with no such evidence remain unresolved. The classifier receives no client scores or responses. Preserve the original ledger, trial directories and time limit.
 
+For a pip installation failure, require both resolver diagnostics for the exact pytest version pinned by the script, followed by a missing pytest command. Check that all three successful reference logs show the same pin before test startup. Keep partial test runs and ambiguous logs under review.
+
+For a completed parallel campaign whose original meter missed a quoted OpenCode argument, check the digest of the complete first user message against the escaped, quoted form built from the locked instruction. The following command runs from the Harbor adapter directory, checks the remote evidence against all local receipts and writes only missing settlement files. Omit `save=True` for a dry run. It never starts a client.
+
+```bash
+"$PY" -B - "$RUN" "$KEY" "$TASKS" "$RESERVES" "$PRIVATE_INVENTORY" <<'PY'
+import os, sys
+from pathlib import Path
+from terminal_parallel import settle_existing
+os.umask(0o077)
+root, key, tasks, reserves, evidence = sys.argv[1:]
+print(settle_existing(Path(root), key, Path(tasks), Path(reserves), Path(evidence), save=True))
+PY
+```
+
 The replacement worker uses the same images, CPU and memory limits, client distribution and task definitions. In a separate private worker root, prepare the two verified release archives described above. From the Harbor adapter directory, add the pinned AArch64 wheels to that cache and compare against the published manifest. The four files retain the selected PyPI digests from the resolved platform locks. No source builds or unpinned downloads are accepted.
 
 ```bash
@@ -298,6 +313,6 @@ The installer receives an isolated copy after agent execution. The original test
 
 The interpreter selected inside a worker may use CPython 3.11 or 3.13. Check that every lock resolves from the pinned wheels for both interpreters. The verifier stages a private `uv.toml` with `no-index = true` because uvx 0.9.5 still queries the registry with `UV_NO_INDEX=1`. Fully offline mode can prevent installation from the local Python mirror.
 
-Run at most two Oracle references concurrently. Their pip socket reads use a 90-second timeout within the original task deadline. This setting is recorded and checked only for the Oracle. Keep every measured client on its original configuration.
+Run at most two Oracle references concurrently. Their pip socket reads use a 90-second timeout within the original task deadline. On the worker, place the separate private reference wheel set in `oracle-wheels/`. Only a reference with both PyPI hosts in its original allowlist gets a copy during setup. The runner checks the filename and SHA-256 manifest against `ORACLE_WHEELS`, records staging and checks the exact pip environment for each receipt. Keep the reference dependency names and locks private. All three measured clients keep their original configuration and receive no reference files.
 
 Require 24 verified Oracle outcomes, including the exact original test identity digests. A control failure blocks use of this transport for the affected panel. Keep the assignment of replacement positions separate from the original and use the original trial indices throughout reconciliation.

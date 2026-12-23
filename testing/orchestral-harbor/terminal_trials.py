@@ -211,7 +211,19 @@ def reconcile(folder, meta, key, count):
     return reconcile_positions(folder, meta, key, range(count))
 
 
-def reconcile_positions(folder, meta, key, positions):
+def matches_prompt(arm, task, issued, prompt):
+    if any(r["current_prompt"] for r in issued):
+        return True
+    # The frozen relay matched literal substrings. OpenCode renders an argv
+    # containing quotes as one escaped, quoted user message. Reproduce that
+    # representation from the locked original, never unescape recorded text.
+    if arm != "opencode" or not prompt or digest(prompt) != task["instruction_sha256"]:
+        return False
+    quoted = '"' + prompt.replace('"', '\\"') + '"'
+    return issued[0].get("user_digests") == [digest(quoted)]
+
+
+def reconcile_positions(folder, meta, key, positions, *, prompts=None):
     """Check an ordered selection without renumbering jobs or changing identities."""
     if not positions or list(positions) != sorted(set(positions)):
         raise ValueError("empty, duplicate or reordered trial selection")
@@ -235,7 +247,9 @@ def reconcile_positions(folder, meta, key, positions):
             or not 0 < len(issued) <= REQUESTS
             or [(s["id"], s["index"]) for s in starts]
             != [(r["id"], r["index"]) for r in issued]
-            or not any(r["current_prompt"] for r in issued)
+            or not matches_prompt(
+                arm, task, issued, (prompts or {}).get(meta["order"][index][0])
+            )
             or any(c.get("rejected") == "campaign cap" for c in calls)
         ):
             raise ValueError(f"unmatched trial or meter evidence in {job}")

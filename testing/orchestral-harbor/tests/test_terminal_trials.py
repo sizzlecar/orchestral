@@ -172,6 +172,22 @@ class TrialTests(unittest.TestCase):
                 print(json.dumps({"id": job, "phase": phase, "usd": usd}), file=ledger)
         return folder
 
+    def test_quoted_argv_requires_exact_first_message_and_original_prompt(self):
+        prompt = 'Compare "a" with \\b.\n'
+        task = {"instruction_sha256": runner.digest(prompt)}
+        expected = runner.digest('"Compare \\"a\\" with \\b.\n"')
+        call = {"current_prompt": False, "user_digests": [expected]}
+        self.assertTrue(runner.matches_prompt("opencode", task, [call], prompt))
+        for arm in ("pi", "orch"):
+            self.assertFalse(runner.matches_prompt(arm, task, [call], prompt))
+        for bad in (None, prompt.strip(), prompt.upper()):
+            self.assertFalse(runner.matches_prompt("opencode", task, [call], bad))
+        for wrong in ([], ["different"], [expected, expected]):
+            first = dict(call, user_digests=wrong)
+            self.assertFalse(
+                runner.matches_prompt("opencode", task, [first, call], prompt)
+            )
+
     def test_noncontiguous_replacements_retain_real_positions_and_charges(self):
         order = parallel.layout(self.plan, self.key, 3)
         order["serial"] = 0
@@ -230,6 +246,51 @@ class TrialTests(unittest.TestCase):
         ledger.write_bytes(original.split(b"\n", 1)[1])
         with self.assertRaises(ValueError):
             parallel.audit(self.root, self.plan, self.key, record)
+
+    def test_settlement_checks_existing_receipts_and_never_replaces_them(self):
+        import terminal_incidents
+
+        self.plan["order"] = self.plan["order"][:6]
+        plan = self.root / "plan.json"
+        runner.write(plan, self.plan)
+        self.key = runner.sha256(plan)
+        record = {**parallel.layout(self.plan, self.key, 3), "time": 2}
+        runner.write(self.root / "handoff.json", record)
+        runner.write(self.root / "start.json", {"time": 1, "sha256": self.key})
+        runner.write(
+            self.root / "parallel.json",
+            {
+                "handoff": runner.sha256(self.root / "handoff.json"),
+                "deadline": 1 + self.plan["wall_seconds"],
+            },
+        )
+        jobs = [self.add_result(i) for i in range(6)]
+        receipts = [{"receipt": job.name} for job in jobs]
+        for folder, receipt in zip(jobs[:3], receipts[:3], strict=True):
+            runner.write(folder / "checked.json", receipt)
+        result = {
+            "trials": receipts,
+            "requests": 6,
+            "estimated_usd": 0.1,
+            "ledger_sha256": "digest",
+        }
+        args = self.root, self.key, self.root, self.root, plan
+        with (
+            patch.object(terminal_incidents, "affected", return_value=[0, 1, 2]),
+            patch.object(parallel, "locked_prompts", return_value={}),
+            patch.object(parallel, "audit", return_value=result),
+        ):
+            summary = self.root / "summary.json"
+            dry = parallel.settle_existing(*args)
+            self.assertFalse(summary.exists())
+            self.assertEqual(dry, parallel.settle_existing(*args, save=True))
+            self.assertEqual(parallel.read(summary), result)
+            self.assertEqual(dry, parallel.settle_existing(*args, save=True))
+            modified = jobs[4] / "checked.json"
+            modified.write_text("{}")
+            with self.assertRaisesRegex(ValueError, "changed trial receipt"):
+                parallel.settle_existing(*args, save=True)
+            self.assertEqual(modified.read_text(), "{}")
 
     def test_restart_requires_an_idle_remote_no_unmatched_calls_and_an_empty_slot(self):
         # Slots from different queues can be complete in different orders.

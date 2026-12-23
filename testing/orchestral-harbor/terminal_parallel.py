@@ -174,7 +174,7 @@ def check_charges(path, cap):
     return frozen.ledger_check(events, calls, cap)
 
 
-def audit(root, meta, key, record, *, positions=None):
+def audit(root, meta, key, record, *, positions=None, prompts=None):
     """Prove the chronological ledger first. Never replace it with the serial view."""
     if positions is None:
         positions = range(len(meta["order"]))
@@ -213,7 +213,9 @@ def audit(root, meta, key, record, *, positions=None):
                 for event in ledger:
                     if event["id"] in ids:
                         print(json.dumps(event), file=log)
-        summary = frozen.reconcile_positions(view, meta, key, positions)
+        summary = frozen.reconcile_positions(
+            view, meta, key, positions, prompts=prompts
+        )
     if summary["requests"] != len(rows) or abs(summary["estimated_usd"] - spent) > 1e-8:
         raise ValueError("projection differs from actual charges")
     summary["ledger_sha256"] = frozen.sha256(root / "ledger.jsonl")
@@ -222,18 +224,74 @@ def audit(root, meta, key, record, *, positions=None):
     return summary
 
 
+def locked_prompts(meta, tasks, reserves):
+    prompts = {}
+    for slot, task in meta["inventory"]["qualified"].items():
+        folder = tasks if task["name"] == slot else reserves
+        prompt = frozen.Task((folder / task["name"]).resolve()).instruction
+        if frozen.digest(prompt) != task["instruction_sha256"]:
+            raise ValueError("changed terminal prompt")
+        prompts[slot] = prompt
+    return prompts
+
+
+def settle_existing(root, key, tasks, reserves, incidents, *, save=False):
+    """Reconcile completed workers without starting any new attempt."""
+    import terminal_incidents
+
+    if frozen.sha256(root / "plan.json") != key:
+        raise ValueError("different original plan")
+    meta = read(root / "plan.json")
+    record = read(root / "handoff.json")
+    start = read(root / "start.json")
+    parallel = read(root / "parallel.json")
+    expected = layout(meta, key, record["serial"])
+    if (
+        (root / "stop.json").exists()
+        or start["sha256"] != key
+        or not start["time"] <= record["time"] <= time.time()
+        or any(record[k] != v for k, v in expected.items())
+        or parallel["handoff"] != frozen.sha256(root / "handoff.json")
+        or parallel["deadline"] != start["time"] + meta["wall_seconds"]
+    ):
+        raise ValueError("inconsistent campaign handoff")
+    jobs = [frozen.identify(meta, key, i)[0] for i in range(len(meta["order"]))]
+    if {p.name for p in root.glob("trial-*")} != set(jobs):
+        raise ValueError("incomplete or unexpected job directories")
+    positions = terminal_incidents.affected(root, meta, key, read(incidents))
+    prompts = locked_prompts(meta, tasks, reserves)
+    result = audit(root, meta, key, record, prompts=prompts)
+    pending = {}
+    for i, (job, row) in enumerate(zip(jobs, result["trials"], strict=True)):
+        path = root / job / "checked.json"
+        if path.exists() or i < record["serial"]:
+            if read(path) != row:
+                raise ValueError("changed trial receipt")
+        else:
+            pending[path] = row
+    summary = root / "summary.json"
+    if summary.exists() and (pending or read(summary) != result):
+        raise ValueError("different settlement")
+    if save and not summary.exists():
+        for path, row in pending.items():
+            frozen.write(path, row)
+        frozen.write(summary, result)
+    return {
+        "attempts": len(jobs),
+        "requests": result["requests"],
+        "estimated_usd": result["estimated_usd"],
+        "paired_replacements": len(positions),
+        "original_ledger": result["ledger_sha256"],
+        "incidents": frozen.sha256(incidents),
+    }
+
+
 def execute(args):
     root = args.output.resolve()
     key = args.sha256
     meta = frozen.read_plan(args.plan, key)
     record = read(root / "handoff.json")
-    prompts = {}
-    for slot, task in meta["inventory"]["qualified"].items():
-        folder = args.tasks if task["name"] == slot else args.reserves
-        prompt = frozen.Task((folder / task["name"]).resolve()).instruction
-        if frozen.digest(prompt) != task["instruction_sha256"]:
-            raise ValueError("changed terminal prompt")
-        prompts[slot] = prompt
+    prompts = locked_prompts(meta, args.tasks, args.reserves)
     if args.resume:
         deadline, completed, claimed = checkpoint(
             root, meta, key, record, read(args.resume)
@@ -287,7 +345,7 @@ def execute(args):
             len(requests(root / frozen.identify(meta, key, i)[0])) for i in completed
         ),
     )
-    summary = audit(root, meta, key, record)
+    summary = audit(root, meta, key, record, prompts=prompts)
     for i, row in enumerate(summary["trials"]):
         path = root / frozen.identify(meta, key, i)[0] / "checked.json"
         if i >= record["serial"]:
