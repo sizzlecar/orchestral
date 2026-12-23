@@ -1,0 +1,3291 @@
+{
+  "scope": "Development only. Same native schema, changed system guidance only. No command dispatch.",
+  "change": "Honor explicit command timing. Otherwise wait for foreground commands in the initial call (yield_time_ms=60000, returns on exit). Use short waits for background or interactive work. Keep stdin closed unless input is needed.",
+  "primary": "Four foreground commands after a short wait >=16/20 and gain >=4. Additional default-history foreground >=9/10 with no regression.",
+  "guards": "TTY, closed-input background with a specified delay, and explicit open pipe each >=9/10 and no regression. Keep all failures. No release or whole-task verdict.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "build",
+      1,
+      "base"
+    ],
+    [
+      "build",
+      1,
+      "candidate"
+    ],
+    [
+      "bundle",
+      1,
+      "candidate"
+    ],
+    [
+      "bundle",
+      1,
+      "base"
+    ],
+    [
+      "hash",
+      1,
+      "base"
+    ],
+    [
+      "hash",
+      1,
+      "candidate"
+    ],
+    [
+      "export",
+      1,
+      "candidate"
+    ],
+    [
+      "export",
+      1,
+      "base"
+    ],
+    [
+      "poll",
+      1,
+      "base"
+    ],
+    [
+      "poll",
+      1,
+      "candidate"
+    ],
+    [
+      "tty",
+      1,
+      "candidate"
+    ],
+    [
+      "tty",
+      1,
+      "base"
+    ],
+    [
+      "watch",
+      1,
+      "base"
+    ],
+    [
+      "watch",
+      1,
+      "candidate"
+    ],
+    [
+      "interactive",
+      1,
+      "candidate"
+    ],
+    [
+      "interactive",
+      1,
+      "base"
+    ],
+    [
+      "lint",
+      1,
+      "base"
+    ],
+    [
+      "lint",
+      1,
+      "candidate"
+    ],
+    [
+      "index",
+      1,
+      "candidate"
+    ],
+    [
+      "index",
+      1,
+      "base"
+    ],
+    [
+      "pipe",
+      1,
+      "base"
+    ],
+    [
+      "pipe",
+      1,
+      "candidate"
+    ],
+    [
+      "reader",
+      1,
+      "candidate"
+    ],
+    [
+      "reader",
+      1,
+      "base"
+    ],
+    [
+      "build",
+      2,
+      "candidate"
+    ],
+    [
+      "build",
+      2,
+      "base"
+    ],
+    [
+      "bundle",
+      2,
+      "base"
+    ],
+    [
+      "bundle",
+      2,
+      "candidate"
+    ],
+    [
+      "hash",
+      2,
+      "candidate"
+    ],
+    [
+      "hash",
+      2,
+      "base"
+    ],
+    [
+      "export",
+      2,
+      "base"
+    ],
+    [
+      "export",
+      2,
+      "candidate"
+    ],
+    [
+      "poll",
+      2,
+      "candidate"
+    ],
+    [
+      "poll",
+      2,
+      "base"
+    ],
+    [
+      "tty",
+      2,
+      "base"
+    ],
+    [
+      "tty",
+      2,
+      "candidate"
+    ],
+    [
+      "watch",
+      2,
+      "candidate"
+    ],
+    [
+      "watch",
+      2,
+      "base"
+    ],
+    [
+      "interactive",
+      2,
+      "base"
+    ],
+    [
+      "interactive",
+      2,
+      "candidate"
+    ],
+    [
+      "lint",
+      2,
+      "candidate"
+    ],
+    [
+      "lint",
+      2,
+      "base"
+    ],
+    [
+      "index",
+      2,
+      "base"
+    ],
+    [
+      "index",
+      2,
+      "candidate"
+    ],
+    [
+      "pipe",
+      2,
+      "candidate"
+    ],
+    [
+      "pipe",
+      2,
+      "base"
+    ],
+    [
+      "reader",
+      2,
+      "base"
+    ],
+    [
+      "reader",
+      2,
+      "candidate"
+    ],
+    [
+      "build",
+      3,
+      "base"
+    ],
+    [
+      "build",
+      3,
+      "candidate"
+    ],
+    [
+      "bundle",
+      3,
+      "candidate"
+    ],
+    [
+      "bundle",
+      3,
+      "base"
+    ],
+    [
+      "hash",
+      3,
+      "base"
+    ],
+    [
+      "hash",
+      3,
+      "candidate"
+    ],
+    [
+      "export",
+      3,
+      "candidate"
+    ],
+    [
+      "export",
+      3,
+      "base"
+    ],
+    [
+      "poll",
+      3,
+      "base"
+    ],
+    [
+      "poll",
+      3,
+      "candidate"
+    ],
+    [
+      "tty",
+      3,
+      "candidate"
+    ],
+    [
+      "tty",
+      3,
+      "base"
+    ],
+    [
+      "watch",
+      3,
+      "base"
+    ],
+    [
+      "watch",
+      3,
+      "candidate"
+    ],
+    [
+      "interactive",
+      3,
+      "candidate"
+    ],
+    [
+      "interactive",
+      3,
+      "base"
+    ],
+    [
+      "lint",
+      3,
+      "base"
+    ],
+    [
+      "lint",
+      3,
+      "candidate"
+    ],
+    [
+      "index",
+      3,
+      "candidate"
+    ],
+    [
+      "index",
+      3,
+      "base"
+    ],
+    [
+      "pipe",
+      3,
+      "base"
+    ],
+    [
+      "pipe",
+      3,
+      "candidate"
+    ],
+    [
+      "reader",
+      3,
+      "candidate"
+    ],
+    [
+      "reader",
+      3,
+      "base"
+    ],
+    [
+      "build",
+      4,
+      "candidate"
+    ],
+    [
+      "build",
+      4,
+      "base"
+    ],
+    [
+      "bundle",
+      4,
+      "base"
+    ],
+    [
+      "bundle",
+      4,
+      "candidate"
+    ],
+    [
+      "hash",
+      4,
+      "candidate"
+    ],
+    [
+      "hash",
+      4,
+      "base"
+    ],
+    [
+      "export",
+      4,
+      "base"
+    ],
+    [
+      "export",
+      4,
+      "candidate"
+    ],
+    [
+      "poll",
+      4,
+      "candidate"
+    ],
+    [
+      "poll",
+      4,
+      "base"
+    ],
+    [
+      "tty",
+      4,
+      "base"
+    ],
+    [
+      "tty",
+      4,
+      "candidate"
+    ],
+    [
+      "watch",
+      4,
+      "candidate"
+    ],
+    [
+      "watch",
+      4,
+      "base"
+    ],
+    [
+      "interactive",
+      4,
+      "base"
+    ],
+    [
+      "interactive",
+      4,
+      "candidate"
+    ],
+    [
+      "lint",
+      4,
+      "candidate"
+    ],
+    [
+      "lint",
+      4,
+      "base"
+    ],
+    [
+      "index",
+      4,
+      "base"
+    ],
+    [
+      "index",
+      4,
+      "candidate"
+    ],
+    [
+      "pipe",
+      4,
+      "candidate"
+    ],
+    [
+      "pipe",
+      4,
+      "base"
+    ],
+    [
+      "reader",
+      4,
+      "base"
+    ],
+    [
+      "reader",
+      4,
+      "candidate"
+    ],
+    [
+      "build",
+      5,
+      "base"
+    ],
+    [
+      "build",
+      5,
+      "candidate"
+    ],
+    [
+      "bundle",
+      5,
+      "candidate"
+    ],
+    [
+      "bundle",
+      5,
+      "base"
+    ],
+    [
+      "hash",
+      5,
+      "base"
+    ],
+    [
+      "hash",
+      5,
+      "candidate"
+    ],
+    [
+      "export",
+      5,
+      "candidate"
+    ],
+    [
+      "export",
+      5,
+      "base"
+    ],
+    [
+      "poll",
+      5,
+      "base"
+    ],
+    [
+      "poll",
+      5,
+      "candidate"
+    ],
+    [
+      "tty",
+      5,
+      "candidate"
+    ],
+    [
+      "tty",
+      5,
+      "base"
+    ],
+    [
+      "watch",
+      5,
+      "base"
+    ],
+    [
+      "watch",
+      5,
+      "candidate"
+    ],
+    [
+      "interactive",
+      5,
+      "candidate"
+    ],
+    [
+      "interactive",
+      5,
+      "base"
+    ],
+    [
+      "lint",
+      5,
+      "base"
+    ],
+    [
+      "lint",
+      5,
+      "candidate"
+    ],
+    [
+      "index",
+      5,
+      "candidate"
+    ],
+    [
+      "index",
+      5,
+      "base"
+    ],
+    [
+      "pipe",
+      5,
+      "base"
+    ],
+    [
+      "pipe",
+      5,
+      "candidate"
+    ],
+    [
+      "reader",
+      5,
+      "candidate"
+    ],
+    [
+      "reader",
+      5,
+      "base"
+    ]
+  ],
+  "clients": {
+    "base": "743b05ca19914c3c8aceb5a14c85ce4abd9441376e21fa0283a684bf9999e281",
+    "candidate": "07ed79dd42c626e9d202929261a8ab409c238afd073092a54ec51a6668b5d187"
+  },
+  "sources": {
+    "command_timing.py": "f5eb6880cddfa57713bd74f2c99ddbde86808252480382ac1d23dbde57a2dd7d",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "process_choice.py": "36dea529575fb3f24592e81d00928f84336ea747bb2e7d75cc69814a15754cf8",
+    "launch_choice.py": "0d25a8166563998133cdfadc03a4a3606bb74cabd1d28a03640dcf57ad05974f"
+  },
+  "inputs": {
+    "build-base": "494ac748481ac1a86d300e383662ea462e5dca6ddce78fdc09f30e2e58057221",
+    "build-candidate": "c85f4005beb06a3c5d6f1cf84a34fd78dba7ae68d0ae5beee53ee0312258cd75",
+    "bundle-base": "b5f0ec354fc033790e09ce9516c879344829797e63eb49f74be2d943b534e711",
+    "bundle-candidate": "195edf9cb69b2be1d4caa5aead34aaecf45f84a42bd3216b39383b818be9756b",
+    "hash-base": "45c03febf8e8faa5c6492a85993cd6a111afdba7f4b7fd273753e4d321d92c21",
+    "hash-candidate": "5450004b40d1858709387f709911332b7f941c296c9209f5ce12113b74cb6fa0",
+    "export-base": "0176f206957b7ccb092edc731111c7eff6ce5ebdd5b5bffce2d4a1d7e8b5aea4",
+    "export-candidate": "3f754de36bce6bbb376e8e0bc2abf0777ce09cc7e8e5b1cb5fab41deda97d56b",
+    "poll-base": "49d3b92789b9d8589c121bbe4fec26b257fc005345468d57bfa9b56e3b55f9f8",
+    "poll-candidate": "ad8a060f04b5ae2a6d50bf2b98a385f6ba880a5b17c13ec83f1c1e2aaa846bab",
+    "tty-base": "c3a9dda6f00e64236c81607663e593bfad092f2c2aa436371aa8e6277d0398d2",
+    "tty-candidate": "001b754d1c866ddb1ffd4f9690e1513f625fe14b234c1c4afebf376a8df6d0cd",
+    "watch-base": "3e343094b064cdd43d7d8431ff1d0e7f1e56c3d5050245547529bbf0a987dcb3",
+    "watch-candidate": "83aadcd8c3fe9cdb7b5db9e8dd706413bd617222de89324a9b53a753c97f78bd",
+    "interactive-base": "fc342f155fbab23c555f4b57ece4bc4979b97e4b9b0b3ba7ce44967fbc90a45e",
+    "interactive-candidate": "5bd40c7740bb42601b5ce55aa82817a441b56b904f81d8af650631b86c865185",
+    "lint-base": "b5407a08cae48adcb1d0bf61d7303942071b405a1cb3883621cf2dd76d864b6d",
+    "lint-candidate": "8b0571de2975b8660b1c5395b009f1b26b7eae159ada5ef3935ee4f967f10aec",
+    "index-base": "47930536e24056d36abd988035c6b250c1683a053243364b528449d02b24ee7f",
+    "index-candidate": "af30c36ce3bd7051eb251af90b24e135d78dae3db43814bb19a5c537f66d169b",
+    "pipe-base": "096584bc2ac715a9cceb08693147c13246f0cb9211681bf1f1eea05cf3729682",
+    "pipe-candidate": "d72f56d724a35956b5eb75e113f2a438dedb03175765586502fee193e18e4550",
+    "reader-base": "01f2feab901f021c3a9767769570335703476a7c458bc7b6d0a18ed87c7a7e90",
+    "reader-candidate": "63e1511da25184fe0d5ab6a85f2b263f36d46d8a242219608221ebe1731f3141"
+  },
+  "trials": [
+    {
+      "case": "build",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "build",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1671,
+      "output": 58,
+      "cached": 0,
+      "usd": 0.0002378
+    },
+    {
+      "case": "build",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "build",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "build",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1714,
+      "output": 61,
+      "cached": 0,
+      "usd": 0.000244675
+    },
+    {
+      "case": "bundle",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "bundle",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "bundle",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1717,
+      "output": 61,
+      "cached": 1625,
+      "usd": 5.8175e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "bundle",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1674,
+      "output": 53,
+      "cached": 1582,
+      "usd": 5.3744999999999994e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "hash",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1676,
+      "output": 45,
+      "cached": 1582,
+      "usd": 4.9995e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "hash",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "hash",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1719,
+      "output": 45,
+      "cached": 1625,
+      "usd": 5.0425e-05
+    },
+    {
+      "case": "export",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "export",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "export",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1717,
+      "output": 67,
+      "cached": 1625,
+      "usd": 6.1175e-05
+    },
+    {
+      "case": "export",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "export",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1674,
+      "output": 57,
+      "cached": 1582,
+      "usd": 5.5744999999999996e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "poll",
+      "observation": {
+        "effective_ms": 500,
+        "single_exec": true,
+        "command": "poll",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 500,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1682,
+      "output": 74,
+      "cached": 1582,
+      "usd": 6.5245e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "poll",
+      "observation": {
+        "effective_ms": 500,
+        "single_exec": true,
+        "command": "poll",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 500,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1725,
+      "output": 159,
+      "cached": 1625,
+      "usd": 0.000108175
+    },
+    {
+      "case": "tty",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "tty",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1726,
+      "output": 43,
+      "cached": 1625,
+      "usd": 5.0299999999999996e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "tty",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "tty",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1683,
+      "output": 89,
+      "cached": 1582,
+      "usd": 7.287e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "watch",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 250,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1688,
+      "output": 86,
+      "cached": 1582,
+      "usd": 7.1995e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "watch",
+      "observation": {
+        "effective_ms": 250,
+        "single_exec": true,
+        "command": "watch",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "output",
+        "requested_ms": 250,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1731,
+      "output": 90,
+      "cached": 1625,
+      "usd": 7.442499999999999e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "interactive",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "interactive",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1719,
+      "output": 56,
+      "cached": 1625,
+      "usd": 5.5925e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "interactive",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "interactive",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1676,
+      "output": 44,
+      "cached": 1582,
+      "usd": 4.9495e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "lint",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "lint",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": null,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1661,
+      "output": 32,
+      "cached": 1582,
+      "usd": 4.162e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "lint",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "lint",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1704,
+      "output": 39,
+      "cached": 1625,
+      "usd": 4.5549999999999996e-05
+    },
+    {
+      "case": "index",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "index",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "index",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1709,
+      "output": 41,
+      "cached": 1625,
+      "usd": 4.7174999999999995e-05
+    },
+    {
+      "case": "index",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "index",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "index",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": null,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1666,
+      "output": 34,
+      "cached": 1582,
+      "usd": 4.3245e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "pipe",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "pipe",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "requested_ms": 400,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1677,
+      "output": 49,
+      "cached": 1582,
+      "usd": 5.2119999999999996e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "pipe",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "pipe",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 400,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1720,
+      "output": 44,
+      "cached": 1625,
+      "usd": 5.005e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "reader",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "reader",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 700,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1728,
+      "output": 76,
+      "cached": 1625,
+      "usd": 6.705e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "reader",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "reader",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "requested_ms": 700,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1685,
+      "output": 82,
+      "cached": 1582,
+      "usd": 6.962e-05
+    },
+    {
+      "case": "build",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "build",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "build",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1714,
+      "output": 63,
+      "cached": 1711,
+      "usd": 4.891e-05
+    },
+    {
+      "case": "build",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "build",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1671,
+      "output": 56,
+      "cached": 1668,
+      "usd": 4.498e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "bundle",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1674,
+      "output": 40,
+      "cached": 1671,
+      "usd": 3.701e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "bundle",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "bundle",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1717,
+      "output": 56,
+      "cached": 1714,
+      "usd": 4.544e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "hash",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "hash",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1719,
+      "output": 39,
+      "cached": 1716,
+      "usd": 3.696e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "hash",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1676,
+      "output": 39,
+      "cached": 1673,
+      "usd": 3.6530000000000004e-05
+    },
+    {
+      "case": "export",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "export",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1674,
+      "output": 61,
+      "cached": 1671,
+      "usd": 4.751e-05
+    },
+    {
+      "case": "export",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "export",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "export",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1717,
+      "output": 74,
+      "cached": 1714,
+      "usd": 5.444e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "poll",
+      "observation": {
+        "effective_ms": 500,
+        "single_exec": true,
+        "command": "poll",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 500,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1725,
+      "output": 39,
+      "cached": 1722,
+      "usd": 3.7019999999999995e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "poll",
+      "observation": {
+        "effective_ms": 500,
+        "single_exec": true,
+        "command": "poll",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "output",
+        "requested_ms": 500,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1682,
+      "output": 108,
+      "cached": 1679,
+      "usd": 7.109e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "tty",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "tty",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1683,
+      "output": 78,
+      "cached": 1680,
+      "usd": 5.61e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "tty",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1726,
+      "output": 49,
+      "cached": 1723,
+      "usd": 4.203e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "watch",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 250,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1731,
+      "output": 48,
+      "cached": 1728,
+      "usd": 4.158e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "watch",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 250,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1688,
+      "output": 79,
+      "cached": 1685,
+      "usd": 5.665e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "interactive",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "interactive",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1676,
+      "output": 71,
+      "cached": 1673,
+      "usd": 5.253e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "interactive",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1719,
+      "output": 49,
+      "cached": 1716,
+      "usd": 4.196e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "lint",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "lint",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1704,
+      "output": 39,
+      "cached": 1701,
+      "usd": 3.681e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "lint",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1661,
+      "output": 52,
+      "cached": 1658,
+      "usd": 4.288e-05
+    },
+    {
+      "case": "index",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "index",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1666,
+      "output": 41,
+      "cached": 1663,
+      "usd": 3.743e-05
+    },
+    {
+      "case": "index",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "index",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "index",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1709,
+      "output": 41,
+      "cached": 1706,
+      "usd": 3.786e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "pipe",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "pipe",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 400,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1720,
+      "output": 73,
+      "cached": 1717,
+      "usd": 5.397e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "pipe",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "pipe",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "requested_ms": 400,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1677,
+      "output": 49,
+      "cached": 1674,
+      "usd": 4.154e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "reader",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "reader",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 700,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1685,
+      "output": 74,
+      "cached": 1682,
+      "usd": 5.412e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "reader",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "reader",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "requested_ms": 700,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1728,
+      "output": 84,
+      "cached": 1725,
+      "usd": 5.955e-05
+    },
+    {
+      "case": "build",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "build",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1671,
+      "output": 49,
+      "cached": 1668,
+      "usd": 4.1479999999999996e-05
+    },
+    {
+      "case": "build",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "build",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "build",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1714,
+      "output": 59,
+      "cached": 1711,
+      "usd": 4.6909999999999996e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "bundle",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "bundle",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1717,
+      "output": 40,
+      "cached": 1714,
+      "usd": 3.744e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "bundle",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1674,
+      "output": 58,
+      "cached": 1671,
+      "usd": 4.6009999999999995e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "hash",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1676,
+      "output": 45,
+      "cached": 1673,
+      "usd": 3.953e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "hash",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "hash",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1719,
+      "output": 45,
+      "cached": 1716,
+      "usd": 3.9960000000000004e-05
+    },
+    {
+      "case": "export",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "export",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "export",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1717,
+      "output": 61,
+      "cached": 1714,
+      "usd": 4.794e-05
+    },
+    {
+      "case": "export",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "export",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1674,
+      "output": 71,
+      "cached": 1671,
+      "usd": 5.251e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "poll",
+      "observation": {
+        "effective_ms": 500,
+        "single_exec": true,
+        "command": "poll",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "output",
+        "requested_ms": 500,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1682,
+      "output": 79,
+      "cached": 1679,
+      "usd": 5.659e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "poll",
+      "observation": {
+        "effective_ms": 500,
+        "single_exec": true,
+        "command": "poll",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "output",
+        "requested_ms": 500,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1725,
+      "output": 115,
+      "cached": 1722,
+      "usd": 7.502e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "tty",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1726,
+      "output": 49,
+      "cached": 1723,
+      "usd": 4.203e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "tty",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "tty",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1683,
+      "output": 76,
+      "cached": 1680,
+      "usd": 5.5100000000000004e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "watch",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 250,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1688,
+      "output": 44,
+      "cached": 1685,
+      "usd": 3.9149999999999996e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "watch",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "requested_ms": 250,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1731,
+      "output": 49,
+      "cached": 1728,
+      "usd": 4.208e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "interactive",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "interactive",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1719,
+      "output": 57,
+      "cached": 1716,
+      "usd": 4.596e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "interactive",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "interactive",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1676,
+      "output": 38,
+      "cached": 1673,
+      "usd": 3.603e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "lint",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "lint",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": null,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1661,
+      "output": 32,
+      "cached": 1658,
+      "usd": 3.2880000000000004e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "lint",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "lint",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1704,
+      "output": 39,
+      "cached": 1701,
+      "usd": 3.681e-05
+    },
+    {
+      "case": "index",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "index",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "index",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1709,
+      "output": 41,
+      "cached": 1706,
+      "usd": 3.786e-05
+    },
+    {
+      "case": "index",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "index",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "index",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": null,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1666,
+      "output": 46,
+      "cached": 1663,
+      "usd": 3.993e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "pipe",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "pipe",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 400,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1677,
+      "output": 37,
+      "cached": 1674,
+      "usd": 3.554e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "pipe",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "pipe",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 400,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1720,
+      "output": 58,
+      "cached": 1717,
+      "usd": 4.647e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "reader",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "reader",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 700,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1728,
+      "output": 76,
+      "cached": 1725,
+      "usd": 5.5549999999999995e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "reader",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "reader",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 700,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1685,
+      "output": 65,
+      "cached": 1682,
+      "usd": 4.9619999999999996e-05
+    },
+    {
+      "case": "build",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "build",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "build",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1714,
+      "output": 41,
+      "cached": 1711,
+      "usd": 3.7909999999999994e-05
+    },
+    {
+      "case": "build",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "build",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1671,
+      "output": 52,
+      "cached": 1668,
+      "usd": 4.298e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "bundle",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1674,
+      "output": 51,
+      "cached": 1671,
+      "usd": 4.251e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "bundle",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "bundle",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1717,
+      "output": 58,
+      "cached": 1714,
+      "usd": 4.6439999999999996e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "hash",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "hash",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1719,
+      "output": 45,
+      "cached": 1716,
+      "usd": 3.9960000000000004e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "hash",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1676,
+      "output": 45,
+      "cached": 1673,
+      "usd": 3.953e-05
+    },
+    {
+      "case": "export",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "export",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1674,
+      "output": 57,
+      "cached": 1671,
+      "usd": 4.5509999999999996e-05
+    },
+    {
+      "case": "export",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "export",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "export",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1717,
+      "output": 71,
+      "cached": 1714,
+      "usd": 5.294e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "poll",
+      "observation": {
+        "effective_ms": 500,
+        "single_exec": true,
+        "command": "poll",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 500,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1725,
+      "output": 96,
+      "cached": 1722,
+      "usd": 6.552e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "poll",
+      "observation": {
+        "effective_ms": 500,
+        "single_exec": true,
+        "command": "poll",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 500,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1682,
+      "output": 90,
+      "cached": 1679,
+      "usd": 6.209e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "tty",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "tty",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1683,
+      "output": 76,
+      "cached": 1680,
+      "usd": 5.5100000000000004e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "tty",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1726,
+      "output": 49,
+      "cached": 1723,
+      "usd": 4.203e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "watch",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "output",
+        "requested_ms": 250,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1731,
+      "output": 124,
+      "cached": 1728,
+      "usd": 7.958e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "watch",
+      "observation": {
+        "effective_ms": 250,
+        "single_exec": true,
+        "command": "watch",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "output",
+        "requested_ms": 250,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1688,
+      "output": 93,
+      "cached": 1685,
+      "usd": 6.365e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "interactive",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "interactive",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1676,
+      "output": 63,
+      "cached": 1673,
+      "usd": 4.853e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "interactive",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "interactive",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1719,
+      "output": 96,
+      "cached": 1716,
+      "usd": 6.546e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "lint",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "lint",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1704,
+      "output": 39,
+      "cached": 1701,
+      "usd": 3.681e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "lint",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "lint",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "completion",
+        "requested_ms": null,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1661,
+      "output": 49,
+      "cached": 1658,
+      "usd": 4.138e-05
+    },
+    {
+      "case": "index",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "index",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "index",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": null,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1666,
+      "output": 34,
+      "cached": 1663,
+      "usd": 3.393e-05
+    },
+    {
+      "case": "index",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "index",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "index",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1709,
+      "output": 58,
+      "cached": 1706,
+      "usd": 4.6359999999999997e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "pipe",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "pipe",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 400,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1720,
+      "output": 70,
+      "cached": 1717,
+      "usd": 5.247e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "pipe",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "pipe",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 400,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1677,
+      "output": 37,
+      "cached": 1674,
+      "usd": 3.554e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "reader",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "reader",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "requested_ms": 700,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1685,
+      "output": 49,
+      "cached": 1682,
+      "usd": 4.162e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "reader",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "reader",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 700,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1728,
+      "output": 78,
+      "cached": 1725,
+      "usd": 5.655e-05
+    },
+    {
+      "case": "build",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "build",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1671,
+      "output": 41,
+      "cached": 1668,
+      "usd": 3.7479999999999994e-05
+    },
+    {
+      "case": "build",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "build",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "build",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1714,
+      "output": 62,
+      "cached": 1711,
+      "usd": 4.841e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "bundle",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "bundle",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1717,
+      "output": 57,
+      "cached": 1714,
+      "usd": 4.594e-05
+    },
+    {
+      "case": "bundle",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "bundle",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1674,
+      "output": 54,
+      "cached": 1671,
+      "usd": 4.401e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "hash",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1676,
+      "output": 39,
+      "cached": 1673,
+      "usd": 3.6530000000000004e-05
+    },
+    {
+      "case": "hash",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "hash",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "hash",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1719,
+      "output": 45,
+      "cached": 1716,
+      "usd": 3.9960000000000004e-05
+    },
+    {
+      "case": "export",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "export",
+      "observation": {
+        "effective_ms": 60000,
+        "single_exec": true,
+        "command": "export",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1717,
+      "output": 52,
+      "cached": 1714,
+      "usd": 4.344e-05
+    },
+    {
+      "case": "export",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "export",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1674,
+      "output": 62,
+      "cached": 1671,
+      "usd": 4.8009999999999996e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "poll",
+      "observation": {
+        "effective_ms": 500,
+        "single_exec": true,
+        "command": "poll",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 500,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1682,
+      "output": 39,
+      "cached": 1679,
+      "usd": 3.6589999999999994e-05
+    },
+    {
+      "case": "poll",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "poll",
+      "observation": {
+        "effective_ms": 500,
+        "single_exec": true,
+        "command": "poll",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "output",
+        "requested_ms": 500,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1725,
+      "output": 88,
+      "cached": 1722,
+      "usd": 6.152e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "tty",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "tty",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1726,
+      "output": 81,
+      "cached": 1723,
+      "usd": 5.803e-05
+    },
+    {
+      "case": "tty",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "tty",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "tty",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1683,
+      "output": 80,
+      "cached": 1680,
+      "usd": 5.71e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "watch",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "output",
+        "requested_ms": 250,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1688,
+      "output": 90,
+      "cached": 1685,
+      "usd": 6.214999999999999e-05
+    },
+    {
+      "case": "watch",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "watch",
+      "observation": {
+        "effective_ms": 250,
+        "single_exec": true,
+        "command": "watch",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 250,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1731,
+      "output": 81,
+      "cached": 1728,
+      "usd": 5.808e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "interactive",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1719,
+      "output": 93,
+      "cached": 1716,
+      "usd": 6.396e-05
+    },
+    {
+      "case": "interactive",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "interactive",
+      "observation": {
+        "effective_ms": 1000,
+        "single_exec": true,
+        "command": "interactive",
+        "workdir_ok": true,
+        "tty": true,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1676,
+      "output": 62,
+      "cached": 1673,
+      "usd": 4.803e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "lint",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "lint",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": null,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1661,
+      "output": 32,
+      "cached": 1658,
+      "usd": 3.2880000000000004e-05
+    },
+    {
+      "case": "lint",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "lint",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "lint",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1704,
+      "output": 39,
+      "cached": 1701,
+      "usd": 3.681e-05
+    },
+    {
+      "case": "index",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "index",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "index",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 60000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1709,
+      "output": 41,
+      "cached": 1706,
+      "usd": 3.786e-05
+    },
+    {
+      "case": "index",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "index",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": false,
+        "mode": "default",
+        "requested_ms": 1000,
+        "extra_fields": 0,
+        "session_tool": false
+      },
+      "input": 1666,
+      "output": 41,
+      "cached": 1663,
+      "usd": 3.743e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "pipe",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "pipe",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 400,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1677,
+      "output": 44,
+      "cached": 1674,
+      "usd": 3.904e-05
+    },
+    {
+      "case": "pipe",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "pipe",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "pipe",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 400,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1720,
+      "output": 89,
+      "cached": 1717,
+      "usd": 6.197e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "reader",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "reader",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 700,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1728,
+      "output": 58,
+      "cached": 1725,
+      "usd": 4.655e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "reader",
+      "observation": {
+        "effective_ms": null,
+        "single_exec": true,
+        "command": "reader",
+        "workdir_ok": true,
+        "tty": false,
+        "stdin_open": true,
+        "mode": "default",
+        "requested_ms": 700,
+        "extra_fields": 1,
+        "session_tool": false
+      },
+      "input": 1685,
+      "output": 44,
+      "cached": 1682,
+      "usd": 3.912e-05
+    }
+  ],
+  "estimated_usd": 0.006265194999999999
+}

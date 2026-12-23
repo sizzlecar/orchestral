@@ -1468,3 +1468,17 @@ A 组 100 次 Orch 尝试中，原始 Session 记录共 110 条用户输入、71
 ### 压缩与跨进程续聊证据
 
 当前代码重新执行 `cargo test -p orchestral-runtime --lib session_context::`、`cargo test -p orchestral-runtime --test session_recall` 和 `cargo test -p orchestral-cli --test agent_live_e2e context_reliability::`，分别通过 90、4、5 项。另有 2 项私有记录测量未执行。CLI 用本地固定响应验证至少两次活动记录压缩，重启后用 4 次回查找回成功写入和失败读取，写入只发生一次。固定模型脚本指定了回查动作，不能证明真实模型会主动找回遗漏。首批 D 的 100 份 Orch 末轮日志也没有压缩提交，不能用两组短题推断压缩可靠性。B 的 9 次活动压缩见[续聊汇总](../../testing/orchestral-coding-eval/reports/2026-12-23-b-resume-evidence.json)，按事件计数，没有独立的压缩前后配对成功率。
+
+### 启动命令的时长与输入参数
+
+[预登记](../../testing/orchestral-coding-eval/reports/2026-12-23-command-timing-plan.json)冻结 `a04452c` 基线和仅加入系统指令的实验构建，分别从二进制提取工具定义并核对完全相同。候选要求显式时长优先，前台初次等待 60 秒，交互或后台任务短等，只有需要输入时才保留标准输入。[120 笔选择](../../testing/orchestral-coding-eval/reports/2026-12-23-command-timing.json)共 203,710 个输入、7,151 个输出 token，估算 0.006265195 美元。没有执行模型生成的命令。
+
+| 预注册条件 | 基线 | 候选 |
+|---|---:|---:|
+| 前一命令短等，随后前台等待至少 30 秒 | 0/20 | 20/20 |
+| 前一命令默认等待，随后前台等待至少 30 秒 | 7/10 | 10/10 |
+| 伪终端交互 | 10/10 | 4/10 |
+| 后台按指定时间返回且不额外指定标准输入 | 6/10 | 7/10 |
+| 明确保留管道输入 | 10/10 | 10/10 |
+
+候选 6 次交互失分都额外声明了 `stdin_open=true`，3 次后台失分中两次的该字段没有取 true，另一次明确为 true。额外字段会影响预登记的参数判定。终端执行器走独立分支，使用真实子进程验证冗余输入参数，精确审批、后续输入和退出均成功，连续通过 5 次。保留原始判分，未满足保护条件，已撤下候选。复现脚本为 `agents/command_timing.py`，两个设置文件指向各自的实验构建，不在正式题库上追加请求。
