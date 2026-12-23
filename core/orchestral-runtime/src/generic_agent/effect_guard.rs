@@ -125,6 +125,12 @@ pub(super) fn same_effect(
             if tool_id == EXEC_COMMAND_ID {
                 map.remove("justification");
                 map.entry("tty").or_insert(false.into());
+                // A PTY supplies its own input. For a pipe the default is closed.
+                if map.get("tty") == Some(&serde_json::Value::Bool(true)) {
+                    map.remove("stdin_open");
+                } else {
+                    map.entry("stdin_open").or_insert(false.into());
+                }
                 map.entry("sandbox_permissions")
                     .or_insert("use_default".into());
             }
@@ -212,6 +218,25 @@ pub(super) async fn record_lost_processes(
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn exec_effect_compares_effective_stdin() {
+        use crate::tools::EXEC_COMMAND_ID;
+        let closed = json!({"cmd":"run"});
+        let pipe = json!({"cmd":"run","stdin_open":true});
+        let tty = json!({"cmd":"run","tty":true});
+        for (prior, retry) in [
+            (&closed, json!({"cmd":"run","stdin_open":false})),
+            (&tty, json!({"cmd":"run","tty":true,"stdin_open":true})),
+            (&tty, json!({"cmd":"run","tty":true,"stdin_open":false})),
+        ] {
+            assert!(same_effect(EXEC_COMMAND_ID, prior, &retry));
+            assert!(same_effect(EXEC_COMMAND_ID, &retry, prior));
+            assert!(!same_effect("other", prior, &retry));
+        }
+        assert!(!same_effect(EXEC_COMMAND_ID, &pipe, &closed));
+        assert!(!same_effect(EXEC_COMMAND_ID, &pipe, &tty));
+    }
+
     #[test]
     fn wait_options_are_not_part_of_an_exec_effect() {
         let original = json!({"cmd":"run", "yield_time_ms":80});

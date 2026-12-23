@@ -1056,10 +1056,24 @@ fn failed_recovery_is_reported_before_late_piped_input_can_start_a_run() {
 #[cfg(unix)]
 #[test]
 fn unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart() {
+    check_unresolved_retry(false);
+}
+
+#[cfg(unix)]
+#[test]
+fn explicit_closed_stdin_cannot_repeat_an_unresolved_command() {
+    check_unresolved_retry(true);
+}
+
+#[cfg(unix)]
+fn check_unresolved_retry(explicit_closed: bool) {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("unresolved-retry");
-    let args = json!({"cmd":"echo once >> counter.txt; echo entered > entered.txt; sleep 2","yield_time_ms":4000});
+    let mut args = json!({"cmd":"echo once >> counter.txt; echo entered > entered.txt; sleep 2","yield_time_ms":4000});
     let mut original = args.clone();
+    if explicit_closed {
+        args["stdin_open"] = json!(false);
+    }
     original["yield_time_ms"] = json!(5000);
     original["max_output_tokens"] = json!(1024);
     original["wait_mode"] = json!("completion");
@@ -1078,6 +1092,10 @@ fn unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart() {
         let result = run_to_completion(
             resume_command(&workspace, "interrupted", "continue"),
             LOCAL_PROCESS_TIMEOUT,
+        );
+        assert_eq!(
+            fs::read_to_string(workspace.path("counter.txt")).unwrap(),
+            "once\n"
         );
         assert!(!result.status.success());
         assert!(
