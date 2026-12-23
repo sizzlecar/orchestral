@@ -10,7 +10,7 @@ if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires evaluation virtualenv")
 
 from a_campaign import rotation
-from a_panel import combine, followup, summary
+from a_panel import combine, followup, review_attempts, summary
 from exercises import save
 from meter import digest
 
@@ -86,6 +86,33 @@ class PanelTests(unittest.TestCase):
 
     def merge(self):
         return combine(self.plan, self.amendment, self.original, self.replay)
+
+    @patch("a_panel.read", return_value={"tasks": [{"id": "task"}]})
+    @patch("a_panel.repair_review.packet")
+    @patch("a_panel.repair_review.export")
+    def test_review_uses_new_trial_and_original_repetition(self, export, packet, _):
+        def mock_packet(folder, task, arm, obs):
+            self.assertEqual(folder.name, f"attempt-{obs['repetition']}")
+            return ({"folder": folder}, {"turns": [], "eligible_for_review": False})
+
+        packet.side_effect = mock_packet
+        replacements = {
+            tuple(entry): Path("new") / entry[2] / "attempt-1"
+            for entry in self.amendment["order"]
+        }
+        observations = self.replay["observations"]
+        args = (Path("old"), self.plan, observations, replacements, Path("private"))
+        review_attempts(*args)
+        packets = {meta["key"]: p["folder"] for p, meta in export.call_args.args[0]}
+        self.assertEqual(len(packets), 15)
+        for arm in self.plan["clients"]:
+            self.assertEqual(packets[f"task-5-{arm}"], Path("new") / arm / "attempt-1")
+            self.assertEqual(packets[f"task-1-{arm}"].parts[0], "old")
+        self.assertEqual(observations[-1]["repetition"], 5)
+        observations[-1]["replacement"] = False
+        with self.assertRaisesRegex(ValueError, "unverified"):
+            review_attempts(*args)
+        export.assert_called_once()
 
     def test_inferior_replacement_overrides_original_and_both_charged(self):
         snapshot = deepcopy(self.original)

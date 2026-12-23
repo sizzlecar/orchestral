@@ -9,6 +9,7 @@ from pathlib import Path
 import a_receipts
 import a_replacement
 import paired_diagnostics
+import repair_review
 import resume_evidence
 from a_receipts import read
 from exercises import HERE, save, sha
@@ -149,6 +150,47 @@ def followup(root, plan, arms, tasks, replacements):
     return counts
 
 
+def review_attempts(root, plan, observations, replacements, output):
+    """Read physical trial 1 for a replacement, retaining its logical rotation key."""
+    tasks = {t["id"]: t for t in read(HERE.parent / "tasks.json")["tasks"]}
+    entries = {arm: [] for arm in plan["clients"]}
+    used = set()
+    for entry, obs in zip(plan["order"], observations, strict=True):
+        actual = tuple(entry)
+        name, rep, arm = actual
+        if actual != (obs["task"], obs["repetition"], obs["arm"]):
+            raise ValueError("misordered review observation")
+        if actual in replacements:
+            folder = replacements[actual]
+            physical = {**obs, "repetition": 1}
+            used.add(actual)
+        else:
+            folder = a_replacement.attempt_dir(root, plan, entry)
+            physical = obs
+        if obs.get("replacement", False) is not (actual in replacements):
+            raise ValueError("unverified review replacement")
+        packet, key = repair_review.packet(folder, tasks[name], arm, physical)
+        key["key"] = f"{name}-{rep}-{arm}"
+        key["replacement"] = actual in replacements
+        entries[arm].append((packet, key))
+    if used != set(replacements):
+        raise ValueError("unused review replacement")
+    repair_review.export([e for group in entries.values() for e in group], output)
+    return {
+        "scope": "Direct named tests after recorded edits only. Review of command scope, constraints and answers remains pending.",
+        "source": {
+            name: sha(HERE / name)
+            for name in (
+                "repair_review.py",
+                "action_trace.py",
+                "native_evidence.py",
+                "review_packets.py",
+            )
+        },
+        "arms": {k: repair_review.summarize(v) for k, v in entries.items()},
+    }
+
+
 def collect(opts):
     plan, record = read(opts.original), read(opts.receipt)
     opts.index = record["index"]
@@ -180,7 +222,7 @@ def collect(opts):
         "observations": replay["observations"],
         "mechanical": {"measurement_complete": True, "attempts": arms},
     }
-    return {
+    results = {
         "amendment": replay["amendment"],
         "collector": sha(Path(__file__)),
         "model_versions": original["mechanical"]["versions"],
@@ -190,6 +232,11 @@ def collect(opts):
         "summary": {arm: summary(rows, plan["tasks"]) for arm, rows in arms.items()},
         **paired_diagnostics.repair(receipt),
     }
+    if opts.private_review:
+        results["verification_evidence"] = review_attempts(
+            opts.root, plan, replay["observations"], replacements, opts.private_review
+        )
+    return results
 
 
 if __name__ == "__main__":
@@ -205,6 +252,7 @@ if __name__ == "__main__":
         "report",
     ):
         parser.add_argument(field, type=Path)
+    parser.add_argument("--private-review", type=Path)
     args = parser.parse_args()
     if args.report.exists():
         parser.error("new report path required")
