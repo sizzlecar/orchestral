@@ -228,6 +228,12 @@ fn legacy_sessions_without_metadata_remain_readable_and_explicitly_resumable() {
 }
 
 fn resume_command(workspace: &TestWorkspace, selector: &str, prompt: &str) -> Command {
+    let mut command = resume_without_prompt(workspace, selector);
+    command.arg(prompt);
+    command
+}
+
+fn resume_without_prompt(workspace: &TestWorkspace, selector: &str) -> Command {
     let mut command = root_command(workspace);
     command.env("OPENAI_API_KEY", "fixture-key").args([
         "resume",
@@ -240,7 +246,6 @@ fn resume_command(workspace: &TestWorkspace, selector: &str, prompt: &str) -> Co
         "--temperature",
         "0",
         selector,
-        prompt,
     ]);
     command
 }
@@ -932,6 +937,67 @@ fn interrupt_after_effect(workspace: &TestWorkspace) {
     }
     first.kill().unwrap();
     first.wait().unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn failed_recovery_is_reported_before_late_piped_input_can_start_a_run() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("late-resume");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            openai_tool_response(
+                "original",
+                "exec_command",
+                json!({"cmd":"echo once >> counter.txt; echo ready > entered.txt; sleep 2"}),
+            )
+        }),
+        Box::new(|request| {
+            assert!(request.body["messages"]
+                .to_string()
+                .contains("unresolved Tool effect"));
+            openai_text_response("inspected")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    interrupt_after_effect(&workspace);
+    let mut child = resume_without_prompt(&workspace, "interrupted")
+        .stdin(Stdio::piped())
+        .stderr(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    // Hold the input until the original Run has durably failed. The next
+    // explicit resume may start a new Run, but this invocation must not.
+    let start = Instant::now();
+    while run_payload_count(&workspace, "run_failed") == 0 {
+        assert!(child.try_wait().unwrap().is_none());
+        if start.elapsed() >= LOCAL_PROCESS_TIMEOUT {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!("recovery did not settle the original Run");
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    child.stdin.take().unwrap().write_all(b"continue").unwrap();
+    let status = wait_for_child(&mut child, LOCAL_PROCESS_TIMEOUT);
+    let stderr = String::from_utf8(read_all(child.stderr.take().unwrap())).unwrap();
+    assert!(
+        !status.success() && stderr.contains("tool_unknown_effect"),
+        "{stderr}"
+    );
+    assert_eq!(run_payload_count(&workspace, "run_accepted"), 1);
+    let follow_up = run_to_completion(
+        resume_command(&workspace, "interrupted", "inspect"),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(follow_up.status.success(), "{}", follow_up.stderr_text());
+    assert_eq!(follow_up.stdout_text().trim(), "inspected");
+    assert_eq!(server.join().unwrap().len(), 2);
+    assert_eq!(
+        fs::read_to_string(workspace.path("counter.txt")).unwrap(),
+        "once\n"
+    );
 }
 
 #[cfg(unix)]
