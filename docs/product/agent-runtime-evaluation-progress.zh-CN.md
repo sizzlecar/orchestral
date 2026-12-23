@@ -2478,3 +2478,25 @@ D16 的 Orch 第 5 次初测 8 项有一项期望值写成 13，实际运行得�
 开发版保留原错误码和权限边界。隐式越界时指出 `workdir`，不回显解析后的外部路径。有默认工作区时提示相对路径规则，无默认工作区时要求明确的授权目录。显式请求 Host 执行的错误保持原样。未自动重试、改写参数或换目录执行。
 
 在旧版上，运行时规划器和本地 CLI 的模拟模型均未收到目录提示。修复后运行时 2 项、CLI 3 项回归各通过 5 次。检查了显式权限拒绝、绝对和相对路径越界、多工作区和收窄权限。核对两边均未写入文件、未请求审批以及调用记录完整。
+
+目录拒绝修复后复跑运行时库、`exec_wait`、`tool_runtime`、`unified_exec`，共 314 项通过。默认跳过私有会话读取测量、命令预览和搜索视图三项离线回放，其中命令预览另用前述 9 份日志执行。工作区格式检查以及运行时库、测试和 CLI 的 `agent_live_e2e` 严格 Clippy 通过。
+
+### 续聊时选择历史消息的本地开销
+
+`AgentSessionContextEngine::project_with_policy` 会尝试将旧消息逐组加入模型上下文。原先每次都复制已选集合，扫描完整历史，排序后再筛选输出。现在按已选序号取消息组，仅排序需要展示的对话。系统消息维持日志顺序，对话和摘要保持原始来源顺序。超出预算就撤销本次加入的序号。最终沿用上一次符合预算的完整消息序列，仍由原计量器检查硬上界及规划估算。未改变历史上限、摘要优先级或压缩策略。
+
+[本地交错对照](../../testing/orchestral-coding-eval/reports/2026-12-24-context-projection.json)使用调试构建、内存日志和 JSON 字节计量，每个条件先预热一次，再计量一次完整投影，含加载、轨迹校验和预算选择。旧版为 `1a3139a`，两版使用同一份 `core/orchestral-runtime/tests/context_projection_cost.rs`。对每版运行 `cargo test --locked --offline -p orchestral-runtime --test context_projection_cost --no-run --message-format=json`，保留两个独立的测试二进制。按报告里的顺序各执行十次 `--ignored --exact measure_context_selection --nocapture`。每轮交换先后次序。报告键依次为历史条数、选择上限、填充宽度和总预算。
+
+| 历史条数 | 上限 | 填充字符 | 总预算 | 旧版中位毫秒 | 新版中位毫秒 |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 128 | 128 | 131072 | 0.131 | 0.129 |
+| 16 | 128 | 128 | 131072 | 3.158 | 3.052 |
+| 512 | 32 | 64 | 131072 | 49.406 | 45.613 |
+| 512 | 128 | 64 | 131072 | 124.993 | 107.762 |
+| 512 | 128 | 512 | 8192 | 92.164 | 80.947 |
+
+全部 100 条记录分别核对了消息、已纳入和延后范围、输入计数的联合摘要。五种输入逐一一致。三种长历史条件下新版均在 10 对中更快。上限为 128 的两种长历史分别缩短 13.8% 和 12.2%。这些合成历史仅有用户消息，测试时有后台任务，不能由此推断真实模型端到端性能或三方相对成绩。
+
+按 `cargo test --locked --offline -p orchestral-runtime --lib --test generic_agent --test guarded_inspection -- context compact history` 运行，分别通过 115、15、3 项，跳过一项依赖本机私有日志的读取统计。三项各一万组的生成测试覆盖长历史里的任务和安全约束、不同日志与预算策略的来源选择、持久化回放与在线投影的一致性。另通过 `cargo fmt --all -- --check` 和 `cargo clippy --locked --offline -p orchestral-runtime --lib --tests -- -D warnings`。
+
+[开发版 C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-24-context-projection-replays.json)使用 `practice/replay.py`，12 项各 5 次，60/60 通过。逐条核对 95 份独立进程日志中的测试全名和单项通过记录，并核对投影源码在测试前后的 SHA-256。C10 涵盖反复压缩并重启后的结果召回、保留原有访问权限和拒绝用其他会话的记录获取权限。此回放不计入三方实测成绩。
