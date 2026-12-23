@@ -1,0 +1,318 @@
+{
+  "scope": "Preliminary A prefix. First request of each turn has priority over tool phase. Durations can overlap tool execution. Argument sizes use compact JSON, not billed token counts. Constraints and claims pending.",
+  "collector": "8ec8d05f82a6326e3ed8ebd6dfd268370b370a40b013b96d6d5c94c1d0e14d85",
+  "model": "gpt-6-luna",
+  "usd_per_million": {
+    "ordinary": 0.1,
+    "cached": 0.01,
+    "cache_write": 0.125,
+    "output": 0.5
+  },
+  "checkpoint": {
+    "registration": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+    "tasks": [
+      "retry-backoff-cap"
+    ],
+    "per_arm": 5,
+    "arms": {
+      "orch": {
+        "normal_and_verified": 5,
+        "all_five": 1,
+        "usd_all": 0.00808201,
+        "usd_per_delivered_verified": 0.001616402,
+        "requests": 33,
+        "uncached": 27137
+      },
+      "pi": {
+        "normal_and_verified": 5,
+        "all_five": 1,
+        "usd_all": 0.0055373,
+        "usd_per_delivered_verified": 0.00110746,
+        "requests": 26,
+        "uncached": 19988
+      },
+      "opencode": {
+        "normal_and_verified": 5,
+        "all_five": 1,
+        "usd_all": 0.015248525,
+        "usd_per_delivered_verified": 0.003049705,
+        "requests": 51,
+        "uncached": 56868
+      }
+    }
+  },
+  "rounds": {
+    "scope": "A prefix, diagnostic only. Matched tool names in native order. Edit means dedicated editing tool. Empty process polls are counted separately from mixed requests and typed input. Request durations overlap process execution. The pairwise timings use mechanically verified deliveries pending review.",
+    "registration": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+    "checkpoint": "22b338a8fedfd1763945c2f111677dda5c2ec79865b2de17f1a2401ef13a2c54",
+    "collector": "8c7a9ce7b5d24cfecd3dd0f1d4b8736939c1a5f0bcabbae09d0fc0edd5fb7569",
+    "arms": {
+      "orch": {
+        "phases": {
+          "other": {
+            "requests": 17,
+            "ms": 46273,
+            "estimated_usd": 0.004179465
+          },
+          "with_edit": {
+            "requests": 5,
+            "ms": 17930,
+            "estimated_usd": 0.0017314
+          },
+          "poll_only": {
+            "requests": 6,
+            "ms": 12328,
+            "estimated_usd": 0.000792785
+          },
+          "without_tools": {
+            "requests": 5,
+            "ms": 14932,
+            "estimated_usd": 0.00137836
+          }
+        },
+        "processes": {
+          "commands": 21,
+          "running_at_return": 6,
+          "empty_polls": 6,
+          "launch_yield_1000": 6,
+          "completion_60000": 6,
+          "after_cargo_test": 6,
+          "after_cargo_fmt": 0,
+          "exit_on_poll": 6,
+          "nonzero_on_poll": 0
+        },
+        "poll_only_batch_sizes": {
+          "1": 6
+        }
+      },
+      "pi": {
+        "phases": {
+          "other": {
+            "requests": 16,
+            "ms": 33857,
+            "estimated_usd": 0.002713715
+          },
+          "with_edit": {
+            "requests": 5,
+            "ms": 18258,
+            "estimated_usd": 0.00158073
+          },
+          "without_tools": {
+            "requests": 5,
+            "ms": 11552,
+            "estimated_usd": 0.001242855
+          }
+        },
+        "processes": {
+          "commands": 16
+        },
+        "poll_only_batch_sizes": {}
+      },
+      "opencode": {
+        "phases": {
+          "other": {
+            "requests": 41,
+            "ms": 105836,
+            "estimated_usd": 0.01327737
+          },
+          "with_edit": {
+            "requests": 5,
+            "ms": 12005,
+            "estimated_usd": 0.00099601
+          },
+          "without_tools": {
+            "requests": 5,
+            "ms": 13364,
+            "estimated_usd": 0.000975145
+          }
+        },
+        "processes": {
+          "commands": 22
+        },
+        "poll_only_batch_sizes": {}
+      }
+    },
+    "pairwise": {
+      "pi": {
+        "common": 5,
+        "p50_ms": {
+          "orch": 49063,
+          "pi": 44618
+        }
+      },
+      "opencode": {
+        "common": 5,
+        "p50_ms": {
+          "orch": 49063,
+          "opencode": 63907
+        }
+      }
+    }
+  },
+  "charges": {
+    "orch": {
+      "phases": {
+        "first": {
+          "ordinary": 15,
+          "cached": 13420,
+          "cache_write": 3355,
+          "output": 604,
+          "requests": 5,
+          "ms": 9767,
+          "usd": 0.000857075
+        },
+        "all": {
+          "ordinary": 99,
+          "cached": 165686,
+          "cache_write": 27038,
+          "output": 6071,
+          "requests": 33,
+          "ms": 91463,
+          "usd": 0.00808201
+        },
+        "with_edit": {
+          "ordinary": 15,
+          "cached": 19790,
+          "cache_write": 5136,
+          "output": 1780,
+          "requests": 5,
+          "ms": 17930,
+          "usd": 0.0017314
+        },
+        "other": {
+          "ordinary": 36,
+          "cached": 62329,
+          "cache_write": 11220,
+          "output": 2586,
+          "requests": 12,
+          "ms": 36506,
+          "usd": 0.00332239
+        },
+        "poll_only": {
+          "ordinary": 18,
+          "cached": 34661,
+          "cache_write": 2355,
+          "output": 300,
+          "requests": 6,
+          "ms": 12328,
+          "usd": 0.000792785
+        },
+        "without_tools": {
+          "ordinary": 15,
+          "cached": 35486,
+          "cache_write": 4972,
+          "output": 801,
+          "requests": 5,
+          "ms": 14932,
+          "usd": 0.00137836
+        }
+      },
+      "launch": {
+        "launches": 21,
+        "exact_root": 17,
+        "redundant_argument_bytes": 1241,
+        "implicit": 4
+      }
+    },
+    "pi": {
+      "phases": {
+        "first": {
+          "ordinary": 15,
+          "cached": 10668,
+          "cache_write": 2667,
+          "output": 289,
+          "requests": 5,
+          "ms": 8176,
+          "usd": 0.000586055
+        },
+        "all": {
+          "ordinary": 78,
+          "cached": 94075,
+          "cache_write": 19910,
+          "output": 4200,
+          "requests": 26,
+          "ms": 63667,
+          "usd": 0.0055373
+        },
+        "other": {
+          "ordinary": 33,
+          "cached": 40836,
+          "cache_write": 8664,
+          "output": 1266,
+          "requests": 11,
+          "ms": 25681,
+          "usd": 0.00212766
+        },
+        "with_edit": {
+          "ordinary": 15,
+          "cached": 16298,
+          "cache_write": 3362,
+          "output": 1992,
+          "requests": 5,
+          "ms": 18258,
+          "usd": 0.00158073
+        },
+        "without_tools": {
+          "ordinary": 15,
+          "cached": 26273,
+          "cache_write": 5217,
+          "output": 653,
+          "requests": 5,
+          "ms": 11552,
+          "usd": 0.001242855
+        }
+      },
+      "launch": {}
+    },
+    "opencode": {
+      "phases": {
+        "first": {
+          "ordinary": 15,
+          "cached": 0,
+          "cache_write": 20039,
+          "output": 636,
+          "requests": 5,
+          "ms": 9686,
+          "usd": 0.002824375
+        },
+        "all": {
+          "ordinary": 153,
+          "cached": 364735,
+          "cache_write": 56715,
+          "output": 8993,
+          "requests": 51,
+          "ms": 131205,
+          "usd": 0.015248525
+        },
+        "other": {
+          "ordinary": 108,
+          "cached": 272282,
+          "cache_write": 32819,
+          "output": 7234,
+          "requests": 36,
+          "ms": 96150,
+          "usd": 0.010452995
+        },
+        "with_edit": {
+          "ordinary": 15,
+          "cached": 37151,
+          "cache_write": 2444,
+          "output": 635,
+          "requests": 5,
+          "ms": 12005,
+          "usd": 0.00099601
+        },
+        "without_tools": {
+          "ordinary": 15,
+          "cached": 55302,
+          "cache_write": 1413,
+          "output": 488,
+          "requests": 5,
+          "ms": 13364,
+          "usd": 0.000975145
+        }
+      },
+      "launch": {}
+    }
+  }
+}
