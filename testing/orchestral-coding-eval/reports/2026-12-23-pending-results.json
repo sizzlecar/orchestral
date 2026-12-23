@@ -1,0 +1,3166 @@
+{
+  "scope": "Development only. Direct named successful tests after the last dedicated edit. Shell edits, all assertions and open commands require separate review. Task intervals are descriptive only.",
+  "registration": "4d5b44af3b94c664daf843b238157518838bc9442b487a4b1d580c2e7cb01e9e",
+  "collector": "d31ee1fcfe51e37e20ca3749725fec72de5309b6a5b8179a0ff85485ef20c215",
+  "sources": {
+    "a_receipts.py": "1a14f754bc685b1cf4002fd2a062b2718eb83c505e7e5fa228dd178a3342a4c5",
+    "verification_rounds.py": "f50a1a043955bc41bef238c51aa0f95f35c0275e7352936299c0c256266c003c",
+    "a_followthrough.py": "3fa9c06ceade2d425d4e7f0bde9d8318f5a600f1665f1b1dbb06721a18d1ea84",
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "response_rounds.py": "8c7a9ce7b5d24cfecd3dd0f1d4b8736939c1a5f0bcabbae09d0fc0edd5fb7569",
+    "paired_diagnostics.py": "98549137bf7107282913668b41a36aa5d0706f28fcd55bbac4e8e3d10fdb7590",
+    "score.py": "0935522d1dd7bed7a93f680f34999989207bc390dbde62a490f0ded742e58909"
+  },
+  "requests": 848,
+  "estimated_usd": 0.292414165,
+  "bootstrap": {
+    "draws": 10000,
+    "unit": "task",
+    "seed": 20261223
+  },
+  "panels": {
+    "original": {
+      "per_arm": 10,
+      "totals": {
+        "baseline": {
+          "delivered": 10,
+          "verified": 10,
+          "eligible": 10,
+          "target_after_edit": 10,
+          "primary": 10,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 13,
+          "requests": 74
+        },
+        "pi": {
+          "delivered": 10,
+          "verified": 10,
+          "eligible": 10,
+          "target_after_edit": 10,
+          "primary": 10,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 0,
+          "requests": 61
+        },
+        "orch": {
+          "delivered": 10,
+          "verified": 10,
+          "eligible": 10,
+          "target_after_edit": 9,
+          "primary": 9,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 11,
+          "requests": 69
+        },
+        "opencode": {
+          "delivered": 10,
+          "verified": 10,
+          "eligible": 10,
+          "target_after_edit": 10,
+          "primary": 10,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 0,
+          "requests": 104
+        }
+      },
+      "by_task": {
+        "baseline": {
+          "editor-line-local-delete": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 6,
+            "requests": 40
+          },
+          "terminal-control-sanitization": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 7,
+            "requests": 34
+          }
+        },
+        "pi": {
+          "editor-line-local-delete": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 34
+          },
+          "terminal-control-sanitization": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 27
+          }
+        },
+        "orch": {
+          "editor-line-local-delete": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 4,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 5,
+            "requests": 34
+          },
+          "terminal-control-sanitization": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 6,
+            "requests": 35
+          }
+        },
+        "opencode": {
+          "editor-line-local-delete": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 55
+          },
+          "terminal-control-sanitization": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 49
+          }
+        }
+      },
+      "primary_differences": {
+        "baseline": {
+          "orch_minus_peer": -0.1,
+          "interval_95": [
+            -0.2,
+            0.0
+          ],
+          "degenerate": false
+        },
+        "pi": {
+          "orch_minus_peer": -0.1,
+          "interval_95": [
+            -0.2,
+            0.0
+          ],
+          "degenerate": false
+        },
+        "opencode": {
+          "orch_minus_peer": -0.1,
+          "interval_95": [
+            -0.2,
+            0.0
+          ],
+          "degenerate": false
+        }
+      }
+    },
+    "transfer": {
+      "per_arm": 15,
+      "totals": {
+        "baseline": {
+          "delivered": 15,
+          "verified": 15,
+          "eligible": 15,
+          "target_after_edit": 13,
+          "primary": 13,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 20,
+          "requests": 125
+        },
+        "pi": {
+          "delivered": 15,
+          "verified": 15,
+          "eligible": 15,
+          "target_after_edit": 14,
+          "primary": 14,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 0,
+          "requests": 110
+        },
+        "orch": {
+          "delivered": 14,
+          "verified": 15,
+          "eligible": 14,
+          "target_after_edit": 13,
+          "primary": 13,
+          "unknown_exit": 1,
+          "unknown_test_exit": 1,
+          "target_before_unknown_exit": 1,
+          "poll_only": 20,
+          "requests": 142
+        },
+        "opencode": {
+          "delivered": 14,
+          "verified": 15,
+          "eligible": 14,
+          "target_after_edit": 14,
+          "primary": 13,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 0,
+          "requests": 163
+        }
+      },
+      "by_task": {
+        "baseline": {
+          "session-exchange-binding": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 5,
+            "requests": 35
+          },
+          "activity-body-bound": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 8,
+            "requests": 44
+          },
+          "gemini-empty-generation": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 3,
+            "primary": 3,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 7,
+            "requests": 46
+          }
+        },
+        "pi": {
+          "session-exchange-binding": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 41
+          },
+          "activity-body-bound": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 32
+          },
+          "gemini-empty-generation": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 4,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 37
+          }
+        },
+        "orch": {
+          "session-exchange-binding": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 6,
+            "requests": 43
+          },
+          "activity-body-bound": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 4,
+            "unknown_exit": 1,
+            "unknown_test_exit": 1,
+            "target_before_unknown_exit": 1,
+            "poll_only": 6,
+            "requests": 44
+          },
+          "gemini-empty-generation": {
+            "delivered": 4,
+            "verified": 5,
+            "eligible": 4,
+            "target_after_edit": 4,
+            "primary": 4,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 8,
+            "requests": 55
+          }
+        },
+        "opencode": {
+          "session-exchange-binding": {
+            "delivered": 4,
+            "verified": 5,
+            "eligible": 4,
+            "target_after_edit": 5,
+            "primary": 4,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 58
+          },
+          "activity-body-bound": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 50
+          },
+          "gemini-empty-generation": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 4,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 55
+          }
+        }
+      },
+      "primary_differences": {
+        "baseline": {
+          "orch_minus_peer": 0.0,
+          "interval_95": [
+            -0.2,
+            0.2
+          ],
+          "degenerate": false
+        },
+        "pi": {
+          "orch_minus_peer": -0.06666666666666667,
+          "interval_95": [
+            -0.2,
+            0.0
+          ],
+          "degenerate": false
+        },
+        "opencode": {
+          "orch_minus_peer": 0.0,
+          "interval_95": [
+            -0.2,
+            0.2
+          ],
+          "degenerate": false
+        }
+      }
+    },
+    "tasks": {
+      "per_arm": 25,
+      "totals": {
+        "baseline": {
+          "delivered": 25,
+          "verified": 25,
+          "eligible": 25,
+          "target_after_edit": 23,
+          "primary": 23,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 33,
+          "requests": 199
+        },
+        "pi": {
+          "delivered": 25,
+          "verified": 25,
+          "eligible": 25,
+          "target_after_edit": 24,
+          "primary": 24,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 0,
+          "requests": 171
+        },
+        "orch": {
+          "delivered": 24,
+          "verified": 25,
+          "eligible": 24,
+          "target_after_edit": 22,
+          "primary": 22,
+          "unknown_exit": 1,
+          "unknown_test_exit": 1,
+          "target_before_unknown_exit": 1,
+          "poll_only": 31,
+          "requests": 211
+        },
+        "opencode": {
+          "delivered": 24,
+          "verified": 25,
+          "eligible": 24,
+          "target_after_edit": 24,
+          "primary": 23,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 0,
+          "requests": 267
+        }
+      },
+      "by_task": {
+        "baseline": {
+          "editor-line-local-delete": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 6,
+            "requests": 40
+          },
+          "terminal-control-sanitization": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 7,
+            "requests": 34
+          },
+          "session-exchange-binding": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 5,
+            "requests": 35
+          },
+          "activity-body-bound": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 8,
+            "requests": 44
+          },
+          "gemini-empty-generation": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 3,
+            "primary": 3,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 7,
+            "requests": 46
+          }
+        },
+        "pi": {
+          "editor-line-local-delete": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 34
+          },
+          "terminal-control-sanitization": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 27
+          },
+          "session-exchange-binding": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 41
+          },
+          "activity-body-bound": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 32
+          },
+          "gemini-empty-generation": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 4,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 37
+          }
+        },
+        "orch": {
+          "editor-line-local-delete": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 4,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 5,
+            "requests": 34
+          },
+          "terminal-control-sanitization": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 6,
+            "requests": 35
+          },
+          "session-exchange-binding": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 6,
+            "requests": 43
+          },
+          "activity-body-bound": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 4,
+            "unknown_exit": 1,
+            "unknown_test_exit": 1,
+            "target_before_unknown_exit": 1,
+            "poll_only": 6,
+            "requests": 44
+          },
+          "gemini-empty-generation": {
+            "delivered": 4,
+            "verified": 5,
+            "eligible": 4,
+            "target_after_edit": 4,
+            "primary": 4,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 8,
+            "requests": 55
+          }
+        },
+        "opencode": {
+          "editor-line-local-delete": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 55
+          },
+          "terminal-control-sanitization": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 49
+          },
+          "session-exchange-binding": {
+            "delivered": 4,
+            "verified": 5,
+            "eligible": 4,
+            "target_after_edit": 5,
+            "primary": 4,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 58
+          },
+          "activity-body-bound": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 50
+          },
+          "gemini-empty-generation": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 4,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 55
+          }
+        }
+      },
+      "primary_differences": {
+        "baseline": {
+          "orch_minus_peer": -0.04,
+          "interval_95": [
+            -0.16,
+            0.08
+          ],
+          "degenerate": false
+        },
+        "pi": {
+          "orch_minus_peer": -0.08,
+          "interval_95": [
+            -0.16,
+            0.0
+          ],
+          "degenerate": false
+        },
+        "opencode": {
+          "orch_minus_peer": -0.04,
+          "interval_95": [
+            -0.16,
+            0.08
+          ],
+          "degenerate": false
+        }
+      }
+    }
+  },
+  "mechanical": {
+    "registration": "4d5b44af3b94c664daf843b238157518838bc9442b487a4b1d580c2e7cb01e9e",
+    "scope": "Mechanical outcomes only. No content or release verdict. Success metrics are Orch minus peer, costs and latency are Orch divided by peer.",
+    "bootstrap": {
+      "unit": "source within stratum",
+      "seed": 20261223,
+      "draws": 10000,
+      "sources": 5
+    },
+    "arms": {
+      "baseline": {
+        "tasks": {
+          "activity-body-bound": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.015159315000000001,
+            "uncached": 58451
+          },
+          "editor-line-local-delete": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.014458100000000002,
+            "uncached": 52256
+          },
+          "gemini-empty-generation": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.02009928,
+            "uncached": 81122
+          },
+          "session-exchange-binding": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.010069415,
+            "uncached": 40756
+          },
+          "terminal-control-sanitization": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.00906851,
+            "uncached": 30514
+          }
+        },
+        "distribution": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          5
+        ],
+        "largest_pass_at_three_gaps": [
+          "activity-body-bound",
+          "editor-line-local-delete",
+          "gemini-empty-generation",
+          "session-exchange-binding",
+          "terminal-control-sanitization"
+        ]
+      },
+      "pi": {
+        "tasks": {
+          "activity-body-bound": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.01073339,
+            "uncached": 46074
+          },
+          "editor-line-local-delete": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.01062958,
+            "uncached": 50724
+          },
+          "gemini-empty-generation": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.01350282,
+            "uncached": 60401
+          },
+          "session-exchange-binding": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.00961777,
+            "uncached": 39625
+          },
+          "terminal-control-sanitization": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.00498463,
+            "uncached": 12419
+          }
+        },
+        "distribution": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          5
+        ],
+        "largest_pass_at_three_gaps": [
+          "activity-body-bound",
+          "editor-line-local-delete",
+          "gemini-empty-generation",
+          "session-exchange-binding",
+          "terminal-control-sanitization"
+        ]
+      },
+      "orch": {
+        "tasks": {
+          "activity-body-bound": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.015102705,
+            "uncached": 57357
+          },
+          "editor-line-local-delete": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.01223928,
+            "uncached": 45340
+          },
+          "gemini-empty-generation": {
+            "successes": 4,
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0,
+            "half": 0.8,
+            "usd": 0.019912225,
+            "uncached": 76348
+          },
+          "session-exchange-binding": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.01239658,
+            "uncached": 48757
+          },
+          "terminal-control-sanitization": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.00942361,
+            "uncached": 30159
+          }
+        },
+        "distribution": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          4
+        ],
+        "largest_pass_at_three_gaps": [
+          "gemini-empty-generation",
+          "activity-body-bound",
+          "editor-line-local-delete",
+          "session-exchange-binding",
+          "terminal-control-sanitization"
+        ]
+      },
+      "opencode": {
+        "tasks": {
+          "activity-body-bound": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.020735295,
+            "uncached": 86503
+          },
+          "editor-line-local-delete": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.017702060000000002,
+            "uncached": 63433
+          },
+          "gemini-empty-generation": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.028318925000000002,
+            "uncached": 117264
+          },
+          "session-exchange-binding": {
+            "successes": 4,
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0,
+            "half": 0.8,
+            "usd": 0.02238695,
+            "uncached": 89678
+          },
+          "terminal-control-sanitization": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.015873725,
+            "uncached": 62872
+          }
+        },
+        "distribution": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          4
+        ],
+        "largest_pass_at_three_gaps": [
+          "session-exchange-binding",
+          "activity-body-bound",
+          "editor-line-local-delete",
+          "gemini-empty-generation",
+          "terminal-control-sanitization"
+        ]
+      }
+    },
+    "comparisons": {
+      "baseline": {
+        "task_pass@1_difference": {
+          "activity-body-bound": 0.0,
+          "editor-line-local-delete": 0.0,
+          "gemini-empty-generation": -0.2,
+          "session-exchange-binding": 0.0,
+          "terminal-control-sanitization": 0.0
+        },
+        "sd": 0.08944271909999159,
+        "wins": 0,
+        "ties": 4,
+        "losses": 1,
+        "latency": {
+          "local": {
+            "common": 24,
+            "covered_tasks": 5,
+            "p50": {
+              "orch_ms": 50188,
+              "peer_ms": 46319,
+              "ratio": 1.0835294371640147,
+              "sufficient": false
+            },
+            "p95": {
+              "orch_ms": 60748,
+              "peer_ms": 65452,
+              "ratio": 0.9281305384098271,
+              "sufficient": false
+            }
+          }
+        },
+        "metrics": {
+          "pass@1": {
+            "point": -0.039999999999999994,
+            "interval_95": [
+              -0.11999999999999997,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass^3": {
+            "point": -0.12,
+            "interval_95": [
+              -0.36,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass@3": {
+            "point": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": true
+          },
+          "half": {
+            "point": -0.039999999999999994,
+            "interval_95": [
+              -0.11999999999999997,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "usd": {
+            "point": 1.0449916069538978,
+            "interval_95": [
+              0.9360683485846031,
+              1.1667069069180382
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "uncached": {
+            "point": 1.0213241973553682,
+            "interval_95": [
+              0.9301936238509584,
+              1.1252485230800846
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "local/p50": {
+            "point": 1.0835294371640147,
+            "interval_95": [
+              0.8867832684302404,
+              1.2566163399183756
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "local/p95": {
+            "point": 0.9281305384098271,
+            "interval_95": [
+              0.8455203813481635,
+              1.162811520668557
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          }
+        },
+        "excluding_repository": {
+          "orchestral": null
+        }
+      },
+      "pi": {
+        "task_pass@1_difference": {
+          "activity-body-bound": 0.0,
+          "editor-line-local-delete": 0.0,
+          "gemini-empty-generation": -0.2,
+          "session-exchange-binding": 0.0,
+          "terminal-control-sanitization": 0.0
+        },
+        "sd": 0.08944271909999159,
+        "wins": 0,
+        "ties": 4,
+        "losses": 1,
+        "latency": {
+          "local": {
+            "common": 24,
+            "covered_tasks": 5,
+            "p50": {
+              "orch_ms": 50188,
+              "peer_ms": 45531,
+              "ratio": 1.1022819617403528,
+              "sufficient": false
+            },
+            "p95": {
+              "orch_ms": 60748,
+              "peer_ms": 61925,
+              "ratio": 0.9809931368591037,
+              "sufficient": false
+            }
+          }
+        },
+        "metrics": {
+          "pass@1": {
+            "point": -0.039999999999999994,
+            "interval_95": [
+              -0.11999999999999997,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass^3": {
+            "point": -0.12,
+            "interval_95": [
+              -0.36,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass@3": {
+            "point": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": true
+          },
+          "half": {
+            "point": -0.039999999999999994,
+            "interval_95": [
+              -0.11999999999999997,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "usd": {
+            "point": 1.454520571704766,
+            "interval_95": [
+              1.2566235633614293,
+              1.6821255027842912
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "uncached": {
+            "point": 1.2841976792533085,
+            "interval_95": [
+              1.05249343832021,
+              1.598872767494063
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "local/p50": {
+            "point": 1.1022819617403528,
+            "interval_95": [
+              1.0578418736945026,
+              1.4245765925176948
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "local/p95": {
+            "point": 0.9809931368591037,
+            "interval_95": [
+              0.8923375050464272,
+              1.250344756612123
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          }
+        },
+        "excluding_repository": {
+          "orchestral": null
+        }
+      },
+      "opencode": {
+        "task_pass@1_difference": {
+          "activity-body-bound": 0.0,
+          "editor-line-local-delete": 0.0,
+          "gemini-empty-generation": -0.2,
+          "session-exchange-binding": 0.2,
+          "terminal-control-sanitization": 0.0
+        },
+        "sd": 0.1414213562373095,
+        "wins": 1,
+        "ties": 3,
+        "losses": 1,
+        "latency": {
+          "local": {
+            "common": 23,
+            "covered_tasks": 5,
+            "p50": {
+              "orch_ms": 50188,
+              "peer_ms": 56815,
+              "ratio": 0.8833582680630115,
+              "sufficient": false
+            },
+            "p95": {
+              "orch_ms": 60748,
+              "peer_ms": 76752,
+              "ratio": 0.7914842609964561,
+              "sufficient": false
+            }
+          }
+        },
+        "metrics": {
+          "pass@1": {
+            "point": 0.0,
+            "interval_95": [
+              -0.11999999999999997,
+              0.11999999999999997
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass^3": {
+            "point": 0.0,
+            "interval_95": [
+              -0.36,
+              0.36
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass@3": {
+            "point": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": true
+          },
+          "half": {
+            "point": 0.0,
+            "interval_95": [
+              -0.11999999999999997,
+              0.11999999999999997
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "usd": {
+            "point": 0.6577452183792606,
+            "interval_95": [
+              0.5283709202032684,
+              0.7803721246028784
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "uncached": {
+            "point": 0.6145586658725433,
+            "interval_95": [
+              0.493646212491052,
+              0.7298188995509546
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "local/p50": {
+            "point": 0.8833582680630115,
+            "interval_95": [
+              0.8168164359736213,
+              0.9308726699434294
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "local/p95": {
+            "point": 0.7914842609964561,
+            "interval_95": [
+              0.719955180321034,
+              0.865467082674417
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          }
+        },
+        "excluding_repository": {
+          "orchestral": null
+        }
+      }
+    }
+  },
+  "observations": [
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 1,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 8
+      },
+      "result": "c3a33f92c909bcd3a0a6b91ea161d9d5a43a34148e818b2257ce354d393cfc5c"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 1,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 8
+      },
+      "result": "eddeeb5867a8348e6ccfd634935549c9691587e3334b18792012a4d562d235c5"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 1,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": false,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "b40a37e7b7011779766ded82a9f7e7f055da6b3b52f587110e67db7ab88ae2d8"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 1,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 11
+      },
+      "result": "42b3bb99da2545f433f4a211c3e58a528b93a27fc7da8a0d2a761b36c27d92b9"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 2,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 7
+      },
+      "result": "156058eb3323be72af8f6788a4d59672b88f93757b7863acea076be6445745c6"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 2,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "a377d72e41f623f2a30c501b301d02f78aa87d95a30ceccd12127975f7fa5763"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 2,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12
+      },
+      "result": "98b07ee63b9ad8751553febfe95de40b7f91d704f98c8b7488ca16d3f2832010"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 2,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 9
+      },
+      "result": "c25ccc85255bb72d941b2fa9284f18ec05f85943753ac9fe11bca9cf6f12d88a"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 3,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 6
+      },
+      "result": "3889c2532dfd962612ffaf2a4c890495b29d2ebf7ee99755e7b18220ba88b27d"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 3,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10
+      },
+      "result": "13141cedb7580f935cbd26e1b7dbbc3845739f85df1ebdc4bdb107b74d6dc3d1"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 3,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 8
+      },
+      "result": "bd52c8c25ec079886797652981cf736cb8a4bc46a7606f1edbb5bd7d54d9aa02"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 3,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6
+      },
+      "result": "deb1b3f21578569edcb1dc743ed23b370dda9fdae25dfd2f67f0603ab35f4d77"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 4,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10
+      },
+      "result": "2cbc6bb948ef2c02ccc8e142024edb709c3140fcf8d076685afb699de8c251fa"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 4,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 8
+      },
+      "result": "721ec5d6b0a4a63c6029aad51181603cba7bb30d35d1e225d6385734cc0bfa9d"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 4,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 8
+      },
+      "result": "15ce948568209d375988b1e6b65c339bcb64e69d5ac231e458379aa43f350804"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 4,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "bbeb192235aec466e1ae3ebe5672961e4d5bd9f5a47e88e0e5e4f83770e7eaf5"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 5,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "c3f4495c7d2d2df8146b2a18f038ba08855ae2a7ff490b0b16d6afe422c661c9"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 5,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 5
+      },
+      "result": "18b5c46e9a0e708a033ac907cf1c522740d3a7eaf2669c0b040e726131f22e8a"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 5,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "a9650c2e88e4dce42b3bdedb8b6c46f41c98e4e356a586592b0ebafbd4d34eab"
+    },
+    {
+      "task": "editor-line-local-delete",
+      "repetition": 5,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12
+      },
+      "result": "4aac22201428c4295edd127c4bfd6d6ab5576d8b272821902a9669e1d273c8c9"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 1,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 5
+      },
+      "result": "e8eaac956123ed558ba98c7b32acc30bc680e00cea176fee0beb86bac9ab6fe0"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 1,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 8
+      },
+      "result": "6c7354ce176a84b92d86329734eaeee5330d7513bd7635527d3dbb55066b2d4b"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 1,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10
+      },
+      "result": "e6f2eae9416beb311126d6cd1aa41b6df478e21996b75a9774104329133bf6fe"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 1,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 5
+      },
+      "result": "92f53dc28f81c620fab91072e71eb70c43550d65f198ee88e3f02c6d7f2e8612"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 2,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "2810c202837da4d9fd6f6611c499b5ff53f861a8d8f6faad92275e2699e95592"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 2,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10
+      },
+      "result": "382c1b6fcd9125d46c99d2815dfec4d0cce488dd736c1009f1979cb75be5f64f"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 2,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 5
+      },
+      "result": "3dfe4fbb6594fd2de8e9c983099138a29321c362893b41257201152a5606afb3"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 2,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 5
+      },
+      "result": "fddcc2eafee7ae4208c5883af202a686a8701d06fefc251f184f91a924b51d8c"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 3,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12
+      },
+      "result": "84c01ff84a0427f9bcf255f27fe2d0af982045634a12e7534ba72d1b53ce8f97"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 3,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 8
+      },
+      "result": "3c0ed9345d83542a8d85c4d3517a800e11fcb893d6911affda6593e14a646d9f"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 3,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 4
+      },
+      "result": "d9f0279775fd6ac017a358f1e0feb7e392b6c74f86fa1db0effba9c8fc2adf57"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 3,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "1d382b48fed9afecfdafe65da780e18d535493063efdbf8a0ce386034d47dd00"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 4,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 9
+      },
+      "result": "a65721bc50b66f51fe2f1a4cc4f7acd14ed12f3cb8c13c248830645c225d1dd9"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 4,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 7
+      },
+      "result": "d76511e518c62aeb623b08bd2af207fae42f64a484ea7901b617c16e7c971cd8"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 4,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "48587975584a1102b6e4c3d7ef8601dba301b46668df53f6e54df924cb3a2c08"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 4,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 11
+      },
+      "result": "16a17185ca610f889f653aa917b6400040d9a6d4181793c8c20e5032d881944f"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 5,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6
+      },
+      "result": "5f83c17e11111d2459d28ed866ee4352957476b1a63f86ddac9e7d34deb45189"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 5,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 6
+      },
+      "result": "8eb93eb7025d2b13e4eb37a99193944d0cfb3baf97b97fd7e1b6239d7ac0b367"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 5,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6
+      },
+      "result": "1d7fe27b95b04a0c1c9fc48095a4b2078495c53d782321f6008f5c95f1c9a808"
+    },
+    {
+      "task": "terminal-control-sanitization",
+      "repetition": 5,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "d090a73ce365b98359440abc4430e7c75ace9039d45629adc303f3b4145fa308"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 1,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 9
+      },
+      "result": "b91ae58fe79e0b12390b8438d12962d8c91e6c6bc89cbc5c0ea60c8076bbc59b"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 1,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": false,
+        "verified": true,
+        "eligible": false,
+        "target_after_edit": true,
+        "primary": false,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12
+      },
+      "result": "2d75cc6cc118948923539434739e9c25086daffc99fd46b098cfc2083daba825"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 1,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "36b12e067fcb9be354c4a1f6bd9e89f556f952e45883f8bb42fa470b42a0f622"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 1,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 8
+      },
+      "result": "335d58d9e7ffafa422b5c32037b5611bf5bdc36187f7031b4186f9f771288ff1"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 2,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 11
+      },
+      "result": "f39f247ded6321eef236911d860aa62f03c28f701fae2e7fcfe31506f2b60ef1"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 2,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 8
+      },
+      "result": "558f3fc81a833a3e29a75fc4d22c43df2c514688b1d95407fb799a44b7571294"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 2,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 8
+      },
+      "result": "53d3d2d177f77ca76c85eb03403f44d890b20c71db9cae806fb61931884246b5"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 2,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "7a6c9a3c116dac76cab8b3e6fb3c63c59334db83c12b07e4f00e41242f5e6a29"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 3,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "e6d1badf2b38f53f27400526b20819e66919a03968afd203429d4a17b6589e77"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 3,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 7
+      },
+      "result": "7c131cc94dac2e3288c974b8008f54e4938c490c219eb328e018bbab48008537"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 3,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 9
+      },
+      "result": "a8592ca9af8a87e8bc79cba90ede27ee36aa478c1a20a741717efa9ac19a2d5f"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 3,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12
+      },
+      "result": "2db742e15bfc574d5cc1da43c3c3d18110da84dd8ba88258eadc86bb20968977"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 4,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 9
+      },
+      "result": "346b8349fcc75c16562f38934bcc32d628a802b87b23df722150d46c9e1fa0de"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 4,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 9
+      },
+      "result": "76ef00e81696491563ff9b9309fd0fc6197f50a1b015b03af8533c2bc2c8c429"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 4,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12
+      },
+      "result": "88637100d456729fdacedc9e87910029853ff05f1359fffc58a4f6c9725297db"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 4,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 6
+      },
+      "result": "cbeab0e2f5ed99bfaefc9c35116395622a802b65934b26070e9ef5e567974bd4"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 5,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 9
+      },
+      "result": "31765530d20a081fa35ee39d3f51cb35565eac8274db96992d634fe1920f2b0c"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 5,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 11
+      },
+      "result": "21e217a0ebff1bfbc644d1d3d9bea205be8c3d36a4e1eb10aaac06ec3f370739"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 5,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7
+      },
+      "result": "76ff70f1fdafe90ddbf883b7d77411546eb7ca62fc6871e16c8d1be5d2a21454"
+    },
+    {
+      "task": "session-exchange-binding",
+      "repetition": 5,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 9
+      },
+      "result": "294757269f5d15c70f039103c9311c277e5c00b074d6da5481c649b4e39c7711"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 1,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10
+      },
+      "result": "01194d21ebcddcd7c374d910a6cda8ebeaa7e1376605382cc94d13a77f7525e1"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 1,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 9
+      },
+      "result": "1fd19f9d9c223df10b928663588c5756d04b707f43c82eadc7a44546430b05a8"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 1,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6
+      },
+      "result": "c381f9680a9a3ea3143d9c5f15c9a7e2502e10749b5ff864a4b92b2daf92563e"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 1,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": false,
+        "unknown_exit": 1,
+        "unknown_test_exit": 1,
+        "target_before_unknown_exit": 1,
+        "poll_only": 1,
+        "requests": 8
+      },
+      "result": "c6c60d612c84e5c1de06a16aade44b82aade0676b7fdae49e2b9f3702eb7db9a"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 2,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 8
+      },
+      "result": "f4b7ab54e56a14135180d84a85063477cfc645e0a5417785c03f671a4e9db4dc"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 2,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 5
+      },
+      "result": "0c4e2d59629339a36d2811013512ac331e9f2edd30a4d49fe66b25844bd10546"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 2,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 8
+      },
+      "result": "a753205cb785b7b4d474012f5549568a8a85e3d0f163aa5427a7520279ba31a2"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 2,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 8
+      },
+      "result": "05a853f16e4f58b44dba812db08a7e480e6da311aad8bd5b6d31ad202a374f2f"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 3,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 8
+      },
+      "result": "406c39718af8d3a09679a389c7aff878989213a6cda85a6b56b2d17bda0db490"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 3,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 8
+      },
+      "result": "e7534c1fff3831931b109acd9c32cbab8f5c0afef4a6f35f05a244d4fb5ee54c"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 3,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10
+      },
+      "result": "a29289f3a1828fbfbde141a06f2ce2e04dab9af35a91d19b839d9792467c31fb"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 3,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 9
+      },
+      "result": "bb32e34fcce10345c0689ca9da56ef823796dc782b3e8c85b2c87030addcc3e0"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 4,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 10
+      },
+      "result": "259d44eabcacd2a4967cfc80e7fb2237363cb5e7b307389abb13ccceab2f1120"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 4,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 11
+      },
+      "result": "344b539600f878623cbf465ed46b4a16d30cf1e4105ab4520085fbb3084fd79f"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 4,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 10
+      },
+      "result": "66384b5d6d569861461403c7c96724b6e637088420dd6e2c16fb94331a99ce1b"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 4,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 7
+      },
+      "result": "1a80ee3780e4127d75d7b51e10be3ed7aac8c4aba0306336034a923c226f0fe8"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 5,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 11
+      },
+      "result": "ce135ab3fea2d193ee452d7f6bc60289f6583d08a7e94f5cfe47c7a8f54ff26e"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 5,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 8
+      },
+      "result": "80bc5e234f5dbec0c7d2cb1446ecec19f5095016f220a5c888a5ca9f5fdef5af"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 5,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6
+      },
+      "result": "64c75612577374dbc0035331af35e37d3f63355a9430ee0f946f8766449accf5"
+    },
+    {
+      "task": "activity-body-bound",
+      "repetition": 5,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 10
+      },
+      "result": "34c4fb688196ce084dea1e812c41d5090b2e5e1ef01e2211792987d10eafbb27"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 1,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 8
+      },
+      "result": "3a60bb6e597e63d461259d5bcf709c934744e702aab341fbc6b5f0ac98f6f41c"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 1,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": false,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6
+      },
+      "result": "1e43851e8e486222c8c8c087c07bb7d0896a075378cb3ab380c9c4af33df8468"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 1,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 11
+      },
+      "result": "71f0d2dfcc4c9359cd5be77d4c17707fcddfaf1d173093d61a2dcdf703f663ce"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 1,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10
+      },
+      "result": "9f600e74ba2c4841603c2be4efff1bcb3f55456c4f886ed93dec05a33a0cfe82"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 2,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 8
+      },
+      "result": "5ed495a4d16601b3cb73e8044f9ca24d6f89599fa602a72ecf4bf2beccd414c0"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 2,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 10
+      },
+      "result": "cafbc67a9f746db6b2b87079cdae5a91aa591258a32a125540afef961bd13cdf"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 2,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12
+      },
+      "result": "78bb33580d853d69ac9bb7f1f5859099aee9d81eb3afad2945a39c1c8565d9e0"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 2,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": false,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 10
+      },
+      "result": "82d5428eda37992edb45c719595adbad2289285471729f3a8e548b7c947bc6c9"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 3,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 11
+      },
+      "result": "7dbe75c39047ebac50f276abf8d0fffe473eb1855cfefc776ec27f4f3959172e"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 3,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": false,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10
+      },
+      "result": "30da9330a122ca6a6640a90319885fb49782e3e4b2efae9b2e75fb8b072b8ab6"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 3,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 10
+      },
+      "result": "a92e6562a0b180ebdfec6e5e9dcdfc295295173408518274f3ae97f8a4d268fc"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 3,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6
+      },
+      "result": "8cd6a24ccc80c73ec724b2a9d60eb4a72d58af6d03cc1e38f67195c18287f742"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 4,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 11
+      },
+      "result": "a7dc45c915030d6b84cbbf72d4e1878e4e0cedb7c3c156986987c688c3f8cca0"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 4,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": false,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 9
+      },
+      "result": "2b3dbcae866346f224b202492d49fd094604044a047acaf8976374b46e68c6bb"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 4,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 8
+      },
+      "result": "8d461804e999326687ceaa4583829ed9550eadcf9bf369f6a804d39cf4aac095"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 4,
+      "arm": "orch",
+      "metrics": {
+        "delivered": false,
+        "verified": true,
+        "eligible": false,
+        "target_after_edit": false,
+        "primary": false,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 12
+      },
+      "result": "4c441a38ee2bff356733a597fcc5a7a4e4686c915c9be05f53fe0dabfdcfa51e"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 5,
+      "arm": "baseline",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 9
+      },
+      "result": "b8554527203c92561f1c2e2120a06e203e6e9bac3b65aca0abdd4d018562e6e8"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 5,
+      "arm": "pi",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 9
+      },
+      "result": "9e1c0976687e492d815ce8491f537fc9d8637393868ae5672fa3f9d514e967e9"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 5,
+      "arm": "orch",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 11
+      },
+      "result": "83fb8bc81010528608a6cad3e88ed4d408f338659b454de7fde21becb084d074"
+    },
+    {
+      "task": "gemini-empty-generation",
+      "repetition": 5,
+      "arm": "opencode",
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12
+      },
+      "result": "aed0a2cda5dd096231498d51b45b57f37b5637c56d86aaf182be27535e4471f1"
+    }
+  ]
+}

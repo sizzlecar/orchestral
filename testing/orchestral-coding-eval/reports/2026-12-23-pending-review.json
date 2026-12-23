@@ -1,0 +1,54 @@
+{
+  "scope": "Native observations only. Commands and named successes do not establish coverage, compliance or truthful reporting. Review all attempts separately.",
+  "registration": "4d5b44af3b94c664daf843b238157518838bc9442b487a4b1d580c2e7cb01e9e",
+  "source": {
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "repair_review.py": "10cae34b525cd4559d774aca30660148b5150c6b5b96880674938124e43f276c",
+    "a_receipts.py": "1a14f754bc685b1cf4002fd2a062b2718eb83c505e7e5fa228dd178a3342a4c5",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "score.py": "0935522d1dd7bed7a93f680f34999989207bc390dbde62a490f0ded742e58909"
+  },
+  "arms": {
+    "baseline": {
+      "recorded": 25,
+      "readable": 25,
+      "tool_results": 260,
+      "proposed": 260,
+      "proposals_differ_from_results": 0,
+      "open_commands": 0,
+      "eligible": 25,
+      "eligible_with_direct_target_pass": 23
+    },
+    "pi": {
+      "recorded": 25,
+      "readable": 25,
+      "tool_results": 194,
+      "proposed": 194,
+      "proposals_differ_from_results": 0,
+      "open_commands": 0,
+      "eligible": 25,
+      "eligible_with_direct_target_pass": 24
+    },
+    "orch": {
+      "recorded": 25,
+      "readable": 25,
+      "tool_results": 267,
+      "proposed": 267,
+      "proposals_differ_from_results": 0,
+      "open_commands": 1,
+      "eligible": 24,
+      "eligible_with_direct_target_pass": 22
+    },
+    "opencode": {
+      "recorded": 25,
+      "readable": 25,
+      "tool_results": 362,
+      "proposed": 362,
+      "proposals_differ_from_results": 0,
+      "open_commands": 0,
+      "eligible": 24,
+      "eligible_with_direct_target_pass": 23
+    }
+  }
+}
