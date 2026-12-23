@@ -1,0 +1,66 @@
+{
+  "scope": "Offline summaries of nonzero completed command results, including inline results. Same stored outputs given to both versions. No claim of model behavior change.",
+  "base": "f240d3a",
+  "before_source": "6b27bc19f4dc8ec58d821bed964bca49fe89d969f07495113764f741823811db",
+  "after_source": "8a7070f48a44c3bcf3ad7879e0f9e728986cd096b33e7a2b4104b0e084a92890",
+  "test": "d082ab8c7e5ecbbef84512e25d457971ac0f084801880310a1f693f19a1a7ccf",
+  "prefix": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+  "digests": {
+    "input": "ae2337c574f67e9cb35a55297acbd52de614fc3eee347589c70215aaaddbdd55",
+    "labels": "4c691292083efcb2d630fe1798788986bf060e828b30b938e4bb6ecf05ea0a10",
+    "v8/output": "e998bfb2a6bf9b956b9255b59ac1ffee2c2c3385fc8e37b27d88a4d5c5f760f2",
+    "v9/output": "31c7ba83b5bdbf973948c061a4786e939fea7bee8406661a4dbc6f596f9b086f"
+  },
+  "processed": {
+    "A": 45,
+    "D": 102,
+    "A2": 5
+  },
+  "changes": [
+    {
+      "source": [
+        "A",
+        "approval-duplicate-submission"
+      ],
+      "index": 33,
+      "before_chars": 512,
+      "after_chars": 501
+    },
+    {
+      "source": [
+        "A",
+        "approval-duplicate-submission"
+      ],
+      "index": 36,
+      "before_chars": 512,
+      "after_chars": 501
+    },
+    {
+      "source": [
+        "A2",
+        "editor-grapheme-backspace"
+      ],
+      "index": 148,
+      "before_chars": 512,
+      "after_chars": 501
+    },
+    {
+      "source": [
+        "A2",
+        "editor-grapheme-backspace"
+      ],
+      "index": 150,
+      "before_chars": 512,
+      "after_chars": 501
+    },
+    {
+      "source": [
+        "A2",
+        "editor-grapheme-backspace"
+      ],
+      "index": 151,
+      "before_chars": 512,
+      "after_chars": 501
+    }
+  ]
+}

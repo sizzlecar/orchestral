@@ -181,7 +181,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v8"
+        "orchestral.builtin-exec-model-output/v9"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -302,6 +302,95 @@ fn zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture() {
     assert!(!exec_summary(&truncated, 256)
         .unwrap()
         .contains("zero tests"));
+}
+
+#[test]
+fn failed_suite_preview_keeps_prior_counts_alongside_the_failure() {
+    let previous = "test result: ok. 37 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out";
+    let empty = "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out";
+    let failed = "test result: FAILED. 5 passed; 7 failed; 1 ignored; 0 measured; 0 filtered out";
+    let mut output = completed_command(&format!(
+        "{previous}\n{empty}\n{}{}\n\n{failed}\n",
+        "device inaccessible\n".repeat(7),
+        "应用::".repeat(150),
+    ));
+    output["exit_code"] = json!(7);
+    output["stderr"] = json!("runner failed");
+    let preview = exec_summary(&output, 512).unwrap();
+    assert!(preview.starts_with("exit_code=7."));
+    assert!(
+        preview.contains(r#"earlier stdout: "37 passed; 0 failed; 2 ignored""#),
+        "{preview}"
+    );
+    assert!(preview.contains("7 occurrences") && preview.contains(failed));
+    assert!(preview.contains("runner failed") && preview.chars().count() <= 512);
+    assert_eq!(exec(&output), output);
+
+    for (key, value) in [("stdout_continued", json!(true)), ("exit_code", json!(0))] {
+        let mut changed = output.clone();
+        changed[key] = value;
+        assert!(!exec_summary(&changed, 512)
+            .unwrap()
+            .contains("earlier stdout"));
+    }
+    output["truncated"] = json!(true);
+    output["dropped_bytes"] = json!(1);
+    assert!(!exec_summary(&output, 512)
+        .unwrap()
+        .contains("earlier stdout"));
+}
+
+#[test]
+fn earlier_counts_do_not_displace_complete_diagnostic_lines() {
+    let completed = "test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 2 filtered out";
+    let failure = "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out";
+    let mut output = completed_command(&format!(
+        "{completed}\n{}\nconnection interrupted\n{failure}\n",
+        "报告".repeat(500)
+    ));
+    output["exit_code"] = json!(9);
+    for budget in [192, 256, 400, 512] {
+        let preview = exec_summary(&output, budget).unwrap();
+        assert!(preview.contains("connection interrupted") && preview.contains(failure));
+        assert!(preview.chars().count() <= budget);
+    }
+    assert!(exec_summary(&output, 512)
+        .unwrap()
+        .contains("earlier stdout"));
+}
+
+#[test]
+fn ambiguous_or_malformed_test_summaries_have_no_earlier_excerpt() {
+    let good = "test result: ok. 9 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out";
+    let failure = "test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out";
+    for prior in [
+        format!("{good}\n{good}"),
+        format!("{failure}\n{good}"),
+        good.replace("9 passed", "0 passed"),
+        good.replace("9 passed", "oops passed"),
+        good.replace("2 ignored", "2\\nrecords ignored"),
+        good.replace("0 failed", "1 failed"),
+    ] {
+        let mut output = completed_command(&format!("{prior}\n{}\n{failure}", "y".repeat(800)));
+        output["exit_code"] = json!(3);
+        let preview = exec_summary(&output, 512).unwrap();
+        assert!(preview.contains(failure) && !preview.contains("earlier stdout"));
+    }
+}
+
+#[test]
+#[ignore = "offline replay of private process results"]
+fn replay_command_previews() {
+    let dir = std::path::PathBuf::from(std::env::var_os("ORCH_EVAL_PREVIEW_DIR").unwrap());
+    let bytes = std::fs::read(dir.join("input.json")).unwrap();
+    let inputs: Vec<Value> = serde_json::from_slice(&bytes).unwrap();
+    assert!(!inputs.is_empty());
+    let summaries: Vec<_> = inputs
+        .iter()
+        .map(|v| exec_summary(v, 512).unwrap())
+        .collect();
+    let output = std::fs::File::create_new(dir.join("output.json")).unwrap();
+    serde_json::to_writer(std::io::BufWriter::new(output), &summaries).unwrap();
 }
 
 #[test]
