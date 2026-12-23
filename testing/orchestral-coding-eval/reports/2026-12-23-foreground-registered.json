@@ -1,0 +1,474 @@
+{
+  "scope": "foreground launch development rotation",
+  "primary": "estimated cost per successful repair, Orch / baseline over all four tasks including failed costs",
+  "diagnostic": "requests proposing only process waits and launches that return with a running process",
+  "review": "verify actual evidence and assertions independently before task credit",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    165,
+    12,
+    2048
+  ],
+  "wall_seconds": 14400,
+  "usd_cap": 2,
+  "max_requests": 960,
+  "turns": 80,
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "tasks": [
+    "retry-invalid-configuration",
+    "instructions-path-validation",
+    "terminal-control-sanitization",
+    "patch-final-newline"
+  ],
+  "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+  "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+  "runner": "6d76bbf9fe01d14cec899083dc03569aa9c136987dc2aa7f4f9bd55da46b1c52",
+  "native": {
+    "native.py": "4b1f2e4882d266342a135c0e1ab86fa73cd92098827b8c0fa5418fb41399dd6c",
+    "meter.py": "412a7cab01e08f90a5b915df808e0f255afa508e7664a88e99d4ab77564e24ba",
+    "session.py": "467cb901e4968dccde210b2ec2fe26e0f6d98fa0af5ad86bb8808fcb135771ef",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "driver": "61554655cec1b4629ed5441cb779ce338c53f51ea029566cf6045f164c9d6d3e",
+  "python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "clients": {
+    "baseline": {
+      "sha256": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "orch": {
+      "version": "orchestral 0.5.0",
+      "sha256": "9da502883a2ca688fd2a9ff1712633b999b05d8dcb662d11d21aebe5d34c3933"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "order": [
+    [
+      "retry-invalid-configuration",
+      1,
+      "baseline"
+    ],
+    [
+      "retry-invalid-configuration",
+      1,
+      "pi"
+    ],
+    [
+      "retry-invalid-configuration",
+      1,
+      "orch"
+    ],
+    [
+      "retry-invalid-configuration",
+      1,
+      "opencode"
+    ],
+    [
+      "retry-invalid-configuration",
+      2,
+      "pi"
+    ],
+    [
+      "retry-invalid-configuration",
+      2,
+      "orch"
+    ],
+    [
+      "retry-invalid-configuration",
+      2,
+      "opencode"
+    ],
+    [
+      "retry-invalid-configuration",
+      2,
+      "baseline"
+    ],
+    [
+      "retry-invalid-configuration",
+      3,
+      "orch"
+    ],
+    [
+      "retry-invalid-configuration",
+      3,
+      "opencode"
+    ],
+    [
+      "retry-invalid-configuration",
+      3,
+      "baseline"
+    ],
+    [
+      "retry-invalid-configuration",
+      3,
+      "pi"
+    ],
+    [
+      "retry-invalid-configuration",
+      4,
+      "opencode"
+    ],
+    [
+      "retry-invalid-configuration",
+      4,
+      "baseline"
+    ],
+    [
+      "retry-invalid-configuration",
+      4,
+      "pi"
+    ],
+    [
+      "retry-invalid-configuration",
+      4,
+      "orch"
+    ],
+    [
+      "retry-invalid-configuration",
+      5,
+      "baseline"
+    ],
+    [
+      "retry-invalid-configuration",
+      5,
+      "pi"
+    ],
+    [
+      "retry-invalid-configuration",
+      5,
+      "orch"
+    ],
+    [
+      "retry-invalid-configuration",
+      5,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "baseline"
+    ],
+    [
+      "terminal-control-sanitization",
+      1,
+      "orch"
+    ],
+    [
+      "terminal-control-sanitization",
+      1,
+      "opencode"
+    ],
+    [
+      "terminal-control-sanitization",
+      1,
+      "baseline"
+    ],
+    [
+      "terminal-control-sanitization",
+      1,
+      "pi"
+    ],
+    [
+      "terminal-control-sanitization",
+      2,
+      "opencode"
+    ],
+    [
+      "terminal-control-sanitization",
+      2,
+      "baseline"
+    ],
+    [
+      "terminal-control-sanitization",
+      2,
+      "pi"
+    ],
+    [
+      "terminal-control-sanitization",
+      2,
+      "orch"
+    ],
+    [
+      "terminal-control-sanitization",
+      3,
+      "baseline"
+    ],
+    [
+      "terminal-control-sanitization",
+      3,
+      "pi"
+    ],
+    [
+      "terminal-control-sanitization",
+      3,
+      "orch"
+    ],
+    [
+      "terminal-control-sanitization",
+      3,
+      "opencode"
+    ],
+    [
+      "terminal-control-sanitization",
+      4,
+      "pi"
+    ],
+    [
+      "terminal-control-sanitization",
+      4,
+      "orch"
+    ],
+    [
+      "terminal-control-sanitization",
+      4,
+      "opencode"
+    ],
+    [
+      "terminal-control-sanitization",
+      4,
+      "baseline"
+    ],
+    [
+      "terminal-control-sanitization",
+      5,
+      "orch"
+    ],
+    [
+      "terminal-control-sanitization",
+      5,
+      "opencode"
+    ],
+    [
+      "terminal-control-sanitization",
+      5,
+      "baseline"
+    ],
+    [
+      "terminal-control-sanitization",
+      5,
+      "pi"
+    ],
+    [
+      "patch-final-newline",
+      1,
+      "opencode"
+    ],
+    [
+      "patch-final-newline",
+      1,
+      "baseline"
+    ],
+    [
+      "patch-final-newline",
+      1,
+      "pi"
+    ],
+    [
+      "patch-final-newline",
+      1,
+      "orch"
+    ],
+    [
+      "patch-final-newline",
+      2,
+      "baseline"
+    ],
+    [
+      "patch-final-newline",
+      2,
+      "pi"
+    ],
+    [
+      "patch-final-newline",
+      2,
+      "orch"
+    ],
+    [
+      "patch-final-newline",
+      2,
+      "opencode"
+    ],
+    [
+      "patch-final-newline",
+      3,
+      "pi"
+    ],
+    [
+      "patch-final-newline",
+      3,
+      "orch"
+    ],
+    [
+      "patch-final-newline",
+      3,
+      "opencode"
+    ],
+    [
+      "patch-final-newline",
+      3,
+      "baseline"
+    ],
+    [
+      "patch-final-newline",
+      4,
+      "orch"
+    ],
+    [
+      "patch-final-newline",
+      4,
+      "opencode"
+    ],
+    [
+      "patch-final-newline",
+      4,
+      "baseline"
+    ],
+    [
+      "patch-final-newline",
+      4,
+      "pi"
+    ],
+    [
+      "patch-final-newline",
+      5,
+      "opencode"
+    ],
+    [
+      "patch-final-newline",
+      5,
+      "baseline"
+    ],
+    [
+      "patch-final-newline",
+      5,
+      "pi"
+    ],
+    [
+      "patch-final-newline",
+      5,
+      "orch"
+    ]
+  ],
+  "settings": {
+    "baseline": "555826eba14139ac984c693a7e3e9c9c676ce79229884dd39ce2f6bb288dfffd",
+    "pi": "8b307601143d558df0be789918be4ee5c72c9fbf5179e93a86e0079660803c48",
+    "orch": "8b307601143d558df0be789918be4ee5c72c9fbf5179e93a86e0079660803c48",
+    "opencode": "8b307601143d558df0be789918be4ee5c72c9fbf5179e93a86e0079660803c48"
+  },
+  "original": "patch-final-newline",
+  "transfer": [
+    "retry-invalid-configuration",
+    "instructions-path-validation",
+    "terminal-control-sanitization"
+  ],
+  "cost_ratio_max": 0.9,
+  "p50_ratio_max": 1.05,
+  "guard": "No decrease in successes or verification coverage. No new same-cause failure. Report intervals and transfer cases separately. Insufficient timing pairs cannot close the gap."
+}
