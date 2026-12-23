@@ -36,6 +36,26 @@ pub(super) fn spawn_recovered_continuation(dispatch: RecoveryDispatch) {
             return;
         }
         match continuation {
+            GenericRecoveryContinuation::LimitReached {
+                response,
+                usage,
+                limit,
+                ..
+            } => {
+                let has_usage = usage.input_tokens.is_some() || usage.output_tokens.is_some();
+                emit_limit_reached(
+                    &inner,
+                    &request,
+                    response,
+                    has_usage.then_some(usage),
+                    seed.tool_call_count,
+                    AgentEventId::new(format!(
+                        "generic-{}-started",
+                        request.run.spec.run_id.as_str()
+                    )),
+                    limit,
+                );
+            }
             GenericRecoveryContinuation::ModelLoop { .. } => {
                 execute_model_run(ModelRunExecution {
                     inner,

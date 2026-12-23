@@ -630,7 +630,7 @@ mod context_planning_tests {
             &tools,
             3,
             1,
-            Some(Redraft::after("short")),
+            Some(OutputRecovery::after("short", 1)),
         );
         let model = mode.request(
             &request,
@@ -847,7 +847,7 @@ mod context_planning_tests {
                 &defs,
                 3,
                 2,
-                Some(Redraft::after("partial")),
+                Some(OutputRecovery::after("partial", 1)),
             );
             let retry = last.request(
                 &req,
@@ -954,7 +954,7 @@ mod context_planning_tests {
                 description: "Read".into(),
                 input_schema: serde_json::json!({"type":"object"}),
             }];
-            let redraft = Some(Redraft::after("incomplete"));
+            let redraft = Some(OutputRecovery::after("incomplete", 1));
             let tools = RoundTools::new(&provider.inner, &req, &definitions, 3, 1, redraft);
             assert!(tools.definitions.is_empty());
             let projection = project_model_context(

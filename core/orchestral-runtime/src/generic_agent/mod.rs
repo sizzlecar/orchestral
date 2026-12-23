@@ -393,6 +393,14 @@ struct GenericExecutionSeed {
 // durable-boundary fields behind unrelated heap payload types.
 #[allow(clippy::large_enum_variant)]
 enum GenericRecoveryContinuation {
+    LimitReached {
+        round: u64,
+        request_id: ModelRequestId,
+        request_digest: Digest,
+        response: String,
+        usage: ModelUsage,
+        limit: RunLimitKind,
+    },
     ModelLoop {
         restore_initial_input: bool,
     },

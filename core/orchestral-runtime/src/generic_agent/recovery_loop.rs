@@ -168,7 +168,8 @@ pub(super) fn stage_loop_recovery(
                 "command_id": pending.command_id,
             })));
         }
-        GenericRecoveryContinuation::Skill { .. }
+        GenericRecoveryContinuation::LimitReached { .. }
+        | GenericRecoveryContinuation::Skill { .. }
         | GenericRecoveryContinuation::Workflow { .. }
         | GenericRecoveryContinuation::WorkflowOutput { .. }
         | GenericRecoveryContinuation::Tool { .. }
@@ -281,6 +282,7 @@ pub(super) fn stage_loop_recovery(
             }
         }
         GenericRecoveryContinuation::ModelLoop { .. }
+        | GenericRecoveryContinuation::LimitReached { .. }
         | GenericRecoveryContinuation::Skill { .. }
         | GenericRecoveryContinuation::Workflow { .. }
         | GenericRecoveryContinuation::WorkflowOutput { .. }

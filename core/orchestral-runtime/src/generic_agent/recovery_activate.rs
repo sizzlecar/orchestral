@@ -27,7 +27,13 @@ pub(super) async fn activate_recovery(
     // or recovered Tool preparation. Its old anchor is part of that identity.
     match &continuation {
         GenericRecoveryContinuation::ModelLoop { .. } => {}
-        GenericRecoveryContinuation::Input {
+        GenericRecoveryContinuation::LimitReached {
+            round,
+            request_id,
+            request_digest,
+            ..
+        }
+        | GenericRecoveryContinuation::Input {
             round,
             request_id,
             request_digest,
@@ -83,26 +89,35 @@ pub(super) async fn activate_recovery(
             }
         }
     }
-    let current_tools = available_tools(
-        &inner,
-        &model_definitions,
-        approval_denied(&run.durable_events),
-    );
-    let initial_input = restore_initial_input.then(|| user_message.clone());
-    let model_messages = account_summary_usage(
-        project_model_messages(
+    let model_messages = if matches!(
+        continuation,
+        GenericRecoveryContinuation::LimitReached { .. }
+    ) {
+        // The original projection and usage were validated above. A terminal
+        // transition has no next request to project or compact.
+        Vec::new()
+    } else {
+        let current_tools = available_tools(
             &inner,
-            &request,
-            &current_tools,
-            run_skills.as_deref(),
-            initial_input,
-            None,
-            recovered_attempt_input_budget,
-        ),
-        &mut seed.total_usage,
-    )
-    .await
-    .map_err(session_context_recovery_error)?;
+            &model_definitions,
+            approval_denied(&run.durable_events),
+        );
+        let initial_input = restore_initial_input.then(|| user_message.clone());
+        account_summary_usage(
+            project_model_messages(
+                &inner,
+                &request,
+                &current_tools,
+                run_skills.as_deref(),
+                initial_input,
+                None,
+                recovered_attempt_input_budget,
+            ),
+            &mut seed.total_usage,
+        )
+        .await
+        .map_err(session_context_recovery_error)?
+    };
     let batch = match &continuation {
         GenericRecoveryContinuation::Input {
             round,

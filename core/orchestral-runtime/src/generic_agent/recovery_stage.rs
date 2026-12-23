@@ -55,11 +55,40 @@ pub(super) fn stage_observed_recovery(
             "observed model recovery requires complete Tool calls",
         ).with_details(serde_json::json!({"boundary":"model_attempt_observed","round":round,"request_id":request_id})));
     }
-    if redraft_pending(&stored, round).is_some() {
+    if pending_output_recovery(&stored, round, boundary.tool_call_count)
+        .is_some_and(OutputRecovery::text_only)
+    {
         return Err(AgentProtocolError::new(
             AgentProtocolErrorCode::Unsupported,
             "a text-only redraft cannot authorize a recovered Tool call",
         ));
+    }
+    // An observation is durable before live continuation checks. Reapply
+    // them before staging any action, including approvals and workflows.
+    let request = &stored.registration.request;
+    let mut usage = boundary.usage.clone();
+    if let Some(observed) = &observation.usage {
+        merge_usage(&mut usage, observed.clone());
+    }
+    let steps = inner
+        .config
+        .continuation
+        .effective_model_steps(request.run.spec.limits.max_model_steps);
+    if let Some(limit) = continuation_limit(&inner.config, request, &usage, round, steps) {
+        return stage_loop_recovery(
+            inner,
+            stored,
+            boundary,
+            recovery_events,
+            GenericRecoveryContinuation::LimitReached {
+                round,
+                request_id,
+                request_digest,
+                response: observation.response,
+                usage,
+                limit,
+            },
+        );
     }
     // A crash after observing the model can precede live preflight. A
     // denial in this very batch is recovered with its own request below.

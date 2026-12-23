@@ -2,21 +2,29 @@ use super::*;
 use crate::session_context::observed_prefix::ObservedPrefixAnchor;
 use std::borrow::Cow;
 
-/// A visible-length target, never a change to the provider or Run budget.
-/// The actual text length is observable even when a provider charges for
-/// reasoning and text together. Do not include the draft or opaque state.
+/// One fresh decision after a silent limit during active work, or a
+/// text-only final answer. Never carry the draft or opaque state forward.
 #[derive(Debug, Clone, Copy)]
-pub(super) struct Redraft {
-    target_chars: usize,
+pub(super) enum OutputRecovery {
+    Resume,
+    Redraft { target_chars: usize },
 }
 
-impl Redraft {
-    pub(super) fn after(text: &str) -> Self {
-        // Leave headroom for variation in non-visible usage. If almost no
-        // text was emitted, ask for a short answer rather than an empty one.
-        Self {
+impl OutputRecovery {
+    pub(super) fn after(text: &str, tool_call_count: u64) -> Self {
+        // Earlier sessions can provide evidence for a follow-up answer.
+        // They cannot by themselves reopen actions for this Run.
+        if text.is_empty() && tool_call_count > 0 {
+            return Self::Resume;
+        }
+        // Leave headroom for non-visible usage without changing the budget.
+        Self::Redraft {
             target_chars: (text.chars().count() / 2).max(160),
         }
+    }
+
+    pub(super) fn text_only(self) -> bool {
+        matches!(self, Self::Redraft { .. })
     }
 }
 
@@ -55,7 +63,7 @@ impl<'a> RoundTools<'a> {
         tools: &'a [ModelToolDefinition],
         round: u64,
         tool_call_count: u64,
-        redraft: Option<Redraft>,
+        recovery: Option<OutputRecovery>,
     ) -> Self {
         let limits = &request.run.spec.limits;
         // continuation_limit rejects a batch before dispatch on the last
@@ -65,10 +73,9 @@ impl<'a> RoundTools<'a> {
             .continuation
             .effective_model_steps(limits.max_model_steps)
             == Some(round);
-        let final_instruction = if let Some(redraft) = redraft {
+        let final_instruction = if let Some(OutputRecovery::Redraft { target_chars }) = recovery {
             Some(format!(
-                "The previous answer ran out of output space. Answer directly from the evidence already gathered. This is the last request. Give a concise standalone answer aiming for at most {} characters. Prioritize the requested deliverables and disclose any gaps. Omit preamble, repeated investigation and process narration. No tools.",
-                redraft.target_chars
+                "The previous answer ran out of output space. Answer directly from the evidence already gathered. This is the last request. Give a concise standalone answer aiming for at most {target_chars} characters. Prioritize the requested deliverables and disclose any gaps. Omit preamble, repeated investigation and process narration. No tools."
             ))
         } else if last_step && !tools.is_empty() {
             Some("This is the last model step. No further tools can run. Answer from the available evidence. Explicitly identify unfinished work, failed checks and anything unverified.".to_owned())
@@ -82,10 +89,15 @@ impl<'a> RoundTools<'a> {
                 .effective_tool_calls(limits.max_tool_calls)
                 .map(|cap| cap.saturating_sub(tool_call_count));
             let definitions = affordable_tools(tools, remaining);
+            let final_instruction = if !tools.is_empty() && definitions.is_empty() {
+                Some("No more tools can run within the tool call budget. Answer from the available evidence and identify unfinished work, failed checks and anything unverified.".to_owned())
+            } else if let Some(OutputRecovery::Resume) = recovery {
+                Some("The previous request hit the output limit before producing an answer or action. Use recorded results without repeating completed actions. Take the next necessary step or answer concisely.".to_owned())
+            } else {
+                None
+            };
             return Self {
-                final_instruction: (!tools.is_empty() && definitions.is_empty()).then(|| {
-                    "No more tools can run within the tool call budget. Answer from the available evidence and identify unfinished work, failed checks and anything unverified.".to_owned()
-                }),
+                final_instruction,
                 definitions,
                 suppressed: false,
             };
