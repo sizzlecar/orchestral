@@ -22,7 +22,7 @@ Place model and task flags after the subcommand. A profile selects both service 
 
 `-C` selects the workspace for project configuration and local history. Relative `--config` paths resolve from the invoking directory. For MCP registration, `--server-cwd` selects the server process directory.
 
-With `--verify`, the built-in Agent must run the exact command in the primary workspace after the last potentially mutating tool in this Run. Reading a file preserves the result. Other commands and writes can invalidate it. Wait for a terminal exit code of 0. An unverified one-shot task exits with a nonzero status and retains the partial reply. The option grants no additional permissions and never triggers a separate execution. Keep secrets out of the command and supply the same flag when resuming an unfinished Run.
+With `--verify`, the built-in Agent must run the exact command in the primary workspace after the last potentially mutating tool in this Run. Leave both `tty` and `stdin_open` off. A check started before an edit stays stale even if its final status arrives after the edit. Reading a file preserves the result. Other commands and writes can invalidate it. Wait for a terminal exit code of 0. An unverified one-shot task exits with a nonzero status and retains the partial reply. The option grants no additional permissions and never triggers a separate execution. Keep secrets out of the command and supply the same flag when resuming an unfinished Run.
 
 ### Your own OpenAI-compatible server
 

@@ -42,7 +42,10 @@ impl CommandVerification {
     }
 
     pub(super) fn instruction(&self) -> String {
-        let args = serde_json::json!({"cmd": self.command, "workdir": self.workdir});
+        let args = serde_json::json!({
+            "cmd": self.command, "workdir": self.workdir,
+            "tty": false, "stdin_open": false,
+        });
         format!(
             "Host verification required for this Run. After your last change or other command, \
              run exec_command non-interactively with these exact arguments: {args}. \
@@ -55,6 +58,7 @@ impl CommandVerification {
     fn matches(&self, args: &Value) -> bool {
         args["cmd"] == self.command
             && args["tty"] != true
+            && args["stdin_open"] != true
             && match args.get("workdir") {
                 None => self.allow_default_workdir,
                 Some(path) => path == &self.workdir || (self.allow_default_workdir && path == "."),
@@ -93,7 +97,7 @@ impl Evidence {
         Some(match self {
             Self::Passed => return None,
             Self::Missing => {
-                "verification_missing: run the exact verification command in the primary workspace"
+                "verification_missing: run the exact verification command in the primary workspace with tty and stdin_open off"
                     .into()
             }
             Self::Failed(code) => {
