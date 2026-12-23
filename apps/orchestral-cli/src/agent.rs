@@ -787,7 +787,12 @@ pub async fn run(mut options: AgentRunOptions) -> anyhow::Result<()> {
                 session_id, history.summary.title
             );
         }
-        let resumed = resume_unfinished(&client, history.as_ref()).await?;
+        let resumed = match &entry_mode {
+            EntryMode::Tui => resume_unfinished(&client, history.as_ref()).await?,
+            EntryMode::HeadlessPrompt(_) | EntryMode::HeadlessPipe => {
+                recover_unfinished(&client, history.as_ref()).await?
+            }
+        };
         let history = host.session_history.read(&session_id).await?;
         match entry_mode {
             EntryMode::HeadlessPrompt(input) => {
@@ -917,6 +922,19 @@ pub(crate) async fn resume_unfinished(
     client: &AgentClient,
     history: Option<&SessionHistory>,
 ) -> anyhow::Result<Option<orchestral_runtime::AgentRunHandle>> {
+    // The TUI renders settled runs from its refreshed transcript.
+    let Some(handle) = recover_unfinished(client, history).await? else {
+        return Ok(None);
+    };
+    Ok((!handle.inspect().await?.state.is_terminal()).then_some(handle))
+}
+
+// Retain the handle selected from the original history even if recovery
+// finishes before the headless caller has read its input.
+async fn recover_unfinished(
+    client: &AgentClient,
+    history: Option<&SessionHistory>,
+) -> anyhow::Result<Option<orchestral_runtime::AgentRunHandle>> {
     let Some(history) = history else {
         return Ok(None);
     };
@@ -936,11 +954,7 @@ pub(crate) async fn resume_unfinished(
     if !handle.inspect().await?.state.is_terminal() {
         tokio::task::yield_now().await;
     }
-    if !handle.inspect().await?.state.is_terminal() {
-        Ok(Some(handle))
-    } else {
-        Ok(None)
-    }
+    Ok(Some(handle))
 }
 
 /// Unknown models retain a conservative Host fallback, separately from a
@@ -2157,7 +2171,9 @@ async fn start_or_continue_turn(
 ) -> anyhow::Result<(orchestral_runtime::AgentRunHandle, Option<RequestId>)> {
     if let Some(handle) = resumed {
         let view = handle.inspect().await?;
-        if !view.state.is_terminal() {
+        let settled = if view.state.is_terminal() {
+            view.state
+        } else {
             let submitted_request = view
                 .pending_requests
                 .iter()
@@ -2183,24 +2199,31 @@ async fn start_or_continue_turn(
                     if !matches!(
                         ack.state,
                         CommandAckState::Rejected { .. } | CommandAckState::Unsupported { .. }
-                    ) || !client
-                        .controller()
-                        .wait_for_terminal(handle.run_id())
-                        .await?
-                        .state
-                        .is_terminal()
-                    {
+                    ) {
                         bail!(
                             "resumed Run did not accept the follow-up input: {:?}",
                             ack.state
                         );
                     }
+                    // Only a definitive refusal can allow a fresh Run.
+                    client
+                        .controller()
+                        .wait_for_terminal(handle.run_id())
+                        .await?
+                        .state
                 }
                 Err(error) => return Err(error.into()),
             }
-            // A recovered Run can finish while input is offered. Only an
-            // explicit rejection permits a new Run; an uncertain command
-            // result must never cause duplicate input.
+        };
+        // Report a recovery failure once, including when it races a rejected
+        // Steer. A later user invocation sees a settled Run in its history.
+        if matches!(
+            settled,
+            AgentRunState::Terminal {
+                terminal: AgentTerminalState::Failed { .. }
+            }
+        ) {
+            return Ok((handle, None));
         }
     }
     client
