@@ -1,0 +1,83 @@
+{
+  "scope": "A non-edit tool responses excluding pure polls. Split each user turn at first dedicated edit proposal. Compact UTF-8 JSON byte counts are not tokens. Other output includes everything except provider-reported reasoning. Root equality is exact. Removing poll charges from the ledger holds all other charges and outcomes fixed and is not a prediction.",
+  "driver": "18b15fa2bd2a46496af6a8f61889883f15f40bea456b5ccef18b8fb0aacad457",
+  "mix": "750266a02629d99714f365a311640720d3e1888297d84ed2fc969ea61c08677c",
+  "waits": "1f5b7ba7e20f640e411f65f6d1e3303b55c15325afe06a8914c0fb96b41e2d8d",
+  "arms": {
+    "orch": {
+      "before_edit": {
+        "requests": 214,
+        "calls": 385,
+        "reasoning": 18962,
+        "other_output": 22471,
+        "launches": 214,
+        "exact_root": 197,
+        "redundant_argument_bytes": 14976,
+        "argument_bytes": 52020,
+        "shell_calls": 214,
+        "shell_argument_bytes": 38111,
+        "implicit": 17,
+        "other_output_usd_per_success": 0.0001158298969072165
+      },
+      "after_edit": {
+        "requests": 236,
+        "calls": 416,
+        "reasoning": 19168,
+        "other_output": 30223,
+        "launches": 393,
+        "exact_root": 375,
+        "redundant_argument_bytes": 28508,
+        "argument_bytes": 75676,
+        "shell_calls": 393,
+        "shell_argument_bytes": 73807,
+        "implicit": 18,
+        "other_output_usd_per_success": 0.00015578865979381444
+      }
+    },
+    "pi": {
+      "before_edit": {
+        "requests": 219,
+        "calls": 327,
+        "reasoning": 13473,
+        "other_output": 14564,
+        "argument_bytes": 33206,
+        "shell_calls": 164,
+        "shell_argument_bytes": 20467,
+        "other_output_usd_per_success": 7.282e-05
+      },
+      "after_edit": {
+        "requests": 214,
+        "calls": 346,
+        "reasoning": 17220,
+        "other_output": 14364,
+        "argument_bytes": 32545,
+        "shell_calls": 339,
+        "shell_argument_bytes": 31967,
+        "other_output_usd_per_success": 7.182e-05
+      }
+    },
+    "opencode": {
+      "before_edit": {
+        "requests": 387,
+        "calls": 692,
+        "reasoning": 58079,
+        "other_output": 47378,
+        "argument_bytes": 135388,
+        "shell_calls": 119,
+        "shell_argument_bytes": 18581,
+        "other_output_usd_per_success": 0.00026321111111111115
+      },
+      "after_edit": {
+        "requests": 467,
+        "calls": 671,
+        "reasoning": 39330,
+        "other_output": 47697,
+        "argument_bytes": 142693,
+        "shell_calls": 370,
+        "shell_argument_bytes": 61494,
+        "other_output_usd_per_success": 0.00026498333333333337
+      }
+    }
+  },
+  "fixed_ledger_without_poll_charges_relative_to_pi": 1.144776120059253
+}
