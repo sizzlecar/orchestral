@@ -28,9 +28,9 @@ def lines(view):
     return result
 
 
-def replay(binary, root, queries):
+def replay(binary, root, queries, *, tool="text_search"):
     result = subprocess.check_output(
-        [binary, "--ignored", "--exact", "replay_text_search_projection", "--nocapture"],
+        [binary, "--ignored", "--exact", f"replay_{tool}_projection", "--nocapture"],
         env=dict(
             os.environ,
             ORCH_SEARCH_SNAPSHOT=str(root),

@@ -1,0 +1,199 @@
+{
+  "scope": "Public D09. All completed file searches before the first edit tool. Identical queries are repeated observations, not independent tasks. Offline path visibility only.",
+  "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "registration": "24d6677398fb4fffc65836c77176784d3103836715aa5ffb936076a98caa80a4",
+  "driver": "d4037d657bc73b71a996271995f50c0b82b6f0ed04c3ca79dc783951c947d87f",
+  "replay": "b538cff26c04ad4aa7d15bdeef2caa66584356f069d9d2e19390206a7e144481",
+  "binaries": {
+    "control": "aee1e84e16a83fffbe3f06508e13ba87d6568a211627e6f59492dc4583ff4965",
+    "candidate": "bc0c6620f528ec50ca7b3d744e6fb770714ee5901992de3612cd1c721a131ce6"
+  },
+  "batch_microseconds": {
+    "control": [
+      116363,
+      98985,
+      99269,
+      106741,
+      162686,
+      88378
+    ],
+    "candidate": [
+      130013,
+      117835,
+      131025,
+      131276,
+      141797,
+      141838
+    ]
+  },
+  "records": [
+    {
+      "repetition": 1,
+      "request": 1,
+      "query": "a818d048a8d759a9f99c5263da0de6f892634bc8f3dece1ad40fb4bf18bfcee1",
+      "reference": 530,
+      "control": {
+        "returned": 100,
+        "parents": 16,
+        "branches": 3,
+        "largest_branch": 83,
+        "target_package": 0,
+        "target_file": false,
+        "bytes": 4572
+      },
+      "candidate": {
+        "returned": 100,
+        "parents": 63,
+        "branches": 14,
+        "largest_branch": 9,
+        "target_package": 4,
+        "target_file": false,
+        "bytes": 4284
+      }
+    },
+    {
+      "repetition": 1,
+      "request": 3,
+      "query": "09168ef9a8ecebee7bd1f61564fc9b6e3c38d24eb998d63ababfcf977d5f9730",
+      "reference": 0,
+      "control": {
+        "returned": 0,
+        "parents": 0,
+        "branches": 0,
+        "largest_branch": 0,
+        "target_package": 0,
+        "target_file": false,
+        "bytes": 75
+      },
+      "candidate": {
+        "returned": 0,
+        "parents": 0,
+        "branches": 0,
+        "largest_branch": 0,
+        "target_package": 0,
+        "target_file": false,
+        "bytes": 75
+      }
+    },
+    {
+      "repetition": 2,
+      "request": 1,
+      "query": "a818d048a8d759a9f99c5263da0de6f892634bc8f3dece1ad40fb4bf18bfcee1",
+      "reference": 530,
+      "control": {
+        "returned": 100,
+        "parents": 16,
+        "branches": 3,
+        "largest_branch": 83,
+        "target_package": 0,
+        "target_file": false,
+        "bytes": 4572
+      },
+      "candidate": {
+        "returned": 100,
+        "parents": 63,
+        "branches": 14,
+        "largest_branch": 9,
+        "target_package": 4,
+        "target_file": false,
+        "bytes": 4284
+      }
+    },
+    {
+      "repetition": 2,
+      "request": 2,
+      "query": "f7689bc9e502f37944b99f46a1d0e6441a3ce93caad29a809f83debd45b4a8ab",
+      "reference": 7,
+      "control": {
+        "returned": 7,
+        "parents": 2,
+        "branches": 2,
+        "largest_branch": 6,
+        "target_package": 7,
+        "target_file": true,
+        "bytes": 417
+      },
+      "candidate": {
+        "returned": 7,
+        "parents": 2,
+        "branches": 2,
+        "largest_branch": 6,
+        "target_package": 7,
+        "target_file": true,
+        "bytes": 417
+      }
+    },
+    {
+      "repetition": 3,
+      "request": 1,
+      "query": "a818d048a8d759a9f99c5263da0de6f892634bc8f3dece1ad40fb4bf18bfcee1",
+      "reference": 530,
+      "control": {
+        "returned": 100,
+        "parents": 16,
+        "branches": 3,
+        "largest_branch": 83,
+        "target_package": 0,
+        "target_file": false,
+        "bytes": 4572
+      },
+      "candidate": {
+        "returned": 100,
+        "parents": 63,
+        "branches": 14,
+        "largest_branch": 9,
+        "target_package": 4,
+        "target_file": false,
+        "bytes": 4284
+      }
+    },
+    {
+      "repetition": 3,
+      "request": 2,
+      "query": "70f0fb6326d87efe85478692cd03422b831e7ed5732428aa5bdf84b6fcb79e94",
+      "reference": 10,
+      "control": {
+        "returned": 10,
+        "parents": 2,
+        "branches": 2,
+        "largest_branch": 9,
+        "target_package": 0,
+        "target_file": false,
+        "bytes": 594
+      },
+      "candidate": {
+        "returned": 10,
+        "parents": 2,
+        "branches": 2,
+        "largest_branch": 9,
+        "target_package": 0,
+        "target_file": false,
+        "bytes": 594
+      }
+    },
+    {
+      "repetition": 3,
+      "request": 2,
+      "query": "55690feeaae5f54bcdf128178a80e8334d191609dc5c8cd30f1796271e968563",
+      "reference": 8,
+      "control": {
+        "returned": 8,
+        "parents": 2,
+        "branches": 2,
+        "largest_branch": 6,
+        "target_package": 0,
+        "target_file": false,
+        "bytes": 508
+      },
+      "candidate": {
+        "returned": 8,
+        "parents": 2,
+        "branches": 2,
+        "largest_branch": 6,
+        "target_package": 0,
+        "target_file": false,
+        "bytes": 508
+      }
+    }
+  ]
+}
