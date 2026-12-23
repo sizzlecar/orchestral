@@ -630,8 +630,15 @@ fn pending_exit_before_first_answer_uses_the_live_session_in_a_mixed_batch() {
         .unwrap()
         .last()
         .unwrap();
-    assert_eq!(before["role"], "system");
-    let note = before["content"].as_str().unwrap();
+    assert_eq!(before["type"], "function_call_output");
+    let start = requests[1].body["input"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["type"] == "function_call_output" && p["call_id"] == "start")
+        .unwrap();
+    let envelope = tool_content::decode_tool_envelope(start["output"].as_str().unwrap());
+    let running = &envelope["result"];
     let poll = requests[2].body["input"]
         .as_array()
         .unwrap()
@@ -639,11 +646,9 @@ fn pending_exit_before_first_answer_uses_the_live_session_in_a_mixed_batch() {
         .find(|p| p["type"] == "function_call" && p["call_id"] == "poll")
         .unwrap();
     let args: Value = serde_json::from_str(poll["arguments"].as_str().unwrap()).unwrap();
-    assert!(note.contains(&format!(
-        "No exit observed for process session {}.",
-        args["session_id"]
-    )));
-    assert!(!note.contains("first suite passed"));
+    assert_eq!(running["session_id"], args["session_id"]);
+    assert!(running.get("exit_code").is_none());
+    assert!(running["next"].as_str().unwrap().contains("write_stdin"));
     let terminal = requests[2].body["input"]
         .as_array()
         .unwrap()
@@ -728,11 +733,14 @@ fn pending_exit_remains_visible_after_an_unrelated_exchange() {
             .unwrap()
     };
     assert_eq!(tail(1)["type"], "function_call_output");
-    assert_eq!(tail(2)["role"], "system");
+    assert_eq!(tail(2)["type"], "function_call_output");
+    assert_eq!(tail(2)["call_id"], "independent");
     assert_eq!(requests[2].body["tool_choice"], "auto");
-    let instruction = tail(2)["content"].as_str().unwrap();
-    assert!(instruction.contains("No exit observed for process session"));
-    assert!(!instruction.contains("first suite passed"));
+    let running = tool_content::decode_tool_envelope(tail(1)["output"].as_str().unwrap());
+    assert!(running["result"]["next"]
+        .as_str()
+        .unwrap()
+        .contains("write_stdin"));
     let terminal = tool_content::decode_tool_envelope(tail(3)["output"].as_str().unwrap());
     assert_eq!(terminal["result"]["exit_code"], 7);
     let records = session_records(&ws);
