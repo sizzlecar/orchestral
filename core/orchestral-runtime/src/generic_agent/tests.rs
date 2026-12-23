@@ -388,7 +388,7 @@ mod context_planning_tests {
         let replayed = replay_started_context(&provider.inner, &request, &[], None, 1)
             .await
             .unwrap();
-        assert_eq!(replayed, sent[0].messages);
+        assert_eq!(replayed, sent[0]);
         assert_eq!(
             before,
             journal
@@ -912,7 +912,7 @@ mod context_planning_tests {
             let replayed = replay_started_context(&provider.inner, &req, &defs, None, 1)
                 .await
                 .unwrap();
-            assert_eq!(replayed, sent[0].messages);
+            assert_eq!(replayed, sent[0]);
             assert_eq!(backend.0.lock().unwrap().len(), 1);
         }
     }

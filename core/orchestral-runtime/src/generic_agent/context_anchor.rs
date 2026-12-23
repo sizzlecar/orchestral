@@ -64,26 +64,31 @@ pub(super) async fn replay_started_context(
     tools: &[ModelToolDefinition],
     skills: Option<&SkillRuntime>,
     round: u64,
-) -> Result<Vec<ModelMessage>, SessionContextError> {
+) -> Result<ModelRequest, SessionContextError> {
     let stored = context_checkpoint(inner, request)?.ok_or_else(|| {
         SessionContextError::InvalidRequest("missing context checkpoint".to_owned())
     })?;
     let checkpoint = stored
         .validate()
         .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))?;
-    let (request_id, request_digest, max_output_tokens, trace) = stored
+    let (started, request_id, request_digest, max_output_tokens, trace) = stored
         .records
         .iter()
-        .find_map(|record| match &record.payload {
+        .enumerate()
+        .find_map(|(index, record)| match &record.payload {
             GenericCheckpointEvent::ModelAttemptStarted {
                 round: recorded,
                 request_id,
                 request_digest,
                 max_output_tokens,
                 context,
-            } if *recorded == round => {
-                Some((request_id, request_digest, *max_output_tokens, context))
-            }
+            } if *recorded == round => Some((
+                index,
+                request_id,
+                request_digest,
+                *max_output_tokens,
+                context,
+            )),
             _ => None,
         })
         .ok_or_else(|| {
@@ -136,7 +141,12 @@ pub(super) async fn replay_started_context(
         .ok_or_else(|| {
             SessionContextError::InvalidRequest("missing Tool budget boundary".to_owned())
         })?;
-    let tools = RoundTools::new(inner, request, tools, round, tool_call_count, redraft);
+    // A denial while handling this very attempt must not change its digest.
+    let restricted = stored.records[..started].iter().any(|record| {
+        matches!(&record.payload, GenericCheckpointEvent::ProviderEventsCommitted { events } if approval_denied(events))
+    });
+    let available = available_tools(inner, tools, restricted);
+    let tools = RoundTools::new(inner, request, &available, round, tool_call_count, redraft);
     let projection = project_model_context(
         inner,
         request,
@@ -176,5 +186,5 @@ pub(super) async fn replay_started_context(
             "recovered Started context or request digest differs from its durable trace".to_owned(),
         ));
     }
-    Ok(projection.messages)
+    Ok(rebuilt)
 }

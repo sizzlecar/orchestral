@@ -167,10 +167,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             .as_ref()
             .and_then(|recovery| recovery.output_budget_tokens)
             .map_or(output_reserve, |cap| output_reserve.min(cap));
+        let available = available_tools(&inner, &model_tools, run_restricted(&inner, &run_id));
         let round_tools = RoundTools::new(
             &inner,
             &request,
-            &model_tools,
+            &available,
             round,
             tool_call_count,
             redraft,

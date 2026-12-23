@@ -1,4 +1,5 @@
 use super::*;
+use std::borrow::Cow;
 
 pub(super) fn denied_outcome() -> ToolOutcome {
     ToolOutcome::Rejected {
@@ -26,23 +27,49 @@ pub(super) fn approval_denied(events: &[AgentEventDraft]) -> bool {
     })
 }
 
+pub(super) fn run_restricted(inner: &GenericInner, run_id: &RunId) -> bool {
+    inner
+        .state
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .runs
+        .get(run_id)
+        .is_none_or(|run| approval_denied(&run.durable_events))
+}
+
+fn allowed_after_denial(inner: &GenericInner, name: &str) -> bool {
+    match name {
+        REQUEST_INPUT_TOOL_NAME | SKILL_READ_TOOL_NAME => true,
+        WORKFLOW_TOOL_NAME => false,
+        _ => inner
+            .tools
+            .as_ref()
+            .is_some_and(|tools| tools.runtime.observation_only(name)),
+    }
+}
+
+pub(super) fn available_tools<'a>(
+    inner: &GenericInner,
+    tools: &'a [ModelToolDefinition],
+    restricted: bool,
+) -> Cow<'a, [ModelToolDefinition]> {
+    if !restricted {
+        return Cow::Borrowed(tools);
+    }
+    Cow::Owned(
+        tools
+            .iter()
+            .filter(|tool| allowed_after_denial(inner, &tool.name))
+            .cloned()
+            .collect(),
+    )
+}
+
 pub(super) fn restricted_batch<'a>(
     inner: &GenericInner,
-    names: impl Iterator<Item = &'a str>,
+    mut names: impl Iterator<Item = &'a str>,
 ) -> Option<AgentFailure> {
-    for name in names {
-        match name {
-            REQUEST_INPUT_TOOL_NAME | SKILL_READ_TOOL_NAME => continue,
-            WORKFLOW_TOOL_NAME => (),
-            _ if inner
-                .tools
-                .as_ref()
-                .is_some_and(|tools| tools.runtime.observation_only(name)) =>
-            {
-                continue
-            }
-            _ => (),
-        }
+    if names.any(|name| !allowed_after_denial(inner, name)) {
         return Some(agent_failure("run_restricted",
             "After Host denial, only read-only inspection is permitted in this Run. Report the limitation without attempting the denied operation again", false));
     }
@@ -56,14 +83,7 @@ pub(super) async fn preflight_calls(
     calls: &[(PendingModelToolCall, serde_json::Value)],
     skills_available: bool,
 ) -> Result<bool, AgentFailure> {
-    let restricted = inner
-        .state
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .runs
-        .get(run_id)
-        .is_none_or(|run| approval_denied(&run.durable_events));
-    if restricted {
+    if run_restricted(inner, run_id) {
         if let Some(failure) =
             restricted_batch(inner, calls.iter().map(|(call, _)| call.name.as_str()))
         {

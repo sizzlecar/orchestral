@@ -2244,12 +2244,16 @@ impl ModelBackend for ApprovalLoopModel {
         _cancellation: CancellationToken,
     ) -> Result<ModelStream, ModelError> {
         request.validate()?;
-        assert!(request.tools.iter().any(|tool| tool.name == "echo"));
+        let round = self.rounds.fetch_add(1, Ordering::SeqCst);
+        assert_eq!(
+            request.tools.iter().any(|tool| tool.name == "echo"),
+            round == 0 || self.expect_allowed,
+            "the model should only see effect tools until the Host denies approval"
+        );
         assert!(request
             .tools
             .iter()
             .any(|tool| tool.name == "orchestral_request_input"));
-        let round = self.rounds.fetch_add(1, Ordering::SeqCst);
         let request_id = request.request_id;
         // After restart and denial, attempt the same tool under a new
         // call identity. The durable decision must still prevent dispatch.

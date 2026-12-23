@@ -69,8 +69,13 @@ Run 设置累计 input/output token 或 cost 上限时，Generic Agent 不调用
 group 必须来自同一 Run 的完整、可压缩工具交换或其摘要。展开原始来源时沿向后引用去重，
 不会把旧记录再次计入模型上下文。用户修正、Skill、安全事实，以及范围外
 仍有效片段的逻辑位置都不能被跨越。合并前的历史游标仍重放原有上下文；提交和重启回放采用
-相同检查。投影与未确认退出状态提醒通过
-`context_projection_contract = source-positioned-summary+pending-exit/v7` 绑定。
+相同检查。投影、未确认退出状态提醒和审批后的工具可见性通过
+`context_projection_contract = source-positioned-summary+pending-exit+denial/v8` 绑定。
+
+当 Host 在当前 Run 拒绝审批后，后续模型请求只保留原本可用的只读观察工具、请求输入和
+读取 Skill。工具列表与派发前检查共用同一判定。模型仍提交受限操作时，整个批次不执行。
+拒绝状态只取自持久化的审批决议，工具文本不能改变它。重放历史请求只看该次请求开始前的
+决议，避免用后来的拒绝改变旧请求的工具列表、预算和摘要。新 Run 按自身授权开始。
 
 Generic Agent 在后端支持末尾系统指令、内置命令及轮询工具仍可用时，可对尚未取得退出状态
 的非交互命令提醒一次。仅查看当前 Run 回放游标内最后两条相邻的工具交换。前一条内联结果
