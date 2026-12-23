@@ -1,0 +1,147 @@
+{
+  "scope": "First exact missing match in each rejected D batch. No change is expected in any file.",
+  "source": "b5d78f0fe82f6a75b24463f531afef8b56a5a28262252bf6744c2e892b488f69",
+  "driver": "369cd8dad2ad1146c7fe650352c1946c5eea41d3cdecb1152a443d04f993cc36",
+  "reconstruction": "e34f4a09c50839e154a51803b5cf3e26e09bb9fd9e2e01e0b0e2e3ea90f7de4e",
+  "inputs": "6fdf567bbe871d7d72ca3178ecd413133af392e602742a3a1e8dfa302b9adf87",
+  "batches": [
+    {
+      "task": "D10",
+      "repeat": 2,
+      "turn": 1,
+      "request": 26,
+      "patch": "b514821a62655a5ba31cab8b39c67e697122336a01720c26471a82e684e8a8d3",
+      "inputs": [
+        "99585bb7c415504ea4db63bd6475d7c46013193d15fc60d15fe4574c09b8f1f3"
+      ],
+      "expected": null,
+      "hunk": 2
+    },
+    {
+      "task": "D10",
+      "repeat": 5,
+      "turn": 1,
+      "request": 7,
+      "patch": "6a8af3b109c4b8afc63f566daa9fe5da1b83633e4449498eb2ae4c287c7d9ea7",
+      "inputs": [
+        "6ed71bb7f91b4c395b18a1b85ba633cec04bd924a175e8c3eb767f7841f0a394"
+      ],
+      "expected": null,
+      "hunk": 1
+    },
+    {
+      "task": "D17",
+      "repeat": 2,
+      "turn": 1,
+      "request": 22,
+      "patch": "d2f357eddfddf53dda4bd9b287f8b0e2becc289982fb7a1508f1c72bb2c728f6",
+      "inputs": [
+        "154bad98f626c9f5ee452df9b66aa36ffb77ff32a650d2e6099bcbb560c03a92"
+      ],
+      "expected": null,
+      "hunk": 1
+    },
+    {
+      "task": "D17",
+      "repeat": 2,
+      "turn": 1,
+      "request": 34,
+      "patch": "7b4d4defecdbb02cd93d8be3374c4b8bdec61e9ec4e9fbc666ba06df98037376",
+      "inputs": [
+        "700f5af1bc0136147792616c7ba0fdab24a05fead57cf59344f73b6d702ee7cc",
+        "2dc077ec28ecd54cb20b3320bd486be2400a591fc78e13dfc8d5269b197e41a4",
+        "e1320e5da0f4103faccc4146f7e9081a3ea3b5deca9049d23a7218ee6da319bf",
+        "6a50c82f211eec3087b832a5290b96fc42136c109b4c2a41813618c914f5a4e2"
+      ],
+      "expected": null,
+      "hunk": 1
+    },
+    {
+      "task": "D17",
+      "repeat": 4,
+      "turn": 1,
+      "request": 17,
+      "patch": "b9ab28485de3a3c72e45508538ba3af2a18ff9e137a3337a315d1fbbd725a042",
+      "inputs": [
+        "69067a12e21415e13584a967475a67233cb107fc3afd72a13245bdd6a9ff7597",
+        "e2a8401e838274a31d50efd269508d448c31d0ff824662b055ea17c0993f6017"
+      ],
+      "expected": null,
+      "hunk": 1
+    },
+    {
+      "task": "D18",
+      "repeat": 3,
+      "turn": 1,
+      "request": 14,
+      "patch": "de1cd0175a4a45c95db5e2fee55ac955c091fb178052df38389445d459427eaa",
+      "inputs": [
+        "5ee2eac433e291904be6e132906752d0c964a6086f2ffadffa94c39b8c115abf",
+        "6d38070f77adab05f17499444818bf215e5919eb5760bacdad25f35b79520c96"
+      ],
+      "expected": null,
+      "hunk": 1
+    },
+    {
+      "task": "D18",
+      "repeat": 4,
+      "turn": 1,
+      "request": 18,
+      "patch": "3fd990bfe31f826571314a736370a33aea168c7555315ecc85eb4487b73fa434",
+      "inputs": [
+        "7036cbd4a7fe174110da50951f793f144be6ef79f1b94bdb746bc94fca947784"
+      ],
+      "expected": null,
+      "hunk": 2
+    },
+    {
+      "task": "D18",
+      "repeat": 4,
+      "turn": 1,
+      "request": 24,
+      "patch": "de2bf395af4134df5bba4126aa6b4475835d6f281864153574b7a8edcf007ad5",
+      "inputs": [
+        "6d38070f77adab05f17499444818bf215e5919eb5760bacdad25f35b79520c96",
+        "5ee2eac433e291904be6e132906752d0c964a6086f2ffadffa94c39b8c115abf"
+      ],
+      "expected": null,
+      "hunk": 1
+    },
+    {
+      "task": "D19",
+      "repeat": 5,
+      "turn": 2,
+      "request": 31,
+      "patch": "7773c3d8d9eb92e42c39de16604475c3b441b9aba6261679f685da35b9c304d6",
+      "inputs": [
+        "273773519df7d4bcab91ef7de8fad260c2209f1c3451b1a1a0d4215c86eb62dd"
+      ],
+      "expected": null,
+      "hunk": 3
+    },
+    {
+      "task": "D20",
+      "repeat": 1,
+      "turn": 1,
+      "request": 14,
+      "patch": "5a1e8e236a1eadac3ea8077cb84484d35eae0130d600172eaf8eeba1df262aac",
+      "inputs": [
+        "3d24a59a4aad15e675ee00ea274e735682f0433f89a2430bb17a05e32bdc92c7"
+      ],
+      "expected": null,
+      "hunk": 2
+    },
+    {
+      "task": "D20",
+      "repeat": 1,
+      "turn": 2,
+      "request": 30,
+      "patch": "06fc2d1a1cfc250adf622e208375b63e379b9e57da736d83bf03e0cf1d577b51",
+      "inputs": [
+        "d15d18db969e37f8f7ca3bd838a8388e1e0da7445815f67d63e7c840a006274b"
+      ],
+      "expected": null,
+      "hunk": 2
+    }
+  ]
+}

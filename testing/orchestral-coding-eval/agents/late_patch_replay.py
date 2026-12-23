@@ -84,14 +84,14 @@ def checkpoint_file(root, folder, changes, key):
     return text
 
 
-def long_cases(root, folder, actions, order, result):
+def long_cases(root, folder, actions, order, result, *, select=rejected):
     rows = calls_in_order(folder / "meter/turn-1.jsonl")
     name, rep, _ = order
     observations = snapshots(
         rows, actions, interrupted=not delivered(folder, practice.TASKS[name], result)
     )
     for index, action in enumerate(actions):
-        if not rejected(action):
+        if not select(action):
             continue
         before = observations[max(n for n in observations if n <= index)]
         after = observations[min(n for n in observations if n > index)]
@@ -108,14 +108,14 @@ def text_at(root, changes, key):
     return changes[key]["text"]
 
 
-def multi_cases(root, folder, actions, order, turn):
+def multi_cases(root, folder, actions, order, turn, *, select=rejected):
     name, rep, _ = order
     previous = delta(folder / f"turn-{turn - 1}") if turn > 1 else {}
     final = delta(folder / f"turn-{turn}")
-    keys = {k for a in actions if rejected(a) for k in parts(a.args["patch"])}
+    keys = {k for a in actions if select(a) for k in parts(a.args["patch"])}
     current = {k: text_at(root, previous, k) for k in sorted(keys)}
     for action in actions:
-        if rejected(action):
+        if select(action):
             yield example(action, current, name, rep, turn)
         if action.error:
             continue
