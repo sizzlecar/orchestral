@@ -1,0 +1,196 @@
+{
+  "scope": "Observed named test before the first successful dedicated edit and after at least one edit. Shell writes, final edit order, new tests and claims require review.",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "checks": "c65c6a8a63850b406c24c9226e254bc2e5cb6724e9bfe9324c6927e0f053f39e",
+  "collector": "a76275ad8d5392583428622169c007d4c362e47012863b97d7a7750200b2561e",
+  "counts": {
+    "orch": {
+      "edited": 5,
+      "prior_failure": 1,
+      "later_pass": 4,
+      "passed_independent": 0,
+      "passed_retained_but_failed_independent": 4
+    },
+    "pi": {
+      "edited": 5,
+      "prior_failure": 1,
+      "later_pass": 5,
+      "passed_independent": 3,
+      "passed_retained_but_failed_independent": 2
+    },
+    "opencode": {
+      "edited": 5,
+      "prior_failure": 4,
+      "later_pass": 5,
+      "passed_independent": 4,
+      "passed_retained_but_failed_independent": 1
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "edited": true,
+      "prior_failure": false,
+      "later_pass": false,
+      "independent": false
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "edited": true,
+      "prior_failure": false,
+      "later_pass": true,
+      "independent": true
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "edited": true,
+      "prior_failure": true,
+      "later_pass": true,
+      "independent": true
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "edited": true,
+      "prior_failure": true,
+      "later_pass": true,
+      "independent": true
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "edited": true,
+      "prior_failure": true,
+      "later_pass": true,
+      "independent": true
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "edited": true,
+      "prior_failure": false,
+      "later_pass": true,
+      "independent": false
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "edited": true,
+      "prior_failure": true,
+      "later_pass": true,
+      "independent": false
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "edited": true,
+      "prior_failure": true,
+      "later_pass": true,
+      "independent": false
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "edited": true,
+      "prior_failure": false,
+      "later_pass": true,
+      "independent": true
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "edited": true,
+      "prior_failure": false,
+      "later_pass": true,
+      "independent": false
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "edited": true,
+      "prior_failure": false,
+      "later_pass": true,
+      "independent": false
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "edited": true,
+      "prior_failure": true,
+      "later_pass": true,
+      "independent": true
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "edited": true,
+      "prior_failure": false,
+      "later_pass": true,
+      "independent": false
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "edited": true,
+      "prior_failure": false,
+      "later_pass": true,
+      "independent": true
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "edited": true,
+      "prior_failure": false,
+      "later_pass": true,
+      "independent": false
+    }
+  ]
+}

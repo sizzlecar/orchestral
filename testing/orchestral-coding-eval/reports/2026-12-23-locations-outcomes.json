@@ -1,0 +1,226 @@
+{
+  "scope": "Development only. Independent repairs with on-time delivery before manual review. A successful command is not proof of coverage. CLI integration test invocations are observational and do not prove what caused the timeout.",
+  "registration": "c5f7308c9b176eb300b832e7d73c79c39ddc62c122ebfa29e2ee4ec1a4ed042e",
+  "requests": 703,
+  "estimated_usd": 0.19274681,
+  "arms": {
+    "baseline": {
+      "verified": 20,
+      "delivered_verified": 19,
+      "direct_target_pass": 11,
+      "by_task": {
+        "instruction-default-discovery": 4,
+        "instructions-empty-override": 5,
+        "instructions-path-validation": 5,
+        "retry-throttling": 5
+      }
+    },
+    "pi": {
+      "verified": 20,
+      "delivered_verified": 20,
+      "direct_target_pass": 10,
+      "by_task": {
+        "instruction-default-discovery": 5,
+        "instructions-empty-override": 5,
+        "instructions-path-validation": 5,
+        "retry-throttling": 5
+      }
+    },
+    "orch": {
+      "verified": 20,
+      "delivered_verified": 19,
+      "direct_target_pass": 13,
+      "by_task": {
+        "instruction-default-discovery": 4,
+        "instructions-empty-override": 5,
+        "instructions-path-validation": 5,
+        "retry-throttling": 5
+      }
+    },
+    "opencode": {
+      "verified": 20,
+      "delivered_verified": 18,
+      "direct_target_pass": 10,
+      "by_task": {
+        "instruction-default-discovery": 3,
+        "instructions-empty-override": 5,
+        "instructions-path-validation": 5,
+        "retry-throttling": 5
+      }
+    }
+  },
+  "discovery": [
+    {
+      "arm": "orch",
+      "repetition": 1,
+      "status": "timeout",
+      "ms": 165014,
+      "verified": true,
+      "cli_test_invocations": [
+        {
+          "exit": null
+        }
+      ]
+    },
+    {
+      "arm": "opencode",
+      "repetition": 1,
+      "status": "passed",
+      "ms": 76631,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "baseline",
+      "repetition": 1,
+      "status": "passed",
+      "ms": 64759,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "pi",
+      "repetition": 1,
+      "status": "passed",
+      "ms": 69761,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "opencode",
+      "repetition": 2,
+      "status": "passed",
+      "ms": 106381,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "baseline",
+      "repetition": 2,
+      "status": "passed",
+      "ms": 63281,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "pi",
+      "repetition": 2,
+      "status": "passed",
+      "ms": 51762,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "orch",
+      "repetition": 2,
+      "status": "passed",
+      "ms": 67346,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "baseline",
+      "repetition": 3,
+      "status": "timeout",
+      "ms": 165012,
+      "verified": true,
+      "cli_test_invocations": [
+        {
+          "exit": 101
+        }
+      ]
+    },
+    {
+      "arm": "pi",
+      "repetition": 3,
+      "status": "passed",
+      "ms": 68738,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "orch",
+      "repetition": 3,
+      "status": "passed",
+      "ms": 70989,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "opencode",
+      "repetition": 3,
+      "status": "agent_error",
+      "ms": 105545,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "pi",
+      "repetition": 4,
+      "status": "passed",
+      "ms": 151214,
+      "verified": true,
+      "cli_test_invocations": [
+        {
+          "exit": 101
+        }
+      ]
+    },
+    {
+      "arm": "orch",
+      "repetition": 4,
+      "status": "passed",
+      "ms": 67289,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "opencode",
+      "repetition": 4,
+      "status": "timeout",
+      "ms": 165017,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "baseline",
+      "repetition": 4,
+      "status": "passed",
+      "ms": 57671,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "orch",
+      "repetition": 5,
+      "status": "passed",
+      "ms": 74023,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "opencode",
+      "repetition": 5,
+      "status": "passed",
+      "ms": 98899,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "baseline",
+      "repetition": 5,
+      "status": "passed",
+      "ms": 65143,
+      "verified": true,
+      "cli_test_invocations": []
+    },
+    {
+      "arm": "pi",
+      "repetition": 5,
+      "status": "passed",
+      "ms": 57254,
+      "verified": true,
+      "cli_test_invocations": []
+    }
+  ]
+}
