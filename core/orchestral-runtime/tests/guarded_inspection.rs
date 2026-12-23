@@ -416,6 +416,92 @@ async fn file_search_is_gitignore_aware_stable_and_explicitly_partial_at_limits(
 }
 
 #[tokio::test]
+async fn partial_globs_show_different_branches_and_parents_inside_the_requested_directory() {
+    let workspace = temp_workspace("glob-sample");
+    let scope = workspace.join("packages");
+    for dir in ["a/one", "a/two", "a/three", "b", "z", "ignored", "target"] {
+        fs::create_dir_all(scope.join(dir)).unwrap();
+        fs::write(scope.join(dir).join("first.rs"), "").unwrap();
+    }
+    fs::write(workspace.join(".gitignore"), "ignored/\n").unwrap();
+    fs::write(workspace.join("outside.rs"), "").unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(workspace.join("outside.rs"), scope.join("alias.rs")).unwrap();
+    for i in 0..16 {
+        fs::write(
+            scope.join(format!("a/one/other-{i:02}-long-filename.rs")),
+            "",
+        )
+        .unwrap();
+    }
+    for (limit, bytes, reason) in [
+        (3, 8192, "result_limit"),
+        (5, 8192, "result_limit"),
+        (21, 4608, "output_limit"),
+        (21, 8192, ""),
+    ] {
+        let policy = bounds(&workspace, bytes);
+        let runtime = new_runtime(policy.clone());
+        runtime
+            .register(
+                guarded_file_search_descriptor(ToolRestriction {
+                    bounds: policy.clone(),
+                }),
+                Arc::new(GuardedFileSearchExecutor::new(&workspace).unwrap()),
+            )
+            .unwrap();
+        let mut previous = None;
+        for call in ["sample", "repeat"] {
+            let page = completed(
+                invoke(
+                    &runtime,
+                    policy.clone(),
+                    call,
+                    "orchestral/file_search/v1",
+                    json!({"pattern":"**/*.rs", "path":"packages", "limit":limit}),
+                )
+                .await,
+            );
+            let paths: Vec<_> = page["matches"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_str().unwrap())
+                .collect();
+            assert!(paths.windows(2).all(|p| p[0] < p[1]));
+            assert!(
+                paths.contains(&"packages/b/first.rs") && paths.contains(&"packages/z/first.rs"),
+                "{paths:?}"
+            );
+            assert_eq!(
+                paths
+                    .iter()
+                    .filter(|path| path.ends_with("/first.rs"))
+                    .count(),
+                limit.min(5)
+            );
+            assert_eq!(page["stats"]["scanned_bytes"], 0);
+            assert!(serde_json::to_vec(&page).unwrap().len() <= bytes as usize);
+            if reason.is_empty() {
+                assert_eq!(page["completeness"], "complete");
+                assert_eq!(paths.len(), limit);
+            } else {
+                assert_eq!(page["partial_reasons"], json!([reason]));
+                if reason == "output_limit" {
+                    assert!(paths.len() < limit);
+                } else {
+                    assert_eq!(paths.len(), limit);
+                }
+            }
+            if let Some(last) = previous.replace(page.clone()) {
+                assert_eq!(last, page);
+            }
+        }
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn search_ignore_resolution_never_reads_rules_above_the_workspace() {
     let parent = temp_workspace("search-ignore-boundary");
     fs::write(parent.join(".gitignore"), "*\n").unwrap();
@@ -472,9 +558,27 @@ async fn search_ignore_resolution_never_reads_rules_above_the_workspace() {
 #[tokio::test]
 #[ignore = "Requires a disposable local search snapshot and recorded arguments"]
 async fn replay_text_search_projection() {
+    replay_search_projection("orchestral/text_search/v1").await;
+}
+
+#[tokio::test]
+#[ignore = "Requires a disposable local search snapshot and recorded arguments"]
+async fn replay_file_search_projection() {
+    replay_search_projection("orchestral/file_search/v1").await;
+}
+
+async fn replay_search_projection(tool_id: &str) {
     let workspace = fs::canonicalize(std::env::var_os("ORCH_SEARCH_SNAPSHOT").unwrap()).unwrap();
     let policy = bounds(&workspace, 512 * 1024);
     let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_file_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedFileSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
     runtime
         .register(
             guarded_text_search_descriptor(ToolRestriction {
@@ -489,7 +593,7 @@ async fn replay_text_search_projection() {
         let invocation = ToolInvocation {
             run_id: RunId::new("inspection-run"),
             call_id: ToolCallId::new(format!("replay-{index}")),
-            tool_id: ToolId::new("orchestral/text_search/v1"),
+            tool_id: ToolId::new(tool_id),
             arguments,
         };
         let started = std::time::Instant::now();

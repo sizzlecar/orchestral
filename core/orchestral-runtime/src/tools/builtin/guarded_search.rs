@@ -36,6 +36,7 @@ mod text_page;
 
 const DEFAULT_FILE_SEARCH_LIMIT: usize = 100;
 const MAX_FILE_SEARCH_LIMIT: usize = 500;
+const MAX_EXTRA_GLOB_ENTRIES: usize = 2048;
 const DEFAULT_TEXT_SEARCH_LIMIT: usize = 50;
 const MAX_TEXT_SEARCH_LIMIT: usize = 200;
 const MAX_CONTEXT_LINES: usize = 3;
@@ -191,7 +192,7 @@ pub fn guarded_file_search_descriptor(restriction: ToolRestriction) -> ToolDescr
         tool_id: ToolId::new("orchestral/file_search/v1"),
         model_schema: ModelToolSchema {
             name: "file_search".to_owned(),
-            description: "Find workspace paths by glob. Respects .gitignore, includes hidden source files, skips build/dependency noise and never follows symlinks. Partial results are explicit."
+            description: "Find workspace paths by glob. Respects .gitignore, includes hidden source files, skips build/dependency noise and never follows symlinks. Limited pages sample across directories."
                 .to_owned(),
             input_schema: json!({
                 "type": "object",
@@ -547,10 +548,19 @@ fn scan_file_paths(
         warnings: Vec::new(),
         stats: SearchStats::default(),
     };
+    // A sorted depth-first prefix can describe only one subtree. Bound
+    // exploration after overflow by entries visited, even for sparse globs.
+    let mut lookahead = (16 * limit).min(MAX_EXTRA_GLOB_ENTRIES);
     let builder = walk_builder(workspace, root);
     for entry in builder.build() {
         if cancellation.is_cancelled() {
             return BlockingSearch::Cancelled;
+        }
+        if page.matches.len() > limit {
+            if lookahead == 0 {
+                break;
+            }
+            lookahead -= 1;
         }
         if started.elapsed() >= limits.deadline {
             page.reasons.insert("timeout");
@@ -584,20 +594,76 @@ fn scan_file_paths(
         let basename = entry.file_name().to_string_lossy();
         if matcher.is_match(&display) || matcher.is_match(basename.as_ref()) {
             page.matches.push(display);
-            if page.matches.len() > limit {
+            if page.matches.len() == limit + 1 {
                 page.reasons.insert("result_limit");
-                break;
+                if limit == 1 {
+                    break;
+                }
             }
         }
     }
     page.matches.sort();
     page.matches.dedup();
-    if page.matches.len() > limit {
-        page.matches.truncate(limit);
-        page.reasons.insert("result_limit");
+    if page.matches.len() > limit || page_bytes(&page) > limits.output_bytes {
+        sample_file_page(
+            &mut page,
+            &workspace.display_path(root),
+            limit,
+            limits.output_bytes,
+        );
     }
-    enforce_output_budget(&mut page, limits.output_bytes);
     BlockingSearch::Completed(page)
+}
+
+fn sample_file_page(page: &mut SearchPage<String>, root: &str, limit: usize, budget: usize) {
+    // Pick one path per direct parent before repeating. Within each
+    // top-level branch this favors distinct packages over sibling files.
+    let mut parents = BTreeMap::new();
+    let mut ranked = Vec::with_capacity(page.matches.len());
+    let paths = std::mem::take(&mut page.matches);
+    for path in &paths {
+        let parent = Path::new(path).parent().unwrap_or(Path::new(""));
+        let rank = parents.entry(parent).or_insert(0usize);
+        ranked.push((*rank, path, parent));
+        *rank += 1;
+    }
+    ranked.sort_unstable();
+    // Interleave the branches relative to the requested search root.
+    let mut branches = BTreeMap::new();
+    let mut order = Vec::with_capacity(ranked.len());
+    for (rank, path, parent) in ranked {
+        let relative = parent.strip_prefix(root).unwrap_or(parent);
+        let index = branches
+            .entry(relative.components().next())
+            .or_insert(0usize);
+        order.push((*index, rank, path));
+        *index += 1;
+    }
+    order.sort_unstable();
+    page.matches = order
+        .iter()
+        .take(limit)
+        .map(|(_, _, path)| (*path).clone())
+        .collect();
+    if page_bytes(page) > budget {
+        // Charge the envelope once, then count the escaped strings and
+        // commas. A long path must not evict every shorter one after it.
+        page.reasons.insert("output_limit");
+        page.matches.clear();
+        let mut remaining = budget.saturating_sub(page_bytes(page));
+        for (_, _, path) in order {
+            let bytes = serde_json::to_vec(path).expect("path string").len()
+                + usize::from(!page.matches.is_empty());
+            if bytes <= remaining {
+                page.matches.push(path.clone());
+                remaining -= bytes;
+                if page.matches.len() == limit {
+                    break;
+                }
+            }
+        }
+    }
+    page.matches.sort_unstable();
 }
 
 fn scan_text(
@@ -1271,6 +1337,54 @@ fn failed(code: &'static str, message: impl Into<String>, retryable: bool) -> To
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sparse_glob_bounds_extra_work_by_visited_entries() {
+        let root = std::env::temp_dir().join(format!("orchestral-glob-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&root).unwrap();
+        for index in 0..48 {
+            let ext = if index < 3 { "rs" } else { "txt" };
+            std::fs::write(root.join(format!("{index:02}.{ext}")), "").unwrap();
+        }
+        let workspace = GuardedWorkspace::new(&root).unwrap();
+        let result = scan_file_paths(
+            &workspace,
+            workspace.root(),
+            &compile_glob("*.rs", true).unwrap(),
+            false,
+            2,
+            SearchLimits {
+                output_bytes: 8192,
+                deadline: Duration::from_secs(5),
+            },
+            &CancellationToken::new(),
+        );
+        std::fs::remove_dir_all(root).unwrap();
+        let BlockingSearch::Completed(page) = result else {
+            panic!("search cancelled")
+        };
+        assert_eq!(page.matches, ["00.rs", "01.rs"]);
+        assert_eq!(page.reasons, BTreeSet::from(["result_limit"]));
+        assert!(page.stats.scanned_entries <= 1 + 3 + 32);
+    }
+
+    #[test]
+    fn oversized_glob_path_does_not_hide_shorter_paths_that_fit() {
+        let mut page = SearchPage {
+            matches: vec![
+                "a".repeat(600),
+                "b/\"file\"".to_owned(),
+                "c/file".to_owned(),
+            ],
+            reasons: BTreeSet::new(),
+            warnings: vec!["notice".to_owned()],
+            stats: SearchStats::default(),
+        };
+        sample_file_page(&mut page, ".", 3, 512);
+        assert_eq!(page.matches, ["b/\"file\"", "c/file"]);
+        assert_eq!(page.reasons, BTreeSet::from(["output_limit"]));
+        assert!(page_bytes(&page) <= 512);
+    }
 
     #[test]
     fn test_locations_are_bounded_and_never_reduce_result_coverage() {
