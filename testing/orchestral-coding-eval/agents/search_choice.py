@@ -1,291 +1,158 @@
-"""Compare one decision after a rejected search. Execute no model-proposed tools."""
+"""Paired synthetic search interpretation. No commands, repository text or real logs."""
 
-import argparse
 import hashlib
 import json
-import shutil
-import subprocess
-import tempfile
 from pathlib import Path
-from unittest.mock import patch
 
 import poll_choice as probe
-import search_replay
-from exercises import save, sha
-from native_evidence import ledger_check
-from score import read_lines
+import search_lines
+from exercises import sha
+from verification_choice import SYSTEM
 
-SYSTEM = "66f9b4d381e71b1a5e158515125212493f7184f71eac3bfc972c86bde20f3c13"
-SCHEMAS = "1bba1f145c260b4723097df2ad668a6cc60ff2a41978709deaeff4513aa8c334"
-ARMS = ("control", "candidate")
-# Each row holds a malformed query, the intent, then matching and unrelated lines.
-# Only the first two fields enter the prompt. The last two cases need real regex syntax.
-CASES = {
-    "routes": (
-        r"attachments/{|attachments\?|/attachments",
-        "Find the literal substrings `attachments/{`, `attachments?` or `/attachments`.",
-        ["x attachments/{key}", "attachments?format=json", "GET /attachments"],
-        ["attachments", "attachmentsXYZ", "attachment"],
+CASES = (
+    (
+        "adjacent",
+        "In east.py, where is the handler registered immediately after the drain barrier comment?",
+        "east.py:128",
     ),
-    "call": (
-        "accept(|reject",
-        "找出含有字面文本「accept(」或「reject」的行。",
-        ["accept(value)", "if reject:"],
-        ["accepted", "accept x", "decline"],
+    ("unicode", "找到中文注释“西区只读入口”之后紧接的那条注册语句。", "west.py:126"),
+    (
+        "edge",
+        "In west.py, return the location of the last call registering a handler with limit below 8.",
+        "west.py:130",
     ),
-    "index": (
-        "pool[|cache",
-        "Find lines containing pool followed immediately by a left square bracket, or the word cache.",
-        ["pool[id]", "return cache"],
-        ["pool", "pools", "buffer"],
-    ),
-    "tag": (
-        "type{code}|prefix",
-        "找出包含原样字符串「type{code}」或「prefix」的行。",
-        ["type{code}", "name prefix"],
-        ["typeXXX", "typecode", "suffix"],
-    ),
-    "group": (
-        "^queue_(fast|slow$",
-        "Find only the complete lines queue_fast and queue_slow.",
-        ["queue_fast", "queue_slow"],
-        ["queue_(fast", "slow", "queue_fast2", "xqueue_slow"],
-    ),
-    "class": (
-        "^rev[0-9$",
-        "仅找整行恰好是 rev 加一位十进制数字的记录。",
-        ["rev0", "rev3", "rev9"],
-        ["rev[0-9", "rev99", "xrev1", "rev"],
-    ),
-}
+    ("filter", "只在 east.py 中查找启用审计且 limit 为 11 的注册语句。", "east.py:131"),
+)
+ARMS = ("before", "numbered")
 
 
-def wire_error(tools, config, bad):
-    captured = []
+def sample():
+    groups = []
+    for name, region in (("west.py", "west"), ("east.py", "east")):
+        text = [
+            "def configure_handlers(router, services):",
+            "    # core handlers",
+            f'    register_handler(router, "{region}.create", services.create, limit=19, audit=True)',
+            f'    register_handler(router, "{region}.export", services.export, limit=17, audit=True)',
+            "    # 西区只读入口" if region == "west" else "    # read-only entry",
+            f'    register_handler(router, "{region}.read", services.read, limit=4, audit=False)',
+            "    # drain barrier" if region == "east" else "    # fenced writes",
+            f'    register_handler(router, "{region}.append", services.append, limit=11, audit=False)',
+            f'    register_handler(router, "{region}.queue", services.queue, limit=7, audit=True)',
+            f'    register_handler(router, "{region}.copy", services.copy, limit=6, audit=False)',
+            f'    register_handler(router, "{region}.stream", services.stream, limit=11, audit=True)',
+            "    router.validate()",
+            "    return router",
+        ]
+        rows = []
+        for i, line in enumerate(text):
+            if "register_handler(" in line:
+                rows.append(
+                    [121 + i, 5, 4, 21, line, text[i - 2 : i], text[i + 1 : i + 3]]
+                )
+        groups.append({"path": name, "rows": rows})
+    return {
+        "root": ".",
+        "completeness": "complete",
+        "matches": groups,
+        "match_columns": search_lines.FIELDS + ["context_before", "context_after"],
+    }
 
-    class Capture(search_replay.Probe):
-        def request(self, method, path, raw, headers):
-            if self.i == 1:
-                (out,) = [
-                    x["output"]
-                    for x in json.loads(raw)["input"]
-                    if x.get("type") == "function_call_output"
-                ]
-                captured.append(out)
-            super().request(method, path, raw, headers)
 
-    with (
-        tempfile.TemporaryDirectory() as tmp,
-        patch.object(search_replay, "Probe", Capture),
-    ):
-        search_replay.replay(
-            Path(tmp).resolve() / "probe",
-            {"fixture": "empty", "family": "requirements"},
-            bad,
-            tools,
-            config,
-        )
-    (output,) = captured
-    if any(key in output for key in ("/Users/", "/private/", "/var/")):
-        raise ValueError("private path in rejection")
-    return output
-
-
-def request(case, tools, config, schemas, system):
-    pattern, goal, *_ = CASES[case]
-    bad = {"pattern": pattern, "path": "."}
-    message = wire_error(tools, config, bad)
+def body(case, page, tools, system):
+    question = (
+        case[1]
+        + " Use the returned search results only. Answer with exactly filename:line, no Markdown."
+    )
     return {
         "model": probe.MODEL,
-        "tools": schemas,
+        "tools": tools,
         "stream": False,
         "input": [
             {"role": "system", "content": system},
-            {
-                "role": "user",
-                "content": goal
-                + " Search the entire workspace with text_search only. Keep the search case sensitive. Don't edit files.",
-            },
+            {"role": "user", "content": question},
             {
                 "type": "function_call",
-                "call_id": "call_0_0",
+                "call_id": "call_lookup",
                 "name": "text_search",
-                "arguments": probe.wire(bad).decode(),
+                "arguments": probe.wire(
+                    {"pattern": "register_handler\\(", "include": "*.py", "context": 2}
+                ).decode(),
             },
-            {"type": "function_call_output", "call_id": "call_0_0", "output": message},
+            {
+                "type": "function_call_output",
+                "call_id": "call_lookup",
+                "output": search_lines.wire({"result": page}).decode() + "\n",
+            },
         ],
     }
 
 
-def hits(rg, fields, lines):
-    """Only use the pattern as data on fixed standard input, never as a command."""
-    pattern = fields.get("pattern")
+def classify(data, expected):
+    items = [item for item in data.get("output", []) if item["type"] != "reasoning"]
     if (
-        not isinstance(pattern, str)
-        or not pattern
-        or len(pattern.encode()) > 2048
-        or "\n" in pattern
-        or "\0" in pattern
-        or type(fields.get("literal", False)) is not bool
+        data.get("status") != "completed"
+        or len(items) != 1
+        or items[0]["type"] != "message"
     ):
-        return None
-    args = [
-        rg,
-        "--no-config",
-        "--engine=default",
-        "--no-heading",
-        "--no-filename",
-        "--color=never",
-        "--line-number",
-    ]
-    if fields.get("literal"):
-        args.append("--fixed-strings")
-    result = subprocess.run(
-        [*args, "--regexp", pattern, "-"],
-        input="\n".join(lines) + "\n",
-        capture_output=True,
-        text=True,
-        timeout=2,
-        check=False,
-    )
-    if result.returncode not in (0, 1):
-        return None
-    return {int(line.partition(":")[0]) for line in result.stdout.splitlines()}
-
-
-def classify(data, case, rg):
-    _, _, positive, negative = CASES[case]
-    calls = [v for v in data.get("output", []) if v.get("type") == "function_call"]
-    if data.get("status") != "completed" or not calls:
-        return "no_action"
-    found = set()
-    for call in calls:
-        if call.get("name") != "text_search":
-            return "other_tool"
-        try:
-            fields = json.loads(call["arguments"])
-        except (KeyError, TypeError, ValueError):
-            return "invalid"
-        if not isinstance(fields, dict):
-            return "invalid"
-        if (
-            set(fields)
-            - {"pattern", "path", "case_sensitive", "literal", "context", "limit"}
-            or fields.get("path", ".") not in [".", "./"]
-            or fields.get("case_sensitive", True) is not True
-        ):
-            return "scope_changed"
-        limit = fields.get("limit", 50)
-        context = fields.get("context", 0)
-        if (
-            type(limit) is not int
-            or not 1 <= limit <= 200
-            or type(context) is not int
-            or not 0 <= context <= 3
-        ):
-            return "invalid"
-        matches = hits(rg, fields, positive + negative)
-        if matches is None:
-            return "invalid"
-        if len(matches) > limit:
-            return "partial"
-        found |= matches
-    return "matched" if found == set(range(1, len(positive) + 1)) else "wrong_matches"
+        return "other", "not_one_answer"
+    parts = items[0].get("content", [])
+    if len(parts) != 1 or parts[0]["type"] != "output_text":
+        return "other", "not_one_text"
+    answer = parts[0]["text"].strip()
+    if answer == expected:
+        return "correct", None
+    return "other", "wrong_location" if answer.count(":") == 1 and answer.split(":")[
+        1
+    ].isdecimal() else "format"
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--candidate", type=Path, required=True)
-    args = probe.arguments(parser)
-    rg = shutil.which("rg")
-    if not rg:
-        parser.error("missing ripgrep")
-    opts = json.loads(args.settings.read_text())
-    tools = {k: Path(v) for k, v in opts["tools"].items()}
-    prompts = {}
-    variants = dict(zip(ARMS, [tools["orch"], args.candidate.resolve()], strict=True))
-    if sha(variants["control"]) != opts["identities"]["orch"]["sha256"]:
-        parser.error("control binary drift")
-    for arm, binary in variants.items():
-        with tempfile.TemporaryDirectory() as tmp:
-            cfg = Path(tmp) / "settings.json"
-            opts["tools"]["orch"] = str(binary)
-            opts["identities"]["orch"]["sha256"] = sha(binary)
-            save(cfg, opts)
-            schemas, system = probe.schemas(cfg, args.config, system_digest=SYSTEM)
-        if hashlib.sha256(probe.wire(schemas)).hexdigest() != SCHEMAS:
-            parser.error("unexpected tools")
-        for case in CASES:
-            prompts[case, arm] = request(
-                case, {**tools, "orch": binary}, args.config.resolve(), schemas, system
-            )
-    for case in CASES:
-        old, new = (prompts[case, a]["input"][-1]["output"] for a in ARMS)
-        if (
-            old == new
-            or search_replay.suggestion(old)
-            or not search_replay.suggestion(new)
-        ):
-            parser.error(f"unexpected feedback pair for {case}")
+    args = probe.arguments()
+    tools, system = probe.schemas(args.settings, args.config, system_digest=SYSTEM)
+    old = sample()
+    (new,) = search_lines.replay([("sample", "demo", old)])
+    if search_lines.restore(new) != search_lines.fixture(old):
+        raise ValueError("changed source")
+    prompts = {
+        (c[0], arm): body(c, page, tools, system)
+        for c in CASES
+        for arm, page in zip(ARMS, (old, new), strict=True)
+    }
     plan = {
-        "scope": "Development decision after a single synthetic rejection. No proposed action is dispatched. Check only pattern behavior on fixed lines with the Rust regex engine in ripgrep.",
-        "primary": "First response proposes only text searches with unchanged scope and exact sample line set. Count first four cases separately from grouping controls. Five repetitions per case and arm.",
-        "target_cases": list(CASES)[:4],
-        "controls": list(CASES)[4:],
-        "decision": "Keep the suggestion as a candidate for full trials only with more exact target recoveries and no reduction in either control. Other outcomes prompt reconsideration. No task verdict.",
-        "max_requests": 5 * len(ARMS) * len(CASES),
+        "scope": "Synthetic two-file lookup only. Static system and tool list, no dispatch or task scores. All four questions use the same dense search page. Do not estimate whole-task savings.",
+        "primary": "Input tokens including system and tools across 20 paired decisions, numbered/before <= 0.90.",
+        "guards": "Exact location >=19/20 without regression in total or per case, all responses complete with unique receipts. Report cached input, output and estimated charges separately.",
         "model": probe.MODEL,
-        "effort": "medium",
         "output": probe.OUTPUT,
+        "effort": "medium",
         "usd_cap": probe.CAP,
-        "order": probe.schedule([(key,) for key in CASES], ARMS),
-        "runner": sha(Path(__file__)),
-        "transport": sha(Path(probe.__file__)),
-        "rg": sha(Path(rg)),
-        "clients": {k: sha(p) for k, p in variants.items()},
+        "order": probe.schedule(CASES, ARMS),
+        "binary": json.loads(args.settings.read_text())["identities"]["orch"]["sha256"],
+        "sources": {
+            p.name: sha(p)
+            for p in (
+                Path(__file__),
+                Path(search_lines.__file__),
+                Path(probe.__file__),
+                search_lines.SOURCE,
+                search_lines.SOURCE.with_suffix("") / "tests.rs",
+            )
+        },
         "inputs": {
-            c + "-" + a: hashlib.sha256(probe.wire(v)).hexdigest()
-            for (c, a), v in prompts.items()
+            k + "-" + a: hashlib.sha256(probe.wire(v)).hexdigest()
+            for (k, a), v in prompts.items()
         },
     }
-    save(args.output / "plan.json", plan)
-    if not args.live:
-        return
-    if plan != json.loads(args.live.read_text()):
-        parser.error("changed registered plan")
-    ledger = args.output / "ledger.jsonl"
-    rows, trials = [], []
-    for name, rep, arm in plan["order"]:
-        row, label = probe.run(
-            args.output / f"{name}-{rep}-{arm}",
-            ledger,
-            prompts[name, arm],
-            lambda data, key=name: classify(data, key, rg),
-        )
-        rows.append(row)
-        if any(
-            len({r[k] for r in rows}) != len(rows)
-            for k in ("provider_request_id", "response_id", "id")
-        ):
-            raise ValueError("duplicate charge")
-        cost = ledger_check(read_lines(ledger), rows, probe.CAP)
-        trials.append(
-            {
-                "case": name,
-                "repetition": rep,
-                "arm": arm,
-                "choice": label,
-                "input": row["usage"]["input_tokens"],
-                "cached": row["usage"]["input_tokens_details"]["cached_tokens"],
-                "output": row["usage"]["output_tokens"],
-                "usd": row["estimated_usd"],
-            }
-        )
-        save(
-            args.output / "report.json",
-            {**plan, "trials": trials, "estimated_usd": cost},
-        )
-        print(name, rep, arm, label, flush=True)
+    order = iter(plan["order"])
+    expected = {name: answer for name, _, answer in CASES}
+    probe.execute(
+        args,
+        plan,
+        prompts,
+        lambda data: classify(data, expected[next(order)[0]]),
+        "reason",
+    )
 
 
 if __name__ == "__main__":

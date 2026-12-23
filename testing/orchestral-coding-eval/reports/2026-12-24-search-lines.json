@@ -1,0 +1,40 @@
+{
+  "scope": "Public A and D grouped text search model views. Reconstruct fields and windows. Apply the preceding runtime's wide partial page format to both sides. Compact UTF-8 JSON bytes, not cost, tokens, model understanding or task scores. Ungrouped pages and errors excluded.",
+  "driver": "7d811cfce4f2b941c80db30a2c8fc18ac6206f925531bf3971bf4165a20b7fd9",
+  "projection": "08fa120e98a76727118e526d4bfa98f9d2346867022521ef4313f963c51e2739",
+  "replay": "292f9cf7e7238381f1b65917a448d613c71935a24d6bf5f1619a34c1591ec188",
+  "mix": "750266a02629d99714f365a311640720d3e1888297d84ed2fc969ea61c08677c",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "stats": {
+    "A": {
+      "turns": 110,
+      "calls": 61,
+      "excluded_errors": 0,
+      "excluded_ungrouped": 5,
+      "grouped": 56,
+      "hits": 1183,
+      "before": 267301,
+      "after": 239773,
+      "changed": 10,
+      "changed_before": 98031,
+      "changed_after": 70503,
+      "prior_wide": 2,
+      "changed_tasks": 6
+    },
+    "D": {
+      "turns": 129,
+      "calls": 469,
+      "excluded_errors": 5,
+      "excluded_ungrouped": 104,
+      "prior_wide": 50,
+      "grouped": 360,
+      "hits": 13603,
+      "before": 2007975,
+      "after": 1966374,
+      "changed": 29,
+      "changed_before": 197069,
+      "changed_after": 155468,
+      "changed_tasks": 10
+    }
+  }
+}
