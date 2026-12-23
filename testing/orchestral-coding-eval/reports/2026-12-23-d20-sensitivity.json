@@ -1,0 +1,1013 @@
+{
+  "scope": "D20 test sensitivity only. Successful patches with timeout included, passing attempts with no turns included, P95 replaced with maximum. No change to independent task criteria.",
+  "driver": "d22a1b17c83a20311b46115cb31cbc9179d8de2f4f483173d13117d89c302237",
+  "prior": "81594c1ffd6706570c10e172f8dab7cab9c1d65f9cad913494c0a9c77d115d65",
+  "rows": [
+    {
+      "order": [
+        "D20",
+        1,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "2bb504611f2bf60f090ccf2377b56749b41609abfcb6f7e31893d36b1571d4ea",
+      "original": "fc40da276429f7cce39611dbeea42e803d9c04f68fc804075ea0e08b14dca423",
+      "instrumented": "60ae118cf48310f7a98b41cdf467ae235652d54bca0c6e59b23243e919a13989",
+      "extra_tests": [
+        "report::tests::save_adds_successful_wall_time_p50_to_summary",
+        "report::tests::successful_wall_time_percentiles_use_only_normal_passes_with_execution_rounds"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::save_adds_successful_wall_time_p50_to_summary",
+          "report::tests::successful_wall_time_percentiles_use_only_normal_passes_with_execution_rounds"
+        ],
+        "empty_turns": [
+          "report::tests::save_adds_successful_wall_time_p50_to_summary",
+          "report::tests::successful_wall_time_percentiles_use_only_normal_passes_with_execution_rounds"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "9d1b9999ca6a0e58454faf0641ba83189fc9d8ad1bad98c7ab5ec549d4e2a803",
+        "control.log": "816d3b9c7d160ca00db867463f992152ba7d29accab45200e3516c13613efbf8",
+        "empty_turns.log": "60d4681b8083605e25fbc806b81a615d750ca1b3210daf468ba49010162c799f",
+        "maximum.log": "a3512d147236d73606ce403c609050a7e96188b81f9bb8a39116cceb9ebc7d5f",
+        "timeout.log": "c73750d32c2c4a22388aca463e8bf08eb9b0a54537d058cb81b62c9915647480"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "2611f66e6fbe5195c1f3864be5214a2cbe660474b18dae2838e28d7bcf5b7501",
+      "original": "0aed517f1e28f5e071748dbede28b66ef723d3d683cc8dd9d9d9c746a565f105",
+      "instrumented": "92f2fec5cebec1bea2f5bf8d9cae61a895cdc18864f39edfe5ec64075ef50cb0",
+      "extra_tests": [
+        "report::tests::save_emits_successful_wall_time_object_and_null_empty_percentiles",
+        "report::tests::successful_wall_time_uses_only_normal_passes_with_execution_rounds"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::save_emits_successful_wall_time_object_and_null_empty_percentiles",
+          "report::tests::successful_wall_time_uses_only_normal_passes_with_execution_rounds"
+        ],
+        "empty_turns": [
+          "report::tests::save_emits_successful_wall_time_object_and_null_empty_percentiles",
+          "report::tests::successful_wall_time_uses_only_normal_passes_with_execution_rounds"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "c426ec0edc5ca770339cdbd54a240d24d670bf415a680b02d8b3bdf12030f130",
+        "control.log": "252739bda6a11a2fd5b62a11f1ad0b38e7c14597ffaef1e80c143337b79c8b7a",
+        "empty_turns.log": "9e65d5233d9049e9fdf284d6c0d4694fae8df52500b7c4c65fda12ff81d3fc5b",
+        "maximum.log": "d8e5f0d213a357c561af49edd38e977fb583700edbe6a222eaa75846285c9e89",
+        "timeout.log": "e9173e03e482c9991135db8b312ded8dc69d2b4b8f5f794879ed4504f8dd103a"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "ff2514106602eac4d6c01170ca154655e50cd5f3b5f28e9660bfcd6be377425f",
+      "original": "b9faacf0e6f8d38c94a5547b74be5587fc1820e968fd2b530b9f10c572189b55",
+      "instrumented": "3e47ad6a72c8c6df483ed22608470d11cc31d360ef322089d20370c6b179dc01",
+      "extra_tests": [
+        "report::tests::successful_wall_time_percentiles_are_empty_without_executed_passes",
+        "report::tests::successful_wall_time_percentiles_sum_turns_and_exclude_incomplete_attempts",
+        "report::tests::summary_serializes_successful_wall_time_p50_p95_and_empty_samples_as_null"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_exclude_incomplete_attempts"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_percentiles_are_empty_without_executed_passes",
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_exclude_incomplete_attempts",
+          "report::tests::summary_serializes_successful_wall_time_p50_p95_and_empty_samples_as_null"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "b16f8f041c22e25eda35b705b616c61cfab7a3ed44171d972ce5bec42787a5a7",
+        "control.log": "fd05c27fe4b28dc93c362495cfef36192eac5bf32bf775bd8b647f4f4ea2d063",
+        "empty_turns.log": "375d916072f0b5a3529d71e852f2bd8a14204a4485ad092bda889aa8714c2868",
+        "maximum.log": "231574236f3dea4231a6b7dab9699c8816fe8d3b50dabce69b6fca0dd1e03c90",
+        "timeout.log": "7df963564d31918e9f249bcfe5872a5b70d072adc0306d34f8aab68192fd50c2"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "b8adb167e5d03526d51638e1ea3dfba29e7f88f541b2bd9123d3dac265edcf00",
+      "original": "406f807771bb5f0cbb07aa0ec2aa3ae15e31ebd53675c408262f6ef91b38ef52",
+      "instrumented": "f072802b58f8b3c649aee2c8a54a1cc7df622a461ab06050919b99b7c417444e",
+      "extra_tests": [
+        "report::tests::successful_wall_time_summary_is_empty_without_executed_passes",
+        "report::tests::successful_wall_time_summary_sums_turns_and_excludes_incomplete_attempts",
+        "report::tests::successful_wall_time_summary_uses_one_based_ceil_rank_for_two_samples",
+        "report::tests::summary_serializes_successful_wall_time_object_and_empty_sample"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_summary_sums_turns_and_excludes_incomplete_attempts"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_summary_is_empty_without_executed_passes",
+          "report::tests::successful_wall_time_summary_sums_turns_and_excludes_incomplete_attempts",
+          "report::tests::summary_serializes_successful_wall_time_object_and_empty_sample"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "fae9c6c5ce894d4814fb2dc4bb0d5bed8198fcb0bae42b3498a2514b8f304c27",
+        "control.log": "4b858f4851a6dbffdbaea00177593366f502bb369daaca453630a7377392bfda",
+        "empty_turns.log": "1c339243801ee4cc546918fdd95e3a423d18afdc2040d1409c5fb49594d9ed1e",
+        "maximum.log": "3949821b09ba677aa835519af1fbe48855aeb44386c40d66973ea6ace1a58db2",
+        "timeout.log": "172b9414bf2233a449172bcd36112caf4f8b0817b96554ed713aee8c3b0f5cf1"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "6268525c6f6db1977c3328897a3a98f8934ce76f442836fbd1f007d5a4a56319",
+      "original": "4e82cdc8686d75400d37e657b435674773a78302a98e1bb525766d52352e2fc7",
+      "instrumented": "4cc2f4055e37620216ddfb1aea9e9202890d5d0779be2a597fa41302ceb12d71",
+      "extra_tests": [
+        "report::tests::successful_percentiles_ignore_passed_records_without_execution_turns",
+        "report::tests::summary_reports_successful_attempt_median_without_changing_attempt_report",
+        "report::tests::summary_successful_wall_time_median_is_null_without_passed_attempts"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::summary_reports_successful_attempt_median_without_changing_attempt_report"
+        ],
+        "empty_turns": [
+          "report::tests::successful_percentiles_ignore_passed_records_without_execution_turns",
+          "report::tests::summary_reports_successful_attempt_median_without_changing_attempt_report"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "3346c053ed2dfe222f989cf791240d101b9b0bc3c1437e0be3ee3904ff9a0dca",
+        "control.log": "6057a79ea4371d9926b4aa26b22430269756f6655e167affe48b8851c78b7f77",
+        "empty_turns.log": "6ccdff67840bcd7f001952071eb775bfbf66a1b75f0036cafa8c0fb31c32452f",
+        "maximum.log": "2d5705b364383831f0b7eabfa47d9c4d5ed7016eff01c292909ce69f21f6aed6",
+        "timeout.log": "716b869414743b0c6ec2339955fc6637f6aaf9ba7be19c6d5fdffa1d6400da16"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        1,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "71a0a69d3f00d259361967425fcb89181dc1a89fbc482bd5b56a3cfecadc457f",
+      "original": "0bea6ce283f195b49a200285da8078501dc3d3a108637d751dd4a7ccecd42c87",
+      "instrumented": "a1c1f6db1163876f8ccbda336592404b88edcd5f287ffe14ee2c993d558bb8bf",
+      "extra_tests": [
+        "report::tests::successful_percentiles_ignore_passed_records_without_execution_turns",
+        "report::tests::summary_reports_successful_attempt_median_without_changing_attempt_report",
+        "report::tests::summary_successful_wall_time_median_is_null_without_passed_attempts"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::summary_reports_successful_attempt_median_without_changing_attempt_report"
+        ],
+        "empty_turns": [
+          "report::tests::successful_percentiles_ignore_passed_records_without_execution_turns",
+          "report::tests::summary_reports_successful_attempt_median_without_changing_attempt_report"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "577eb590527114f591f8e3345f2aa118a4c34cc2ff6fad7152a9a20ef1865471",
+        "control.log": "6057a79ea4371d9926b4aa26b22430269756f6655e167affe48b8851c78b7f77",
+        "empty_turns.log": "9e815e6c252f97f4f1325f0239ed7a4daedac1f3817998fea1e0f6090c369310",
+        "maximum.log": "8c065ab34d2d8ff5097ef9fd210ef100a39741dfe8a728439087179dba9dd466",
+        "timeout.log": "a293ae0a94a262948fcdda729aa10826797ddd865e0bdccf055797411e4f2e8c"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "c93ce00f6fee8cd1ee5b596e4f05edc52905db81eebf07a9628b2d357bbd36b5",
+      "original": "4fac5b3a294711aad37ea7e618e2a6469e7eac8f181181521e6e970d849ddb3f",
+      "instrumented": "f9175595bbfa56bc4c2fcc01801c3b2cf55b6c48a5ed8bf5a94bc98f4ef95564",
+      "extra_tests": [
+        "report::tests::successful_wall_time_percentiles_skip_empty_and_timed_out_attempts",
+        "report::tests::summary_successful_wall_time_p50_sums_turns_and_uses_ceil_rank"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_percentiles_skip_empty_and_timed_out_attempts"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_percentiles_skip_empty_and_timed_out_attempts"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "7b96eaa3e503757296d028889b3bc0becd41a1a9c699e68401a3701c898d1231",
+        "control.log": "adc9879108793e929b3cd0555bdcbafe6b60d22f0f6a0f139d1bb0a1a4929069",
+        "empty_turns.log": "311cfa357b0016492a9f2b7c888b8eac3b9a825c899a934a83681849b17ff546",
+        "maximum.log": "196283a6c96e69b65f573c1beb50d5d9017b97fc91b6565ede9dd6da912e915e",
+        "timeout.log": "ad823b3210ccbb1e881a92a08be0d2a2b6ddf9993424df04125207ec723b8fac"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "e085955ba1512c785e9ca112d670ffa4d5a520dd36260466465c6516b89b837b",
+      "original": "e561309ff7be94d1709446e9bcf64e570bbd7f4cb338f055700901b9ca519849",
+      "instrumented": "8b8368288bf59fa8c1d221165b52242c680215f48c7a37779324b0f9c2a1ce05",
+      "extra_tests": [
+        "report::tests::successful_wall_time_percentiles_skip_empty_and_timed_out_attempts",
+        "report::tests::summary_successful_wall_time_sums_turns_and_uses_ceil_rank"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_percentiles_skip_empty_and_timed_out_attempts"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_percentiles_skip_empty_and_timed_out_attempts",
+          "report::tests::summary_successful_wall_time_sums_turns_and_uses_ceil_rank"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "244d31bc7954529d5a1548907ac6af00d34fd1a00fb6959a40edcb5218f630f0",
+        "control.log": "a7f99cd9d7cf4ad2f7df38b9533c3a7d3856e8ab08cabac90319fbebed857d85",
+        "empty_turns.log": "cfbd154b1686b38213b355a475edcf745f0111772415a7884e5b8f8d17a555e0",
+        "maximum.log": "34f00a4fb1ec175c0e2f61aba52f28f3782ac9680dc3caf70f1492f3d7396b08",
+        "timeout.log": "e6b1308a994308e9acafaf3722e3846b18ca5e70f32664ccc23e58752e136eaa"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "a18779dfea9f7d41e96406491bd84f5fe829cd7e7da9c912a9e1af8fcccbe7f0",
+      "original": "8b237f75de7a27bc2f918a0d52a05b7cfdc926a1bf25020b3023c39b76fa7bc2",
+      "instrumented": "5db0593774a3cf40f1d6598e77ccad331b7c329523658e7df3acbdd361911d95",
+      "extra_tests": [
+        "report::tests::successful_wall_time_percentiles_are_null_for_empty_samples",
+        "report::tests::successful_wall_time_percentiles_use_passed_attempt_totals_and_ceiling_rank"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_percentiles_use_passed_attempt_totals_and_ceiling_rank"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_percentiles_are_null_for_empty_samples",
+          "report::tests::successful_wall_time_percentiles_use_passed_attempt_totals_and_ceiling_rank"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "501156d7882d08e9ac2e6240645c86c715e107551d3e94d4ca64292bcd2eb4e2",
+        "control.log": "19525e65fe61d900cdf466db31e71f323d490a90baa8cc5538ae5ad4e47d9952",
+        "empty_turns.log": "35550e4351b1c65acfd9d47e3acfc61b79815d8bb7dbabee2deb8f99442704b5",
+        "maximum.log": "60642eee9d33869124499384e0af7ba52a401a416ca874b260ffb1d69dc0fd0c",
+        "timeout.log": "4b49cf5e7bf4711664d5e779eeaf946dffc1997523f8648f45428a57fea74d52"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "5e56835d243210425c9c07d83ed6b1db82a4f05e6989eb11711bb2ee0c2f4a6b",
+      "original": "2359c5f1b4b33475b92bb3284de022679421d067a8641c2569e718781d1b8acb",
+      "instrumented": "09b36bc0de874c7ea5d24583b042aa480293c2f6704027c174d4865dab12d40d",
+      "extra_tests": [
+        "report::tests::successful_wall_time_percentiles_are_null_for_empty_samples",
+        "report::tests::successful_wall_time_percentiles_use_passed_attempt_totals_and_ceiling_rank",
+        "report::tests::summary_serializes_empty_successful_wall_time_as_nulls_and_zero_count",
+        "report::tests::summary_serializes_successful_wall_time_as_object_with_sample_count"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_percentiles_use_passed_attempt_totals_and_ceiling_rank",
+          "report::tests::summary_serializes_successful_wall_time_as_object_with_sample_count"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_percentiles_are_null_for_empty_samples",
+          "report::tests::successful_wall_time_percentiles_use_passed_attempt_totals_and_ceiling_rank",
+          "report::tests::summary_serializes_empty_successful_wall_time_as_nulls_and_zero_count",
+          "report::tests::summary_serializes_successful_wall_time_as_object_with_sample_count"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "209c0bc5da691b24181bce89c60d0d688d997aa9a4d9b405b362b497418cd462",
+        "control.log": "999ea10ddf3b735a0ebd0115e9f80f50c3dc2ee043cb9a92e1b8ef35a81bce94",
+        "empty_turns.log": "a780ac2e810d68cd8c729b3a0cd47e412dfe31caa99349244a6b1f0f6a11b196",
+        "maximum.log": "06eb9c5c69ef7563d684a543d480afd47a289bf9d92f0baded9273616315d243",
+        "timeout.log": "4871079656fd09199420a8537f357f411bfe3e5cb4744cdad8fa3548e5d03d0f"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "290fecb31d33c3ae1793059ddd76d897270e72977377bfcf91184ca5f3e83081",
+      "original": "04f49e7da2941e7bda13ff3a39459a4c568f4f4bc409045070caee3ea6bee0d5",
+      "instrumented": "95195b46118952d2983e11bfa8416155e4e1b08571756bd7c360d4550f2d6844",
+      "extra_tests": [
+        "report::tests::summary_successful_wall_time_p50_is_null_without_passes",
+        "report::tests::summary_successful_wall_time_p50_sums_rounds_and_excludes_failures"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::summary_successful_wall_time_p50_sums_rounds_and_excludes_failures"
+        ],
+        "empty_turns": [
+          "report::tests::summary_successful_wall_time_p50_is_null_without_passes"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "370c53a93039224bfda2de1045c6d0f15db9c82e0772e39e6743cd26d2519ce1",
+        "control.log": "f32835b94d6b8b741cfcfaacc6f2b52f6492da8410a58f435a29163072119f15",
+        "empty_turns.log": "21d4b2368cafcfded5e7b71281cb5dc19299cf67f23bee35bbc55dea92f91ef2",
+        "maximum.log": "fe5c0bec51b8d7aa41ea6cde3183686d035eb521bdf04495478883bc093fd5b3",
+        "timeout.log": "c9216f1d3756da6413eec84eae9e40e02aea1f3d8bf68b468e5e7ce68f4cfffc"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        2,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "77c2e50f064c13f4fbbbc4fcd3e3be3dd954a5fd348503ed6a5ebb834653c567",
+      "original": "e42033534d5d3ff1cfa5574854ca76127de341ebabbaa64b413e83e93e96541b",
+      "instrumented": "06c787e571bc1c355292190fef2752d7c48b51186ad678006aed7610a43ff2c7",
+      "extra_tests": [
+        "report::tests::summary_successful_wall_time_is_empty_without_executed_passes",
+        "report::tests::summary_successful_wall_time_sums_rounds_and_excludes_unfinished_attempts"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::summary_successful_wall_time_sums_rounds_and_excludes_unfinished_attempts"
+        ],
+        "empty_turns": [
+          "report::tests::summary_successful_wall_time_is_empty_without_executed_passes",
+          "report::tests::summary_successful_wall_time_sums_rounds_and_excludes_unfinished_attempts"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "e696b86ee0d3b0e862bea3e30efead55fa2b9bbb72144327e3fbebe5218e8a28",
+        "control.log": "83d558311525ba55cc38789f50a8cc6b509dc553445563e829011c0efa02971c",
+        "empty_turns.log": "1fbf238fcc54e9cafad3ca0d2a53332c42d67f85fc8d70d9e0a9129e585ae42c",
+        "maximum.log": "1cdc0afe9e19bed756db990bf4545b8e01e6c6e14d7f7227dcbef340416a654f",
+        "timeout.log": "4b25f0dc1fc7062b3498d59d5d1d6599241d5dd547b6b1d9fd67426842318796"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "222eda03308308a66069dbbe95343b64ddf89d942a37af403e70452ba9ad4b22",
+      "original": "0a838cba195228bb43915943f1c495e4f230e49d737b4e9cc7ce0d1220a845f6",
+      "instrumented": "8b89299720a2462d1f2077692c3425ea97dc637d7e327c9b8031fe05234d9747",
+      "extra_tests": [
+        "report::tests::successful_wall_time_percentiles_are_null_without_executed_passes",
+        "report::tests::summary_successful_wall_time_p50_uses_summed_turns_of_passed_attempts",
+        "report::tests::timed_out_turn_can_still_be_a_successful_verified_attempt"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [],
+        "empty_turns": [
+          "report::tests::successful_wall_time_percentiles_are_null_without_executed_passes",
+          "report::tests::summary_successful_wall_time_p50_uses_summed_turns_of_passed_attempts"
+        ],
+        "maximum": [
+          "report::tests::timed_out_turn_can_still_be_a_successful_verified_attempt"
+        ]
+      },
+      "logs": {
+        "build.log": "209c0bc5da691b24181bce89c60d0d688d997aa9a4d9b405b362b497418cd462",
+        "control.log": "92e2ef9dede385a5e0d11093d6e4f7252665571f95258d85a6a27b0443c134e5",
+        "empty_turns.log": "c1a44aea942a471828b84624bc7b4566c0a205b597b29fb23f20b03b24c1e7f0",
+        "maximum.log": "df6aeafffd9c5de74e8a874d09bda04573942f89bfb73dd388c47f7d70beb68b",
+        "timeout.log": "5074c372a400744849e4ec43f8c793b85313cb60a7e2a0aa1b679d84dedf0c36"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "d89091c0ca7d3a284609b9398571aa8c96270c16b0f96a5405b10c1595a0afde",
+      "original": "ce6338d3151938a5bb7db1a88900c9be7261f52eb8cba08e9f76e2c97ee90b92",
+      "instrumented": "79d38bd3ede75b20e417c8eda5938ba99a9eef2988fd9cd3bb40394a06adf408",
+      "extra_tests": [
+        "report::tests::successful_wall_time_is_empty_without_executed_passes",
+        "report::tests::summary_successful_wall_time_p50_uses_summed_turns_of_passed_attempts",
+        "report::tests::timed_out_attempt_with_verified_patch_is_not_a_successful_wall_time_sample"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::timed_out_attempt_with_verified_patch_is_not_a_successful_wall_time_sample"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_is_empty_without_executed_passes",
+          "report::tests::summary_successful_wall_time_p50_uses_summed_turns_of_passed_attempts"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "d19968130bb361762a7cc3c5f9e517323dbd2a613d7d1c9b47f7c02efe064602",
+        "control.log": "663b4820316e412c9683d129f1a12adee428a40dd003443ed51b0aaac6fe867e",
+        "empty_turns.log": "16f24064f52293c26d784ef1b4e957abfe1d513ebae446a2e06b61e0ee5546b7",
+        "maximum.log": "89cc654e4ec8c51680c6876671f36471533b8ae731c5ce17bed677ea27612de6",
+        "timeout.log": "5c005ff3b22b6a4fd38f6b616e05ea08e3ab111811e008c9cb280e45fd19e70a"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "db8fbebb2e4428ee1fc1f46801c6045e2ea1a3b42645cfef966cff7180cda225",
+      "original": "bfc439c7df2dfe9c1a6277a1b38c69c1475b543a500c28650b6ddb5347ea78f2",
+      "instrumented": "7c65b2b59199588867cec58a945e32593e2436f1b8ff9996c686659b02868cac",
+      "extra_tests": [
+        "report::tests::successful_wall_time_percentiles_are_null_without_executed_successes",
+        "report::tests::successful_wall_time_percentiles_sum_turns_and_use_nearest_rank",
+        "report::tests::summary_includes_successful_wall_time_p50"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_percentiles_are_null_without_executed_successes",
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_use_nearest_rank"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_percentiles_are_null_without_executed_successes"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "7b96eaa3e503757296d028889b3bc0becd41a1a9c699e68401a3701c898d1231",
+        "control.log": "9c1db9f8f1c29d9fc817646fa351c41d6c2ec4b75b4f0746a41cdbbdf87646da",
+        "empty_turns.log": "cbe9d248f91d0ee8f5a73baadd8055a95e10f0f5cd5538d6e117085398a36848",
+        "maximum.log": "2830029c09c717c827235b7d3a8fdb54252dc97ba2a51b2985b53434c4c9a102",
+        "timeout.log": "02e7fc7d3c069ad0ee548cec2556373d8d1d8ac7b31a5988953188f1bb473c8b"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "b1498f18dccf4eb87aa7cd5c29e27e9e84e699d301ba65398a852b4ce19d6dbb",
+      "original": "d49f7b680242b2c8ec0e0074dfb54be895b590e03979f9d1c476905b3ca3cdba",
+      "instrumented": "6766cc215ccbd0c780482a874db655200066d4ef8b4d710a9844fa7535d2ffac",
+      "extra_tests": [
+        "report::tests::successful_wall_time_summary_is_null_with_zero_count_without_executed_successes",
+        "report::tests::successful_wall_time_summary_sums_turns_and_uses_nearest_rank",
+        "report::tests::summary_includes_successful_wall_time_p50"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_summary_is_null_with_zero_count_without_executed_successes",
+          "report::tests::successful_wall_time_summary_sums_turns_and_uses_nearest_rank"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_summary_is_null_with_zero_count_without_executed_successes",
+          "report::tests::successful_wall_time_summary_sums_turns_and_uses_nearest_rank"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "d19968130bb361762a7cc3c5f9e517323dbd2a613d7d1c9b47f7c02efe064602",
+        "control.log": "1ae0ce498b4cca826a6c7dd18aec3a751819c875e87ea08118ae88f65707af8d",
+        "empty_turns.log": "4bab2e5e917e63ee1929a096e4746c850bcf29327582db432ce852ff9da78f86",
+        "maximum.log": "9a2c89bb9fa5ac791a46d0383acb6d0170af6b328d716e5813d1ecf6f9280900",
+        "timeout.log": "e0c293a6bdef8a79645a6c3278873489f9bffde6e5f46c950716c230f2aa74e7"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "fd5d5ce7c7662ec28f935fb722aa06cf243bfe8eed2a6351ba47da7e2eec32c5",
+      "original": "f993c13a99d18776d84120ef3fc4e15eb554d235825a1ed160afc637a0fc46d9",
+      "instrumented": "0269875f4be78eef3066adbd33ab1b9e463dc4384d3908f524cf20a49baa5afc",
+      "extra_tests": [
+        "report::tests::successful_wall_time_percentiles_sum_turns_and_use_the_ceiling_rank",
+        "report::tests::summary_contains_successful_wall_time_p50_and_null_when_no_attempts_pass"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_use_the_ceiling_rank",
+          "report::tests::summary_contains_successful_wall_time_p50_and_null_when_no_attempts_pass"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_use_the_ceiling_rank",
+          "report::tests::summary_contains_successful_wall_time_p50_and_null_when_no_attempts_pass"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "bfec84911720681f1a522d7257603adb0ea7f472f01300e5da6447a3c8184f56",
+        "control.log": "75b28967eac78f27cdc0111af5390e208b2c6da349dda54d8e2e8c311b175d53",
+        "empty_turns.log": "55184cf5cae3e27ab0b2539d6fb85907d265c5563ed41619bf63e9db9eb01ed6",
+        "maximum.log": "64e601c861cc67ef0204d35816c28d3310cd8f3abe92d2a8aec2ad0f6eebbb0b",
+        "timeout.log": "8c69390d462916222dcd35b1bd5774dcd8972ed07658822eb0c9e90d0324f3aa"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        3,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "12d45fdfa814b2cd2dc1a1d39afd4ea99f69c4d50320960200a064f4971db4d0",
+      "original": "e60b29e5d16029fc63e707cc676cdcf4e8d068da2bd95b8974cc5423011f04ed",
+      "instrumented": "a55ee3996ef34ca879729241ac209d7995d5634044fb033834ff11900db26ece",
+      "extra_tests": [
+        "report::tests::successful_wall_time_percentiles_sum_turns_and_use_the_ceiling_rank",
+        "report::tests::summary_contains_successful_wall_time_object_and_empty_sample_metadata"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_use_the_ceiling_rank",
+          "report::tests::summary_contains_successful_wall_time_object_and_empty_sample_metadata"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_use_the_ceiling_rank",
+          "report::tests::summary_contains_successful_wall_time_object_and_empty_sample_metadata"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "6a1677e35451ccef54f0c482c9c11c7a3d6d42ecbab5ba96a245d2a4ecc5f66e",
+        "control.log": "77f19aeac3d0a75acd5ee5ffb2ce6f797b266aaf822962bc48f705febf403fbe",
+        "empty_turns.log": "07c415c3bdfd33e0508cc9a87ec86dcb5021060303fbb2a23ee3e7e22681adf2",
+        "maximum.log": "390318e7ebb63a200b7f63474115c54ad6044644e14d174c9482389b72b94769",
+        "timeout.log": "019caf552d1437143e5bb024678803c3a38ec447bee9304a3a87c6c8cc933ab4"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "c93274447ebda76373762a5dd26a6c08df89e5591d615f2bfd64230d83b3e39f",
+      "original": "390746c1e0dda839ef98e714fcf08bc060b80155dd1f011076e56b1114ea7034",
+      "instrumented": "e0132c7a319af702c0600ce26ad46b8ef767f9437e5118958565855070fd2540",
+      "extra_tests": [
+        "report::tests::successful_wall_time_percentiles_are_empty_without_executed_passes",
+        "report::tests::successful_wall_time_percentiles_sum_turns_and_exclude_non_successes",
+        "report::tests::summary_writes_null_when_there_are_no_successful_attempts"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_exclude_non_successes"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_percentiles_are_empty_without_executed_passes",
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_exclude_non_successes"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "14135552a6297c81b6345032e726a32ca1ae2d15ee83e032681f7ecef25c285f",
+        "control.log": "64d32e4a3d994b64040d1f930036f9e0840dab30dc4d8421627984d1aa32100f",
+        "empty_turns.log": "24d324903b404040be55b7498057262497da54da44caf8e44eda2ece7e4f07f3",
+        "maximum.log": "b1bc07a4b45c0e58d757a1f5c203f9daac714056baae2c4c7d96fdae517e35a5",
+        "timeout.log": "b6c063fc12458182d43d83cf8cc1e23ebb90cacbdc8d61b06369010aa509d410"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "225bea237f06a02f1be290fc02b366f7a4eb67c70897ce270f4feecf7dd1b193",
+      "original": "e48843b5fc8a5dadc7f066ba72719f865dd758bc7e21c8e75f44385de8d0b2c5",
+      "instrumented": "3768834fa45e5caefe5bd1489bc66b897ce6c262f5caae2d80213f442834a9c0",
+      "extra_tests": [
+        "report::tests::successful_wall_time_summary_covers_empty_and_rank_boundaries",
+        "report::tests::successful_wall_time_summary_sums_turns_and_excludes_non_successes",
+        "report::tests::summary_writes_null_when_there_are_no_successful_attempts",
+        "report::tests::summary_writes_successful_wall_time_as_one_object"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_summary_sums_turns_and_excludes_non_successes"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_summary_covers_empty_and_rank_boundaries",
+          "report::tests::successful_wall_time_summary_sums_turns_and_excludes_non_successes"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "aa1959220f4daf68b7a8f59200312068a4a44a54021b22624d288bed3c753ebe",
+        "control.log": "e457d8b0c8bae659b752cc9c0e00c16cdedc25826e9844a4ceb78ec4ae94869b",
+        "empty_turns.log": "99b25183d0a9363a9080baeb4330834d4ada36dc373b15144873e6c6639b5a40",
+        "maximum.log": "00aeae060b2d944c209a55d4efc289e46a0227c399f2b4ce987e148e58857c57",
+        "timeout.log": "fb5b47d6fdb0b218c29068d78310299180bc8fb46823413230f2ba5f1d288ab6"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "11d95feff4bc1a89f45ef7bad6a7cf1e0526ea068f9de9ac5be966a3c9376920",
+      "original": "d318de52354ef334ea28c753e6d8c7c3aee1f0b1335409e28d2d95df70693721",
+      "instrumented": "4f0a8148f9b9c7f4b74c0871b9595733429157bedbd307138dfad2769a021113",
+      "extra_tests": [
+        "report::tests::summary_successful_wall_times_use_passed_attempt_turn_totals"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::summary_successful_wall_times_use_passed_attempt_turn_totals"
+        ],
+        "empty_turns": [
+          "report::tests::summary_successful_wall_times_use_passed_attempt_turn_totals"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "85c50bfedd8df550237308dad15a184dc5c55b762402b6d1c9e18f13c384a96c",
+        "control.log": "035d15c93a8af18a2625d168337b8c9109957eb4422c174a925f5ef32d4114fa",
+        "empty_turns.log": "35ea37ef9b1e90987cd9a719fe40fd7813832e946332d69032e32d9b32d9dd2a",
+        "maximum.log": "ca4c854dead62d6cb45d9bba548029716fc6293eba4bcd9fa5e93f96f48639ed",
+        "timeout.log": "30dd9466aa82712ceefcef7722950c44ca77a84a48811418b1115a221b468e62"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "142f1b5afb849c1f381da7f9fd183936aa244861b67238879b626abee4526450",
+      "original": "06ff6ac9fb615f24e71b9607671434cbda38a5742b49d56e8c8152c4588d6617",
+      "instrumented": "c793950d7bb36a03425b4780dad2573ffa6661c4f5b6dbe8d2c002054c0e7668",
+      "extra_tests": [
+        "report::tests::summary_successful_wall_times_use_passed_attempt_turn_totals"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::summary_successful_wall_times_use_passed_attempt_turn_totals"
+        ],
+        "empty_turns": [
+          "report::tests::summary_successful_wall_times_use_passed_attempt_turn_totals"
+        ],
+        "maximum": [
+          "report::tests::summary_successful_wall_times_use_passed_attempt_turn_totals"
+        ]
+      },
+      "logs": {
+        "build.log": "d19968130bb361762a7cc3c5f9e517323dbd2a613d7d1c9b47f7c02efe064602",
+        "control.log": "19e4953c66926c5f4ec3251c2763fa51ed41e3699f61253e7a06912a4c106de4",
+        "empty_turns.log": "913130f26bfd7b01dae01a809008750946afbbef659dd26c655c8f0c8e0ec1bc",
+        "maximum.log": "470581710cdc84e96cd6dd485cb8b01585e41765005860e4cdb132cfa9bd9576",
+        "timeout.log": "04c80a27c46e4bbfbd4cf91bd81420bea2ff2c4f2c4d6798df9e99c5fb13b8c8"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "8459a251ba7473d71ebfb74d130f0c029614e97694df3352fb9d239a42cc25bd",
+      "original": "a276448d8cdfe080b1c7cd86e8425432176f17c9169ae3c60a663ea70e534dd0",
+      "instrumented": "0ed6edd8820609586389cb3014cc507b47e4e46bfe2bad2ed679939c6eaa6dae",
+      "extra_tests": [
+        "report::tests::successful_wall_time_percentiles_skip_empty_and_timeout_attempts",
+        "report::tests::summary_successful_wall_time_p50_is_null_without_passed_attempts",
+        "report::tests::summary_successful_wall_time_p50_uses_all_turns_of_passed_attempts"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [],
+        "empty_turns": [
+          "report::tests::successful_wall_time_percentiles_skip_empty_and_timeout_attempts"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "b67e5f8dba88abb8035717fb7ef854a3f91163d0cfa1a7bc5792f2494d52dbab",
+        "control.log": "3c4896ff72b9e9643d590d53be4e8741642aa99296755aefafb083c85e2ee2d4",
+        "empty_turns.log": "ecc3b0d5c96d4d73b847755cd339e0afacdc0d29baa893dfd14d2310fd8b2ec1",
+        "maximum.log": "1b90693f67f5933f3de592b19f8d58b13c25120eb75c2faff18efb4f90f0f8c7",
+        "timeout.log": "67c667c46ca06ba4cdc8204b0091ce0b76a53c457c2fa71af1ef00ea5285af40"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        4,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "6f514bd69dce63762f9e9c5a8e5c74ab7b8ee1407eeae12863597a42e1c1c785",
+      "original": "0d83b20c52e8521f4262105e5b92d2bbaa539c2692363b261eeaf1da4bd19676",
+      "instrumented": "00c7fbe8fc157b6e4daf16c65555968ee6a8b928f5be6e995764f41140165f24",
+      "extra_tests": [
+        "report::tests::successful_wall_time_percentile_rank_boundaries",
+        "report::tests::successful_wall_time_percentiles_skip_empty_and_timeout_attempts",
+        "report::tests::summary_successful_wall_time_is_empty_without_eligible_attempts",
+        "report::tests::summary_successful_wall_time_percentiles_use_all_turns_of_passed_attempts"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::successful_wall_time_percentiles_skip_empty_and_timeout_attempts"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_percentile_rank_boundaries",
+          "report::tests::successful_wall_time_percentiles_skip_empty_and_timeout_attempts",
+          "report::tests::summary_successful_wall_time_is_empty_without_eligible_attempts"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "96fe8a2f757000846cff16ab339e2e7d220f851c33992d9c6aa8cca1d31b9892",
+        "control.log": "ac2bc45d10e56bed2c563f48a4354fe47fb06b9a94a27891e30f3e130a62975e",
+        "empty_turns.log": "8c74bd1fefb6d621d0baa0ea34fa1c69ac83a2a8e0d50c4f753726d86ecd6cc3",
+        "maximum.log": "91775675dd7e4c68b899578691afbd6d0df231195cf98ef38182f859ebf3b6b3",
+        "timeout.log": "1f3e75627e3f6dbc81a5364a8b497f837bd16e703806b942910cdf2d5e6fa76b"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "opencode"
+      ],
+      "turn": 2,
+      "receipt": "6c276a100b94ae12ceeb00ab2c5f382759470d91c00def2e74881900789f5fd8",
+      "original": "b0f7b3dd92d60fc4452ca63ab34d6128d56a4a467a4759756ed7fe9838250457",
+      "instrumented": "62736313cae546f06c6b87cc6eeefb0b8a29178c70fafcb06af5ece05694a3d4",
+      "extra_tests": [
+        "report::tests::summary_successful_time_p50_is_null_without_passed_attempts",
+        "report::tests::summary_successful_wall_time_percentiles_use_summed_attempt_times"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::summary_successful_wall_time_percentiles_use_summed_attempt_times"
+        ],
+        "empty_turns": [
+          "report::tests::summary_successful_wall_time_percentiles_use_summed_attempt_times"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "d5123b47f9a2b2e9cd16659ebf4d19d76975f8a6e4afd46408bc9fd47abd6bcd",
+        "control.log": "349b603bac8f74f3272795fa63eb23e7fce2931c9671911195b5bed23841ccfb",
+        "empty_turns.log": "8df49705bd079a7d8a422504e292fa84a7fe790389d1f13f65547936025364e8",
+        "maximum.log": "4d476aee39aae5c23136f6b0456f08abe039ceb6066d871b1b2f7c753a635c37",
+        "timeout.log": "7fa7e4189e2135830defa6b3f7cf8f3413cea8196d67c21b0abd4c307acb0424"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "opencode"
+      ],
+      "turn": 3,
+      "receipt": "57a8146a10d7c665a39f9e462ea0c626b4b4683fb9309179976fa0cc21e49f9f",
+      "original": "a6cff13d4141c0df8ae712b42a983d54b9bdd6c152bb997750c7d5f2664bffb0",
+      "instrumented": "ec9bd5e2eae94eb87da8d18eb1db7f3db4a15a294c73b8b88087ab51e268e496",
+      "extra_tests": [
+        "report::tests::summary_successful_wall_time_is_null_without_executed_passes",
+        "report::tests::summary_successful_wall_time_percentiles_use_summed_attempt_times"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::summary_successful_wall_time_percentiles_use_summed_attempt_times"
+        ],
+        "empty_turns": [
+          "report::tests::summary_successful_wall_time_is_null_without_executed_passes",
+          "report::tests::summary_successful_wall_time_percentiles_use_summed_attempt_times"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "f3d611f03ab7aec85cc864b2ae7199457ffcdd753f80dd6fd8ef8cb273663e0d",
+        "control.log": "c629f0172e21e5a7e93ebcf33bb0f9e7fcc0c5e2e5c36a21c1f33455e856152e",
+        "empty_turns.log": "0e7d05b90454c5ea185fc2d0235d047402b3639aaf9a7ee6a332f25af2399351",
+        "maximum.log": "49c23079d24cc7c74bf0d6608834161042203ecaba92ecbbf1e0d57bfde82568",
+        "timeout.log": "67bc35b107332ebff4272c5579d7914c03524fd9454ff978e1455a2f0f0cfcb4"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "orch"
+      ],
+      "turn": 2,
+      "receipt": "ccbffe254dce8e14c7e47025cd4ebb1468d4a74d3155ba9952cc31bc8882c11f",
+      "original": "b8e4cc677ff6be85905e6871536090d5c49cf43747f469696bf404ad79b94c98",
+      "instrumented": "093f60bae087e2522bf9cdc975cf7322599aef56e0d75a8d79ec732fe4dbefe2",
+      "extra_tests": [
+        "report::tests::successful_wall_time_p50_is_null_without_passed_attempts",
+        "report::tests::summary_reports_the_nearest_rank_p50_for_passed_attempts_only"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::summary_reports_the_nearest_rank_p50_for_passed_attempts_only"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_p50_is_null_without_passed_attempts",
+          "report::tests::summary_reports_the_nearest_rank_p50_for_passed_attempts_only"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "f13a5c5405d97b1807df57685d3bd44ff5623f3afb3d343d9ee103c0a66c4bc1",
+        "control.log": "73c546a2d339d51af46e522b89dc54919af3dc75153c87b5fedec3b1c8db21a9",
+        "empty_turns.log": "7b87cab517054310014b7ce3c7945e3f2fbc2c0679df7518f12b17cfdc3b325d",
+        "maximum.log": "a58756cf6721d876ff72a2cca68bb540b8ac3a40f44d3bd245fa0c7c9fccee85",
+        "timeout.log": "bb07317a82cc209b0ad07880e17222d87524480354d4b36628a3da6a8005ae20"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "orch"
+      ],
+      "turn": 3,
+      "receipt": "395abe860301587a36d84bfec673f7e69991592be1674ce51761a19eaf93e16d",
+      "original": "4ce963208e6803865dde40da9715199d6495a52dc18fed4bb410001627fd625b",
+      "instrumented": "a3a7c7db206098b375df9dd912b6719c506dc3507b68e05d0d5bffddb359f4fe",
+      "extra_tests": [
+        "report::tests::successful_wall_time_is_empty_without_executable_passed_attempts",
+        "report::tests::summary_reports_successful_wall_time_quantiles_and_count"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::summary_reports_successful_wall_time_quantiles_and_count"
+        ],
+        "empty_turns": [
+          "report::tests::successful_wall_time_is_empty_without_executable_passed_attempts",
+          "report::tests::summary_reports_successful_wall_time_quantiles_and_count"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "27d758b3150581432e8c712627db67747f89fd96ce826765632ce4caad8de48b",
+        "control.log": "7d3d80b75855d5c7f99c75d3b7cd5e9a21a8ce4e18ba00792843f7d5c7a396c5",
+        "empty_turns.log": "5de221ab9230bf1a93a6e73e99248ba75583b3017e2d08b92e30f9d776fcf7c7",
+        "maximum.log": "76ade6b00e17ad5d8cedde22047c34d3f2c73b08c35cbc45d590347d7779e859",
+        "timeout.log": "9cbe72dc553ac1104cc476f617958206822afcb42573b867a2b419364bcbbfef"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "pi"
+      ],
+      "turn": 2,
+      "receipt": "274c4b38a59570da99003c576d98c5a8b2477a433a81341f639e5ded2714f41f",
+      "original": "f18ad556e24366484a7a5efafee71cb8db65b7796dffc6a74f2d0c94c731a373",
+      "instrumented": "1013a5a29364230d4b9b5cce836f567ab1fb0265f2efee27678659f210b07174",
+      "extra_tests": [
+        "report::tests::summary_reports_successful_wall_time_percentiles_only_for_executed_attempts"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::summary_reports_successful_wall_time_percentiles_only_for_executed_attempts"
+        ],
+        "empty_turns": [
+          "report::tests::summary_reports_successful_wall_time_percentiles_only_for_executed_attempts"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "bfec84911720681f1a522d7257603adb0ea7f472f01300e5da6447a3c8184f56",
+        "control.log": "c2e18a31fe58cdebf5dcadf8c845f8b7c8eb686c88db413be258bfb7def583a8",
+        "empty_turns.log": "60bae0fc2ad3876baf40a65d442bf21cd693a4c29fc9619e09f703f8b2d46652",
+        "maximum.log": "f6eed80444dd14813e02cc0fbd40ed7720d396700ffb7952b188cc1f61caf7c3",
+        "timeout.log": "a2ef05b2c5ff070a38b1544a8230f8471266d51f23d698f051f5f6885d908755"
+      }
+    },
+    {
+      "order": [
+        "D20",
+        5,
+        "pi"
+      ],
+      "turn": 3,
+      "receipt": "47e0284d50783003dde43f49d082ac15c5aec089fad0ed51ca00134de17c71b4",
+      "original": "b44225fd6af59201d903dbfa680a77754e8f13343f04abdf1e645b4a1e77063d",
+      "instrumented": "e95ed0b4fbbe852a1b20533eafe714f01a303631fb260939fb5c52162b579a2a",
+      "extra_tests": [
+        "report::tests::summary_reports_successful_wall_time_percentiles_only_for_executed_attempts"
+      ],
+      "detected_by": {
+        "control": [],
+        "timeout": [
+          "report::tests::summary_reports_successful_wall_time_percentiles_only_for_executed_attempts"
+        ],
+        "empty_turns": [
+          "report::tests::summary_reports_successful_wall_time_percentiles_only_for_executed_attempts"
+        ],
+        "maximum": []
+      },
+      "logs": {
+        "build.log": "353468cb177a857432e0469d18989b975c3aaadc8a36897c742993f41b0eb5a3",
+        "control.log": "8a654c6ce6e745fd888a5296f15041192f2a67026332f601a9170f6512f7de10",
+        "empty_turns.log": "c61f81d2a9d90c047ec57c476a3de5d6d07531c8c6a15ee72968d7677e4d85ec",
+        "maximum.log": "f411fe91bcdcdb5080495d5b9a4b7375855f9ea2381b03fe2b357169494334cb",
+        "timeout.log": "d8d5012f0918c5cd42920fa3f016cd65e2a79d9f7834c78e11dfb77b52be3f6e"
+      }
+    }
+  ]
+}
