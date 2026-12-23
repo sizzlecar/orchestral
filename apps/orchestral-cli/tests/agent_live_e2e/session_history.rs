@@ -577,6 +577,59 @@ fn interrupted_session_reconciles_open_model_attempt_and_continues_without_repea
 }
 
 #[test]
+fn resume_after_denial_replays_the_restricted_request_and_keeps_reads_available() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("denied-before-input");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            openai_tool_response(
+                "host-command",
+                "exec_command",
+                json!({"cmd":"echo review","sandbox_permissions":"require_escalated","justification":"Check the host environment"}),
+            )
+        }),
+        Box::new(|_| {
+            openai_tool_response(
+                "ask",
+                "orchestral_request_input",
+                json!({"prompt":"Which package?"}),
+            )
+        }),
+        Box::new(|_| openai_text_response("RESUMED_READ_ONLY")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let system = "Work on the user's task.";
+    let mut tui = PtyHarness::spawn(local_tui_command(&workspace, "read-session", system));
+    tui.wait_for_text("\u{1b}[?2004h", LOCAL_PROCESS_TIMEOUT);
+    tui.send_paste("Inspect a package");
+    tui.wait_for_text("Effects:", LOCAL_PROCESS_TIMEOUT);
+    tui.send(b"d");
+    tui.wait_for_text("Input requested", LOCAL_PROCESS_TIMEOUT);
+    tui.child.kill().unwrap();
+    tui.finish(Duration::from_secs(5));
+    let mut command = resume_command(&workspace, "read-session", "Inspect the parser package");
+    command.args(["--system-prompt", system, "--input-mode", "interactive"]);
+    let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(output.stdout_text().trim(), "RESUMED_READ_ONLY");
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 3);
+    assert!(model_request_has_tool(&requests[0].body, "exec_command"));
+    assert!(model_tool_results_json(&requests[1].body).contains("approval_denied"));
+    assert_eq!(
+        model_request_tool_names(&requests[1].body),
+        model_request_tool_names(&requests[2].body)
+    );
+    assert!(!model_request_has_tool(&requests[2].body, "exec_command"));
+    assert!(model_request_has_tool(&requests[2].body, "file_read"));
+    assert!(model_request_text(&requests[2].body).contains("Inspect the parser package"));
+    assert_eq!(
+        browse(&workspace, &["show", "read-session"])["summary"]["run_count"],
+        1
+    );
+}
+
+#[test]
 fn resume_answers_a_recovered_input_request_in_the_original_run() {
     recover_input_request(false);
 }

@@ -217,11 +217,15 @@ fn denial_limits_subsequent_calls_to_observations_in_this_run_only() {
             ])
         }),
         Box::new(|_| {
-            openai_tool_response(
-                "other-command",
-                "exec_command",
-                json!({"cmd":"echo changed > command.txt"}),
-            )
+            // A stale model may still submit a hidden command with a valid read.
+            session_history::batch_response(&[
+                (
+                    "other-command",
+                    "exec_command",
+                    json!({"cmd":"echo changed > command.txt"}),
+                ),
+                ("mixed-read", "file_read", json!({"path":"keep.txt"})),
+            ])
         }),
         Box::new(|_| {
             openai_tool_response(
@@ -251,12 +255,29 @@ fn denial_limits_subsequent_calls_to_observations_in_this_run_only() {
     }
     let requests = server.join().unwrap();
     assert_eq!(requests.len(), 7);
+    for (index, request) in requests.iter().enumerate() {
+        let unrestricted = index == 0 || index >= 5;
+        for name in ["exec_command", "file_write", "file_edit", "apply_patch"] {
+            assert_eq!(
+                model_request_has_tool(&request.body, name),
+                unrestricted,
+                "request {index} tool {name}"
+            );
+        }
+        for name in ["file_read", "file_search"] {
+            assert!(
+                model_request_has_tool(&request.body, name),
+                "request {index} tool {name}"
+            );
+        }
+    }
     assert!(model_tool_results_json(&requests[1].body).contains("approval_denied"));
     assert!(model_tool_results_json(&requests[1].body).contains("batch_interrupted"));
     assert!(!workspace.path("queued.txt").exists());
     assert!(!workspace.path("command.txt").exists());
     assert!(!workspace.path("other.txt").exists());
     assert!(model_tool_results_json(&requests[2].body).contains("run_restricted"));
+    assert!(!model_request_text(&requests[2].body).contains("preserved data"));
     assert!(model_tool_results_json(&requests[3].body).contains("run_restricted"));
     assert!(model_request_text(&requests[4].body).contains("preserved data"));
     assert_eq!(

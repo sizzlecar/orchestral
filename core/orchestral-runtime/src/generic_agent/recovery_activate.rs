@@ -10,7 +10,6 @@ pub(super) async fn activate_recovery(
         user_message,
         run_skills,
         model_definitions,
-        model_output_budgets,
         recovered_attempt_input_budget,
         mut run,
         mut seed,
@@ -26,15 +25,45 @@ pub(super) async fn activate_recovery(
     );
     // Validate the old Started projection before any current-head compaction
     // or recovered Tool preparation. Its old anchor is part of that identity.
-    let replayed_attempt = match &continuation {
-        GenericRecoveryContinuation::ModelLoop { .. } => None,
-        GenericRecoveryContinuation::Input { round, .. }
-        | GenericRecoveryContinuation::Approval { round, .. }
-        | GenericRecoveryContinuation::Skill { round, .. }
-        | GenericRecoveryContinuation::Workflow { round, .. }
-        | GenericRecoveryContinuation::WorkflowOutput { round, .. }
-        | GenericRecoveryContinuation::Tool { round, .. } => Some(
-            replay_started_context(
+    match &continuation {
+        GenericRecoveryContinuation::ModelLoop { .. } => {}
+        GenericRecoveryContinuation::Input {
+            round,
+            request_id,
+            request_digest,
+            ..
+        }
+        | GenericRecoveryContinuation::Approval {
+            round,
+            request_id,
+            request_digest,
+            ..
+        }
+        | GenericRecoveryContinuation::Skill {
+            round,
+            request_id,
+            request_digest,
+            ..
+        }
+        | GenericRecoveryContinuation::Workflow {
+            round,
+            request_id,
+            request_digest,
+            ..
+        }
+        | GenericRecoveryContinuation::WorkflowOutput {
+            round,
+            request_id,
+            request_digest,
+            ..
+        }
+        | GenericRecoveryContinuation::Tool {
+            round,
+            request_id,
+            request_digest,
+            ..
+        } => {
+            let rebuilt = replay_started_context(
                 &inner,
                 &request,
                 &model_definitions,
@@ -42,15 +71,29 @@ pub(super) async fn activate_recovery(
                 *round,
             )
             .await
-            .map_err(session_context_recovery_error)?,
-        ),
-    };
+            .map_err(session_context_recovery_error)?;
+            if rebuilt.request_id != *request_id
+                || model_request_digest(&rebuilt).map_err(checkpoint_stream_error)?
+                    != *request_digest
+            {
+                return Err(AgentProtocolError::new(
+                    AgentProtocolErrorCode::InvalidDigest,
+                    "recovered continuation does not match the observed private WAL attempt",
+                ));
+            }
+        }
+    }
+    let current_tools = available_tools(
+        &inner,
+        &model_definitions,
+        approval_denied(&run.durable_events),
+    );
     let initial_input = restore_initial_input.then(|| user_message.clone());
     let model_messages = account_summary_usage(
         project_model_messages(
             &inner,
             &request,
-            &model_definitions,
+            &current_tools,
             run_skills.as_deref(),
             initial_input,
             None,
@@ -91,7 +134,6 @@ pub(super) async fn activate_recovery(
     if let GenericRecoveryContinuation::Input {
         round,
         request_id,
-        request_digest,
         observation,
         call,
         arguments,
@@ -134,30 +176,11 @@ pub(super) async fn activate_recovery(
                 ));
             }
         }
-        let request_messages = replayed_attempt
-            .as_deref()
-            .expect("observed recovery has a verified Started projection");
-        let rebuilt = model_request_for_round(
-            &request,
-            *round,
-            request_messages,
-            &model_definitions,
-            recovered_model_output_tokens(&model_output_budgets, *round)?,
-        );
-        if rebuilt.request_id != *request_id
-            || model_request_digest(&rebuilt).map_err(checkpoint_stream_error)? != *request_digest
-        {
-            return Err(AgentProtocolError::new(
-                AgentProtocolErrorCode::InvalidDigest,
-                "recovered model request no longer matches the observed private WAL attempt",
-            ));
-        }
     }
     let mut staged_approval = None;
     if let GenericRecoveryContinuation::Approval {
         round,
         request_id,
-        request_digest,
         observation,
         call,
         arguments,
@@ -226,24 +249,6 @@ pub(super) async fn activate_recovery(
                 ));
             }
         }
-        let request_messages = replayed_attempt
-            .as_deref()
-            .expect("observed recovery has a verified Started projection");
-        let rebuilt = model_request_for_round(
-            &request,
-            *round,
-            request_messages,
-            &model_definitions,
-            recovered_model_output_tokens(&model_output_budgets, *round)?,
-        );
-        if rebuilt.request_id != *request_id
-            || model_request_digest(&rebuilt).map_err(checkpoint_stream_error)? != *request_digest
-        {
-            return Err(AgentProtocolError::new(
-                AgentProtocolErrorCode::InvalidDigest,
-                "recovered approval model request no longer matches the private WAL attempt",
-            ));
-        }
         if committed_response
             .as_ref()
             .or(resolved_response.as_ref())
@@ -275,11 +280,11 @@ pub(super) async fn activate_recovery(
     if let GenericRecoveryContinuation::Skill {
         round,
         request_id,
-        request_digest,
         observation,
         call,
         arguments,
         recovered_observation,
+        ..
     } = &mut continuation
     {
         let skills = run_skills.as_deref().ok_or_else(|| {
@@ -337,24 +342,6 @@ pub(super) async fn activate_recovery(
                 ));
             }
         }
-        let request_messages = replayed_attempt
-            .as_deref()
-            .expect("observed recovery has a verified Started projection");
-        let rebuilt = model_request_for_round(
-            &request,
-            *round,
-            request_messages,
-            &model_definitions,
-            recovered_model_output_tokens(&model_output_budgets, *round)?,
-        );
-        if rebuilt.request_id != *request_id
-            || model_request_digest(&rebuilt).map_err(checkpoint_stream_error)? != *request_digest
-        {
-            return Err(AgentProtocolError::new(
-                AgentProtocolErrorCode::InvalidDigest,
-                "recovered Skill model request no longer matches the private WAL attempt",
-            ));
-        }
         session_exchange_committed = prepared.exchange_record.is_some();
         if prepared.load_committed {
             *recovered_observation = Some(prepared.observation);
@@ -363,7 +350,6 @@ pub(super) async fn activate_recovery(
     if let GenericRecoveryContinuation::Workflow {
         round,
         request_id,
-        request_digest,
         call,
         ..
     } = &continuation
@@ -391,28 +377,10 @@ pub(super) async fn activate_recovery(
                 "Workflow outcome exists without its private start fence",
             ));
         }
-        let rebuilt = model_request_for_round(
-            &request,
-            *round,
-            replayed_attempt
-                .as_deref()
-                .expect("observed Workflow has a verified Started projection"),
-            &model_definitions,
-            recovered_model_output_tokens(&model_output_budgets, *round)?,
-        );
-        if rebuilt.request_id != *request_id
-            || model_request_digest(&rebuilt).map_err(checkpoint_stream_error)? != *request_digest
-        {
-            return Err(AgentProtocolError::new(
-                AgentProtocolErrorCode::InvalidDigest,
-                "recovered Workflow model request no longer matches the private WAL attempt",
-            ));
-        }
     }
     if let GenericRecoveryContinuation::WorkflowOutput {
         round,
         request_id,
-        request_digest,
         observation,
         call,
         arguments,
@@ -447,29 +415,10 @@ pub(super) async fn activate_recovery(
                 ));
             }
         }
-        let request_messages = replayed_attempt
-            .as_deref()
-            .expect("observed recovery has a verified Started projection");
-        let rebuilt = model_request_for_round(
-            &request,
-            *round,
-            request_messages,
-            &model_definitions,
-            recovered_model_output_tokens(&model_output_budgets, *round)?,
-        );
-        if rebuilt.request_id != *request_id
-            || model_request_digest(&rebuilt).map_err(checkpoint_stream_error)? != *request_digest
-        {
-            return Err(AgentProtocolError::new(
-                AgentProtocolErrorCode::InvalidDigest,
-                "recovered Workflow model request no longer matches the private WAL attempt",
-            ));
-        }
     }
     if let GenericRecoveryContinuation::Tool {
         round,
         request_id,
-        request_digest,
         observation,
         call,
         arguments,
@@ -491,24 +440,6 @@ pub(super) async fn activate_recovery(
                     "recovered direct Tool exchange is not the final projected context",
                 ));
             }
-        }
-        let request_messages = replayed_attempt
-            .as_deref()
-            .expect("observed recovery has a verified Started projection");
-        let rebuilt = model_request_for_round(
-            &request,
-            *round,
-            request_messages,
-            &model_definitions,
-            recovered_model_output_tokens(&model_output_budgets, *round)?,
-        );
-        if rebuilt.request_id != *request_id
-            || model_request_digest(&rebuilt).map_err(checkpoint_stream_error)? != *request_digest
-        {
-            return Err(AgentProtocolError::new(
-                AgentProtocolErrorCode::InvalidDigest,
-                "recovered direct Tool model request no longer matches the private WAL attempt",
-            ));
         }
         if let Some(record) = recovered_exchange {
             let outcome = recover_committed_tool_outcome(&inner, &run_id, call, arguments).await?;
