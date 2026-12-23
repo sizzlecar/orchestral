@@ -552,6 +552,60 @@ async fn backend_error_reports_actual_strategy_and_a_stable_safe_reason() {
     assert!(!summary_text(&generation).contains("sensitive provider message"));
 }
 
+#[cfg(panic = "unwind")]
+#[tokio::test]
+async fn summary_stream_panic_discards_partial_text_and_falls_back() {
+    struct BrokenSummary;
+
+    #[async_trait]
+    impl ModelBackend for BrokenSummary {
+        fn descriptor(&self) -> ModelDescriptor {
+            ModelDescriptor {
+                backend_id: "broken-summary".into(),
+                capabilities: ModelCapabilities {
+                    max_context_tokens: Some(128_000),
+                    max_output_tokens: Some(8192),
+                    ..Default::default()
+                },
+                extensions: BTreeMap::new(),
+            }
+        }
+
+        async fn start(
+            &self,
+            request: ModelRequest,
+            _: CancellationToken,
+        ) -> Result<ModelStream, ModelError> {
+            let partial = ModelStreamEvent {
+                event_id: ModelEventId::new("partial"),
+                request_id: request.request_id,
+                sequence: 1,
+                payload: ModelEvent::TextDelta {
+                    delta: "untrusted partial".into(),
+                },
+            };
+            Ok(stream::iter([Ok(partial)])
+                .chain(stream::poll_fn(|_| panic!("private diagnostic")))
+                .boxed())
+        }
+    }
+
+    let summarizer =
+        ModelAssistedSessionSummarizer::new(Arc::new(BrokenSummary), None, 8192).unwrap();
+    let generation = summarizer
+        .generate(text_input("Original facts", "Current objective"))
+        .await
+        .unwrap();
+    assert_eq!(
+        generation.fallback_reason.as_deref(),
+        Some("model_stream_error")
+    );
+    assert_eq!(generation.descriptor.strategy, "deterministic-extractive");
+    let summary = summary_text(&generation);
+    assert!(summary.contains("Original facts"), "{summary}");
+    assert!(!summary.contains("untrusted partial") && !summary.contains("private diagnostic"));
+}
+
 struct PendingBackend {
     streaming: bool,
     cancellation: Arc<Mutex<Option<CancellationToken>>>,
