@@ -118,6 +118,14 @@ pub(super) fn same_effect(
     }
     let identity = |args: &serde_json::Value| {
         let mut args = args.clone();
+        if tool_id == EXEC_COMMAND_ID && args.get("session").is_some() {
+            let Ok(launch) = crate::tools::CommandLaunch::parse(&args) else {
+                return args;
+            };
+            args.as_object_mut().unwrap().remove("session");
+            args["tty"] = launch.tty.into();
+            args["stdin_open"] = launch.stdin_open.into();
+        }
         if let Some(map) = args.as_object_mut() {
             for key in ["wait_mode", "yield_time_ms", "max_output_tokens"] {
                 map.remove(key);
@@ -251,6 +259,15 @@ mod tests {
         }
         assert!(!same_effect(EXEC_COMMAND_ID, &pipe, &closed));
         assert!(!same_effect(EXEC_COMMAND_ID, &pipe, &tty));
+        for (kind, expected) in [("tty", &tty), ("pipe", &pipe), ("background", &closed)] {
+            let launch = json!({"cmd":"run", "session":{"kind":kind, "return_after_ms":200}});
+            assert!(same_effect(EXEC_COMMAND_ID, &launch, expected));
+            assert!(same_effect(EXEC_COMMAND_ID, expected, &launch));
+            assert_eq!(
+                same_effect(EXEC_COMMAND_ID, &launch, &closed),
+                kind == "background"
+            );
+        }
     }
 
     #[test]

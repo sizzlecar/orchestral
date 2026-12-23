@@ -571,6 +571,47 @@ async fn seed_effect_trace(
     key
 }
 
+#[test]
+fn advertising_omits_only_optional_aliases_and_binds_the_view_to_the_contract() {
+    struct ProjectedEcho;
+
+    #[async_trait]
+    impl GuardedToolExecutor for ProjectedEcho {
+        fn hidden_model_arguments(&self) -> &'static [&'static str] {
+            &["value", "alias"]
+        }
+
+        async fn execute(&self, _: GuardedToolExecution) -> ToolOutcome {
+            unreachable!()
+        }
+    }
+
+    let bounds = policy(ApprovalPolicy::Required);
+    let projected = runtime(bounds.clone());
+    let original = runtime(bounds.clone());
+    let mut desc = descriptor(bounds, ToolConcurrency::ParallelSafe);
+    let expected = desc.model_schema.clone();
+    desc.model_schema.input_schema["properties"]["alias"] = json!({"type":"string"});
+    projected
+        .register(desc.clone(), Arc::new(ProjectedEcho))
+        .unwrap();
+    original
+        .register(
+            desc.clone(),
+            Arc::new(EchoExecutor {
+                calls: AtomicUsize::new(0),
+                delay: Duration::ZERO,
+            }),
+        )
+        .unwrap();
+    assert_eq!(projected.model_tool_schemas().unwrap(), [expected]);
+    assert_eq!(original.model_tool_schemas().unwrap(), [desc.model_schema]);
+    assert_ne!(
+        projected.execution_contract_digest().unwrap(),
+        original.execution_contract_digest().unwrap()
+    );
+}
+
 #[tokio::test]
 async fn approval_required_never_calls_executor() {
     let bounds = policy(ApprovalPolicy::Required);
