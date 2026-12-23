@@ -1114,6 +1114,47 @@ fn check_unresolved_retry(explicit_closed: bool) {
 #[cfg(unix)]
 #[test]
 fn host_death_terminates_a_live_command_and_guards_its_effect_after_restart() {
+    check_interrupted_launch(ProcessOutput::Inline);
+}
+
+#[cfg(unix)]
+#[test]
+fn archived_running_command_cannot_repeat_after_restart() {
+    check_interrupted_launch(ProcessOutput::Archived);
+}
+
+#[cfg(unix)]
+#[test]
+fn archived_unreadable_launch_cannot_repeat_after_restart() {
+    check_interrupted_launch(ProcessOutput::Corrupt);
+}
+
+#[cfg(unix)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ProcessOutput {
+    Inline,
+    Archived,
+    Corrupt,
+}
+
+#[cfg(unix)]
+fn corrupt_process_output(workspace: &TestWorkspace) {
+    let files = fs::read_dir(workspace.path(".orchestral/artifacts"))
+        .unwrap()
+        .map(|item| item.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "data"))
+        .collect::<Vec<_>>();
+    assert_eq!(files.len(), 1);
+    let bytes = fs::read(&files[0]).unwrap();
+    // Valid terminal metadata of the same length, with an invalid digest.
+    let mut replacement = br#"{"alive":false,"exit_code":0}"#.to_vec();
+    replacement.resize(bytes.len(), b' ');
+    fs::write(&files[0], replacement).unwrap();
+}
+
+#[cfg(unix)]
+fn check_interrupted_launch(mode: ProcessOutput) {
+    let archive = mode != ProcessOutput::Inline;
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("live-process-restart");
     workspace.rewrite_config(|config| {
@@ -1123,12 +1164,24 @@ fn host_death_terminates_a_live_command_and_guards_its_effect_after_restart() {
         .unwrap();
     });
     let marker = workspace.path("entered.txt");
-    let args = json!({"cmd":"echo once >> counter.txt; sleep 1; echo late > orphan.txt","yield_time_ms":100});
+    let args = if archive {
+        fs::write(workspace.path("log.txt"), "abcde".repeat(1600)).unwrap();
+        // Wait for the log itself, not a short deadline that can precede
+        // sandbox startup on a busy Host. Hold the command open until killed.
+        json!({
+            "cmd":"echo once >> counter.txt; cat log.txt; while [ ! -f release ]; do sleep 0.1; done; echo late > orphan.txt",
+            "wait_mode":"output","yield_time_ms":5000,"max_output_tokens":512
+        })
+    } else {
+        json!({"cmd":"echo once >> counter.txt; sleep 1; echo late > orphan.txt","yield_time_ms":100})
+    };
     let original = args.clone();
     let (endpoint, server) = spawn_fixture_http_server(vec![
         Box::new(move |_| openai_tool_response("initial", "exec_command", original.clone())),
         Box::new(move |request| {
-            assert!(request.body["messages"].to_string().contains("session_id"));
+            let results = model_tool_result_envelopes(&request.body);
+            assert_eq!(results[0]["result"]["kind"] == "artifact", archive);
+            assert!(results[0]["result"].to_string().contains("session_id"));
             fs::write(&marker, "observed").unwrap();
             FixtureHttpResponse {
                 status: "429 Too Many Requests",
@@ -1146,6 +1199,12 @@ fn host_death_terminates_a_live_command_and_guards_its_effect_after_restart() {
     ]);
     workspace.configure_local_openai(&endpoint);
     interrupt_after_effect(&workspace);
+    if mode == ProcessOutput::Corrupt {
+        corrupt_process_output(&workspace);
+    }
+    if archive {
+        fs::write(workspace.path("release"), "go").unwrap();
+    }
     thread::sleep(Duration::from_millis(1100));
     assert!(!workspace.path("orphan.txt").exists());
     let result = run_to_completion(
@@ -1171,6 +1230,25 @@ fn host_death_terminates_a_live_command_and_guards_its_effect_after_restart() {
 #[cfg(unix)]
 #[test]
 fn a_terminal_poll_clears_the_live_session_before_restart() {
+    check_completed_poll(ProcessOutput::Inline);
+}
+
+#[cfg(unix)]
+#[test]
+fn archived_terminal_poll_clears_the_live_session_before_restart() {
+    check_completed_poll(ProcessOutput::Archived);
+}
+
+#[cfg(unix)]
+#[test]
+fn archived_unreadable_poll_cannot_clear_a_live_session() {
+    check_completed_poll(ProcessOutput::Corrupt);
+}
+
+#[cfg(unix)]
+fn check_completed_poll(mode: ProcessOutput) {
+    let archive = mode != ProcessOutput::Inline;
+    let uncertain = mode == ProcessOutput::Corrupt;
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("completed-poll");
     workspace.rewrite_config(|config| {
@@ -1180,26 +1258,41 @@ fn a_terminal_poll_clears_the_live_session_before_restart() {
         .unwrap();
     });
     let marker = workspace.path("entered.txt");
+    fs::write(
+        workspace.path("log.txt"),
+        if archive {
+            "abcde".repeat(1600)
+        } else {
+            "done".into()
+        },
+    )
+    .unwrap();
+    let release = workspace.path("release");
     let (endpoint, server) = spawn_fixture_http_server(vec![
         Box::new(|_| {
             openai_tool_response(
                 "start",
                 "exec_command",
-                json!({"cmd":"sleep 0.5; echo done","yield_time_ms":50}),
-            )
-        }),
-        Box::new(|request| {
-            let results = model_tool_result_envelopes(&request.body);
-            let id = results[0]["result"]["session_id"].as_u64().unwrap();
-            openai_tool_response(
-                "poll",
-                "write_stdin",
-                json!({"session_id":id,"chars":"","yield_time_ms":3000}),
+                json!({"cmd":"while [ ! -f release ]; do sleep 0.02; done; cat log.txt","yield_time_ms":50}),
             )
         }),
         Box::new(move |request| {
             let results = model_tool_result_envelopes(&request.body);
-            assert_eq!(results[1]["result"]["exit_code"], 0);
+            let id = results[0]["result"]["session_id"].as_u64().unwrap();
+            fs::write(&release, "go").unwrap();
+            openai_tool_response(
+                "poll",
+                "write_stdin",
+                json!({"session_id":id,"chars":"","yield_time_ms":3000,"max_output_tokens":512}),
+            )
+        }),
+        Box::new(move |request| {
+            let results = model_tool_result_envelopes(&request.body);
+            if archive {
+                assert_eq!(results[1]["result"]["kind"], "artifact");
+            } else {
+                assert_eq!(results[1]["result"]["exit_code"], 0);
+            }
             fs::write(&marker, "finished").unwrap();
             FixtureHttpResponse {
                 status: "429 Too Many Requests",
@@ -1208,15 +1301,21 @@ fn a_terminal_poll_clears_the_live_session_before_restart() {
                 body: br#"{"error":{"message":"temporary rate limit"}}"#.to_vec(),
             }
         }),
-        Box::new(|request| {
-            assert!(!request.body["messages"]
-                .to_string()
-                .contains("unresolved Tool effect"));
+        Box::new(move |request| {
+            assert_eq!(
+                request.body["messages"]
+                    .to_string()
+                    .contains("unresolved Tool effect"),
+                uncertain
+            );
             openai_text_response("Confirmed")
         }),
     ]);
     workspace.configure_local_openai(&endpoint);
     interrupt_after_effect(&workspace);
+    if uncertain {
+        corrupt_process_output(&workspace);
+    }
     let result = run_to_completion(
         resume_command(&workspace, "interrupted", "continue"),
         LOCAL_PROCESS_TIMEOUT,
@@ -1225,7 +1324,7 @@ fn a_terminal_poll_clears_the_live_session_before_restart() {
     assert_eq!(server.join().unwrap().len(), 4);
     assert_eq!(
         payload_count(&session_records(&workspace), "effect_uncertainty_committed"),
-        0
+        usize::from(uncertain)
     );
 }
 

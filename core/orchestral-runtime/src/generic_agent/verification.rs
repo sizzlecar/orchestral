@@ -1,7 +1,7 @@
 //! Opt-in completion requirement. Only a guarded, committed process outcome
 //! can satisfy it. Never dispatch a command or parse model-visible output here.
+use super::process_status::ProcessStatus;
 use super::*;
-use crate::tool_runtime::ProcessObservation;
 use crate::tools::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
 use orchestral_core::tool_effect::{ToolEffectKey, ToolEffectPhase};
 use orchestral_core::tool_protocol::EffectScope;
@@ -78,15 +78,6 @@ enum Evidence {
 }
 
 impl Evidence {
-    fn observe(result: &ProcessObservation) -> Self {
-        match (result.alive, result.exit_code, result.session_id) {
-            (false, Some(0), None) => Self::Passed,
-            (false, Some(code), None) => Self::Failed(code),
-            (true, None, Some(id)) => Self::Pending(id),
-            _ => Self::Unavailable,
-        }
-    }
-
     fn invalidate(&mut self) {
         if matches!(self, Self::Passed | Self::Pending(_)) {
             *self = Self::Stale;
@@ -214,34 +205,34 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
             if !matches!(id, EXEC_COMMAND_ID | WRITE_STDIN_ID) {
                 continue;
             }
-            let result = match outcome {
-                ToolOutcome::Completed {
-                    output: ToolOutput::Inline(value),
-                } => ProcessObservation::deserialize(&value).ok(),
-                ToolOutcome::Completed {
-                    output: ToolOutput::Artifact(artifact),
-                } => tools.runtime.inspect_process_artifact(&artifact).await,
-                _ => {
-                    if verification {
-                        evidence = Evidence::Unavailable;
+            let ToolOutcome::Completed { output } = outcome else {
+                if verification {
+                    evidence = Evidence::Unavailable;
+                }
+                continue;
+            };
+            let observed = match ProcessStatus::inspect(tools.runtime.as_ref(), &output).await {
+                Some(ProcessStatus::Running(session)) => {
+                    if poll && arguments["session_id"] != session {
+                        return Evidence::Unavailable.issue();
                     }
-                    continue;
+                    live.insert(session);
+                    Evidence::Pending(session)
                 }
+                Some(ProcessStatus::Exited(code)) => {
+                    if id == WRITE_STDIN_ID {
+                        if let Some(session) = arguments["session_id"].as_u64() {
+                            live.remove(&session);
+                        }
+                    }
+                    if code == 0 {
+                        Evidence::Passed
+                    } else {
+                        Evidence::Failed(code)
+                    }
+                }
+                None => return Evidence::Unavailable.issue(),
             };
-            let Some(result) = result else {
-                return Evidence::Unavailable.issue();
-            };
-            let observed = Evidence::observe(&result);
-            if let Evidence::Pending(session) = observed {
-                if poll && arguments["session_id"] != session {
-                    return Evidence::Unavailable.issue();
-                }
-                live.insert(session);
-            } else if id == WRITE_STDIN_ID && !result.alive {
-                if let Some(session) = arguments["session_id"].as_u64() {
-                    live.remove(&session);
-                }
-            }
             if verification {
                 evidence = observed;
             }

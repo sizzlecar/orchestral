@@ -147,6 +147,7 @@ pub(super) async fn record_lost_processes(
     inner: &GenericInner,
     request: &AgentStartRequest,
 ) -> Result<(), AgentProtocolError> {
+    use super::process_status::ProcessStatus;
     use crate::tools::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
     use orchestral_core::tool_effect::ToolEffectPhase;
     let Some(tools) = &inner.tools else {
@@ -184,21 +185,36 @@ pub(super) async fn record_lost_processes(
                 | ToolEffectPhase::Observed { outcome, .. } => outcome,
                 _ => continue,
             };
-            let ToolOutcome::Completed {
-                output: ToolOutput::Inline(result),
-            } = outcome
-            else {
+            let ToolOutcome::Completed { output } = outcome else {
                 continue;
             };
             let invocation = effect.prepared.invocation;
             match invocation.tool_id.as_str() {
-                EXEC_COMMAND_ID if result["alive"] == true => {
-                    if let Some(id) = result["session_id"].as_u64() {
-                        live.insert(id, (*round, call));
+                EXEC_COMMAND_ID => {
+                    match ProcessStatus::inspect(tools.runtime.as_ref(), &output).await {
+                        Some(ProcessStatus::Running(id)) => {
+                            live.insert(id, (*round, call));
+                        }
+                        Some(ProcessStatus::Exited(_)) => {}
+                        None => {
+                            // An unavailable launch result cannot safely be paired
+                            // with a later poll using an untrusted preview.
+                            append_effect_uncertainty(inner, request, *round, &call.call_id, &call.name,
+                                "Host restarted without verifiable command status. Its final effects are unknown. Inspect the workspace before continuing.")
+                                .await.map_err(observed_recovery_error)?;
+                        }
                     }
                 }
-                WRITE_STDIN_ID if result["alive"] == false || result["exit_code"].is_i64() => {
-                    if let Some(id) = invocation.arguments["session_id"].as_u64() {
+                WRITE_STDIN_ID => {
+                    let Some(id) = invocation.arguments["session_id"].as_u64() else {
+                        continue;
+                    };
+                    if live.contains_key(&id)
+                        && matches!(
+                            ProcessStatus::inspect(tools.runtime.as_ref(), &output).await,
+                            Some(ProcessStatus::Exited(_))
+                        )
+                    {
                         live.remove(&id);
                     }
                 }
