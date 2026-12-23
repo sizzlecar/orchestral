@@ -92,6 +92,111 @@ fn completed(result: GuardedToolResult) -> Value {
 }
 
 #[tokio::test]
+async fn default_file_read_finishes_a_short_tail_without_changing_explicit_ranges() {
+    let workspace = temp_workspace("short-tail");
+    let policy = bounds(&workspace, 32 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_file_read_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(
+                GuardedFileReadExecutor::new(&workspace)
+                    .unwrap()
+                    .with_default_page_budget(Some(16 * 1024)),
+            ),
+        )
+        .unwrap();
+    let body = "sample\r\n".repeat(400);
+    for (index, tail) in ["}\n", "界\r\nβ", &"z".repeat(1024)]
+        .into_iter()
+        .enumerate()
+    {
+        let path = format!("sample-{index}");
+        let source = format!("{body}{tail}");
+        fs::write(workspace.join(&path), &source).unwrap();
+        for explicit in [true, false] {
+            let mut args = json!({"path":path});
+            if explicit {
+                args["limit"] = json!(400);
+            }
+            let result = completed(
+                invoke(
+                    &runtime,
+                    policy.clone(),
+                    &format!("tail-{index}-{explicit}"),
+                    "orchestral/file_read/v3",
+                    args,
+                )
+                .await,
+            );
+            let expected = if explicit { &body } else { &source };
+            assert_eq!(result["eof"], !explicit);
+            assert_eq!(result["truncated"], explicit);
+            assert_eq!(result["content"], expected.as_str());
+            assert_eq!(result["scanned_bytes"], expected.len());
+            assert_eq!(result["next_offset"], expected.lines().count() + 1);
+            assert_eq!(result["end_line"], expected.lines().count());
+            assert_eq!(
+                result["content_digest"],
+                json!(Digest::sha256(expected.as_bytes()))
+            );
+        }
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
+async fn default_file_read_keeps_partial_evidence_when_the_tail_cannot_fit() {
+    let workspace = temp_workspace("long-tail");
+    let body = "x\n".repeat(400);
+    for (i, (suffix, cap, inline)) in [
+        (vec![b'y'; 1025], 8192, 8192),
+        (vec![0xff], 8192, 8192),
+        (vec![b'y'; 1024], 3072, 8192),
+        (vec![b'"'; 1024], 8192, 2048),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let path = format!("page-{i}");
+        fs::write(workspace.join(&path), [body.as_bytes(), &suffix].concat()).unwrap();
+        let policy = bounds(&workspace, cap);
+        let runtime = new_runtime(policy.clone());
+        runtime
+            .register(
+                guarded_file_read_descriptor(ToolRestriction {
+                    bounds: policy.clone(),
+                }),
+                Arc::new(
+                    GuardedFileReadExecutor::new(&workspace)
+                        .unwrap()
+                        .with_default_page_budget(Some(inline)),
+                ),
+            )
+            .unwrap();
+        let result = completed(
+            invoke(
+                &runtime,
+                policy,
+                &format!("page-{i}"),
+                "orchestral/file_read/v3",
+                json!({"path":path}),
+            )
+            .await,
+        );
+        assert_eq!(result["eof"], false);
+        assert_eq!(result["truncated"], true);
+        assert_eq!(result["content"], body);
+        assert_eq!(result["next_offset"], 401);
+        assert_eq!(result["end_line"], 400);
+        assert_eq!(result["truncated_line_numbers"], json!([]));
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn file_read_pages_lines_and_reports_long_line_truncation_without_looping() {
     let workspace = temp_workspace("read-lines");
     let long_line = "界".repeat(30_000);
