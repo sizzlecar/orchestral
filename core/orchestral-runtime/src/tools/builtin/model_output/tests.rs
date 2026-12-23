@@ -101,6 +101,29 @@ fn builtin_model_read_keeps_partial_ranges_truncation_and_workspace() {
 }
 
 #[test]
+fn unfinished_pages_expose_file_size_without_claiming_a_byte_cursor() {
+    let call = invocation("orchestral/file_read/v3");
+    let mut output = read_output();
+    let complete = file_read(&call, &output);
+    assert!(complete.get("file_size_bytes").is_none());
+    output["file_size_bytes"] = json!(1_234_567);
+    output["eof"] = json!(false);
+    output["truncated"] = json!(true);
+    output["truncation_reasons"] = json!(["line_limit"]);
+    for start in [1, 401] {
+        output["start_line"] = json!(start);
+        output["end_line"] = json!(start + 2);
+        output["next_offset"] = json!(start + 3);
+        let view = file_read(&call, &output);
+        assert_eq!(view["file_size_bytes"], 1_234_567);
+        assert_eq!(view["next_offset"], start + 3);
+        assert_eq!(view["content"], output["content"]);
+        assert!(view.get("scanned_bytes").is_none());
+        assert!(view.get("content_digest").is_none());
+    }
+}
+
+#[test]
 fn builtin_model_read_keeps_empty_file_eof_and_revision() {
     let mut output = read_output();
     output["content"] = json!("");
@@ -154,7 +177,7 @@ fn file_snapshot_guidance_distinguishes_line_ranges_from_stored_bytes() {
 fn builtin_versions_read_exec_and_search_projections() {
     assert_eq!(
         contract("file-read")["contract"],
-        "orchestral.builtin-file-read-model-output/v3"
+        "orchestral.builtin-file-read-model-output/v4"
     );
     assert_eq!(
         contract("exec")["contract"],
