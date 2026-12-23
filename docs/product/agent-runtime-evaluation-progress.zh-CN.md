@@ -2528,3 +2528,5 @@ D16 的 Orch 第 5 次初测 8 项有一项期望值写成 13，实际运行得�
 [九份归档的离线回放](../../testing/orchestral-coding-eval/reports/2026-12-24-artifact-lookup.json)两次输出逐字节相同。逐份另用原始字节查找第一个声明名，核对摘要、起点、末尾、正文和 UTF-8 字节计数。原 12 页共 111,922 字节，取到 18/27 条具名结果。定位 9 页共 4,608 字节，取到 27/27 条。其他故障诊断可能仍需补读。此处只比较取回的正文，不包括工具描述、页元数据和调用参数，未测得模型能否选对查询词及实际费用。
 
 旧接口在两项新测试中均拒绝未知的 `find` 参数。开发版运行 `cargo test --offline --locked -p orchestral-runtime --lib --test guarded_inspection -- artifact inspection_receipts summary_continuation`，14 项库测试和 10 项集成测试通过，默认忽略的本地回放已单独执行。CLI 集成覆盖命令未重复启动、诊断片段定位、分页、搜索及非零退出，6 项通过，其中按字面定位的用例共通过 5 次。格式检查、运行时库和测试、CLI 集成目标严格 Clippy 通过。
+
+开发版 `6df9622` 的[完整 C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-24-artifact-lookup-replays.json)共 12 项，每项连续执行 5 次，60/60 通过。核对 95 份日志，每个指定全名均实际执行一次且未跳过。进程恢复和归档读取相关的 11 份源码及测试文件在回放前后 SHA-256 一致。未将额外的定位与损坏归档测试计入 C 组分母。
