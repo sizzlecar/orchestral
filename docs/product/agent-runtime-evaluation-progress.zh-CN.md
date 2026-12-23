@@ -906,3 +906,12 @@ python3 -B -c 'import runpy,sys; sys.path.append(sys.argv.pop(1)); runpy.run_mod
 `f75264c` 在沙箱里将 Python 字节码缓存指向本轮的临时存储。保留明确配置的环境变量，申请宿主机执行时不注入沙箱缓存。原先的删除限制保持不变。旧版缓存位置测试退出 12，新版用真实 Python 导入和 py_compile 验证没有写入项目，临时存储的 5 项测试连续 5 轮通过。运行时库、统一进程和宿主授权测试合计 254 项通过，1 项忽略。Clippy 通过。
 
 [开发轮次登记](../../testing/orchestral-coding-eval/reports/2026-12-23-bytecode-registered.json)选 D05 和库存、排程、标签三个新任务，各跑旧版 79f2898、新版 f75264c、Pi 和 OpenCode 五次。驱动版本 38f1e1e。限 1.50 美元、2,560 次请求、6 小时。主要检查原题和新任务是否仍因清理字节码缓存触发拒绝，同时复核独立行为和实际交付。未完成前不推断收益。
+
+[原版缓存操作逐次核对](../../testing/orchestral-coding-eval/reports/2026-12-23-bytecode-observations.json)要求包含缓存路径的命令结果已经返回，并且返回早于清理命令所在的工具批次。29 次拒绝中，26 次有退出码为 0 的前置记录，其他 3 次的组合命令退出 1，标准输出仍显示未跟踪的缓存目录。另有 38 次后续调用因权限限制被拒绝。这个顺序不能证明若没有缓存，模型一定不会尝试清理。首轮 D05 旧版出现 1 次缓存清理拒绝和 1 次后续受限，候选均为 0。四份交付均通过隔离行为检查，尚无整体收益结论。
+
+复算历史提取时使用 `python3 -B cache_rejections.py "$root" "$registration" "$continuation" ../reports/2026-12-23-d-collection.json "$output"`。开发组按登记的 38f1e1e 检出运行，报告脚本保存在新的 agents 目录，保持冻结目录在模块查找顺序最前。只看首轮可加 `--first-rotation`，完整复算要求 80 次齐全。
+
+```sh
+python3 -B -c 'import sys,runpy; sys.path.append(sys.argv.pop(1)); runpy.run_module("bytecode_review",run_name="__main__")' \
+  "$new_agents" "$experiment" "$plan" "$new_directory"
+```
