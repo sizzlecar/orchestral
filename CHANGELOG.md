@@ -1,5 +1,50 @@
 # Changelog
 
+## [Unreleased]
+
+### Generic Agent
+
+- Require a specific verification command with `--verify`. A check must finish
+  successfully in the primary workspace after the last potentially mutating
+  action. Missing, stale and failed checks leave a partial answer and a nonzero
+  exit in one-shot mode. The check establishes the command's exit status only.
+- Close standard input for ordinary commands. Explicit input pipes and
+  interactive terminals remain available. Running commands now return guidance
+  for waiting until exit. Failed commands surface recurring diagnostics alongside
+  the output tails.
+- Reject a batch containing a truncated edit before applying its other changes.
+  After a denied approval, limit the rest of that Run to dedicated read-only
+  tools. Keep an unconfirmed MCP write pending for reconciliation if its reply
+  is lost or invalid.
+- Preserve the latest user instruction when fitting history to the model's
+  context. Reuse previously read lines only while the exact text from the same
+  revision is visible. Partial reads identify where to continue.
+- Allow one budgeted, text-only follow-up when output is cut off after collecting
+  tool evidence, including when the model produced no visible answer. Protect
+  completed checkpoints from late control commands.
+
+### CLI and sessions
+
+- Use `orchestral doctor` to inspect profiles and `--profile` or `/model` to
+  select one. Custom `--base-url` endpoints default to unauthenticated access.
+  Use `--api-key-env` to provide a key explicitly. Remove `--no-auth` from scripts.
+- Use `--input-mode none` for unattended tasks. The default accepts replies only
+  from a terminal. For a trusted pipe, pass the initial prompt as an argument
+  and choose `--input-mode interactive`.
+- On phones, switch between the current conversation and the previous or pinned
+  session below the composer. Browse all three agent types together and keep
+  drafts separate. Improve history pagination and scroll position during
+  streaming. Wide screens retain the split view.
+
+### SDK and evaluation
+
+- Update Rust struct literals for `GenericAgentConfig` with `verification`
+  and for `SessionOrigin` with `backend`, `model_profile`, `reasoning` and
+  `permissions`. Set optional fields to `None` when unused.
+- Add native CLI comparisons with per-request accounting, independent repair
+  tests, offline runtime replays and private review packets. Reports distinguish
+  an answer delivered within budget from a verified solution.
+
 ## [0.5.0]
 
 ### Sessions and interaction

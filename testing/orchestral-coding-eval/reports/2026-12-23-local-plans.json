@@ -1,0 +1,58 @@
+{
+  "scope": "Alternate local plans before candidate selection. Only one stage per group. No live attempts. B terminal evaluated separately on Spark.",
+  "registration": "7c42b13f3dc64179786b5968764fea596156d968009243f6a65e37a582face2d",
+  "plans": {
+    "155c29a": {
+      "orch": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "settings": {
+        "a": {
+          "settings.json": "cdb86145272a3d38f54bf9ec112ada2fe4603a3e5ff121382442a0e7e359260b"
+        },
+        "b": {
+          "settings-long.json": "a3b1a4011e70e7640ba1bc16d05c4ac935385264b74c386a9781052e5f2354bf",
+          "settings.json": "944d27a3b0686fb79bdd2d653b9e450eb1e9818464ca380632e4d09ffa874bbf"
+        },
+        "d": {
+          "settings-long.json": "602103433ff56eb25cdfebae2af0703677d54ddfb9e941ed735cc0b2675bbef6",
+          "settings.json": "d86c1ce9222e4a572dc70f63c9a2bfee1989c178f6e0eb5025941a8b9d4c08fa"
+        }
+      },
+      "a_design": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd"
+    },
+    "91e1cbb": {
+      "orch": "9da502883a2ca688fd2a9ff1712633b999b05d8dcb662d11d21aebe5d34c3933",
+      "settings": {
+        "a": {
+          "settings.json": "678762c96f42640d1ea6847306821c8fcee3fd9e822bf16ac1f68b5ab5f2908f"
+        },
+        "b": {
+          "settings-long.json": "5ebe39224c1853dfc3506afa467a34c0e6a05676b6c71e818ffb5bdd4b6dd281",
+          "settings.json": "6e774716c03d0e3e8ffcd65e73f46518ba7672abca32735d53ba1828933eb01b"
+        },
+        "d": {
+          "settings-long.json": "2e20915880ab6396ff9f5ef3e7a2d01f6e941bc559374bbf8200feacb60aa5f4",
+          "settings.json": "31cf1e4a853cd31397d53d955e86866c2c202d9baab298484928e783967edc49"
+        }
+      },
+      "a_design": "6473a8b70c4aa9d3fcf21abbc27874dc7e41012ac49c02f556c23aa764ce947e"
+    }
+  },
+  "order_sha256": {
+    "a": "c76f4054f543bb6602593514fd0df82f8cdcd13efa5fe342190be316a877b0ba",
+    "b": "ee0958d01fea218965dccd97898d7e25bf7d92d84be3a171b9bc78fdccb19c41",
+    "d": "3efc129daf8d0ffaf936e2cf768b6875cbfafef85f830599c1d5a8e4229575e4"
+  },
+  "attempts": {
+    "a": 300,
+    "b": 240,
+    "d": 300
+  },
+  "offline_C04": {
+    "reports": {
+      "155c29a": "537037be84b3b374542aa6132cee532d0716768fde2f1cf8615029e1c77098ed",
+      "91e1cbb": "bc346d53dcec2f5042d6858d02f96a8f0fc6f5931ebec744c627ebe88db0a679"
+    },
+    "identical_observations": 15,
+    "confirmed_per_orch_build": 5
+  }
+}
