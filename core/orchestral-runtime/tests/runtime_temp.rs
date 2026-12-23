@@ -173,11 +173,14 @@ async fn removed(path: &Path) {
 
 #[tokio::test]
 async fn temporary_files_are_outside_the_project_shared_within_a_run_and_isolated_between_runs() {
+    // These assertions require completed commands. The short observation
+    // window used for live processes can expire while dirname is running.
+    const WAIT_MS: u64 = 3000;
     let host = Host::new(true);
     let first = CancellationToken::new();
     let second = CancellationToken::new();
     let result = output(
-        host.exec(
+        host.exec_with_wait(
             "first",
             "create",
             concat!(
@@ -187,17 +190,25 @@ async fn temporary_files_are_outside_the_project_shared_within_a_run_and_isolate
                 "printf original > \"$TMPDIR/probe\"; printf '%s' \"$TMPDIR\""
             ),
             first.clone(),
+            WAIT_MS,
         )
         .await,
     );
-    assert_eq!(result["exit_code"], 0);
+    assert_eq!(result["exit_code"], 0, "{result}");
     let first_path = PathBuf::from(result["stdout"].as_str().unwrap());
     assert!(!first_path.starts_with(std::fs::canonicalize(host.workspace.path()).unwrap()));
     assert!(!host.workspace.path().join(".orchestral/tmp").exists());
     let continued = output(
-        host.exec("first", "continue", "cat \"$TMPDIR/probe\"", first.clone())
-            .await,
+        host.exec_with_wait(
+            "first",
+            "continue",
+            "cat \"$TMPDIR/probe\"",
+            first.clone(),
+            WAIT_MS,
+        )
+        .await,
     );
+    assert_eq!(continued["exit_code"], 0, "{continued}");
     assert_eq!(continued["stdout"], "original");
 
     let command = format!(
@@ -206,7 +217,7 @@ async fn temporary_files_are_outside_the_project_shared_within_a_run_and_isolate
         first_path.display()
     );
     let isolated = output(
-        host.exec("second", "isolate", &command, second.clone())
+        host.exec_with_wait("second", "isolate", &command, second.clone(), WAIT_MS)
             .await,
     );
     assert_eq!(isolated["exit_code"], 0, "{isolated}");
