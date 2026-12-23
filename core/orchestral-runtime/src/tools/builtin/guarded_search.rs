@@ -31,11 +31,14 @@ use crate::tool_runtime::{GuardedToolExecution, GuardedToolExecutor};
 
 use super::support::{canonical_roots, GuardedWorkspace, GuardedWorkspaceSet, WorkspacePathError};
 
+mod test_location;
+
 const DEFAULT_FILE_SEARCH_LIMIT: usize = 100;
 const MAX_FILE_SEARCH_LIMIT: usize = 500;
 const DEFAULT_TEXT_SEARCH_LIMIT: usize = 50;
 const MAX_TEXT_SEARCH_LIMIT: usize = 200;
 const MAX_CONTEXT_LINES: usize = 3;
+const MAX_TEST_LOCATIONS: usize = 8;
 const MAX_PATTERN_BYTES: usize = 2 * 1024;
 const MAX_SCANNED_ENTRIES: usize = 100_000;
 const MAX_SCANNED_FILES: usize = 20_000;
@@ -443,6 +446,15 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
                     "context_after": {
                         "type": "array",
                         "items": { "type": "string" }
+                    },
+                    "nearby_test": {
+                        "type": "object",
+                        "required": ["line_number", "name"],
+                        "properties": {
+                            "line_number": { "type": "integer", "minimum": 1 },
+                            "name": { "type": "string" }
+                        },
+                        "additionalProperties": false
                     }
                 },
                 "additionalProperties": false
@@ -694,7 +706,7 @@ fn scan_text(
             .saturating_add(1)
             .saturating_sub(page.matches.len())
             .max(1);
-        let mut sink = TextMatchSink::new(&spec.matcher, remaining_matches);
+        let mut sink = TextMatchSink::new(&spec.matcher, remaining_matches, &display);
         let mut searcher = SearcherBuilder::new()
             .line_number(true)
             .before_context(spec.context)
@@ -738,8 +750,31 @@ fn scan_text(
     if page.matches.len() > spec.limit {
         page.matches.truncate(spec.limit);
     }
-    enforce_output_budget(&mut page, spec.limits.output_bytes);
+    enforce_text_budget(&mut page, spec.limits.output_bytes);
     BlockingSearch::Completed(page)
+}
+
+// Optional locations must never displace a match or its requested context.
+fn enforce_text_budget(page: &mut SearchPage<Value>, max_bytes: usize) {
+    let mut remaining = MAX_TEST_LOCATIONS;
+    for hit in &mut page.matches {
+        if hit.get("nearby_test").is_some() {
+            if remaining == 0 {
+                hit.as_object_mut().unwrap().remove("nearby_test");
+            } else {
+                remaining -= 1;
+            }
+        }
+    }
+    if page_bytes(page) <= max_bytes {
+        return;
+    }
+    if remaining < MAX_TEST_LOCATIONS {
+        for hit in &mut page.matches {
+            hit.as_object_mut().unwrap().remove("nearby_test");
+        }
+    }
+    enforce_output_budget(page, max_bytes);
 }
 
 #[derive(Debug)]
@@ -748,9 +783,11 @@ struct RawTextMatch {
     match_start_byte: usize,
     match_end_byte: usize,
     line: String,
+    nearby_test: Option<test_location::Location>,
 }
 
 struct TextMatchSink<'a> {
+    language: Option<test_location::Language>,
     matcher: &'a RegexMatcher,
     max_matches: usize,
     matches: Vec<RawTextMatch>,
@@ -760,8 +797,9 @@ struct TextMatchSink<'a> {
 }
 
 impl<'a> TextMatchSink<'a> {
-    fn new(matcher: &'a RegexMatcher, max_matches: usize) -> Self {
+    fn new(matcher: &'a RegexMatcher, max_matches: usize, path: &str) -> Self {
         Self {
+            language: test_location::Language::for_path(path),
             matcher,
             max_matches,
             matches: Vec::new(),
@@ -773,6 +811,7 @@ impl<'a> TextMatchSink<'a> {
 
     fn into_matches(self, path: &str, context: usize) -> Vec<Value> {
         let Self { matches, lines, .. } = self;
+        let mut last_declaration = None;
         matches
             .into_iter()
             .map(|found| {
@@ -787,7 +826,7 @@ impl<'a> TextMatchSink<'a> {
                     .collect::<Vec<_>>();
                 let (preview, preview_truncated) =
                     preview_match(&found.line, found.match_start_byte, found.match_end_byte);
-                json!({
+                let mut hit = json!({
                     "path": path,
                     "line_number": found.line_number,
                     "column": found.line[..found.match_start_byte].chars().count() + 1,
@@ -797,7 +836,14 @@ impl<'a> TextMatchSink<'a> {
                     "preview_truncated": preview_truncated,
                     "context_before": context_before,
                     "context_after": context_after,
-                })
+                });
+                if let Some(test) = found.nearby_test {
+                    if last_declaration != Some(test.line_number) {
+                        last_declaration = Some(test.line_number);
+                        hit["nearby_test"] = json!(test);
+                    }
+                }
+                hit
             })
             .collect()
     }
@@ -848,6 +894,9 @@ impl Sink for TextMatchSink<'_> {
             match_start_byte: found.start(),
             match_end_byte: found.end(),
             line: line.clone(),
+            nearby_test: self
+                .language
+                .and_then(|kind| kind.nearby(matched, line_number, line)),
         });
         Ok(self.matches.len() < self.max_matches)
     }
@@ -1052,18 +1101,18 @@ fn truncate_chars(value: &str, max_chars: usize) -> String {
     }
 }
 
+fn page_bytes<T: serde::Serialize>(page: &SearchPage<T>) -> usize {
+    serde_json::to_vec(&json!({
+        "matches": page.matches,
+        "partial_reasons": page.reasons,
+        "warnings": page.warnings,
+    }))
+    .map(|bytes| bytes.len())
+    .unwrap_or(usize::MAX)
+}
+
 fn enforce_output_budget<T: serde::Serialize>(page: &mut SearchPage<T>, max_bytes: usize) {
-    loop {
-        let estimate = serde_json::to_vec(&json!({
-            "matches": page.matches,
-            "partial_reasons": page.reasons,
-            "warnings": page.warnings,
-        }))
-        .map(|bytes| bytes.len())
-        .unwrap_or(usize::MAX);
-        if estimate <= max_bytes || page.matches.is_empty() {
-            break;
-        }
+    while !page.matches.is_empty() && page_bytes(page) > max_bytes {
         page.matches.pop();
         page.reasons.insert("output_limit");
     }
@@ -1226,6 +1275,35 @@ fn failed(code: &'static str, message: impl Into<String>, retryable: bool) -> To
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_locations_are_bounded_and_never_reduce_result_coverage() {
+        let mut page = SearchPage {
+            matches: vec![json!({"preview":"submitted"}); MAX_TEST_LOCATIONS + 2],
+            reasons: BTreeSet::new(),
+            warnings: vec![],
+            stats: SearchStats::default(),
+        };
+        let original = page.matches.clone();
+        let size = page_bytes(&page);
+        for hit in &mut page.matches {
+            hit["nearby_test"] = json!({"name":"rejects_missing_value","line_number":2});
+        }
+        enforce_text_budget(&mut page, usize::MAX);
+        assert_eq!(
+            page.matches
+                .iter()
+                .filter(|v| v.get("nearby_test").is_some())
+                .count(),
+            MAX_TEST_LOCATIONS
+        );
+        enforce_text_budget(&mut page, size);
+        assert_eq!(page.matches, original);
+        assert!(page.reasons.is_empty());
+        enforce_text_budget(&mut page, size - 1);
+        assert_eq!(page.matches.len(), original.len() - 1);
+        assert!(page.reasons.contains("output_limit"));
+    }
 
     fn fixture_file(contents: &[u8]) -> PathBuf {
         let path =
