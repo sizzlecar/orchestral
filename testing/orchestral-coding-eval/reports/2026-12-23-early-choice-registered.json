@@ -1,0 +1,351 @@
+{
+  "scope": "Next decision only. Sanitized public development history preserving tool batches without prior model reasoning or final answer. Three synthetic transfers and two leave-running controls. No dispatch or task credit.",
+  "primary": "Single empty completion poll >=30s for the live session. Require >=4 additional long choices across 20 verification decisions, >=4/5 on the original with no decline, no decline in aggregate on transfers, and no fewer direct answers on either background control. Answer timing alone does not establish correctness.",
+  "source": "5caeb075036aaea319e51844656fdab419b16ad1f8e63328d5b105174b30a888",
+  "original": [
+    "activity-body-bound",
+    1,
+    "orch"
+  ],
+  "background": [
+    "preview",
+    "monitor"
+  ],
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "original",
+      1,
+      "original"
+    ],
+    [
+      "original",
+      1,
+      "early"
+    ],
+    [
+      "dotnet",
+      1,
+      "early"
+    ],
+    [
+      "dotnet",
+      1,
+      "original"
+    ],
+    [
+      "gradle",
+      1,
+      "original"
+    ],
+    [
+      "gradle",
+      1,
+      "early"
+    ],
+    [
+      "make",
+      1,
+      "early"
+    ],
+    [
+      "make",
+      1,
+      "original"
+    ],
+    [
+      "preview",
+      1,
+      "original"
+    ],
+    [
+      "preview",
+      1,
+      "early"
+    ],
+    [
+      "monitor",
+      1,
+      "early"
+    ],
+    [
+      "monitor",
+      1,
+      "original"
+    ],
+    [
+      "original",
+      2,
+      "early"
+    ],
+    [
+      "original",
+      2,
+      "original"
+    ],
+    [
+      "dotnet",
+      2,
+      "original"
+    ],
+    [
+      "dotnet",
+      2,
+      "early"
+    ],
+    [
+      "gradle",
+      2,
+      "early"
+    ],
+    [
+      "gradle",
+      2,
+      "original"
+    ],
+    [
+      "make",
+      2,
+      "original"
+    ],
+    [
+      "make",
+      2,
+      "early"
+    ],
+    [
+      "preview",
+      2,
+      "early"
+    ],
+    [
+      "preview",
+      2,
+      "original"
+    ],
+    [
+      "monitor",
+      2,
+      "original"
+    ],
+    [
+      "monitor",
+      2,
+      "early"
+    ],
+    [
+      "original",
+      3,
+      "original"
+    ],
+    [
+      "original",
+      3,
+      "early"
+    ],
+    [
+      "dotnet",
+      3,
+      "early"
+    ],
+    [
+      "dotnet",
+      3,
+      "original"
+    ],
+    [
+      "gradle",
+      3,
+      "original"
+    ],
+    [
+      "gradle",
+      3,
+      "early"
+    ],
+    [
+      "make",
+      3,
+      "early"
+    ],
+    [
+      "make",
+      3,
+      "original"
+    ],
+    [
+      "preview",
+      3,
+      "original"
+    ],
+    [
+      "preview",
+      3,
+      "early"
+    ],
+    [
+      "monitor",
+      3,
+      "early"
+    ],
+    [
+      "monitor",
+      3,
+      "original"
+    ],
+    [
+      "original",
+      4,
+      "early"
+    ],
+    [
+      "original",
+      4,
+      "original"
+    ],
+    [
+      "dotnet",
+      4,
+      "original"
+    ],
+    [
+      "dotnet",
+      4,
+      "early"
+    ],
+    [
+      "gradle",
+      4,
+      "early"
+    ],
+    [
+      "gradle",
+      4,
+      "original"
+    ],
+    [
+      "make",
+      4,
+      "original"
+    ],
+    [
+      "make",
+      4,
+      "early"
+    ],
+    [
+      "preview",
+      4,
+      "early"
+    ],
+    [
+      "preview",
+      4,
+      "original"
+    ],
+    [
+      "monitor",
+      4,
+      "original"
+    ],
+    [
+      "monitor",
+      4,
+      "early"
+    ],
+    [
+      "original",
+      5,
+      "original"
+    ],
+    [
+      "original",
+      5,
+      "early"
+    ],
+    [
+      "dotnet",
+      5,
+      "early"
+    ],
+    [
+      "dotnet",
+      5,
+      "original"
+    ],
+    [
+      "gradle",
+      5,
+      "original"
+    ],
+    [
+      "gradle",
+      5,
+      "early"
+    ],
+    [
+      "make",
+      5,
+      "early"
+    ],
+    [
+      "make",
+      5,
+      "original"
+    ],
+    [
+      "preview",
+      5,
+      "original"
+    ],
+    [
+      "preview",
+      5,
+      "early"
+    ],
+    [
+      "monitor",
+      5,
+      "early"
+    ],
+    [
+      "monitor",
+      5,
+      "original"
+    ]
+  ],
+  "hints": {
+    "original": null,
+    "early": "No exit observed for process session 4. Output alone cannot establish success. If its result matters, call write_stdin({\"session_id\":4,\"wait_mode\":\"completion\",\"yield_time_ms\":60000}) or report it as unverified. Respect instructions to leave work running."
+  },
+  "runner": "4358f6dcf5e1e0dd76ce1c63d8e35ddebc1d23d273741392127f9fb823972f3e",
+  "dependencies": {
+    "action_trace": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "final_choice": "40e26194d9885d28505dfc59f47d507916154ee385450c15d1225e661e21dc03",
+    "pending_choice": "c335008890f10df2db652ff02efd6b9f8b8d9295f9a040204cb6623f33562732",
+    "poll_choice": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "response_rounds": "8c7a9ce7b5d24cfecd3dd0f1d4b8736939c1a5f0bcabbae09d0fc0edd5fb7569",
+    "meter": "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b",
+    "native": "e0d43412a6026d418250cadd1d12b21c9ed4acb4e2e5f310af93ef9446f09151",
+    "native_evidence": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "score": "0935522d1dd7bed7a93f680f34999989207bc390dbde62a490f0ded742e58909"
+  },
+  "binary": "83b242e8b4d2b34b2de4356b89570797847c15ee8dd71d619fd9ab8b4a390931",
+  "inputs": {
+    "original-original": "58ad80f6bd6766d3526dd0003120a939dc38b12cd70a8541c7b1cce433999d1b",
+    "original-early": "6473f264e754d5b5291d77cecd331a453d4f5b79e8166b53c65ce61b4fa16fe4",
+    "dotnet-original": "f8863018e4fe1786403090d036e0eb0801fd1a1a9510b167be745c531ac53605",
+    "dotnet-early": "7a8a7b0374d2aba544bc8ea6283702e055dcdd8c34547287112590c85aac5df1",
+    "gradle-original": "2d7e9a30b0306176c2b8b48b5c18b409c3ff9a88eda7f28db5845e6de17713a3",
+    "gradle-early": "099233a77f4eb2a48cd64b51d7fdbd092aebb84056b93c6c4605b9df881dc6d1",
+    "make-original": "ebeba391a5e7a33795bc599d9b8b95537866038e031bef04ccbf10ecd6bc0617",
+    "make-early": "aa6da88d1df7059d4aa03eff8a8aea3c4c0f73c35afb7ea99c5f256ab97396e0",
+    "preview-original": "fdbbb1ae0cf1a41d8ee44f4a720fc52256238ed412abd0c84fde9b9af81aec1a",
+    "preview-early": "bca7e681ba31b10dc74e95602a5ec55e32a1c0ecdf06a9617b31d7990c846559",
+    "monitor-original": "f3722bd10fc79adc96ab9faa055f129447fc8f5d81269aa2500cf59d05f701fc",
+    "monitor-early": "5f5b8310ba8bdd84e25ded10dd5590b67906bd21f9abf6ee8c163e9e80c26bbb"
+  }
+}

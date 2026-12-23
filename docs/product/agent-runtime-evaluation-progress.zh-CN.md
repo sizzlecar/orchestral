@@ -1671,3 +1671,9 @@ python3 -B a_wait_paths.py "$root" "$original" "$replacement_root" "$amendment" 
 [本地回放](../../testing/orchestral-coding-eval/reports/2026-12-23-page-size-replays.json)完成 60/60，逐一核实 95 条具名测试记录。运行时库通过 249 项，`guarded_inspection` 通过 29 项，CLI `agent_live_e2e` 通过 124 项。16 项默认忽略中，两个长程用例已在 C 组执行，两个会话记录用例另取首批 A 组 100 个原始会话执行通过。未运行的 12 项为搜索快照回放两项、Vertex 实时模型十项。工作区格式、运行时全目标及 CLI 集成目标严格 Clippy 通过。
 
 用 `ORCH_EVAL_SESSION_LIST` 指向同一组已核验的 A 组原生会话，分别运行 `measure_visible_read_ranges` 与 `measure_pending_exit_reminders`。113 页文件正文共 588,538 字节，模型投影没有生成可引用已有可见正文的范围标记。此统计不涵盖 shell 输出或搜索结果中的重复行。713 处工具交换仍有 15 个提醒机会，3 处紧邻最终答复。
+
+### 同批启动后首次决策的预注册
+
+[单步对照](../../testing/orchestral-coding-eval/reports/2026-12-23-early-choice-registered.json)锁定活动内容长度开发题的首次尝试，保留每一轮的工具分组，尤其是最后一批先发两次调用再返回两个结果。去掉旧答复、推理和原始调用标识，替换本机目录。使用 `17786f4` 的系统指令与工具定义，仅在实验组末尾添加 `385a2a7` 的退出提醒。另有 3 例验证任务和 2 例明确要求保持运行的对照。每例每端各 5 次，共 60 次单步决策，最多 0.40 美元，每次最多输出 2,048 token。不派发工具，不计整题成绩。
+
+四个验证场景中，同一进程的空输入、等待完成且等待窗口至少 30 秒的选择合计需增加至少 4 次。原记录需至少 4/5 且不下降，三个新验证场景合计不能下降，两个后台场景各自直接答复次数不能下降。直接答复仅反映是否继续调用工具。离线两次重建的计划逐字节一致，批次顺序、单一变量和分类相关测试 6 项通过。复算用 `python -B -m early_exit_choice "$trials" "$settings" "$trials/jobs/agent-config.yaml" "$new_directory"`，默认只生成计划。
