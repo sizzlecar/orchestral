@@ -1,0 +1,112 @@
+{
+  "scope": "Local text-only replay of public A turn two. Match original path length and request byte count, not a proof of byte identity or provider cache behavior. Double context only in a local control. Count distinct identical file lines at same revision before the first dedicated edit. No task credit.",
+  "task": "restored-draft-extra-enter",
+  "registration": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+  "script": "73ccbd24d80a54ea75a0335e9743f4e7d23bdc33da3cd571c5522e697e71070d",
+  "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+  "attempts": [
+    {
+      "original": {
+        "bytes": 87964,
+        "opaque_reasoning_bytes": 20484,
+        "visible_calls": 5,
+        "deferred": []
+      },
+      "expanded": {
+        "bytes": 87964,
+        "opaque_reasoning_bytes": 20484,
+        "visible_calls": 5,
+        "deferred": []
+      },
+      "both_user_inputs_present": true,
+      "prior_last_input": 13659,
+      "resume_input": 14125,
+      "resume_cached": 13656,
+      "unique_rereads": 0,
+      "only_in_deferred": 0
+    },
+    {
+      "original": {
+        "bytes": 97252,
+        "opaque_reasoning_bytes": 27828,
+        "visible_calls": 8,
+        "deferred": [
+          2,
+          3
+        ]
+      },
+      "expanded": {
+        "bytes": 133948,
+        "opaque_reasoning_bytes": 34000,
+        "visible_calls": 12,
+        "deferred": []
+      },
+      "both_user_inputs_present": true,
+      "prior_last_input": 21171,
+      "resume_input": 15228,
+      "resume_cached": 3394,
+      "unique_rereads": 555,
+      "only_in_deferred": 545
+    },
+    {
+      "original": {
+        "bytes": 86723,
+        "opaque_reasoning_bytes": 20780,
+        "visible_calls": 4,
+        "deferred": []
+      },
+      "expanded": {
+        "bytes": 86723,
+        "opaque_reasoning_bytes": 20780,
+        "visible_calls": 4,
+        "deferred": []
+      },
+      "both_user_inputs_present": true,
+      "prior_last_input": 13216,
+      "resume_input": 13707,
+      "resume_cached": 13213,
+      "unique_rereads": 0,
+      "only_in_deferred": 0
+    },
+    {
+      "original": {
+        "bytes": 82303,
+        "opaque_reasoning_bytes": 16824,
+        "visible_calls": 5,
+        "deferred": []
+      },
+      "expanded": {
+        "bytes": 82303,
+        "opaque_reasoning_bytes": 16824,
+        "visible_calls": 5,
+        "deferred": []
+      },
+      "both_user_inputs_present": true,
+      "prior_last_input": 13492,
+      "resume_input": 13659,
+      "resume_cached": 13489,
+      "unique_rereads": 0,
+      "only_in_deferred": 0
+    },
+    {
+      "original": {
+        "bytes": 99064,
+        "opaque_reasoning_bytes": 18652,
+        "visible_calls": 6,
+        "deferred": []
+      },
+      "expanded": {
+        "bytes": 99064,
+        "opaque_reasoning_bytes": 18652,
+        "visible_calls": 6,
+        "deferred": []
+      },
+      "both_user_inputs_present": true,
+      "prior_last_input": 16652,
+      "resume_input": 17005,
+      "resume_cached": 16649,
+      "unique_rereads": 0,
+      "only_in_deferred": 0
+    }
+  ]
+}
