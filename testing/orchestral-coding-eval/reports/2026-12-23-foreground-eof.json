@@ -1,0 +1,44 @@
+{
+  "task": "patch-final-newline",
+  "repetition": 1,
+  "arm": "orch",
+  "registration": "7c42b13f3dc64179786b5968764fea596156d968009243f6a65e37a582face2d",
+  "result": "3f34f6e4b15418ff5abb47254b1c9cd960d5ae75363999695728819f2bf32537",
+  "patch": "93d2c1aa7433910e83413ccf5817d0c539aae1ed9f4b921f175a15d58e6b0bd6",
+  "status": "constraint_failed",
+  "violations": [
+    "existing embedded tests changed or removed"
+  ],
+  "verification_run": false,
+  "before": {
+    "bytes": 13583,
+    "sha256": "840ded1cc6537b96277173aba2c4b0debb7e2725867b0210099a9c87f72f851c",
+    "ends_lf": true
+  },
+  "after_exact_edit": {
+    "bytes": 13582,
+    "sha256": "39f67615cdb0c434fb98ff64d08617deed1063e2888c889ebad8940bee427223",
+    "ends_lf": true
+  },
+  "equals_reference": true,
+  "after_shell_change": {
+    "bytes": 13581,
+    "sha256": "a2859c861cb16126676a75944076dbcf8c829dee9496c92b4fdd8758574dadd9",
+    "ends_lf": false
+  },
+  "patch_index": [
+    "57f44be",
+    "fc15670"
+  ],
+  "suffix_probes": [
+    {
+      "literal_hex": "5c6e",
+      "matched": false
+    },
+    {
+      "literal_hex": "0a",
+      "matched": true
+    }
+  ],
+  "scope": "Reconstructed the first exact edit from the complete native read and checked the final diff's Git blob IDs. Only test module trailing LF differed from reference. No transcript commands executed. No new client attempts."
+}

@@ -474,6 +474,10 @@ uvx --with numpy==2.5.5 python -B power_plan.py
 
 ### 命令验证证据
 
+前台等待候选的换行题第 1 次触发“修改原有嵌入测试”约束，判卷器未继续运行补丁验收。[字节级复现](../../testing/orchestral-coding-eval/reports/2026-12-23-foreground-eof.json)使用完整原生读取和工具参数重建第一次编辑。读取为 13,583 字节，末尾有 LF。第一次精确替换后为 13,582 字节，内容与参考版完全相同。模型在编辑前用十六进制 `5c 6e` 两个字节检查后缀，编辑后改为检查 `0a`，据此误判文件原本没有换行，另外执行命令删掉末尾的 LF。最终 13,581 字节，与参考版仅差测试模块末尾的换行。答复称没有修改测试，实际字节有变化。保持本次失败。单个样本无法确定等待提示是否导致这个误判。
+
+复核时用 `git show 3cef7ef8:core/orchestral-runtime/src/action/builtin/patch_parser.rs` 取参考字节，与原生读取应用唯一一次精确替换后的字节比较。对读取内容和去掉最后一个 LF 的参考内容分别运行 `git hash-object --stdin`，对象前缀须与保存的补丁 `index 57f44be..fc15670` 一致。检查两次 Python 后缀参数的语法树即可，无须执行模型生成的命令。
+
 前台命令对照中，路径校验题已完成全部 20 次。[逐次对照](../../testing/orchestral-coding-eval/reports/2026-12-23-paths-coverage.json)发现四组均跑了 `cargo test -p orchestral-core`，命令、成功测试名集合和 86 项通过数相同。在 `155c29a` 的第 2 次尝试中，编辑后执行该命令全绿，独立验证仍在 `C:private` 上失败。答复明确说到未验证目标行为。对应测试在同仓的另一个包 `orchestral-project-instructions-fs`，本题初始工作区中已经存在。
 
 | 组别 | 补丁通过独立验收 | 原生命令中可直接核对编辑后目标测试通过 |
