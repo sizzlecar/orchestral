@@ -295,12 +295,11 @@ impl FileAgentJournalStore {
         Ok(records)
     }
 
-    fn write_session_sync(
+    fn persist_validated_session_sync(
         &self,
         session_id: &AgentSessionId,
         records: &[AgentSessionRecord],
     ) -> Result<(), AgentSessionError> {
-        validate_session_trace(session_id, records)?;
         let destination = self.session_path(session_id);
         let temporary = self.root.join(format!(
             ".session-journal-{}-{}.tmp",
@@ -805,6 +804,8 @@ impl AgentSessionJournalStore for FileAgentJournalStore {
             let _guard = store.writer_gate.lock().map_err(|_| {
                 AgentSessionError::StoreUnavailable("writer lock poisoned".to_owned())
             })?;
+            // Validate the entire persisted prefix once under the writer lock,
+            // including on retries. Only the newly sealed record can be added.
             let mut records = store.load_session_sync(&draft.session_id)?;
             if let Some(existing) = records
                 .iter()
@@ -822,7 +823,7 @@ impl AgentSessionJournalStore for FileAgentJournalStore {
             let session_id = draft.session_id.clone();
             let record = AgentSessionRecord::seal(draft, records.len() as u64 + 1)?;
             records.push(record.clone());
-            store.write_session_sync(&session_id, &records)?;
+            store.persist_validated_session_sync(&session_id, &records)?;
             Ok(AgentSessionAppend {
                 record,
                 exact_duplicate: false,
