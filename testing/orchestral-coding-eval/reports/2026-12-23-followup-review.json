@@ -1,0 +1,27 @@
+{
+  "study_sha256": "91ab4935b6063fdd6baeef4a34efd1fe2ea134c2e8ab96f8034ad212c4565250",
+  "packets": {
+    "scope": "Private packet integrity only. No human findings or correctness verdict.",
+    "plan_sha256": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+    "attempts": 80,
+    "delivered": 46,
+    "recorded_turns": 160,
+    "turns_with_readable_action_trace": 160
+  },
+  "review": {
+    "scope": "Content and turn constraints only. Reviewer identity, independent tests and safety still require separate verification. No task or release verdict.",
+    "plan_sha256": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+    "sheet_sha256": [],
+    "attempts": 80,
+    "status": {
+      "undelivered": 34,
+      "unreviewed": 46
+    }
+  },
+  "undelivered_with_all_4096_tokens_reasoning": {
+    "baseline": 3,
+    "opencode": 6,
+    "orch": 2,
+    "pi": 10
+  }
+}

@@ -1,0 +1,4700 @@
+{
+  "scope": "Development only. Delivery and truncation are observations, not correctness.",
+  "plan_digest": "740a221c1d37f0cdf6cbd252858a0ce7c0cde7ee70191c94442f17eec109a1a3",
+  "model": "gpt-6-luna",
+  "rates": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "clients": {
+    "orch": {
+      "version": "orchestral 0.5.0",
+      "sha256": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    },
+    "baseline": {
+      "version": "orchestral 0.5.0",
+      "sha256": "29a317d2add72945a87e5118767e43a4e1cefebb304c19024cc13b32ec4d8aed"
+    }
+  },
+  "budget": {
+    "usd_cap": 4.0,
+    "per_turn": [
+      600,
+      32,
+      4096
+    ],
+    "wall_seconds": 21600
+  },
+  "panel": "followup",
+  "planned": 80,
+  "missing": [],
+  "recorded": 80,
+  "requests_recorded": 1397,
+  "recorded_estimated_usd": 2.25812337,
+  "total_estimated_usd": 2.25812337,
+  "attempts": [
+    {
+      "task": "DX1",
+      "repetition": 1,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 67309,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 68965,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 136274,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 15,
+          "denied": 0,
+          "input": 519147,
+          "cached": 411518,
+          "cache_write": 107584,
+          "uncached": 107629,
+          "first_uncached": 3469,
+          "output": 14983,
+          "proposed_tools": 42,
+          "reasoning": 10032,
+          "later_uncached": 104160
+        },
+        "usd": 0.02505918,
+        "uncached": 107629
+      },
+      "result_digest": "c41301f5c785ef5fc67ffcade3dae6cf3b0dc42298282bd6a9ae6eda931617e2"
+    },
+    {
+      "task": "DX1",
+      "repetition": 1,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 77078,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 33844,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 110922,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 19,
+          "denied": 0,
+          "input": 931840,
+          "cached": 859750,
+          "cache_write": 72033,
+          "uncached": 72090,
+          "first_uncached": 2756,
+          "output": 10483,
+          "proposed_tools": 41,
+          "reasoning": 6038,
+          "later_uncached": 69334
+        },
+        "usd": 0.022848824999999996,
+        "uncached": 72090
+      },
+      "result_digest": "4b95c603bf5b862e7ec3d6c8337ae843845190221459b9553951330f2486d01d"
+    },
+    {
+      "task": "DX1",
+      "repetition": 1,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 65497,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 95625,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 161122,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 683423,
+          "cached": 582086,
+          "cache_write": 101140,
+          "uncached": 101337,
+          "first_uncached": 3469,
+          "output": 13527,
+          "proposed_tools": 63,
+          "reasoning": 8138,
+          "later_uncached": 97868
+        },
+        "usd": 0.025246559999999998,
+        "uncached": 101337
+      },
+      "result_digest": "5be72e4eaf094736a1496d8571fed9ac6a9d357515bff73db5a6445789924797"
+    },
+    {
+      "task": "DX1",
+      "repetition": 1,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 108722,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 37223,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 145945,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 17,
+          "denied": 0,
+          "input": 1031612,
+          "cached": 839498,
+          "cache_write": 192063,
+          "uncached": 192114,
+          "first_uncached": 4035,
+          "output": 13718,
+          "proposed_tools": 54,
+          "reasoning": 6926,
+          "later_uncached": 188079
+        },
+        "usd": 0.039266955,
+        "uncached": 192114
+      },
+      "result_digest": "a5cd9bd5263eeeea273d8728a9c3a6ed5757671cced85d2dd766b39859ea844c"
+    },
+    {
+      "task": "DX4",
+      "repetition": 1,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 94136,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 35694,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 129830,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 23,
+          "denied": 0,
+          "input": 1190266,
+          "cached": 1101927,
+          "cache_write": 88270,
+          "uncached": 88339,
+          "first_uncached": 2757,
+          "output": 11640,
+          "proposed_tools": 52,
+          "reasoning": 7510,
+          "later_uncached": 85582
+        },
+        "usd": 0.02787992,
+        "uncached": 88339
+      },
+      "result_digest": "e25167de072d01a016b1a522dc78903d04747804daf81ceff806100b71df4f8a"
+    },
+    {
+      "task": "DX4",
+      "repetition": 1,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 90084,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 56661,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 146745,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 27,
+          "denied": 0,
+          "input": 975402,
+          "cached": 882941,
+          "cache_write": 92243,
+          "uncached": 92461,
+          "first_uncached": 3466,
+          "output": 13123,
+          "proposed_tools": 75,
+          "reasoning": 8612,
+          "later_uncached": 88995
+        },
+        "usd": 0.026943084999999995,
+        "uncached": 92461
+      },
+      "result_digest": "857b360cccbe78d4c7d24a41dbdcdf0e97b438a4629c924964bff8bc59f94b21"
+    },
+    {
+      "task": "DX4",
+      "repetition": 1,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 109250,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 40301,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 149551,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 764030,
+          "cached": 590760,
+          "cache_write": 173222,
+          "uncached": 173270,
+          "first_uncached": 4027,
+          "output": 14852,
+          "proposed_tools": 48,
+          "reasoning": 8967,
+          "later_uncached": 169243
+        },
+        "usd": 0.03499115,
+        "uncached": 173270
+      },
+      "result_digest": "6e4f84d91e3113baf478d95fdd8f8a44bb711942fda915247138e62379773d59"
+    },
+    {
+      "task": "DX4",
+      "repetition": 1,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 101502,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 27813,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 129315,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 1014161,
+          "cached": 906354,
+          "cache_write": 107747,
+          "uncached": 107807,
+          "first_uncached": 3470,
+          "output": 12558,
+          "proposed_tools": 61,
+          "reasoning": 6174,
+          "later_uncached": 104337
+        },
+        "usd": 0.028816914999999995,
+        "uncached": 107807
+      },
+      "result_digest": "b65a2a034fb3c6f173020b0aac932dc4a0c50da680b0404ceaa9a8aa274bcc49"
+    },
+    {
+      "task": "DX5",
+      "repetition": 1,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 77535,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 55807,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 133342,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 697411,
+          "cached": 604680,
+          "cache_write": 92671,
+          "uncached": 92731,
+          "first_uncached": 3469,
+          "output": 11660,
+          "proposed_tools": 38,
+          "reasoning": 4111,
+          "later_uncached": 89262
+        },
+        "usd": 0.023466675000000006,
+        "uncached": 92731
+      },
+      "result_digest": "555633f6604acf2e32a03929c50fd3b844df403852ef1d2eaf90c111fe752eba"
+    },
+    {
+      "task": "DX5",
+      "repetition": 1,
+      "arm": "opencode",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 75844,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 60055,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 135899,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 21,
+          "denied": 0,
+          "input": 1052499,
+          "cached": 898119,
+          "cache_write": 154317,
+          "uncached": 154380,
+          "first_uncached": 4027,
+          "output": 12157,
+          "proposed_tools": 62,
+          "reasoning": 5746,
+          "later_uncached": 150353
+        },
+        "usd": 0.034355615,
+        "uncached": 154380
+      },
+      "result_digest": "3dcea2055c446fb43f12dbf4d5eb83153efe736b4caced9015fac3cb251071aa"
+    },
+    {
+      "task": "DX5",
+      "repetition": 1,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 65625,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 23863,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 89488,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 404850,
+          "cached": 347375,
+          "cache_write": 57433,
+          "uncached": 57475,
+          "first_uncached": 3465,
+          "output": 10339,
+          "proposed_tools": 46,
+          "reasoning": 5587,
+          "later_uncached": 54010
+        },
+        "usd": 0.015826575,
+        "uncached": 57475
+      },
+      "result_digest": "c85babafd2ab3121106ece7224a2ee3e35997c1a1523dbecb6a84bdfe2e1508e"
+    },
+    {
+      "task": "DX5",
+      "repetition": 1,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 67493,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 49335,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 116828,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 813519,
+          "cached": 737579,
+          "cache_write": 75892,
+          "uncached": 75940,
+          "first_uncached": 2758,
+          "output": 10809,
+          "proposed_tools": 45,
+          "reasoning": 7244,
+          "later_uncached": 73182
+        },
+        "usd": 0.022271589999999997,
+        "uncached": 75940
+      },
+      "result_digest": "13b6931b07d6c35f9c62e163d335ddb94071fd9f3df0c791ec2e1b392df3c19d"
+    },
+    {
+      "task": "DX6",
+      "repetition": 1,
+      "arm": "opencode",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 97209,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 66864,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 164073,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 24,
+          "denied": 0,
+          "input": 1679322,
+          "cached": 1464575,
+          "cache_write": 214675,
+          "uncached": 214747,
+          "first_uncached": 4039,
+          "output": 17073,
+          "proposed_tools": 71,
+          "reasoning": 8126,
+          "later_uncached": 210708
+        },
+        "usd": 0.050023825,
+        "uncached": 214747
+      },
+      "result_digest": "e65a12714afef7326c0fcaecee065ea1a04c69797601628e84a01dbe4e390934"
+    },
+    {
+      "task": "DX6",
+      "repetition": 1,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 52268,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 70517,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 122785,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 438002,
+          "cached": 311916,
+          "cache_write": 126044,
+          "uncached": 126086,
+          "first_uncached": 3473,
+          "output": 14312,
+          "proposed_tools": 33,
+          "reasoning": 7253,
+          "later_uncached": 122613
+        },
+        "usd": 0.02603486,
+        "uncached": 126086
+      },
+      "result_digest": "d51a0dd9b324b56742d83a0c50372c8dffc5eb2401bad408ba46d5cc484954bd"
+    },
+    {
+      "task": "DX6",
+      "repetition": 1,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 70062,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 33354,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 103416,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 17,
+          "denied": 0,
+          "input": 1045646,
+          "cached": 950728,
+          "cache_write": 94867,
+          "uncached": 94918,
+          "first_uncached": 2766,
+          "output": 11624,
+          "proposed_tools": 38,
+          "reasoning": 6997,
+          "later_uncached": 92152
+        },
+        "usd": 0.027182754999999996,
+        "uncached": 94918
+      },
+      "result_digest": "ea70ba355a2cd2f5eeb856b0cab10e4f95cb0df77a099bb0be78c9f0157ff597"
+    },
+    {
+      "task": "DX6",
+      "repetition": 1,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 44093,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 28890,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 72983,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 10,
+          "denied": 0,
+          "input": 303676,
+          "cached": 219181,
+          "cache_write": 84465,
+          "uncached": 84495,
+          "first_uncached": 3481,
+          "output": 8245,
+          "proposed_tools": 31,
+          "reasoning": 3466,
+          "later_uncached": 81014
+        },
+        "usd": 0.016875435,
+        "uncached": 84495
+      },
+      "result_digest": "19be158ac3aa60de41a43ed93bf6d6007a14bb7606f5777771e5e41e72682085"
+    },
+    {
+      "task": "DX1",
+      "repetition": 2,
+      "arm": "pi",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 70937,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 56941,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 127878,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 976484,
+          "cached": 828110,
+          "cache_write": 148326,
+          "uncached": 148374,
+          "first_uncached": 2760,
+          "output": 13535,
+          "proposed_tools": 46,
+          "reasoning": 6249,
+          "later_uncached": 145614
+        },
+        "usd": 0.03359415,
+        "uncached": 148374
+      },
+      "result_digest": "cd341def4f33309cf6623aa26d8cb06c8a0a99343a03fd778fb62252f1b75ca8"
+    },
+    {
+      "task": "DX1",
+      "repetition": 2,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 54827,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 58331,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 113158,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 15,
+          "denied": 0,
+          "input": 447161,
+          "cached": 369586,
+          "cache_write": 77392,
+          "uncached": 77575,
+          "first_uncached": 3461,
+          "output": 11830,
+          "proposed_tools": 54,
+          "reasoning": 5729,
+          "later_uncached": 74114
+        },
+        "usd": 0.01930316,
+        "uncached": 77575
+      },
+      "result_digest": "b9bf1c487f4794baf3e996089f87c9a3e9ceabf9b4d8166994190755d95ff630"
+    },
+    {
+      "task": "DX1",
+      "repetition": 2,
+      "arm": "opencode",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 106648,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 58623,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 165271,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 1366985,
+          "cached": 1164690,
+          "cache_write": 202235,
+          "uncached": 202295,
+          "first_uncached": 4029,
+          "output": 16141,
+          "proposed_tools": 55,
+          "reasoning": 8435,
+          "later_uncached": 198266
+        },
+        "usd": 0.04500277500000001,
+        "uncached": 202295
+      },
+      "result_digest": "e36dc201c94140be39b402856c94a39cb980c897b1963d1b087b8543d6858f30"
+    },
+    {
+      "task": "DX1",
+      "repetition": 2,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 62595,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 45064,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 107659,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 15,
+          "denied": 0,
+          "input": 524728,
+          "cached": 443381,
+          "cache_write": 81302,
+          "uncached": 81347,
+          "first_uncached": 3465,
+          "output": 10675,
+          "proposed_tools": 63,
+          "reasoning": 5126,
+          "later_uncached": 77882
+        },
+        "usd": 0.019938559999999998,
+        "uncached": 81347
+      },
+      "result_digest": "17b9579057222e36ac3c0484085adcfd20d63a7efc071949056546d1435167f8"
+    },
+    {
+      "task": "DX4",
+      "repetition": 2,
+      "arm": "orch",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 71566,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 33022,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 104588,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 680038,
+          "cached": 565905,
+          "cache_write": 114097,
+          "uncached": 114133,
+          "first_uncached": 3466,
+          "output": 10320,
+          "proposed_tools": 47,
+          "reasoning": 6639,
+          "later_uncached": 110667
+        },
+        "usd": 0.025084775,
+        "uncached": 114133
+      },
+      "result_digest": "f60b990173fed59868399bfe2254e048ed18b9cef11be72e0df596cfd1787903"
+    },
+    {
+      "task": "DX4",
+      "repetition": 2,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 96620,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 33557,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 130177,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 17,
+          "denied": 0,
+          "input": 883377,
+          "cached": 710348,
+          "cache_write": 172978,
+          "uncached": 173029,
+          "first_uncached": 4027,
+          "output": 14316,
+          "proposed_tools": 51,
+          "reasoning": 9567,
+          "later_uncached": 169002
+        },
+        "usd": 0.035888830000000004,
+        "uncached": 173029
+      },
+      "result_digest": "51e1ccbdbfe8fa807263f015cae7b8f7168bc6e05a4a286f1da6d3fb14b4b926"
+    },
+    {
+      "task": "DX4",
+      "repetition": 2,
+      "arm": "baseline",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 58848,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 29907,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 88755,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 366300,
+          "cached": 293505,
+          "cache_write": 72759,
+          "uncached": 72795,
+          "first_uncached": 3466,
+          "output": 9528,
+          "proposed_tools": 35,
+          "reasoning": 6591,
+          "later_uncached": 69329
+        },
+        "usd": 0.016797525,
+        "uncached": 72795
+      },
+      "result_digest": "1852273999deb4b61d5f045edbba53bba72adc527f9a9d3c4e13eb5b7300e708"
+    },
+    {
+      "task": "DX4",
+      "repetition": 2,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 68058,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 34278,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 102336,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 13,
+          "denied": 0,
+          "input": 625750,
+          "cached": 544682,
+          "cache_write": 81029,
+          "uncached": 81068,
+          "first_uncached": 2761,
+          "output": 10778,
+          "proposed_tools": 48,
+          "reasoning": 7037,
+          "later_uncached": 78307
+        },
+        "usd": 0.020968345,
+        "uncached": 81068
+      },
+      "result_digest": "35920028f900a86e90ba96ffe03f564d37248609d0cfc3a886317f36ba056809"
+    },
+    {
+      "task": "DX5",
+      "repetition": 2,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 106854,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 33142,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 139996,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 1176709,
+          "cached": 986335,
+          "cache_write": 190314,
+          "uncached": 190374,
+          "first_uncached": 4028,
+          "output": 15946,
+          "proposed_tools": 62,
+          "reasoning": 8273,
+          "later_uncached": 186346
+        },
+        "usd": 0.04163160000000001,
+        "uncached": 190374
+      },
+      "result_digest": "8ac97b879dbf1d607f6e5e11ff7ceb888071d137046a0c335dd1841cdf7a6ffd"
+    },
+    {
+      "task": "DX5",
+      "repetition": 2,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 68503,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 42409,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 110912,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 383068,
+          "cached": 308496,
+          "cache_write": 74536,
+          "uncached": 74572,
+          "first_uncached": 3461,
+          "output": 10328,
+          "proposed_tools": 46,
+          "reasoning": 5915,
+          "later_uncached": 71111
+        },
+        "usd": 0.017569559999999998,
+        "uncached": 74572
+      },
+      "result_digest": "ed03268d078eadfdcdcec48d5235ab0ce396cfc1fe5f4f76eaa3c21ec98f0df8"
+    },
+    {
+      "task": "DX5",
+      "repetition": 2,
+      "arm": "pi",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 87192,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 53391,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 140583,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 17,
+          "denied": 0,
+          "input": 1099556,
+          "cached": 940323,
+          "cache_write": 159182,
+          "uncached": 159233,
+          "first_uncached": 2758,
+          "output": 14287,
+          "proposed_tools": 57,
+          "reasoning": 7912,
+          "later_uncached": 156475
+        },
+        "usd": 0.036449579999999995,
+        "uncached": 159233
+      },
+      "result_digest": "9b1cd302d7b6744798c5eb47f9954609372a957f5a7f720db9748461ac923146"
+    },
+    {
+      "task": "DX5",
+      "repetition": 2,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 62238,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 33556,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 95794,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 650412,
+          "cached": 562256,
+          "cache_write": 88108,
+          "uncached": 88156,
+          "first_uncached": 3465,
+          "output": 9949,
+          "proposed_tools": 26,
+          "reasoning": 4383,
+          "later_uncached": 84691
+        },
+        "usd": 0.021615360000000004,
+        "uncached": 88156
+      },
+      "result_digest": "2dd9463616d5598d50c8e8071f7896c9f604793acb6d4a8beead3b792dd9be60"
+    },
+    {
+      "task": "DX6",
+      "repetition": 2,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 74851,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 58528,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 133379,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 15,
+          "denied": 0,
+          "input": 500858,
+          "cached": 410701,
+          "cache_write": 90112,
+          "uncached": 90157,
+          "first_uncached": 3477,
+          "output": 13336,
+          "proposed_tools": 57,
+          "reasoning": 7216,
+          "later_uncached": 86680
+        },
+        "usd": 0.022043509999999995,
+        "uncached": 90157
+      },
+      "result_digest": "42238c2275117d6f74ec2547a9bf556dcc152517abeb0341fbb0c7393c43e175"
+    },
+    {
+      "task": "DX6",
+      "repetition": 2,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 72891,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 35772,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 108663,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 710390,
+          "cached": 632710,
+          "cache_write": 77638,
+          "uncached": 77680,
+          "first_uncached": 2766,
+          "output": 10284,
+          "proposed_tools": 28,
+          "reasoning": 6944,
+          "later_uncached": 74914
+        },
+        "usd": 0.021178049999999997,
+        "uncached": 77680
+      },
+      "result_digest": "f7bd2e73aaa09364fc44acac97fbd4e507677670c419abfc9367df970fda3fb8"
+    },
+    {
+      "task": "DX6",
+      "repetition": 2,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 52930,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 53956,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 106886,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 353715,
+          "cached": 283497,
+          "cache_write": 70176,
+          "uncached": 70218,
+          "first_uncached": 3477,
+          "output": 9983,
+          "proposed_tools": 55,
+          "reasoning": 4606,
+          "later_uncached": 66741
+        },
+        "usd": 0.016602669999999996,
+        "uncached": 70218
+      },
+      "result_digest": "9bffd8e3fe649ee55023882bb3e6fcabfbd722a04544dc2302cf3caa64da6802"
+    },
+    {
+      "task": "DX6",
+      "repetition": 2,
+      "arm": "opencode",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 106365,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 35739,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 142104,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 1047410,
+          "cached": 895831,
+          "cache_write": 151519,
+          "uncached": 151579,
+          "first_uncached": 4040,
+          "output": 10814,
+          "proposed_tools": 50,
+          "reasoning": 4287,
+          "later_uncached": 147539
+        },
+        "usd": 0.03331118499999999,
+        "uncached": 151579
+      },
+      "result_digest": "849202a2827ad4915f659f43c7d882f825d311a199f64e5d7d8e32e8eee17e98"
+    },
+    {
+      "task": "DX1",
+      "repetition": 3,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 92718,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 46642,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 139360,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 18,
+          "denied": 0,
+          "input": 608501,
+          "cached": 533519,
+          "cache_write": 74928,
+          "uncached": 74982,
+          "first_uncached": 3461,
+          "output": 10354,
+          "proposed_tools": 49,
+          "reasoning": 5301,
+          "later_uncached": 71521
+        },
+        "usd": 0.019883589999999996,
+        "uncached": 74982
+      },
+      "result_digest": "5560012e4db0feb888e2a0c4427dbd884894bcf6246bc3908f08feb86e380f4d"
+    },
+    {
+      "task": "DX1",
+      "repetition": 3,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 76782,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 33571,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 110353,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 856811,
+          "cached": 649219,
+          "cache_write": 207550,
+          "uncached": 207592,
+          "first_uncached": 4028,
+          "output": 11470,
+          "proposed_tools": 41,
+          "reasoning": 5692,
+          "later_uncached": 203564
+        },
+        "usd": 0.038175139999999996,
+        "uncached": 207592
+      },
+      "result_digest": "3b3cd90cfa77666ee13328ad07286a8984cb594773aeaba385b5c65bfd575d1e"
+    },
+    {
+      "task": "DX1",
+      "repetition": 3,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 53354,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 87980,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 141334,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 15,
+          "denied": 0,
+          "input": 511208,
+          "cached": 377854,
+          "cache_write": 133309,
+          "uncached": 133354,
+          "first_uncached": 3461,
+          "output": 16684,
+          "proposed_tools": 57,
+          "reasoning": 9359,
+          "later_uncached": 129893
+        },
+        "usd": 0.028788665,
+        "uncached": 133354
+      },
+      "result_digest": "a1cd31c6624badf80ea677f8eec55df54dbed419ad01c70e4c35fd8611567658"
+    },
+    {
+      "task": "DX1",
+      "repetition": 3,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 79023,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 34869,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 113892,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 21,
+          "denied": 0,
+          "input": 1153156,
+          "cached": 1061745,
+          "cache_write": 91348,
+          "uncached": 91411,
+          "first_uncached": 2760,
+          "output": 10595,
+          "proposed_tools": 33,
+          "reasoning": 5886,
+          "later_uncached": 88651
+        },
+        "usd": 0.027339750000000003,
+        "uncached": 91411
+      },
+      "result_digest": "71e40d6f967d49b8d5ddb797a63c080e3eeae28456c1ffd05d6222a4ff0ec67d"
+    },
+    {
+      "task": "DX4",
+      "repetition": 3,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 118911,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 29665,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 148576,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 1094195,
+          "cached": 916833,
+          "cache_write": 177302,
+          "uncached": 177362,
+          "first_uncached": 4030,
+          "output": 14186,
+          "proposed_tools": 67,
+          "reasoning": 7640,
+          "later_uncached": 173332
+        },
+        "usd": 0.03843007999999999,
+        "uncached": 177362
+      },
+      "result_digest": "b4961e7be9f7f4ae12f40fc657aae9a4c63fc84d05931f15eccd93c07448228d"
+    },
+    {
+      "task": "DX4",
+      "repetition": 3,
+      "arm": "baseline",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 83965,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 2,
+          "text_cut_after_proposal": 2,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": true,
+          "immediate_answer_cut": false,
+          "ms": 82054,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 166019,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 696682,
+          "cached": 550885,
+          "cache_write": 145749,
+          "uncached": 145797,
+          "first_uncached": 3470,
+          "output": 17413,
+          "proposed_tools": 51,
+          "reasoning": 12185,
+          "later_uncached": 142327
+        },
+        "usd": 0.032438774999999996,
+        "uncached": 145797
+      },
+      "result_digest": "8db94069542c7cf0d030de1fda056cc5e9293e1b1d16036240c948e263c7b510"
+    },
+    {
+      "task": "DX4",
+      "repetition": 3,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 114164,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 33520,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 147684,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 25,
+          "denied": 0,
+          "input": 1561361,
+          "cached": 1461513,
+          "cache_write": 99773,
+          "uncached": 99848,
+          "first_uncached": 2759,
+          "output": 13450,
+          "proposed_tools": 56,
+          "reasoning": 8469,
+          "later_uncached": 97089
+        },
+        "usd": 0.033819255,
+        "uncached": 99848
+      },
+      "result_digest": "b2cc800cc8aa614253d2f5ca2e5254a2a2cd3de64a211587ffea32fbc01cf360"
+    },
+    {
+      "task": "DX4",
+      "repetition": 3,
+      "arm": "orch",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 58444,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 31049,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 89493,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 364877,
+          "cached": 302997,
+          "cache_write": 61844,
+          "uncached": 61880,
+          "first_uncached": 3466,
+          "output": 9202,
+          "proposed_tools": 46,
+          "reasoning": 6131,
+          "later_uncached": 58414
+        },
+        "usd": 0.015365070000000002,
+        "uncached": 61880
+      },
+      "result_digest": "d940ce071271be2b280bf93f14ae41fdd50e81ec8f25781a8c0583c5a8202fc9"
+    },
+    {
+      "task": "DX5",
+      "repetition": 3,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 65035,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 62676,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 127711,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 421902,
+          "cached": 327347,
+          "cache_write": 94513,
+          "uncached": 94555,
+          "first_uncached": 3473,
+          "output": 15181,
+          "proposed_tools": 52,
+          "reasoning": 10693,
+          "later_uncached": 91082
+        },
+        "usd": 0.022682295,
+        "uncached": 94555
+      },
+      "result_digest": "924e47d2b3be3587a32374504c636c0025e139aa5b07787c868296c1fde31fe0"
+    },
+    {
+      "task": "DX5",
+      "repetition": 3,
+      "arm": "pi",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 84893,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 42509,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 127402,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 24,
+          "denied": 0,
+          "input": 1283094,
+          "cached": 1189325,
+          "cache_write": 93697,
+          "uncached": 93769,
+          "first_uncached": 2756,
+          "output": 13361,
+          "proposed_tools": 50,
+          "reasoning": 7537,
+          "later_uncached": 91013
+        },
+        "usd": 0.030293075000000006,
+        "uncached": 93769
+      },
+      "result_digest": "2edbe9ef4331e91e16d6c67d9474f893f07dd976cfdd368f59e801f30cbb56ed"
+    },
+    {
+      "task": "DX5",
+      "repetition": 3,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 81991,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 26244,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 108235,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 676309,
+          "cached": 592666,
+          "cache_write": 83601,
+          "uncached": 83643,
+          "first_uncached": 3469,
+          "output": 10662,
+          "proposed_tools": 35,
+          "reasoning": 5586,
+          "later_uncached": 80174
+        },
+        "usd": 0.021711985,
+        "uncached": 83643
+      },
+      "result_digest": "1f2b55e3586c950d2745771fe9d989b73f6c405d0405e9af0e3e29e26882dea5"
+    },
+    {
+      "task": "DX5",
+      "repetition": 3,
+      "arm": "opencode",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 76293,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 58344,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 134637,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 19,
+          "denied": 0,
+          "input": 1112943,
+          "cached": 938088,
+          "cache_write": 174798,
+          "uncached": 174855,
+          "first_uncached": 4031,
+          "output": 14071,
+          "proposed_tools": 54,
+          "reasoning": 6609,
+          "later_uncached": 170824
+        },
+        "usd": 0.03827183,
+        "uncached": 174855
+      },
+      "result_digest": "3fdeca9eb754faafbd72d3a09866e65f2bc7c6f093215396429162ab4590e876"
+    },
+    {
+      "task": "DX6",
+      "repetition": 3,
+      "arm": "pi",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 79317,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 53059,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 132376,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 1354619,
+          "cached": 1206872,
+          "cache_write": 147687,
+          "uncached": 147747,
+          "first_uncached": 2766,
+          "output": 13284,
+          "proposed_tools": 40,
+          "reasoning": 6850,
+          "later_uncached": 144981
+        },
+        "usd": 0.037177595,
+        "uncached": 147747
+      },
+      "result_digest": "c8ded5dcbac0e0fca4492bbf5b8dfd0963d5b5d93371fc5cdefc8aeb68e6751b"
+    },
+    {
+      "task": "DX6",
+      "repetition": 3,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 53668,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 35927,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 89595,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 13,
+          "denied": 0,
+          "input": 383538,
+          "cached": 307792,
+          "cache_write": 75707,
+          "uncached": 75746,
+          "first_uncached": 3481,
+          "output": 8785,
+          "proposed_tools": 40,
+          "reasoning": 3924,
+          "later_uncached": 72265
+        },
+        "usd": 0.016937695,
+        "uncached": 75746
+      },
+      "result_digest": "92687c65a4e644cc5826b4f00f7713d6243f6e9fc0197dbfd54b5ce7af46114a"
+    },
+    {
+      "task": "DX6",
+      "repetition": 3,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 97091,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 55388,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 152479,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 18,
+          "denied": 0,
+          "input": 883240,
+          "cached": 727771,
+          "cache_write": 155415,
+          "uncached": 155469,
+          "first_uncached": 4034,
+          "output": 14676,
+          "proposed_tools": 49,
+          "reasoning": 8515,
+          "later_uncached": 151435
+        },
+        "usd": 0.034047985,
+        "uncached": 155469
+      },
+      "result_digest": "6dfd16255556fe9c14e076ae248f912418c768316515e9fbbd2024cfe7db6e45"
+    },
+    {
+      "task": "DX6",
+      "repetition": 3,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 85259,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 42473,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 127732,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 19,
+          "denied": 0,
+          "input": 644233,
+          "cached": 557607,
+          "cache_write": 86569,
+          "uncached": 86626,
+          "first_uncached": 3477,
+          "output": 14044,
+          "proposed_tools": 68,
+          "reasoning": 7543,
+          "later_uncached": 83149
+        },
+        "usd": 0.023424895,
+        "uncached": 86626
+      },
+      "result_digest": "9acceea8c4f235eafef33e7985295253843ab86c5debc1421c327ba5ff3be7c2"
+    },
+    {
+      "task": "DX1",
+      "repetition": 4,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 71064,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 27909,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 98973,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 1030320,
+          "cached": 823497,
+          "cache_write": 206775,
+          "uncached": 206823,
+          "first_uncached": 4027,
+          "output": 10243,
+          "proposed_tools": 36,
+          "reasoning": 6164,
+          "later_uncached": 202796
+        },
+        "usd": 0.039208145,
+        "uncached": 206823
+      },
+      "result_digest": "bfbe5a3d364ecc51674bbdbbf72a6dc0c0527bb75113a33ccd019aa64594ca02"
+    },
+    {
+      "task": "DX1",
+      "repetition": 4,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 82653,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 79338,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 161991,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 22,
+          "denied": 0,
+          "input": 1037461,
+          "cached": 882671,
+          "cache_write": 154724,
+          "uncached": 154790,
+          "first_uncached": 3473,
+          "output": 17572,
+          "proposed_tools": 50,
+          "reasoning": 10381,
+          "later_uncached": 151317
+        },
+        "usd": 0.036959809999999996,
+        "uncached": 154790
+      },
+      "result_digest": "f0d3637fd6a2c62868fbf2154d0ea6833232a435893583dabd507d87fc2f4b0c"
+    },
+    {
+      "task": "DX1",
+      "repetition": 4,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 105757,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 61448,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 167205,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 30,
+          "denied": 0,
+          "input": 1943329,
+          "cached": 1783303,
+          "cache_write": 159936,
+          "uncached": 160026,
+          "first_uncached": 2758,
+          "output": 14582,
+          "proposed_tools": 44,
+          "reasoning": 7524,
+          "later_uncached": 157268
+        },
+        "usd": 0.04512503,
+        "uncached": 160026
+      },
+      "result_digest": "00a1e88a4e2634060fc4a4fc14f635ae92bcfd3e9f47a303cd6f814aa04dc7a0"
+    },
+    {
+      "task": "DX1",
+      "repetition": 4,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 81224,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 72546,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 153770,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 32,
+          "denied": 0,
+          "input": 1119687,
+          "cached": 1032698,
+          "cache_write": 86756,
+          "uncached": 86989,
+          "first_uncached": 3473,
+          "output": 12839,
+          "proposed_tools": 67,
+          "reasoning": 7500,
+          "later_uncached": 83516
+        },
+        "usd": 0.02761428,
+        "uncached": 86989
+      },
+      "result_digest": "c981ebe80d3b840f4c3491701f44c2a6acc544e4883f7f8a43204e719d5b36f6"
+    },
+    {
+      "task": "DX4",
+      "repetition": 4,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 80480,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 65580,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 146060,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 734981,
+          "cached": 624336,
+          "cache_write": 110585,
+          "uncached": 110645,
+          "first_uncached": 3470,
+          "output": 15697,
+          "proposed_tools": 43,
+          "reasoning": 10286,
+          "later_uncached": 107175
+        },
+        "usd": 0.027920984999999995,
+        "uncached": 110645
+      },
+      "result_digest": "ac8be621c9a8cc4aebe45ece954859cc7b7fd025d730308886c590f76a64b00c"
+    },
+    {
+      "task": "DX4",
+      "repetition": 4,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 79771,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 28886,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 108657,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 1031958,
+          "cached": 944101,
+          "cache_write": 87797,
+          "uncached": 87857,
+          "first_uncached": 2761,
+          "output": 11781,
+          "proposed_tools": 45,
+          "reasoning": 8522,
+          "later_uncached": 85096
+        },
+        "usd": 0.026312134999999997,
+        "uncached": 87857
+      },
+      "result_digest": "774cf2e8a244728de00178cd27256a9ddd801ad476b715b553d4cedfd4632dbb"
+    },
+    {
+      "task": "DX4",
+      "repetition": 4,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 108837,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 47232,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 156069,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 17,
+          "denied": 0,
+          "input": 691592,
+          "cached": 596434,
+          "cache_write": 94970,
+          "uncached": 95158,
+          "first_uncached": 3466,
+          "output": 12091,
+          "proposed_tools": 51,
+          "reasoning": 7338,
+          "later_uncached": 91692
+        },
+        "usd": 0.02389989,
+        "uncached": 95158
+      },
+      "result_digest": "196e1cbee839880a4cbd4a1b89afccf7dc35bb708cc06747bc1ec4095117e90e"
+    },
+    {
+      "task": "DX4",
+      "repetition": 4,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 82636,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 37635,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 120271,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 898630,
+          "cached": 710271,
+          "cache_write": 188311,
+          "uncached": 188359,
+          "first_uncached": 4030,
+          "output": 13748,
+          "proposed_tools": 52,
+          "reasoning": 8079,
+          "later_uncached": 184329
+        },
+        "usd": 0.037520385,
+        "uncached": 188359
+      },
+      "result_digest": "d75b06aea32cc76462448988aa63a0464aba81e3128c23d645d38aafa74f37ee"
+    },
+    {
+      "task": "DX5",
+      "repetition": 4,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 81086,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 44364,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 125450,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 936799,
+          "cached": 851161,
+          "cache_write": 85590,
+          "uncached": 85638,
+          "first_uncached": 2758,
+          "output": 15783,
+          "proposed_tools": 45,
+          "reasoning": 11344,
+          "later_uncached": 82880
+        },
+        "usd": 0.027106659999999998,
+        "uncached": 85638
+      },
+      "result_digest": "9d83c70a214dd3c412f4d935fe79683300425a6894b68f153464ed11a4de983d"
+    },
+    {
+      "task": "DX5",
+      "repetition": 4,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 73504,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 45253,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 118757,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 476918,
+          "cached": 379638,
+          "cache_write": 97244,
+          "uncached": 97280,
+          "first_uncached": 3461,
+          "output": 12958,
+          "proposed_tools": 53,
+          "reasoning": 7919,
+          "later_uncached": 93819
+        },
+        "usd": 0.022434480000000003,
+        "uncached": 97280
+      },
+      "result_digest": "5555ca40c3296b06668041db1691a64faaf2d35133bb278550b4c7407fb73121"
+    },
+    {
+      "task": "DX5",
+      "repetition": 4,
+      "arm": "opencode",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 97898,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 27151,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 125049,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 1130039,
+          "cached": 960073,
+          "cache_write": 169906,
+          "uncached": 169966,
+          "first_uncached": 4029,
+          "output": 12592,
+          "proposed_tools": 44,
+          "reasoning": 6740,
+          "later_uncached": 165937
+        },
+        "usd": 0.03714098,
+        "uncached": 169966
+      },
+      "result_digest": "8b44e56dcd9bca86f68625e46d503be60e6757c08df629c8c87ff0cfe4be41df"
+    },
+    {
+      "task": "DX5",
+      "repetition": 4,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 54339,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 22777,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 77116,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 10,
+          "denied": 0,
+          "input": 356048,
+          "cached": 279106,
+          "cache_write": 76912,
+          "uncached": 76942,
+          "first_uncached": 3469,
+          "output": 7648,
+          "proposed_tools": 39,
+          "reasoning": 3388,
+          "later_uncached": 73473
+        },
+        "usd": 0.01623206,
+        "uncached": 76942
+      },
+      "result_digest": "de3c33e947408d582a3fbf0b9a1dd95ba3155ddfc025c5973673841c87d9f207"
+    },
+    {
+      "task": "DX6",
+      "repetition": 4,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 62978,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 38631,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 101609,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 535110,
+          "cached": 445234,
+          "cache_write": 89828,
+          "uncached": 89876,
+          "first_uncached": 3469,
+          "output": 10587,
+          "proposed_tools": 63,
+          "reasoning": 4613,
+          "later_uncached": 86407
+        },
+        "usd": 0.02097914,
+        "uncached": 89876
+      },
+      "result_digest": "6ad097913398982044a9748c3b61938b98d6356d321b9774abe2e66142a282ed"
+    },
+    {
+      "task": "DX6",
+      "repetition": 4,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 83891,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 34113,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 118004,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 1192598,
+          "cached": 997248,
+          "cache_write": 195290,
+          "uncached": 195350,
+          "first_uncached": 4035,
+          "output": 12150,
+          "proposed_tools": 56,
+          "reasoning": 6778,
+          "later_uncached": 191315
+        },
+        "usd": 0.040464730000000004,
+        "uncached": 195350
+      },
+      "result_digest": "6acf133000b442bb967c5683aea2dfb52ab221703531104602687c12c489d18d"
+    },
+    {
+      "task": "DX6",
+      "repetition": 4,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 55591,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 61065,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 116656,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 405639,
+          "cached": 316623,
+          "cache_write": 88974,
+          "uncached": 89016,
+          "first_uncached": 3477,
+          "output": 14380,
+          "proposed_tools": 43,
+          "reasoning": 8716,
+          "later_uncached": 85539
+        },
+        "usd": 0.02148218,
+        "uncached": 89016
+      },
+      "result_digest": "8084be174ecd232ccc624d5e9ebcf2bd64c72bee393972953ad6b598f19915d0"
+    },
+    {
+      "task": "DX6",
+      "repetition": 4,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 69955,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 45421,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 115376,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 17,
+          "denied": 0,
+          "input": 972727,
+          "cached": 888294,
+          "cache_write": 84382,
+          "uncached": 84433,
+          "first_uncached": 2764,
+          "output": 11742,
+          "proposed_tools": 44,
+          "reasoning": 7311,
+          "later_uncached": 81669
+        },
+        "usd": 0.025306789999999996,
+        "uncached": 84433
+      },
+      "result_digest": "538e5223feebff73b03a0c54bbc5de87e69e36d1069b291ca819ea936a3685d2"
+    },
+    {
+      "task": "DX1",
+      "repetition": 5,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 56317,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 77383,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 133700,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 357618,
+          "cached": 244733,
+          "cache_write": 112849,
+          "uncached": 112885,
+          "first_uncached": 3469,
+          "output": 13238,
+          "proposed_tools": 41,
+          "reasoning": 8957,
+          "later_uncached": 109416
+        },
+        "usd": 0.023176055,
+        "uncached": 112885
+      },
+      "result_digest": "0adc99cddecc612bcafb8484e82d87810cf32c0e8a235ddf170bae4c4105d164"
+    },
+    {
+      "task": "DX1",
+      "repetition": 5,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 64539,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 26696,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 91235,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 1081596,
+          "cached": 996629,
+          "cache_write": 84907,
+          "uncached": 84967,
+          "first_uncached": 2754,
+          "output": 9212,
+          "proposed_tools": 37,
+          "reasoning": 6154,
+          "later_uncached": 82213
+        },
+        "usd": 0.025191665000000002,
+        "uncached": 84967
+      },
+      "result_digest": "482fb110a40d13dce1cff2db2e25d93549a50396b46dd474f35de433829359d8"
+    },
+    {
+      "task": "DX1",
+      "repetition": 5,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 70493,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 104374,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 174867,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 17,
+          "denied": 0,
+          "input": 653663,
+          "cached": 539166,
+          "cache_write": 114308,
+          "uncached": 114497,
+          "first_uncached": 3465,
+          "output": 13160,
+          "proposed_tools": 68,
+          "reasoning": 6850,
+          "later_uncached": 111032
+        },
+        "usd": 0.026279059999999996,
+        "uncached": 114497
+      },
+      "result_digest": "4d679a328a0537d449abfe22e88a86502fadf44343d4cdc46d7084c9901ebc10"
+    },
+    {
+      "task": "DX1",
+      "repetition": 5,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 96125,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 59294,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 155419,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 22,
+          "denied": 0,
+          "input": 1526638,
+          "cached": 1320910,
+          "cache_write": 205662,
+          "uncached": 205728,
+          "first_uncached": 4032,
+          "output": 16955,
+          "proposed_tools": 67,
+          "reasoning": 8493,
+          "later_uncached": 201696
+        },
+        "usd": 0.047400950000000004,
+        "uncached": 205728
+      },
+      "result_digest": "ef6c0559f5e0218c04df21818a5200f8e771e37e96159eda55fe7e8c416b44bd"
+    },
+    {
+      "task": "DX4",
+      "repetition": 5,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 94258,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 30329,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 124587,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 1166363,
+          "cached": 1078017,
+          "cache_write": 88286,
+          "uncached": 88346,
+          "first_uncached": 2761,
+          "output": 12189,
+          "proposed_tools": 49,
+          "reasoning": 7745,
+          "later_uncached": 85585
+        },
+        "usd": 0.027916420000000004,
+        "uncached": 88346
+      },
+      "result_digest": "201a38e3b4309aaf606120e084883b995f25d3820182854802e54e6cdcac2c3b"
+    },
+    {
+      "task": "DX4",
+      "repetition": 5,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 59173,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 41670,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 100843,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 13,
+          "denied": 0,
+          "input": 406889,
+          "cached": 342767,
+          "cache_write": 63945,
+          "uncached": 64122,
+          "first_uncached": 3470,
+          "output": 10438,
+          "proposed_tools": 40,
+          "reasoning": 5748,
+          "later_uncached": 60652
+        },
+        "usd": 0.016657495,
+        "uncached": 64122
+      },
+      "result_digest": "393075aea771fb8fb3910ca35855ab6a9aadbfc492c23cabab67670b65539911"
+    },
+    {
+      "task": "DX4",
+      "repetition": 5,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 99704,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 36158,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 135862,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 18,
+          "denied": 0,
+          "input": 919839,
+          "cached": 753785,
+          "cache_write": 166000,
+          "uncached": 166054,
+          "first_uncached": 4028,
+          "output": 13722,
+          "proposed_tools": 52,
+          "reasoning": 8532,
+          "later_uncached": 162026
+        },
+        "usd": 0.03515425,
+        "uncached": 166054
+      },
+      "result_digest": "3f3fd531c3523c76a1ad1083bb57667acde77d484597e45219a27be726000183"
+    },
+    {
+      "task": "DX4",
+      "repetition": 5,
+      "arm": "baseline",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 92352,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 2,
+          "text_cut_after_proposal": 2,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": true,
+          "immediate_answer_cut": false,
+          "ms": 62742,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 155094,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 675743,
+          "cached": 564819,
+          "cache_write": 110876,
+          "uncached": 110924,
+          "first_uncached": 3470,
+          "output": 16560,
+          "proposed_tools": 57,
+          "reasoning": 12404,
+          "later_uncached": 107454
+        },
+        "usd": 0.027792489999999996,
+        "uncached": 110924
+      },
+      "result_digest": "04ec270ae84e262f4fdf01b17c66f3141670b27a507ed733c8ef26e900b409f6"
+    },
+    {
+      "task": "DX5",
+      "repetition": 5,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 62013,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 38450,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 100463,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 527092,
+          "cached": 445905,
+          "cache_write": 81145,
+          "uncached": 81187,
+          "first_uncached": 3469,
+          "output": 10041,
+          "proposed_tools": 42,
+          "reasoning": 5075,
+          "later_uncached": 77718
+        },
+        "usd": 0.019626875000000005,
+        "uncached": 81187
+      },
+      "result_digest": "c20aef04f9fa99f71211d31242dd54ff3836402f80a3fa524ea5d4a063c8fd29"
+    },
+    {
+      "task": "DX5",
+      "repetition": 5,
+      "arm": "opencode",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 80226,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 34701,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 114927,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 1106199,
+          "cached": 909894,
+          "cache_write": 196245,
+          "uncached": 196305,
+          "first_uncached": 4027,
+          "output": 11804,
+          "proposed_tools": 55,
+          "reasoning": 6570,
+          "later_uncached": 192278
+        },
+        "usd": 0.039537565,
+        "uncached": 196305
+      },
+      "result_digest": "6ecf6060b601e5ac31a92639c9c495398fae849e79af19bfc236479fa6b81c30"
+    },
+    {
+      "task": "DX5",
+      "repetition": 5,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 73063,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 65294,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 138357,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 18,
+          "denied": 0,
+          "input": 692214,
+          "cached": 599815,
+          "cache_write": 92345,
+          "uncached": 92399,
+          "first_uncached": 3469,
+          "output": 14298,
+          "proposed_tools": 42,
+          "reasoning": 9623,
+          "later_uncached": 88930
+        },
+        "usd": 0.024695674999999997,
+        "uncached": 92399
+      },
+      "result_digest": "68b984d94020e7f96da8a4b0faaf6e5309d66f0e2d61490babb3f0a105f330b7"
+    },
+    {
+      "task": "DX5",
+      "repetition": 5,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 75008,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 41795,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 116803,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 21,
+          "denied": 0,
+          "input": 965736,
+          "cached": 890767,
+          "cache_write": 74906,
+          "uncached": 74969,
+          "first_uncached": 2754,
+          "output": 13067,
+          "proposed_tools": 46,
+          "reasoning": 8438,
+          "later_uncached": 72215
+        },
+        "usd": 0.02481072,
+        "uncached": 74969
+      },
+      "result_digest": "56bc79290e75b1d9f0908e8091a8e1e319b5ab19a11c34ecff047b99a7cb5327"
+    },
+    {
+      "task": "DX6",
+      "repetition": 5,
+      "arm": "opencode",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 70491,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 32877,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 103368,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 778427,
+          "cached": 596350,
+          "cache_write": 182035,
+          "uncached": 182077,
+          "first_uncached": 4032,
+          "output": 11867,
+          "proposed_tools": 45,
+          "reasoning": 5793,
+          "later_uncached": 178045
+        },
+        "usd": 0.034655575,
+        "uncached": 182077
+      },
+      "result_digest": "4a12b4e392a1f92899ba1ed3cda66d6bb09deb0881ac56f217288cc4c1d90b96"
+    },
+    {
+      "task": "DX6",
+      "repetition": 5,
+      "arm": "baseline",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 79268,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 87386,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 166654,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 761720,
+          "cached": 608455,
+          "cache_write": 153205,
+          "uncached": 153265,
+          "first_uncached": 3481,
+          "output": 16342,
+          "proposed_tools": 52,
+          "reasoning": 8493,
+          "later_uncached": 149784
+        },
+        "usd": 0.033412174999999995,
+        "uncached": 153265
+      },
+      "result_digest": "e41a7cbf74c1452a34f7fc60707f229474b8b45b5e98c01b5a450cab5d4fa5e4"
+    },
+    {
+      "task": "DX6",
+      "repetition": 5,
+      "arm": "pi",
+      "delivered": false,
+      "status": "agent_error",
+      "turns": [
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 71885,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": true,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": true,
+          "ms": 36580,
+          "exit": 1,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 108465,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 591276,
+          "cached": 515516,
+          "cache_write": 75724,
+          "uncached": 75760,
+          "first_uncached": 2766,
+          "output": 11336,
+          "proposed_tools": 46,
+          "reasoning": 7349,
+          "later_uncached": 72994
+        },
+        "usd": 0.02029226,
+        "uncached": 75760
+      },
+      "result_digest": "59932b4773a5c1086c2bf8806bafefe977b18889db0633a7b0784f48b9d1577c"
+    },
+    {
+      "task": "DX6",
+      "repetition": 5,
+      "arm": "orch",
+      "delivered": true,
+      "status": "pending_review",
+      "turns": [
+        {
+          "incomplete": 1,
+          "text_cut_after_proposal": 1,
+          "last_incomplete": false,
+          "delivered_after_cut": true,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 98307,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        },
+        {
+          "incomplete": 0,
+          "text_cut_after_proposal": 0,
+          "last_incomplete": false,
+          "delivered_after_cut": false,
+          "cut_again": false,
+          "immediate_answer_cut": false,
+          "ms": 30601,
+          "exit": 0,
+          "timeout": false,
+          "needs_review": false
+        }
+      ],
+      "ms": 128908,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 19,
+          "denied": 0,
+          "input": 632318,
+          "cached": 540510,
+          "cache_write": 91613,
+          "uncached": 91808,
+          "first_uncached": 3469,
+          "output": 12166,
+          "proposed_tools": 50,
+          "reasoning": 6683,
+          "later_uncached": 88339
+        },
+        "usd": 0.022959225000000003,
+        "uncached": 91808
+      },
+      "result_digest": "ed81c734ba7916cae11bcd5cb8d6377fb5ca8cf345275d0d917eb55d57151509"
+    }
+  ],
+  "comparison": {
+    "bootstrap": {
+      "seed": 20261223,
+      "draws": 10000,
+      "unit": "whole task, exploratory only"
+    },
+    "arms": {
+      "baseline": {
+        "delivered": 17,
+        "recorded": 20,
+        "per_task": {
+          "DX1": 5,
+          "DX4": 2,
+          "DX5": 5,
+          "DX6": 5
+        },
+        "turns": 40,
+        "turns_with_incomplete": 13,
+        "terminal_incomplete": 3,
+        "turns_with_text_cut_after_proposal": 12,
+        "turns_delivered_after_cut": 10,
+        "turns_cut_again": 2,
+        "immediate_answer_cuts": 1,
+        "immediate_answer_cuts_still_incomplete": 1,
+        "usd": 0.491092745,
+        "usd_per_delivery": 0.028887808529411762,
+        "uncached_per_delivery": 122298.0
+      },
+      "pi": {
+        "delivered": 4,
+        "recorded": 20,
+        "per_task": {
+          "DX1": 1,
+          "DX4": 0,
+          "DX5": 2,
+          "DX6": 1
+        },
+        "turns": 40,
+        "turns_with_incomplete": 16,
+        "terminal_incomplete": 16,
+        "turns_with_text_cut_after_proposal": 7,
+        "turns_delivered_after_cut": 0,
+        "turns_cut_again": 0,
+        "immediate_answer_cuts": 9,
+        "immediate_answer_cuts_still_incomplete": 9,
+        "usd": 0.56306457,
+        "usd_per_delivery": 0.1407661425,
+        "uncached_per_delivery": 493103.25
+      },
+      "orch": {
+        "delivered": 18,
+        "recorded": 20,
+        "per_task": {
+          "DX1": 5,
+          "DX4": 3,
+          "DX5": 5,
+          "DX6": 5
+        },
+        "turns": 40,
+        "turns_with_incomplete": 10,
+        "terminal_incomplete": 2,
+        "turns_with_text_cut_after_proposal": 6,
+        "turns_delivered_after_cut": 6,
+        "turns_cut_again": 0,
+        "immediate_answer_cuts": 4,
+        "immediate_answer_cuts_still_incomplete": 2,
+        "usd": 0.429486505,
+        "usd_per_delivery": 0.02386036138888889,
+        "uncached_per_delivery": 96570.77777777778
+      },
+      "opencode": {
+        "delivered": 7,
+        "recorded": 20,
+        "per_task": {
+          "DX1": 1,
+          "DX4": 0,
+          "DX5": 3,
+          "DX6": 3
+        },
+        "turns": 40,
+        "turns_with_incomplete": 13,
+        "terminal_incomplete": 13,
+        "turns_with_text_cut_after_proposal": 2,
+        "turns_delivered_after_cut": 0,
+        "turns_cut_again": 0,
+        "immediate_answer_cuts": 11,
+        "immediate_answer_cuts_still_incomplete": 11,
+        "usd": 0.77447955,
+        "usd_per_delivery": 0.11063993571428572,
+        "uncached_per_delivery": 525389.7142857143
+      }
+    },
+    "orch_vs": {
+      "baseline": {
+        "delivery_difference": 0.05,
+        "delivery_difference_95": [
+          0.0,
+          0.15
+        ],
+        "usd_per_delivery_ratio": 0.8259664752553231,
+        "usd_per_delivery_ratio_95": [
+          0.6491232283284096,
+          1.0083949202584095
+        ],
+        "common_delivery_latency": {
+          "common": 17,
+          "covered_tasks": 4,
+          "p50": {
+            "orch_ms": 118757,
+            "peer_ms": 129315,
+            "ratio": 0.918354405908054,
+            "sufficient": false
+          },
+          "p95": {
+            "orch_ms": 174867,
+            "peer_ms": 166654,
+            "ratio": 1.0492817454126513,
+            "sufficient": false
+          }
+        }
+      },
+      "pi": {
+        "delivery_difference": 0.7,
+        "delivery_difference_95": [
+          0.6,
+          0.8
+        ],
+        "usd_per_delivery_ratio": 0.16950355366091593,
+        "usd_per_delivery_ratio_95": null,
+        "common_delivery_latency": {
+          "common": 4,
+          "covered_tasks": 3,
+          "p50": {
+            "orch_ms": 95794,
+            "peer_ms": 127878,
+            "ratio": 0.7491046153364926,
+            "sufficient": false
+          },
+          "p95": {
+            "orch_ms": 113158,
+            "peer_ms": 140583,
+            "ratio": 0.8049195137392146,
+            "sufficient": false
+          }
+        }
+      },
+      "opencode": {
+        "delivery_difference": 0.55,
+        "delivery_difference_95": [
+          0.4,
+          0.7
+        ],
+        "usd_per_delivery_ratio": 0.21565776620211885,
+        "usd_per_delivery_ratio_95": null,
+        "common_delivery_latency": {
+          "common": 7,
+          "covered_tasks": 3,
+          "p50": {
+            "orch_ms": 113158,
+            "peer_ms": 135899,
+            "ratio": 0.8326624919977336,
+            "sufficient": false
+          },
+          "p95": {
+            "orch_ms": 133342,
+            "peer_ms": 165271,
+            "ratio": 0.8068082119670118,
+            "sufficient": false
+          }
+        }
+      }
+    }
+  }
+}
