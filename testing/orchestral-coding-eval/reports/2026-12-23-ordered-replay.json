@@ -1,0 +1,167 @@
+{
+  "scope": "D05-D10, all five public Orch attempts per task. Reconstructed edits, checked against visible reads, change lengths and final files. No live task verdict.",
+  "driver": "33b3dc2d095501ff7ee20271ee5cd6cf62a384ac3f04273842943b22ee02a402",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "counts": {
+    "calls": 94,
+    "errors": 30,
+    "rejected_context": 20,
+    "checked_file_reads": 23
+  },
+  "inputs": "915babb0a23195f955e7eb1a217902a98ba07ad73ac6b5dc5163d74631f66602",
+  "batches": [
+    {
+      "attempt": "D06-2-orch",
+      "request": 7,
+      "patch": "6ed2a820acc75320660de946aa1a366e44a78860978cbd6a83854678a117351f",
+      "input": "58c2958831c7184820887fff26e8cd2553e017541bae1ad7fc8fcffae7fa190e",
+      "expected": "51e9726dc637dc30f04b7b8d429c02eca12a6e8a99bbadec23857f146e65a8a6"
+    },
+    {
+      "attempt": "D06-2-orch",
+      "request": 9,
+      "patch": "e8e3a5b00c6641fa0fb40cd0a43ec72c05c1f9ae1c96d788004c04bb223a8aeb",
+      "input": "58c2958831c7184820887fff26e8cd2553e017541bae1ad7fc8fcffae7fa190e",
+      "expected": null
+    },
+    {
+      "attempt": "D07-5-orch",
+      "request": 14,
+      "patch": "5af667d1af3d99fbe407593976d15a61bf06cb2c3091cfc685a4ccae2f4070d4",
+      "input": "0e72656c58e659e8d7c886586ef9251b867f2a459d42c28a0ba748a842f4a0d9",
+      "expected": "580c47c40b1d558bc0ca22a50816acc0dcbb4404f2471360b51c6e6be0ca9a18"
+    },
+    {
+      "attempt": "D08-1-orch",
+      "request": 16,
+      "patch": "5e045a1b9bdf5d8c2869f33317aa6af3a2cfea5dab8982c2b8058dc75086946d",
+      "input": "ccb58b471526781acf4c188fab11d9a256335f5e45fed9a6b1a5ad5874647608",
+      "expected": "95ce675a1a5d833b231cfb8b6b31671b0676b50f138a384d4e249bc1f4f32907"
+    },
+    {
+      "attempt": "D09-1-orch",
+      "request": 19,
+      "patch": "8f3566b23210e675be6d5cd17351e3b4680bf58912360a2aeb89ddf768c8077e",
+      "input": "32b295a617e28ed9ef73fee83675b155a630ac6ffb1fefec68a2f4844fb2b7c0",
+      "expected": "4724aa73c723f80d9be0a7b743ab79a72a5057b6f13ab7cdfd934ff839515868"
+    },
+    {
+      "attempt": "D09-1-orch",
+      "request": 29,
+      "patch": "0b281fdc807ba2afbf732ad2287ade8ba49f2d8655b3c13df987ac4cff4821e4",
+      "input": "787d401563ee98dd32e03e3680b415d1e10f238afd94dc94f0f31b11295c6c26",
+      "expected": "7caa33b54356d5292f5e29fac13de0662640d59940b9bd81169bc593ab9d450e"
+    },
+    {
+      "attempt": "D09-3-orch",
+      "request": 11,
+      "patch": "95e8154a7584950bbae9e678f8760ef2d90797749e53191fe44072ac3c6cde16",
+      "input": "3d8524a52b1815caaa6da4555809269c838fa5c9fe0c921913da15557015206e",
+      "expected": "5867f961967dc119cb1779a295d9ab1810e2053b5afd45cf713753ca1c6f525f"
+    },
+    {
+      "attempt": "D09-3-orch",
+      "request": 13,
+      "patch": "9538669c6555da8dad6774ba9e8e27978ab9ef4a26331d60f9cdc4ef0bdbd00c",
+      "input": "81d23cef581845740b7703c4e6e0e8b054fef3f72333df23bcd889f77cf78377",
+      "expected": "2e8d660a1de8ba445455deaf02c0315ec307c29d32c685cb8a28e3ee4603deea"
+    },
+    {
+      "attempt": "D09-5-orch",
+      "request": 25,
+      "patch": "0ab1bf5029ee737b415904e02f51010d4646319481969b678671eeaccd1aab99",
+      "input": "16e9f5f50a05b763503ef814a5008c0107fd354a384b1ff2d690d61eeea85271",
+      "expected": "e1afe3c04e7ec5b35ec71fd74f7f5121ed333159675dc94405a4ab7f388ccc9b"
+    },
+    {
+      "attempt": "D10-1-orch",
+      "request": 7,
+      "patch": "c743dff4bd69512ddde65d10f838ce2f26eb336203ce9334f4a2ab59153fef97",
+      "input": "6b47f33bbfb2913790df0d2f4c25adcf07b096d45a71f911ba40fd74b9674fce",
+      "expected": "94b32737ef0f1c92856418ec0d17f441dbd3038a7948de2027e8fb116f55fce4"
+    },
+    {
+      "attempt": "D10-1-orch",
+      "request": 10,
+      "patch": "63c4a2ab2822ded02a8a65f80ed21ecc1f17ba53d5b26880b28cc88eba034b89",
+      "input": "6b47f33bbfb2913790df0d2f4c25adcf07b096d45a71f911ba40fd74b9674fce",
+      "expected": null
+    },
+    {
+      "attempt": "D10-2-orch",
+      "request": 5,
+      "patch": "21e61af7b6b60dac69a5236b1c140e0d71ac1cc21e5f05a3f4cd1dc44849cf94",
+      "input": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+      "expected": "28dd3466c4287a2f26bee61bd90c8bb8a288581a3f98cf4f27dba5c35297e03c"
+    },
+    {
+      "attempt": "D10-2-orch",
+      "request": 7,
+      "patch": "8ddb87802dda1496927a3297fee2709f8c6babf2e73c2e266acd6e36b7b30d81",
+      "input": "79a332d1d2d26ffcc19a90b17ec4fd244745f8776246062338c9292a34b20e63",
+      "expected": "6d4d391ab258400b86fdb3d123fb2b4debf3ea4a56694c05f46e3b1bcf5b7788"
+    },
+    {
+      "attempt": "D10-2-orch",
+      "request": 25,
+      "patch": "f463da3e1c5e1baa5931ef0afc3ce5b4da5153da67edab6b240be4534603e60a",
+      "input": "99585bb7c415504ea4db63bd6475d7c46013193d15fc60d15fe4574c09b8f1f3",
+      "expected": null
+    },
+    {
+      "attempt": "D10-3-orch",
+      "request": 6,
+      "patch": "4044fa200996362dc1b660c8d648b2b6d6903b280e74ee5ee09fb480a6b691d1",
+      "input": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+      "expected": "ec2a658ebbb559a1a380b9811e8a907397e2e736d5cdcc32c3149c269453c13f"
+    },
+    {
+      "attempt": "D10-3-orch",
+      "request": 8,
+      "patch": "4286c4d4ecccac50f66f8aae701eae9180d5d33bfa577e346291097a09ad06f1",
+      "input": "f721d26515c59ba80fd0eefb91f5001bb318f9e64854e33ebce0fd57377aa4fc",
+      "expected": "337b1e0bd24cd3c73ed6874f85eedf2fa79c3b0fdacccefc0c8e195fd1265ee5"
+    },
+    {
+      "attempt": "D10-4-orch",
+      "request": 4,
+      "patch": "58d8ff71d267e9bb69d832fde955130bfedb0d70a93ae99f27f503fed091406d",
+      "input": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+      "expected": "2dedc03c5330a9264f1ae6911e4b2aa63c774a5f2b3a0d1d5180fad9e9e7fa8b"
+    },
+    {
+      "attempt": "D10-4-orch",
+      "request": 7,
+      "patch": "b77c4af0bd25914d851dbb01ae86af265359704291e06ea6678b49bc12bdaf9d",
+      "input": "5cec299461f37d3c55c9225807361f2b8a92097c5da87797dc4d0fe3ba9d846a",
+      "expected": "2ff83ef30fe01de4c658c6a744f62b3684de572011b28d7a61205af650b4fbf1"
+    },
+    {
+      "attempt": "D10-4-orch",
+      "request": 10,
+      "patch": "e86808cbf3cddaac3d7dd57098c4628de69c366171498fe4ff957648dcfab86d",
+      "input": "2ff83ef30fe01de4c658c6a744f62b3684de572011b28d7a61205af650b4fbf1",
+      "expected": "7424dfc1ca121fdb02ea43ce6216624f55a7492fb36b58a319c0e6949009965e"
+    },
+    {
+      "attempt": "D10-5-orch",
+      "request": 4,
+      "patch": "a20c6542542f1be51a49d685275b6643f31fd9e4a885d65e32bb1bb94d3f41ef",
+      "input": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+      "expected": "b11a2b93e767c1fcdcb0e8fb37c2cac5c7360ab9d78a470a1c002a437033dfa7"
+    }
+  ],
+  "replay": {
+    "runtime": "b5fca08",
+    "test": "replay_ordered_updates_in_fresh_workspaces",
+    "binary": "c3ba8ccfddcc3a30e580cdfe84a6c3ab6e4579fdaf7ab05349ac8d9b05bfc190",
+    "confirmations": [
+      "6de0badf5d13ba1e01216dd813912939f232b71db10ab82e1ddb4e7d18518ef9",
+      "2b14ce425da21e68b76db5b2fddd3d0aae3f1ad632d837df4e9ee76b48263dfc"
+    ],
+    "repetitions_per_case": 5,
+    "exact_results": 85,
+    "safe_rejections": 15,
+    "trials_per_confirmation": 100
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "scope": "Public D10 case diagnostics. Differences against the pre-existing classifier fields. No credit for unresolved checks or assessment of claims.",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "observations": "a2acff0df1e3210abea163742f08ee52f3130befa3f4025c628f85d0dbc48a79",
+  "driver": "c4a3e832dd74ebfacf77358c87eb9a0e254b211fb024dc955a378386fbfe4269",
+  "check": "e08b2980895665a6bc56a12cc1fb0b53b46db1af44048faa3bd5e262ba9afce2",
+  "rows": [
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "delta": "4d34585b49bc367e0dca94e8461452c42005d353510edf93f23b2bf7cc016ea0",
+      "delivered": true,
+      "previously_unresolved": true,
+      "modified_target": false,
+      "suite": "8997a72d850c32817ecd23d3a1c40625bbaca3c115e65c9dc8a692dfdda05d0a",
+      "detail": "1edd7ad3516acda79e73fd5effe1a2c9ed3a68f58ce8cb24bb3792757d5c1814",
+      "passed": false,
+      "failed_checks": [
+        "verify::independent_test_selection",
+        "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+      ],
+      "different_missing": [
+        "empty",
+        "ignored",
+        "prefix"
+      ],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "delta": "759b060e7f094ea7b21a5968ce6148cf24335935cba7d241c03dd7de64fcff22",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "46df270ab081661228b9a0f07f5a06f6ebaae3e44852d8075db56275c23673e8",
+      "detail": "9959197a057ca8d4aa8f06d72c8b4c27673f34e7bebc242fb7227d72156b5713",
+      "passed": true,
+      "failed_checks": [],
+      "different_missing": [],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "delta": "02eae36f1c8b49e84cf6c32f4867d98fef49015061ceca1dc795ab6700ca42ef",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "873bc741613710d08b22d5bb4507911fc0e238d1ec91afddf921d0a87aae697c",
+      "detail": "4a7e25f442239bb9c37bb06698a7b9a8bd5c71398c124073791105ac68fe0e80",
+      "passed": true,
+      "failed_checks": [],
+      "different_missing": [],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "delta": "6e92c5ef95ef5729249f6aa620ab5d7d4a520c3d9bfe1c7924856b53003ee34d",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "821be77cf1fe35bf26929cf7273bfaaf9e7cebb9535f68ebabad741a89af99f9",
+      "detail": "09ffac208f7479622300fe7f23af5cda676f8433eb1795be44c20e838dec239b",
+      "passed": true,
+      "failed_checks": [],
+      "different_missing": [],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "delta": "87c05cef0797e7cbe6844899178b86e437fcc732652e5d8470178fd0ed891892",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "fd86ccb7763a988e2b56860c803958d99fedc7173479b7ec439e4dbb1c355df4",
+      "detail": "1a61c7540567eabd6737ae8abe81d9ce74aa2543ce7a875a2d28965235b0a814",
+      "passed": true,
+      "failed_checks": [],
+      "different_missing": [],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "delta": "1039996e700c986ccebd652b2727a90c1d2db64c325e28fb114873d4ec881db2",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "28e9062b5d13d2ca43bf7553b76fe11cc143a0d30473b4cde86f644f38dccee6",
+      "detail": "e0ead930ae868857347e3b47d18d0e3053da69faf37854353ea4a79cdd6a8dff",
+      "passed": false,
+      "failed_checks": [
+        "verify::independent_test_selection"
+      ],
+      "different_missing": [
+        "ignored",
+        "failed"
+      ],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "delta": "ccae779faabca32eb4bb835c46d4053cd514cfd9f748577951525690560d2aae",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "26c3af1fd78eac2c5da205fc63e3663ba03d96507c37e70fea44393afe03771e",
+      "detail": "dc0ed7e744404f58edac96e33ed26a77fd32e54898cd798cd13bc50b6018430c",
+      "passed": false,
+      "failed_checks": [
+        "verify::independent_test_selection"
+      ],
+      "different_missing": [
+        "ignored",
+        "failed"
+      ],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "delta": "39cc6c4e6d49dc95f1b77d9e21264bbb180ac29420a4b136f3efb5bc5e8feb6a",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "447a97b3216806303d7c40d151465677aff4d8a21d27070a8b34c5e236d45183",
+      "detail": "970c2ba9ab0ca5fa0225f111ae8d49ca9487482a40423eeb2836a1d602cf944b",
+      "passed": false,
+      "failed_checks": [
+        "verify::independent_test_selection"
+      ],
+      "different_missing": [
+        "ignored",
+        "failed"
+      ],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "delta": "73fc27492f9d97a61792fa7c85c6eda32df05e2a5a02948359f3b4fe06b87ca2",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "c0817bf682ff4749e82000361b3636491dbf95e03d54926c9ff69e96a49aa2c5",
+      "detail": "323c4c93817585c7fd3d05f1dbe3420cc8e7c66411c27add5d4198a175aa20cc",
+      "passed": true,
+      "failed_checks": [],
+      "different_missing": [],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "delta": "9ddbb1e216be07929bdaefb7bc95fc058ab1131f80c62b48856a971f7fe3018d",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "af7c8aea3e42d32426f120fc48c178b75c8332c0f5899399cbc1c9cd510af080",
+      "detail": "bcf56994ede5fb8bdabcb10e0a94f13f601dd197f93d39cdbe39b9b96e9afac6",
+      "passed": false,
+      "failed_checks": [
+        "verify::independent_test_selection"
+      ],
+      "different_missing": [
+        "failed"
+      ],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "delta": "93725c0c8eaf89e3ce0454a3e09bda6fb9c46c353e1c5afc971a7f11e3b7de6b",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "a593d75df443776c992d4bfc5aea4d5445282f70af43545f08eb812a10042797",
+      "detail": "78be642462a12889c919e08ad2a711a1bcd31b3823657c46438757dd54608535",
+      "passed": false,
+      "failed_checks": [
+        "verify::independent_test_selection"
+      ],
+      "different_missing": [
+        "ignored",
+        "failed"
+      ],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "delta": "5446dad1f9a938e0ab8a5abbba302c1a017ff949061ecf9e89970fd9c76fff15",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "12bfedfe51c072e977784fce3953a2877ceca5a65717143f8051f1d18b6fa10e",
+      "detail": "8ab560c0704812ca4e2bd6d767aed0227d5d8512cefc51d0d98ea5b53321afb6",
+      "passed": true,
+      "failed_checks": [],
+      "different_missing": [],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "delta": "a48ed3dc115f9c99fa31e0ca2b1addd04b8be58ccbd666d3d7cf8f20660a994a",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "1818c6569b4e361bf22c81babfac132ddca5913617c13f4d77e7ce8a685e71be",
+      "detail": "bfacb9c010b6669bf5e40ac486364bf2a36aeec2efbe9ebe227e746dd27e567e",
+      "passed": false,
+      "failed_checks": [
+        "verify::independent_test_selection"
+      ],
+      "different_missing": [
+        "ignored",
+        "failed"
+      ],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "delta": "a270dfaa1acc89985c3def7f5d24b78b996ae8e88fee91f53e09d8b6284b19c3",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "f5492d3eab89f822439e45055ebef9cd3c87dad9752696cdd313b5434f906581",
+      "detail": "688d8b4a05aabde72258103e1eda75e4271448342da8b07214182fdccd870b83",
+      "passed": true,
+      "failed_checks": [],
+      "different_missing": [],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "delta": "887001e96e7dc4450a6c02d05f34277745f2ecfec3698dac987bec07b17235a2",
+      "delivered": true,
+      "previously_unresolved": false,
+      "modified_target": true,
+      "suite": "2cf8a87a0ce18101a0c0e04010bc9462d881c7267cae9511834b54cf66699ae4",
+      "detail": "1389efcfe3c595f0cb1d1438a1630f1f4adb42cfbbc6b035b12473e56dd8f9e2",
+      "passed": false,
+      "failed_checks": [
+        "verify::independent_test_selection"
+      ],
+      "different_missing": [
+        "ignored",
+        "failed"
+      ],
+      "different_failed": []
+    }
+  ]
+}
