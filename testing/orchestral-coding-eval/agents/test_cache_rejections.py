@@ -6,9 +6,31 @@ if not importlib.util.find_spec("yaml"):
 
 from action_trace import Action
 from cache_rejections import cache_rm, trace
+from denied_batches import rejected_batches
 
 
 class CleanupTests(unittest.TestCase):
+    def test_restricted_reads_require_a_prior_denial_and_a_fully_rejected_batch(self):
+        def rejection(name, i, code="run_restricted"):
+            return Action(name, {}, i, i, result={"code": code}, error=True)
+
+        denied = rejection("exec_command", 1, "approval_denied")
+        command = rejection("exec_command", 2)
+        read = rejection("file_read", 2)
+        self.assertEqual(
+            list(rejected_batches([denied, read, command])),
+            [["file_read", "exec_command"]],
+        )
+        for invalid in ([command], [denied, rejection("file_read", 1)]):
+            with self.assertRaises(ValueError):
+                list(rejected_batches(invalid))
+        read.error = False
+        with self.assertRaises(ValueError):
+            list(rejected_batches([denied, read, command]))
+        denied.error = False
+        with self.assertRaises(ValueError):
+            list(rejected_batches([denied, command]))
+
     def test_rejects_text_examples_and_unrelated_deletions(self):
         self.assertTrue(
             cache_rm("git status && rm -rf -- __pycache__ tests/__pycache__/")

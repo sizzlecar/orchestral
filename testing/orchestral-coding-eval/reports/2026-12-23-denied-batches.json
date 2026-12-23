@@ -1,0 +1,356 @@
+{
+  "scope": "Public D Orch only. Count proposals rejected in full after a prior denial in the same run. No estimate of saved requests or task credit.",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "analysis": "6302b69e8858bb202266c5bac9039011ce84314133eb20ef30cbc6fdafad7ba3",
+  "turns": 129,
+  "affected_turns": 25,
+  "batches": 26,
+  "mixed_exec_read_batches": 6,
+  "calls": {
+    "exec_command": 27,
+    "file_read": 10,
+    "file_search": 1
+  },
+  "rows": [
+    {
+      "order": [
+        "D05",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D05",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D05",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D05",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D06",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D06",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command",
+          "file_read",
+          "file_read",
+          "file_read"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D06",
+        3,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command",
+          "file_read",
+          "file_read"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D06",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D11",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D11",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D11",
+        3,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command",
+          "file_read",
+          "file_read"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D11",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command",
+          "file_read",
+          "file_read"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D11",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D12",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D12",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D12",
+        3,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command",
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D12",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command",
+          "file_search"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D15",
+        2,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D15",
+        3,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D15",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D15",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D16",
+        1,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D16",
+        3,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D16",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "exec_command"
+        ]
+      ]
+    },
+    {
+      "order": [
+        "D16",
+        5,
+        "orch"
+      ],
+      "turn": 1,
+      "batches": [
+        [
+          "file_read",
+          "exec_command"
+        ],
+        [
+          "exec_command"
+        ]
+      ]
+    }
+  ]
+}
