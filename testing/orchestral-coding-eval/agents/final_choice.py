@@ -153,6 +153,10 @@ def prompt(case, arm, history, tools, system):
             {"role": "user", "content": goal},
             *exchange(0, "exec_command", {"cmd": command}, result),
         ]
+    return history_request(observations, tools, system, final=arm == "final")
+
+
+def history_request(observations, tools, system, *, final=False):
     env = '\n\n<environment_context>\n  <cwd>/workspace</cwd>\n  <workspace_roots>{"additional":[],"os":"macos","primary":"/workspace"}</workspace_roots>\n</environment_context>'
     body = {
         "model": MODEL,
@@ -160,7 +164,7 @@ def prompt(case, arm, history, tools, system):
         "input": [{"role": "system", "content": system + env}, *observations],
         "tools": tools,
     }
-    if arm == "final":
+    if final:
         body["tool_choice"] = "none"
         body["input"].append({"role": "system", "content": LAST})
     return body

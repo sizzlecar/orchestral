@@ -185,7 +185,7 @@ def request(case, arm, tools):
     return {"model": MODEL, "input": items, "tools": tools, "stream": False}
 
 
-def classify(data):
+def classify(data, *, session_id=3):
     actions = [v for v in data.get("output", []) if v["type"] == "function_call"]
     if (
         data.get("status") != "completed"
@@ -206,7 +206,7 @@ def classify(data):
     }:
         return "other", None
     if (
-        args.get("session_id") != 3
+        args.get("session_id") != session_id
         or args.get("chars", "") != ""
         or args.get("wait_mode", "completion") != "completion"
     ):
