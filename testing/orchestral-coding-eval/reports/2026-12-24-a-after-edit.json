@@ -1,0 +1,478 @@
+{
+  "scope": "Public A. Fresh input after the first dedicated edit proposal per user turn. Group by preceding batch, labels are sets. check means commands beginning with cargo test or cargo fmt, git means leading git status/diff, including compound commands. wait marks stdin-only batches and uses launch categories for empty polls. Includes overhead and cache effects. Not attributable to one tool, proof of execution or avoidable charges.",
+  "driver": "aa1f18e085693bea9c3c25d35c18071168443ce8458c01801ea9c549b5d8048a",
+  "prefix": "967fb405372cca231390e60a840f307e27f22c9e88056b7bc2d756a55710aed2",
+  "panel": "4a01d0999266757b56870a7829cfb96f5e68cd6a70251ef3eaae7fa0e791f7e9",
+  "uncached": {
+    "orch": {
+      "retry-backoff-cap": {
+        "edit": 2252,
+        "check+git": 2937,
+        "wait:check": 4687,
+        "check": 2143
+      },
+      "retry-error-classification": {
+        "edit": 1088,
+        "check": 628,
+        "wait:check": 6523,
+        "check+git": 1510,
+        "git+shell": 457,
+        "git": 770
+      },
+      "retry-invalid-configuration": {
+        "edit": 1419,
+        "check+git": 1400,
+        "wait:check": 2928,
+        "check": 715,
+        "git": 1090
+      },
+      "instructions-path-validation": {
+        "edit": 3864,
+        "check+git": 4003,
+        "wait:check": 8880,
+        "inspect": 1673,
+        "check": 2319,
+        "git": 1525
+      },
+      "instructions-worktree-boundary": {
+        "edit": 5876,
+        "check": 2447,
+        "wait:check": 3041,
+        "check+git": 903,
+        "git": 1713,
+        "inspect": 1206,
+        "git+inspect": 1733
+      },
+      "instructions-non-git-scope": {
+        "edit": 1571,
+        "check+git": 972,
+        "wait:check": 2321,
+        "check": 1161,
+        "git": 818,
+        "inspect": 1219,
+        "git+shell": 516
+      },
+      "instructions-empty-override": {
+        "edit": 1361,
+        "check+git": 2301,
+        "wait:check": 2323,
+        "git+shell": 519,
+        "check": 345,
+        "git": 391
+      },
+      "instructions-overlap-dedup": {
+        "edit": 2994,
+        "check+git": 1757,
+        "wait:check": 2409,
+        "check": 971,
+        "git": 1674,
+        "check+shell": 387
+      },
+      "editor-grapheme-backspace": {
+        "edit": 2325,
+        "check+git": 4017,
+        "wait:check": 9405,
+        "git": 622,
+        "inspect": 512,
+        "check": 1327
+      },
+      "editor-grapheme-forward": {
+        "edit": 1740,
+        "check": 1627,
+        "wait:check": 14963,
+        "inspect": 540,
+        "check+git": 2705,
+        "git+shell": 777
+      },
+      "editor-line-local-delete": {
+        "edit": 3568,
+        "check": 1729,
+        "wait:check": 20757,
+        "git": 1164,
+        "check+git": 4261
+      },
+      "editor-display-column": {
+        "edit": 2765,
+        "check+git": 3410,
+        "wait:check": 20017,
+        "check": 8502,
+        "git": 723
+      },
+      "history-draft-cursor": {
+        "edit": 968,
+        "check+git": 1889,
+        "wait:check": 13462,
+        "check": 1252,
+        "git": 770
+      },
+      "completion-match-ranking": {
+        "edit": 5165,
+        "check+git": 4866,
+        "wait:check": 18376,
+        "git": 865,
+        "check": 1228
+      },
+      "transcript-reading-anchor": {
+        "edit": 2178,
+        "check": 3890,
+        "wait:check": 7153,
+        "git": 1295,
+        "check+git": 1648,
+        "git+shell": 505
+      },
+      "terminal-control-sanitization": {
+        "edit": 2149,
+        "check": 4975,
+        "wait:check": 14810,
+        "git+inspect": 1901,
+        "check+git": 2167,
+        "git+shell": 468
+      },
+      "restored-draft-extra-enter": {
+        "edit": 2096,
+        "check+git": 19349,
+        "wait:check": 21598,
+        "check": 11862,
+        "git": 1640,
+        "check+git+shell": 2594,
+        "inspect": 990,
+        "git+inspect": 834
+      },
+      "approval-duplicate-submission": {
+        "edit": 3936,
+        "check": 11533,
+        "wait:check": 15468,
+        "check+git": 3280,
+        "git": 887,
+        "inspect": 1601
+      },
+      "patch-final-newline": {
+        "edit": 2027,
+        "check+git": 3305,
+        "wait:check": 18840,
+        "check": 4531,
+        "git": 446,
+        "git+shell": 629,
+        "check+git+shell": 650
+      },
+      "instruction-budget-contract": {
+        "edit": 3276,
+        "check": 4424,
+        "wait:check": 12071,
+        "check+git": 4402,
+        "git": 2516,
+        "inspect": 2606,
+        "git+inspect+shell": 5153,
+        "git+inspect": 1338
+      }
+    },
+    "pi": {
+      "retry-backoff-cap": {
+        "edit": 2247,
+        "check": 2230,
+        "git": 461,
+        "check+git": 1457
+      },
+      "retry-error-classification": {
+        "edit": 849,
+        "check+git": 959,
+        "check": 743,
+        "git": 770
+      },
+      "retry-invalid-configuration": {
+        "edit": 987,
+        "check+git": 466,
+        "check": 2666,
+        "git": 1012
+      },
+      "instructions-path-validation": {
+        "edit": 3195,
+        "git+shell": 1144,
+        "check": 4039,
+        "check+git": 5242,
+        "check+shell": 2343,
+        "git": 327
+      },
+      "instructions-worktree-boundary": {
+        "edit": 6586,
+        "check+git": 5611,
+        "git": 284,
+        "check+git+shell": 888,
+        "check": 657,
+        "inspect": 2274
+      },
+      "instructions-non-git-scope": {
+        "edit": 1404,
+        "check": 1312,
+        "git": 819,
+        "check+git": 1106,
+        "shell": 473
+      },
+      "instructions-empty-override": {
+        "edit": 983,
+        "check+git": 1639,
+        "check": 1268,
+        "git": 691
+      },
+      "instructions-overlap-dedup": {
+        "edit": 2728,
+        "git+inspect+shell": 870,
+        "check": 2520,
+        "git": 1511,
+        "inspect": 141,
+        "git+shell": 647,
+        "check+git": 566
+      },
+      "editor-grapheme-backspace": {
+        "edit": 2720,
+        "check": 16327,
+        "git": 488,
+        "check+git": 3083
+      },
+      "editor-grapheme-forward": {
+        "edit": 1243,
+        "check+git": 4938,
+        "check": 53379,
+        "git": 333
+      },
+      "editor-line-local-delete": {
+        "edit": 3161,
+        "check+git": 29876,
+        "check": 4101,
+        "git": 496
+      },
+      "editor-display-column": {
+        "edit": 2813,
+        "check": 4727,
+        "check+git": 5106
+      },
+      "history-draft-cursor": {
+        "edit": 1025,
+        "check": 5212,
+        "git": 667,
+        "git+shell": 1867
+      },
+      "completion-match-ranking": {
+        "edit": 5556,
+        "check": 40784,
+        "git": 1169,
+        "check+git": 4073
+      },
+      "transcript-reading-anchor": {
+        "edit": 6912,
+        "git": 2535,
+        "check": 30651,
+        "check+git": 1295
+      },
+      "terminal-control-sanitization": {
+        "edit": 2660,
+        "check+git": 2958,
+        "check": 2884,
+        "git": 453,
+        "git+shell": 374
+      },
+      "restored-draft-extra-enter": {
+        "edit": 2480,
+        "git+shell": 382,
+        "inspect": 212,
+        "check": 40731,
+        "git": 643,
+        "check+git": 21981
+      },
+      "approval-duplicate-submission": {
+        "edit": 3011,
+        "check": 29694,
+        "check+git": 4671
+      },
+      "patch-final-newline": {
+        "edit": 1746,
+        "check": 11308,
+        "git": 614,
+        "check+git": 9220
+      },
+      "instruction-budget-contract": {
+        "edit": 3767,
+        "check": 11389,
+        "git": 1795,
+        "check+git": 4022,
+        "git+inspect": 922
+      }
+    },
+    "opencode": {
+      "retry-backoff-cap": {
+        "edit": 744,
+        "other": 3110,
+        "check+git": 3249,
+        "git": 792,
+        "git+inspect": 4069,
+        "check": 2826,
+        "inspect": 462
+      },
+      "retry-error-classification": {
+        "edit": 657,
+        "git+inspect": 1960,
+        "other": 2567,
+        "check": 463,
+        "check+git": 4306,
+        "inspect": 492
+      },
+      "retry-invalid-configuration": {
+        "edit": 948,
+        "other": 981,
+        "inspect": 463,
+        "check": 1053,
+        "check+git": 2829,
+        "git+inspect": 5766,
+        "git": 1104
+      },
+      "instructions-path-validation": {
+        "edit": 1884,
+        "other": 2998,
+        "check+git": 6276,
+        "check": 6641,
+        "git+inspect": 2776,
+        "inspect": 1534,
+        "git": 483
+      },
+      "instructions-worktree-boundary": {
+        "edit": 1320,
+        "other": 2431,
+        "check+git": 3429,
+        "check": 940,
+        "git": 400
+      },
+      "instructions-non-git-scope": {
+        "edit": 735,
+        "other": 2587,
+        "check+git": 2895,
+        "check": 615,
+        "git": 357
+      },
+      "instructions-empty-override": {
+        "edit": 723,
+        "other": 2601,
+        "check+git": 1391,
+        "check": 1378,
+        "git": 1080
+      },
+      "instructions-overlap-dedup": {
+        "edit": 1037,
+        "inspect": 3507,
+        "other": 3012,
+        "check+git": 3931,
+        "check": 1017,
+        "git+inspect": 1765
+      },
+      "editor-grapheme-backspace": {
+        "edit": 807,
+        "git+inspect": 2579,
+        "other": 2404,
+        "check": 4768,
+        "check+inspect": 671,
+        "inspect": 2701,
+        "check+git": 2189,
+        "git": 990
+      },
+      "editor-grapheme-forward": {
+        "edit": 955,
+        "git+inspect": 9987,
+        "other": 2565,
+        "check": 16765,
+        "check+git": 2773,
+        "inspect": 3212,
+        "git+shell": 2210,
+        "git": 409
+      },
+      "editor-line-local-delete": {
+        "edit": 1461,
+        "other": 3343,
+        "git+inspect": 2911,
+        "inspect": 1978,
+        "check": 4639,
+        "git": 1093,
+        "check+git": 16181
+      },
+      "editor-display-column": {
+        "edit": 991,
+        "git+inspect": 10607,
+        "other": 2862,
+        "check": 6369,
+        "git": 1523,
+        "inspect": 215,
+        "check+git": 858
+      },
+      "history-draft-cursor": {
+        "edit": 844,
+        "git+inspect": 4579,
+        "inspect": 2778,
+        "other": 2208,
+        "check": 5608,
+        "git": 1609,
+        "check+inspect": 349
+      },
+      "completion-match-ranking": {
+        "edit": 2925,
+        "git+inspect": 5316,
+        "inspect": 2029,
+        "other": 2663,
+        "check+shell": 1024,
+        "check+git": 18345,
+        "check": 5181,
+        "git": 1601
+      },
+      "transcript-reading-anchor": {
+        "edit": 1381,
+        "check+git": 4926,
+        "other": 3242,
+        "check": 2339,
+        "git+inspect": 1837,
+        "inspect": 572,
+        "git": 462
+      },
+      "terminal-control-sanitization": {
+        "edit": 692,
+        "git+inspect": 3137,
+        "other": 3220,
+        "check": 4731,
+        "git": 1173,
+        "check+git": 16144
+      },
+      "restored-draft-extra-enter": {
+        "edit": 840,
+        "git+inspect": 2484,
+        "inspect": 416,
+        "other": 4090,
+        "check": 15390,
+        "git": 766,
+        "check+git": 34257,
+        "check+git+shell": 3570
+      },
+      "approval-duplicate-submission": {
+        "edit": 1151,
+        "check": 41900,
+        "check+git": 21436,
+        "other": 2244,
+        "git+inspect": 4808,
+        "git": 338,
+        "inspect": 2189
+      },
+      "patch-final-newline": {
+        "edit": 697,
+        "other": 2899,
+        "check+git": 7280,
+        "check": 5876,
+        "git+inspect": 3525,
+        "inspect": 3027
+      },
+      "instruction-budget-contract": {
+        "edit": 2440,
+        "inspect": 4392,
+        "other": 4210,
+        "check": 14335,
+        "git": 2435,
+        "check+git": 739,
+        "git+inspect": 4459
+      }
+    }
+  }
+}
