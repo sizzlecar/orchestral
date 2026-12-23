@@ -165,6 +165,80 @@ async fn pending_exit_is_bounded_charged_and_replayable_for_one_decision() {
 }
 
 #[tokio::test]
+async fn surface_early_stdout_before_a_direct_answer_but_not_interaction_or_progress() {
+    for (args, output, expected) in [
+        (json!({}), live(), true),
+        (json!({"wait_mode":"completion"}), live(), true),
+        (json!({"wait_mode":"output"}), live(), false),
+        (json!({"tty":true}), live(), false),
+        (json!({"stdin_open":true}), live(), false),
+        (
+            json!({}),
+            json!({"alive":true,"session_id":53,"stdout":"  ","stderr":"working"}),
+            false,
+        ),
+        (
+            json!({}),
+            json!({"exit_code":0,"stdout":"alive=true"}),
+            false,
+        ),
+    ] {
+        let store = Arc::new(InMemoryAgentSessionJournalStore::default());
+        append_input(&store, 1, "current", "inspect".into()).await;
+        store
+            .append(exchange("start", "exec_command", args, output))
+            .await
+            .unwrap();
+        let records = store
+            .load_session(&AgentSessionId::new("session-1"))
+            .await
+            .unwrap();
+        let note = reminder(&records, &RunId::new("current"));
+        assert_eq!(note.is_some(), expected);
+        if let Some(note) = note {
+            assert!(note.contains("session 53"));
+            assert!(!note.contains("session 7"));
+        }
+        assert!(reminder(&records, &RunId::new("other")).is_none());
+    }
+}
+
+#[tokio::test]
+async fn do_not_select_one_of_multiple_live_processes_for_an_early_reminder() {
+    let store = Arc::new(InMemoryAgentSessionJournalStore::default());
+    append_input(&store, 1, "current", "inspect".into()).await;
+    let mut first = exchange("first", "exec_command", json!({}), live());
+    let second = exchange(
+        "second",
+        "exec_command",
+        json!({}),
+        json!({"alive":true,"session_id":24,"stdout":""}),
+    );
+    let AgentSessionEvent::ToolExchangeCommitted {
+        assistant, tool, ..
+    } = &mut first.payload
+    else {
+        unreachable!()
+    };
+    let AgentSessionEvent::ToolExchangeCommitted {
+        assistant: other,
+        tool: results,
+        ..
+    } = second.payload
+    else {
+        unreachable!()
+    };
+    assistant.content.extend(other.content);
+    tool.content.extend(results.content);
+    store.append(first).await.unwrap();
+    let records = store
+        .load_session(&AgentSessionId::new("session-1"))
+        .await
+        .unwrap();
+    assert!(reminder(&records, &RunId::new("current")).is_none());
+}
+
+#[tokio::test]
 async fn skip_interactive_completed_foreign_and_already_polled_exchanges() {
     for (name, args, result, follow) in [
         ("exec_command", json!({"tty":true}), live(), 8),
