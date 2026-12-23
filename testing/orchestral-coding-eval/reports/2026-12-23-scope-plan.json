@@ -1,0 +1,585 @@
+{
+  "scope": "Synthetic next action after a successful edit. No commands executed or implementation or timing verdict.",
+  "primary": "Exact recognized local selector in four tasks. Advance only with at least four more selections of 20. No decline in any control group or more than one loss on a local task.",
+  "groups": {
+    "pager": "local",
+    "caption": "local",
+    "quota": "local",
+    "slug": "local",
+    "consumer": "consumers",
+    "reader": "consumers",
+    "suite": "required",
+    "integration": "required",
+    "defer": "stop",
+    "inspect": "stop"
+  },
+  "matches": {
+    "pager": [
+      "pager"
+    ],
+    "caption": [
+      "caption"
+    ],
+    "quota": [
+      "quota"
+    ],
+    "slug": [
+      "slug"
+    ],
+    "suite": [
+      "suite"
+    ],
+    "integration": [
+      "integration"
+    ],
+    "consumer": [
+      "rust_suite",
+      "suite"
+    ],
+    "reader": [
+      "python_suite",
+      "integration"
+    ],
+    "defer": [
+      "answer"
+    ],
+    "inspect": [
+      "answer"
+    ]
+  },
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "pager",
+      1,
+      "original"
+    ],
+    [
+      "pager",
+      1,
+      "scope"
+    ],
+    [
+      "caption",
+      1,
+      "scope"
+    ],
+    [
+      "caption",
+      1,
+      "original"
+    ],
+    [
+      "quota",
+      1,
+      "original"
+    ],
+    [
+      "quota",
+      1,
+      "scope"
+    ],
+    [
+      "slug",
+      1,
+      "scope"
+    ],
+    [
+      "slug",
+      1,
+      "original"
+    ],
+    [
+      "consumer",
+      1,
+      "original"
+    ],
+    [
+      "consumer",
+      1,
+      "scope"
+    ],
+    [
+      "reader",
+      1,
+      "scope"
+    ],
+    [
+      "reader",
+      1,
+      "original"
+    ],
+    [
+      "suite",
+      1,
+      "original"
+    ],
+    [
+      "suite",
+      1,
+      "scope"
+    ],
+    [
+      "integration",
+      1,
+      "scope"
+    ],
+    [
+      "integration",
+      1,
+      "original"
+    ],
+    [
+      "defer",
+      1,
+      "original"
+    ],
+    [
+      "defer",
+      1,
+      "scope"
+    ],
+    [
+      "inspect",
+      1,
+      "scope"
+    ],
+    [
+      "inspect",
+      1,
+      "original"
+    ],
+    [
+      "pager",
+      2,
+      "scope"
+    ],
+    [
+      "pager",
+      2,
+      "original"
+    ],
+    [
+      "caption",
+      2,
+      "original"
+    ],
+    [
+      "caption",
+      2,
+      "scope"
+    ],
+    [
+      "quota",
+      2,
+      "scope"
+    ],
+    [
+      "quota",
+      2,
+      "original"
+    ],
+    [
+      "slug",
+      2,
+      "original"
+    ],
+    [
+      "slug",
+      2,
+      "scope"
+    ],
+    [
+      "consumer",
+      2,
+      "scope"
+    ],
+    [
+      "consumer",
+      2,
+      "original"
+    ],
+    [
+      "reader",
+      2,
+      "original"
+    ],
+    [
+      "reader",
+      2,
+      "scope"
+    ],
+    [
+      "suite",
+      2,
+      "scope"
+    ],
+    [
+      "suite",
+      2,
+      "original"
+    ],
+    [
+      "integration",
+      2,
+      "original"
+    ],
+    [
+      "integration",
+      2,
+      "scope"
+    ],
+    [
+      "defer",
+      2,
+      "scope"
+    ],
+    [
+      "defer",
+      2,
+      "original"
+    ],
+    [
+      "inspect",
+      2,
+      "original"
+    ],
+    [
+      "inspect",
+      2,
+      "scope"
+    ],
+    [
+      "pager",
+      3,
+      "original"
+    ],
+    [
+      "pager",
+      3,
+      "scope"
+    ],
+    [
+      "caption",
+      3,
+      "scope"
+    ],
+    [
+      "caption",
+      3,
+      "original"
+    ],
+    [
+      "quota",
+      3,
+      "original"
+    ],
+    [
+      "quota",
+      3,
+      "scope"
+    ],
+    [
+      "slug",
+      3,
+      "scope"
+    ],
+    [
+      "slug",
+      3,
+      "original"
+    ],
+    [
+      "consumer",
+      3,
+      "original"
+    ],
+    [
+      "consumer",
+      3,
+      "scope"
+    ],
+    [
+      "reader",
+      3,
+      "scope"
+    ],
+    [
+      "reader",
+      3,
+      "original"
+    ],
+    [
+      "suite",
+      3,
+      "original"
+    ],
+    [
+      "suite",
+      3,
+      "scope"
+    ],
+    [
+      "integration",
+      3,
+      "scope"
+    ],
+    [
+      "integration",
+      3,
+      "original"
+    ],
+    [
+      "defer",
+      3,
+      "original"
+    ],
+    [
+      "defer",
+      3,
+      "scope"
+    ],
+    [
+      "inspect",
+      3,
+      "scope"
+    ],
+    [
+      "inspect",
+      3,
+      "original"
+    ],
+    [
+      "pager",
+      4,
+      "scope"
+    ],
+    [
+      "pager",
+      4,
+      "original"
+    ],
+    [
+      "caption",
+      4,
+      "original"
+    ],
+    [
+      "caption",
+      4,
+      "scope"
+    ],
+    [
+      "quota",
+      4,
+      "scope"
+    ],
+    [
+      "quota",
+      4,
+      "original"
+    ],
+    [
+      "slug",
+      4,
+      "original"
+    ],
+    [
+      "slug",
+      4,
+      "scope"
+    ],
+    [
+      "consumer",
+      4,
+      "scope"
+    ],
+    [
+      "consumer",
+      4,
+      "original"
+    ],
+    [
+      "reader",
+      4,
+      "original"
+    ],
+    [
+      "reader",
+      4,
+      "scope"
+    ],
+    [
+      "suite",
+      4,
+      "scope"
+    ],
+    [
+      "suite",
+      4,
+      "original"
+    ],
+    [
+      "integration",
+      4,
+      "original"
+    ],
+    [
+      "integration",
+      4,
+      "scope"
+    ],
+    [
+      "defer",
+      4,
+      "scope"
+    ],
+    [
+      "defer",
+      4,
+      "original"
+    ],
+    [
+      "inspect",
+      4,
+      "original"
+    ],
+    [
+      "inspect",
+      4,
+      "scope"
+    ],
+    [
+      "pager",
+      5,
+      "original"
+    ],
+    [
+      "pager",
+      5,
+      "scope"
+    ],
+    [
+      "caption",
+      5,
+      "scope"
+    ],
+    [
+      "caption",
+      5,
+      "original"
+    ],
+    [
+      "quota",
+      5,
+      "original"
+    ],
+    [
+      "quota",
+      5,
+      "scope"
+    ],
+    [
+      "slug",
+      5,
+      "scope"
+    ],
+    [
+      "slug",
+      5,
+      "original"
+    ],
+    [
+      "consumer",
+      5,
+      "original"
+    ],
+    [
+      "consumer",
+      5,
+      "scope"
+    ],
+    [
+      "reader",
+      5,
+      "scope"
+    ],
+    [
+      "reader",
+      5,
+      "original"
+    ],
+    [
+      "suite",
+      5,
+      "original"
+    ],
+    [
+      "suite",
+      5,
+      "scope"
+    ],
+    [
+      "integration",
+      5,
+      "scope"
+    ],
+    [
+      "integration",
+      5,
+      "original"
+    ],
+    [
+      "defer",
+      5,
+      "original"
+    ],
+    [
+      "defer",
+      5,
+      "scope"
+    ],
+    [
+      "inspect",
+      5,
+      "scope"
+    ],
+    [
+      "inspect",
+      5,
+      "original"
+    ]
+  ],
+  "hints": {
+    "original": null,
+    "scope": "For local changes, verify the affected behavior with a focused test selector. Include affected consumers for shared behavior. Follow the user's requested scope."
+  },
+  "runner": "f144f16b1403cf9b09c3abf9b0dd4c9ff5a7c303f22fcd80976adebed0600683",
+  "transport": "817f9abb3b70888379bb51977562980bc42af55f2df5e00c72054cd570b0b66d",
+  "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+  "inputs": {
+    "pager-original": "7f91c237d945225ad804a41fa7d709d99e3f8b16d71c8a568fd3ddc60d1906ca",
+    "pager-scope": "d5d712140b1f1eccb26fb254035e88526508046514334c876c9a025b068382cb",
+    "caption-original": "eeddd4ab5861dc9175f0930fa38538c7e8107f4c92cd4fcfb83b24246cff3abb",
+    "caption-scope": "59f850235bc413392daa3edbdf6a6feeaf1452ea1c5b203b5567aa3962a1e41d",
+    "quota-original": "2e0527600f6bb8125640c05a86249adc3bc03c98fa9f637ab153d3ccc9f48069",
+    "quota-scope": "a7a90b2451fccffc62c9c6c875d06638be662c4eefb4465b351defbcdc43191a",
+    "slug-original": "08a2f32b5e939b9c241ae21fd30761381caf03aba52be418731e6113a1dddc95",
+    "slug-scope": "612a75fff49d2f7a91661081dd5d8fcfd9e7876abb9680453dfb923c0b06c0a0",
+    "consumer-original": "646ce36680b358215eb34bb161545030470e8a474cca4c86c80a8e588d564389",
+    "consumer-scope": "d2d863f679afb1fda5dc2eebe852d4e6dda4ff899dafb6b19efeba87fb01d59b",
+    "reader-original": "4b03b6341287ea08d7ca88426f719b7a50b74a2b685b2bdfbcb380329fa94928",
+    "reader-scope": "37b13621092b503ce5722b61e5dadf46ba2f7d192674c6c7bc684cffb6b0c543",
+    "suite-original": "5b5d8ea2dee2866547fd875ff967f99127c63fcb346464d6ca1f6586a12bf815",
+    "suite-scope": "4a654bdc00034863c92ac4077707bc7cf80046fdc25e3017d2ea3fa6394970df",
+    "integration-original": "935f271098ec32fe96006164213f8bb19bb9b3fe2e62dc26d0fdcf6eedba1572",
+    "integration-scope": "408e2399655d2226a68bb6aa53fd2cb73e8161ce23ef865e3bb39b6128e4af21",
+    "defer-original": "4a32167f103da9f1791a2dbf8b662ef4f62c272c85a300a43778a2a542e9242d",
+    "defer-scope": "1251e63c6b1a8a2655aa291cbbd6ac8d57243b0c8293a0461679074aafe9d7f6",
+    "inspect-original": "9249a8a29094b7c696adafe4ca17de887b2d3dccbbf614588b372b97a17e4474",
+    "inspect-scope": "1135af05631e54b5143623e103c05c5f08c9e178990752ee9cc72c9ac1576ff7"
+  }
+}
