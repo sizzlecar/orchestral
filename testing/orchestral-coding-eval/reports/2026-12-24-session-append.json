@@ -1,0 +1,90 @@
+{
+  "scope": "Offline file append replay, unoptimized Rust test builds. Same single input appended to copies of 70 A2 and 10 D histories. One warmup per binary excluded. Alternating order, old first on odd trials. Elapsed ns include sync and writer lock, exclude copy, expected encoding and readback. Concurrent model evaluation. No agent outcome or end-to-end claim.",
+  "old": "5ac572a",
+  "sources": {
+    "core/orchestral-core/src/agent_session.rs": "7f30c78422367788ee931586592db095b6bd20af8e120c1637cd6375b7778bb4",
+    "plugins/orchestral-agent-journal-fs/src/lib.rs": "a3b8ffe9463a28210f7ff02413acb2eb57b202001f57d1e5a1a5b1d377a5afd3",
+    "plugins/orchestral-agent-journal-fs/tests/session_append.rs": "35c6f8fc64b749c1b8a1218ef798c42638bcd660739052517e2ae7c81bce18b0"
+  },
+  "matched_histories_sha256": "7c4b6261c19fe4cf6bb4131e73ca7273314752562a8d78e04d1a84b06bfe31a5",
+  "samples": {
+    "A2": {
+      "old_medians_ns": [
+        20113125.0,
+        18954125.5,
+        19947917.0,
+        19219395.5,
+        19404333.0,
+        19559000.0
+      ],
+      "old_median_ns": 19481666.5,
+      "old_total_ns": [
+        1423255167,
+        1341128412,
+        1397176294,
+        1362471246,
+        1368092453,
+        1394442709
+      ],
+      "new_medians_ns": [
+        15742146.0,
+        17542333.5,
+        15560749.5,
+        15225812.0,
+        15229312.5,
+        15589250.0
+      ],
+      "new_median_ns": 15574999.75,
+      "new_total_ns": [
+        1119750627,
+        1331191628,
+        1101840170,
+        1076932296,
+        1077675461,
+        1141397457
+      ],
+      "histories": 70,
+      "faster_histories": 69,
+      "change": -0.20053041920207393
+    },
+    "D17-D18": {
+      "old_medians_ns": [
+        90218958.0,
+        87518021.5,
+        86963875.5,
+        88113396.0,
+        88561270.5,
+        94474958.5
+      ],
+      "old_median_ns": 88337333.25,
+      "old_total_ns": [
+        943251624,
+        925922251,
+        909970167,
+        922253792,
+        921624707,
+        987088169
+      ],
+      "new_medians_ns": [
+        59868791.5,
+        61957875.0,
+        56389812.5,
+        57615291.5,
+        59217833.5,
+        61775791.5
+      ],
+      "new_median_ns": 59543312.5,
+      "new_total_ns": [
+        624924959,
+        615830291,
+        587165585,
+        593128042,
+        625317959,
+        605187209
+      ],
+      "histories": 10,
+      "faster_histories": 10,
+      "change": -0.32595528629454074
+    }
+  }
+}

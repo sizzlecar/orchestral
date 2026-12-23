@@ -308,6 +308,21 @@ struct SessionRecordDigestView<'a> {
 }
 
 impl AgentSessionRecord {
+    // The assigned sequence is unavailable when validating a bare draft.
+    // Enforce this on both freshly sealed records and records read from disk.
+    fn validate_compaction_position(&self) -> Result<(), AgentSessionError> {
+        if let AgentSessionEvent::CompactionCommitted { source, .. }
+        | AgentSessionEvent::ActiveRunCompactionCommitted { source, .. } = &self.payload
+        {
+            if source.last_session_seq >= self.session_seq {
+                return Err(AgentSessionError::Corrupt(
+                    "compaction cannot shadow itself or future events".to_owned(),
+                ));
+            }
+        }
+        Ok(())
+    }
+
     pub fn seal(
         draft: AgentSessionEventDraft,
         session_seq: u64,
@@ -328,6 +343,7 @@ impl AgentSessionRecord {
             run_id: draft.run_id,
             payload: draft.payload,
         };
+        record.validate_compaction_position()?;
         record.event_digest = record.computed_event_digest()?;
         Ok(record)
     }
@@ -355,7 +371,8 @@ impl AgentSessionRecord {
                 "Session record identity or digest is invalid".to_owned(),
             ));
         }
-        self.payload.validate()
+        self.payload.validate()?;
+        self.validate_compaction_position()
     }
 }
 
@@ -453,21 +470,12 @@ pub fn validate_session_trace(
         record.validate()?;
         if record.session_id != *session_id
             || record.session_seq != index as u64 + 1
-            || !event_ids.insert(record.event_id.clone())
+            || !event_ids.insert(&record.event_id)
         {
             return Err(AgentSessionError::Corrupt(format!(
                 "Session trace diverged at sequence {}",
                 index + 1
             )));
-        }
-        if let AgentSessionEvent::CompactionCommitted { source, .. }
-        | AgentSessionEvent::ActiveRunCompactionCommitted { source, .. } = &record.payload
-        {
-            if source.last_session_seq >= record.session_seq {
-                return Err(AgentSessionError::Corrupt(
-                    "compaction cannot shadow itself or future events".to_owned(),
-                ));
-            }
         }
     }
     Ok(())
