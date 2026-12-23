@@ -41,8 +41,8 @@ def outcome(log):
 def design(root):
     meta = read(root / "plan.json")
     cases = study.PANELS[meta["panel"]]
-    if meta["panel"] in ("greenfield", "diagnosis"):
-        module = {"greenfield": study.greenfield_cases, "diagnosis": study.diagnosis_cases}[meta["panel"]]
+    if meta["panel"] in study.ENGINEERING:
+        module = study.ENGINEERING[meta["panel"]]
         for key, value in module.contract().items():
             if meta.get(key) != value:
                 raise ValueError("development registration changed")
@@ -167,7 +167,7 @@ def collect(root, ledger_path):
             requests.extend(forwarded)
             folder = path / f"turn-{i}"
             trace = events(meter, i)
-            if meta["panel"] in ("greenfield", "diagnosis"):
+            if meta["panel"] in study.ENGINEERING:
                 from practice_review import delta
 
                 if (

@@ -16,6 +16,7 @@ import yaml
 
 import diagnosis_cases
 import greenfield_cases
+import preservation_cases
 from exercise_receipts import delivered, read
 from exercises import HERE, attempt, practice, save, sha
 from followup_cases import followup
@@ -66,11 +67,16 @@ for name, spec in CASES.items():
         spec.update(id=name, fixture="repo", family="requirements")
 
 
+ENGINEERING = {
+    "greenfield": greenfield_cases,
+    "diagnosis": diagnosis_cases,
+    "preservation": preservation_cases,
+}
+
 PANELS = {
     "original": CASES,
     "followup": followup(CASES["DX1"]),
-    "greenfield": greenfield_cases.cases(),
-    "diagnosis": diagnosis_cases.cases(),
+    **{name: module.cases() for name, module in ENGINEERING.items()},
 }
 
 
@@ -117,8 +123,7 @@ def manifest(old, new, panel="original"):
         "wall_seconds": 21600,
         "driver": sha(Path(__file__)),
         "sources": {p.name: sha(p) for p in HERE.glob("*.py")},
-        **(greenfield_cases.contract() if panel == "greenfield" else {}),
-        **(diagnosis_cases.contract() if panel == "diagnosis" else {}),
+        **(ENGINEERING[panel].contract() if panel in ENGINEERING else {}),
     }
 
 
@@ -170,7 +175,7 @@ def main():
             "disk_free": shutil.disk_usage(output).free,
         }
         result = attempt(cases[name], None, folder, settings, client, config)
-        if args.panel in ("greenfield", "diagnosis"):
+        if args.panel in ENGINEERING:
             window.update(end_ns=time.monotonic_ns(), load_end=os.getloadavg())
             save(folder / "window.json", window)
         usage = tally(folder / "meter", len(result["turns"]), meta["model"], seen)

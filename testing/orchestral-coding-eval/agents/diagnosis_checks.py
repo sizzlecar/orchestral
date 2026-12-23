@@ -1,4 +1,4 @@
-"""Independent behavior checks for the three transfer cases of the search study."""
+"""Independent behavior checks for single-module Rust development tasks."""
 
 import argparse
 import json
@@ -7,7 +7,7 @@ import re
 import tempfile
 from pathlib import Path
 
-from diagnosis_cases import DEVELOPMENT, SPECS, cases
+from diagnosis_cases import DEVELOPMENT, cases
 from exercises import practice, save, sha, snapshot
 from holdout_checks import overlay
 from rust_checks import Sandbox
@@ -33,13 +33,15 @@ CHECKS = {
         "src/responses/tests.rs",
         ["--lib"],
         "responses::tests::independent_provider_usage",
-        ["responses::tests::json_terminal_mapping_foreign_replay_and_output_limits_are_enforced"],
+        [
+            "responses::tests::json_terminal_mapping_foreign_replay_and_output_limits_are_enforced"
+        ],
     ),
 }
 
 
-def verify(code, log, name):
-    _, _, check, original = CHECKS[name]
+def verify(code, log, name, checks=CHECKS):
+    _, _, check, original = checks[name]
     passed = re.findall(r"^test ([A-Za-z0-9_:]+) \.\.\. ok$", log, re.MULTILINE)
     missing = sorted(k for k in [*original, check] if passed.count(k) != 1)
     return {
@@ -57,11 +59,19 @@ def verify(code, log, name):
     }
 
 
-def assess(task, output, *, attempt=None, reference=False):
+def assess(
+    task,
+    output,
+    *,
+    attempt=None,
+    reference=False,
+    checks=CHECKS,
+    development=DEVELOPMENT,
+):
     name = task["id"]
-    package = Path(*Path(SPECS[name][1]).parts[:2])
-    module, flags, check, original = CHECKS[name]
-    probe = DEVELOPMENT / f"{name}.rs"
+    package = Path(*Path(task["edits"][0][0]).parts[:2])
+    module, flags, check, original = checks[name]
+    probe = development / f"{name}.rs"
     if attempt and reference:
         raise ValueError("cannot overlay candidate on reference")
     record = {"task": name, "probe": sha(probe), "driver": sha(Path(__file__))}
@@ -93,11 +103,21 @@ def assess(task, output, *, attempt=None, reference=False):
         output.mkdir()
         sandbox = Sandbox(root)
         code, out, err = sandbox.run(
-            "cargo", "test", "--locked", "--offline", "-p", package.name, *flags,
-            "--", "--exact", check, *original, timeout=360,
+            "cargo",
+            "test",
+            "--locked",
+            "--offline",
+            "-p",
+            package.name,
+            *flags,
+            "--",
+            "--exact",
+            check,
+            *original,
+            timeout=360,
         )
         (output / "cargo.log").write_text(out + "\n" + err)
-        record.update(verify(code, out, name), log=sha(output / "cargo.log"))
+        record.update(verify(code, out, name, checks), log=sha(output / "cargo.log"))
         save(output / "checks.json", record)
         return record
 
