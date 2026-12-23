@@ -10,6 +10,7 @@ if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires evaluation virtualenv")
 
 from a_campaign import rotation
+from a_full_panel import admitted
 from a_panel import combine, followup, review_attempts, summary
 from exercises import save
 from meter import digest
@@ -86,6 +87,45 @@ class PanelTests(unittest.TestCase):
 
     def merge(self):
         return combine(self.plan, self.amendment, self.original, self.replay)
+
+    def complete_receipt(self):
+        original = deepcopy(self.original)
+        original.update(recorded=15, requests=15, estimated_usd=0.15)
+        original["mechanical"]["attempts"]["orch"][-1] = row(5, False, 1)
+        original["observations"] = [
+            {k: v for k, v in obs.items() if k != "replacement"}
+            for obs in self.replay["observations"]
+        ]
+        return original
+
+    def test_unamended_keeps_failed_delivery_and_all_charges(self):
+        receipt = self.complete_receipt()
+        arms, cost = admitted(self.plan, receipt, 1)
+        self.assertEqual(cost, {"attempts": 15, "requests": 15, "estimated_usd": 0.15})
+        self.assertEqual(arms, receipt["mechanical"]["attempts"])
+        self.assertEqual(
+            summary(arms["orch"], ["task"])["patch_passed_delivery_failed"], 1
+        )
+        for code in (0, -1, True, None):
+            with self.assertRaisesRegex(ValueError, "runner exit"):
+                admitted(self.plan, receipt, code)
+
+    def test_unamended_rejects_replacements_gaps_and_wrong_charges(self):
+        for key, value in (("requests", 14), ("estimated_usd", 0.14), ("recorded", 14)):
+            receipt = self.complete_receipt()
+            receipt[key] = value
+            with self.assertRaisesRegex(ValueError, "charges"):
+                admitted(self.plan, receipt, 1)
+        for key in ("replacement", "eligible_for_review", "delivered", "verified"):
+            receipt = self.complete_receipt()
+            obs = receipt["observations"][0]
+            obs[key] = not obs.get(key, False)
+            with self.assertRaisesRegex(ValueError, "observation"):
+                admitted(self.plan, receipt, 1)
+        receipt = self.complete_receipt()
+        receipt["observations"].pop()
+        with self.assertRaises(ValueError):
+            admitted(self.plan, receipt, 1)
 
     @patch("a_panel.read", return_value={"tasks": [{"id": "task"}]})
     @patch("a_panel.repair_review.packet")
