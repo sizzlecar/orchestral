@@ -1404,8 +1404,13 @@ fn build_cli_tool_runtime(
         })
         .map_err(anyhow::Error::msg)
         .context("configure guarded exec_command Tool")?
+        .with_primary_workspace(workspaces.primary.clone())
         .with_sandboxed_execution_enabled(config.tools.exec.sandboxed_execution_enabled)
         .with_full_access(full_access);
+        if !workspaces.additional.is_empty() {
+            descriptor.model_schema.input_schema["properties"]["workdir"]["description"] =
+                serde_json::json!("Omitted and relative paths use the primary workspace. For another workspace use its exact absolute path.");
+        }
         descriptor.model_schema.description.push_str(if executor.enables_pipefail() {
             " Pipefail is enabled: a pipeline returns its rightmost nonzero status, including SIGPIPE from an early-exiting consumer."
         } else {

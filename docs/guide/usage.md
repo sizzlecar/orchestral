@@ -283,6 +283,11 @@ across overlapping workspaces. Every document retains its source and directory
 scope. Unrelated descendants and other agents' global profiles are not imported
 automatically; select additional directories with `--add-dir`.
 
+For each command the built-in Agent starts, an omitted `workdir` selects the
+primary workspace. Relative directories resolve from that same root. Use the
+absolute path to run in an additional workspace. A previous command's working
+directory does not change the default.
+
 Instructions are a Host-startup snapshot, retained through compaction and model
 retries. Restart the Host to reload changes. Recovery rejects an old Run if its
 instruction snapshot has changed. Instructions cannot grant tool permissions.
