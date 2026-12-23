@@ -7,9 +7,7 @@ use orchestral_core::agent_protocol::spi::{
     AgentJournalStore, AgentJournalStoreError, AgentRunCatalogEntry, StoredAgentRun,
 };
 use orchestral_core::agent_protocol::wire::{AgentSessionId, ContentBody, ProviderBindingRef};
-use orchestral_core::agent_session::{
-    validate_session_trace, AgentSessionError, AgentSessionJournalStore,
-};
+use orchestral_core::agent_session::{AgentSessionError, AgentSessionJournalStore};
 use orchestral_core::session_history::{
     SessionHistory, SessionHistoryQuery, SessionHistoryStatus, SessionHistorySummary, SessionOrigin,
 };
@@ -129,8 +127,7 @@ impl JournalSessionHistory {
         if runs.is_empty() {
             return Ok(None);
         }
-        let records = self.sessions.load_session(id).await?;
-        validate_session_trace(id, &records)?;
+        let records = self.sessions.load_checked_session(id).await?;
         let mut first_seq = BTreeMap::new();
         for record in &records {
             first_seq

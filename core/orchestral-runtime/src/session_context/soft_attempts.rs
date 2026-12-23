@@ -8,8 +8,8 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use super::{
-    select_compaction_source, session_range_digest, validate_session_trace, AgentSessionCompactor,
-    AgentSessionId, Digest, RunId, SessionContextError,
+    select_compaction_source, session_range_digest, AgentSessionCompactor, AgentSessionId, Digest,
+    RunId, SessionContextError,
 };
 
 const MAX_SESSIONS: usize = 128;
@@ -74,8 +74,7 @@ impl AgentSessionCompactor {
         session: &AgentSessionId,
         run: &RunId,
     ) -> Result<bool, SessionContextError> {
-        let records = self.journal.load_session(session).await?;
-        validate_session_trace(session, &records)?;
+        let records = self.journal.load_checked_session(session).await?;
         let Some(source) = select_compaction_source(&records, run, &self.policy) else {
             return Ok(false);
         };

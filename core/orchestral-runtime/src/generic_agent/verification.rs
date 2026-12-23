@@ -114,7 +114,11 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
         return Evidence::Unavailable.issue();
     };
     let spec = &request.run.spec;
-    let Ok(records) = inner.session_journal.load_session(&spec.session_id).await else {
+    let Ok(records) = inner
+        .session_journal
+        .load_checked_session(&spec.session_id)
+        .await
+    else {
         return Evidence::Unavailable.issue();
     };
     // Session exchanges give dispatch order across batches and recovery. Each

@@ -16,7 +16,7 @@ impl UnresolvedEffects {
     ) -> Result<Self, AgentFailure> {
         let records = inner
             .session_journal
-            .load_session(&request.run.spec.session_id)
+            .load_checked_session(&request.run.spec.session_id)
             .await
             .map_err(session_journal_failure)?;
         let mut calls = Vec::new();

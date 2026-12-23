@@ -395,6 +395,40 @@ pub enum AgentSessionError {
     Corrupt(String),
 }
 
+/// An owned snapshot whose identity, sequence and records have been checked.
+/// No mutable access is exposed until the caller consumes the snapshot.
+pub struct ValidatedSessionTrace {
+    session_id: AgentSessionId,
+    records: Vec<AgentSessionRecord>,
+}
+
+impl ValidatedSessionTrace {
+    /// Check the full trace, even if the caller will project only a prefix.
+    pub fn new(
+        session_id: &AgentSessionId,
+        records: Vec<AgentSessionRecord>,
+    ) -> Result<Self, AgentSessionError> {
+        validate_session_trace(session_id, &records)?;
+        Ok(Self {
+            session_id: session_id.clone(),
+            records,
+        })
+    }
+
+    /// A store might return a valid trace belonging to another session.
+    pub fn into_records(
+        self,
+        expected: &AgentSessionId,
+    ) -> Result<Vec<AgentSessionRecord>, AgentSessionError> {
+        if &self.session_id != expected {
+            return Err(AgentSessionError::Corrupt(
+                "Session trace identity mismatch".into(),
+            ));
+        }
+        Ok(self.records)
+    }
+}
+
 /// Store assigns `session_seq` atomically and deduplicates exact event drafts.
 #[async_trait]
 pub trait AgentSessionJournalStore: Send + Sync {
@@ -403,10 +437,31 @@ pub trait AgentSessionJournalStore: Send + Sync {
         session_id: &AgentSessionId,
     ) -> Result<Vec<AgentSessionRecord>, AgentSessionError>;
 
+    /// Stores that already validate during I/O can return that checked snapshot.
+    /// Existing implementations are checked here by default.
+    async fn load_session_trace(
+        &self,
+        session_id: &AgentSessionId,
+    ) -> Result<ValidatedSessionTrace, AgentSessionError> {
+        ValidatedSessionTrace::new(session_id, self.load_session(session_id).await?)
+    }
+
     async fn append(
         &self,
         draft: AgentSessionEventDraft,
     ) -> Result<AgentSessionAppend, AgentSessionError>;
+}
+
+impl dyn AgentSessionJournalStore + '_ {
+    /// Read and bind a checked snapshot at the store boundary.
+    pub async fn load_checked_session(
+        &self,
+        session_id: &AgentSessionId,
+    ) -> Result<Vec<AgentSessionRecord>, AgentSessionError> {
+        self.load_session_trace(session_id)
+            .await?
+            .into_records(session_id)
+    }
 }
 
 #[derive(Default)]
@@ -420,6 +475,15 @@ impl AgentSessionJournalStore for InMemoryAgentSessionJournalStore {
         &self,
         session_id: &AgentSessionId,
     ) -> Result<Vec<AgentSessionRecord>, AgentSessionError> {
+        self.load_session_trace(session_id)
+            .await?
+            .into_records(session_id)
+    }
+
+    async fn load_session_trace(
+        &self,
+        session_id: &AgentSessionId,
+    ) -> Result<ValidatedSessionTrace, AgentSessionError> {
         let records = self
             .sessions
             .read()
@@ -427,8 +491,7 @@ impl AgentSessionJournalStore for InMemoryAgentSessionJournalStore {
             .get(session_id)
             .cloned()
             .unwrap_or_default();
-        validate_session_trace(session_id, &records)?;
-        Ok(records)
+        ValidatedSessionTrace::new(session_id, records)
     }
 
     async fn append(
@@ -613,6 +676,59 @@ mod tests {
                 message: ModelMessage::text(ModelRole::User, "hello"),
             },
         }
+    }
+
+    #[tokio::test]
+    async fn checked_read_binds_the_requested_session_even_for_validated_stores() {
+        struct MisroutedStore;
+
+        #[async_trait]
+        impl AgentSessionJournalStore for MisroutedStore {
+            async fn load_session(
+                &self,
+                _: &AgentSessionId,
+            ) -> Result<Vec<AgentSessionRecord>, AgentSessionError> {
+                unreachable!("the store provides a checked snapshot")
+            }
+
+            async fn load_session_trace(
+                &self,
+                _: &AgentSessionId,
+            ) -> Result<ValidatedSessionTrace, AgentSessionError> {
+                let record = AgentSessionRecord::seal(input_draft("input"), 1)?;
+                ValidatedSessionTrace::new(&AgentSessionId::new("session-1"), vec![record])
+            }
+
+            async fn append(
+                &self,
+                _: AgentSessionEventDraft,
+            ) -> Result<AgentSessionAppend, AgentSessionError> {
+                unreachable!()
+            }
+        }
+
+        let store: &dyn AgentSessionJournalStore = &MisroutedStore;
+        let id = AgentSessionId::new("session-1");
+        let other = AgentSessionId::new("session-2");
+        assert_eq!(store.load_checked_session(&id).await.unwrap().len(), 1);
+        assert!(matches!(
+            store.load_checked_session(&other).await,
+            Err(AgentSessionError::Corrupt(_))
+        ));
+        assert!(ValidatedSessionTrace::new(&id, vec![])
+            .unwrap()
+            .into_records(&other)
+            .is_err());
+    }
+
+    #[test]
+    fn validated_snapshot_checks_the_entire_suffix() {
+        let id = AgentSessionId::new("session-1");
+        let first = AgentSessionRecord::seal(input_draft("first"), 1).unwrap();
+        let mut second = AgentSessionRecord::seal(input_draft("second"), 2).unwrap();
+        assert!(ValidatedSessionTrace::new(&id, vec![first.clone(), second.clone()]).is_ok());
+        second.run_id = RunId::new("changed");
+        assert!(ValidatedSessionTrace::new(&id, vec![first, second]).is_err());
     }
 
     #[tokio::test]

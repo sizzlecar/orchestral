@@ -69,8 +69,10 @@ impl AgentSessionCompactor {
                 "cannot compact a historical Context cursor".to_owned(),
             ));
         }
-        let records = self.journal.load_session(&request.session_id).await?;
-        validate_session_trace(&request.session_id, &records)?;
+        let records = self
+            .journal
+            .load_checked_session(&request.session_id)
+            .await?;
         let groups = replay_groups(
             &records,
             &request.current_run_id,
