@@ -3870,6 +3870,7 @@ dependencies = [
  "orchestral-core",
  "orchestral-mcp-streamable-http",
  "portable-pty",
+ "regex-syntax",
  "serde",
  "serde_jcs",
  "serde_json",

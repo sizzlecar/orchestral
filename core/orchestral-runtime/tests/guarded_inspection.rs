@@ -470,6 +470,72 @@ async fn search_ignore_resolution_never_reads_rules_above_the_workspace() {
 }
 
 #[tokio::test]
+async fn rejected_search_can_retry_with_escaped_punctuation_without_losing_scope() {
+    let workspace = temp_workspace("retry-search");
+    fs::create_dir(workspace.join("src")).unwrap();
+    let fixture = "réseau/{id}\nrun(42)\nunits[0]\nother\n";
+    fs::write(workspace.join("src/input.txt"), fixture).unwrap();
+    fs::write(workspace.join("src/input.log"), fixture).unwrap();
+    fs::write(workspace.join("other.txt"), fixture).unwrap();
+    let policy = bounds(&workspace, 64 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_text_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    for (i, (bad, fixed)) in [
+        ("réseau/{id}|other", r"réseau/\{id}|other"),
+        ("other|RUN(", r"other|RUN\("),
+        ("units[|other", r"units\[|other"),
+    ]
+    .iter()
+    .enumerate()
+    {
+        let mut args =
+            json!({"pattern": bad, "path":"src", "include":"*.txt","case_sensitive":false});
+        let result = invoke(
+            &runtime,
+            policy.clone(),
+            &format!("invalid-{i}"),
+            "orchestral/text_search/v1",
+            args.clone(),
+        )
+        .await;
+        let GuardedToolResult::Outcome {
+            outcome: ToolOutcome::Rejected { code, message, .. },
+            ..
+        } = result
+        else {
+            panic!("an invalid query must still be rejected")
+        };
+        assert_eq!(code, "text_search_pattern_invalid");
+        let suggestion: Value = serde_json::from_str(message.lines().last().unwrap())
+            .expect("expected a JSON-quoted suggestion");
+        assert_eq!(suggestion, json!({"pattern":fixed}));
+        args["pattern"] = suggestion["pattern"].clone();
+        let output = completed(
+            invoke(
+                &runtime,
+                policy.clone(),
+                &format!("retry-{i}"),
+                "orchestral/text_search/v1",
+                args,
+            )
+            .await,
+        );
+        assert_eq!(output["count"], 2);
+        assert_eq!(output["matches"][0]["line_number"], i + 1);
+        assert_eq!(output["matches"][1]["line_number"], 4);
+        assert_eq!(output["completeness"], "complete");
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn text_search_supports_regex_literal_filters_context_and_binary_accounting() {
     let workspace = temp_workspace("text-search");
     fs::create_dir_all(workspace.join("src")).unwrap();
