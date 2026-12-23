@@ -1,0 +1,644 @@
+{
+  "scope": "Public A. All metered requests through the first dedicated edit proposal of each user turn, inclusive, or the entire turn without one. The previous batch is a set of tool families. Shell labels use only the first whitespace-delimited word. Includes mixed batches, not attribution to individual tools, new text bytes, actual edits or recoverable savings. before_edit counts only the original non-edit, non-poll tool response phase. Orch overlap counts stdout bytes covered by exact 256-byte matches in earlier batches of the same turn (command or poll stdout, file or artifact content only). No same-batch comparison, no file identity or visibility assumption.",
+  "orch_sed": {
+    "batches": 52,
+    "peer_calls": 43,
+    "peer_bytes": 89647,
+    "launches": 57,
+    "stdout_bytes": 418691,
+    "repeated_bytes": 19685,
+    "with_repeats": 10,
+    "incomplete": 1
+  },
+  "driver": "c04443adf982d65447691a4cdca6f467c195735d4ec7fafa09b54e1784697f1a",
+  "admission": "d6019a08817e1711ca400cabc01098aae68cf29f5e922efabb60e0abf11ac636",
+  "waits": "1f5b7ba7e20f640e411f65f6d1e3303b55c15325afe06a8914c0fb96b41e2d8d",
+  "mix": "750266a02629d99714f365a311640720d3e1888297d84ed2fc969ea61c08677c",
+  "arms": {
+    "orch": {
+      "through_first_edit": 447980,
+      "by_phase": {
+        "other": {
+          "requests": 214,
+          "uncached": 259505
+        },
+        "with_edit": {
+          "requests": 100,
+          "uncached": 156889
+        },
+        "poll_only": {
+          "requests": 2,
+          "uncached": 2400
+        },
+        "without_tools": {
+          "requests": 10,
+          "uncached": 29186
+        }
+      },
+      "by_task": {
+        "retry-backoff-cap": {
+          "requests": 10,
+          "uncached": 7766
+        },
+        "retry-error-classification": {
+          "requests": 23,
+          "uncached": 14387
+        },
+        "retry-invalid-configuration": {
+          "requests": 10,
+          "uncached": 5787
+        },
+        "instructions-path-validation": {
+          "requests": 15,
+          "uncached": 9712
+        },
+        "instructions-worktree-boundary": {
+          "requests": 19,
+          "uncached": 16922
+        },
+        "instructions-non-git-scope": {
+          "requests": 19,
+          "uncached": 16069
+        },
+        "instructions-empty-override": {
+          "requests": 15,
+          "uncached": 22100
+        },
+        "instructions-overlap-dedup": {
+          "requests": 15,
+          "uncached": 11754
+        },
+        "editor-grapheme-backspace": {
+          "requests": 11,
+          "uncached": 12428
+        },
+        "editor-grapheme-forward": {
+          "requests": 11,
+          "uncached": 11927
+        },
+        "editor-line-local-delete": {
+          "requests": 12,
+          "uncached": 22208
+        },
+        "editor-display-column": {
+          "requests": 13,
+          "uncached": 13383
+        },
+        "history-draft-cursor": {
+          "requests": 10,
+          "uncached": 20929
+        },
+        "completion-match-ranking": {
+          "requests": 15,
+          "uncached": 13430
+        },
+        "transcript-reading-anchor": {
+          "requests": 17,
+          "uncached": 21577
+        },
+        "terminal-control-sanitization": {
+          "requests": 11,
+          "uncached": 5736
+        },
+        "restored-draft-extra-enter": {
+          "requests": 34,
+          "uncached": 91092
+        },
+        "approval-duplicate-submission": {
+          "requests": 26,
+          "uncached": 66307
+        },
+        "patch-final-newline": {
+          "requests": 14,
+          "uncached": 20067
+        },
+        "instruction-budget-contract": {
+          "requests": 26,
+          "uncached": 44399
+        }
+      },
+      "by_previous_batch": {
+        "first": {
+          "requests": 110,
+          "uncached": 20913
+        },
+        "read+shell_git": {
+          "requests": 41,
+          "uncached": 69443
+        },
+        "shell_git+shell_sed": {
+          "requests": 18,
+          "uncached": 38993
+        },
+        "shell_git+shell_rg": {
+          "requests": 9,
+          "uncached": 16934
+        },
+        "read": {
+          "requests": 38,
+          "uncached": 53871
+        },
+        "search": {
+          "requests": 10,
+          "uncached": 10088
+        },
+        "shell_git": {
+          "requests": 9,
+          "uncached": 8271
+        },
+        "shell_sed": {
+          "requests": 20,
+          "uncached": 36685
+        },
+        "read+shell_git+shell_rg": {
+          "requests": 1,
+          "uncached": 1983
+        },
+        "shell_cat+shell_git": {
+          "requests": 2,
+          "uncached": 1664
+        },
+        "search+shell_git": {
+          "requests": 12,
+          "uncached": 38464
+        },
+        "search+shell_cat": {
+          "requests": 4,
+          "uncached": 7741
+        },
+        "search+shell_rg": {
+          "requests": 3,
+          "uncached": 6372
+        },
+        "search+shell_git+shell_other": {
+          "requests": 1,
+          "uncached": 965
+        },
+        "shell_cat+shell_git+shell_rg": {
+          "requests": 1,
+          "uncached": 969
+        },
+        "search+shell_other": {
+          "requests": 1,
+          "uncached": 828
+        },
+        "read+search": {
+          "requests": 8,
+          "uncached": 34544
+        },
+        "glob+search": {
+          "requests": 5,
+          "uncached": 5447
+        },
+        "glob+read+shell_git": {
+          "requests": 1,
+          "uncached": 1426
+        },
+        "glob+read+search": {
+          "requests": 1,
+          "uncached": 1302
+        },
+        "search+shell_cat+shell_git": {
+          "requests": 1,
+          "uncached": 1760
+        },
+        "shell_git+shell_rg+shell_sed": {
+          "requests": 8,
+          "uncached": 29832
+        },
+        "shell_cat+shell_sed": {
+          "requests": 1,
+          "uncached": 5799
+        },
+        "shell_cat+shell_rg": {
+          "requests": 1,
+          "uncached": 3022
+        },
+        "glob+search+shell_git": {
+          "requests": 1,
+          "uncached": 2271
+        },
+        "shell_cat": {
+          "requests": 1,
+          "uncached": 3196
+        },
+        "shell_other+shell_sed": {
+          "requests": 1,
+          "uncached": 1018
+        },
+        "read+search+shell_git": {
+          "requests": 2,
+          "uncached": 6991
+        },
+        "shell_other": {
+          "requests": 1,
+          "uncached": 766
+        },
+        "stdin": {
+          "requests": 2,
+          "uncached": 1382
+        },
+        "shell_rg": {
+          "requests": 3,
+          "uncached": 1880
+        },
+        "shell_rg+shell_sed": {
+          "requests": 1,
+          "uncached": 921
+        },
+        "artifact": {
+          "requests": 4,
+          "uncached": 23781
+        },
+        "shell_git+shell_other+shell_sed": {
+          "requests": 1,
+          "uncached": 2273
+        },
+        "shell_cat+shell_git+shell_sed": {
+          "requests": 1,
+          "uncached": 2290
+        },
+        "shell_other+shell_rg+shell_sed": {
+          "requests": 1,
+          "uncached": 2261
+        },
+        "read+shell_other": {
+          "requests": 1,
+          "uncached": 1634
+        }
+      },
+      "by_group": {
+        "first": {
+          "requests": 110,
+          "uncached": 20913,
+          "before_edit": 19575
+        },
+        "rest": {
+          "requests": 160,
+          "uncached": 283214,
+          "before_edit": 140403
+        },
+        "includes_sed": {
+          "requests": 52,
+          "uncached": 120072,
+          "before_edit": 75746
+        },
+        "artifact_without_sed": {
+          "requests": 4,
+          "uncached": 23781,
+          "before_edit": 23781
+        }
+      }
+    },
+    "pi": {
+      "through_first_edit": 349449,
+      "by_phase": {
+        "other": {
+          "requests": 219,
+          "uncached": 182223
+        },
+        "with_edit": {
+          "requests": 100,
+          "uncached": 139613
+        },
+        "without_tools": {
+          "requests": 10,
+          "uncached": 27613
+        }
+      },
+      "by_task": {
+        "retry-backoff-cap": {
+          "requests": 11,
+          "uncached": 7011
+        },
+        "retry-error-classification": {
+          "requests": 23,
+          "uncached": 14967
+        },
+        "retry-invalid-configuration": {
+          "requests": 12,
+          "uncached": 4330
+        },
+        "instructions-path-validation": {
+          "requests": 13,
+          "uncached": 5189
+        },
+        "instructions-worktree-boundary": {
+          "requests": 19,
+          "uncached": 12605
+        },
+        "instructions-non-git-scope": {
+          "requests": 15,
+          "uncached": 6802
+        },
+        "instructions-empty-override": {
+          "requests": 18,
+          "uncached": 12083
+        },
+        "instructions-overlap-dedup": {
+          "requests": 16,
+          "uncached": 8864
+        },
+        "editor-grapheme-backspace": {
+          "requests": 13,
+          "uncached": 12386
+        },
+        "editor-grapheme-forward": {
+          "requests": 12,
+          "uncached": 11887
+        },
+        "editor-line-local-delete": {
+          "requests": 13,
+          "uncached": 14363
+        },
+        "editor-display-column": {
+          "requests": 13,
+          "uncached": 12090
+        },
+        "history-draft-cursor": {
+          "requests": 12,
+          "uncached": 10849
+        },
+        "completion-match-ranking": {
+          "requests": 14,
+          "uncached": 11083
+        },
+        "transcript-reading-anchor": {
+          "requests": 22,
+          "uncached": 21672
+        },
+        "terminal-control-sanitization": {
+          "requests": 10,
+          "uncached": 2405
+        },
+        "restored-draft-extra-enter": {
+          "requests": 31,
+          "uncached": 65416
+        },
+        "approval-duplicate-submission": {
+          "requests": 23,
+          "uncached": 59325
+        },
+        "patch-final-newline": {
+          "requests": 13,
+          "uncached": 16509
+        },
+        "instruction-budget-contract": {
+          "requests": 26,
+          "uncached": 39613
+        }
+      },
+      "by_previous_batch": {
+        "first": {
+          "requests": 110,
+          "uncached": 13028
+        },
+        "shell_git": {
+          "requests": 43,
+          "uncached": 23039
+        },
+        "read": {
+          "requests": 80,
+          "uncached": 153565
+        },
+        "read+shell_git": {
+          "requests": 50,
+          "uncached": 92690
+        },
+        "shell_rg": {
+          "requests": 22,
+          "uncached": 21144
+        },
+        "shell_git+shell_rg": {
+          "requests": 8,
+          "uncached": 13329
+        },
+        "read+shell_rg": {
+          "requests": 2,
+          "uncached": 5348
+        },
+        "shell_git+shell_other": {
+          "requests": 1,
+          "uncached": 218
+        },
+        "shell_git+shell_other+shell_rg": {
+          "requests": 1,
+          "uncached": 1009
+        },
+        "read+shell_git+shell_rg": {
+          "requests": 7,
+          "uncached": 19807
+        },
+        "read+shell_other+shell_rg": {
+          "requests": 1,
+          "uncached": 1170
+        },
+        "shell_other+shell_rg": {
+          "requests": 1,
+          "uncached": 772
+        },
+        "shell_other": {
+          "requests": 1,
+          "uncached": 784
+        },
+        "shell_sed": {
+          "requests": 2,
+          "uncached": 3546
+        }
+      },
+      "by_group": {
+        "first": {
+          "requests": 110,
+          "uncached": 13028,
+          "before_edit": 10729
+        },
+        "rest": {
+          "requests": 217,
+          "uncached": 332875,
+          "before_edit": 171494
+        },
+        "includes_sed": {
+          "requests": 2,
+          "uncached": 3546
+        }
+      }
+    },
+    "opencode": {
+      "through_first_edit": 1247331,
+      "by_phase": {
+        "other": {
+          "requests": 387,
+          "uncached": 1116040
+        },
+        "with_edit": {
+          "requests": 100,
+          "uncached": 64593
+        },
+        "without_tools": {
+          "requests": 10,
+          "uncached": 66698
+        }
+      },
+      "by_task": {
+        "retry-backoff-cap": {
+          "requests": 20,
+          "uncached": 37454
+        },
+        "retry-error-classification": {
+          "requests": 27,
+          "uncached": 46309
+        },
+        "retry-invalid-configuration": {
+          "requests": 15,
+          "uncached": 29921
+        },
+        "instructions-path-validation": {
+          "requests": 25,
+          "uncached": 36978
+        },
+        "instructions-worktree-boundary": {
+          "requests": 27,
+          "uncached": 53361
+        },
+        "instructions-non-git-scope": {
+          "requests": 27,
+          "uncached": 45704
+        },
+        "instructions-empty-override": {
+          "requests": 28,
+          "uncached": 47858
+        },
+        "instructions-overlap-dedup": {
+          "requests": 22,
+          "uncached": 38398
+        },
+        "editor-grapheme-backspace": {
+          "requests": 24,
+          "uncached": 55667
+        },
+        "editor-grapheme-forward": {
+          "requests": 21,
+          "uncached": 40996
+        },
+        "editor-line-local-delete": {
+          "requests": 24,
+          "uncached": 46938
+        },
+        "editor-display-column": {
+          "requests": 22,
+          "uncached": 45023
+        },
+        "history-draft-cursor": {
+          "requests": 20,
+          "uncached": 39649
+        },
+        "completion-match-ranking": {
+          "requests": 23,
+          "uncached": 46210
+        },
+        "transcript-reading-anchor": {
+          "requests": 29,
+          "uncached": 76330
+        },
+        "terminal-control-sanitization": {
+          "requests": 24,
+          "uncached": 38589
+        },
+        "restored-draft-extra-enter": {
+          "requests": 35,
+          "uncached": 232563
+        },
+        "approval-duplicate-submission": {
+          "requests": 32,
+          "uncached": 125490
+        },
+        "patch-final-newline": {
+          "requests": 23,
+          "uncached": 50399
+        },
+        "instruction-budget-contract": {
+          "requests": 29,
+          "uncached": 113494
+        }
+      },
+      "by_previous_batch": {
+        "first": {
+          "requests": 110,
+          "uncached": 567594
+        },
+        "todo": {
+          "requests": 186,
+          "uncached": 78029
+        },
+        "read+search+shell_git": {
+          "requests": 30,
+          "uncached": 130632
+        },
+        "glob+read+shell_git": {
+          "requests": 36,
+          "uncached": 86614
+        },
+        "read+shell_git": {
+          "requests": 36,
+          "uncached": 152665
+        },
+        "read": {
+          "requests": 37,
+          "uncached": 85816
+        },
+        "read+search": {
+          "requests": 17,
+          "uncached": 60008
+        },
+        "glob+search": {
+          "requests": 5,
+          "uncached": 9945
+        },
+        "glob": {
+          "requests": 4,
+          "uncached": 1190
+        },
+        "glob+search+shell_git": {
+          "requests": 6,
+          "uncached": 6714
+        },
+        "glob+read": {
+          "requests": 7,
+          "uncached": 21655
+        },
+        "search": {
+          "requests": 5,
+          "uncached": 6474
+        },
+        "glob+read+search": {
+          "requests": 7,
+          "uncached": 15709
+        },
+        "shell_git": {
+          "requests": 2,
+          "uncached": 719
+        },
+        "glob+read+search+shell_git": {
+          "requests": 3,
+          "uncached": 12917
+        },
+        "search+shell_git": {
+          "requests": 6,
+          "uncached": 10650
+        }
+      },
+      "by_group": {
+        "first": {
+          "requests": 110,
+          "uncached": 567594,
+          "before_edit": 567594
+        },
+        "rest": {
+          "requests": 387,
+          "uncached": 679737,
+          "before_edit": 548446
+        }
+      }
+    }
+  }
+}

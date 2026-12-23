@@ -85,7 +85,7 @@ def observed_roots(attempts):
     return result
 
 
-def analyze(opts):
+def admitted(opts):
     panel, mix = read(opts.panel), read(opts.mix)
     plan, amendment = read(opts.original), read(opts.receipt)
     index = read(opts.index)
@@ -103,7 +103,6 @@ def analyze(opts):
     ):
         raise ValueError("different admission records")
     costs = {k: [] for k in plan["clients"]}
-    counts = {k: defaultdict(Counter) for k in costs}
     attempts = []
     for entry, obs in zip(plan["order"], observations, strict=True):
         task, rep, arm = entry
@@ -140,20 +139,27 @@ def analyze(opts):
             actions = load(folder, arm, i)
             rows = calls_in_order(folder / meter)
             costs[arm].append(partition(rows, actions, plan["model"]))
-            attempts.append((arm, replaced, rows, actions))
-    roots = observed_roots(
-        (replaced, actions) for arm, replaced, _, actions in attempts if arm == "orch"
-    )
-    for arm, replaced, rows, actions in attempts:
-        for k, v in traffic(rows, actions, roots[replaced]).items():
-            counts[arm][k].update(v)
-    output = {}
+            attempts.append((task, arm, replaced, rows, actions))
     for arm, values in costs.items():
         if totals(values, panel["summary"][arm]) != mix["arms"][arm]:
             raise ValueError("changed usage")
-        output[arm] = reconcile(
-            mix["arms"][arm], counts[arm], PRICES[plan["model"]][-1]
-        )
+    return plan, panel, mix, attempts
+
+
+def analyze(opts):
+    plan, panel, mix, attempts = admitted(opts)
+    counts = {k: defaultdict(Counter) for k in plan["clients"]}
+    roots = observed_roots(
+        (replaced, actions)
+        for _, arm, replaced, _, actions in attempts
+        if arm == "orch"
+    )
+    for _, arm, replaced, rows, actions in attempts:
+        for k, v in traffic(rows, actions, roots[replaced]).items():
+            counts[arm][k].update(v)
+    output = {}
+    for arm, count in counts.items():
+        output[arm] = reconcile(mix["arms"][arm], count, PRICES[plan["model"]][-1])
     summary = panel["summary"]
     orch = summary["orch"]
     rest = orch["usd"]["total"] - mix["arms"]["orch"]["by_response"]["poll_only"]["usd"]
