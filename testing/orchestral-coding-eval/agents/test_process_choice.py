@@ -5,6 +5,33 @@ from process_choice import CASES, DEFAULTS, SESSION, SUBSET, classify, request
 
 
 class ProcessChoice(unittest.TestCase):
+    def test_crossed_inspection_preserves_all_other_fields(self):
+        from copy import deepcopy
+
+        from process_history import flip
+
+        for arm in ("native", "separate"):
+            initial = {
+                "input": [
+                    {
+                        "type": "function_call",
+                        "name": "exec_command",
+                        "arguments": json.dumps(
+                            {"cmd": "pwd", "max_output_tokens": 1000},
+                            separators=(",", ":"),
+                        ),
+                    },
+                    {"role": "user", "content": "keep"},
+                ]
+            }
+            body = flip(deepcopy(initial), arm)
+            prior = body["input"][0]
+            self.assertEqual(
+                prior["name"], SESSION if arm == "separate" else "exec_command"
+            )
+            self.assertEqual(json.loads(prior["arguments"])["yield_time_ms"], 1000)
+            self.assertEqual(flip(body, arm), initial)
+
     def choose(self, key, name=SESSION, arm="separate", **kwargs):
         cmd = next(c for k, c, _ in CASES if k == key)
         data = {
