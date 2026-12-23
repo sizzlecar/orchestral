@@ -277,6 +277,15 @@ pub(super) async fn project_model_context(
         .session_compactor
         .as_ref()
         .filter(|compactor| !usage_limited || !compactor.may_call_model());
+    // A summary request consumes a backend call without advancing the decision
+    // round. Under a step ceiling reserve those calls for the Agent, including
+    // its final answer. Hard pressure can still use a local fallback.
+    let offline_only = inner
+        .config
+        .continuation
+        .effective_model_steps(request.run.spec.limits.max_model_steps)
+        .is_some()
+        && session_compactor.is_some_and(|c| c.may_call_model());
 
     let mut previous_overflow = None;
     let mut previous_watermark = None;
@@ -312,6 +321,7 @@ pub(super) async fn project_model_context(
                 // In particular, resuming a long Session must not synchronously
                 // summarize those records before serving its first user turn.
                 if through_session_seq.is_none()
+                    && !offline_only
                     && history_compactions < 8
                     && planned_tokens > high_watermark
                 {
@@ -356,6 +366,7 @@ pub(super) async fn project_model_context(
                     }
                 }
                 if through_session_seq.is_none()
+                    && !offline_only
                     && planned_tokens > high_watermark
                     && previous_watermark.is_none_or(|previous| planned_tokens < previous)
                 {
@@ -460,13 +471,16 @@ pub(super) async fn project_model_context(
                         },
                     },
                 );
-                let compacted = compactor
-                    .compact_active_run_for_context(
-                        &context_engine,
-                        make_request(reserved_output_tokens, active_input_limit),
-                        policy,
-                    )
-                    .await?;
+                let pressure_request = make_request(reserved_output_tokens, active_input_limit);
+                let compacted = if offline_only {
+                    compactor
+                        .compact_without_model(&context_engine, pressure_request, policy)
+                        .await?
+                } else {
+                    compactor
+                        .compact_active_run_for_context(&context_engine, pressure_request, policy)
+                        .await?
+                };
                 if compacted.is_none() {
                     // Required facts may exceed the preferred half-budget.
                     // Try compaction once within the smaller durable ceiling;

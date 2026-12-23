@@ -2087,6 +2087,14 @@ pub trait AgentSessionSummarizer: Send + Sync {
         true
     }
 
+    /// Opt into local extractive fallback at hard context pressure when
+    /// a model-step ceiling rules out an auxiliary model request. The
+    /// returned character limit may be tightened by the context planner.
+    /// External strategies keep their own policy unless explicitly opted in.
+    fn extractive_fallback_max_chars(&self) -> Option<usize> {
+        None
+    }
+
     async fn summarize(
         &self,
         input: SessionCompactionInput,

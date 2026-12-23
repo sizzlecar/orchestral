@@ -1,5 +1,12 @@
 use super::*;
 
+#[derive(Clone, Copy)]
+enum Pressure {
+    WorkingSet,
+    Hard,
+    ExtractiveOnly(usize),
+}
+
 impl AgentSessionCompactor {
     /// Compact against the same full-input meter and policy used by context
     /// projection. Candidate summaries are measured before they become durable
@@ -10,7 +17,21 @@ impl AgentSessionCompactor {
         request: SessionContextRequest,
         policy: ContextTokenPolicy,
     ) -> Result<Option<AgentSessionRecord>, SessionContextError> {
-        self.compact_measured(engine, request, policy, false).await
+        self.compact_measured(engine, request, policy, Pressure::Hard)
+            .await
+    }
+
+    pub(crate) async fn compact_without_model(
+        &self,
+        engine: &AgentSessionContextEngine,
+        request: SessionContextRequest,
+        policy: ContextTokenPolicy,
+    ) -> Result<Option<AgentSessionRecord>, SessionContextError> {
+        let Some(limit) = self.summarizer.extractive_fallback_max_chars() else {
+            return Ok(None);
+        };
+        self.compact_measured(engine, request, policy, Pressure::ExtractiveOnly(limit))
+            .await
     }
 
     /// Maintain a preferred working set without sacrificing the recent raw
@@ -21,7 +42,10 @@ impl AgentSessionCompactor {
         request: SessionContextRequest,
         policy: ContextTokenPolicy,
     ) -> Result<Option<AgentSessionRecord>, SessionContextError> {
-        match self.compact_measured(engine, request, policy, true).await {
+        match self
+            .compact_measured(engine, request, policy, Pressure::WorkingSet)
+            .await
+        {
             Err(SessionContextError::Compaction(reason)) => {
                 tracing::warn!(%reason,
                     "soft active compaction unavailable; original context retained");
@@ -36,8 +60,9 @@ impl AgentSessionCompactor {
         engine: &AgentSessionContextEngine,
         request: SessionContextRequest,
         policy: ContextTokenPolicy,
-        preserve_recent: bool,
+        pressure: Pressure,
     ) -> Result<Option<AgentSessionRecord>, SessionContextError> {
+        let preserve_recent = matches!(pressure, Pressure::WorkingSet);
         validate_context_request(&request)?;
         if request.through_session_seq.is_some() {
             return Err(SessionContextError::InvalidRequest(
@@ -186,12 +211,21 @@ impl AgentSessionCompactor {
                     groups: originals.clone(),
                     focus_messages: focus_messages.clone(),
                 };
-                let generation = if preserve_recent {
-                    self.summarizer.generate(input).await
-                } else {
-                    self.summarizer
-                        .generate_with_char_budget(input, max_chars)
+                let generation = match pressure {
+                    Pressure::WorkingSet => self.summarizer.generate(input).await,
+                    Pressure::Hard => {
+                        self.summarizer
+                            .generate_with_char_budget(input, max_chars)
+                            .await
+                    }
+                    Pressure::ExtractiveOnly(limit) => {
+                        ModelAssistedSessionSummarizer::fallback_generation(
+                            input,
+                            max_chars.min(limit),
+                            "model_step_budget",
+                        )
                         .await
+                    }
                 };
                 let generation = match generation {
                     Ok(generation) => generation,
