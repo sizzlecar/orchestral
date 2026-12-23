@@ -1,0 +1,112 @@
+{
+  "scope": "Original repairs checked again once. Three fresh immutable repairs checked three times. No model calls.",
+  "registration": "11331b52c727858c5e478de8f5afad65704aed35e5744cd33cfd528c2e4e1df2",
+  "checker": "074c93265544203d4fd6ed432eb122004c28db99be681ad2a9e3471a63b82ade",
+  "checks": [
+    {
+      "report": "a567a760efbbb57fa9ac4fa650e9e4be9d897db05d16017336b96e0efb67a544",
+      "validations": [
+        {
+          "task": "instructions-path-validation",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "1c0b1ab9fe81f499b58fa517843ee6b188da1ff4893841f0684230bede3534ec",
+            "80bbce4dd6e7009a2fa2b00ad704da3765d0ab3453aad70b38cca0086d98cbdc"
+          ]
+        },
+        {
+          "task": "env-malformed-assignment",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "90d70e8261d50326bba2cc9c43fead95d8de6de34243db56501a90612386bed4",
+            "ba992234a04d84fd1abc6e461924424432198961f5d4c5575a20c8cdbbd582c7"
+          ]
+        },
+        {
+          "task": "program-alias-whitespace",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "4972326a3eeda7a96fd0013d7bc3216742407dfcbe12ec494726fb0f9538ebf0",
+            "662d74fedd75b0e609a0e09562f0fc02e2fa3b7230912e25e08a08494a2938b9"
+          ]
+        },
+        {
+          "task": "image-failure-status",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "b45909c6a1291928402132c29dbe7524e73f856f441267d3c8a166dc2a7cacc0",
+            "98b9e0450a3dae1af0e6074bb3082a3002974757eba0d38b386a3accefb04025"
+          ]
+        }
+      ]
+    },
+    {
+      "report": "511bb883f9b129a2fc9514632895a55ef0462fde465b361e6faf171fd68988d3",
+      "validations": [
+        {
+          "task": "env-malformed-assignment",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "90d70e8261d50326bba2cc9c43fead95d8de6de34243db56501a90612386bed4",
+            "5d629fbed00eb994116387c1545d5c1a5a838cf141e9f11e135a8ee6298bf17e"
+          ]
+        },
+        {
+          "task": "program-alias-whitespace",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "50412fca3a5ea7f43532ec4609ef1ca7d2d73b93c31a485507d8141dc9dee58f",
+            "39fb9fd44a54b76570d0ae10a70d799a3bba1edd2676e04c87e6d6f07d38ea08"
+          ]
+        },
+        {
+          "task": "image-failure-status",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "56d3fc7d594994df8384e49ea006ad947cc2095b17ba36fe2ddb66acbc402d8b",
+            "51d6c1b270b9dcd95fc0478a154e61bb640b4b6cb78a126c167ade23cbb623ac"
+          ]
+        }
+      ]
+    },
+    {
+      "report": "6743cc2f5e3dce5d8be36a5b1301d4ce7dd2a0344d29c7ff54e763c13360244e",
+      "validations": [
+        {
+          "task": "env-malformed-assignment",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "90d70e8261d50326bba2cc9c43fead95d8de6de34243db56501a90612386bed4",
+            "e66b0db405cf8083115725ffcc21952e0c4df1433a99099860b97f8f765ecfe3"
+          ]
+        },
+        {
+          "task": "program-alias-whitespace",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "50412fca3a5ea7f43532ec4609ef1ca7d2d73b93c31a485507d8141dc9dee58f",
+            "05788141337cbd3a7414dfc52aff53eb54439ee7c6c85488788ac48f1a0e739b"
+          ]
+        },
+        {
+          "task": "image-failure-status",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "b45909c6a1291928402132c29dbe7524e73f856f441267d3c8a166dc2a7cacc0",
+            "c18eb63c832fb29eb921650e0bfc0013746b262ada24c4385df6e173350f8a5b"
+          ]
+        }
+      ]
+    }
+  ]
+}
