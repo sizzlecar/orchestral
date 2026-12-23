@@ -1,0 +1,80 @@
+{
+  "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "registered": "24d6677398fb4fffc65836c77176784d3103836715aa5ffb936076a98caa80a4",
+  "original_controls": "7831e399bd8e9032702a4b440a98831f7eb2b948605212b24044cfc9ef781da1",
+  "transfer": [
+    {
+      "mode": "start",
+      "task": "DS1",
+      "probe": "d93b955074d06e38c6c9ca29e62936195d7998de404e1031bd63049a398c5da8",
+      "driver": "c629d54a0a9af90d4ae7f7396e68a0900b478239def5cdbe88f1678bd04c0153",
+      "exit": 101,
+      "missing": [
+        "agent_protocol::context_usage::independent_capacity_and_estimate",
+        "agent_protocol::context_usage::tests::context_reports_keep_estimates_and_unknown_limits_through_v1_telemetry"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "134bb9a5a9d945b9e6033cc8bf45fbf9e6fc681a47eb334d8813be42eef0dda3"
+    },
+    {
+      "mode": "reference",
+      "task": "DS1",
+      "probe": "d93b955074d06e38c6c9ca29e62936195d7998de404e1031bd63049a398c5da8",
+      "driver": "c629d54a0a9af90d4ae7f7396e68a0900b478239def5cdbe88f1678bd04c0153",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "6d5a95b4407a1488ffedb139cf525ba692e8e759dff7fc812109678b0acacbcc"
+    },
+    {
+      "mode": "start",
+      "task": "DS2",
+      "probe": "64512af98a6de5429149fa4c3cefb37fa1e7233bd5ceb3643daebec2ef06ffba",
+      "driver": "c629d54a0a9af90d4ae7f7396e68a0900b478239def5cdbe88f1678bd04c0153",
+      "exit": 101,
+      "missing": [
+        "independent_chunk_boundaries"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "73a451159643ce84ba089928acae7483fd97780bdc05469ac89a9eaed55fc0fc"
+    },
+    {
+      "mode": "reference",
+      "task": "DS2",
+      "probe": "64512af98a6de5429149fa4c3cefb37fa1e7233bd5ceb3643daebec2ef06ffba",
+      "driver": "c629d54a0a9af90d4ae7f7396e68a0900b478239def5cdbe88f1678bd04c0153",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "5ea830bef5ace8f98588eb0b8aa2e1f6010217416c7933f657d11bcf9652af8e"
+    },
+    {
+      "mode": "start",
+      "task": "DS3",
+      "probe": "c3a08c8de2b339917b1d38d64d069ed523ed3f814223ad125ec9604184de13d8",
+      "driver": "c629d54a0a9af90d4ae7f7396e68a0900b478239def5cdbe88f1678bd04c0153",
+      "exit": 101,
+      "missing": [
+        "responses::tests::independent_provider_usage"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "55288d6354a91ddf7415c6d721788af387f9ec25aa066d9b0e6f635fecbc9c04"
+    },
+    {
+      "mode": "reference",
+      "task": "DS3",
+      "probe": "c3a08c8de2b339917b1d38d64d069ed523ed3f814223ad125ec9604184de13d8",
+      "driver": "c629d54a0a9af90d4ae7f7396e68a0900b478239def5cdbe88f1678bd04c0153",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "32bc93cc8c8f99326fb6d9fe705ae6645e5b47e862f56bceb5fefdc382903d49"
+    }
+  ]
+}
