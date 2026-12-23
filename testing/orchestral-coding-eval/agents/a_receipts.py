@@ -6,7 +6,7 @@ from pathlib import Path
 
 from a_campaign import HERE, REPEATS, SUITE, rotation, sha
 from exercise_stage import reconcile
-from score import calls_in_order, check_turn, turn_delivered
+from score import calls_in_order, check_turn, stop_receipt, turn_delivered, turn_paths
 from score import collect as mechanical
 from workspace_trace import events
 
@@ -105,6 +105,35 @@ def wait_trace(records):
         "wait_only_exchanges": pure,
         "completed_wait_calls": waits,
         "longest_consecutive_one_second_or_less": longest,
+    }
+
+
+def stopped(jobs, plan, ledger):
+    # Rust saves the failing infrastructure row before stopping. Its turn
+    # may have incurred charges, but it is not a completed observation.
+    marker = read(jobs / "stopped.json")
+    completed = marker["completed_attempts"]
+    arms = list(plan["clients"])
+    folders = [
+        jobs / f"client-{arms.index(arm)}" / task / f"attempt-{rep}"
+        for task, rep, arm in plan["order"]
+    ]
+    if not 0 <= completed <= len(folders):
+        raise ValueError("invalid stopped count")
+    for index, folder in enumerate(folders):
+        result = folder / "result.json"
+        if (index < completed) != result.is_file():
+            raise ValueError("unexpected attempt after stop or missing record")
+        if result.is_file() and read(result)["status"] == "infrastructure_error":
+            if index != completed - 1:
+                raise ValueError("continued after an infrastructure error")
+            completed -= 1
+    paths = [turn_paths(folder) for folder in folders]
+    return {
+        "stop": stop_receipt(paths, completed, ledger, plan["usd_cap"]),
+        "missing": plan["order"][completed:],
+        "metering_complete": False,
+        "estimated_usd": None,
     }
 
 
@@ -288,4 +317,10 @@ if __name__ == "__main__":
     for field in ["root", "registered", "ledger"]:
         ap.add_argument(field, type=Path)
     args = ap.parse_args()
+    if (args.root / "jobs/stopped.json").exists():
+        plan = read(args.registered)
+        if plan != read(args.root / "plan.json"):
+            ap.error("unexpected registered repair plan")
+        print(json.dumps(stopped(args.root / "jobs", plan, args.ledger), indent=2))
+        raise SystemExit(1)
     print(json.dumps(collect(args.root, args.registered, args.ledger), indent=2))

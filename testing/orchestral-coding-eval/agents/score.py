@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from meter import PRICES, digest, quote
-from native_evidence import final_text
+from native_evidence import final_text, ledger_check
 from workspace_trace import events
 
 
@@ -20,6 +20,71 @@ def read_lines(path):
 def calls_in_order(path):
     # A previous stream can finish draining after the next request starts.
     return sorted(read_lines(path), key=lambda row: row["index"])
+
+
+def turn_paths(folder):
+    # A killed meter may have written a start but no terminal request record.
+    return sorted(
+        {
+            p.with_suffix(".jsonl")
+            for suffix in ("starts", "jsonl")
+            for p in (folder / "meter").glob(f"turn-*.{suffix}")
+        }
+    )
+
+
+def stop_receipt(logs, completed, ledger, cap):
+    """Account for a stopped series, including any spend on the cut-off attempt."""
+    if type(completed) is not int or not 0 <= completed < len(logs):
+        raise ValueError("unexpected stop position")
+    denied = issued = interrupted = 0
+    traceable = True
+    paid = []
+    for position, paths in enumerate(logs):
+        for path in paths:
+            starts = read_lines(path.with_suffix(".starts"))
+            rows = read_lines(path)
+            if position > completed and (starts or rows):
+                raise ValueError("requests after campaign stop")
+            rows.sort(key=lambda r: r["index"])
+            issued += len(starts)
+            if position == completed:
+                interrupted += len(starts)
+            sent = []
+            for row in rows:
+                if row.get("rejected") == "campaign cap":
+                    if position != completed:
+                        raise ValueError("continued after campaign cap")
+                    denied += 1
+                if "reserved_usd" in row:
+                    if denied:
+                        raise ValueError("request issued after campaign cap")
+                    sent.append({"index": row["index"], "id": row["id"]})
+                    paid.append(row)
+            traceable &= starts == sent
+    spent = None
+    try:
+        if (
+            traceable
+            and issued
+            and all(
+                quote(r["requested_model"], r["usage"]) == r["estimated_usd"]
+                for r in paid
+            )
+            and len({r["provider_request_id"] for r in paid}) == issued
+        ):
+            spent = ledger_check(read_lines(ledger), paid, cap)
+    except (OSError, ValueError, TypeError, KeyError):
+        # Missing settlements are unknown. Never substitute the reserved ceiling.
+        pass
+    return {
+        "completed": completed,
+        "planned": len(logs),
+        "denied": denied,
+        "request_starts": issued,
+        "interrupted_request_starts": interrupted,
+        "settled_usd_before_stop": spent,
+    }
 
 
 def timing(turns, seconds):

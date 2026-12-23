@@ -1,11 +1,34 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from a_receipts import turn_delivered, validate_checks, wait_trace
+from a_receipts import stopped, turn_delivered, validate_checks, wait_trace
 
 
 class RepairEvidenceTest(unittest.TestCase):
+    def test_infrastructure_error_is_not_one_completed_attempt(self):
+        plan = {
+            "clients": {"orch": {}, "pi": {}},
+            "order": [["repair", 1, "orch"], ["repair", 1, "pi"]],
+            "usd_cap": 1,
+        }
+        attempt = self.root / "client-0/repair/attempt-1"
+        attempt.mkdir(parents=True)
+        (attempt / "result.json").write_text(
+            json.dumps({"status": "infrastructure_error"})
+        )
+        (self.root / "stopped.json").write_text(json.dumps({"completed_attempts": 1}))
+        result = stopped(self.root, plan, self.root / "ledger.jsonl")
+        self.assertEqual(result["stop"]["completed"], 0)
+        self.assertEqual(result["missing"], plan["order"])
+        self.assertIsNone(result["estimated_usd"])
+        (attempt / "meter").mkdir()
+        (attempt / "meter/turn-1.starts").write_text('{"index":1,"id":"pending"}\n')
+        unfinished = stopped(self.root, plan, self.root / "ledger.jsonl")
+        self.assertEqual(unfinished["stop"]["interrupted_request_starts"], 1)
+        self.assertIsNone(unfinished["stop"]["settled_usd_before_stop"])
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

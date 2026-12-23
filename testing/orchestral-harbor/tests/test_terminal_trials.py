@@ -33,6 +33,15 @@ class TrialTests(unittest.TestCase):
         self.key = "b" * 64
         self.plan = design.plan(self.inventory, 8, 43200)
 
+    def test_stop_lists_remaining_slots_without_claiming_a_final_total(self):
+        with self.assertRaises(SystemExit):
+            runner.stop_campaign(self.root, self.plan, self.key, 0, "budget")
+        marker = json.loads((self.root / "stop.json").read_text())
+        self.assertFalse(marker["metering_complete"])
+        self.assertIsNone(marker["estimated_usd"])
+        self.assertEqual(len(marker["missing"]), 120)
+        self.assertEqual(marker["stop"]["request_starts"], 0)
+
     def test_balanced_five_by_three_with_no_job_reuse(self):
         order = self.plan["order"]
         self.assertEqual(

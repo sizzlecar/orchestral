@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from meter import Meter, digest, observed, quote, reserve
 from native import cleanup_receipt, environment
-from score import paired, quantile, success_rates, summarize, tally
+from score import paired, quantile, stop_receipt, success_rates, summarize, tally
 from session import record_session
 from workspace_trace import events
 
@@ -151,7 +151,28 @@ class MeterTest(unittest.TestCase):
             result = observed({"status": status, "output": output})
             self.assertEqual(result["delivered"], expected)
 
-    def request(self, *, streaming=False, model=MODEL, cap=1, repeat=False):
+    def test_spending_limit_stops_retries_and_preserves_first_settlement(self):
+        # Enough for one conservative reservation, but not a second after settlement.
+        meter = self.request(cap=3, repeat=True, usd=0.03405)
+        self.assertEqual(meter.rows[1]["rejected"], "campaign cap")
+        self.assertTrue(meter.exhausted)
+        self.assertEqual(len(meter.ledger.read_text().splitlines()), 2)
+        receipt = cleanup_receipt(meter, 0)
+        self.assertTrue(receipt["campaign_exhausted"])
+        self.assertTrue(receipt["metering_complete"])
+        logs = [[meter.evidence], [], []]
+        partial = stop_receipt(logs, 0, meter.ledger, meter.cap)
+        self.assertEqual(partial["request_starts"], 1)
+        self.assertEqual(partial["settled_usd_before_stop"], quote(MODEL, USAGE))
+        self.assertEqual(partial["denied"], 1)
+        with self.assertRaisesRegex(ValueError, "continued"):
+            stop_receipt(logs, 1, meter.ledger, meter.cap)
+        meter.ledger.write_text(meter.ledger.read_text().splitlines()[0])
+        self.assertIsNone(
+            stop_receipt(logs, 0, meter.ledger, meter.cap)["settled_usd_before_stop"]
+        )
+
+    def request(self, *, streaming=False, model=MODEL, cap=1, repeat=False, usd=2):
         path = self.state / "turn-1.jsonl"
         result = {
             "id": "resp_1",
@@ -185,7 +206,7 @@ class MeterTest(unittest.TestCase):
                 MODEL,
                 path,
                 self.root / "ledger",
-                2,
+                usd,
                 (cap, 100),
                 ["test-prompt"],
             ) as meter:

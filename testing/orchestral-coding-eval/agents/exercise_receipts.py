@@ -8,7 +8,15 @@ import exercises
 from exercise_stage import reconcile
 from exercises import HOLDOUT, holdout, limits, plan, practice, sha
 from long_progress import report
-from score import calls_in_order, check_turn, tally, timing, turn_delivered
+from score import (
+    calls_in_order,
+    check_turn,
+    stop_receipt,
+    tally,
+    timing,
+    turn_delivered,
+    turn_paths,
+)
 from workspace_trace import events
 
 
@@ -87,9 +95,26 @@ def collect(root, folder=None):
     seen, versions, sessions, native_sessions = set(), set(), set(), set()
     contract = None
     billed = []
-    for name, rep, client in planned:
+    stop = None
+    if (root / "stop.json").is_file():
+        marker = read(root / "stop.json")
+        if marker["planned"] != len(planned):
+            raise ValueError("wrong stopped schedule")
+        paths = [
+            turn_paths(root / f"{name}-{rep}-{client}") for name, rep, client in planned
+        ]
+        stop = stop_receipt(
+            paths,
+            marker["completed"],
+            root / "ledger.jsonl",
+            meta["campaign"]["usd_cap"],
+        )
+    for position, (name, rep, client) in enumerate(planned):
         attempt = root / f"{name}-{rep}-{client}"
         meter = attempt / "meter"
+        if stop and position >= stop["completed"]:
+            missing.append(attempt.name)
+            continue
         if (
             not (attempt / "result.json").is_file()
             or not (meter / "manifest.json").is_file()
@@ -207,6 +232,7 @@ def collect(root, folder=None):
         "planned": len(planned),
         "recorded": len(rows),
         "missing": missing,
+        **({"stop": stop} if stop else {}),
         "contract": contract,
         "clients": clients,
         "metering_complete": complete,

@@ -31,10 +31,10 @@ from verifier_evidence import verifier_evidence
 sys.path.insert(0, str(HERE / "src"))
 sys.path.insert(0, str(HERE.parent / "orchestral-coding-eval" / "agents"))
 
-from meter import PRICES, Meter, digest, quote
+from meter import PRICES, Meter, digest, quote, reservation
 from native import provider_key
 from native_evidence import final_text, ledger_check
-from score import add_tokens, read_lines, usage_summary
+from score import add_tokens, read_lines, stop_receipt, usage_summary
 
 from terminal_probe import serving
 
@@ -302,6 +302,26 @@ def reconcile(folder, meta, key, count):
     }
 
 
+def stop_campaign(root, meta, key, completed, reason):
+    paths = [
+        [root / identify(meta, key, i)[0] / "meter.jsonl"]
+        for i in range(len(meta["order"]))
+    ]
+    write(
+        root / "stop.json",
+        {
+            "reason": reason,
+            "stop": stop_receipt(
+                paths, completed, root / "ledger.jsonl", meta["usd_cap"]
+            ),
+            "missing": meta["order"][completed:],
+            "metering_complete": False,
+            "estimated_usd": None,
+        },
+    )
+    raise SystemExit("campaign stopped: " + reason)
+
+
 def run(args):
     key = args.sha256
     meta = read_plan(args.plan, key)
@@ -321,6 +341,7 @@ def run(args):
     write(root / "plan.json", meta)
     stop = time.monotonic() + meta["wall_seconds"]
     write(root / "start.json", {"sha256": key, "time": time.time()})
+    spent = 0.0
     for index, (slot, _, _) in enumerate(meta["order"]):
         job, task, _ = identify(meta, key, index)
         timeout = (
@@ -331,7 +352,17 @@ def run(args):
             + 240
         )
         if time.monotonic() + timeout > stop:
-            raise TimeoutError("insufficient remaining time for original task budgets")
+            stop_campaign(
+                root,
+                meta,
+                key,
+                index,
+                "insufficient remaining time for original task budgets",
+            )
+        if spent + reservation(MODEL, OUTPUT) > meta["usd_cap"]:
+            stop_campaign(
+                root, meta, key, index, "insufficient budget for first request"
+            )
         trial = root / job
         trial.mkdir()
         with serving(
@@ -356,7 +387,10 @@ def run(args):
                 timeout,
             )
         write(trial / "result.json", result)
+        if meter.exhausted:
+            stop_campaign(root, meta, key, index, "campaign budget exhausted")
         summary = reconcile(root, meta, key, index + 1)
+        spent = summary["estimated_usd"]
         write(trial / "checked.json", summary["trials"][-1])
         print(index + 1, job, summary["requests"], summary["estimated_usd"], flush=True)
     write(root / "summary.json", summary)

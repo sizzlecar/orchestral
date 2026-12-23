@@ -36,6 +36,12 @@ def quote(model, usage):
     return sum(q * p for q, p in zip(quantities, PRICES[model])) / 1_000_000
 
 
+def reservation(model, max_output):
+    # Conservative ceiling within the standard pricing tier.
+    price = PRICES[model]
+    return (272000 * price[2] + max_output * price[3]) / 1e6
+
+
 def reserve(path, key, amount, cap):
     # Serial clients share one ledger. An interrupted request retains its reservation.
     with path.open("a+") as ledger:
@@ -113,6 +119,7 @@ class Meter(http.server.ThreadingHTTPServer):
         self.prompts = prompts
         self.rows = []
         self.milestones = None
+        self.exhausted = False
         self.lock = threading.Lock()
         self.closing = threading.Event()
         super().__init__(("127.0.0.1", port), Handler)
@@ -250,13 +257,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     # Keep inference and budget handling unchanged.
                     row["progress"] = {"error": type(exc).__name__}
             row["progress_ns"] = time.monotonic_ns() - started
-        # Conservative estimate within the standard pricing tier. This is an
-        # admission limit, not a provider-side billing guarantee.
-        price = PRICES[server.model]
-        bound = (272000 * price[2] + server.max_output * price[3]) / 1e6
+        bound = reservation(server.model, server.max_output)
         if server.closing.is_set():
             return self.reject(row, "turn closed")
-        if not reserve(server.ledger, row["id"], bound, server.cap):
+        # A late stream settlement cannot reopen a campaign after a denial.
+        with server.lock:
+            if not server.exhausted:
+                server.exhausted = not reserve(
+                    server.ledger, row["id"], bound, server.cap
+                )
+            denied = server.exhausted
+        if denied:
             return self.reject(row, "campaign cap")
         row["reserved_usd"] = bound
         append(

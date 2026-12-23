@@ -30,6 +30,31 @@ class ReceiptTest(unittest.TestCase):
         self.assertFalse(result["metering_complete"])
         self.assertIsNone(result["estimated_usd"])
 
+    def test_budget_stop_during_turn_is_missing_and_cannot_be_scored(self):
+        self.plan["campaign"] = {"usd_cap": 0.01}
+        (self.root / "plan.json").write_text(json.dumps(self.plan))
+        (self.root / "stop.json").write_text(
+            json.dumps({"completed": 0, "planned": 3, "reason": "budget exhausted"})
+        )
+        attempt = self.root / "D05-1-orch"
+        meter = attempt / "meter"
+        meter.mkdir(parents=True)
+        (attempt / "result.json").write_text("{}")
+        (meter / "manifest.json").write_text("{}")
+        (meter / "turn-1.jsonl").write_text(
+            json.dumps({"rejected": "campaign cap", "index": 1})
+        )
+        result = collect(self.root)
+        self.assertEqual(result["recorded"], 0)
+        self.assertEqual(len(result["missing"]), 3)
+        self.assertEqual(result["stop"]["denied"], 1)
+        self.assertIsNone(result["estimated_usd"])
+        self.assertFalse(result["metering_complete"])
+        (self.root / "D05-1-pi/meter").mkdir(parents=True)
+        (self.root / "D05-1-pi/meter/turn-1.jsonl").write_text("{}")
+        with self.assertRaises(ValueError):
+            collect(self.root)
+
     def test_dropping_a_peer_or_changing_limits_invalidates_plan(self):
         self.plan["order"].pop()
         with self.assertRaisesRegex(ValueError, "schedule"):

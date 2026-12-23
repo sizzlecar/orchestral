@@ -86,6 +86,15 @@ class CampaignTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             reconcile(self.ledger, [self.row], 0.1)
 
+    def test_insufficient_reservation_stops_before_preparing_a_client(self):
+        stage = Campaign(self.files, 9000)
+        stage.spent = 0.065
+        with self.assertRaisesRegex(Stop, "budget"):
+            stage.admit(1800, 1, 3)
+        with self.assertRaisesRegex(Stop, "budget"):
+            stage.before(self.settings, 600, 1)
+        self.assertFalse(self.ledger.exists())
+
     def test_missing_receipt_or_extra_reservation_stops_before_next_turn(self):
         stage = Campaign(self.files, 3600)
         self.emit()

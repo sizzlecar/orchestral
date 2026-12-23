@@ -5,6 +5,7 @@ import json
 import math
 import time
 
+from meter import reservation
 from native import CLIENTS
 from native_evidence import ledger_check
 from score import read_lines
@@ -60,23 +61,22 @@ class Campaign:
         current = time.monotonic() if now is None else now
         if current + (seconds + DRAIN) * turns * clients > self.deadline:
             raise Stop("insufficient time remaining")
+        if self.spent + reservation(self.model, 4096) > self.cap:
+            raise Stop("insufficient budget for first request")
 
     def before(self, settings, seconds, turns):
         self.admit(seconds, turns, 1)
         if digest(settings) != self.paths[settings]:
             raise Stop("settings changed")
-        if self.spent >= self.cap:
-            raise Stop("budget exhausted")
 
     def settle(self, meter, turn):
         path = meter / f"turn-{turn}.jsonl"
         try:
             receipt = json.loads(path.with_suffix(".cleanup").read_text())
-            if (
-                receipt["metering_complete"] is not True
-                or receipt["campaign_exhausted"] is not False
-            ):
-                raise Stop("incomplete metering or exhausted budget")
+            if receipt["campaign_exhausted"] is not False:
+                raise Stop("campaign budget exhausted")
+            if receipt["metering_complete"] is not True:
+                raise Stop("incomplete metering")
             calls = sorted(read_lines(path), key=lambda r: r["index"])
             paid = [r for r in calls if "reserved_usd" in r]
             if not paid:
