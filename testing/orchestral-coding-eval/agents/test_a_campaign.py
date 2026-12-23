@@ -5,6 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import a_campaign
 from a_campaign import CLIENTS, MODEL, design, run, sha
 
 
@@ -47,6 +48,31 @@ class ACampaignTest(unittest.TestCase):
             (len(full["order"]), full["turns"], full["max_requests"]), (300, 330, 3960)
         )
         self.assertEqual(full["wall_seconds"], 36 * 3600)
+
+    def test_locations_cannot_replace_the_official_stage_or_reuse_its_catalog(self):
+        alternate = a_campaign.HERE.parent / "development/search-locations.json"
+        with self.assertRaisesRegex(ValueError, "wrong catalog"):
+            design(self.runner, self.current, self.old, locations=True)
+        digest = sha(alternate)
+        self.assertEqual(digest, a_campaign.LOCATION_CATALOG)
+        stage = json.loads(a_campaign.CATALOG.read_text())["tasks"]
+        faults = json.loads(alternate.read_text())["tasks"]
+        self.assertEqual([faults[0], faults[3]], [stage[3], stage[6]])
+        self.assertTrue(
+            {t["id"] for t in faults[1:3]}.isdisjoint({t["id"] for t in stage})
+        )
+        with (
+            patch.object(a_campaign, "CATALOG", alternate),
+            patch.object(a_campaign, "SUITE", a_campaign.SUITES[digest]),
+        ):
+            with self.assertRaisesRegex(ValueError, "wrong catalog"):
+                design(self.runner, self.current, None)
+            with self.assertRaisesRegex(ValueError, "separate"):
+                design(self.runner, self.current, None, locations=True)
+            plan = design(self.runner, self.current, self.old, locations=True)
+            self.assertEqual(plan["transfer"], [x["id"] for x in faults[1:3]])
+            self.assertEqual((len(plan["order"]), plan["max_requests"]), (80, 960))
+            self.assertEqual(len(set(map(tuple, plan["order"]))), 80)
 
     def test_no_calls_after_drift_or_on_reusing_a_ledger(self):
         plan = design(self.runner, self.current, self.old)

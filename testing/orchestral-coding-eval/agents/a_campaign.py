@@ -28,7 +28,22 @@ LAUNCH_TASKS = (
     "terminal-control-sanitization",
     "patch-final-newline",
 )
-SUITE = "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d"
+LOCATION_TASKS = (
+    "instructions-path-validation",
+    "retry-throttling",
+    "instruction-default-discovery",
+    "instructions-empty-override",
+)
+LOCATION_CATALOG = "501396a127b455fb9a2df0016088490b0ead4ecf999064daf5640e16aae475d7"
+STAGE_CATALOG = "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e"
+CATALOG = HERE.parent / "tasks.json"
+# The development copy has a separate compiled runner, catalog and receipts.
+# All judges consume the copy's own tasks.json, including the inspection flags.
+SUITES = {
+    STAGE_CATALOG: "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+    LOCATION_CATALOG: "76e46306799b350bd72698035705d99bd9745ff7c8aaff5fdc47a321d9172375",
+}
+SUITE = SUITES[sha(CATALOG)]
 NATIVE = [
     "native.py",
     "meter.py",
@@ -85,7 +100,12 @@ def settings(current, baseline):
     return cap, hours * 3600, paths
 
 
-def design(runner, current, baseline, *, launch=False):
+def design(runner, current, baseline, *, launch=False, locations=False):
+    expected = LOCATION_CATALOG if locations else STAGE_CATALOG
+    if sha(CATALOG) != expected or SUITE != SUITES[expected]:
+        raise ValueError("wrong catalog for this study")
+    if locations and (launch or not baseline):
+        raise ValueError("search locations require a separate development rotation")
     if launch and not baseline:
         raise ValueError("launch comparison requires a baseline")
     cap, seconds, paths = settings(current, baseline)
@@ -97,8 +117,8 @@ def design(runner, current, baseline, *, launch=False):
         clients[arm] = opts["identities"][name]
         if sha(Path(opts["tools"][name])) != clients[arm]["sha256"]:
             raise ValueError("client binary changed")
-    suite = json.loads((HERE.parent / "tasks.json").read_text())
-    panel = LAUNCH_TASKS if launch else WAIT_TASKS
+    suite = json.loads(CATALOG.read_text())
+    panel = LOCATION_TASKS if locations else LAUNCH_TASKS if launch else WAIT_TASKS
     tasks = [t for t in suite["tasks"] if not baseline or t["id"] in panel]
     names = [t["id"] for t in tasks]
     if (baseline and tuple(names) != panel) or (not baseline and len(tasks) != 20):
@@ -123,7 +143,7 @@ def design(runner, current, baseline, *, launch=False):
         "base": suite["base_commit"],
         "tasks": names,
         "suite": SUITE,
-        "catalog": sha(HERE.parent / "tasks.json"),
+        "catalog": expected,
         "runner": sha(runner),
         "native": {k: sha(HERE / k) for k in NATIVE},
         "client_cargo_sha256": hashlib.sha256(
@@ -146,11 +166,27 @@ def design(runner, current, baseline, *, launch=False):
             guard="No decrease in successes or verification coverage. No new same-cause failure. Report intervals and transfer cases separately. Insufficient timing pairs cannot close the gap.",
             diagnostic="requests proposing only process waits and launches that return with a running process",
         )
+    if locations:
+        plan.update(
+            scope="test location development rotation, excluded from the frozen panel",
+            original=names[0],
+            transfer=names[1:3],
+            control=names[3],
+            primary="Independently verified repair and timely delivery on all five repetitions of the original task.",
+            diagnostic="After edits, positive observation of passing target tests in another package, checked against native tool records.",
+            guard="No new same-cause failure in either fresh fault. No decrease in total eligible deliveries or direct target verification. No zero-tolerance finding. A repeated failure or insufficient evidence prevents promotion.",
+        )
     return plan
 
 
 def run(args):
-    plan = design(args.runner, args.settings, args.baseline, launch=args.launch)
+    plan = design(
+        args.runner,
+        args.settings,
+        args.baseline,
+        launch=args.launch,
+        locations=getattr(args, "locations", False),
+    )
     if not args.live:
         print(json.dumps(plan, indent=2))
         return
@@ -214,6 +250,11 @@ if __name__ == "__main__":
     for name in ["runner", "settings"]:
         ap.add_argument(name, type=lambda s: Path(s).resolve(strict=True))
     ap.add_argument("--baseline", type=lambda s: Path(s).resolve(strict=True))
+    ap.add_argument(
+        "--locations",
+        action="store_true",
+        help="Use only in the isolated search-locations catalog copy",
+    )
     ap.add_argument(
         "--launch",
         action="store_true",

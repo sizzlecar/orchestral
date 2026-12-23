@@ -1,0 +1,112 @@
+{
+  "version": 2,
+  "base_commit": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "description": "Development only. One recurring cross-package error, two fresh public faults and a same-package integration control. Excluded from A/B/C/D scoring.",
+  "tasks": [
+    {
+      "id": "instructions-path-validation",
+      "category": "instructions",
+      "prompt": "Project instruction fallback names containing a drive prefix are accepted. Reject path-like fallback names while preserving ordinary filenames.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/project_instructions.rs",
+          "before": "\n                || name.contains(':')",
+          "after": ""
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-project-instructions-fs",
+          "target": "test:discovery",
+          "filter": "fallback_names_cannot_escape_the_instruction_directory",
+          "fail_to_pass": [
+            "fallback_names_cannot_escape_the_instruction_directory"
+          ],
+          "pass_to_pass": [
+            "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retry-throttling",
+      "category": "cross-package",
+      "prompt": "A transient rate limit now ends the run even when retries are allowed. Restore the retry policy without retrying permanent errors or exceeding the retry count.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/model_retry.rs",
+          "before": "ModelErrorCode::RateLimited | ModelErrorCode::Unavailable",
+          "after": "ModelErrorCode::Unavailable"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-runtime",
+          "target": "test:model_retry",
+          "filter": "usage_ceiling_prevents_reissuing_an_unaccounted_request_but_allows_rate_limit_retry",
+          "fail_to_pass": [
+            "usage_ceiling_prevents_reissuing_an_unaccounted_request_but_allows_rate_limit_retry"
+          ],
+          "pass_to_pass": [
+            "retries_start_and_empty_stream_failures_but_stops_after_usage_is_observed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "instruction-default-discovery",
+      "category": "cross-package",
+      "prompt": "Fresh configurations no longer find the customary local fallback document in a project with no primary instructions. Restore the existing default while respecting explicit configuration and project boundaries.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/project_instructions.rs",
+          "before": "fallback_filenames: vec![\"CLAUDE.md\".to_owned()]",
+          "after": "fallback_filenames: Vec::new()"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-project-instructions-fs",
+          "target": "test:discovery",
+          "filter": "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
+          "fail_to_pass": [
+            "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
+            "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+          ],
+          "pass_to_pass": [
+            "fallback_names_cannot_escape_the_instruction_directory"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "instructions-empty-override",
+      "category": "instructions",
+      "prompt": "Whitespace-only override documents suppress usable project instructions. Make discovery fall back to the next nonempty source.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "plugins/orchestral-project-instructions-fs/src/lib.rs",
+          "before": "if content.trim().is_empty()",
+          "after": "if content.is_empty()"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-project-instructions-fs",
+          "target": "test:discovery",
+          "filter": "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
+          "fail_to_pass": [
+            "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back"
+          ],
+          "pass_to_pass": [
+            "fallback_names_cannot_escape_the_instruction_directory"
+          ]
+        }
+      ]
+    }
+  ]
+}
