@@ -4,10 +4,15 @@ fn tool(id: &'static str, name: &'static str, args: Value) -> FixtureHttpHandler
     Box::new(move |_| openai_tool_response(id, name, args.clone()))
 }
 
-fn verify(
+fn verify(workspace: &TestWorkspace, check: &str, steps: Vec<FixtureHttpHandler>) -> ProcessOutput {
+    verify_and_inspect(workspace, check, steps, |_| {})
+}
+
+fn verify_and_inspect(
     workspace: &TestWorkspace,
     check: &str,
     mut steps: Vec<FixtureHttpHandler>,
+    inspect: impl FnOnce(&Value),
 ) -> ProcessOutput {
     steps.push(Box::new(|_| openai_text_response("All tests passed.")));
     let expected = steps.len();
@@ -23,7 +28,13 @@ fn verify(
         .as_str()
         .unwrap()
         .contains(check));
+    inspect(&requests.last().unwrap().body);
     output
+}
+
+fn assert_last_exit_zero(request: &Value) {
+    let results = model_tool_result_envelopes(request);
+    assert_completed_exec_result(&results.last().unwrap()["result"]);
 }
 
 fn assert_incomplete(output: &ProcessOutput, code: &str) {
@@ -109,6 +120,70 @@ fn verification_requires_an_exact_command_in_the_workspace_after_changes() {
     );
     assert_incomplete(&result, "verification_stale");
     assert!(ws.path("after").exists());
+}
+
+#[test]
+fn verification_requires_noninteractive_stdin_even_with_a_zero_exit() {
+    let _guard = local_e2e_guard();
+    for stdin_open in [true, false] {
+        let ws = TestWorkspace::new("verification-stdin");
+        let output = verify_and_inspect(
+            &ws,
+            "true",
+            vec![tool(
+                "check",
+                "exec_command",
+                json!({"cmd":"true", "tty":false, "stdin_open":stdin_open, "wait_mode":"completion"}),
+            )],
+            assert_last_exit_zero,
+        );
+        if stdin_open {
+            assert_incomplete(&output, "verification_missing");
+            assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
+        } else {
+            assert!(output.status.success(), "{}", output.stderr_text());
+        }
+    }
+}
+
+#[test]
+fn successful_poll_cannot_verify_a_write_after_launch() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("verification-after-launch");
+    let check = "while [ ! -f updated ]; do sleep 0.05; done";
+    let output = verify_and_inspect(
+        &ws,
+        check,
+        vec![
+            tool(
+                "check",
+                "exec_command",
+                json!({"cmd":check, "yield_time_ms":50}),
+            ),
+            Box::new(|request| {
+                let results = model_tool_result_envelopes(&request.body);
+                assert_eq!(results[0]["result"]["alive"], true);
+                openai_tool_response(
+                    "write",
+                    "file_write",
+                    json!({"path":"updated","mode":"create","content":"changed"}),
+                )
+            }),
+            Box::new(|request| {
+                let results = model_tool_result_envelopes(&request.body);
+                let id = results[0]["result"]["session_id"].as_u64().unwrap();
+                openai_tool_response(
+                    "poll",
+                    "write_stdin",
+                    json!({"session_id":id,"chars":"","wait_mode":"completion","yield_time_ms":3000}),
+                )
+            }),
+        ],
+        assert_last_exit_zero,
+    );
+    assert_incomplete(&output, "verification_stale");
+    assert_eq!(fs::read_to_string(ws.path("updated")).unwrap(), "changed");
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
 }
 
 #[test]
