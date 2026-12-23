@@ -1,0 +1,198 @@
+{
+  "scope": "Frozen public Orch calls, including materialized artifacts. Wide means at least eight distinct returned paths. Compare paths to the final recorded delta, including new and deleted files. A line positions only before the first dedicated edit batch, zero-based originals with adjacent lines for insertions. Context-only excludes other search hits, not reads. UTF-8 text bytes exclude separators. No claim that lines were necessary, used or replaceable.",
+  "projection": "6b27bc19f4dc8ec58d821bed964bca49fe89d969f07495113764f741823811db",
+  "test": "1873907c7dbc26bb5e796e7bf76420df8b587c9373bb7f22483a0a7923b7c93b",
+  "driver": "88d27f3fc95542798eaa442af38716d79d86395a5f0da7164886f6f33c2a8fbe",
+  "source": "9b76c55be91fc84f1434b8924e999eefda9765c972f15219a621910aaa26d0f5",
+  "sessions": "866b43006a7b8de239e112d4221d6a7c0d5e3b17db530d3179edbf07166c657b",
+  "a_index": "f700150f1df3bde581b4cefdc15be5e23c3d96c78dcf2db3feccbc76e65dd546",
+  "d_index": "61267a34c3c2cfc5fd9f983a2d67d7ea4b0a753157bd7008f8b48b3445ba425f",
+  "panel": "4a01d0999266757b56870a7829cfb96f5e68cd6a70251ef3eaae7fa0e791f7e9",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "totals": {
+    "A": {
+      "attempts": {
+        "total": 100,
+        "turns": 110,
+        "with_changes": 100,
+        "edited_lines": 190,
+        "direct_lines": 20,
+        "context_only_lines": 7,
+        "direct_attempts": 18,
+        "context_only_attempts": 6
+      },
+      "all": {
+        "pages": 61,
+        "payload_bytes": 269283,
+        "hits": 1188,
+        "paths": 193,
+        "changed_paths": 57,
+        "contains_changed_path": 54,
+        "context_bytes": 140196,
+        "line_instances": 5329,
+        "preview_bytes": 67022,
+        "duplicate_bytes": 50905
+      },
+      "pre_edit": {
+        "pages": 57,
+        "payload_bytes": 257902,
+        "hits": 1097,
+        "paths": 169,
+        "changed_paths": 53,
+        "contains_changed_path": 51,
+        "context_bytes": 138075,
+        "line_instances": 5174,
+        "preview_bytes": 61974,
+        "duplicate_bytes": 50705
+      },
+      "wide": {
+        "pages": 5,
+        "payload_bytes": 59248,
+        "hits": 323,
+        "paths": 66,
+        "changed_paths": 7,
+        "contains_changed_path": 5,
+        "context_bytes": 25827,
+        "line_instances": 1010,
+        "preview_bytes": 19110,
+        "duplicate_bytes": 11084
+      },
+      "wide_with_context": {
+        "pages": 3,
+        "payload_bytes": 44985,
+        "hits": 172,
+        "paths": 37,
+        "changed_paths": 4,
+        "contains_changed_path": 3,
+        "context_bytes": 25827,
+        "line_instances": 859,
+        "preview_bytes": 9946,
+        "duplicate_bytes": 11084
+      },
+      "wide_inline_with_context": {
+        "pages": 3,
+        "payload_bytes": 44985,
+        "hits": 172,
+        "paths": 37,
+        "changed_paths": 4,
+        "contains_changed_path": 3,
+        "context_bytes": 25827,
+        "line_instances": 859,
+        "preview_bytes": 9946,
+        "duplicate_bytes": 11084
+      },
+      "wide_with_context_in_changed_attempts": {
+        "pages": 3,
+        "payload_bytes": 44985,
+        "hits": 172,
+        "paths": 37,
+        "changed_paths": 4,
+        "contains_changed_path": 3,
+        "context_bytes": 25827,
+        "line_instances": 859,
+        "preview_bytes": 9946,
+        "duplicate_bytes": 11084
+      }
+    },
+    "D": {
+      "attempts": {
+        "total": 100,
+        "turns": 129,
+        "with_changes": 70,
+        "errors": 5
+      },
+      "all": {
+        "pages": 464,
+        "payload_bytes": 2415453,
+        "hits": 14603,
+        "paths": 2889,
+        "changed_paths": 118,
+        "contains_changed_path": 85,
+        "context_bytes": 718134,
+        "line_instances": 32909,
+        "preview_bytes": 896015,
+        "duplicate_bytes": 136852
+      },
+      "wide": {
+        "pages": 133,
+        "payload_bytes": 1700089,
+        "hits": 10729,
+        "paths": 2216,
+        "changed_paths": 40,
+        "contains_changed_path": 22,
+        "context_bytes": 432666,
+        "line_instances": 21513,
+        "preview_bytes": 666675,
+        "duplicate_bytes": 65733
+      },
+      "wide_with_context": {
+        "pages": 44,
+        "payload_bytes": 971652,
+        "hits": 3297,
+        "paths": 702,
+        "changed_paths": 14,
+        "contains_changed_path": 6,
+        "context_bytes": 432666,
+        "line_instances": 14081,
+        "preview_bytes": 200441,
+        "duplicate_bytes": 65733
+      },
+      "wide_inline_with_context": {
+        "pages": 38,
+        "payload_bytes": 601544,
+        "hits": 2349,
+        "paths": 557,
+        "changed_paths": 12,
+        "contains_changed_path": 5,
+        "context_bytes": 325468,
+        "line_instances": 10490,
+        "preview_bytes": 145304,
+        "duplicate_bytes": 47422
+      },
+      "pre_edit": {
+        "pages": 412,
+        "payload_bytes": 2308502,
+        "hits": 14109,
+        "paths": 2771,
+        "changed_paths": 73,
+        "contains_changed_path": 51,
+        "context_bytes": 672821,
+        "line_instances": 31255,
+        "preview_bytes": 863906,
+        "duplicate_bytes": 125320
+      },
+      "stored": {
+        "pages": 6,
+        "payload_bytes": 370108,
+        "hits": 948,
+        "paths": 145,
+        "changed_paths": 2,
+        "contains_changed_path": 1,
+        "context_bytes": 107198,
+        "line_instances": 3591,
+        "preview_bytes": 55137,
+        "duplicate_bytes": 18311
+      },
+      "wide_with_context_in_changed_attempts": {
+        "pages": 12,
+        "payload_bytes": 259299,
+        "hits": 957,
+        "paths": 223,
+        "changed_paths": 14,
+        "contains_changed_path": 6,
+        "context_bytes": 118127,
+        "line_instances": 3810,
+        "preview_bytes": 64245,
+        "duplicate_bytes": 15730
+      },
+      "preview_replay": {
+        "pages": 6,
+        "files": 145,
+        "old_paths": 5,
+        "new_locations": 43,
+        "old_chars": 3432,
+        "new_chars": 2973
+      }
+    }
+  }
+}

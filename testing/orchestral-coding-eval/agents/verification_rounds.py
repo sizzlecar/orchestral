@@ -12,6 +12,29 @@ from response_rounds import matched, read
 from score import calls_in_order, collect
 
 
+def after_target(rounds, tests, verified):
+    """Charge the next request once, even when two checks finish together."""
+    if verified is None:
+        return None
+    batch = rounds[verified - 1][2]
+    exiting = [test for test in tests if test.end == verified]
+    result = {
+        "tool_results": len(batch),
+        "test_commands": len(exiting),
+        "named_passes": sorted(len(passing_tests(t.stdout)) for t in exiting),
+        "next_uncached": None,
+    }
+    if verified < len(rounds):
+        usage = rounds[verified][1].get("usage")
+        if usage is not None:
+            total = usage["input_tokens"]
+            cached = usage["input_tokens_details"]["cached_tokens"]
+            if not 0 <= cached <= total:
+                raise ValueError("invalid cache usage")
+            result["next_uncached"] = total - cached
+    return result
+
+
 def audit(actions, records, targets, packages):
     # Provider turns delimit causal batches even when local tools ran sequentially.
     rounds = list(matched(records, actions))
@@ -61,6 +84,7 @@ def audit(actions, records, targets, packages):
             c.command in whole and c.exit_code not in (0, None) for c in first_tests
         ),
         "target_at": verified,
+        "verification_batch": after_target(rounds, tests, verified),
         "subsequent_tool_batches": sum(
             bool(actions) for _, _, actions in rounds[verified:]
         )

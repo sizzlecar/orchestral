@@ -130,11 +130,13 @@ def pages(opts):
 
 
 def replay(observations):
+    return replay_inputs([fixture(page) for _, _, page in observations])
+
+
+def replay_inputs(inputs):
     with tempfile.TemporaryDirectory(prefix="search-lines-") as tmp:
         root = Path(tmp)
-        (root / "input.json").write_bytes(
-            wire([fixture(page) for _, _, page in observations])
-        )
+        (root / "input.json").write_bytes(wire(inputs))
         proc = subprocess.run(
             [
                 "cargo",

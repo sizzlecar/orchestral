@@ -16,6 +16,28 @@ def command(at, **overrides):
 
 
 class VerificationRounds(unittest.TestCase):
+    def test_verification_cost_counts_next_request_once_not_every_test(self):
+        actions = [self.edit, command(2), command(2)]
+        rows = [step("file_edit"), step("exec_command", "exec_command"), step()]
+        measurement = self.inspect(actions, rows)["verification_batch"]
+        self.assertIsNone(measurement["next_uncached"])
+        rows[-1]["usage"] = {
+            "input_tokens": 1500,
+            "input_tokens_details": {"cached_tokens": 700},
+        }
+        self.assertEqual(
+            self.inspect(actions, rows)["verification_batch"],
+            {
+                "tool_results": 2,
+                "test_commands": 2,
+                "named_passes": [1, 1],
+                "next_uncached": 800,
+            },
+        )
+        rows[-1]["usage"]["input_tokens"] = 699
+        with self.assertRaises(ValueError):
+            self.inspect(actions, rows)
+
     def setUp(self):
         self.edit = Action("file_edit", {}, 1, 1, {}, False)
 
@@ -45,6 +67,8 @@ class VerificationRounds(unittest.TestCase):
         ]
         rows = [step(a.tool) for a in actions] + [{"rejected": "request cap"}]
         result = self.inspect(actions, rows)
+        self.assertEqual(result["verification_batch"]["named_passes"], [1])
+        self.assertEqual(result["verification_batch"]["tool_results"], 1)
         self.assertEqual(
             (result["target_at"], result["subsequent_tool_batches"]), (3, 1)
         )
