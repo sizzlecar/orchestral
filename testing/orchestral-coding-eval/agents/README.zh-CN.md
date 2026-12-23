@@ -113,6 +113,8 @@ for task in D{01..20}; do d+=(--task "$task"); done
 
 每轮重启原生客户端，沿用同一会话，单独保存当轮提示、进程证据、工作区初始摘要、变更文件和元数据变化。脚本检查提交、暂存、用户笔记和只读任务的最终差异。时间戳变化可帮助定位撤销过的写入，仍需检查工具轨迹。用量缺失会停止后续调用。即使 CLI 正常退出，结果仍是 `pending_review`，没有分数。
 
+对于[本机 B 组指令核验中断](../reports/2026-12-23-b-observer.json)，用 `observer_continuation.py STOPPED_ROOT ORIGINAL_PLAN STAGE_A NEW_REG` 生成一次性补充登记。只接受一条未收尾的 OpenCode 记录，原生输入和该轮每个请求的摘要均须与精确转义形式一致。检查每条队列的前缀、原账本和请求启动记录。在新目录复制原设置文件，使用 `parallel_exercises.py NEW_ROOT NEW_REG/plan.json STAGE_A NEW_SETTINGS --holdout PRIVATE_DIR --resume STOPPED_ROOT ORIGINAL_PLAN` 输出新布局，核对登记后传入 `--live LAYOUT`。原登记和原目录只读。后续对账及独立验收使用新登记。作废部分不进入得分账本，仍按原时限、请求和费用上限扣减。
+
 `holdout_checks.py PRIVATE_DIR ATTEMPT_DIR` 在另一个干净副本重放 B 组的文件变化，验证文件摘要并拒绝路径越界、符号链接和不支持的文件变更。修复题用评测侧测试和逐用例 XML 结果，功能题用封存的独立探针。当前重放器仅支持普通文件新增和修改，其他变更需要单独核实。行为检查结果写入 `behavior.json`，分数仍由完整交付与约束证据决定。D 组使用[逐项复核指南](../practice/README.zh-CN.md)。
 
 正式 B 自建组完成后，用同一份原始登记文件整批重验。下例中 `b_run` 指向保存 `plan.json` 和 240 次尝试的运行目录。
