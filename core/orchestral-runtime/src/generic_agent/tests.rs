@@ -603,13 +603,14 @@ mod context_planning_tests {
             description: "Read".into(),
             input_schema: serde_json::json!({"type": "object"}),
         }];
-        let regular = RoundTools::new(&provider.inner, &request, &tools, 1, None);
-        assert_eq!(regular.definitions, tools);
+        let regular = RoundTools::new(&provider.inner, &request, &tools, 1, 0, None);
+        assert_eq!(regular.definitions.as_ref(), tools);
         let mode = RoundTools::new(
             &provider.inner,
             &request,
             &tools,
             3,
+            1,
             Some(Redraft::after("short")),
         );
         let model = mode.request(
@@ -625,7 +626,7 @@ mod context_planning_tests {
         let projection = project_model_context(
             &provider.inner,
             &request,
-            mode.definitions,
+            &mode.definitions,
             None,
             Some(input.clone()),
             None,
@@ -669,6 +670,65 @@ mod context_planning_tests {
             Err(ModelError::protocol(
                 "stop after recording the model request",
             ))
+        }
+    }
+
+    #[tokio::test]
+    async fn model_tools_respect_the_tighter_call_budget_and_workflow_minimum() {
+        for (host, run) in [(2, 5), (5, 2)] {
+            let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+            config.continuation.max_tool_calls = Some(host);
+            let provider = InternalGenericAgentProvider::new_with_session_journal(
+                Arc::new(TailBackend::default()),
+                config,
+                Arc::new(InMemoryAgentSessionJournalStore::default()),
+                Arc::new(PlanningMeter { estimate: 900 }),
+            )
+            .unwrap();
+            let req = request(
+                &provider,
+                RunLimits {
+                    max_tool_calls: Some(run),
+                    ..RunLimits::default()
+                },
+            );
+            let defs = [
+                ModelToolDefinition {
+                    name: "inspect".to_owned(),
+                    description: "Read".to_owned(),
+                    input_schema: serde_json::json!({"type":"object"}),
+                },
+                workflow_tool_definition(),
+                request_input_definition(),
+                skill_read_definition(),
+            ];
+            let view = |count| RoundTools::new(&provider.inner, &req, &defs, 3, count, None);
+            assert_eq!(view(0).definitions.as_ref(), defs);
+            assert_eq!(
+                view(1).definitions.as_ref(),
+                [defs[0].clone(), defs[2].clone(), defs[3].clone()]
+            );
+            assert_eq!(view(2).definitions.as_ref(), &defs[2..]);
+            let none = RoundTools::new(&provider.inner, &req, &defs[..2], 3, 2, None);
+            assert!(none.definitions.is_empty());
+            assert!(none.final_instruction.unwrap().contains("unverified"));
+            let last = RoundTools::new(
+                &provider.inner,
+                &req,
+                &defs,
+                3,
+                2,
+                Some(Redraft::after("partial")),
+            );
+            let retry = last.request(
+                &req,
+                3,
+                &[ModelMessage::text(ModelRole::User, "question")],
+                None,
+            );
+            assert!(retry.tool_calls_suppressed());
+            retry.validate().unwrap();
+            assert!(last.final_instruction.unwrap().contains("output space"));
         }
     }
 
@@ -766,12 +826,12 @@ mod context_planning_tests {
                 input_schema: serde_json::json!({"type":"object"}),
             }];
             let redraft = Some(Redraft::after("incomplete"));
-            let tools = RoundTools::new(&provider.inner, &req, &definitions, 3, redraft);
+            let tools = RoundTools::new(&provider.inner, &req, &definitions, 3, 1, redraft);
             assert!(tools.definitions.is_empty());
             let projection = project_model_context(
                 &provider.inner,
                 &req,
-                tools.definitions,
+                &tools.definitions,
                 None,
                 None,
                 None,

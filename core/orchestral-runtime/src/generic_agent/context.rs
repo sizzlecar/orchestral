@@ -1,5 +1,6 @@
 use super::*;
 use crate::session_context::observed_prefix::ObservedPrefixAnchor;
+use std::borrow::Cow;
 
 /// A visible-length target, never a change to the provider or Run budget.
 /// The actual text length is observable even when a provider charges for
@@ -19,11 +20,30 @@ impl Redraft {
     }
 }
 
+fn affordable_tools(
+    tools: &[ModelToolDefinition],
+    remaining: Option<u64>,
+) -> Cow<'_, [ModelToolDefinition]> {
+    let Some(left @ 0..=1) = remaining else {
+        return Cow::Borrowed(tools);
+    };
+    // A Workflow needs room for its first action after the outer call.
+    // Input and bound Skill reads do not consume the execution budget.
+    let fits = |tool: &ModelToolDefinition| {
+        !consumes_tool_call(&tool.name) || (left == 1 && tool.name != WORKFLOW_TOOL_NAME)
+    };
+    if tools.iter().all(fits) {
+        Cow::Borrowed(tools)
+    } else {
+        Cow::Owned(tools.iter().filter(|tool| fits(tool)).cloned().collect())
+    }
+}
+
 /// Use the identical definition set for selection, accounting, dispatch
 /// and WAL replay. A constrained Run must not spend its remaining hard
 /// input or cost allowance on optional tool definitions.
 pub(super) struct RoundTools<'a> {
-    pub(super) definitions: &'a [ModelToolDefinition],
+    pub(super) definitions: Cow<'a, [ModelToolDefinition]>,
     pub(super) final_instruction: Option<String>,
     suppressed: bool,
 }
@@ -34,6 +54,7 @@ impl<'a> RoundTools<'a> {
         request: &AgentStartRequest,
         tools: &'a [ModelToolDefinition],
         round: u64,
+        tool_call_count: u64,
         redraft: Option<Redraft>,
     ) -> Self {
         let limits = &request.run.spec.limits;
@@ -54,17 +75,27 @@ impl<'a> RoundTools<'a> {
         } else {
             None
         };
-        let suppressed = final_instruction.is_some()
-            && !tools.is_empty()
+        if final_instruction.is_none() {
+            let remaining = inner
+                .config
+                .continuation
+                .effective_tool_calls(limits.max_tool_calls)
+                .map(|cap| cap.saturating_sub(tool_call_count));
+            let definitions = affordable_tools(tools, remaining);
+            return Self {
+                final_instruction: (!tools.is_empty() && definitions.is_empty()).then(|| {
+                    "No more tools can run within the tool call budget. Answer from the available evidence and identify unfinished work, failed checks and anything unverified.".to_owned()
+                }),
+                definitions,
+                suppressed: false,
+            };
+        }
+        let suppressed = !tools.is_empty()
             && limits.max_input_tokens.is_none()
             && limits.max_cost.is_none()
             && inner.backend.descriptor().supports_tool_suppression();
         Self {
-            definitions: if final_instruction.is_some() && !suppressed {
-                &[]
-            } else {
-                tools
-            },
+            definitions: Cow::Borrowed(if suppressed { tools } else { &[] }),
             final_instruction,
             suppressed,
         }
@@ -81,7 +112,7 @@ impl<'a> RoundTools<'a> {
             request,
             round,
             messages,
-            self.definitions,
+            &self.definitions,
             max_output_tokens,
         );
         if self.suppressed {

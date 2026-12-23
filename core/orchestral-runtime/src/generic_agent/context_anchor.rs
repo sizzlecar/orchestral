@@ -119,11 +119,28 @@ pub(super) async fn replay_started_context(
         _ => {}
     }
     let redraft = redraft_pending(&stored, round);
-    let tools = RoundTools::new(inner, request, tools, round, redraft);
+    // Context retries advance the model round without another committed
+    // boundary. They inherit the last Tool count before this attempt.
+    let tool_call_count = stored
+        .records
+        .iter()
+        .rev()
+        .find_map(|record| match &record.payload {
+            GenericCheckpointEvent::LoopBoundaryCommitted {
+                next_model_round,
+                tool_call_count,
+                ..
+            } if *next_model_round <= round => Some(*tool_call_count),
+            _ => None,
+        })
+        .ok_or_else(|| {
+            SessionContextError::InvalidRequest("missing Tool budget boundary".to_owned())
+        })?;
+    let tools = RoundTools::new(inner, request, tools, round, tool_call_count, redraft);
     let projection = project_model_context(
         inner,
         request,
-        tools.definitions,
+        &tools.definitions,
         skills,
         None,
         Some(trace.through_session_seq),

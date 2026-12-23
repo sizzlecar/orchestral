@@ -924,6 +924,7 @@ struct LongToolLoopModel {
     rounds: AtomicUsize,
     tool_rounds: usize,
     tool_access: Mutex<Vec<bool>>,
+    offered: Mutex<Vec<Vec<String>>>,
 }
 
 struct NonFatalToolModel {
@@ -1579,6 +1580,13 @@ impl ModelBackend for LongToolLoopModel {
             .lock()
             .unwrap()
             .push(!request.tools.is_empty() && !request.tool_calls_suppressed());
+        self.offered.lock().unwrap().push(
+            request
+                .tools
+                .iter()
+                .map(|definition| definition.name.clone())
+                .collect(),
+        );
         let round = self.rounds.fetch_add(1, Ordering::SeqCst);
         let request_id = request.request_id;
         if round < self.tool_rounds {
@@ -8245,6 +8253,7 @@ fn long_tool_loop_controller(
         rounds: AtomicUsize::new(0),
         tool_rounds,
         tool_access: Mutex::new(Vec::new()),
+        offered: Mutex::new(Vec::new()),
     });
     let provider = Arc::new(
         InternalGenericAgentProvider::new_with_tools(
@@ -8363,6 +8372,37 @@ async fn explicit_run_model_step_limit_still_stops_at_the_exact_boundary() {
                 ..
             }
         )));
+}
+
+#[tokio::test]
+async fn spent_tool_budget_removes_execution_but_keeps_input_available() {
+    let (controller, model, tool) = long_tool_loop_controller(2);
+    let mut run = AgentRunEnvelope::new(
+        AGENT_PROTOCOL_V1,
+        AgentSessionId::new("tool-budget-session"),
+        RunId::new("tool-budget-run"),
+        vec![Content::text(
+            "use the available tools and report what was verified",
+        )],
+    )
+    .unwrap();
+    run.spec.limits.max_tool_calls = Some(2);
+    let execution = controller
+        .start(AgentRunEnvelope::seal(run.spec).unwrap())
+        .await
+        .unwrap();
+    let view = controller
+        .wait_for_terminal(&execution.run_id)
+        .await
+        .unwrap();
+    assert_eq!(view.state.status(), AgentRunStatus::Delivered);
+    assert_eq!(tool.calls.load(Ordering::SeqCst), 2);
+    let offered = model.offered.lock().unwrap();
+    assert_eq!(offered.len(), 3);
+    assert_eq!(offered[0], ["echo", "orchestral_request_input"]);
+    assert_eq!(offered[1], offered[0]);
+    assert_eq!(offered[2], ["orchestral_request_input"]);
+    assert_eq!(*model.tool_access.lock().unwrap(), [true, true, true]);
 }
 
 #[tokio::test]

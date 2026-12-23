@@ -737,15 +737,20 @@ async fn capacity_recovery_cannot_bypass_the_run_model_step_limit() {
 
 #[tokio::test]
 async fn committed_capacity_rejection_recovers_after_lost_ack_without_repeating_tools() {
-    recover_lost_capacity_boundary(false).await;
+    recover_lost_capacity_boundary(false, None).await;
 }
 
 #[tokio::test]
 async fn learned_capacity_survives_restart_after_success_before_followup_tool_commit() {
-    recover_lost_capacity_boundary(true).await;
+    recover_lost_capacity_boundary(true, None).await;
 }
 
-async fn recover_lost_capacity_boundary(cut_after_observation: bool) {
+#[tokio::test]
+async fn tool_budget_survives_capacity_retry_and_restart_at_observed_tool() {
+    recover_lost_capacity_boundary(true, Some(2)).await;
+}
+
+async fn recover_lost_capacity_boundary(cut_after_observation: bool, call_budget: Option<u64>) {
     let checkpoints = Arc::new(RejectionAckLostStore {
         cut_after_observation,
         ..Default::default()
@@ -780,7 +785,9 @@ async fn recover_lost_capacity_boundary(cut_after_observation: bool) {
         )
         .unwrap(),
     );
-    let run = run();
+    let mut spec = run().spec;
+    spec.limits.max_tool_calls = call_budget;
+    let run = AgentRunEnvelope::seal(spec).unwrap();
     let run_id = run.spec.run_id.clone();
     first.start(run).await.unwrap();
     let result = tokio::time::timeout(
@@ -849,6 +856,17 @@ async fn recover_lost_capacity_boundary(cut_after_observation: bool) {
         if cut_after_observation { 3 } else { 2 }
     );
     assert_eq!(model.requests.lock().unwrap().len(), 1);
+    let offered_echo = |req: &ModelRequest| req.tools.iter().any(|d| d.name == "echo");
+    assert!(first_model
+        .requests
+        .lock()
+        .unwrap()
+        .iter()
+        .all(offered_echo));
+    assert_eq!(
+        offered_echo(&model.requests.lock().unwrap()[0]),
+        call_budget.is_none()
+    );
     let retained = checkpoints
         .load_run(&run_id)
         .unwrap()

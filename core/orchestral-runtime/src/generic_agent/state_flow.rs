@@ -121,6 +121,10 @@ pub(super) struct ModelDispatchBudget {
     pub(super) max_output_tokens: Option<u64>,
 }
 
+pub(super) fn consumes_tool_call(name: &str) -> bool {
+    !matches!(name, REQUEST_INPUT_TOOL_NAME | SKILL_READ_TOOL_NAME)
+}
+
 pub(super) fn reserve_tool_calls(
     current: u64,
     additional: u64,
