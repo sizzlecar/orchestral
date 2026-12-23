@@ -603,12 +603,13 @@ mod context_planning_tests {
             description: "Read".into(),
             input_schema: serde_json::json!({"type": "object"}),
         }];
-        let regular = RoundTools::new(&provider.inner, &request, &tools, None);
+        let regular = RoundTools::new(&provider.inner, &request, &tools, 1, None);
         assert_eq!(regular.definitions, tools);
         let mode = RoundTools::new(
             &provider.inner,
             &request,
             &tools,
+            3,
             Some(Redraft::after("short")),
         );
         let model = mode.request(
@@ -629,7 +630,7 @@ mod context_planning_tests {
             Some(input.clone()),
             None,
             ModelContextBudget {
-                redraft: Some(Redraft::after("short")),
+                final_instruction: mode.final_instruction.as_deref(),
                 ..ModelContextBudget::default()
             },
         )
@@ -639,34 +640,96 @@ mod context_planning_tests {
         assert_eq!(projection.messages.first().unwrap().role, ModelRole::System);
     }
 
-    #[tokio::test]
-    async fn budgeted_redraft_keeps_the_final_instruction_when_schemas_are_omitted() {
-        struct TailBackend;
-        #[async_trait]
-        impl ModelBackend for TailBackend {
-            fn descriptor(&self) -> ModelDescriptor {
-                ModelDescriptor {
-                    backend_id: "supports-tail".to_owned(),
-                    capabilities: ModelCapabilities {
-                        tool_calls: true,
-                        streaming: true,
-                        max_context_tokens: Some(8192),
-                        ..ModelCapabilities::default()
-                    },
-                    extensions: Default::default(),
-                }
-                .with_tool_suppression()
-            }
+    #[derive(Default)]
+    struct TailBackend(Mutex<Vec<ModelRequest>>);
 
-            async fn start(
-                &self,
-                _: ModelRequest,
-                _: CancellationToken,
-            ) -> Result<ModelStream, ModelError> {
-                panic!("projection cannot dispatch a request")
+    #[async_trait]
+    impl ModelBackend for TailBackend {
+        fn descriptor(&self) -> ModelDescriptor {
+            ModelDescriptor {
+                backend_id: "supports-tail".to_owned(),
+                capabilities: ModelCapabilities {
+                    tool_calls: true,
+                    streaming: true,
+                    max_context_tokens: Some(8192),
+                    ..ModelCapabilities::default()
+                },
+                extensions: Default::default(),
             }
+            .with_tool_suppression()
         }
 
+        async fn start(
+            &self,
+            request: ModelRequest,
+            _: CancellationToken,
+        ) -> Result<ModelStream, ModelError> {
+            request.validate()?;
+            self.0.lock().unwrap().push(request);
+            Err(ModelError::protocol(
+                "stop after recording the model request",
+            ))
+        }
+    }
+
+    #[tokio::test]
+    async fn final_model_step_replays_host_and_run_caps_with_the_original_tool_policy() {
+        for (host, run, capped) in [(1, 3, false), (3, 1, false), (1, 1, true)] {
+            let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+            config.max_context_tokens = 8192;
+            config.reserved_output_tokens = 2048;
+            config.input_requests_enabled = true;
+            config.continuation.max_model_steps = Some(host);
+            let backend = Arc::new(TailBackend::default());
+            let provider = InternalGenericAgentProvider::new_with_session_journal(
+                backend.clone(),
+                config,
+                Arc::new(InMemoryAgentSessionJournalStore::default()),
+                Arc::new(PlanningMeter { estimate: 900 }),
+            )
+            .unwrap();
+            let req = request(
+                &provider,
+                RunLimits {
+                    max_model_steps: Some(run),
+                    max_input_tokens: capped.then_some(4000),
+                    ..RunLimits::default()
+                },
+            );
+            let defs = model_definitions_for_run(&provider.inner, false);
+            assert!(!defs.is_empty());
+            let mut started = provider.start(req.clone()).await.unwrap();
+            tokio::time::timeout(Duration::from_secs(3), async {
+                loop {
+                    let item = started.stream.next().await.unwrap().unwrap();
+                    if matches!(item, AgentProviderStreamItem::Event(draft)
+                        if matches!(draft.payload, AgentEvent::RunFailed { .. }))
+                    {
+                        break;
+                    }
+                }
+            })
+            .await
+            .unwrap();
+            let sent = backend.0.lock().unwrap().clone();
+            assert_eq!(sent.len(), 1);
+            assert_eq!(sent[0].tool_calls_suppressed(), !capped);
+            assert_eq!(sent[0].tools.is_empty(), capped);
+            let last = sent[0].messages.last().unwrap();
+            assert_eq!(last.role, ModelRole::System);
+            assert!(
+                matches!(&last.content[..], [ModelContent::Text { text }] if text.contains("unverified"))
+            );
+            let replayed = replay_started_context(&provider.inner, &req, &defs, None, 1)
+                .await
+                .unwrap();
+            assert_eq!(replayed, sent[0].messages);
+            assert_eq!(backend.0.lock().unwrap().len(), 1);
+        }
+    }
+
+    #[tokio::test]
+    async fn budgeted_redraft_keeps_the_final_instruction_when_schemas_are_omitted() {
         for limits in [
             RunLimits {
                 max_input_tokens: Some(4000),
@@ -687,7 +750,7 @@ mod context_planning_tests {
             config.model_cost_policy =
                 Some(ModelCostPolicy::new("USD", 1_000_000, 1_000_000).unwrap());
             let provider = InternalGenericAgentProvider::new_with_session_journal(
-                Arc::new(TailBackend),
+                Arc::new(TailBackend::default()),
                 config,
                 journal.clone(),
                 Arc::new(PlanningMeter { estimate: 900 }),
@@ -703,7 +766,7 @@ mod context_planning_tests {
                 input_schema: serde_json::json!({"type":"object"}),
             }];
             let redraft = Some(Redraft::after("incomplete"));
-            let tools = RoundTools::new(&provider.inner, &req, &definitions, redraft);
+            let tools = RoundTools::new(&provider.inner, &req, &definitions, 3, redraft);
             assert!(tools.definitions.is_empty());
             let projection = project_model_context(
                 &provider.inner,
@@ -713,7 +776,7 @@ mod context_planning_tests {
                 None,
                 None,
                 ModelContextBudget {
-                    redraft,
+                    final_instruction: tools.final_instruction.as_deref(),
                     ..ModelContextBudget::default()
                 },
             )

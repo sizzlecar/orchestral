@@ -923,6 +923,7 @@ impl GuardedToolExecutor for YieldingEcho {
 struct LongToolLoopModel {
     rounds: AtomicUsize,
     tool_rounds: usize,
+    tool_access: Mutex<Vec<bool>>,
 }
 
 struct NonFatalToolModel {
@@ -1574,6 +1575,10 @@ impl ModelBackend for LongToolLoopModel {
         _cancellation: CancellationToken,
     ) -> Result<ModelStream, ModelError> {
         request.validate()?;
+        self.tool_access
+            .lock()
+            .unwrap()
+            .push(!request.tools.is_empty() && !request.tool_calls_suppressed());
         let round = self.rounds.fetch_add(1, Ordering::SeqCst);
         let request_id = request.request_id;
         if round < self.tool_rounds {
@@ -8239,6 +8244,7 @@ fn long_tool_loop_controller(
     let model = Arc::new(LongToolLoopModel {
         rounds: AtomicUsize::new(0),
         tool_rounds,
+        tool_access: Mutex::new(Vec::new()),
     });
     let provider = Arc::new(
         InternalGenericAgentProvider::new_with_tools(
@@ -8279,6 +8285,10 @@ async fn default_continuation_policy_completes_beyond_legacy_step_and_tool_ceili
 
     assert_eq!(view.state.status(), AgentRunStatus::Delivered);
     assert_eq!(model.rounds.load(Ordering::SeqCst), TOOL_ROUNDS + 1);
+    assert_eq!(
+        *model.tool_access.lock().unwrap(),
+        vec![true; TOOL_ROUNDS + 1]
+    );
     assert_eq!(tool.calls.load(Ordering::SeqCst), TOOL_ROUNDS);
     assert_eq!(
         view.delivery
@@ -8287,6 +8297,34 @@ async fn default_continuation_policy_completes_beyond_legacy_step_and_tool_ceili
             .and_then(|usage| usage.tool_calls),
         Some(TOOL_ROUNDS as u64)
     );
+}
+
+#[tokio::test]
+async fn final_model_step_offers_only_answers_when_no_more_tools_can_run() {
+    for steps in [1, 3] {
+        let (controller, model, tool) = long_tool_loop_controller(steps - 1);
+        let mut run = AgentRunEnvelope::new(
+            AGENT_PROTOCOL_V1,
+            AgentSessionId::new("answer-boundary-session"),
+            RunId::new("answer-boundary-run"),
+            vec![Content::text("report the available evidence")],
+        )
+        .unwrap();
+        run.spec.limits.max_model_steps = Some(steps as u64);
+        let execution = controller
+            .start(AgentRunEnvelope::seal(run.spec).unwrap())
+            .await
+            .unwrap();
+        let view = controller
+            .wait_for_terminal(&execution.run_id)
+            .await
+            .unwrap();
+        assert_eq!(view.state.status(), AgentRunStatus::Delivered);
+        assert_eq!(tool.calls.load(Ordering::SeqCst), steps - 1);
+        let mut expected = vec![true; steps - 1];
+        expected.push(false);
+        assert_eq!(*model.tool_access.lock().unwrap(), expected);
+    }
 }
 
 #[tokio::test]

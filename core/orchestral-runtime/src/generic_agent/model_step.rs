@@ -167,7 +167,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             .as_ref()
             .and_then(|recovery| recovery.output_budget_tokens)
             .map_or(output_reserve, |cap| output_reserve.min(cap));
-        let round_tools = RoundTools::new(&inner, &request, &model_tools, redraft);
+        let round_tools = RoundTools::new(&inner, &request, &model_tools, round, redraft);
         let project_fut = project_model_context(
             &inner,
             &request,
@@ -176,7 +176,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             None,
             None,
             ModelContextBudget {
-                redraft,
+                final_instruction: round_tools.final_instruction.as_deref(),
                 remaining_input_tokens: remaining_input,
                 input_capacity_tokens: context_recovery
                     .as_ref()

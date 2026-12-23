@@ -24,6 +24,7 @@ impl Redraft {
 /// input or cost allowance on optional tool definitions.
 pub(super) struct RoundTools<'a> {
     pub(super) definitions: &'a [ModelToolDefinition],
+    pub(super) final_instruction: Option<String>,
     suppressed: bool,
 }
 
@@ -32,20 +33,39 @@ impl<'a> RoundTools<'a> {
         inner: &GenericInner,
         request: &AgentStartRequest,
         tools: &'a [ModelToolDefinition],
+        round: u64,
         redraft: Option<Redraft>,
     ) -> Self {
         let limits = &request.run.spec.limits;
-        let suppressed = redraft.is_some()
+        // continuation_limit rejects a batch before dispatch on the last
+        // model step. Don't offer actions the Host can no longer perform.
+        let last_step = inner
+            .config
+            .continuation
+            .effective_model_steps(limits.max_model_steps)
+            == Some(round);
+        let final_instruction = if let Some(redraft) = redraft {
+            Some(format!(
+                "The previous answer ran out of output space. Answer directly from the evidence already gathered. This is the last request. Give a concise standalone answer aiming for at most {} characters. Prioritize the requested deliverables and disclose any gaps. Omit preamble, repeated investigation and process narration. No tools.",
+                redraft.target_chars
+            ))
+        } else if last_step && !tools.is_empty() {
+            Some("This is the last model step. No further tools can run. Answer from the available evidence. Explicitly identify unfinished work, failed checks and anything unverified.".to_owned())
+        } else {
+            None
+        };
+        let suppressed = final_instruction.is_some()
             && !tools.is_empty()
             && limits.max_input_tokens.is_none()
             && limits.max_cost.is_none()
             && inner.backend.descriptor().supports_tool_suppression();
         Self {
-            definitions: if redraft.is_some() && !suppressed {
+            definitions: if final_instruction.is_some() && !suppressed {
                 &[]
             } else {
                 tools
             },
+            final_instruction,
             suppressed,
         }
     }
@@ -73,7 +93,7 @@ impl<'a> RoundTools<'a> {
 
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct ModelContextBudget<'a> {
-    pub(super) redraft: Option<Redraft>,
+    pub(super) final_instruction: Option<&'a str>,
     pub(super) remaining_input_tokens: Option<u64>,
     /// A smaller per-request capacity after a backend rejection, distinct
     /// from cumulative Run token/cost limits.
@@ -164,12 +184,9 @@ pub(super) async fn project_model_context(
         input_limit.filter(|ceiling| active_input_limit.is_some_and(|target| target < *ceiling));
     let mut system_message = system_message_for_run(&inner.config, run_skills);
     let mut trailing_system = None;
-    if let Some(redraft) = budget.redraft {
+    if let Some(instruction) = budget.final_instruction {
         // Include this instruction before estimating and admitting input.
-        let instruction = format!(
-            "The previous answer ran out of output space. Answer directly from the evidence already gathered. This is the last request. Give a concise standalone answer aiming for at most {} characters. Prioritize the requested deliverables and disclose any gaps. Omit preamble, repeated investigation and process narration. No tools.",
-            redraft.target_chars
-        );
+        let instruction = instruction.to_owned();
         if inner.backend.descriptor().supports_tool_suppression() {
             // The backend can take a final system instruction independently
             // of whether the Run can afford to retain the tool definitions.
@@ -490,7 +507,7 @@ pub(super) async fn project_model_messages(
         initial_input,
         through_session_seq,
         ModelContextBudget {
-            redraft: None,
+            final_instruction: None,
             remaining_input_tokens,
             input_capacity_tokens: recovery
                 .as_ref()
