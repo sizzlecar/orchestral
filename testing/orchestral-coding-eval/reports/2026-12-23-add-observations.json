@@ -1,0 +1,56 @@
+{
+  "scope": "Orch parent missing rejections across 10 public attempts. Compare with next observed patch. No inference about token savings.",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "decoder": "a9fefe075ce75857ce91cd7b780fcc45c2b7339f5d12101a225bdba226a7ba7b",
+  "private_batches": "7fef7f95b0bef4d5a8e6a045caa0cbdebdbbbf99b260c4d7e38353689513e774",
+  "observations": [
+    {
+      "task": "D05",
+      "repetition": 1,
+      "files": 3,
+      "private_session": "f27c8130187cc291a9c70d13cd5d8529559e62e126817b6392a5286042258db2",
+      "original_sha256": "d818f2a0e259d0ad3d622596be684393f764f407bd3d3188207e6061a7c5eb5f",
+      "retry_sha256": "9467676a61435223150b9f1c94267dc1badb3ed8da56b1e7e9c3c12725c89bff",
+      "original_bytes": 8749,
+      "retry_bytes": 8751,
+      "matching_lines": 219,
+      "similarity": 0.916318
+    },
+    {
+      "task": "D05",
+      "repetition": 5,
+      "files": 3,
+      "private_session": "caf8b05529e08f3e1b2cf6f815c6ea0e0591a0d01cbded5e6337744b91f51e04",
+      "original_sha256": "5a2d7cbddf27baece91b93396c7dcfd0c29d2b9cb6c411a5068bda2c722c4d66",
+      "retry_sha256": "ee8496f24695581582337c68193487f6ca67a215ee783fa933cc45487a3ba321",
+      "original_bytes": 8483,
+      "retry_bytes": 8481,
+      "matching_lines": 234,
+      "similarity": 0.995745
+    },
+    {
+      "task": "D06",
+      "repetition": 1,
+      "files": 4,
+      "private_session": "ede60af991194583b0ccd9a70e2604023428c458d17f846cbcf166878568687c",
+      "original_sha256": "d9d24dd927c376ac703db53974e54bfa7021ad633776df17d89b042794c97ee9",
+      "retry_sha256": "d9d24dd927c376ac703db53974e54bfa7021ad633776df17d89b042794c97ee9",
+      "original_bytes": 7693,
+      "retry_bytes": 7693,
+      "matching_lines": 221,
+      "similarity": 1.0
+    },
+    {
+      "task": "D06",
+      "repetition": 5,
+      "files": 3,
+      "private_session": "9b888aa029a906414d1d8147d348288487db1c80de11d1a67ccfc3da40280867",
+      "original_sha256": "8e4d501612d90261c4841636b926d22ef3032f0cbbcdc7baa84bbf715f0bbb8c",
+      "retry_sha256": "1ef2c3ab8c4b9fc64756b5b3bce9d175884275b6fc01eeaa6cfcd9781771767c",
+      "original_bytes": 8884,
+      "retry_bytes": 8711,
+      "matching_lines": 249,
+      "similarity": 0.986139
+    }
+  ]
+}

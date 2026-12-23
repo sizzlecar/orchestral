@@ -14,6 +14,7 @@ from pathlib import Path
 
 import yaml
 
+import greenfield_cases
 from exercise_receipts import delivered, read
 from exercises import HERE, attempt, practice, save, sha
 from followup_cases import followup
@@ -64,11 +65,15 @@ for name, spec in CASES.items():
         spec.update(id=name, fixture="repo", family="requirements")
 
 
-PANELS = {"original": CASES, "followup": followup(CASES["DX1"])}
+PANELS = {
+    "original": CASES,
+    "followup": followup(CASES["DX1"]),
+    "greenfield": greenfield_cases.cases(),
+}
 
 
 def schedule(cases=CASES):
-    # Round-robin within each repetition. Every position occurs five times per arm.
+    # Rotate starting positions across questions and repetitions.
     for rep in range(1, 6):
         for n, name in enumerate(cases):
             for j in range(4):
@@ -110,6 +115,7 @@ def manifest(old, new, panel="original"):
         "wall_seconds": 21600,
         "driver": sha(Path(__file__)),
         "sources": {p.name: sha(p) for p in HERE.glob("*.py")},
+        **(greenfield_cases.contract() if panel == "greenfield" else {}),
     }
 
 
@@ -128,8 +134,8 @@ def main():
     if not args.live:
         print(json.dumps(meta, ensure_ascii=False))
         return
-    if args.panel == "followup" and not args.registered:
-        parser.error("register the follow-up design offline first")
+    if args.panel != "original" and not args.registered:
+        parser.error("register the study design offline first")
     if args.registered and read(args.registered) != json.loads(json.dumps(meta)):
         parser.error("registered plan changed")
     if sys.platform != "darwin" or (old.parent / "ledger.jsonl").exists():
@@ -153,7 +159,17 @@ def main():
         settings = old if arm == "baseline" else new
         client = "orch" if arm == "baseline" else arm
         folder = output / f"{name}-{rep}-{arm}"
+        window = {
+            "order": [name, rep, arm],
+            "start_ns": time.monotonic_ns(),
+            "wall": time.time(),
+            "load": os.getloadavg(),
+            "disk_free": shutil.disk_usage(output).free,
+        }
         result = attempt(cases[name], None, folder, settings, client, config)
+        if args.panel == "greenfield":
+            window.update(end_ns=time.monotonic_ns(), load_end=os.getloadavg())
+            save(folder / "window.json", window)
         usage = tally(folder / "meter", len(result["turns"]), meta["model"], seen)
         versions.update(usage["versions"])
         result.update(

@@ -16,8 +16,7 @@ sys.path.insert(0, str(practice.HERE))
 from check import PROBES
 
 
-def run_probe(name, root, scratch):
-    checks = practice.HERE
+def run_probe(name, root, scratch, *, checks=practice.HERE):
     paths = [root, scratch, checks]
 
     def path(p):

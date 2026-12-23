@@ -41,6 +41,12 @@ def outcome(log):
 def design(root):
     meta = read(root / "plan.json")
     cases = study.PANELS[meta["panel"]]
+    if meta["panel"] == "greenfield":
+        for key, value in study.greenfield_cases.contract().items():
+            if meta.get(key) != value:
+                raise ValueError("greenfield registration changed")
+        if meta["sources"] != {p.name: sha(p) for p in HERE.glob("*.py")}:
+            raise ValueError("use the registered collection and grading code")
     if (
         meta["driver"] != sha(Path(study.__file__))
         or meta["config_source"] != sha(practice.REPO / "configs/orchestral.cli.yaml")
@@ -159,7 +165,17 @@ def collect(root, ledger_path):
                 raise ValueError("request outside the registered budget")
             requests.extend(forwarded)
             folder = path / f"turn-{i}"
-            if read(folder / "delta.json") or turn["violations"] or events(meter, i):
+            trace = events(meter, i)
+            if meta["panel"] == "greenfield":
+                from practice_review import delta
+
+                if (
+                    "LOCAL_NOTES.txt" in delta(folder)
+                    or any(e["path"] == "LOCAL_NOTES.txt" for e in trace)
+                    or turn["violations"]
+                ):
+                    raise ValueError("review protected workspace changes")
+            elif read(folder / "delta.json") or turn["violations"] or trace:
                 raise ValueError("review outstanding workspace violation")
             phases.append(
                 {
