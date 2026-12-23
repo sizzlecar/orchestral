@@ -90,11 +90,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             return;
         }
     };
-    let mut redraft = if next_model_round > 1 {
+    let mut output_recovery = if next_model_round > 1 {
         match context_checkpoint(&inner, &request) {
             Ok(stored) => stored
                 .as_ref()
-                .and_then(|s| redraft_pending(s, next_model_round)),
+                .and_then(|s| pending_output_recovery(s, next_model_round, tool_call_count)),
             Err(error) => {
                 emit_failure(&inner, &request, &user_message, session_failure(error));
                 return;
@@ -174,7 +174,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             &available,
             round,
             tool_call_count,
-            redraft,
+            output_recovery,
         );
         let project_fut = project_model_context(
             &inner,
@@ -613,7 +613,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     if let Some(recovery) = &mut context_recovery {
                         recovery.generation_observed();
                     }
-                    if redraft.is_some() && !tool_calls.is_empty() {
+                    if output_recovery.is_some_and(OutputRecovery::text_only)
+                        && !tool_calls.is_empty()
+                    {
                         emit_failure(&inner, &request, &user_message, agent_failure(
                             "unexpected_tool_call",
                             "The final answer attempted a Tool call despite having no tools available",
@@ -664,7 +666,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 DeliveryCommit::SteerPending => {
                                     // The text-only replacement has finished. The next
                                     // request now belongs to the queued user instruction.
-                                    redraft = None;
+                                    output_recovery = None;
                                     if let Some(limit) = continuation_limit(
                                         &inner.config,
                                         &request,
@@ -727,12 +729,10 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 DeliveryCommit::AlreadyTerminal => return,
                             }
                         }
-                        // A provider may spend its entire response allowance
-                        // before emitting text. A resumed turn can still use
-                        // Tool results in the actual input. The single redraft
-                        // cannot dispatch tools or replay the partial response.
+                        // Charge the silent or partial attempt. Allow one
+                        // recovery within the original Run limits.
                         ModelFinishReason::Length
-                            if redraft.is_none()
+                            if output_recovery.is_none()
                                 && tool_calls.is_empty()
                                 && (tool_call_count > 0
                                     || model_messages
@@ -763,7 +763,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 emit_failure(&inner, &request, &user_message, failure);
                                 return;
                             }
-                            redraft = Some(Redraft::after(&response));
+                            output_recovery =
+                                Some(OutputRecovery::after(&response, tool_call_count));
                             continue 'model_rounds;
                         }
                         ModelFinishReason::Length
@@ -980,6 +981,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     else {
                         return;
                     };
+                    output_recovery = None;
                     tool_call_count = observed_tool_call_count;
                     supporting_event_ids.extend(workflow_event_ids);
                     repeated_errors.observe(&assistant_message, &tool_results);

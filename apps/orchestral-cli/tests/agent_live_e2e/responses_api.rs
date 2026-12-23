@@ -867,6 +867,108 @@ fn final_model_step_returns_evidence_but_cannot_bypass_required_verification() {
 }
 
 #[test]
+fn empty_length_stop_during_active_work_allows_one_fresh_decision() {
+    let _guard = local_e2e_guard();
+    for (steps, mode) in [(6, "finish"), (3, "last"), (6, "second-cut")] {
+        let workspace = TestWorkspace::new("empty-decision");
+        workspace.disable_exec();
+        fs::write(workspace.path("document.txt"), "pending\n").unwrap();
+        workspace.rewrite_config(|config| {
+            config["agent"]["max_model_steps"] = serde_yaml::to_value(steps).unwrap();
+        });
+        let mut handlers: Vec<FixtureHttpHandler> = vec![
+            Box::new(|_| {
+                reply(
+                    call("inspect", "file_read", json!({"path":"document.txt"})),
+                    true,
+                )
+            }),
+            Box::new(|_| incomplete_reply(vec![reasoning("lost-decision")])),
+            Box::new(move |request| {
+                let body = request.body.to_string();
+                assert!(body.contains("pending") && !body.contains("opaque-lost-decision"));
+                if mode == "last" {
+                    assert!(!body.contains("before producing an answer or action"));
+                    assert_eq!(request.body["tool_choice"], "none");
+                    return reply(text("limit", "UNFINISHED"), true);
+                }
+                assert_eq!(request.body["tool_choice"], "auto");
+                assert!(body.contains("before producing an answer or action"));
+                if mode == "second-cut" {
+                    return incomplete_reply(vec![reasoning("again")]);
+                }
+                reply(
+                    call(
+                        "update",
+                        "file_edit",
+                        json!({
+                            "path":"document.txt", "old_text":"pending", "new_text":"ready"
+                        }),
+                    ),
+                    true,
+                )
+            }),
+        ];
+        if mode == "finish" {
+            handlers.push(Box::new(|request| {
+                assert_eq!(request.body["tool_choice"], "auto");
+                assert!(!request.body.to_string().contains("opaque-lost-decision"));
+                assert!(!request
+                    .body
+                    .to_string()
+                    .contains("before producing an answer or action"));
+                reply(text("answer", "FINISHED"), true)
+            }));
+        }
+        let (endpoint, server) = spawn_fixture_http_server(handlers);
+        workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
+        let output = run_to_completion(
+            local_default_agent_command(
+                &workspace,
+                "empty-decision",
+                "Inspect document.txt and replace its pending status with ready.",
+                true,
+                true,
+            ),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert_eq!(
+            output.status.success(),
+            mode != "second-cut",
+            "{}",
+            output.stderr_text()
+        );
+        assert_eq!(
+            server.join().unwrap().len(),
+            if mode == "finish" { 4 } else { 3 }
+        );
+        assert_eq!(
+            fs::read_to_string(workspace.path("document.txt")).unwrap(),
+            if mode == "finish" {
+                "ready\n"
+            } else {
+                "pending\n"
+            }
+        );
+        let records = session_records(&workspace);
+        assert_eq!(
+            tool_exchanges(&records).len(),
+            if mode == "finish" { 2 } else { 1 }
+        );
+        assert!(!serde_json::to_string(&records)
+            .unwrap()
+            .contains("opaque-lost-decision"));
+        assert_eq!(
+            run_payload_count(&workspace, "delivery_committed"),
+            usize::from(mode != "second-cut")
+        );
+        if mode == "second-cut" {
+            assert!(output.stderr_text().contains("OutputTokens"));
+        }
+    }
+}
+
+#[test]
 fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
     let _guard = local_e2e_guard();
     for (steps, finish) in [(3, "success"), (2, "limit"), (4, "length"), (4, "tool")] {

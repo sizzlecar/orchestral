@@ -35,10 +35,13 @@ pub(super) fn observed_prefix_for_run(
         .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))
 }
 
-/// A text-only length stop followed by another model round is a request
-/// to finish from existing evidence. Preserve this constraint across restart
-/// and context recovery. No partial answer goes into Session history.
-pub(super) fn redraft_pending(stored: &StoredGenericAgentRun, round: u64) -> Option<Redraft> {
+/// Use the Tool count at the replayed boundary. Later actions and prior
+/// sessions must not change which instructions and tools were offered.
+pub(super) fn pending_output_recovery(
+    stored: &StoredGenericAgentRun,
+    round: u64,
+    tool_call_count: u64,
+) -> Option<OutputRecovery> {
     stored
         .records
         .iter()
@@ -52,7 +55,7 @@ pub(super) fn redraft_pending(stored: &StoredGenericAgentRun, round: u64) -> Opt
             _ => None,
         })
         .filter(|o| o.finish_reason == ModelFinishReason::Length && o.tool_calls.is_empty())
-        .map(|o| Redraft::after(&o.response))
+        .map(|o| OutputRecovery::after(&o.response, tool_call_count))
 }
 
 /// Reproduce one Started boundary directly, without recursively projecting
@@ -123,7 +126,6 @@ pub(super) async fn replay_started_context(
         }
         _ => {}
     }
-    let redraft = redraft_pending(&stored, round);
     // Context retries advance the model round without another committed
     // boundary. They inherit the last Tool count before this attempt.
     let tool_call_count = stored
@@ -146,7 +148,8 @@ pub(super) async fn replay_started_context(
         matches!(&record.payload, GenericCheckpointEvent::ProviderEventsCommitted { events } if approval_denied(events))
     });
     let available = available_tools(inner, tools, restricted);
-    let tools = RoundTools::new(inner, request, &available, round, tool_call_count, redraft);
+    let recovery = pending_output_recovery(&stored, round, tool_call_count);
+    let tools = RoundTools::new(inner, request, &available, round, tool_call_count, recovery);
     let projection = project_model_context(
         inner,
         request,
