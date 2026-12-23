@@ -1,0 +1,30 @@
+{
+  "scope": "Preliminary blinded audit of verifier execution. Withdraw earlier terminal comparisons. Await completed panel, controls and paired replacement.",
+  "plan": "b8af790876564e9db4d0eec750acb17022f76d3f2260595431da376822887507",
+  "inventory": "bc60836b61a510f7958548788b34acd0831bf17a11bc207aad04d7f76fd7904e",
+  "classifier": "3b017c9ff9359d06b157c986d6a81938eb775d06febf21c55160580311027341",
+  "observed": 109,
+  "classes": {
+    "tests": 40,
+    "installer-network": 5,
+    "wheel-network": 45,
+    "archive-stall": 3,
+    "post-install-stall": 3,
+    "agent-timeout": 4,
+    "index-network": 7,
+    "apt-stall": 2
+  },
+  "pre_test": {
+    "silent_zeros": 57,
+    "timeouts": 8
+  },
+  "complete_triplets": 35,
+  "affected_complete": 29,
+  "affected_so_far": 31,
+  "control_log_fractions": [
+    0.8972,
+    0.9477,
+    0.9886
+  ],
+  "wheel_manifest": "aacaa8eeffd38fd219b3eea11b868a7aa979c1f431d243f26d8973ac41680e83"
+}

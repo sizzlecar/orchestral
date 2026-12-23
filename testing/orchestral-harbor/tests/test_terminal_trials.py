@@ -172,6 +172,33 @@ class TrialTests(unittest.TestCase):
                 print(json.dumps({"id": job, "phase": phase, "usd": usd}), file=ledger)
         return folder
 
+    def test_noncontiguous_replacements_retain_real_positions_and_charges(self):
+        order = parallel.layout(self.plan, self.key, 3)
+        order["serial"] = 0
+        runner.write(self.root / "handoff.json", order)
+        positions = [3, 4, 5, 27, 28, 29]
+        for i in positions:
+            folder = self.add_result(i)
+            runner.write(
+                folder / "window.json",
+                {
+                    "index": i,
+                    "plan": self.key,
+                    "start_ns": 3 * i,
+                    "end_ns": 3 * i + 1,
+                },
+            )
+        result = parallel.audit(
+            self.root, self.plan, self.key, order, positions=positions
+        )
+        self.assertEqual(
+            [r["order"] for r in result["trials"]],
+            [self.plan["order"][i] for i in positions],
+        )
+        for wrong in (positions[:-1], positions[::-1], positions + [29]):
+            with self.assertRaises(ValueError):
+                parallel.audit(self.root, self.plan, self.key, order, positions=wrong)
+
     def test_task_workers_keep_rotations_and_reconcile_actual_interleaving(self):
         record = parallel.layout(self.plan, self.key, 3)
         with self.assertRaises(ValueError):

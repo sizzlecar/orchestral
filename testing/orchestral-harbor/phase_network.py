@@ -107,10 +107,10 @@ def harbor():
 def archive_options(cache):
     if cache is None:
         return [], None
-    from verifier_cache import ARCHIVES, verify_cache
+    from verifier_cache import verify_cache
 
     cache = cache.resolve(strict=True)
-    verify_cache(cache)
+    archives = verify_cache(cache)
     module = Path(__file__).with_name("verifier_cache.py")
     return [
         "--verifier",
@@ -118,7 +118,7 @@ def archive_options(cache):
         "--verifier-kwarg",
         f"cache={cache}",
     ], {
-        "files": ARCHIVES,
+        "files": archives,
         "module_sha256": hashlib.sha256(module.read_bytes()).hexdigest(),
     }
 

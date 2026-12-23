@@ -34,6 +34,44 @@ class CacheTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 cache.verify_cache(self.root)
 
+    def test_wheels_require_the_complete_pinned_manifest(self):
+        self.assertEqual(len(cache.wheel_manifest()), 20)
+        (self.root / "wheels").mkdir()
+        expected = {"wheels/check.whl": hashlib.sha256(b"locked").hexdigest()}
+        with (
+            patch.object(cache, "ARCHIVES", {}),
+            patch.object(cache, "wheel_manifest", return_value=expected),
+        ):
+            with self.assertRaises(ValueError):
+                cache.verify_cache(self.root)
+            path = self.root / "wheels/check.whl"
+            path.write_bytes(b"locked")
+            self.assertEqual(cache.verify_cache(self.root), expected)
+            path.write_bytes(b"wrong")
+            with self.assertRaises(ValueError):
+                cache.verify_cache(self.root)
+
+    async def test_wheels_only_configure_the_verifier(self):
+        instance = object.__new__(cache.CachedDownloads)
+        instance.override_env = {}
+        instance.wheels = True
+        instance.cache = self.root
+        instance.environment = AsyncMock()
+
+        async def check():
+            target = instance.environment.upload_dir.call_args.kwargs["target_dir"]
+            for tool in ("PIP", "UV"):
+                self.assertEqual(
+                    instance.override_env[tool + "_FIND_LINKS"],
+                    "file://" + target + "/wheels",
+                )
+                self.assertEqual(instance.override_env[tool + "_NO_INDEX"], "1")
+            return "verified"
+
+        with patch.object(Verifier, "verify", side_effect=check):
+            self.assertEqual(await instance.verify(), "verified")
+        self.assertEqual(instance.override_env, {})
+
     async def test_uses_original_verifier_and_restores_environment_on_failure(self):
         instance = object.__new__(cache.CachedDownloads)
         instance.override_env = {"ORIGINAL": "preserved"}

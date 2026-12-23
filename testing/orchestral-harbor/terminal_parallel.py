@@ -174,17 +174,21 @@ def check_charges(path, cap):
     return frozen.ledger_check(events, calls, cap)
 
 
-def audit(root, meta, key, record):
+def audit(root, meta, key, record, *, positions=None):
     """Prove the chronological ledger first. Never replace it with the serial view."""
+    if positions is None:
+        positions = range(len(meta["order"]))
+    ranks = {position: i for i, position in enumerate(positions)}
+    lanes = [[ranks[i] for i in lane if i in ranks] for lane in record["lanes"]]
     ledger = frozen.read_lines(root / "ledger.jsonl")
     by_position, windows, jobs = [], {}, []
-    for i in range(len(meta["order"])):
+    for i in positions:
         job, _, _ = frozen.identify(meta, key, i)
         path = root / job
         jobs.append(path)
         by_position.append(requests(path))
         if i < record["serial"]:
-            windows[i] = (
+            windows[ranks[i]] = (
                 int(path.stat().st_birthtime * 1e9),
                 (path / "checked.json").stat().st_mtime_ns,
             )
@@ -192,8 +196,8 @@ def audit(root, meta, key, record):
             window = read(path / "window.json")
             if window["index"] != i or window["plan"] != key:
                 raise ValueError("invalid trial window")
-            windows[i] = window["start_ns"], window["end_ns"]
-    rows = chronological(ledger, by_position, record["lanes"], windows, meta["usd_cap"])
+            windows[ranks[i]] = window["start_ns"], window["end_ns"]
+    rows = chronological(ledger, by_position, lanes, windows, meta["usd_cap"])
     if len(rows) > meta["request_cap"]:
         raise ValueError("request cap exceeded")
     spent = frozen.ledger_check(ledger, rows, meta["usd_cap"])
@@ -209,7 +213,7 @@ def audit(root, meta, key, record):
                 for event in ledger:
                     if event["id"] in ids:
                         print(json.dumps(event), file=log)
-        summary = frozen.reconcile(view, meta, key, len(jobs))
+        summary = frozen.reconcile_positions(view, meta, key, positions)
     if summary["requests"] != len(rows) or abs(summary["estimated_usd"] - spent) > 1e-8:
         raise ValueError("projection differs from actual charges")
     summary["ledger_sha256"] = frozen.sha256(root / "ledger.jsonl")

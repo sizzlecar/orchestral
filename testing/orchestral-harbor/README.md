@@ -264,3 +264,33 @@ KEY=$("$H/.venv/bin/python" -B "$H/terminal_trials.py" plan inventory.json plan.
 ```
 
 The command above checks local prompts without opening a provider connection. To execute, copy that exact plan to `$REMOTE/plan-$KEY.json` on the worker and explicitly append `--live` to the run command. Credentials stay on the metering host. Eight tasks × five serial blocks × three rotated clients use the original task and verifier timeouts, with at most 96 upstream requests per client attempt and 4,096 output tokens per request. The worker refuses to reuse an attempt directory. Each trial saves a separate CLI, verifier and billing record. Retain incomplete campaigns for reconciliation. Do not delete failed rows to force a retry. Service behavior, changed files and final claims still need independent review. The driver assigns no automatic overall passes.
+
+### Verifier setup failures
+
+A zero reward can occur before pytest starts. Inspect the original worker in place. Only the private inventory of hashes, phase markers, outcomes and indices should move to the metering host. A partial inventory is diagnostic and cannot authorize replacements.
+
+```bash
+.venv/bin/python -B "$H/terminal_incidents.py" "$ORIGINAL" "$KEY" "$PRIVATE_INVENTORY"
+```
+
+A completed test report keeps its verdict. An agent timeout remains a client failure. Setup failures require evidence of a failed download or a stalled installer with no evidence of test startup. A timeout ending on the shell activation message also requires the later package installation marker in all three locked Oracle runs. Missing reports with no such evidence remain unresolved. The classifier receives no client scores or responses. Preserve the original ledger, trial directories and time limit.
+
+The replacement worker uses the same images, CPU and memory limits, client distribution and task definitions. In a separate private worker root, prepare the two verified release archives described above. From the Harbor adapter directory, add the pinned AArch64 wheels to that cache and compare against the published manifest. The four files retain the selected PyPI digests from the resolved platform locks. No source builds or unpinned downloads are accepted.
+
+```bash
+"$PY" -B verifier_wheels.py "$CACHE/wheels" \
+  --target verifier-releases/base.txt 13 36 \
+  --target verifier-releases/http.txt 13 36 \
+  --target verifier-releases/process.txt 13 36 \
+  --target verifier-releases/data.txt 11 41 > "$WORK/wheel-digests.json"
+cmp verifier-wheels.json "$WORK/wheel-digests.json"
+```
+
+The installer receives an isolated copy after agent execution. The original test script still controls package selection, runs pytest and assigns the reward. No extra directory is mounted for a client. Run the following on the new worker with the original metering sources frozen at the registered revision. The first invocation uses the local Oracle with no model calls. Repeating it without the flag checks the receipts without starting more containers.
+
+```bash
+.venv/bin/python -B "$H/terminal_controls.py" "$ORIGINAL/plan-$KEY.json" "$CACHE" "$CONTROLS" "$KEY" --live
+.venv/bin/python -B "$H/terminal_controls.py" "$ORIGINAL/plan-$KEY.json" "$CACHE" "$CONTROLS" "$KEY"
+```
+
+Require 24 verified Oracle outcomes, including the exact original test identity digests. A control failure blocks use of this transport for the affected panel. Keep the assignment of replacement positions separate from the original and use the original trial indices throughout reconciliation.

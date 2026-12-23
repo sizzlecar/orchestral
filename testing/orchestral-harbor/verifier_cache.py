@@ -1,6 +1,7 @@
 """Stage SHA-256 checked upstream archives after the agent phase in Harbor 0.22."""
 
 import hashlib
+import json
 import secrets
 from pathlib import Path
 
@@ -13,6 +14,16 @@ ARCHIVES = {
 }
 
 
+WHEEL_MANIFEST = "aacaa8eeffd38fd219b3eea11b868a7aa979c1f431d243f26d8973ac41680e83"
+
+
+def wheel_manifest():
+    raw = Path(__file__).with_name("verifier-wheels.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != WHEEL_MANIFEST:
+        raise ValueError("changed wheel manifest")
+    return {"wheels/" + path: digest for path, digest in json.loads(raw).items()}
+
+
 def verify_cache(folder):
     actual = {}
     for path in folder.rglob("*"):
@@ -23,17 +34,23 @@ def verify_cache(folder):
                 actual[path.relative_to(folder).as_posix()] = hashlib.file_digest(
                     source, "sha256"
                 ).hexdigest()
-    if actual != ARCHIVES:
+    expected = dict(ARCHIVES)
+    if (folder / "wheels").is_dir():
+        expected.update(wheel_manifest())
+    if actual != expected:
         raise ValueError("release archive mismatch")
+    return expected
 
 
 class CachedDownloads(Verifier):
     """Only change the download source, leaving the task and verifier intact."""
 
+    wheels = False
+
     def __init__(self, *args, cache, **kwargs):
         super().__init__(*args, **kwargs)
         self.cache = Path(cache).resolve(strict=True)
-        verify_cache(self.cache)
+        self.wheels = verify_cache(self.cache) != ARCHIVES
 
     async def verify(self):
         staging = "/tmp/harbor-downloads-" + secrets.token_hex(16)
@@ -47,6 +64,16 @@ class CachedDownloads(Verifier):
                 "UV_DOWNLOAD_URL": "file://" + staging,
                 "UV_PYTHON_INSTALL_MIRROR": "file://" + staging,
             }
+            if self.wheels:
+                # The frozen scripts still request their own exact versions.
+                # Neither the installer nor the client sees a writable host mount.
+                links = "file://" + staging + "/wheels"
+                self.override_env.update(
+                    UV_NO_INDEX="1",
+                    UV_FIND_LINKS=links,
+                    PIP_NO_INDEX="1",
+                    PIP_FIND_LINKS=links,
+                )
             return await super().verify()
         finally:
             self.override_env = original

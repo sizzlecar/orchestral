@@ -146,6 +146,10 @@ def worker(job, endpoint, key, index):
     execution_contract(frozen)
     target = Path(task["task_dir"])
     verifier, cache = archive_options(Path(task["cache"]) if task["cache"] else None)
+    if "verifier_transport" in meta and meta["verifier_transport"] != cache:
+        raise ValueError(
+            "different verifier transport from the replacement registration"
+        )
     load = os.getloadavg()
     rc, path, data = run_harbor(
         target,
@@ -204,8 +208,15 @@ def delivered(metadata, harbor_exit, exception, visible, calls, seconds):
 
 
 def reconcile(folder, meta, key, count):
+    return reconcile_positions(folder, meta, key, range(count))
+
+
+def reconcile_positions(folder, meta, key, positions):
+    """Check an ordered selection without renumbering jobs or changing identities."""
+    if not positions or list(positions) != sorted(set(positions)):
+        raise ValueError("empty, duplicate or reordered trial selection")
     seen, versions, requests, summaries = set(), {}, [], []
-    for index in range(count):
+    for index in positions:
         job, task, arm = identify(meta, key, index)
         trial = folder / job
         row = json.loads((trial / "result.json").read_text())
