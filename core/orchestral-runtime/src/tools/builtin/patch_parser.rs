@@ -1,3 +1,5 @@
+mod conflict;
+
 use std::collections::BTreeSet;
 use std::fmt;
 use std::path::{Component, Path, PathBuf};
@@ -236,9 +238,9 @@ pub(super) fn apply_update_hunks(
     let trailing_newline = original.ends_with('\n');
     let mut lines = split_lines(original);
     if hunks.iter().any(|hunk| hunk.context_only) {
-        lines = apply_ordered(lines, hunks)?;
+        lines = apply_ordered(original, lines, hunks)?;
     } else {
-        apply_sequential(&mut lines, hunks)?;
+        apply_sequential(original, &mut lines, hunks)?;
     }
     if lines.is_empty() {
         return Ok(String::new());
@@ -257,16 +259,22 @@ pub(super) fn apply_update_hunks(
 
 // Keep the established sequential semantics for edits without context-only
 // hunks, including updates that depend on text inserted by a previous edit.
-fn apply_sequential(lines: &mut Vec<String>, hunks: &[UpdateHunk]) -> Result<(), PatchParseError> {
+fn apply_sequential(
+    original: &str,
+    lines: &mut Vec<String>,
+    hunks: &[UpdateHunk],
+) -> Result<(), PatchParseError> {
     for (index, hunk) in hunks.iter().enumerate() {
         let positions = matching_positions(lines, &hunk.before);
         let position = match positions.as_slice() {
             [position] => *position,
             [] => {
-                return Err(PatchParseError::new(format!(
-                    "update hunk {} did not match the current file",
-                    index + 1
-                )))
+                let basis = if index == 0 {
+                    "the current file"
+                } else {
+                    "after earlier hunks"
+                };
+                return Err(conflict::missing(original, &hunk.before, index, basis));
             }
             [first, second, ..] => {
                 let basis = if index == 0 {
@@ -291,7 +299,11 @@ fn apply_sequential(lines: &mut Vec<String>, hunks: &[UpdateHunk]) -> Result<(),
 // A context-only hunk constrains the whole update. All original spans must
 // occur in order, without overlap. Every valid placement lies between the
 // earliest forward match and the latest backward match for each hunk.
-fn apply_ordered(lines: Vec<String>, hunks: &[UpdateHunk]) -> Result<Vec<String>, PatchParseError> {
+fn apply_ordered(
+    original: &str,
+    lines: Vec<String>,
+    hunks: &[UpdateHunk],
+) -> Result<Vec<String>, PatchParseError> {
     let mut starts = Vec::with_capacity(hunks.len());
     let mut cursor = 0;
     for (index, hunk) in hunks.iter().enumerate() {
@@ -305,10 +317,12 @@ fn apply_ordered(lines: Vec<String>, hunks: &[UpdateHunk]) -> Result<Vec<String>
             .windows(hunk.before.len())
             .position(|span| span == hunk.before)
             .ok_or_else(|| {
-                PatchParseError::new(format!(
-                    "update hunk {} did not match in order in the original file",
-                    index + 1
-                ))
+                conflict::missing(
+                    original,
+                    &hunk.before,
+                    index,
+                    "in order in the original file",
+                )
             })?;
         let start = cursor + offset;
         starts.push(start);
