@@ -1,20 +1,73 @@
 import importlib.util
+import tempfile
 import unittest
+from pathlib import Path
 
 if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires the evaluation virtualenv")
 
 from action_trace import Action
-from diagnosis_cases import contract
+from diagnosis_cases import cases, contract
 from diagnosis_checks import CHECKS, verify
 from diagnosis_original import observe
 from diagnosis_review import check_extra_paths
-from exercises import practice
+from diagnosis_sensitivity import clean_root, isolate, outcomes
+from exercises import practice, save, sha
 from patch_retained import verdict
 from redraft_study import PANELS, ROSTER, schedule
 
 
 class DiagnosisTests(unittest.TestCase):
+    def test_regression_replay_isolates_new_checks_without_importing_submitted_fix(
+        self,
+    ):
+        task = cases()["DS1"]
+        path, healthy, defect = task["edits"][0]
+        retained = (
+            "assert_eq!(ContextUsageReport::from_telemetry(&decoded), Some(report));"
+        )
+        module = (
+            "#[cfg(test)]\nmod tests {\n#[test]\nfn observe() {\n" + retained + "\n}\n}"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            template, turn = base / "pristine", base / "turn"
+            original, submitted = template / path, turn / "files" / path
+            for target in (original, submitted):
+                target.parent.mkdir(parents=True)
+            original.write_text(defect + "\n" + module)
+            added = "assert!(new_observation());"
+            submitted.write_text(
+                "submitted_fix\n" + module.replace(retained, retained + "\n" + added)
+            )
+            save(turn / "delta.json", {path: {"mode": 0o600, "sha256": sha(submitted)}})
+            for reference, expected in [(True, healthy), (False, defect)]:
+                with clean_root(template) as root:
+                    self.assertFalse(root.exists())
+                    _, names, _ = isolate(task, template, root, turn, reference)
+                    text = (root / path).read_text()
+                    self.assertEqual(
+                        names, ["agent_protocol::context_usage::tests::observe"]
+                    )
+                    self.assertEqual(text.splitlines()[0], expected)
+                    self.assertIn(added, text)
+                    self.assertNotIn(retained, text)
+                    self.assertNotIn("submitted_fix", text)
+            self.assertIn(retained, original.read_text())
+            self.assertIn(retained, submitted.read_text())
+
+    def test_sensitivity_rejects_missing_duplicate_or_inconsistent_execution(self):
+        failed = (
+            "test a ... FAILED\ntest result: FAILED. 0 passed; 1 failed; 0 ignored;\n"
+        )
+        self.assertEqual(outcomes(101, failed, ["a"]), ["a"])
+        with self.assertRaises(ValueError):
+            outcomes(101, failed, ["a", "b"])
+        with self.assertRaises(ValueError):
+            outcomes(101, "test a ... ok\n" + failed, ["a"])
+        with self.assertRaises(ValueError):
+            outcomes(0, failed, ["a"])
+
     def test_early_read_does_not_establish_read_before_edit_in_a_batch(self):
         read = Action("file_read", {}, 1, 1, {"content": "example"}, False)
         edit = Action("file_edit", {}, 1, 1, {}, False)
