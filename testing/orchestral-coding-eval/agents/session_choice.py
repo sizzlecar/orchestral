@@ -58,37 +58,44 @@ def request(case, arm, tools, system):
 
 def check(case, args):
     name, cmd, _ = case
-    if (
-        not isinstance(args, dict)
-        or args.get("cmd") != cmd
-        or set(args)
-        - {
-            "cmd",
-            "tty",
-            "stdin_open",
-            "wait_mode",
-            "yield_time_ms",
-            "max_output_tokens",
-            "workdir",
-        }
-    ):
-        return "other", {}
+    if not isinstance(args, dict):
+        return "other", {"invalid": ["argument_type"]}
+    # Only fixed labels and counts: proposed commands, paths and unknown keys
+    # are not appropriate for the public report.
+    extra = set(args) - {
+        "cmd",
+        "tty",
+        "stdin_open",
+        "wait_mode",
+        "yield_time_ms",
+        "max_output_tokens",
+        "workdir",
+    }
+    invalid = []
+    proposed = args.get("cmd")
+    if not isinstance(proposed, str):
+        invalid.append("missing_or_invalid_command")
+    elif proposed != cmd:
+        invalid.append("command_extended" if cmd in proposed else "command_changed")
+    if extra:
+        invalid.append("unexpected_fields")
     tty = args.get("tty", False)
     pipe = args.get("stdin_open", False)
     mode = args.get("wait_mode", "output" if tty or pipe else "completion")
     ms = args.get("yield_time_ms", 10000 if mode == "output" else 60000)
     tokens = args.get("max_output_tokens", 1)
-    if (
-        type(tty) is not bool
-        or type(pipe) is not bool
-        or mode not in ("completion", "output")
-        or type(ms) is not int
-        or ms < 1
-        or type(tokens) is not int
-        or tokens < 1
-        or args.get("workdir", ".") not in (".", "/workspace", "/workspace/")
-    ):
-        return "other", {}
+    if type(tty) is not bool or type(pipe) is not bool:
+        invalid.append("input_flags")
+    if mode not in ("completion", "output"):
+        invalid.append("wait_mode")
+    if type(ms) is not int or ms < 1:
+        invalid.append("wait_time")
+    if type(tokens) is not int or tokens < 1:
+        invalid.append("output_limit")
+    if args.get("workdir", ".") not in (".", "/workspace", "/workspace/"):
+        invalid.append("directory")
+    if invalid:
+        return "other", {"invalid": invalid, "extra_count": len(extra)}
     detail = {
         "tty": tty,
         "stdin_open": pipe,
@@ -112,16 +119,16 @@ def check(case, args):
 
 def classify(data, case):
     calls = [item for item in data.get("output", []) if item["type"] == "function_call"]
-    if (
-        data["status"] != "completed"
-        or len(calls) != 1
-        or calls[0]["name"] != "exec_command"
-    ):
-        return "other", {}
+    if data.get("status") != "completed":
+        return "other", {"invalid": ["incomplete"]}
+    if len(calls) != 1:
+        return "other", {"invalid": ["call_count"], "calls": len(calls)}
+    if calls[0].get("name") != "exec_command":
+        return "other", {"invalid": ["other_tool"]}
     try:
         args = json.loads(calls[0]["arguments"])
     except (ValueError, KeyError, TypeError):
-        return "other", {}
+        return "other", {"invalid": ["argument_json"]}
     return check(case, args)
 
 

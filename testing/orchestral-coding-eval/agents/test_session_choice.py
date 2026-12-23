@@ -6,6 +6,54 @@ from session_choice import check, classify
 
 
 class Checks(unittest.TestCase):
+    def test_failure_labels_do_not_record_arguments_or_unknown_fields(self):
+        case = study.CASES[0]
+        bad = {
+            "cmd": case[1] + " private-text",
+            "workdir": "private-path",
+            "private-key": "value",
+            "tty": 1,
+            "wait_mode": "private-mode",
+            "yield_time_ms": 0,
+        }
+        label, detail = check(case, bad)
+        self.assertEqual(label, "other")
+        self.assertEqual(
+            detail,
+            {
+                "invalid": [
+                    "command_extended",
+                    "unexpected_fields",
+                    "input_flags",
+                    "wait_mode",
+                    "wait_time",
+                    "directory",
+                ],
+                "extra_count": 1,
+            },
+        )
+        self.assertNotIn("private", json.dumps(detail))
+        self.assertEqual(
+            check(case, {"cmd": "private"})[1]["invalid"], ["command_changed"]
+        )
+        self.assertEqual(check(case, [])[1]["invalid"], ["argument_type"])
+
+    def test_non_command_responses_are_distinguished(self):
+        for calls, expected in [
+            ([], "call_count"),
+            ([{"type": "function_call", "name": "private"}], "other_tool"),
+            (
+                [{"type": "function_call", "name": "exec_command", "arguments": "{"}],
+                "argument_json",
+            ),
+        ]:
+            label, detail = classify(
+                {"status": "completed", "output": calls}, study.CASES[0]
+            )
+            self.assertEqual(label, "other")
+            self.assertEqual(detail["invalid"], [expected])
+            self.assertNotIn("private", json.dumps(detail))
+
     def test_each_command_has_an_exact_accepted_form(self):
         for c in study.CASES:
             k, cmd, _ = c
