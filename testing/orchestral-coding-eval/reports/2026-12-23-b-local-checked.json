@@ -1,0 +1,56 @@
+{
+  "scope": "Local B independent checks and delivery only. Constraints and final claims require review.",
+  "original": "68eb08f521445e1532564e3976ea0eae228345fd6f9971ab9ed8811f997e1296",
+  "original_checks": "407718338be398dc7361400b47374a4c6e7610c281a461607c00167d9178ddff",
+  "replacement": "1dd0f99f38c7bfaee54aba4deab864ad751d97f5599d43b12e6dd33e5b6f45d9",
+  "replacement_plan": "0fcc82c552f035c0a9b7add3d37a82ef897a4c23eb2292d229ba77298b532c08",
+  "grader": "a58b3d57ea385cd26681b2dd1008268c4b8bc4ea0702007dcdfc2d09f512ca2f",
+  "exposure_including_voided": {
+    "requests": 5116,
+    "estimated_usd": 3.205569205
+  },
+  "replaced": 120,
+  "unresolved": 0,
+  "outcomes": {
+    "repair": {
+      "orch": {
+        "observed": 40,
+        "scope_rejected": 3,
+        "behavior": 32,
+        "delivered_and_checked": 32
+      },
+      "pi": {
+        "observed": 40,
+        "scope_rejected": 0,
+        "behavior": 35,
+        "delivered_and_checked": 35
+      },
+      "opencode": {
+        "observed": 40,
+        "scope_rejected": 0,
+        "behavior": 32,
+        "delivered_and_checked": 32
+      }
+    },
+    "feature": {
+      "orch": {
+        "observed": 40,
+        "scope_rejected": 0,
+        "behavior": 40,
+        "delivered_and_checked": 39
+      },
+      "pi": {
+        "observed": 40,
+        "scope_rejected": 0,
+        "behavior": 39,
+        "delivered_and_checked": 38
+      },
+      "opencode": {
+        "observed": 40,
+        "scope_rejected": 0,
+        "behavior": 30,
+        "delivered_and_checked": 30
+      }
+    }
+  }
+}
