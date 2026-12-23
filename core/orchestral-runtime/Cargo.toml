@@ -30,6 +30,7 @@ globset = { workspace = true }
 grep-matcher = { workspace = true }
 grep-regex = { workspace = true }
 grep-searcher = { workspace = true }
+regex-syntax = { workspace = true }
 ignore = { workspace = true }
 cap-std = "4.0.2"
 portable-pty = "0.9"
