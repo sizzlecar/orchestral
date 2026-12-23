@@ -898,3 +898,11 @@ Orch 一次改错了模块。另外四次在目标文件的测试模块之前分
 python3 -B -c 'import runpy,sys; sys.path.append(sys.argv.pop(1)); runpy.run_module("d_collection",run_name="__main__")' \
   "$new_agents" "$root" "$registration" "$continuation" "$output"
 ```
+
+### Python 项目中的缓存清理
+
+在已收集的 D 组 30 次 Orch Python 任务中，29 次在命令输出中见到字节码缓存路径后，清理该缓存的命令被拒绝。D05、D11、D12、D15、D16 各 5 次，D06 有 4 次。出现拒绝后，本轮只允许只读检查。这些命令有时还包含状态检查或测试，拒绝后无法把其中的验证视为已执行。
+
+`f75264c` 在沙箱里将 Python 字节码缓存指向本轮的临时存储。保留明确配置的环境变量，申请宿主机执行时不注入沙箱缓存。原先的删除限制保持不变。旧版缓存位置测试退出 12，新版用真实 Python 导入和 py_compile 验证没有写入项目，临时存储的 5 项测试连续 5 轮通过。运行时库、统一进程和宿主授权测试合计 254 项通过，1 项忽略。Clippy 通过。
+
+[开发轮次登记](../../testing/orchestral-coding-eval/reports/2026-12-23-bytecode-registered.json)选 D05 和库存、排程、标签三个新任务，各跑旧版 79f2898、新版 f75264c、Pi 和 OpenCode 五次。驱动版本 38f1e1e。限 1.50 美元、2,560 次请求、6 小时。主要检查原题和新任务是否仍因清理字节码缓存触发拒绝，同时复核独立行为和实际交付。未完成前不推断收益。
