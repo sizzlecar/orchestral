@@ -98,6 +98,43 @@ class ProgressTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             assess(self.root.parent, rows, actions, True)
 
+    def test_interleaved_request_cannot_displace_or_relabel_pending_tools(self):
+        rows, actions = self.attempt([30])
+        side = dict(rows[-1], progress={"results": [], "count": 0}, delivered=True)
+        rows[-1]["index"] += 1
+        rows.insert(1, side)
+        result = assess(self.root.parent, rows, actions, True)
+        self.assertEqual(result["results"], 30)
+        self.assertEqual(result["capture_ns"], 3000)
+        for edits in (
+            {"calls": ["read"]},
+            {"call_digests": ["a"]},
+            {"delivered": False},
+        ):
+            with self.assertRaises(ValueError):
+                assess(
+                    self.root.parent,
+                    [rows[0], dict(side, **edits), rows[2]],
+                    actions,
+                    True,
+                )
+        with self.assertRaises(ValueError):
+            assess(self.root.parent, rows[:2], actions, False)
+
+    def test_failed_launch_keeps_only_prior_completed_batches(self):
+        rows, actions = self.attempt([30, 1])
+        partial = assess(self.root.parent, rows[:2], actions[:30], False)
+        self.assertEqual(partial["results"], 30)
+        self.assertEqual(partial["unconfirmed_final_proposals"], 1)
+        self.assertEqual(
+            [p["status"] for p in partial["points"]],
+            ["recorded", "unconfirmed", "unconfirmed"],
+        )
+        with self.assertRaises(ValueError):
+            assess(self.root.parent, rows[:2], actions, False)
+        with self.assertRaises(ValueError):
+            assess(self.root.parent, rows[:2], actions[:30], True)
+
     def test_tampered_or_escaping_deltas_are_rejected(self):
         rows, actions = self.attempt([30])
         changes = rows[-1]["progress"]["changes"]

@@ -15,7 +15,7 @@ from workspace_trace import SCRATCH
 POINTS = (30, 60, 100)
 
 
-def snapshots(rows, actions):
+def snapshots(rows, actions, *, interrupted=False):
     """Require proposal, native execution and returned result in this order."""
     ended = {}
     for action in actions:
@@ -32,19 +32,33 @@ def snapshots(rows, actions):
     for index, row in enumerate(rows, 1):
         point = row.get("progress", {})
         batch = point.get("results", [])
+        # A side request may not carry the active tool exchange. Do not
+        # consume the outstanding IDs or synthesize a count at this boundary.
+        deferred = bool(
+            pending
+            and batch == []
+            and row.get("calls") == []
+            and row.get("call_digests") == []
+            and row.get("status") == "completed"
+            and row.get("delivered") is True
+        )
         if (
             row["index"] != index
             or type(row.get("progress_ns")) is not int
             or row["progress_ns"] < 0
             or not isinstance(batch, list)
-            or len(batch) != len(pending)
-            or set(batch) != pending.keys()
+            or (
+                not deferred
+                and (len(batch) != len(pending) or set(batch) != pending.keys())
+            )
             or type(point.get("count")) is not int
             or point["count"] != len(seen) + len(batch)
             or bool(batch) != ("changes" in point)
             or "error" in point
         ):
             raise ValueError("missing or inconsistent batch evidence")
+        if deferred:
+            continue
         for key in batch:
             if key not in ended or ended[key].tool != pending[key]:
                 raise ValueError("unmatched native tool result")
@@ -58,7 +72,19 @@ def snapshots(rows, actions):
         pending = dict(zip(keys, row.get("calls", []), strict=True))
         if len(pending) != len(keys) or None in pending or seen.intersection(keys):
             raise ValueError("ambiguous provider proposals")
-    if not rows or pending or ended.keys() != seen:
+    if (
+        not rows
+        or ended.keys() != seen
+        or (
+            pending
+            and not (
+                interrupted
+                and rows[-1].get("delivered") is False
+                and rows[-1].get("status") == "completed"
+                and rows[-1].get("calls")
+            )
+        )
+    ):
         raise ValueError("missing terminal tool records")
     return changes
 
@@ -113,7 +139,7 @@ def checkpoint(folder, initial, changes, output=None):
 
 
 def assess(folder, rows, actions, delivered, *, output=None):
-    changes = snapshots(rows, actions)
+    changes = snapshots(rows, actions, interrupted=not delivered)
     total = max(changes)
     points = []
     review = set()
@@ -140,6 +166,7 @@ def assess(folder, rows, actions, delivered, *, output=None):
     }
     return {
         "results": total,
+        "unconfirmed_final_proposals": len(rows[-1].get("calls", [])),
         "points": points,
         "initial_sha256": hashlib.sha256(initial).hexdigest(),
         "delta_sha256": digests,
