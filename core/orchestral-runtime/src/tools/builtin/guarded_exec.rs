@@ -220,10 +220,6 @@ impl GuardedWriteStdinExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedExecCommandExecutor {
-    fn hidden_model_arguments(&self) -> &'static [&'static str] {
-        &["yield_time_ms"]
-    }
-
     fn model_output_contract(&self) -> Value {
         super::model_output::contract("exec")
     }
@@ -238,7 +234,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
-            "contract": "orchestral.exec-command-operation-planner/v10",
+            "contract": "orchestral.exec-command-operation-planner/v11",
             "sandboxed_execution_enabled": self.sandboxed_execution_enabled,
             "shell": self.shell,
             "pipeline_exit_status": self.pipeline_exit_status,
@@ -287,7 +283,6 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                 "cmd must be a non-empty string",
             ));
         };
-        validate_launch_window(&invocation.arguments)?;
         let explicitly_requested_host_execution =
             self.requested_host_execution(&invocation.arguments)?;
         let justification = escalation_justification(
@@ -503,9 +498,6 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
     async fn execute(&self, execution: GuardedToolExecution) -> ToolOutcome {
         if execution.cancellation.is_cancelled() {
             return ToolOutcome::Cancelled;
-        }
-        if let Err(outcome) = validate_launch_window(&execution.invocation.arguments) {
-            return outcome;
         }
         let explicitly_requested_host_execution =
             match self.requested_host_execution(&execution.invocation.arguments) {
@@ -988,11 +980,6 @@ fn build_exec_command_descriptor(
             "tty": { "type": "boolean" },
             "stdin_open": { "type": "boolean", "description": "Keep non-TTY stdin open for later input. Default closed." },
             "wait_mode": wait_mode_schema(),
-            "background_after_ms": {
-                "type": "integer",
-                "minimum": 1,
-                "description": "Return a live session after this delay for interaction or parallel work. Omit for foreground commands."
-            },
             "yield_time_ms": yield_time_schema(),
             "max_output_tokens": { "type": "integer", "minimum": 1 },
             "sandbox_permissions": {
@@ -1037,6 +1024,7 @@ fn build_exec_command_descriptor(
                 },
                 concat!(
                     "Defaults: wait for exit (60s), or output for tty/controlled input (10s). ",
+                    "Omit yield_time_ms for builds and tests. ",
                     "Poll session_id with write_stdin until exit. stdout/stderr share a budget, ",
                     "keeping both ends. Avoid output filters that mask failures."
                 )
@@ -1723,30 +1711,9 @@ fn wait_mode(arguments: &Value, tty: bool, has_input: bool) -> Result<ExecWaitMo
     }
 }
 
-fn validate_launch_window(arguments: &Value) -> Result<(), ToolOutcome> {
-    let Some(delay) = arguments.get("background_after_ms") else {
-        return Ok(());
-    };
-    if arguments.get("yield_time_ms").is_some() {
-        return Err(rejected(
-            "exec_wait_window_conflict",
-            "Set only one of background_after_ms and yield_time_ms",
-        ));
-    }
-    if !matches!(delay.as_u64(), Some(1..)) {
-        return Err(rejected(
-            "exec_wait_window_invalid",
-            "background_after_ms must be a positive integer",
-        ));
-    }
-    Ok(())
-}
-
 fn command_wait(arguments: &Value, maximum_ms: Option<u64>, mode: ExecWaitMode) -> Duration {
     bounded_wait(
-        arguments
-            .get("background_after_ms")
-            .or_else(|| arguments.get("yield_time_ms")),
+        arguments,
         maximum_ms,
         match mode {
             ExecWaitMode::Completion => 60_000,
@@ -1756,18 +1723,18 @@ fn command_wait(arguments: &Value, maximum_ms: Option<u64>, mode: ExecWaitMode) 
 }
 
 fn poll_wait(arguments: &Value, maximum_ms: Option<u64>, mode: ExecWaitMode) -> Duration {
-    bounded_wait(
-        arguments.get("yield_time_ms"),
-        maximum_ms,
-        match mode {
-            ExecWaitMode::Completion => 60_000,
-            ExecWaitMode::Output => 5_000,
-        },
-    )
+    match mode {
+        ExecWaitMode::Completion => command_wait(arguments, maximum_ms, mode),
+        ExecWaitMode::Output => bounded_wait(arguments, maximum_ms, 5_000),
+    }
 }
 
-fn bounded_wait(window: Option<&Value>, maximum_ms: Option<u64>, default_ms: u64) -> Duration {
-    let requested = window.and_then(Value::as_u64).unwrap_or(default_ms).max(1);
+fn bounded_wait(arguments: &Value, maximum_ms: Option<u64>, default_ms: u64) -> Duration {
+    let requested = arguments
+        .get("yield_time_ms")
+        .and_then(Value::as_u64)
+        .unwrap_or(default_ms)
+        .max(1);
     Duration::from_millis(requested.min(maximum_ms.unwrap_or(requested)))
 }
 
@@ -2092,29 +2059,6 @@ mod tests {
                 poll_wait(&arguments, host_ms, ExecWaitMode::Completion),
                 Duration::from_millis(expected_ms)
             );
-        }
-    }
-
-    #[test]
-    fn background_launch_is_explicit_and_bounded() {
-        use super::{command_wait, validate_launch_window, ExecWaitMode};
-        use std::time::Duration;
-        for delay in [json!(0), json!(-1), json!(0.5), json!("5"), json!(null)] {
-            assert!(validate_launch_window(&json!({"background_after_ms":delay})).is_err());
-        }
-        for (delay, limit, expected) in [
-            (1, None, 1),
-            (250, Some(5_000), 250),
-            (3_000, Some(50), 50),
-            (10_000, None, 10_000),
-            (75_000, Some(90_000), 75_000),
-        ] {
-            for mode in [ExecWaitMode::Completion, ExecWaitMode::Output] {
-                assert_eq!(
-                    command_wait(&json!({"background_after_ms":delay}), limit, mode),
-                    Duration::from_millis(expected)
-                );
-            }
         }
     }
 
@@ -2555,12 +2499,7 @@ mod tests {
                     "wait_mode":"output", "yield_time_ms":1, "max_output_tokens":16,
                 }))
                 .unwrap();
-            descriptor
-                .model_schema
-                .validate_arguments(&json!({"cmd":"echo ready", "background_after_ms":250}))
-                .unwrap();
             for unavailable in [
-                json!({"cmd":"echo ready", "background_after_ms":"1"}),
                 json!({"cmd":"echo ready", "sandbox_permissions":"require_escalated", "justification":"requested operation"}),
                 json!({"cmd":"echo ready", "justification":"requested operation"}),
             ] {

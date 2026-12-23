@@ -575,14 +575,9 @@ async fn guarded_unified_surface_executes_children_and_continues_one_tty_session
             Arc::new(GuardedWriteStdinExecutor::new(manager.clone())),
         )
         .unwrap();
-    let schemas = runtime.model_tool_schemas().unwrap();
-    for schema in &schemas {
-        let properties = &schema.input_schema["properties"];
-        let launch = schema.name == "exec_command";
-        assert_eq!(properties.get("background_after_ms").is_some(), launch);
-        assert_eq!(properties.get("yield_time_ms").is_some(), !launch);
-    }
-    let names = schemas
+    let names = runtime
+        .model_tool_schemas()
+        .unwrap()
         .into_iter()
         .map(|schema| schema.name)
         .collect::<BTreeSet<_>>();
@@ -590,31 +585,6 @@ async fn guarded_unified_surface_executes_children_and_continues_one_tty_session
         names,
         BTreeSet::from(["exec_command".to_owned(), "write_stdin".to_owned()])
     );
-
-    for (expected, args) in [
-        (
-            "exec_wait_window_conflict",
-            json!({"cmd":"echo ready", "yield_time_ms":10, "background_after_ms":200}),
-        ),
-        (
-            "exec_wait_window_invalid",
-            json!({"cmd":"echo ready", "background_after_ms":0}),
-        ),
-    ] {
-        let invalid = invocation("unified-run", expected, "orchestral/exec_command/v2", args);
-        assert!(matches!(
-            runtime.invoke(
-                invalid,
-                RunToolGrant { bounds: bounds.clone() },
-                None,
-                CancellationToken::new(),
-            ).await,
-            GuardedToolResult::Outcome {
-                outcome: ToolOutcome::Rejected { ref code, .. },
-                ..
-            } if code == expected
-        ));
-    }
 
     let short = invocation(
         "unified-run",
@@ -707,7 +677,7 @@ async fn guarded_unified_surface_executes_children_and_continues_one_tty_session
         json!({
             "cmd": "read value; printf 'got:%s\\n' \"$value\"",
             "tty": true,
-            "background_after_ms": 100
+            "yield_time_ms": 100
         }),
     );
     let GuardedToolResult::ApprovalRequired { binding, .. } = runtime
