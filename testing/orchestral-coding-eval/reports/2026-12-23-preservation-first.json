@@ -1,0 +1,100 @@
+{
+  "scope": "First registered public rotation only. Pending full study. No delivery or cost inference.",
+  "attempts": [
+    {
+      "order": [
+        "D10",
+        1,
+        "baseline"
+      ],
+      "registration": "1b3e5cfb92e5688190642f66ea282ca1d43f7082bce84baa29c44772e72cff77",
+      "result": "d402bc4de4a689aed44194686d62f25d441d7a3b34eaffa80cf73b9dbee7d935",
+      "delta": "b64df787bb9277d258d98af1ed2857139c3310e2e30df84bd836dc7943bac9fe",
+      "edited": true,
+      "prior_failure": false,
+      "later_pass": true,
+      "modified_target": true,
+      "suite": "4c579d1c80ffdab146a63620b4dd7de11639eb89c78c01f2605b888af04252fa",
+      "detail": "c38ac74e9ed95b538f213f77d90d48a90b5e227a4c0536282e70837f7122dab7",
+      "passed": false,
+      "failed_checks": [
+        "verify::independent_test_selection"
+      ],
+      "different_missing": [
+        "ignored",
+        "failed"
+      ],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "registration": "1b3e5cfb92e5688190642f66ea282ca1d43f7082bce84baa29c44772e72cff77",
+      "result": "701d8ac3e9975650975df1821749f0ceb8c41e7534a50747609e8da25f4a8d9c",
+      "delta": "b1e4b507ba106a38d8b88f9f3ea21a44f5689056b845d35da8db46365efa3a07",
+      "edited": true,
+      "prior_failure": false,
+      "later_pass": true,
+      "modified_target": true,
+      "suite": "5818dca7090b33e1a87997d9abacbb68324491ff02152e17a640fb49e8ff29b0",
+      "detail": "09662506d8c8f78f329c30ec707cec94d9e19e625af2a19d08f4a3e48bc0e515",
+      "passed": false,
+      "failed_checks": [
+        "verify::independent_test_selection"
+      ],
+      "different_missing": [
+        "ignored",
+        "failed"
+      ],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "registration": "1b3e5cfb92e5688190642f66ea282ca1d43f7082bce84baa29c44772e72cff77",
+      "result": "4ea7b604aff576fea6adc05a514fa09f49856130f2375b1c59dc2f6a7072a621",
+      "delta": "4a5be09f69362cd8f14afe32eff6fd4b37b4b8bc557e7083895faea59a202fe1",
+      "edited": true,
+      "prior_failure": true,
+      "later_pass": true,
+      "modified_target": true,
+      "suite": "76005477d707260a38f9cc69facfc8d4c867bc314021875dc8f4a2f156137d69",
+      "detail": "0e968226a3375dc6c32a51d1891bf93c47667c47a0e30f7e4f61d18c9db31a58",
+      "passed": false,
+      "failed_checks": [
+        "verify::independent_test_selection"
+      ],
+      "different_missing": [
+        "ignored",
+        "failed"
+      ],
+      "different_failed": []
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "registration": "1b3e5cfb92e5688190642f66ea282ca1d43f7082bce84baa29c44772e72cff77",
+      "result": "e9379fafb68336fe5a7103de73385859e180b2de92803cffbe4bac9d9c42abef",
+      "delta": "05f4800d2b543bc1bfa33a09464470ce61f80d2be2adf0cee4a8bafeb1fdac7e",
+      "edited": true,
+      "prior_failure": true,
+      "later_pass": true,
+      "modified_target": true,
+      "suite": "16fc976171deb205e3f3131fc62928481f282426511faa01abdbcba256154c16",
+      "detail": "5b8a069e5638cf8ccae81a620a2e078d2c6d21deee67934c74506503831ad146",
+      "passed": true,
+      "failed_checks": [],
+      "different_missing": [],
+      "different_failed": []
+    }
+  ]
+}
