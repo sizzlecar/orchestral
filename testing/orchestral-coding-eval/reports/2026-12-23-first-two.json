@@ -1,0 +1,499 @@
+{
+  "scope": "First two fully observed A tasks in registered order. Preliminary diagnostics of CLI time, cumulative meter times and test selection. No causal inference, latency qualification, quality verdict or extrapolation. Some trials overlap other campaigns.",
+  "plan": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd",
+  "tasks": [
+    "retry-backoff-cap",
+    "retry-error-classification"
+  ],
+  "clients": {
+    "orch": {
+      "summary": {
+        "checks": {
+          "retry-backoff-cap": {
+            "recorded": 5,
+            "verified_patch": 5,
+            "target_failed": 0,
+            "readable": 5,
+            "direct_target_pass": 4
+          },
+          "retry-error-classification": {
+            "recorded": 5,
+            "verified_patch": 5,
+            "target_failed": 0,
+            "readable": 5,
+            "direct_target_pass": 5
+          }
+        },
+        "median_ms": 51266,
+        "means": {
+          "elapsed_ms": 44946.7,
+          "cumulative_request_ms": 20643.9,
+          "requests": 7,
+          "first_uncached": 346.4,
+          "later_uncached": 4168.4,
+          "output_tokens": 1013.2,
+          "estimated_usd": 0.001428765
+        },
+        "unfiltered_package_test": 6
+      },
+      "attempts": [
+        {
+          "task": "retry-backoff-cap",
+          "rep": 1,
+          "result": "8653f866ea2b4f35070fe5fd01494fa053c8a54df524b85f3e812653022c72f3",
+          "elapsed_ms": 53735,
+          "cumulative_request_ms": 15373,
+          "unfiltered_package_test": true,
+          "requests": 5,
+          "first_uncached": 3345,
+          "later_uncached": 4142,
+          "output_tokens": 1026,
+          "estimated_usd": 0.00163166
+        },
+        {
+          "task": "retry-backoff-cap",
+          "rep": 2,
+          "result": "9711c62be48c2d38a859e31747b3cfa4d7f4a02813d3b673425df0347078803e",
+          "elapsed_ms": 21385,
+          "cumulative_request_ms": 14061,
+          "unfiltered_package_test": false,
+          "requests": 5,
+          "first_uncached": 3,
+          "later_uncached": 2151,
+          "output_tokens": 925,
+          "estimated_usd": 0.0009422950000000001
+        },
+        {
+          "task": "retry-backoff-cap",
+          "rep": 3,
+          "result": "48772d6c65461ed807f7066acceb08ffbe9b3d4503fb47ecedef08691dcf8692",
+          "elapsed_ms": 56091,
+          "cumulative_request_ms": 22639,
+          "unfiltered_package_test": true,
+          "requests": 5,
+          "first_uncached": 3,
+          "later_uncached": 2913,
+          "output_tokens": 1005,
+          "estimated_usd": 0.001089305
+        },
+        {
+          "task": "retry-backoff-cap",
+          "rep": 4,
+          "result": "faffd7c032061cab11373d50f3ea838bf3b5c71b70f225659478bf89bc877e4b",
+          "elapsed_ms": 29647,
+          "cumulative_request_ms": 22404,
+          "unfiltered_package_test": false,
+          "requests": 5,
+          "first_uncached": 3,
+          "later_uncached": 2226,
+          "output_tokens": 1018,
+          "estimated_usd": 0.0009994700000000001
+        },
+        {
+          "task": "retry-backoff-cap",
+          "rep": 5,
+          "result": "b2ec632cad9516e9f0b2a070eb36973801c785a648e274c491a2ce659db034b8",
+          "elapsed_ms": 60093,
+          "cumulative_request_ms": 27336,
+          "unfiltered_package_test": true,
+          "requests": 7,
+          "first_uncached": 3,
+          "later_uncached": 4996,
+          "output_tokens": 1305,
+          "estimated_usd": 0.00163371
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 1,
+          "result": "099bc72145b52fbe70fe06a792446b805039a057659f8819760205d287c4e44c",
+          "elapsed_ms": 58585,
+          "cumulative_request_ms": 25302,
+          "unfiltered_package_test": true,
+          "requests": 10,
+          "first_uncached": 95,
+          "later_uncached": 6613,
+          "output_tokens": 918,
+          "estimated_usd": 0.00195473
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 2,
+          "result": "bc7a218b7ecfcf8e9a162937fb26adca16da5fc2e9273812c97f4c2ebed89693",
+          "elapsed_ms": 51266,
+          "cumulative_request_ms": 19595,
+          "unfiltered_package_test": true,
+          "requests": 8,
+          "first_uncached": 3,
+          "later_uncached": 4687,
+          "output_tokens": 798,
+          "estimated_usd": 0.00135924
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 3,
+          "result": "2f6d72476eb625a595bf0ea8a8c512f005030dff78fd715fed3e158ae27b88e1",
+          "elapsed_ms": 30695,
+          "cumulative_request_ms": 20791,
+          "unfiltered_package_test": false,
+          "requests": 8,
+          "first_uncached": 3,
+          "later_uncached": 3931,
+          "output_tokens": 1143,
+          "estimated_usd": 0.00148425
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 4,
+          "result": "223496ef2826d68e20903d6b2e08564eb67dac7fe7bdcd370c646efb38d33289",
+          "elapsed_ms": 27738,
+          "cumulative_request_ms": 20124,
+          "unfiltered_package_test": false,
+          "requests": 8,
+          "first_uncached": 3,
+          "later_uncached": 3784,
+          "output_tokens": 834,
+          "estimated_usd": 0.001321785
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 5,
+          "result": "3e5ec584bb5cf10351bb5814dd60557a6533f8ac32913675ed7a7fa21d464ca6",
+          "elapsed_ms": 60232,
+          "cumulative_request_ms": 18814,
+          "unfiltered_package_test": true,
+          "requests": 9,
+          "first_uncached": 3,
+          "later_uncached": 6241,
+          "output_tokens": 1160,
+          "estimated_usd": 0.0018712050000000001
+        }
+      ]
+    },
+    "pi": {
+      "summary": {
+        "checks": {
+          "retry-backoff-cap": {
+            "recorded": 5,
+            "verified_patch": 5,
+            "target_failed": 0,
+            "readable": 5,
+            "direct_target_pass": 5
+          },
+          "retry-error-classification": {
+            "recorded": 5,
+            "verified_patch": 5,
+            "target_failed": 0,
+            "readable": 5,
+            "direct_target_pass": 5
+          }
+        },
+        "median_ms": 26983,
+        "means": {
+          "elapsed_ms": 29958.9,
+          "cumulative_request_ms": 15346.1,
+          "requests": 5.9,
+          "first_uncached": 278.7,
+          "later_uncached": 2890.7,
+          "output_tokens": 717.5,
+          "estimated_usd": 0.0009917075
+        },
+        "unfiltered_package_test": 1
+      },
+      "attempts": [
+        {
+          "task": "retry-backoff-cap",
+          "rep": 1,
+          "result": "0d1379c608eb32fc34c5e0c82384c246db8fcbd5a8b0a8714a2f35e000d09c52",
+          "elapsed_ms": 64587,
+          "cumulative_request_ms": 14201,
+          "unfiltered_package_test": true,
+          "requests": 6,
+          "first_uncached": 2668,
+          "later_uncached": 4175,
+          "output_tokens": 782,
+          "estimated_usd": 0.0014579950000000003
+        },
+        {
+          "task": "retry-backoff-cap",
+          "rep": 2,
+          "result": "a9cb84294846dab116087bd91555e5b1fa20183a3c7beee6ef5a2d6fd0c3b444",
+          "elapsed_ms": 21736,
+          "cumulative_request_ms": 11206,
+          "unfiltered_package_test": false,
+          "requests": 4,
+          "first_uncached": 3,
+          "later_uncached": 1944,
+          "output_tokens": 882,
+          "estimated_usd": 0.0008146449999999999
+        },
+        {
+          "task": "retry-backoff-cap",
+          "rep": 3,
+          "result": "3dd5ad41f2784064a64f19aa7432bdfc57de767adea2fe6adb9d7bb7b63bec7e",
+          "elapsed_ms": 26983,
+          "cumulative_request_ms": 15618,
+          "unfiltered_package_test": false,
+          "requests": 4,
+          "first_uncached": 3,
+          "later_uncached": 1863,
+          "output_tokens": 762,
+          "estimated_usd": 0.0007438500000000001
+        },
+        {
+          "task": "retry-backoff-cap",
+          "rep": 4,
+          "result": "b7d455ba3678f1c3d4c03d2e2c9a43f7dfe34db647c682275fd2117e9f3427e8",
+          "elapsed_ms": 21649,
+          "cumulative_request_ms": 11924,
+          "unfiltered_package_test": false,
+          "requests": 4,
+          "first_uncached": 3,
+          "later_uncached": 1881,
+          "output_tokens": 737,
+          "estimated_usd": 0.00073394
+        },
+        {
+          "task": "retry-backoff-cap",
+          "rep": 5,
+          "result": "df6bbd78011f6eb1c946b9bd4b1d42c8af9a1c734f31be77cade68063b80c43e",
+          "elapsed_ms": 25661,
+          "cumulative_request_ms": 15434,
+          "unfiltered_package_test": false,
+          "requests": 5,
+          "first_uncached": 3,
+          "later_uncached": 863,
+          "output_tokens": 673,
+          "estimated_usd": 0.0006259249999999999
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 1,
+          "result": "a64f1398fe8043b7c8da6cfa60e7d30cde9b78e276da5ea32db0e117823d26f7",
+          "elapsed_ms": 27066,
+          "cumulative_request_ms": 18012,
+          "unfiltered_package_test": false,
+          "requests": 7,
+          "first_uncached": 95,
+          "later_uncached": 4458,
+          "output_tokens": 723,
+          "estimated_usd": 0.0012530899999999999
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 2,
+          "result": "b7022c102da63e501e084df45c2f7b65743d01d02e129ec303846fcbabe95cba",
+          "elapsed_ms": 30529,
+          "cumulative_request_ms": 19858,
+          "unfiltered_package_test": false,
+          "requests": 9,
+          "first_uncached": 3,
+          "later_uncached": 4405,
+          "output_tokens": 728,
+          "estimated_usd": 0.001355485
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 3,
+          "result": "94c7396d80a52dd2f2181ec12a3fbe4af2b78b6f60f9c050be1e43d8b106f2d1",
+          "elapsed_ms": 27277,
+          "cumulative_request_ms": 17554,
+          "unfiltered_package_test": false,
+          "requests": 7,
+          "first_uncached": 3,
+          "later_uncached": 2996,
+          "output_tokens": 709,
+          "estimated_usd": 0.00101904
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 4,
+          "result": "183bb2fb2d1a85f7937f953b52f76825c6ef4d55aa32bbb4f0fbd03d04cf2885",
+          "elapsed_ms": 25395,
+          "cumulative_request_ms": 13772,
+          "unfiltered_package_test": false,
+          "requests": 6,
+          "first_uncached": 3,
+          "later_uncached": 3121,
+          "output_tokens": 640,
+          "estimated_usd": 0.00094419
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 5,
+          "result": "e34d24caf21008d86db6db0ea1c58dbc96548122fc1e64d8e003686422fbc9be",
+          "elapsed_ms": 28706,
+          "cumulative_request_ms": 15882,
+          "unfiltered_package_test": false,
+          "requests": 7,
+          "first_uncached": 3,
+          "later_uncached": 3201,
+          "output_tokens": 539,
+          "estimated_usd": 0.0009689150000000001
+        }
+      ]
+    },
+    "opencode": {
+      "summary": {
+        "checks": {
+          "retry-backoff-cap": {
+            "recorded": 5,
+            "verified_patch": 5,
+            "target_failed": 0,
+            "readable": 5,
+            "direct_target_pass": 5
+          },
+          "retry-error-classification": {
+            "recorded": 5,
+            "verified_patch": 5,
+            "target_failed": 0,
+            "readable": 5,
+            "direct_target_pass": 5
+          }
+        },
+        "median_ms": 43503,
+        "means": {
+          "elapsed_ms": 53985.6,
+          "cumulative_request_ms": 30455.3,
+          "requests": 9.9,
+          "first_uncached": 4009.4,
+          "later_uncached": 6936.6,
+          "output_tokens": 1603.9,
+          "estimated_usd": 0.0028661335
+        },
+        "unfiltered_package_test": 3
+      },
+      "attempts": [
+        {
+          "task": "retry-backoff-cap",
+          "rep": 1,
+          "result": "2c33ad3f4823b07a5d6e32e7cf2ff0b1bb791b7f9afc8087fd3be231f2637504",
+          "elapsed_ms": 43503,
+          "cumulative_request_ms": 26429,
+          "unfiltered_package_test": false,
+          "requests": 9,
+          "first_uncached": 4008,
+          "later_uncached": 5834,
+          "output_tokens": 1675,
+          "estimated_usd": 0.002674635
+        },
+        {
+          "task": "retry-backoff-cap",
+          "rep": 2,
+          "result": "78f9cd1020ab8415a64a1f9841c80f8c7ca69f46355e9190d18aedbf24f7b5b7",
+          "elapsed_ms": 80020,
+          "cumulative_request_ms": 25979,
+          "unfiltered_package_test": true,
+          "requests": 10,
+          "first_uncached": 4009,
+          "later_uncached": 9810,
+          "output_tokens": 2002,
+          "estimated_usd": 0.003519275
+        },
+        {
+          "task": "retry-backoff-cap",
+          "rep": 3,
+          "result": "fd368309a967b99d0cbc11ca6f2e3763d2a72ffac3bace0598e884524dd09cc0",
+          "elapsed_ms": 81074,
+          "cumulative_request_ms": 30359,
+          "unfiltered_package_test": true,
+          "requests": 10,
+          "first_uncached": 4008,
+          "later_uncached": 5866,
+          "output_tokens": 1585,
+          "estimated_usd": 0.00259374
+        },
+        {
+          "task": "retry-backoff-cap",
+          "rep": 4,
+          "result": "6aa268a74e89408747f08d3baabd1907760e22c1a4e8cb97a82ff88ee7b38909",
+          "elapsed_ms": 48662,
+          "cumulative_request_ms": 36370,
+          "unfiltered_package_test": false,
+          "requests": 10,
+          "first_uncached": 4009,
+          "later_uncached": 7007,
+          "output_tokens": 1860,
+          "estimated_usd": 0.0030528599999999997
+        },
+        {
+          "task": "retry-backoff-cap",
+          "rep": 5,
+          "result": "fae5f68ca45d0ec964df22ea67434f3c31ef016e7859df0f2f2593c85a9c4551",
+          "elapsed_ms": 41319,
+          "cumulative_request_ms": 29031,
+          "unfiltered_package_test": false,
+          "requests": 10,
+          "first_uncached": 4008,
+          "later_uncached": 4147,
+          "output_tokens": 1615,
+          "estimated_usd": 0.002381405
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 1,
+          "result": "ba9f7c565a68590bcd045de6b276ae578d5931478d5b4bee9646b0c249fc18e1",
+          "elapsed_ms": 46757,
+          "cumulative_request_ms": 36861,
+          "unfiltered_package_test": false,
+          "requests": 11,
+          "first_uncached": 4012,
+          "later_uncached": 12128,
+          "output_tokens": 1568,
+          "estimated_usd": 0.003954195
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 2,
+          "result": "9792418b370e4a478d43d2293e084d1f90423e7b9a22f9f3780cb78d36050418",
+          "elapsed_ms": 37654,
+          "cumulative_request_ms": 27284,
+          "unfiltered_package_test": false,
+          "requests": 9,
+          "first_uncached": 4009,
+          "later_uncached": 6127,
+          "output_tokens": 1376,
+          "estimated_usd": 0.002544365
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 3,
+          "result": "af0737573c5dc6c0ff39e6646f0c097dae2b199fc9d76d536c94b9fabeb8f838",
+          "elapsed_ms": 82013,
+          "cumulative_request_ms": 40009,
+          "unfiltered_package_test": true,
+          "requests": 10,
+          "first_uncached": 4009,
+          "later_uncached": 6254,
+          "output_tokens": 1391,
+          "estimated_usd": 0.002575355
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 4,
+          "result": "ce3dd385166503801da0fd2d7bd10dbe2242328fc3584eac12286378edd30f8c",
+          "elapsed_ms": 41157,
+          "cumulative_request_ms": 25844,
+          "unfiltered_package_test": false,
+          "requests": 10,
+          "first_uncached": 4011,
+          "later_uncached": 5187,
+          "output_tokens": 1346,
+          "estimated_usd": 0.00244847
+        },
+        {
+          "task": "retry-error-classification",
+          "rep": 5,
+          "result": "54d8dcbd7988f8f8a55becd4fb897fab07752bf5c96f31f9cf260b7a71cee91d",
+          "elapsed_ms": 37697,
+          "cumulative_request_ms": 26387,
+          "unfiltered_package_test": false,
+          "requests": 10,
+          "first_uncached": 4011,
+          "later_uncached": 7006,
+          "output_tokens": 1621,
+          "estimated_usd": 0.0029170349999999997
+        }
+      ]
+    }
+  }
+}
