@@ -1,0 +1,112 @@
+{
+  "scope": "Original repairs checked again once. Three fresh immutable repairs checked three times. No model calls.",
+  "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+  "checker": "b32f70010555a8c979e80493ed5448cf2a026c08974abf6d0231f37b7bc6e9fb",
+  "checks": [
+    {
+      "report": "35e24303f277bd6e134920e2bd3b993ee1a0f97948eea01a3db01ff46ba2f1ae",
+      "validations": [
+        {
+          "task": "restored-draft-extra-enter",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "07fd3c409d3801c70861a932c386b8bc708b43357dc2a644980141806d346705",
+            "0e781aa40060a9f660ac6d6136c73dbd9afd4f698f15b51b291ada1d77f08c5a"
+          ]
+        },
+        {
+          "task": "optional-resource-capacity",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "54a8a19728974c0c24d05a71496a6eea94a2661ec358e33263237b9dcded2668",
+            "53fb1ca64096dcbcdffdffdfbf4a03d2b553515339d78fb811f3212db8df82fd"
+          ]
+        },
+        {
+          "task": "session-profile-delta",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "5bb73578ac7a6135cee2de38b689965a7fd0537ca8ac4efa56f6511633e28ddc",
+            "53cc27f4c390fbd08920a1d89b2c0b9df000133cb4cf9da5bdb14bc073ea532d"
+          ]
+        },
+        {
+          "task": "supervision-transient-retry",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "ca09d78c74899f5ddf19f3e812483872cf36e8d2dc2a99f12762d23757a8b31c",
+            "bf36579a455555969265b3bc47bea92b50394beeeb38fe4a85a616d834924810"
+          ]
+        }
+      ]
+    },
+    {
+      "report": "ac03c21998739bd1fbf1fd50290f70cd6cfab9814a8e01195d953940e475ecd1",
+      "validations": [
+        {
+          "task": "optional-resource-capacity",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "54a8a19728974c0c24d05a71496a6eea94a2661ec358e33263237b9dcded2668",
+            "826f722cfc7c32e9aa0bd015c0fdd465230b12393abfd9b3c4da5192b44ac101"
+          ]
+        },
+        {
+          "task": "session-profile-delta",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "5bb73578ac7a6135cee2de38b689965a7fd0537ca8ac4efa56f6511633e28ddc",
+            "e5fa5f85b53c6b1995607f008712a85dee705a971e30ccb3a4eb36c1f1dd73c9"
+          ]
+        },
+        {
+          "task": "supervision-transient-retry",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "ca09d78c74899f5ddf19f3e812483872cf36e8d2dc2a99f12762d23757a8b31c",
+            "88b3920acbf53e746805bfcac372a88c3c4a4b113c2a0798407fa0928140a579"
+          ]
+        }
+      ]
+    },
+    {
+      "report": "3c37afb70814780da853c9fc01037ee91165bd9dcebe5a2006a4c00a14e01d03",
+      "validations": [
+        {
+          "task": "optional-resource-capacity",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "54a8a19728974c0c24d05a71496a6eea94a2661ec358e33263237b9dcded2668",
+            "faf6c22e72307485e4adbee6eee14619f81e8edbec11e72c5038354d1e5aebcb"
+          ]
+        },
+        {
+          "task": "session-profile-delta",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "64a86fad8debc4d4dbbef561c41f35f23095416ecbad1116884d099aac619538",
+            "7d46b101943fd8ebf62fb2aedc7a0b348bc57af2c02f73b26ee8869e40562615"
+          ]
+        },
+        {
+          "task": "supervision-transient-retry",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "ca09d78c74899f5ddf19f3e812483872cf36e8d2dc2a99f12762d23757a8b31c",
+            "c1bccf7a0276d4f0d1f75ef8b77829ba90f13d33672bf9898216b23212e47e76"
+          ]
+        }
+      ]
+    }
+  ]
+}
