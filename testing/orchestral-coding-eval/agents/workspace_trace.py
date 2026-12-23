@@ -158,3 +158,108 @@ def events(directory, turn):
     ):
         raise ValueError("incomplete or inconsistent workspace evidence")
     return receipt["events"]
+
+
+class Milestones:
+    """Capture long-task changes between model requests, never per inferred action.
+
+    The grader reconciles the returned call IDs with native tool records after
+    the attempt. A snapshot following a batch cannot date changes within it.
+    """
+
+    def __init__(self, root, storage, initial):
+        self.root = root
+        self.storage = storage
+        self.initial = initial
+        self.seen = set()
+        self.stored = 0
+        self.cache = {}
+
+    def observe(self, body):
+        keys = [
+            v.get("call_id")
+            for v in body["input"]
+            if v.get("type") == "function_call_output"
+        ]
+        if not all(isinstance(k, str) and k for k in keys) or len(keys) != len(
+            set(keys)
+        ):
+            raise ValueError("ambiguous tool results")
+        new = [k for k in keys if k not in self.seen]
+        self.seen.update(new)
+        point = {
+            "count": len(self.seen),
+            "results": [hashlib.sha256(k.encode()).hexdigest() for k in new],
+        }
+        if new:
+            point["changes"] = self.changes()
+        return point
+
+    def changes(self):
+        current = {}
+        # Traversal and open are relative to directory descriptors. A symlink
+        # introduced by the client must never let the grader read its target.
+        for directory, dirs, files, fd in os.fwalk(self.root, onerror=self.fail):
+            parent = os.path.relpath(directory, self.root)
+            if parent == ".":
+                dirs[:] = [d for d in dirs if d not in SCRATCH]
+            for name in sorted([*dirs, *files]):
+                key = name if parent == "." else os.path.join(parent, name)
+                if key in SCRATCH:
+                    raise ValueError("scratch directory replaced")
+                info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+                if stat.S_ISDIR(info.st_mode):
+                    continue
+                if stat.S_ISLNK(info.st_mode):
+                    current[key] = {"link": os.readlink(name, dir_fd=fd)}
+                elif stat.S_ISREG(info.st_mode):
+                    current[key] = self.file(key, fd, name, info)
+                else:
+                    raise ValueError("unsupported checkpoint entry")
+        return {
+            k: current.get(k)
+            for k in sorted(current.keys() | self.initial.keys())
+            if current.get(k) != self.initial.get(k)
+        }
+
+    @staticmethod
+    def fail(error):
+        raise error
+
+    def file(self, key, fd, name, info):
+        def stamp(s):
+            return (
+                s.st_dev,
+                s.st_ino,
+                s.st_size,
+                s.st_ctime_ns,
+                s.st_mtime_ns,
+                s.st_mode,
+            )
+
+        if info.st_size > 32 * 1024 * 1024:
+            raise ValueError("checkpoint file too large")
+        cached = self.cache.get(key)
+        if cached and cached[0] == stamp(info):
+            return cached[1]
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+        with os.fdopen(os.open(name, flags, dir_fd=fd), "rb") as src:
+            if stamp(os.fstat(src.fileno())) != stamp(info):
+                raise ValueError("entry replaced before checkpoint")
+            data = src.read(info.st_size + 1)
+            if len(data) != info.st_size or stamp(os.fstat(src.fileno())) != stamp(
+                info
+            ):
+                raise ValueError("entry changed during checkpoint")
+        digest = hashlib.sha256(data).hexdigest()
+        item = {"sha256": digest, "mode": stat.S_IMODE(info.st_mode)}
+        dest = self.storage / digest
+        if item != self.initial.get(key) and not dest.exists():
+            if self.stored + len(data) > 128 * 1024 * 1024:
+                raise ValueError("checkpoint archive limit")
+            self.storage.mkdir(mode=0o700, exist_ok=True)
+            with dest.open("xb") as out:
+                out.write(data)
+            self.stored += len(data)
+        self.cache[key] = (stamp(info), item)
+        return item

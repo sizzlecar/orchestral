@@ -18,7 +18,7 @@ from meter import CONTEXT, PRICES, Meter, quote
 from native_evidence import ledger_check
 from process_tree import ClientTree
 from session import record_session
-from workspace_trace import WorkspaceTrace, events, record
+from workspace_trace import Milestones, WorkspaceTrace, events, record
 
 CLIENTS = ("orch", "pi", "opencode")
 
@@ -519,6 +519,9 @@ def serve(args):
         ) as server,
         WorkspaceTrace(Path.cwd()) as trace,
     ):
+        if options["limits"] == [96, 4096]:
+            initial = json.loads((state.parent / "initial.json").read_text())
+            server.milestones = Milestones(Path.cwd(), state / "milestones", initial)
         thread = threading.Thread(
             target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
         )

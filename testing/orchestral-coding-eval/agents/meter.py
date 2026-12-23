@@ -58,10 +58,17 @@ def append(path, event):
         print(json.dumps(event), file=log, flush=True)
 
 
-def observed(response):
+def observed(response, *, with_ids=False):
     # Keep only diagnostics. No user text, generated content, opaque reasoning or credentials.
     output = response.get("output", [])
-    calls = [item.get("name") for item in output if item.get("type") == "function_call"]
+    tools = [item for item in output if item.get("type") == "function_call"]
+    calls = [item.get("name") for item in tools]
+    trace = {}
+    if with_ids:
+        trace["call_digests"] = [
+            digest(key) if isinstance(key, str) and key else None
+            for key in (item.get("call_id") for item in tools)
+        ]
     message = any(
         block.get("type") == "output_text" and block.get("text", "").strip()
         for item in output
@@ -74,6 +81,7 @@ def observed(response):
         "status": response.get("status"),
         "usage": response.get("usage") or {},
         "calls": calls,
+        **trace,
         "delivered": not calls and message and response.get("status") == "completed",
     }
 
@@ -104,6 +112,7 @@ class Meter(http.server.ThreadingHTTPServer):
         self.max_calls, self.max_output = limits
         self.prompts = prompts
         self.rows = []
+        self.milestones = None
         self.lock = threading.Lock()
         self.closing = threading.Event()
         super().__init__(("127.0.0.1", port), Handler)
@@ -231,6 +240,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 json.dumps(body.get("tools", []), ensure_ascii=False).encode()
             ),
         )
+        if server.milestones is not None:
+            started = time.monotonic_ns()
+            with server.lock:
+                try:
+                    row["progress"] = server.milestones.observe(body)
+                except (OSError, ValueError, KeyError, TypeError) as exc:
+                    # A missing snapshot cannot count as verified progress.
+                    # Keep inference and budget handling unchanged.
+                    row["progress"] = {"error": type(exc).__name__}
+            row["progress_ns"] = time.monotonic_ns() - started
         # Conservative estimate within the standard pricing tier. This is an
         # admission limit, not a provider-side billing guarantee.
         price = PRICES[server.model]
@@ -282,7 +301,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             "response.incomplete",
                             "response.failed",
                         }:
-                            row.update(observed(event["response"]))
+                            row.update(
+                                observed(
+                                    event["response"],
+                                    with_ids=server.milestones is not None,
+                                )
+                            )
                     if not row.get("disconnected"):
                         try:
                             self.wfile.write(line)
@@ -290,7 +314,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             row["disconnected"] = True
             else:
                 payload = response.read()
-                row.update(observed(json.loads(payload)))
+                row.update(
+                    observed(
+                        json.loads(payload), with_ids=server.milestones is not None
+                    )
+                )
                 if not row.get("disconnected"):
                     try:
                         self.wfile.write(payload)

@@ -7,6 +7,7 @@ from pathlib import Path
 import exercises
 from exercise_stage import reconcile
 from exercises import HOLDOUT, holdout, limits, plan, practice, sha
+from long_progress import report
 from score import calls_in_order, check_turn, tally, timing, turn_delivered
 from workspace_trace import events
 
@@ -171,6 +172,10 @@ def collect(root, folder=None):
                 "usage": usage,
             }
         )
+        if name in {"D17", "D18"}:
+            rows[-1]["milestones"] = report(
+                attempt, client, logs[0], rows[-1]["delivered_within_limits"]
+            )
     complete = (
         not missing
         and len(versions) == 1

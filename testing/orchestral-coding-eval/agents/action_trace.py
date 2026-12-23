@@ -18,6 +18,7 @@ class Action:
     end: int | None = None
     result: dict = field(default_factory=dict)
     error: bool | None = None
+    provider_id: str | None = None
 
 
 def exchanges(rows, turn):
@@ -54,6 +55,7 @@ def exchanges(rows, turn):
                     i,
                     result["result"],
                     result["is_error"],
+                    (call.get("extensions") or {}).get("openai/tool_call_id"),
                 ),
             )
 
@@ -64,6 +66,11 @@ def decode(client, rows, turn):
     def add(key, action):
         if not key or key in actions or not isinstance(action.args, dict):
             raise ValueError("invalid or duplicate native call")
+        if client == "pi":
+            # Pi combines the Responses call ID and output item ID.
+            action.provider_id = key.partition("|")[0]
+        elif client == "opencode":
+            action.provider_id = key
         actions[key] = action
 
     if client == "orch":

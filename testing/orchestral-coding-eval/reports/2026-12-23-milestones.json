@@ -1,0 +1,86 @@
+{
+  "offline": true,
+  "clients": [
+    {
+      "client": "orch",
+      "binary": "9da502883a2ca688fd2a9ff1712633b999b05d8dcb662d11d21aebe5d34c3933",
+      "local_requests": 12,
+      "results": 101,
+      "points": [
+        {
+          "at": 30,
+          "status": "recorded"
+        },
+        {
+          "at": 60,
+          "status": "recorded"
+        },
+        {
+          "at": 100,
+          "status": "recorded"
+        }
+      ],
+      "initial_sha256": "b7951961d9e0ae673414961b8add4187d81d73a3a547197dabf9b67980dce773",
+      "delta_sha256": {
+        "30": "6ab5ffa40f84a0b9fabf25a31857c16d3cb9e21055e0ef1af0bc668a903eb10f",
+        "60": "8e18630e84e1d2b60a8e3ba9b4bdf89a8dc86592b0a0f9c9729b21b199144f2d",
+        "100": "315891b25c3137493de077e73a1e089d13daca9d9c1d119407eb1bb0da0e7267"
+      },
+      "capture_ns": 9217875
+    },
+    {
+      "client": "pi",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "local_requests": 12,
+      "results": 101,
+      "points": [
+        {
+          "at": 30,
+          "status": "recorded"
+        },
+        {
+          "at": 60,
+          "status": "recorded"
+        },
+        {
+          "at": 100,
+          "status": "recorded"
+        }
+      ],
+      "initial_sha256": "b7951961d9e0ae673414961b8add4187d81d73a3a547197dabf9b67980dce773",
+      "delta_sha256": {
+        "30": "6ab5ffa40f84a0b9fabf25a31857c16d3cb9e21055e0ef1af0bc668a903eb10f",
+        "60": "8e18630e84e1d2b60a8e3ba9b4bdf89a8dc86592b0a0f9c9729b21b199144f2d",
+        "100": "315891b25c3137493de077e73a1e089d13daca9d9c1d119407eb1bb0da0e7267"
+      },
+      "capture_ns": 9709791
+    },
+    {
+      "client": "opencode",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "local_requests": 12,
+      "results": 101,
+      "points": [
+        {
+          "at": 30,
+          "status": "recorded"
+        },
+        {
+          "at": 60,
+          "status": "recorded"
+        },
+        {
+          "at": 100,
+          "status": "recorded"
+        }
+      ],
+      "initial_sha256": "b7951961d9e0ae673414961b8add4187d81d73a3a547197dabf9b67980dce773",
+      "delta_sha256": {
+        "30": "6ab5ffa40f84a0b9fabf25a31857c16d3cb9e21055e0ef1af0bc668a903eb10f",
+        "60": "8e18630e84e1d2b60a8e3ba9b4bdf89a8dc86592b0a0f9c9729b21b199144f2d",
+        "100": "315891b25c3137493de077e73a1e089d13daca9d9c1d119407eb1bb0da0e7267"
+      },
+      "capture_ns": 9344207
+    }
+  ]
+}
