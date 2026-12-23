@@ -158,6 +158,14 @@ C03 在没有可比等待接口的客户端上观察阻塞执行和启动次数�
 "$PY" -B search_replay.py "$CONTROL_SETTINGS" "$CONFIG" "$CANDIDATE_BINARY" "$NEW_OUTPUT" "$FIRST_STUDY" "$SECOND_STUDY"
 ```
 
+另用 `search_choice.py` 对比收到报错后模型的下一步选择。先用两个原生构建离线重现 6 条错误，再核对系统指令、工具、两种报错的实际入模内容和固定顺序。只发送合成消息。无 `--live` 时仅生成计划。实测另用新目录并指定已冻结的计划。每个配置每题五次，只允许一次模型请求。命中四道标点题的次数必须增加，另两道要求保留正则含义的题各自不得下降，才能保留为进一步实测的候选。
+
+```sh
+"$PY" -B search_choice.py "$CONTROL_SETTINGS" "$CONFIG" "$NEW_PLAN_DIRECTORY" --candidate "$CANDIDATE_BINARY"
+```
+
+判定下一步是否只提出相同范围的专用文本搜索。分开查询可以接受，取匹配行的并集。模式仅作为 `rg --no-config --engine=default` 的数据，在固定标准输入上测试，检查全部目标行和干扰行。不会执行模型提议的工具或命令。这个局部指标不衡量工程题的自主定位、搜索结果排序或最终回答。
+
 ### 编码题的模型费用
 
 在本目录执行 `"$PY" -B repair_costs.py "$RUN" "$REGISTRATION" "$LEDGER"`。脚本复核登记、逐次记录及账本，再按请求拆分普通输入、缓存读取、缓存写入和输出。推理用量已含在输出里。所有尝试的总额除以按时交付且通过独立测试和约束初查的次数。零次时保留空值。
