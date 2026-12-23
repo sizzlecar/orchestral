@@ -138,13 +138,31 @@ def stopped(jobs, plan, ledger):
 
 
 def collect(root, registered, ledger):
+    return _collect(root, registered, ledger, REPEATS)
+
+
+def collect_triplet(root, registered, ledger):
+    """One fresh, isolated rotation. Its logical repetition lives in the amendment."""
+    plan = read(registered)
+    if (
+        plan.get("scope") != "A replacement"
+        or len(plan["tasks"]) != 1
+        or set(plan["clients"]) != {"pi", "orch", "opencode"}
+        or len(plan["order"]) != 3
+    ):
+        raise ValueError("expected one complete A triplet")
+    return _collect(root, registered, ledger, 1)
+
+
+def _collect(root, registered, ledger, repetitions):
     plan = read(registered)
     jobs = root / "jobs"
     arms = list(plan["clients"])
     if (
         plan != read(root / "plan.json")
         or plan["suite"] != SUITE
-        or plan["order"] != rotation(plan["tasks"], arms)
+        or plan["order"]
+        != [row for row in rotation(plan["tasks"], arms) if row[1] <= repetitions]
         or plan["catalog"] != sha(HERE.parent / "tasks.json")
         or plan["limits"] != [165, 12, 2048]
     ):
@@ -158,7 +176,7 @@ def collect(root, registered, ledger):
         expected = {
             "client_order": arms,
             "tasks": plan["tasks"],
-            "repetitions": REPEATS,
+            "repetitions": repetitions,
             "agent_timeout_secs_per_turn": 165,
             "metered_stage_seconds": plan["wall_seconds"],
             "warm_dependencies": True,

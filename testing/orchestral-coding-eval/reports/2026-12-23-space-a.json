@@ -1,0 +1,103 @@
+{
+  "original": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd",
+  "started": 1797995543.3279154,
+  "index": 162,
+  "order": [
+    [
+      "editor-line-local-delete",
+      5,
+      "opencode"
+    ],
+    [
+      "editor-line-local-delete",
+      5,
+      "orch"
+    ],
+    [
+      "editor-line-local-delete",
+      5,
+      "pi"
+    ]
+  ],
+  "reason": "Independent verifier reported a compiler output failure on a full filesystem.",
+  "evidence": "4d7614edc0a093f2164da14b6df36c5f9bf4b4c7641404d3411ec9e4a47b4a0c",
+  "original_results": [
+    "92feff47131f9e9cd2ce7e46562223bead861b253f2f19a3a2957b8f1cf35933",
+    "fa1f36f00ba8abed437d67d66aee16da821147a3c09bcffc83fccf96475bf28c",
+    "4ec2fd98c7fa87014281ab92fef1f24ff391a6f7eddec2ef8ac81cc2e133f9d1"
+  ],
+  "collector": "1a14f754bc685b1cf4002fd2a062b2718eb83c505e7e5fa228dd178a3342a4c5",
+  "driver": "371df7368262bd2488722a58587c3d65c566b76be162d2f85f7e15f7d1c0d584",
+  "isolated": {
+    "scope": "A replacement",
+    "primary": "delivered independently verified repairs within limits, preserving all constraints",
+    "diagnostic": null,
+    "review": "verify actual evidence and assertions independently before task credit",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "limits": [
+      165,
+      12,
+      2048
+    ],
+    "wall_seconds": 129600,
+    "usd_cap": 5,
+    "max_requests": 36,
+    "turns": 3,
+    "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+    "tasks": [
+      "editor-line-local-delete"
+    ],
+    "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+    "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+    "runner": "6d76bbf9fe01d14cec899083dc03569aa9c136987dc2aa7f4f9bd55da46b1c52",
+    "native": {
+      "native.py": "4b1f2e4882d266342a135c0e1ab86fa73cd92098827b8c0fa5418fb41399dd6c",
+      "meter.py": "412a7cab01e08f90a5b915df808e0f255afa508e7664a88e99d4ab77564e24ba",
+      "session.py": "467cb901e4968dccde210b2ec2fe26e0f6d98fa0af5ad86bb8808fcb135771ef",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+    "driver": "61554655cec1b4629ed5441cb779ce338c53f51ea029566cf6045f164c9d6d3e",
+    "python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+    "clients": {
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      },
+      "orch": {
+        "sha256": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+        "version": "orchestral 0.5.0"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      }
+    },
+    "order": [
+      [
+        "editor-line-local-delete",
+        1,
+        "opencode"
+      ],
+      [
+        "editor-line-local-delete",
+        1,
+        "orch"
+      ],
+      [
+        "editor-line-local-delete",
+        1,
+        "pi"
+      ]
+    ],
+    "settings": {
+      "orch": "cdb86145272a3d38f54bf9ec112ada2fe4603a3e5ff121382442a0e7e359260b",
+      "pi": "cdb86145272a3d38f54bf9ec112ada2fe4603a3e5ff121382442a0e7e359260b",
+      "opencode": "cdb86145272a3d38f54bf9ec112ada2fe4603a3e5ff121382442a0e7e359260b"
+    }
+  }
+}
