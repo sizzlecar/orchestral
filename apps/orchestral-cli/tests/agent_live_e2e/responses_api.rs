@@ -568,6 +568,93 @@ fn output_wait_reports_the_current_observation_window_before_completion() {
 }
 
 #[test]
+fn pending_exit_before_first_answer_uses_the_live_session_in_a_mixed_batch() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("early-process-status");
+    let release = ws.path("release");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            let mut jobs = call(
+                "start",
+                "exec_command",
+                json!({
+                    "cmd":"printf 'first suite passed'; while [ ! -f release ]; do sleep 0.05; done; exit 7",
+                    "yield_time_ms":1000
+                }),
+            );
+            jobs.extend(call(
+                "sibling",
+                "exec_command",
+                json!({"cmd":"printf ready"}),
+            ));
+            reply(jobs, false)
+        }),
+        Box::new(move |req| {
+            fs::write(&release, "").unwrap();
+            let input = req.body["input"].as_array().unwrap();
+            let result = |key: &str| {
+                let part = input
+                    .iter()
+                    .find(|p| p["type"] == "function_call_output" && p["call_id"] == key)
+                    .unwrap();
+                tool_content::decode_tool_envelope(part["output"].as_str().unwrap())["result"]
+                    .clone()
+            };
+            let running = result("start");
+            assert_eq!(running["stdout"], "first suite passed");
+            assert_eq!(running["alive"], true);
+            assert_completed_exec_result(&result("sibling"));
+            reply(
+                call(
+                    "poll",
+                    "write_stdin",
+                    json!({
+                        "session_id":running["session_id"],"wait_mode":"completion","yield_time_ms":5000
+                    }),
+                ),
+                false,
+            )
+        }),
+        Box::new(|_| reply(text("done", "CHECK_FAILED"), false)),
+    ]);
+    ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+    let output = run_to_completion(
+        local_default_agent_command(&ws, "early-exit", "Report both checks", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 3, "{}", output.stderr_text());
+    assert!(output.status.success(), "{}", output.stderr_text());
+    let before = requests[1].body["input"]
+        .as_array()
+        .unwrap()
+        .last()
+        .unwrap();
+    assert_eq!(before["role"], "system");
+    let note = before["content"].as_str().unwrap();
+    let poll = requests[2].body["input"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["type"] == "function_call" && p["call_id"] == "poll")
+        .unwrap();
+    let args: Value = serde_json::from_str(poll["arguments"].as_str().unwrap()).unwrap();
+    assert!(note.contains(&format!(
+        "No exit observed for process session {}.",
+        args["session_id"]
+    )));
+    assert!(!note.contains("first suite passed"));
+    let terminal = requests[2].body["input"]
+        .as_array()
+        .unwrap()
+        .last()
+        .unwrap();
+    let envelope = tool_content::decode_tool_envelope(terminal["output"].as_str().unwrap());
+    assert_eq!(envelope["result"]["exit_code"], 7);
+    assert!(!format!("{:?}", session_records(&ws)).contains("No exit observed for process session"));
+}
+
+#[test]
 fn pending_exit_remains_visible_after_an_unrelated_exchange() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("process-observations");
