@@ -1091,3 +1091,26 @@ python3 -B verification_rounds.py "$root" "$registration" "$incident" "$new_roun
 使用 `1b812ea` 原生系统指令和工具，比较默认接口与把启动等待模式和时间放在可选对象内的接口。此前的一秒目录检查按各自接口编码，后续轮询定义相同。按[登记](../../testing/orchestral-coding-eval/reports/2026-12-23-window-plan.json)只比较模拟上下文中的动作选择，没有启动提议的命令。[80 笔模型请求](../../testing/orchestral-coding-eval/reports/2026-12-23-window-choice.json)合计输入 133,520 token、输出 5,173 token，估算 0.004477015 美元。
 
 前台命令达到至少 30 秒的完成等待从 0/20 增到 11/20，交互控制两组都是 10/10，指定短时非交互启动从 6/10 降至 5/10。后者所有未通过样本均多设了保持标准输入打开的选项。前台未达 16/20，短时非交互未达 9/10 且退步。保留原接口。
+
+### Python 字节码隔离开发对照
+
+[独立行为检查](../../testing/orchestral-coding-eval/reports/2026-12-23-bytecode-behavior.json)核对 80 份工作区、824 笔请求和费用账本。合计估算 0.30247689 美元。四端均为 20/20 正常交付且独立行为检查通过。仅对两版 Orch 统计受保护的删除操作被拒绝的次数。旧版在 D05 有 4/5 次先看到缓存路径再被拒绝，另三道题各 3/5。新版四道题均为 0/5。没有扩大删除权限。
+
+| 版本 | 模型请求 | 留下字节码的工作区 | README 测试通过份数 | 实际运行测试数 | 每次交付估算美元 | 中位用时（秒） |
+|---|---:|---:|---:|---:|---:|---:|
+| 旧 Orch | 181 | 15/20 | 20/20 | 118 | 0.003529 | 43.352 |
+| 新 Orch | 160 | 0/20 | 20/20 | 122 | 0.003304 | 38.237 |
+| Pi | 225 | 0/20 | 20/20 | 126 | 0.002947 | 43.996 |
+| OpenCode | 258 | 5/20 | 20/20 | 117 | 0.005343 | 59.723 |
+
+[提交者提供的测试](../../testing/orchestral-coding-eval/reports/2026-12-23-bytecode-tests.json)和独立行为检查分别还原到干净目录，排除提交物中的缓存文件。只接受支持的标准库 unittest 命令，按参数执行，不解释 README 中的任意脚本。逐份核对工作区差异、测试输出和退出码。80 份原始记录均有与独立复跑数量相同的成功测试总结。该观察只要求包含 unittest 的命令成功退出，输出完整且有对应的 Ran 行和 OK 行，不能证明所有断言充分、全部声明属实或所有原始检查都在末次修改之后。
+
+保留 `f75264c` 的缓存隔离逻辑。该实验与后续启动参数撤回独立。新旧每次交付费用比 0.936，按题重采样 95% 区间 0.838 至 1.056。与 Pi 相比为 1.121，区间 1.050 至 1.177。每端仅 20 次，不能用中位时间断言正式达标。该开发批次不计入 A、B、C、D。
+
+在登记的 `38f1e1e` 开发目录运行 `bytecode_review.py`，将当前 agents 目录放在模块搜索路径最后，保留旧版计量和题目生成逻辑。再用当前 agents 目录下的脚本复核测试。两个输出目录均为新目录。
+
+```sh
+python3 -B -c 'import runpy,sys;sys.path.append(sys.argv.pop(1));runpy.run_module("bytecode_review",run_name="__main__")' \
+  "$agents" "$study" "$registration" "$behavior"
+python3 -B "$agents/documented_tests.py" "$study" "$registration" "$behavior/report.json" "$test_replay"
+```
