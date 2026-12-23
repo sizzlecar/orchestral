@@ -213,8 +213,8 @@ impl AgentSessionContextEngine {
             .filter(|group| group.pinned)
             .map(|group| group.key)
             .collect::<BTreeSet<_>>();
-        let pinned_messages = self.assemble(&request, &groups, &selected);
-        let pinned_tokens = self.context_input_tokens(&pinned_messages, &request.tools, policy)?;
+        let mut messages = self.assemble(&request, &groups, &selected);
+        let pinned_tokens = self.context_input_tokens(&messages, &request.tools, policy)?;
         if pinned_tokens > input_budget {
             return Err(SessionContextError::ContextOverflow {
                 used: pinned_tokens,
@@ -259,13 +259,10 @@ impl AgentSessionContextEngine {
                 active_compactable: false,
             });
             selected.insert(key);
-            if self.context_input_tokens(
-                &self.assemble(&request, &groups, &selected),
-                &request.tools,
-                policy,
-            )? <= historical_budget
-            {
+            let candidate = self.assemble(&request, &groups, &selected);
+            if self.context_input_tokens(&candidate, &request.tools, policy)? <= historical_budget {
                 retained_anchor = Some(key);
+                messages = candidate;
             } else {
                 selected.remove(&key);
                 if restored {
@@ -292,18 +289,16 @@ impl AgentSessionContextEngine {
             if is_summary && summary_budget_exhausted {
                 continue;
             }
-            let mut candidate = selected.clone();
-            candidate.insert(group.key);
-            let messages = self.assemble(&request, &groups, &candidate);
-            if self.context_input_tokens(&messages, &request.tools, policy)? <= historical_budget {
-                selected = candidate;
-            } else if is_summary {
-                // Stop selecting older summaries once a recent summary no longer fits,
-                // rather than skipping recent summaries to pull in ancient ones.
-                summary_budget_exhausted = true;
+            selected.insert(group.key);
+            let candidate = self.assemble(&request, &groups, &selected);
+            if self.context_input_tokens(&candidate, &request.tools, policy)? <= historical_budget {
+                messages = candidate;
+            } else {
+                selected.remove(&group.key);
+                // Never skip a recent summary to admit an older one.
+                summary_budget_exhausted |= is_summary;
             }
         }
-        let messages = self.assemble(&request, &groups, &selected);
         let used_input_tokens = self.count_request_input(&messages, &request.tools)?;
         let context_estimate = if policy == ContextTokenPolicy::Planning {
             let estimate = self
@@ -739,27 +734,25 @@ fn assemble_messages(
     if let Some(system) = system_message {
         messages.push(system.clone());
     }
-    for group in groups.values() {
-        if selected.contains(&group.key)
-            && group
-                .messages
-                .iter()
-                .all(|message| message.role == ModelRole::System)
+    // History selection meters many candidates. Only visit the selected
+    // groups, preserving journal order for system messages and stable logical
+    // source order for summaries and conversation.
+    let mut conversation = Vec::with_capacity(selected.len());
+    for key in selected {
+        let group = &groups[key];
+        if group
+            .messages
+            .iter()
+            .all(|message| message.role == ModelRole::System)
         {
-            messages.extend(group.messages.clone());
+            messages.extend_from_slice(&group.messages);
+        } else {
+            conversation.push(group);
         }
     }
-    let mut conversation = groups.values().collect::<Vec<_>>();
     conversation.sort_by_key(|group| (group.logical_source.first_session_seq, group.producer_seq));
     for group in conversation {
-        if selected.contains(&group.key)
-            && !group
-                .messages
-                .iter()
-                .all(|message| message.role == ModelRole::System)
-        {
-            messages.extend(group.messages.clone());
-        }
+        messages.extend_from_slice(&group.messages);
     }
     messages
 }
