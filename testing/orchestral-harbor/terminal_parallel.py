@@ -270,7 +270,75 @@ def execute(args):
             "remote_inventory": frozen.sha256(args.resume) if args.resume else None,
         },
     )
+    run_lanes(
+        args,
+        root,
+        meta,
+        key,
+        record["lanes"],
+        deadline,
+        completed,
+        claimed,
+        secret,
+        prompts,
+        meta["usd_cap"],
+        meta["request_cap"]
+        - sum(
+            len(requests(root / frozen.identify(meta, key, i)[0])) for i in completed
+        ),
+    )
+    summary = audit(root, meta, key, record)
+    for i, row in enumerate(summary["trials"]):
+        path = root / frozen.identify(meta, key, i)[0] / "checked.json"
+        if i >= record["serial"]:
+            frozen.write(path, row)
+        elif read(path) != row:
+            raise ValueError("inconsistent serial receipt")
+    frozen.write(root / "summary.json", summary)
+    print(
+        "reconciled",
+        len(summary["trials"]),
+        summary["requests"],
+        summary["estimated_usd"],
+    )
+
+
+class RequestCapacity:
+    """Reserve a full allowance for every active attempt, releasing unused calls."""
+
+    def __init__(self, remaining):
+        self.remaining = remaining
+        self.lock = threading.Lock()
+
+    def claim(self):
+        with self.lock:
+            if self.remaining < frozen.REQUESTS:
+                raise ValueError("insufficient remaining campaign requests")
+            self.remaining -= frozen.REQUESTS
+
+    def settle(self, issued):
+        if not 0 < issued <= frozen.REQUESTS:
+            raise ValueError("invalid issued request count")
+        with self.lock:
+            self.remaining += frozen.REQUESTS - issued
+
+
+def run_lanes(
+    args,
+    root,
+    meta,
+    key,
+    lanes,
+    deadline,
+    completed,
+    claimed,
+    secret,
+    prompts,
+    usd_limit,
+    remaining_requests,
+):
     stopped = threading.Event()
+    capacity = RequestCapacity(remaining_requests)
 
     def lane(positions):
         try:
@@ -295,6 +363,7 @@ def execute(args):
                     raise ValueError(
                         "insufficient time under original campaign deadline"
                     )
+                capacity.claim()
                 path = root / job
                 if i not in claimed:
                     path.mkdir(mode=0o700)
@@ -309,7 +378,7 @@ def execute(args):
                         frozen.MODEL,
                         path / "meter.jsonl",
                         root / "ledger.jsonl",
-                        meta["usd_cap"],
+                        usd_limit,
                         meta["limits"],
                         [prompts[slot]],
                     )
@@ -341,28 +410,15 @@ def execute(args):
                         "end_ns": time.time_ns(),
                     },
                 )
-                spent = check_charges(path, meta["usd_cap"])
+                spent = check_charges(path, usd_limit)
+                capacity.settle(len(requests(path)))
                 print("received", i, job, spent, flush=True)
         except BaseException:
             stopped.set()
             raise
 
-    with ThreadPoolExecutor(max_workers=len(record["lanes"])) as pool:
-        list(pool.map(lane, record["lanes"]))
-    summary = audit(root, meta, key, record)
-    for i, row in enumerate(summary["trials"]):
-        path = root / frozen.identify(meta, key, i)[0] / "checked.json"
-        if i >= record["serial"]:
-            frozen.write(path, row)
-        elif read(path) != row:
-            raise ValueError("inconsistent serial receipt")
-    frozen.write(root / "summary.json", summary)
-    print(
-        "reconciled",
-        len(summary["trials"]),
-        summary["requests"],
-        summary["estimated_usd"],
-    )
+    with ThreadPoolExecutor(max_workers=len(lanes)) as pool:
+        list(pool.map(lane, lanes))
 
 
 if __name__ == "__main__":
