@@ -36,6 +36,7 @@ exec curl "${args[@]}"
 
 
 WHEEL_MANIFEST = "dfc51208a3d1dfbc115138a6ef916df8de34ba74d8c11af19afefd2d98bc2c0a"
+APT_MANIFEST = "10ae248c5365b4ce69bb27b180c63c6c988f626640b2293e1e6297620b2506f0"
 
 
 def wheel_manifest():
@@ -45,8 +46,38 @@ def wheel_manifest():
     return {"wheels/" + path: digest for path, digest in json.loads(raw).items()}
 
 
+def apt_manifest():
+    raw = Path(__file__).with_name("verifier-apt.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != APT_MANIFEST:
+        raise ValueError("changed system package manifest")
+    return {"apt/" + path: digest for path, digest in json.loads(raw).items()}
+
+
+def apt_sources(codename, staging):
+    """Keep the image's suites, components and trusted archive keyring."""
+    if codename not in ("bookworm", "trixie", "noble"):
+        raise ValueError("unexpected verifier distribution")
+    ubuntu = codename == "noble"
+    keyring = "ubuntu" if ubuntu else "debian"
+    components = "main universe restricted multiverse" if ubuntu else "main"
+    suites = [codename, codename + "-updates"]
+    if ubuntu:
+        suites.append(codename + "-backports")
+    suites.append(codename + "-security")
+    lines = []
+    for suite in suites:
+        repo = "debian-security" if suite.endswith("-security") else "debian"
+        if ubuntu:
+            repo = "ubuntu-ports"
+        lines.append(
+            f"deb [signed-by=/usr/share/keyrings/{keyring}-archive-keyring.gpg] "
+            f"file:{staging}/apt/{repo} {suite} {components}\n"
+        )
+    return "".join(lines)
+
+
 def verifier_downloads():
-    return {**ARCHIVES, **INSTALLER, **wheel_manifest()}
+    return {**ARCHIVES, **INSTALLER, **wheel_manifest(), **apt_manifest()}
 
 
 def verify_cache(folder):
@@ -75,6 +106,46 @@ class CachedDownloads(Verifier):
         self.cache = Path(cache).resolve(strict=True)
         self.wheels = verify_cache(self.cache) != ARCHIVES
 
+    async def _stage_config(self, staging):
+        # The checked package mirror contains only signed indexes and
+        # downloads. apt still decides what to install in the task image.
+        if {"APT_CONFIG", "PATH"} & self.override_env.keys():
+            raise ValueError("conflicting verifier environment")
+        result = await self.environment.exec(
+            command='printf "%s\\n" "$PATH" && grep "^VERSION_CODENAME=" /etc/os-release'
+        )
+        if result.return_code or not result.stdout:
+            raise ValueError("cannot determine verifier environment")
+        path, _, dist = result.stdout.rstrip("\n").partition("\n")
+        if not re.fullmatch(r"[/A-Za-z0-9_.:+-]+", path) or not dist.startswith(
+            "VERSION_CODENAME="
+        ):
+            raise ValueError("cannot determine verifier environment")
+        sources = apt_sources(dist.removeprefix("VERSION_CODENAME="), staging)
+        config = (
+            f'Dir::Etc::sourcelist "{staging}/mirror.list";\n'
+            'Dir::Etc::sourceparts "-";\n'
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            for name, content in (
+                ("uv.toml", "no-index = true\n"),
+                ("curl", CURL_MIRROR),
+                ("mirror.list", sources),
+                ("apt.conf", config),
+            ):
+                source = Path(directory) / name
+                source.write_text(content)
+                source.chmod(0o755 if name == "curl" else 0o644)
+                await self.environment.upload_file(
+                    source_path=source, target_path=staging + "/" + name
+                )
+        check = await self.environment.exec(
+            command=f"test -x {staging}/curl && test -r {staging}/apt.conf && test -r {staging}/mirror.list"
+        )
+        if check.return_code:
+            raise ValueError("cannot stage verifier installer transport")
+        return path
+
     async def verify(self):
         staging = "/tmp/harbor-downloads-" + secrets.token_hex(16)
         # The client and model relay are already stopped here. Use a fresh
@@ -94,32 +165,11 @@ class CachedDownloads(Verifier):
                 # uvx 0.9.5 still contacts the registry with UV_NO_INDEX.
                 # Offline mode also prevents installing managed Python from
                 # the pinned file mirror. Disable only registry resolution.
-                config = staging + "/uv.toml"
-                with tempfile.TemporaryDirectory() as directory:
-                    source = Path(directory) / "uv.toml"
-                    source.write_text("no-index = true\n")
-                    source.chmod(0o644)
-                    await self.environment.upload_file(
-                        source_path=source, target_path=config
-                    )
-                    mirror = Path(directory) / "curl"
-                    mirror.write_text(CURL_MIRROR)
-                    mirror.chmod(0o755)
-                    await self.environment.upload_file(
-                        source_path=mirror, target_path=staging + "/curl"
-                    )
-                result = await self.environment.exec(
-                    command=f'test -x {staging}/curl && printf %s "$PATH"'
-                )
-                if (
-                    "PATH" in original
-                    or result.return_code
-                    or not re.fullmatch(r"[/A-Za-z0-9_.:+-]+", result.stdout or "")
-                ):
-                    raise ValueError("cannot stage verifier installer transport")
+                path = await self._stage_config(staging)
                 self.override_env.update(
-                    PATH=staging + ":" + result.stdout,
-                    UV_CONFIG_FILE=config,
+                    PATH=staging + ":" + path,
+                    APT_CONFIG=staging + "/apt.conf",
+                    UV_CONFIG_FILE=staging + "/uv.toml",
                     UV_NO_INDEX="1",
                     UV_FIND_LINKS=links,
                     PIP_NO_INDEX="1",

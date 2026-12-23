@@ -304,7 +304,14 @@ echo "8402ab80d2ef54d7044a71ea4e4e1e8db3b20c87c7bffbc30bff59f1e80ebbd5  $CACHE/u
   --target verifier-releases/data.txt 13 36 \
   --target verifier-releases/data.txt 11 41 > "$WORK/wheel-digests.json"
 cmp verifier-wheels.json "$WORK/wheel-digests.json"
+"$PY" -B verifier_apt.py "$CACHE"
 ```
+
+Keep the original release snapshot with the private evidence. The APT manifest pins 10 signed InRelease files, 22 ARM64 package indexes and 46 package archives. The loader accepts existing files only when their digests match. A moving upstream repository may already have replaced those files. In that case restore the saved cache. If a signed release has expired or is unavailable, register a new snapshot and repeat all 24 controls. Keep signature, freshness and package checks enabled.
+
+To refresh a snapshot, fetch the signed metadata and component indexes for the image suites listed by `apt_sources`. Check each index against the corresponding signed InRelease. In disposable copies of the pinned images with networking disabled, point APT at that local mirror and run `apt-get update` and `apt-get --print-uris install -y curl`. Collect the union of archive paths and their SHA-256 values from the authenticated indexes. Fetch and verify those archives. Repeat the installation offline, keeping the image's own archive keyring. Regenerate the sorted JSON path-to-digest mapping relative to `$CACHE/apt` and pin its digest in `verifier_cache.py` before registration. Never install these dependencies into measured client images.
+
+At verification time `APT_CONFIG` selects the private file mirror for package downloads in the current container. The original package manager still updates, selects and installs packages. The client environment, task scripts, resource limits and timeouts stay unchanged.
 
 The installer digest matches the upstream 0.9.5 release asset. After the agent exits, only the verifier receives a private copy and a curl wrapper. The wrapper sends the exact pinned installer URL to that file and preserves curl options and exit status. Every other URL is passed through unchanged. The original test script controls package selection, runs pytest and assigns the reward. No extra directory is mounted for a client. Run the following on the new worker with the original metering sources frozen at the registered revision. The first invocation uses the local Oracle with no model calls. Repeating it without the flag checks the receipts without starting more containers.
 

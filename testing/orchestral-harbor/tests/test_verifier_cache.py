@@ -1,10 +1,12 @@
 import hashlib
+import io
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -12,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from harbor.verifier.verifier import Verifier
 
 import verifier_cache as cache
+from verifier_apt import download
 from verifier_wheels import pins, select, tags
 
 
@@ -44,6 +47,7 @@ class CacheTests(unittest.IsolatedAsyncioTestCase):
         installer = {"uv-installer.sh": hashlib.sha256(b"release").hexdigest()}
         with (
             patch.object(cache, "ARCHIVES", {}),
+            patch.object(cache, "apt_manifest", return_value={}),
             patch.object(cache, "INSTALLER", installer),
             patch.object(cache, "wheel_manifest", return_value=expected),
         ):
@@ -62,6 +66,57 @@ class CacheTests(unittest.IsolatedAsyncioTestCase):
             path.write_bytes(b"wrong")
             with self.assertRaises(ValueError):
                 cache.verify_cache(self.root)
+
+    def test_mirror_loader_refuses_drift_and_keeps_verified_files(self):
+        name = "apt/debian-security/dists/bookworm-security/InRelease"
+        expected = hashlib.sha256(b"pinned").hexdigest()
+        target = self.root / name
+
+        def fetch(url, timeout):
+            self.assertEqual(url, "https://deb.debian.org/" + name[4:])
+            self.assertGreater(timeout, 0)
+            return io.BytesIO(b"pinned")
+
+        with self.assertRaises(ValueError):
+            download(self.root, (name, "wrong"), fetch)
+        self.assertFalse(target.exists())
+        download(self.root, (name, expected), fetch)
+        download(self.root, (name, expected), None)
+        self.assertEqual(target.read_bytes(), b"pinned")
+        with self.assertRaises(ValueError):
+            download(self.root, (name, "wrong"), None)
+        for path in ("apt/debian/dists/../x", "apt/other/pool/x", "/opt/pool/x"):
+            with self.assertRaises(ValueError):
+                download(self.root, (path, expected), None)
+        target.unlink()
+        target.symlink_to(self.root / "other")
+        with self.assertRaises(ValueError):
+            download(self.root, (name, expected), None)
+
+    def test_system_package_mirror_is_exact_and_signed(self):
+        manifest = cache.apt_manifest()
+        self.assertEqual(sum(p.endswith("/InRelease") for p in manifest), 10)
+        self.assertEqual(sum(p.endswith(".deb") for p in manifest), 46)
+        for dist in ("trixie", "bookworm", "noble"):
+            sources = cache.apt_sources(dist, "/stage")
+            self.assertNotIn("trusted=", sources)
+            for line in sources.splitlines():
+                _, keyring, uri, suite, *sections = line.split()
+                self.assertIn("signed-by=/usr/share/keyrings/", keyring)
+                self.assertTrue(uri.startswith("file:/stage/apt/"))
+                directory = uri.removeprefix("file:/stage/") + "/dists/" + suite
+                self.assertIn(directory + "/InRelease", manifest)
+                for section in sections:
+                    self.assertIn(
+                        directory + f"/{section}/binary-arm64/Packages.xz", manifest
+                    )
+        with self.assertRaises(ValueError):
+            cache.apt_sources("bookworm\nother", "/stage")
+        with (
+            patch.object(cache, "APT_MANIFEST", "changed"),
+            self.assertRaises(ValueError),
+        ):
+            cache.apt_manifest()
 
     def test_only_the_pinned_installer_is_mirrored(self):
         mirror = self.root / "curl"
@@ -114,23 +169,33 @@ class CacheTests(unittest.IsolatedAsyncioTestCase):
         instance.cache = self.root
         instance.environment = AsyncMock()
         instance.environment.exec.return_value.return_code = 0
-        instance.environment.exec.return_value.stdout = "/usr/bin:/bin"
+        instance.environment.exec.return_value.stdout = (
+            "/usr/bin:/bin\nVERSION_CODENAME=bookworm\n"
+        )
 
         async def capture(source_path, target_path):
+            target = instance.environment.upload_dir.call_args.kwargs["target_dir"]
             if source_path.name == "curl":
                 self.assertTrue(source_path.stat().st_mode & 0o001)
                 self.assertEqual(source_path.read_text(), cache.CURL_MIRROR)
+            elif source_path.name == "apt.conf":
+                self.assertIn(target + "/mirror.list", source_path.read_text())
+                self.assertIn('sourceparts "-";', source_path.read_text())
+            elif source_path.name == "mirror.list":
+                self.assertEqual(
+                    source_path.read_text(), cache.apt_sources("bookworm", target)
+                )
             else:
                 self.assertEqual(source_path.read_text(), "no-index = true\n")
             self.assertTrue(source_path.stat().st_mode & 0o004)
-            target = instance.environment.upload_dir.call_args.kwargs["target_dir"]
             self.assertEqual(target_path, target + "/" + source_path.name)
 
         instance.environment.upload_file.side_effect = capture
 
         async def check():
             target = instance.environment.upload_dir.call_args.kwargs["target_dir"]
-            self.assertEqual(instance.environment.upload_file.await_count, 2)
+            self.assertEqual(instance.environment.upload_file.await_count, 4)
+            self.assertEqual(instance.override_env["APT_CONFIG"], target + "/apt.conf")
             self.assertEqual(instance.override_env["PATH"], target + ":/usr/bin:/bin")
             self.assertEqual(
                 instance.override_env["UV_CONFIG_FILE"], target + "/uv.toml"
@@ -154,7 +219,12 @@ class CacheTests(unittest.IsolatedAsyncioTestCase):
         instance.wheels = True
         instance.cache = self.root
         instance.environment = AsyncMock()
-        instance.environment.exec.return_value.return_code = 1
+        instance.environment.exec.side_effect = [
+            SimpleNamespace(
+                return_code=0, stdout="/usr/bin:/bin\nVERSION_CODENAME=trixie\n"
+            ),
+            SimpleNamespace(return_code=1),
+        ]
         with patch.object(Verifier, "verify") as upstream:
             with self.assertRaises(ValueError):
                 await instance.verify()
@@ -167,6 +237,10 @@ class CacheTests(unittest.IsolatedAsyncioTestCase):
         instance.wheels = True
         instance.cache = self.root
         instance.environment = AsyncMock()
+        instance.environment.exec.return_value.return_code = 0
+        instance.environment.exec.return_value.stdout = (
+            "/usr/bin:/bin\nVERSION_CODENAME=noble\n"
+        )
         instance.environment.upload_file.side_effect = OSError("staging failed")
         with patch.object(Verifier, "verify") as upstream:
             with self.assertRaises(OSError):
