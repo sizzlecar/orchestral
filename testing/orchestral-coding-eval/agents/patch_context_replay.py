@@ -6,7 +6,6 @@ sizes and the final snapshot. Never run commands or programs from the traces.
 
 import argparse
 import hashlib
-import json
 import os
 import re
 import tempfile
@@ -66,8 +65,9 @@ def hunks(body):
 
 def positions(lines, old, start):
     return (
-        i for i in range(start, len(lines) - len(old) + 1)
-        if lines[i:i+len(old)] == old
+        i
+        for i in range(start, len(lines) - len(old) + 1)
+        if lines[i : i + len(old)] == old
     )
 
 
@@ -98,8 +98,8 @@ def update(text, body, *, replay):
             return None
     else:
         for old, new in edits:
-            offset, = positions(lines, old, 0)
-            lines[offset:offset+len(old)] = new
+            (offset,) = positions(lines, old, 0)
+            lines[offset : offset + len(old)] = new
     result = "\n".join(lines) + ("\n" if lines and text.endswith("\n") else "")
     return result if result != text else None
 
@@ -123,7 +123,8 @@ def advance(text, name, action):
 
 def rejected(action):
     return (
-        action.tool == "apply_patch" and action.error
+        action.tool == "apply_patch"
+        and action.error
         and action.result.get("code") == "patch_invalid"
         and "hunk with no change" in action.result.get("message", "")
     )
@@ -158,18 +159,25 @@ def reconstruct(root, folder, actions, name):
                 if len(changed) != 1 or op != "Update":
                     raise ValueError("expected one file update")
                 expected = update(current, body, replay=True)
-                cases.append({
-                    "attempt": folder.name,
-                    "request": action.start,
-                    "patch": "*** Begin Patch\n*** Update File: subject\n" +
-                    "\n".join(body) + "\n*** End Patch",
-                    "original": digest(action.args["patch"]),
-                    "input": current,
-                    "expected": expected,
-                })
+                cases.append(
+                    {
+                        "attempt": folder.name,
+                        "request": action.start,
+                        "patch": "*** Begin Patch\n*** Update File: subject\n"
+                        + "\n".join(body)
+                        + "\n*** End Patch",
+                        "original": digest(action.args["patch"]),
+                        "input": current,
+                        "expected": expected,
+                    }
+                )
         if action.error:
             continue
-        if action.tool == "exec_command" and name.endswith(".rs") and current is not None:
+        if (
+            action.tool == "exec_command"
+            and name.endswith(".rs")
+            and current is not None
+        ):
             # Only run the fixed formatter above. Never execute the captured shell.
             cmd = action.args.get("cmd", "").partition("&&")[0].strip()
             if cmd in {"cargo fmt --all", f"rustfmt --edition 2021 {name}"}:
@@ -180,8 +188,13 @@ def reconstruct(root, folder, actions, name):
             result = action.result
             if "content" in result and not result.get("truncated_line_numbers"):
                 content = current.splitlines(keepends=True)
-                if "".join(content[result["start_line"] - 1:result["end_line"]]) != result["content"]:
-                    raise ValueError(f"unaccounted read in {folder.name} at {action.start}")
+                if (
+                    "".join(content[result["start_line"] - 1 : result["end_line"]])
+                    != result["content"]
+                ):
+                    raise ValueError(
+                        f"unaccounted read in {folder.name} at {action.start}"
+                    )
                 observations += 1
         if action.tool in {"apply_patch", "file_edit", "file_write"}:
             for change in action.result["changes"]:
@@ -242,9 +255,13 @@ def collect(campaign, registration, output):
         "inputs": sha(output / "inputs.json"),
         "batches": [
             {
-                "attempt": row["attempt"], "request": row["request"],
-                "patch": row["original"], "input": digest(row["input"]),
-                "expected": digest(row["expected"]) if row["expected"] is not None else None,
+                "attempt": row["attempt"],
+                "request": row["request"],
+                "patch": row["original"],
+                "input": digest(row["input"]),
+                "expected": digest(row["expected"])
+                if row["expected"] is not None
+                else None,
             }
             for row in batches
         ],

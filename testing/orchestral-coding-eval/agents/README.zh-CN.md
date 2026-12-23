@@ -279,6 +279,36 @@ D15、D16 分别更换题号与输出目录。每份测试需要在两种正确�
 
 取五次尝试中前三个请求的所有全仓文本搜索。检查原始路径和行号序列，用独立搜索校验返回行和命中总数，并验证完整输出不变。六次交错回放的计时包含工具执行与面向模型的投影。题库修改路径只用于计算可见性，运行时不接收该路径。未调用模型，不估算任务成功率。
 
+### 补丁定位和测试选择
+
+以下命令从仓库根目录执行。正式诊断脚本原件见 `6f58d59`，运行时二进制对应 `b5fca08`。工作目录和归档包含原生会话与源码，只在本机保存。D10 的原检查目录需要具备 `observations.json`。新增的观测只比较字段，保留原行为断言。
+
+```bash
+agents="$PWD/testing/orchestral-coding-eval/agents"
+"$PY" -B "$agents/verification_diagnostics.py" "$campaign" "$registration" "$original" "$new_details"
+"$PY" -B "$agents/patch_context_replay.py" "$campaign" "$registration" "$new_replay"
+ORCH_UPDATE_BATCHES="$new_replay/inputs.json" cargo test --locked --offline -p orchestral-runtime \
+  --test apply_patch_tool replay_ordered_updates_in_fresh_workspaces -- --exact --ignored
+```
+
+### 修复题的自动缓存对照和补跑
+
+在 `18c7a69` 的 agents 目录运行。以下命令离线检查，独立验证需要 macOS 和封存的 Python 环境。原判卷文件使用全部 240 份变更的独立回放结果。原登记使用观察器修正后的版本，原账本包含保留部分。
+
+```bash
+"$PY" -B python_cache_controls.py "$holdout"
+"$PY" -B repair_panel.py "$prior" "$original_plan" "$prior_checks" "$holdout" "$stage_a" "$registration"
+"$PY" -B parallel_exercises.py "$out" "$registration/plan.json" "$stage_a" "$settings" \
+  --holdout "$holdout" --cache-replacement "$prior" "$original_plan" "$prior_checks" > "$layout"
+```
+
+正式执行仅在核对已登记摘要后为上一条命令附加 `--live "$layout"` 并移除输出重定向。使用同样的设置文件和空账本。原批次旁的占用标记防止重复启动。自动缓存写入只在候选的一次性 Python 环境调整，任何落在交付范围外的文件仍由原判卷规则处理。以下命令核对新旧三批请求及会话身份，重放替换组，将结果与保留的功能变更组按原顺序合并。
+
+```bash
+"$PY" -B repair_receipts.py "$prior" "$original_plan" "$prior_checks" "$holdout" "$stage_a" \
+  "$out" "$registration/plan.json" "$interrupted" "$private_checks"
+```
+
 ### 新建文件的开发对照
 
 用 `2a297e1` 的独立副本，从仓库根目录执行。第一步要求 D05、D06 的两组三方轮换和独立检查齐全。导出的文件包含原始补丁，保留在本机私有目录。Rust 回放只写入独立的临时工作区，按独立解码的内容逐个核对文件，不执行补丁中的程序。

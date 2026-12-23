@@ -1,7 +1,6 @@
 """Re-run public D10 with the frozen grader and supplementary case diagnostics."""
 
 import argparse
-import json
 import os
 import re
 import shutil
@@ -35,13 +34,16 @@ def diagnostic():
     prefix, marker, _ = source.partition("        assert_eq!(outcome.missing_tests,")
     if not marker:
         raise ValueError("unknown selection check")
-    return prefix.replace("fn independent_test_selection(", "fn examine_selection(") + """
+    return (
+        prefix.replace("fn independent_test_selection(", "fn examine_selection(")
+        + """
         eprintln!("SELECTION_CHECK {} {}",
             outcome.missing_tests == names(missing),
             outcome.failed_tests == names(failed));
     }
 }
 """
+    )
 
 
 def inspect(folder, output):
@@ -66,9 +68,12 @@ def inspect(folder, output):
         )
         log = detail + "\n" + stderr
         (output / "detail.log").write_text(log)
-        pairs = re.findall(r"^SELECTION_CHECK (true|false) (true|false)$", log, re.M)
+        pairs = re.findall(
+            r"^SELECTION_CHECK (true|false) (true|false)$", log, re.MULTILINE
+        )
         if (
-            code != 0 or len(pairs) != len(LABELS)
+            code != 0
+            or len(pairs) != len(LABELS)
             or "test result: ok. 1 passed; 0 failed; 0 ignored;" not in detail
             or any(f"test {test} ... FAILED" not in out for test in grade["missing"])
             or grade["verified"] != all(a == b == "true" for a, b in pairs)
@@ -93,10 +98,9 @@ def inspect(folder, output):
 def collect(campaign, registration, original, output):
     meta = read(campaign / "plan.json")
     reg = match_registration(meta, registration)
-    if (
-        meta["tasks"] != sha(practice.HERE / "tasks.json")
-        or [tuple(v) for v in meta["order"]] != plan(list(practice.TASKS.values()), 5)
-    ):
+    if meta["tasks"] != sha(practice.HERE / "tasks.json") or [
+        tuple(v) for v in meta["order"]
+    ] != plan(list(practice.TASKS.values()), 5):
         raise ValueError("unexpected public exercise suite")
     frozen = original / "observations.json"
     observed = read(frozen)
@@ -119,14 +123,16 @@ def collect(campaign, registration, original, output):
     for n, (key, row) in enumerate(zip(order, observed, strict=True)):
         name = "-".join(map(str, key))
         folder = campaign / name
-        turn, = row["turns"]
+        (turn,) = row["turns"]
         receipt = read(folder / "window.json")
         if (
-            row["order"] != key or receipt["order"] != key
+            row["order"] != key
+            or receipt["order"] != key
             or receipt["position"] != meta["order"].index(key)
             or row["result"] != sha(folder / "result.json")
             or turn["delta"] != sha(folder / "turn-1/delta.json")
-            or row["delivered"] != delivered(folder, practice.TASKS["D10"], read(folder / "result.json"))
+            or row["delivered"]
+            != delivered(folder, practice.TASKS["D10"], read(folder / "result.json"))
         ):
             raise ValueError("unknown source observation")
         if n < len(result["rows"]):
@@ -144,10 +150,15 @@ def collect(campaign, registration, original, output):
         if "verified" in turn and result_row["passed"] != turn["verified"]:
             raise ValueError("different result from independent check")
         print(name, result_row["passed"], result_row["different_missing"], flush=True)
-        result["rows"].append({
-            "order": key, "delta": turn["delta"], "delivered": row["delivered"],
-            "previously_unresolved": "unresolved" in turn, **result_row,
-        })
+        result["rows"].append(
+            {
+                "order": key,
+                "delta": turn["delta"],
+                "delivered": row["delivered"],
+                "previously_unresolved": "unresolved" in turn,
+                **result_row,
+            }
+        )
         save(stream, result)
 
 
