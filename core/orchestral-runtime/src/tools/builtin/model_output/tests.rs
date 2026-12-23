@@ -349,6 +349,22 @@ fn builtin_model_mutation_keeps_changed_paths_and_no_change_confirmation() {
     let mut inconsistent = output.clone();
     inconsistent["changed_files"] = json!(4);
     assert_eq!(mutation(&invocation, &inconsistent), inconsistent);
+
+    let mut endings = output.clone();
+    endings["changes"][1]["final_newline"] = json!({"before":"crlf","after":"lf"});
+    let mut expected = view;
+    expected["changes"][1]["final_newline"] = json!({"before":"crlf","after":"lf"});
+    assert_eq!(mutation(&invocation, &endings), expected);
+    for (idx, suffix) in [
+        (1, json!({"before":"crlf","after":"other"})),
+        (1, json!({"before":"none"})),
+        (1, json!({"before":"cr","after":"lf","extra":1})),
+        (0, json!({"before":"none","after":"lf"})),
+    ] {
+        let mut malformed = output.clone();
+        malformed["changes"][idx]["final_newline"] = suffix;
+        assert_eq!(mutation(&invocation, &malformed), malformed);
+    }
 }
 
 #[test]

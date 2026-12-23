@@ -437,6 +437,15 @@ fn assert_source_edit_and_session_restart(
     let changes = committed_output(mutation)["changes"].as_array().unwrap();
     assert_eq!(changes.len(), 1);
     assert_eq!(changes[0]["path"], "src/newline.rs");
+    let ending = json!({"before":"lf", "after":"lf"});
+    assert_eq!(changes[0]["final_newline"], ending);
+    for request in &requests[2..] {
+        let visible = rendered_tool_messages(request);
+        assert_eq!(
+            visible[1].1["result"]["changes"][0]["final_newline"],
+            ending
+        );
+    }
     assert_eq!(
         changes[0]["before_digest"],
         json!(Digest::sha256(SOURCE.as_bytes()))
