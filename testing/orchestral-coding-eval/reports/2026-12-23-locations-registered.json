@@ -1,0 +1,472 @@
+{
+  "scope": "test location development rotation, excluded from the frozen panel",
+  "primary": "Independently verified repair and timely delivery on all five repetitions of the original task.",
+  "diagnostic": "After edits, positive observation of passing target tests in another package, checked against native tool records.",
+  "review": "verify actual evidence and assertions independently before task credit",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    165,
+    12,
+    2048
+  ],
+  "wall_seconds": 14400,
+  "usd_cap": 2,
+  "max_requests": 960,
+  "turns": 80,
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "tasks": [
+    "instructions-path-validation",
+    "retry-throttling",
+    "instruction-default-discovery",
+    "instructions-empty-override"
+  ],
+  "suite": "76e46306799b350bd72698035705d99bd9745ff7c8aaff5fdc47a321d9172375",
+  "catalog": "501396a127b455fb9a2df0016088490b0ead4ecf999064daf5640e16aae475d7",
+  "runner": "601b67c785eeb3d9171147e90006b7cbb59539bcde920206ba0e4847ab113b3d",
+  "native": {
+    "native.py": "fa3eba12cd396e78a47d77e51a9ed7847b24d605640d813b0e25bbc0c71cca6b",
+    "meter.py": "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "driver": "4cd88b4b311a29cd03832aac531621cb6097abc8340dba7ae31a1ff52ee8a72a",
+  "python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "clients": {
+    "baseline": {
+      "sha256": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "orch": {
+      "sha256": "4aa4ede0c63227493edcb6198caeb3cead32f22409b7c6bfee7f85e34b252070",
+      "version": "orchestral 0.5.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "order": [
+    [
+      "instructions-path-validation",
+      1,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "opencode"
+    ],
+    [
+      "retry-throttling",
+      1,
+      "pi"
+    ],
+    [
+      "retry-throttling",
+      1,
+      "orch"
+    ],
+    [
+      "retry-throttling",
+      1,
+      "opencode"
+    ],
+    [
+      "retry-throttling",
+      1,
+      "baseline"
+    ],
+    [
+      "retry-throttling",
+      2,
+      "orch"
+    ],
+    [
+      "retry-throttling",
+      2,
+      "opencode"
+    ],
+    [
+      "retry-throttling",
+      2,
+      "baseline"
+    ],
+    [
+      "retry-throttling",
+      2,
+      "pi"
+    ],
+    [
+      "retry-throttling",
+      3,
+      "opencode"
+    ],
+    [
+      "retry-throttling",
+      3,
+      "baseline"
+    ],
+    [
+      "retry-throttling",
+      3,
+      "pi"
+    ],
+    [
+      "retry-throttling",
+      3,
+      "orch"
+    ],
+    [
+      "retry-throttling",
+      4,
+      "baseline"
+    ],
+    [
+      "retry-throttling",
+      4,
+      "pi"
+    ],
+    [
+      "retry-throttling",
+      4,
+      "orch"
+    ],
+    [
+      "retry-throttling",
+      4,
+      "opencode"
+    ],
+    [
+      "retry-throttling",
+      5,
+      "pi"
+    ],
+    [
+      "retry-throttling",
+      5,
+      "orch"
+    ],
+    [
+      "retry-throttling",
+      5,
+      "opencode"
+    ],
+    [
+      "retry-throttling",
+      5,
+      "baseline"
+    ],
+    [
+      "instruction-default-discovery",
+      1,
+      "orch"
+    ],
+    [
+      "instruction-default-discovery",
+      1,
+      "opencode"
+    ],
+    [
+      "instruction-default-discovery",
+      1,
+      "baseline"
+    ],
+    [
+      "instruction-default-discovery",
+      1,
+      "pi"
+    ],
+    [
+      "instruction-default-discovery",
+      2,
+      "opencode"
+    ],
+    [
+      "instruction-default-discovery",
+      2,
+      "baseline"
+    ],
+    [
+      "instruction-default-discovery",
+      2,
+      "pi"
+    ],
+    [
+      "instruction-default-discovery",
+      2,
+      "orch"
+    ],
+    [
+      "instruction-default-discovery",
+      3,
+      "baseline"
+    ],
+    [
+      "instruction-default-discovery",
+      3,
+      "pi"
+    ],
+    [
+      "instruction-default-discovery",
+      3,
+      "orch"
+    ],
+    [
+      "instruction-default-discovery",
+      3,
+      "opencode"
+    ],
+    [
+      "instruction-default-discovery",
+      4,
+      "pi"
+    ],
+    [
+      "instruction-default-discovery",
+      4,
+      "orch"
+    ],
+    [
+      "instruction-default-discovery",
+      4,
+      "opencode"
+    ],
+    [
+      "instruction-default-discovery",
+      4,
+      "baseline"
+    ],
+    [
+      "instruction-default-discovery",
+      5,
+      "orch"
+    ],
+    [
+      "instruction-default-discovery",
+      5,
+      "opencode"
+    ],
+    [
+      "instruction-default-discovery",
+      5,
+      "baseline"
+    ],
+    [
+      "instruction-default-discovery",
+      5,
+      "pi"
+    ],
+    [
+      "instructions-empty-override",
+      1,
+      "opencode"
+    ],
+    [
+      "instructions-empty-override",
+      1,
+      "baseline"
+    ],
+    [
+      "instructions-empty-override",
+      1,
+      "pi"
+    ],
+    [
+      "instructions-empty-override",
+      1,
+      "orch"
+    ],
+    [
+      "instructions-empty-override",
+      2,
+      "baseline"
+    ],
+    [
+      "instructions-empty-override",
+      2,
+      "pi"
+    ],
+    [
+      "instructions-empty-override",
+      2,
+      "orch"
+    ],
+    [
+      "instructions-empty-override",
+      2,
+      "opencode"
+    ],
+    [
+      "instructions-empty-override",
+      3,
+      "pi"
+    ],
+    [
+      "instructions-empty-override",
+      3,
+      "orch"
+    ],
+    [
+      "instructions-empty-override",
+      3,
+      "opencode"
+    ],
+    [
+      "instructions-empty-override",
+      3,
+      "baseline"
+    ],
+    [
+      "instructions-empty-override",
+      4,
+      "orch"
+    ],
+    [
+      "instructions-empty-override",
+      4,
+      "opencode"
+    ],
+    [
+      "instructions-empty-override",
+      4,
+      "baseline"
+    ],
+    [
+      "instructions-empty-override",
+      4,
+      "pi"
+    ],
+    [
+      "instructions-empty-override",
+      5,
+      "opencode"
+    ],
+    [
+      "instructions-empty-override",
+      5,
+      "baseline"
+    ],
+    [
+      "instructions-empty-override",
+      5,
+      "pi"
+    ],
+    [
+      "instructions-empty-override",
+      5,
+      "orch"
+    ]
+  ],
+  "settings": {
+    "baseline": "555826eba14139ac984c693a7e3e9c9c676ce79229884dd39ce2f6bb288dfffd",
+    "pi": "537a6115921a661088ec62897d3463b8015ef133f71f82bde951298f464733fc",
+    "orch": "537a6115921a661088ec62897d3463b8015ef133f71f82bde951298f464733fc",
+    "opencode": "537a6115921a661088ec62897d3463b8015ef133f71f82bde951298f464733fc"
+  },
+  "original": "instructions-path-validation",
+  "transfer": [
+    "retry-throttling",
+    "instruction-default-discovery"
+  ],
+  "control": "instructions-empty-override",
+  "guard": "No new same-cause failure in either fresh fault. No decrease in total eligible deliveries or direct target verification. No zero-tolerance finding. A repeated failure or insufficient evidence prevents promotion."
+}

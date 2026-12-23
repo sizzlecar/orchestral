@@ -1,0 +1,55 @@
+{
+  "scope": "Offline projection replay of two archived public search observations and a multilingual control. No model calls or task success verdict.",
+  "test_binary": "9d1041125fc1f9691e5fe78bcdb8a8d8594d491339191670866f9fb206ed62e6",
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+  "attempts": [
+    {
+      "args": {
+        "path": ".",
+        "pattern": "fallback_filenames"
+      },
+      "old_sha256": "cf497a470889c1a40b565e2b65325c5eb8071597db00ca7a9a1ffce16ad7179a",
+      "added_bytes": 221,
+      "nearby_tests": [
+        [
+          "apps/orchestral-cli/tests/agent_live_e2e/project_instructions.rs",
+          {
+            "line_number": 223,
+            "name": "cli_allows_disabling_automatic_instructions_and_configuring_fallback_names"
+          }
+        ],
+        [
+          "plugins/orchestral-project-instructions-fs/tests/discovery.rs",
+          {
+            "line_number": 78,
+            "name": "fallback_names_cannot_escape_the_instruction_directory"
+          }
+        ]
+      ],
+      "otherwise_identical": true
+    },
+    {
+      "args": {
+        "context": 2,
+        "include": "**/*.rs",
+        "limit": 50,
+        "pattern": "ProjectInstructionsConfig"
+      },
+      "old_sha256": "436bcc4c3aadb31db0ab1c47d83bc90592c2bd4a1d6b19d6c75aaebb7f560f1f",
+      "added_bytes": 100,
+      "nearby_tests": [
+        [
+          "plugins/orchestral-project-instructions-fs/tests/discovery.rs",
+          {
+            "line_number": 78,
+            "name": "fallback_names_cannot_escape_the_instruction_directory"
+          }
+        ]
+      ],
+      "otherwise_identical": true
+    }
+  ],
+  "replays": 5,
+  "independent_python": 5
+}

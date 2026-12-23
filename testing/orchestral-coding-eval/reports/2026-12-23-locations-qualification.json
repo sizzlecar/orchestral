@@ -1,0 +1,241 @@
+{
+  "schema_version": 2,
+  "mode": "validation",
+  "base_commit": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "suite_digest": "76e46306799b350bd72698035705d99bd9745ff7c8aaff5fdc47a321d9172375",
+  "agent": null,
+  "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+  "execution": {
+    "agent_timeout_secs_per_turn": 300,
+    "cargo_config_digest": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "client_order": [],
+    "metered_stage_seconds": null,
+    "orchestral_config_digest": "6efb3c7fff8e16cb102427398c4b7d3e9e94fb9755af0534b0d062f855eff7db",
+    "repetitions": 0,
+    "runner_binary_digest": "601b67c785eeb3d9171147e90006b7cbb59539bcde920206ba0e4847ab113b3d",
+    "tasks": [
+      "instructions-path-validation",
+      "retry-throttling",
+      "instruction-default-discovery",
+      "instructions-empty-override"
+    ],
+    "verification_timeout_secs_per_command": 600,
+    "warm_dependencies": false
+  },
+  "planned_attempts": 0,
+  "attempts": [],
+  "validations": [
+    {
+      "reference": {
+        "assertion_failure": false,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "failed_tests": [],
+            "missing_tests": [],
+            "pass_to_pass": [
+              "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+            ],
+            "process": {
+              "elapsed_ms": 10886,
+              "exit_code": 0,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": true
+      },
+      "regression": {
+        "assertion_failure": true,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "failed_tests": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "missing_tests": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "pass_to_pass": [
+              "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+            ],
+            "process": {
+              "elapsed_ms": 9472,
+              "exit_code": 101,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": false
+      },
+      "task": "instructions-path-validation",
+      "valid": true
+    },
+    {
+      "reference": {
+        "assertion_failure": false,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "usage_ceiling_prevents_reissuing_an_unaccounted_request_but_allows_rate_limit_retry"
+            ],
+            "failed_tests": [],
+            "missing_tests": [],
+            "pass_to_pass": [
+              "retries_start_and_empty_stream_failures_but_stops_after_usage_is_observed"
+            ],
+            "process": {
+              "elapsed_ms": 13989,
+              "exit_code": 0,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": true
+      },
+      "regression": {
+        "assertion_failure": true,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "usage_ceiling_prevents_reissuing_an_unaccounted_request_but_allows_rate_limit_retry"
+            ],
+            "failed_tests": [
+              "usage_ceiling_prevents_reissuing_an_unaccounted_request_but_allows_rate_limit_retry"
+            ],
+            "missing_tests": [
+              "usage_ceiling_prevents_reissuing_an_unaccounted_request_but_allows_rate_limit_retry"
+            ],
+            "pass_to_pass": [
+              "retries_start_and_empty_stream_failures_but_stops_after_usage_is_observed"
+            ],
+            "process": {
+              "elapsed_ms": 14688,
+              "exit_code": 101,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": false
+      },
+      "task": "retry-throttling",
+      "valid": true
+    },
+    {
+      "reference": {
+        "assertion_failure": false,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
+              "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+            ],
+            "failed_tests": [],
+            "missing_tests": [],
+            "pass_to_pass": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "process": {
+              "elapsed_ms": 8742,
+              "exit_code": 0,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": true
+      },
+      "regression": {
+        "assertion_failure": true,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
+              "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+            ],
+            "failed_tests": [
+              "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
+              "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+            ],
+            "missing_tests": [
+              "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
+              "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+            ],
+            "pass_to_pass": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "process": {
+              "elapsed_ms": 10217,
+              "exit_code": 101,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": false
+      },
+      "task": "instruction-default-discovery",
+      "valid": true
+    },
+    {
+      "reference": {
+        "assertion_failure": false,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back"
+            ],
+            "failed_tests": [],
+            "missing_tests": [],
+            "pass_to_pass": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "process": {
+              "elapsed_ms": 8084,
+              "exit_code": 0,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": true
+      },
+      "regression": {
+        "assertion_failure": true,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back"
+            ],
+            "failed_tests": [
+              "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back"
+            ],
+            "missing_tests": [
+              "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back"
+            ],
+            "pass_to_pass": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "process": {
+              "elapsed_ms": 12828,
+              "exit_code": 101,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": false
+      },
+      "task": "instructions-empty-override",
+      "valid": true
+    }
+  ]
+}
