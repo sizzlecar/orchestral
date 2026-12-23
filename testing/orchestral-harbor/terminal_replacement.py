@@ -21,6 +21,7 @@ def verify_references(meta, key, previous, report):
         report["original"] != previous
         or report["plan"] != key
         or report["runner"] != sha256(Path(terminal_controls.__file__))
+        or report.get("oracle_env") != terminal_controls.ORACLE_ENV
         or report["files"] != meta["verifier_transport"]
         or len(tasks) != 8
         or len(rows) != 3 * len(tasks)

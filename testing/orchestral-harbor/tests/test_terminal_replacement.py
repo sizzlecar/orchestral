@@ -105,9 +105,19 @@ class ReplacementTests(unittest.TestCase):
             "plan": "new",
             "files": {},
             "runner": sha256(Path(runner.terminal_controls.__file__)),
+            "oracle_env": {"PIP_DEFAULT_TIMEOUT": "90"},
             "references": rows,
         }
         runner.verify_references(meta, "new", "base", report)
+        for env in (
+            None,
+            {},
+            {"PIP_DEFAULT_TIMEOUT": "90", "PIP_INDEX_URL": "unexpected"},
+        ):
+            with self.assertRaises(ValueError):
+                runner.verify_references(
+                    meta, "new", "base", {**report, "oracle_env": env}
+                )
         for changed in (
             rows[:-1],
             rows[:-1] + [rows[7]],

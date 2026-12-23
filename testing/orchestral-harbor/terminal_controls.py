@@ -18,6 +18,10 @@ from terminal_trials import write
 from verifier_cache import ARCHIVES, wheel_manifest
 from verifier_evidence import verifier_evidence
 
+# This applies only to the reference installer's socket reads. The task's
+# wall limit, network allowlist and all three measured agents are unchanged.
+ORACLE_ENV = {"PIP_DEFAULT_TIMEOUT": "90"}
+
 
 def read(path):
     return json.loads(path.read_bytes())
@@ -83,6 +87,8 @@ def reference(target, root, job, extra):
                 target,
                 "-a",
                 "oracle",
+                "--agent-env",
+                "PIP_DEFAULT_TIMEOUT=" + ORACLE_ENV["PIP_DEFAULT_TIMEOUT"],
                 "-n",
                 "1",
                 "-k",
@@ -118,6 +124,8 @@ def attest(root, job, task, cache):
     data = read(path)
     if (
         data["agent_info"]["name"] != "oracle"
+        or data["config"]["agent"].get("env") != ORACLE_ENV
+        or data["config"]["agent"].get("kwargs")
         or data.get("exception_info")
         or data["verifier_result"]["rewards"] != {"reward": 1.0}
         or oracle_exit(path) != 0
@@ -163,7 +171,7 @@ def qualify(original, key, cache, root, live):
         print("checked", i, flush=True)
         return row
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         rows = list(pool.map(run, range(3 * len(tasks))))
     if len({r["receipt"] for r in rows}) != 24:
         raise ValueError("reused reference receipt")
@@ -172,6 +180,7 @@ def qualify(original, key, cache, root, live):
         "original": key,
         "plan": sha256(root / "plan.json"),
         "runner": sha256(Path(__file__)),
+        "oracle_env": ORACLE_ENV,
         "files": files,
         "references": rows,
     }

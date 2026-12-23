@@ -3,6 +3,7 @@
 import hashlib
 import json
 import secrets
+import tempfile
 from pathlib import Path
 
 from harbor.verifier.verifier import Verifier
@@ -14,7 +15,7 @@ ARCHIVES = {
 }
 
 
-WHEEL_MANIFEST = "aacaa8eeffd38fd219b3eea11b868a7aa979c1f431d243f26d8973ac41680e83"
+WHEEL_MANIFEST = "dfc51208a3d1dfbc115138a6ef916df8de34ba74d8c11af19afefd2d98bc2c0a"
 
 
 def wheel_manifest():
@@ -68,7 +69,19 @@ class CachedDownloads(Verifier):
                 # The frozen scripts still request their own exact versions.
                 # Neither the installer nor the client sees a writable host mount.
                 links = "file://" + staging + "/wheels"
+                # uvx 0.9.5 still contacts the registry with UV_NO_INDEX.
+                # Offline mode also prevents installing managed Python from
+                # the pinned file mirror. Disable only registry resolution.
+                config = staging + "/uv.toml"
+                with tempfile.TemporaryDirectory() as directory:
+                    source = Path(directory) / "uv.toml"
+                    source.write_text("no-index = true\n")
+                    source.chmod(0o644)
+                    await self.environment.upload_file(
+                        source_path=source, target_path=config
+                    )
                 self.override_env.update(
+                    UV_CONFIG_FILE=config,
                     UV_NO_INDEX="1",
                     UV_FIND_LINKS=links,
                     PIP_NO_INDEX="1",

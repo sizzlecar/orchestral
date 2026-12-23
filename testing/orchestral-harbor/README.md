@@ -282,6 +282,9 @@ The replacement worker uses the same images, CPU and memory limits, client distr
   --target verifier-releases/base.txt 13 36 \
   --target verifier-releases/http.txt 13 36 \
   --target verifier-releases/process.txt 13 36 \
+  --target verifier-releases/http.txt 11 36 \
+  --target verifier-releases/process.txt 11 36 \
+  --target verifier-releases/data.txt 13 36 \
   --target verifier-releases/data.txt 11 41 > "$WORK/wheel-digests.json"
 cmp verifier-wheels.json "$WORK/wheel-digests.json"
 ```
@@ -292,5 +295,9 @@ The installer receives an isolated copy after agent execution. The original test
 .venv/bin/python -B "$H/terminal_controls.py" "$ORIGINAL/plan-$KEY.json" "$CACHE" "$CONTROLS" "$KEY" --live
 .venv/bin/python -B "$H/terminal_controls.py" "$ORIGINAL/plan-$KEY.json" "$CACHE" "$CONTROLS" "$KEY"
 ```
+
+The interpreter selected inside a worker may use CPython 3.11 or 3.13. Check that every lock resolves from the pinned wheels for both interpreters. The verifier stages a private `uv.toml` with `no-index = true` because uvx 0.9.5 still queries the registry with `UV_NO_INDEX=1`. Fully offline mode can prevent installation from the local Python mirror.
+
+Run at most two Oracle references concurrently. Their pip socket reads use a 90-second timeout within the original task deadline. This setting is recorded and checked only for the Oracle. Keep every measured client on its original configuration.
 
 Require 24 verified Oracle outcomes, including the exact original test identity digests. A control failure blocks use of this transport for the affected panel. Keep the assignment of replacement positions separate from the original and use the original trial indices throughout reconciliation.
