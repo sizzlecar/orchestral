@@ -1,6 +1,67 @@
 use super::*;
 
 #[test]
+fn large_search_archives_keep_file_locations_and_full_results() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("large-search");
+    let line = format!("probe {}\n", "z".repeat(580));
+    for name in ["one", "two", "three", "four"] {
+        fs::write(workspace.path(&format!("{name}.txt")), line.repeat(18)).unwrap();
+    }
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            openai_tool_response(
+                "search",
+                "text_search",
+                json!({"pattern":"probe", "include":"*.txt", "limit":64}),
+            )
+        }),
+        Box::new(move |request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let item = &results[0]["result"];
+            assert_eq!(item["kind"], "artifact");
+            let preview = item["summary"].as_str().unwrap();
+            assert!(
+                preview.contains("64 hits") && preview.contains("partial"),
+                "{preview}"
+            );
+            for name in ["one", "two", "three", "four"] {
+                assert!(
+                    preview.contains(&format!(r#"["{name}.txt",1,16]"#)),
+                    "{preview}"
+                );
+            }
+            assert!(!preview.contains("zzzz") && preview.chars().count() <= 512);
+            let mut content = String::new();
+            for envelope in &results[1..] {
+                let page = &envelope["result"];
+                assert_eq!(page["artifact_ref"], item["artifact"]["artifact_ref"]);
+                assert_eq!(page["offset"], content.len());
+                content.push_str(page["content"].as_str().unwrap());
+                assert_eq!(page["next_offset"], content.len());
+            }
+            if results.last().unwrap()["result"]["complete"] != true {
+                return read_page(item, content.len(), results.len(), OutputLimit::Host);
+            }
+            assert_eq!(item["byte_size"], content.len());
+            let stored: Value = serde_json::from_str(&content).unwrap();
+            assert_eq!(stored["partial_reasons"], json!(["result_limit"]));
+            let hits = stored["matches"].as_array().unwrap();
+            assert_eq!(hits.len(), 64);
+            assert!(hits.iter().all(|hit| hit["preview"] == line.trim_end()));
+            openai_text_response("done")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "large-search", "Inspect", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert!(server.join().unwrap().len() >= 4);
+}
+
+#[test]
 fn invalid_command_directory_offers_recovery_without_executing_in_another_root() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("invalid-command-directory");

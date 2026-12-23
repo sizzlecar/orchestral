@@ -185,7 +185,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("text-search")["contract"],
-        "orchestral.builtin-text-search-model-output/v6"
+        "orchestral.builtin-text-search-model-output/v7"
     );
     assert_eq!(
         contract("file-search")["contract"],
@@ -548,6 +548,52 @@ fn builtin_model_unknown_and_error_shapes_are_identity() {
 }
 
 #[test]
+fn search_archive_preview_keeps_whole_locations_within_the_character_limit() {
+    let mut hits = adjacent_search_hits();
+    let long = "a".repeat(600);
+    let path = "文字/\n\"file.rs";
+    hits[0]["path"] = json!(long);
+    hits[1]["path"] = json!(path);
+    hits[3]["path"] = json!(path);
+    let mut output = json!({
+        "workspace":"/workspace", "root":".", "matches":hits, "count":hits.len(),
+        "completeness":"complete", "partial_reasons":[], "refinement":"",
+        "warnings":["warning text"], "stats":{
+            "scanned_entries":5,"considered_files":5,"searched_files":3,
+            "scanned_bytes":400,"skipped_binary_files":1,"skipped_unreadable_files":1
+        }
+    });
+    let summary = text_search_summary(&output, 512).unwrap();
+    assert!(summary.contains("complete search page. 5 hits in 3 files"));
+    assert!(summary.contains("Warnings 1. Skipped 1 binary, 1 unreadable"));
+    assert!(!summary.contains("warning text") && !summary.contains("exact source"));
+    let rows: Vec<Value> = summary
+        .lines()
+        .skip(1)
+        .map(|row| serde_json::from_str(row).unwrap())
+        .collect();
+    assert_eq!(rows, [json!(["src/a.rs", 5, 2]), json!([path, 4, 2])]);
+    for cap in 0..=256 {
+        let preview = text_search_summary(&output, cap).unwrap();
+        assert!(preview.chars().count() <= cap);
+        for row in preview.lines().skip(1) {
+            assert!(rows.contains(&serde_json::from_str(row).unwrap()));
+        }
+    }
+    for (key, value) in [
+        ("count", json!(2)),
+        ("partial_reasons", json!(["limit"])),
+        ("future", json!(true)),
+    ] {
+        let mut other = output.clone();
+        other[key] = value;
+        assert!(text_search_summary(&other, 512).is_none());
+    }
+    output["matches"][0]["line_number"] = json!(0);
+    assert!(text_search_summary(&output, 512).is_none());
+}
+
+#[test]
 #[ignore = "requires locally reconstructed public search observations"]
 fn replay_search_observations() {
     let dir = std::path::PathBuf::from(std::env::var_os("ORCH_EVAL_SEARCH_DIR").unwrap());
@@ -557,9 +603,13 @@ fn replay_search_observations() {
     let output = std::fs::File::create_new(dir.join("output.json")).unwrap();
     let mut results = Vec::new();
     for page in pages {
+        if let Some(stored) = page.get("stored") {
+            results.push(json!(text_search_summary(stored, 512).unwrap()));
+            continue;
+        }
         let mut view = page["metadata"].as_object().unwrap().clone();
         project_text_hits(page["hits"].as_array().unwrap(), &mut view);
-        results.push(view);
+        results.push(Value::Object(view));
     }
     serde_json::to_writer(std::io::BufWriter::new(output), &results).unwrap();
 }
