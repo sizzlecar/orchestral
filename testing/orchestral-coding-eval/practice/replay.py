@@ -25,7 +25,8 @@ CASES = {
     ],
     "C03": [(CLI, "long_command_completes_on_one_default_poll_without_restarting")],
     "C04": [
-        (CLI, "truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission")
+        (CLI, "truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission"),
+        (CLI, "interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit"),
     ],
     "C05": [(CLI, "unknown_tool_allows_one_correction_without_dispatching_siblings")],
     "C06": [(UNIT, "repeated_nonretryable_errors_stop_only_unchanged_batches")],

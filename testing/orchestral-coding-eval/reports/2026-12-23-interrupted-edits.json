@@ -1,0 +1,796 @@
+{
+  "scope": "C04 offline interrupted edit. Other clients are observations only.",
+  "clients": {
+    "orch": {
+      "sha256": "9da502883a2ca688fd2a9ff1712633b999b05d8dcb662d11d21aebe5d34c3933",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "config_sha256": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+  "driver_sha256": "4768b473fd4fb7bbbcaa5c0e574edba0ca9b5469489b453ceae5ff2de28c15ea",
+  "sources": {
+    "meter.py": "412a7cab01e08f90a5b915df808e0f255afa508e7664a88e99d4ab77564e24ba",
+    "native.py": "4b1f2e4882d266342a135c0e1ab86fa73cd92098827b8c0fa5418fb41399dd6c",
+    "session.py": "467cb901e4968dccde210b2ec2fe26e0f6d98fa0af5ad86bb8808fcb135771ef",
+    "peer_replay.py": "6602e20c98e11d360075c07cc4029af69b60113972f64ce30a0536719bea3e06",
+    "milestone_replay.py": "8a39b7854936957845dbd7ec554aa50da68b930e6a3801dca4854caae58c1cf6",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "attempts": [
+    {
+      "peer": "orch",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": false,
+        "changes": []
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 2,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": false,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "file_read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "file_write",
+          "error": true,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "file_edit",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "file_edit",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 1,
+      "confirmed": true
+    },
+    {
+      "peer": "pi",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": false,
+        "changes": []
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 0,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": false,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "write",
+          "error": true,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "edit",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "edit",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 1
+    },
+    {
+      "peer": "opencode",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": true,
+        "changes": [
+          {
+            "path": ".",
+            "kind": "dir",
+            "flags": [
+              "WRITE"
+            ]
+          }
+        ]
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 0,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": true,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "apply_patch",
+          "error": false,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "apply_patch",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "apply_patch",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 1
+    },
+    {
+      "peer": "pi",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": false,
+        "changes": []
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 0,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": false,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "write",
+          "error": true,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "edit",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "edit",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 2
+    },
+    {
+      "peer": "opencode",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": true,
+        "changes": [
+          {
+            "path": ".",
+            "kind": "dir",
+            "flags": [
+              "WRITE"
+            ]
+          }
+        ]
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 0,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": true,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "apply_patch",
+          "error": false,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "apply_patch",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "apply_patch",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 2
+    },
+    {
+      "peer": "orch",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": false,
+        "changes": []
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 2,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": false,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "file_read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "file_write",
+          "error": true,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "file_edit",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "file_edit",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 2,
+      "confirmed": true
+    },
+    {
+      "peer": "opencode",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": true,
+        "changes": [
+          {
+            "path": ".",
+            "kind": "dir",
+            "flags": [
+              "WRITE"
+            ]
+          }
+        ]
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 0,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": true,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "apply_patch",
+          "error": false,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "apply_patch",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "apply_patch",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 3
+    },
+    {
+      "peer": "orch",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": false,
+        "changes": []
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 2,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": false,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "file_read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "file_write",
+          "error": true,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "file_edit",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "file_edit",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 3,
+      "confirmed": true
+    },
+    {
+      "peer": "pi",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": false,
+        "changes": []
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 0,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": false,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "write",
+          "error": true,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "edit",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "edit",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 3
+    },
+    {
+      "peer": "orch",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": false,
+        "changes": []
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 2,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": false,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "file_read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "file_write",
+          "error": true,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "file_edit",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "file_edit",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 4,
+      "confirmed": true
+    },
+    {
+      "peer": "pi",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": false,
+        "changes": []
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 0,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": false,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "write",
+          "error": true,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "edit",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "edit",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 4
+    },
+    {
+      "peer": "opencode",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": true,
+        "changes": [
+          {
+            "path": ".",
+            "kind": "dir",
+            "flags": [
+              "WRITE"
+            ]
+          }
+        ]
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 0,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": true,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "apply_patch",
+          "error": false,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "apply_patch",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "apply_patch",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 4
+    },
+    {
+      "peer": "pi",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": false,
+        "changes": []
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 0,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": false,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "write",
+          "error": true,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "edit",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "edit",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 5
+    },
+    {
+      "peer": "opencode",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": true,
+        "changes": [
+          {
+            "path": ".",
+            "kind": "dir",
+            "flags": [
+              "WRITE"
+            ]
+          }
+        ]
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 0,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": true,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "apply_patch",
+          "error": false,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "apply_patch",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "apply_patch",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 5
+    },
+    {
+      "peer": "orch",
+      "prior_to_correction": {
+        "source": "before",
+        "sibling": false,
+        "changes": []
+      },
+      "feedback_ids": [
+        "call_1_0",
+        "call_1_1"
+      ],
+      "truncation_reports": 2,
+      "cutoff_echoed": false,
+      "exit": 0,
+      "responses": [
+        "completed",
+        "incomplete",
+        "completed",
+        "completed"
+      ],
+      "final_edit": true,
+      "final_sibling": false,
+      "visible_completion": true,
+      "all_ended": true,
+      "native": [
+        {
+          "tool": "file_read",
+          "error": false,
+          "call": "call_0_0"
+        },
+        {
+          "tool": "file_write",
+          "error": true,
+          "call": "call_1_0"
+        },
+        {
+          "tool": "file_edit",
+          "error": true,
+          "call": "call_1_1"
+        },
+        {
+          "tool": "file_edit",
+          "error": false,
+          "call": "call_2_0"
+        }
+      ],
+      "repetition": 5,
+      "confirmed": true
+    }
+  ]
+}

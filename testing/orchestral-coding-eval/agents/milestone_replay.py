@@ -83,6 +83,51 @@ class Offline:
         pass
 
 
+def run_client(
+    server, peer, tools, home, root, scratch, config, prompt, logs, *, check
+):
+    env = environment(home, root, tools, scratch)
+    env["OPENAI_API_KEY"] = "local-fixture"
+    port = server.server_port
+    cmd = client(
+        peer,
+        tools[peer],
+        home,
+        f"http://127.0.0.1:{port}/v1",
+        config,
+        "replay",
+        prompt,
+        server.model,
+        False,
+        env,
+        server.max_output,
+    )
+    if peer != "orch":
+        cmd = sandbox(cmd, home, root, port, tools, scratch, logs.parent.parent)
+    thread = threading.Thread(
+        target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
+    )
+    thread.start()
+    try:
+        with (
+            (logs / "stdout.txt").open("wb") as out,
+            (logs / "stderr.txt").open("wb") as err,
+        ):
+            return subprocess.run(
+                cmd,
+                cwd=root,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=out,
+                stderr=err,
+                timeout=90,
+                check=check,
+            )
+    finally:
+        server.shutdown()
+        thread.join()
+
+
 def trial(peer, tools, folder, config):
     prompt = "Read notes and record progress"
     model = "gpt-6-luna"
@@ -105,8 +150,6 @@ def trial(peer, tools, folder, config):
             (root / f"note{n}.txt").write_text(f"note {n}\n")
         initial = snapshot(root)[0]
         save(folder / "initial.json", initial)
-        env = environment(home, root, tools, scratch)
-        env["OPENAI_API_KEY"] = "local-fixture"
         with (
             patch("meter.http.client.HTTPSConnection", connection),
             Meter(
@@ -121,44 +164,18 @@ def trial(peer, tools, folder, config):
             ) as server,
         ):
             server.milestones = Milestones(root, state / "milestones", initial)
-            port = server.server_port
-            cmd = client(
+            run_client(
+                server,
                 peer,
-                tools[peer],
+                tools,
                 home,
-                f"http://127.0.0.1:{port}/v1",
+                root,
+                scratch,
                 config,
-                "replay",
                 prompt,
-                model,
-                False,
-                env,
-                4096,
+                logs,
+                check=True,
             )
-            if peer != "orch":
-                cmd = sandbox(cmd, home, root, port, tools, scratch, folder.parent)
-            thread = threading.Thread(
-                target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True
-            )
-            thread.start()
-            try:
-                with (
-                    (logs / "stdout.txt").open("wb") as out,
-                    (logs / "stderr.txt").open("wb") as err,
-                ):
-                    subprocess.run(
-                        cmd,
-                        cwd=root,
-                        env=env,
-                        stdin=subprocess.DEVNULL,
-                        stdout=out,
-                        stderr=err,
-                        timeout=90,
-                        check=True,
-                    )
-            finally:
-                server.shutdown()
-                thread.join()
         record_session(state, peer, home, root, [prompt], "offline")
         archive_sessions(root, logs)
         if (root / "stage.txt").read_text() != "101":

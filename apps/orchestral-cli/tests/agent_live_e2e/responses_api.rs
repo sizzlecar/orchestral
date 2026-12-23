@@ -370,6 +370,83 @@ fn truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission() {
 }
 
 #[test]
+fn interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("responses-cutoff-edit");
+    workspace.disable_exec();
+    let source = workspace.path("source.txt");
+    let sibling = workspace.path("unwanted.txt");
+    fs::write(&source, "before\n").unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            reply(
+                call("read", "file_read", json!({"path":"source.txt"})),
+                true,
+            )
+        }),
+        Box::new(|request| {
+            assert!(request.body["input"].to_string().contains("before"));
+            let mut batch = interrupted_batch();
+            let partial = batch.last_mut().unwrap();
+            partial["name"] = json!("file_edit");
+            let mut args=json!({"path":"source.txt","edits":[{"old_text":"before","new_text":"incomplete-change"}]}).to_string();
+            assert_eq!(args.pop(), Some('}'));
+            partial["arguments"] = json!(args);
+            incomplete_reply(batch)
+        }),
+        Box::new(move |request| {
+            assert!(!sibling.exists());
+            assert_eq!(fs::read_to_string(&source).unwrap(), "before\n");
+            let input = &request.body["input"];
+            assert!(!input.to_string().contains("incomplete-change"));
+            for id in ["sibling", "partial"] {
+                let pair: Vec<_> = input
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|item| item["call_id"] == id)
+                    .collect();
+                assert_eq!(pair.len(), 2);
+                assert_eq!(pair[0]["arguments"], "{}");
+                let result =
+                    tool_content::decode_tool_envelope(pair[1]["output"].as_str().unwrap());
+                assert_eq!(result["is_error"], true);
+                assert_eq!(result["result"]["code"], "tool_arguments_truncated");
+            }
+            reply(
+                call(
+                    "corrected",
+                    "file_edit",
+                    json!({
+                        "path":"source.txt","edits":[{"old_text":"before","new_text":"after"}]
+                    }),
+                ),
+                true,
+            )
+        }),
+        Box::new(|_| reply(text("done", "RECOVERED"), false)),
+    ]);
+    workspace.configure_local_openai(&format!("{endpoint}/v1/responses"));
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "cutoff-edit", "Change the source", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert!(output.stdout_text().contains("RECOVERED"));
+    assert_eq!(server.join().unwrap().len(), 4);
+    assert!(!workspace.path("unwanted.txt").exists());
+    assert_eq!(
+        fs::read_to_string(workspace.path("source.txt")).unwrap(),
+        "after\n"
+    );
+    let records = session_records(&workspace);
+    let exchanges = tool_exchanges(&records);
+    assert_eq!(exchanges.len(), 3);
+    assert_eq!(tool_name(exchanges[2]), Some("file_edit"));
+    assert_eq!(tool_result_is_error(exchanges[2]), Some(false));
+}
+
+#[test]
 fn truncated_tool_recovery_stops_at_one_correction_or_the_run_limit() {
     let _guard = local_e2e_guard();
     for (steps, text_only, expected) in [(4, false, 2), (1, false, 1), (4, true, 1)] {
