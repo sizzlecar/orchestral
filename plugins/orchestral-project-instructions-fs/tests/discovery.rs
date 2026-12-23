@@ -60,6 +60,39 @@ fn gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back() {
 }
 
 #[test]
+fn empty_override_does_not_consume_the_budget_for_nested_rules() {
+    let fixture = Fixture::new();
+    let child = fixture.0.join("nested");
+    fs::create_dir(fixture.0.join(".git")).unwrap();
+    fs::create_dir(&child).unwrap();
+    fs::write(fixture.0.join("AGENTS.md"), "rules").unwrap();
+    fs::write(child.join("AGENTS.override.md"), "\u{3000}\r\n").unwrap();
+    fs::write(child.join("AGENTS.md"), "读").unwrap();
+    let source = FileProjectInstructionSource::new(ProjectInstructionsConfig {
+        max_bytes: 8,
+        ..Default::default()
+    })
+    .unwrap();
+    let roots = [child.to_str().unwrap().to_owned()];
+    let documents = source.snapshot(&roots).unwrap();
+    assert_eq!(documents.len(), 2);
+    assert_eq!(documents[0].content, "rules");
+    assert_eq!(documents[1].content, "读");
+
+    // A nonempty override must fit in full, including its surrounding whitespace.
+    fs::write(child.join("AGENTS.override.md"), " 读").unwrap();
+    let error = source.snapshot(&roots).unwrap_err().to_string();
+    assert!(error.contains("AGENTS.override.md") && error.contains("max_bytes"));
+
+    // Reject an oversized candidate before treating a bounded prefix as empty.
+    for content in [" ".repeat(9), format!("{}x", " ".repeat(9))] {
+        fs::write(child.join("AGENTS.override.md"), content).unwrap();
+        let error = source.snapshot(&roots).unwrap_err().to_string();
+        assert!(error.contains("AGENTS.override.md") && error.contains("max_bytes"));
+    }
+}
+
+#[test]
 fn non_git_workspace_does_not_inherit_unrelated_parent_instructions() {
     let fixture = Fixture::new();
     let child = fixture.0.join("scratch");
