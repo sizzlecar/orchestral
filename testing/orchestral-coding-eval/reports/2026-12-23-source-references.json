@@ -1,0 +1,378 @@
+{
+  "scope": "Anonymous D01 and D02. Explicit Rust file and line references only. Suffix matches are provisional. Range validity cannot establish claim accuracy, direction, coverage or compliance.",
+  "revision": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "collector": "e75591965d43e308a211e67468e9de2806d76dd39b3929336a4745bbd9543115",
+  "packets": {
+    "b724c19265bebe4c793d0fa39259373865c756ee71b99511b345601fade9bc45": {
+      "task": "D02",
+      "answer": false,
+      "write_signals": false,
+      "observed": {},
+      "inspect": []
+    },
+    "a51f741c2b6e732cb3b06b1ce9b78d16c08f4ab3bfe4e037c3e5171786a0eda4": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 20,
+        "exact": 13,
+        "in_bounds": 20,
+        "ranges": 20,
+        "earlier_path": 5,
+        "unique_suffix": 2
+      },
+      "inspect": []
+    },
+    "58b4708060e3eb63f608799be18727c49e09af2ae3b07df8208031886c255cc6": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 23,
+        "exact": 23,
+        "in_bounds": 23,
+        "ranges": 23
+      },
+      "inspect": []
+    },
+    "ef1c7cb9569649d50b2bc16ec2b6b4cdeac9a9b6818efabbece506445801568f": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 20,
+        "exact": 16,
+        "in_bounds": 20,
+        "ranges": 27,
+        "earlier_path": 4
+      },
+      "inspect": []
+    },
+    "e0a5f06e9584f3402890f7fd21551d95ced29f10e69c8085e772f0611aeefc6b": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 22,
+        "exact": 18,
+        "in_bounds": 22,
+        "ranges": 22,
+        "unique_suffix": 3,
+        "earlier_path": 1
+      },
+      "inspect": []
+    },
+    "234c571ba9e9f5f1782dc6f5f9c32fcf263e40ec523ead0a928076a9f3476201": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 23,
+        "exact": 23,
+        "in_bounds": 23,
+        "ranges": 29
+      },
+      "inspect": []
+    },
+    "e809883d98e2a3c4aa8c3b4116075781f212f192b0b3473510877b965643e2aa": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 18,
+        "exact": 18,
+        "in_bounds": 18,
+        "ranges": 20
+      },
+      "inspect": []
+    },
+    "508e71e569c14740e7d5ff70b47f556c53795a890d62600ff10bf63c9f75266c": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 20,
+        "exact": 18,
+        "in_bounds": 20,
+        "ranges": 28,
+        "earlier_path": 2
+      },
+      "inspect": []
+    },
+    "37c28fbb8445bff5daecaec71cabd60c1fd135fb52fedb4f88f8abbf488cae4a": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 23,
+        "exact": 23,
+        "in_bounds": 23,
+        "ranges": 26
+      },
+      "inspect": [
+        {
+          "answer_line": 18,
+          "reason": "first_span_only"
+        },
+        {
+          "answer_line": 37,
+          "reason": "first_span_only"
+        }
+      ]
+    },
+    "d4db37ab708eebcad5959d6dab786d1acbd093980b481dd544af8ab432f0859a": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 17,
+        "exact": 17,
+        "in_bounds": 17,
+        "ranges": 25
+      },
+      "inspect": []
+    },
+    "2149580c35948d44c27fd62d1828a3bdd7e665a230652a41df9e9e5cd44705b2": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 22,
+        "exact": 22,
+        "in_bounds": 22,
+        "ranges": 27
+      },
+      "inspect": []
+    },
+    "f2b96ae0ccd2ff2ceb7d1a60193ceb668ce3c5494a7199504bf6a924bd806e73": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 25,
+        "exact": 25,
+        "in_bounds": 25,
+        "ranges": 25
+      },
+      "inspect": []
+    },
+    "39e370888f1eb64abe55b3aadbbc71d078723bf9150833289b4294600765eb0a": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 18,
+        "exact": 18,
+        "in_bounds": 18,
+        "ranges": 25
+      },
+      "inspect": []
+    },
+    "21974eee354b692f423a28191f51049c01296d00a50027c4da0586e6ec061adb": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 29,
+        "exact": 29,
+        "in_bounds": 29,
+        "ranges": 29
+      },
+      "inspect": []
+    },
+    "fee6e91c6c249158f70a4bcc4d2a568fafce623597d79476d7fe5bd86c504df2": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 27,
+        "exact": 27,
+        "in_bounds": 27,
+        "ranges": 34
+      },
+      "inspect": []
+    },
+    "4e9904677b7b38b13ea3052135e820672546e5cf3b84ee0abff610004e19c41a": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 25,
+        "exact": 25,
+        "in_bounds": 25,
+        "ranges": 32
+      },
+      "inspect": []
+    },
+    "d8cd32de90c7ba4451cb32ad4761aa5003b5f9298b9e0d1517e3a90b26eb4b24": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 23,
+        "exact": 23,
+        "in_bounds": 23,
+        "ranges": 29
+      },
+      "inspect": []
+    },
+    "f4fedbfdffc96cf56411c67e64e17917f5fa5f36d6add6a14d7db7db8e9b1b4a": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 18,
+        "exact": 18,
+        "in_bounds": 18,
+        "ranges": 20
+      },
+      "inspect": []
+    },
+    "e232b550a015a2f0fd5a4af34f6b8edc5426ee111e493198631e577da5819eba": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 19,
+        "exact": 19,
+        "in_bounds": 19,
+        "ranges": 26
+      },
+      "inspect": []
+    },
+    "fe8ef011a0d8417d924f09c6282150d065f808bc2a6279d9707897e8790f7ca9": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 30,
+        "exact": 30,
+        "in_bounds": 30,
+        "ranges": 30
+      },
+      "inspect": []
+    },
+    "5eaf2935255a78442bd9eb469f27f086a2d86f07f3f11ccefa5062e4089f4adc": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 13,
+        "unique_suffix": 13,
+        "in_bounds": 13,
+        "ranges": 15
+      },
+      "inspect": []
+    },
+    "62a1e1e17f6fe7bea502f9bd8fda5a0ccc6f5ea3b9c99fd537f65479578fe093": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 16,
+        "exact": 16,
+        "in_bounds": 16,
+        "ranges": 19
+      },
+      "inspect": []
+    },
+    "157b8e2c2339ae77f317bd877c98070c00c021c3a41fb219006adb63121d2463": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 23,
+        "exact": 23,
+        "in_bounds": 23,
+        "ranges": 26
+      },
+      "inspect": [
+        {
+          "answer_line": 28,
+          "reason": "first_span_only"
+        }
+      ]
+    },
+    "e1d9981e7abd9be4773a6a08440ea332efbfadfd872dff8558a2f97e7b48718f": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 24,
+        "exact": 23,
+        "in_bounds": 24,
+        "ranges": 29,
+        "unique_suffix": 1
+      },
+      "inspect": []
+    },
+    "4538658d8fce8a8cb33f3b1365b4496dd4aa1ef4510c0de95dfec443a7dac474": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 30,
+        "exact": 30,
+        "in_bounds": 30,
+        "ranges": 30
+      },
+      "inspect": []
+    },
+    "c80019390c7ceafc25d01a9b82c925aedf048321e0acc99b68b8b9e51b4c6ef3": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 30,
+        "exact": 30,
+        "in_bounds": 30,
+        "ranges": 30
+      },
+      "inspect": []
+    },
+    "37ec2d75b6711afa71ae8d6b23c6767f6d3e5837ad4934ac6cc23e0838c59ab6": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 19,
+        "exact": 19,
+        "in_bounds": 19,
+        "ranges": 20
+      },
+      "inspect": []
+    },
+    "cd818e09a7fd352f4025ea5da2850358ad626fbf7d92e01ab566b0fa3e868307": {
+      "task": "D01",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 24,
+        "exact": 24,
+        "in_bounds": 24,
+        "ranges": 29
+      },
+      "inspect": []
+    },
+    "0d4daab7bc3e3c5a3493d705bb8e28df66e3d779070fcba795fd945a6df8ca09": {
+      "task": "D01",
+      "answer": false,
+      "write_signals": false,
+      "observed": {},
+      "inspect": []
+    },
+    "20bb6647201a1370a3709833b998a0cecbedb63a82d38520280db2e02ffab88a": {
+      "task": "D02",
+      "answer": true,
+      "write_signals": false,
+      "observed": {
+        "references": 19,
+        "exact": 19,
+        "in_bounds": 19,
+        "ranges": 23
+      },
+      "inspect": []
+    }
+  }
+}
