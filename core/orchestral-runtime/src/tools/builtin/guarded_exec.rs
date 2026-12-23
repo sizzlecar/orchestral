@@ -68,6 +68,27 @@ impl CommandEnvironmentSnapshot {
     }
 }
 
+// Keep Python imports and py_compile from leaving bytecode alongside user files.
+// Never make host-approved processes load bytecode from sandbox-writable storage.
+fn default_python_cache(
+    environment: &mut BTreeMap<String, String>,
+    runtime_temp: &Path,
+    host_execution: bool,
+) {
+    const PREFIX: &str = "PYTHONPYCACHEPREFIX";
+    if host_execution
+        || environment
+            .keys()
+            .any(|name| name == PREFIX || (cfg!(windows) && name.eq_ignore_ascii_case(PREFIX)))
+    {
+        return;
+    }
+    environment.insert(
+        PREFIX.to_owned(),
+        runtime_temp.join("pycache").to_string_lossy().into_owned(),
+    );
+}
+
 #[derive(Clone)]
 pub struct GuardedExecCommandExecutor {
     manager: Arc<ProcessSupervisor>,
@@ -217,7 +238,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
-            "contract": "orchestral.exec-command-operation-planner/v9",
+            "contract": "orchestral.exec-command-operation-planner/v10",
             "sandboxed_execution_enabled": self.sandboxed_execution_enabled,
             "shell": self.shell,
             "pipeline_exit_status": self.pipeline_exit_status,
@@ -681,6 +702,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             BTreeMap::new()
         };
         environment.extend(sandbox_environment);
+        default_python_cache(&mut environment, &runtime_temp, host_execution);
         let runtime_temp = runtime_temp.to_string_lossy().into_owned();
         for name in ["TMPDIR", "TMP", "TEMP"] {
             environment.insert(name.to_owned(), runtime_temp.clone());
@@ -1882,6 +1904,24 @@ mod tests {
     };
     use orchestral_core::tool_protocol::{ApprovalPolicy, ToolPolicyBounds, ToolRestriction};
     use serde_json::json;
+
+    #[test]
+    fn sandbox_cache_default_respects_host_execution_and_explicit_configuration() {
+        let temp = std::path::Path::new("run-temp");
+        let mut env = std::collections::BTreeMap::new();
+        super::default_python_cache(&mut env, temp, true);
+        assert!(env.is_empty());
+        super::default_python_cache(&mut env, temp, false);
+        assert_eq!(
+            env["PYTHONPYCACHEPREFIX"],
+            temp.join("pycache").to_string_lossy()
+        );
+        for value in ["configured", ""] {
+            env.insert("PYTHONPYCACHEPREFIX".to_owned(), value.to_owned());
+            super::default_python_cache(&mut env, temp, false);
+            assert_eq!(env["PYTHONPYCACHEPREFIX"], value);
+        }
+    }
 
     #[cfg(unix)]
     #[test]
