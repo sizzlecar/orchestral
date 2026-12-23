@@ -1,0 +1,72 @@
+{
+  "scope": "First registered v1.1 panel. Development observations excluded. Different hosts and native builds, no pooled latency. A matching product source tree does not establish release qualification.",
+  "commits": {
+    "155c29a": "155c29aef5aa0341cc90372a556eb68fc5c37d5d",
+    "a25226d": "a25226d3f1e3a77f1feb9e4c909be285b065448d",
+    "015b87d": "015b87debb2bad0e7450ff4ceb216ebe515b2f8a"
+  },
+  "model": "gpt-6-luna",
+  "reasoning": "medium",
+  "macos": {
+    "orch": {
+      "sha256": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "linux_arm64": {
+    "orch": "cd9d16ba3977611abb72777b8c2fe9d3f9f69540c03831dabf29060ba314f301",
+    "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+    "opencode": "0dc19cfbfaa07fbde5a8b574aab2319e898e2215a138618d7a7bd41ae7dee567"
+  },
+  "a_runner": "6d76bbf9fe01d14cec899083dc03569aa9c136987dc2aa7f4f9bd55da46b1c52",
+  "terminal_client_tree": "fc0c106f3b553ab024f1e1fbdf226928ef7712f99435af592719e343ddbbb56c",
+  "terminal_inventory": "28ece5d614f86b55e4f366f0abc99d6359063ffccf93c61f3f84b2b72d5ce7c9",
+  "panels": {
+    "A": {
+      "plan_sha256": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd",
+      "order_sha256": "c76f4054f543bb6602593514fd0df82f8cdcd13efa5fe342190be316a877b0ba",
+      "attempts": 300,
+      "request_cap": 3960,
+      "usd_cap": 5,
+      "wall_seconds": 129600
+    },
+    "B_local": {
+      "plan_sha256": "bb25c4dc578aad804346d1f358fefe73eaadca33f7ec3b6d43448e46ebc31818",
+      "order_sha256": "ee0958d01fea218965dccd97898d7e25bf7d92d84be3a171b9bc78fdccb19c41",
+      "attempts": 240,
+      "request_cap": 11520,
+      "usd_cap": 25,
+      "wall_seconds": 302400
+    },
+    "D": {
+      "plan_sha256": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+      "order_sha256": "3efc129daf8d0ffaf936e2cf768b6875cbfafef85f830599c1d5a8e4229575e4",
+      "attempts": 300,
+      "request_cap": 14400,
+      "usd_cap": 35,
+      "wall_seconds": 345600
+    },
+    "B_terminal": {
+      "plan_sha256": "b8af790876564e9db4d0eec750acb17022f76d3f2260595431da376822887507",
+      "order_sha256": "cc5372f9ea7aa533bc765c55cbb466dda30d9f3de431193d37fc5d1123a5b8f2",
+      "attempts": 120,
+      "request_cap": 11520,
+      "usd_cap": 35,
+      "wall_seconds": 345600
+    }
+  },
+  "total": {
+    "attempts": 960,
+    "request_cap": 41400,
+    "usd_cap": 100,
+    "wall_seconds": 1123200
+  }
+}

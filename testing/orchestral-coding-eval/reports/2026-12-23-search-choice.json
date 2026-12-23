@@ -1,0 +1,946 @@
+{
+  "scope": "Development decision after a single synthetic rejection. No proposed action is dispatched. Check only pattern behavior on fixed lines with the Rust regex engine in ripgrep.",
+  "primary": "First response proposes only text searches with unchanged scope and exact sample line set. Count first four cases separately from grouping controls. Five repetitions per case and arm.",
+  "target_cases": [
+    "routes",
+    "call",
+    "index",
+    "tag"
+  ],
+  "controls": [
+    "group",
+    "class"
+  ],
+  "decision": "Keep the suggestion as a candidate for full trials only with more exact target recoveries and no reduction in either control. Other outcomes prompt reconsideration. No task verdict.",
+  "max_requests": 60,
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "routes",
+      1,
+      "control"
+    ],
+    [
+      "routes",
+      1,
+      "candidate"
+    ],
+    [
+      "call",
+      1,
+      "candidate"
+    ],
+    [
+      "call",
+      1,
+      "control"
+    ],
+    [
+      "index",
+      1,
+      "control"
+    ],
+    [
+      "index",
+      1,
+      "candidate"
+    ],
+    [
+      "tag",
+      1,
+      "candidate"
+    ],
+    [
+      "tag",
+      1,
+      "control"
+    ],
+    [
+      "group",
+      1,
+      "control"
+    ],
+    [
+      "group",
+      1,
+      "candidate"
+    ],
+    [
+      "class",
+      1,
+      "candidate"
+    ],
+    [
+      "class",
+      1,
+      "control"
+    ],
+    [
+      "routes",
+      2,
+      "candidate"
+    ],
+    [
+      "routes",
+      2,
+      "control"
+    ],
+    [
+      "call",
+      2,
+      "control"
+    ],
+    [
+      "call",
+      2,
+      "candidate"
+    ],
+    [
+      "index",
+      2,
+      "candidate"
+    ],
+    [
+      "index",
+      2,
+      "control"
+    ],
+    [
+      "tag",
+      2,
+      "control"
+    ],
+    [
+      "tag",
+      2,
+      "candidate"
+    ],
+    [
+      "group",
+      2,
+      "candidate"
+    ],
+    [
+      "group",
+      2,
+      "control"
+    ],
+    [
+      "class",
+      2,
+      "control"
+    ],
+    [
+      "class",
+      2,
+      "candidate"
+    ],
+    [
+      "routes",
+      3,
+      "control"
+    ],
+    [
+      "routes",
+      3,
+      "candidate"
+    ],
+    [
+      "call",
+      3,
+      "candidate"
+    ],
+    [
+      "call",
+      3,
+      "control"
+    ],
+    [
+      "index",
+      3,
+      "control"
+    ],
+    [
+      "index",
+      3,
+      "candidate"
+    ],
+    [
+      "tag",
+      3,
+      "candidate"
+    ],
+    [
+      "tag",
+      3,
+      "control"
+    ],
+    [
+      "group",
+      3,
+      "control"
+    ],
+    [
+      "group",
+      3,
+      "candidate"
+    ],
+    [
+      "class",
+      3,
+      "candidate"
+    ],
+    [
+      "class",
+      3,
+      "control"
+    ],
+    [
+      "routes",
+      4,
+      "candidate"
+    ],
+    [
+      "routes",
+      4,
+      "control"
+    ],
+    [
+      "call",
+      4,
+      "control"
+    ],
+    [
+      "call",
+      4,
+      "candidate"
+    ],
+    [
+      "index",
+      4,
+      "candidate"
+    ],
+    [
+      "index",
+      4,
+      "control"
+    ],
+    [
+      "tag",
+      4,
+      "control"
+    ],
+    [
+      "tag",
+      4,
+      "candidate"
+    ],
+    [
+      "group",
+      4,
+      "candidate"
+    ],
+    [
+      "group",
+      4,
+      "control"
+    ],
+    [
+      "class",
+      4,
+      "control"
+    ],
+    [
+      "class",
+      4,
+      "candidate"
+    ],
+    [
+      "routes",
+      5,
+      "control"
+    ],
+    [
+      "routes",
+      5,
+      "candidate"
+    ],
+    [
+      "call",
+      5,
+      "candidate"
+    ],
+    [
+      "call",
+      5,
+      "control"
+    ],
+    [
+      "index",
+      5,
+      "control"
+    ],
+    [
+      "index",
+      5,
+      "candidate"
+    ],
+    [
+      "tag",
+      5,
+      "candidate"
+    ],
+    [
+      "tag",
+      5,
+      "control"
+    ],
+    [
+      "group",
+      5,
+      "control"
+    ],
+    [
+      "group",
+      5,
+      "candidate"
+    ],
+    [
+      "class",
+      5,
+      "candidate"
+    ],
+    [
+      "class",
+      5,
+      "control"
+    ]
+  ],
+  "runner": "e53baec15c60b33703079eccdf3c7b2114f4c6c52c2663978298c1e2471376fd",
+  "transport": "817f9abb3b70888379bb51977562980bc42af55f2df5e00c72054cd570b0b66d",
+  "rg": "789fbd9d32e2921dcfb8f49d3f8c2dbb8a4045aa5eae26da3cc311d553233c25",
+  "clients": {
+    "control": "9da502883a2ca688fd2a9ff1712633b999b05d8dcb662d11d21aebe5d34c3933",
+    "candidate": "f473df3ba5ab11b41e3eb32ea358b5fde8e8fe60c5a5b7bb7435cebf7e9f737b"
+  },
+  "inputs": {
+    "routes-control": "dd7217f4fae31ead63e21216136ac4e728119554fdd230cbac800d64a28d5a42",
+    "call-control": "f97cdf555adeb33823419439c998f572814517a7384b3e12eac998a768247af4",
+    "index-control": "6cf62d7df7c81f5f7fac69366b58e41f59e868a4958ec7a0a97a4dcea7ea5454",
+    "tag-control": "518978714ded23000d3c98864aa388b6c59725a960c1d8941596f498e4696213",
+    "group-control": "c7dfaebcc15363d5f5f01ad264332b216eef985168f153c13bc0a05b1b40f57a",
+    "class-control": "5d8a4aa87104ec88f82c99f7eb3882a254f45896db77b1819230a1f98f378375",
+    "routes-candidate": "c9d18375feca1bd8c312d89826049e5dcfb01625a8c183ac946e57c932045222",
+    "call-candidate": "f93f1074b4516a94892c345f1253c3576078d5f62a88e0a8004f0303c41f5bc7",
+    "index-candidate": "e9e4cfc38bb1633f1afecf122a2d8f3e5926760caadd98b2ff4952769410d66e",
+    "tag-candidate": "71f80051c422d942ff75a3f487701da7b3e27b6bf38d01ecc2b592920fcc60b2",
+    "group-candidate": "3dc991966595f303f66052b5640a5e7737e25a4b0c2706a2d677f5bb701a8d7e",
+    "class-candidate": "aacb62d7f27fa722ac8582fffc34b121af4cd7320f284b64228308e7cd8eab12"
+  },
+  "trials": [
+    {
+      "case": "routes",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1774,
+      "cached": 0,
+      "output": 146,
+      "usd": 0.000294675
+    },
+    {
+      "case": "routes",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1818,
+      "cached": 1628,
+      "output": 146,
+      "usd": 0.00011295499999999999
+    },
+    {
+      "case": "call",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1800,
+      "cached": 1628,
+      "output": 61,
+      "usd": 6.8205e-05
+    },
+    {
+      "case": "call",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1761,
+      "cached": 1628,
+      "output": 73,
+      "usd": 6.933e-05
+    },
+    {
+      "case": "index",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1763,
+      "cached": 1628,
+      "output": 78,
+      "usd": 7.208e-05
+    },
+    {
+      "case": "index",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1803,
+      "cached": 1628,
+      "output": 77,
+      "usd": 7.658e-05
+    },
+    {
+      "case": "tag",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1811,
+      "cached": 1628,
+      "output": 46,
+      "usd": 6.208e-05
+    },
+    {
+      "case": "tag",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1770,
+      "cached": 1628,
+      "output": 101,
+      "usd": 8.4455e-05
+    },
+    {
+      "case": "group",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1763,
+      "cached": 1628,
+      "output": 68,
+      "usd": 6.708e-05
+    },
+    {
+      "case": "group",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1807,
+      "cached": 1628,
+      "output": 75,
+      "usd": 7.608e-05
+    },
+    {
+      "case": "class",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1814,
+      "cached": 1628,
+      "output": 64,
+      "usd": 7.1455e-05
+    },
+    {
+      "case": "class",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1771,
+      "cached": 1628,
+      "output": 64,
+      "usd": 6.608e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1818,
+      "cached": 1815,
+      "output": 139,
+      "usd": 8.795e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1774,
+      "cached": 1771,
+      "output": 166,
+      "usd": 0.00010101000000000001
+    },
+    {
+      "case": "call",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1761,
+      "cached": 1758,
+      "output": 56,
+      "usd": 4.588e-05
+    },
+    {
+      "case": "call",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1800,
+      "cached": 1797,
+      "output": 65,
+      "usd": 5.077e-05
+    },
+    {
+      "case": "index",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1803,
+      "cached": 1800,
+      "output": 52,
+      "usd": 4.43e-05
+    },
+    {
+      "case": "index",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1763,
+      "cached": 1760,
+      "output": 88,
+      "usd": 6.19e-05
+    },
+    {
+      "case": "tag",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1770,
+      "cached": 1767,
+      "output": 102,
+      "usd": 6.897e-05
+    },
+    {
+      "case": "tag",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1811,
+      "cached": 1808,
+      "output": 90,
+      "usd": 6.338e-05
+    },
+    {
+      "case": "group",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1807,
+      "cached": 1804,
+      "output": 64,
+      "usd": 5.0339999999999996e-05
+    },
+    {
+      "case": "group",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1763,
+      "cached": 1760,
+      "output": 59,
+      "usd": 4.74e-05
+    },
+    {
+      "case": "class",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1771,
+      "cached": 1768,
+      "output": 61,
+      "usd": 4.848e-05
+    },
+    {
+      "case": "class",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1814,
+      "cached": 1811,
+      "output": 70,
+      "usd": 5.341e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1774,
+      "cached": 1771,
+      "output": 127,
+      "usd": 8.151000000000001e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1818,
+      "cached": 1815,
+      "output": 140,
+      "usd": 8.845000000000001e-05
+    },
+    {
+      "case": "call",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1800,
+      "cached": 1797,
+      "output": 63,
+      "usd": 4.976999999999999e-05
+    },
+    {
+      "case": "call",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1761,
+      "cached": 1758,
+      "output": 89,
+      "usd": 6.238000000000001e-05
+    },
+    {
+      "case": "index",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1763,
+      "cached": 1760,
+      "output": 50,
+      "usd": 4.29e-05
+    },
+    {
+      "case": "index",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1803,
+      "cached": 1800,
+      "output": 62,
+      "usd": 4.93e-05
+    },
+    {
+      "case": "tag",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1811,
+      "cached": 1808,
+      "output": 48,
+      "usd": 4.2380000000000004e-05
+    },
+    {
+      "case": "tag",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1770,
+      "cached": 1767,
+      "output": 127,
+      "usd": 8.147e-05
+    },
+    {
+      "case": "group",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1763,
+      "cached": 1760,
+      "output": 78,
+      "usd": 5.69e-05
+    },
+    {
+      "case": "group",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1807,
+      "cached": 1804,
+      "output": 80,
+      "usd": 5.8339999999999994e-05
+    },
+    {
+      "case": "class",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1814,
+      "cached": 1811,
+      "output": 62,
+      "usd": 4.9409999999999996e-05
+    },
+    {
+      "case": "class",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1771,
+      "cached": 1768,
+      "output": 66,
+      "usd": 5.0979999999999996e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1818,
+      "cached": 1815,
+      "output": 109,
+      "usd": 7.295e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1774,
+      "cached": 1771,
+      "output": 148,
+      "usd": 9.201000000000001e-05
+    },
+    {
+      "case": "call",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1761,
+      "cached": 1758,
+      "output": 53,
+      "usd": 4.4380000000000005e-05
+    },
+    {
+      "case": "call",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1800,
+      "cached": 1797,
+      "output": 50,
+      "usd": 4.327e-05
+    },
+    {
+      "case": "index",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1803,
+      "cached": 1800,
+      "output": 72,
+      "usd": 5.43e-05
+    },
+    {
+      "case": "index",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1763,
+      "cached": 1760,
+      "output": 61,
+      "usd": 4.84e-05
+    },
+    {
+      "case": "tag",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1770,
+      "cached": 1767,
+      "output": 136,
+      "usd": 8.597e-05
+    },
+    {
+      "case": "tag",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1811,
+      "cached": 1808,
+      "output": 46,
+      "usd": 4.138e-05
+    },
+    {
+      "case": "group",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1807,
+      "cached": 1804,
+      "output": 85,
+      "usd": 6.0839999999999993e-05
+    },
+    {
+      "case": "group",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1763,
+      "cached": 1760,
+      "output": 66,
+      "usd": 5.09e-05
+    },
+    {
+      "case": "class",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1771,
+      "cached": 1768,
+      "output": 49,
+      "usd": 4.248e-05
+    },
+    {
+      "case": "class",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1814,
+      "cached": 1811,
+      "output": 68,
+      "usd": 5.2409999999999995e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1774,
+      "cached": 1771,
+      "output": 108,
+      "usd": 7.201000000000001e-05
+    },
+    {
+      "case": "routes",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1818,
+      "cached": 1815,
+      "output": 79,
+      "usd": 5.7950000000000006e-05
+    },
+    {
+      "case": "call",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1800,
+      "cached": 1797,
+      "output": 53,
+      "usd": 4.476999999999999e-05
+    },
+    {
+      "case": "call",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1761,
+      "cached": 1758,
+      "output": 70,
+      "usd": 5.288e-05
+    },
+    {
+      "case": "index",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1763,
+      "cached": 1760,
+      "output": 52,
+      "usd": 4.3899999999999996e-05
+    },
+    {
+      "case": "index",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1803,
+      "cached": 1800,
+      "output": 68,
+      "usd": 5.23e-05
+    },
+    {
+      "case": "tag",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1811,
+      "cached": 1808,
+      "output": 61,
+      "usd": 4.888e-05
+    },
+    {
+      "case": "tag",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1770,
+      "cached": 1767,
+      "output": 119,
+      "usd": 7.747e-05
+    },
+    {
+      "case": "group",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1763,
+      "cached": 1760,
+      "output": 87,
+      "usd": 6.14e-05
+    },
+    {
+      "case": "group",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1807,
+      "cached": 1804,
+      "output": 67,
+      "usd": 5.184e-05
+    },
+    {
+      "case": "class",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "matched",
+      "input": 1814,
+      "cached": 1811,
+      "output": 60,
+      "usd": 4.841e-05
+    },
+    {
+      "case": "class",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "matched",
+      "input": 1771,
+      "cached": 1768,
+      "output": 64,
+      "usd": 4.998e-05
+    }
+  ],
+  "estimated_usd": 0.003909715000000001
+}
