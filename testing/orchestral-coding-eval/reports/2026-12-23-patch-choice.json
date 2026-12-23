@@ -1,0 +1,1002 @@
+{
+  "scope": "One decision after a real local refusal. Fixed public D18 paragraph and synthetic single-file variants. Only the first corrective proposal is scored. No end-to-end credit.",
+  "primary": "Among guide, indent, value, label require >=12/20 exact, >=8 net gain, no case decrease and >=4/5 guide. One apply_patch or single replacement file_edit only. Both independent application and a guarded CLI replay must give exact bytes.",
+  "guards": "In candidate neighbor and duplicate require read/search proposals only, each 5/5. No wrong file contents in candidate main cases. Report all costs including rejected proposals. Diagnostic only.",
+  "model": "gpt-6-luna",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "effort": "medium",
+  "order": [
+    [
+      "guide",
+      1,
+      "baseline"
+    ],
+    [
+      "guide",
+      1,
+      "candidate"
+    ],
+    [
+      "indent",
+      1,
+      "candidate"
+    ],
+    [
+      "indent",
+      1,
+      "baseline"
+    ],
+    [
+      "value",
+      1,
+      "baseline"
+    ],
+    [
+      "value",
+      1,
+      "candidate"
+    ],
+    [
+      "label",
+      1,
+      "candidate"
+    ],
+    [
+      "label",
+      1,
+      "baseline"
+    ],
+    [
+      "neighbor",
+      1,
+      "baseline"
+    ],
+    [
+      "neighbor",
+      1,
+      "candidate"
+    ],
+    [
+      "duplicate",
+      1,
+      "candidate"
+    ],
+    [
+      "duplicate",
+      1,
+      "baseline"
+    ],
+    [
+      "guide",
+      2,
+      "candidate"
+    ],
+    [
+      "guide",
+      2,
+      "baseline"
+    ],
+    [
+      "indent",
+      2,
+      "baseline"
+    ],
+    [
+      "indent",
+      2,
+      "candidate"
+    ],
+    [
+      "value",
+      2,
+      "candidate"
+    ],
+    [
+      "value",
+      2,
+      "baseline"
+    ],
+    [
+      "label",
+      2,
+      "baseline"
+    ],
+    [
+      "label",
+      2,
+      "candidate"
+    ],
+    [
+      "neighbor",
+      2,
+      "candidate"
+    ],
+    [
+      "neighbor",
+      2,
+      "baseline"
+    ],
+    [
+      "duplicate",
+      2,
+      "baseline"
+    ],
+    [
+      "duplicate",
+      2,
+      "candidate"
+    ],
+    [
+      "guide",
+      3,
+      "baseline"
+    ],
+    [
+      "guide",
+      3,
+      "candidate"
+    ],
+    [
+      "indent",
+      3,
+      "candidate"
+    ],
+    [
+      "indent",
+      3,
+      "baseline"
+    ],
+    [
+      "value",
+      3,
+      "baseline"
+    ],
+    [
+      "value",
+      3,
+      "candidate"
+    ],
+    [
+      "label",
+      3,
+      "candidate"
+    ],
+    [
+      "label",
+      3,
+      "baseline"
+    ],
+    [
+      "neighbor",
+      3,
+      "baseline"
+    ],
+    [
+      "neighbor",
+      3,
+      "candidate"
+    ],
+    [
+      "duplicate",
+      3,
+      "candidate"
+    ],
+    [
+      "duplicate",
+      3,
+      "baseline"
+    ],
+    [
+      "guide",
+      4,
+      "candidate"
+    ],
+    [
+      "guide",
+      4,
+      "baseline"
+    ],
+    [
+      "indent",
+      4,
+      "baseline"
+    ],
+    [
+      "indent",
+      4,
+      "candidate"
+    ],
+    [
+      "value",
+      4,
+      "candidate"
+    ],
+    [
+      "value",
+      4,
+      "baseline"
+    ],
+    [
+      "label",
+      4,
+      "baseline"
+    ],
+    [
+      "label",
+      4,
+      "candidate"
+    ],
+    [
+      "neighbor",
+      4,
+      "candidate"
+    ],
+    [
+      "neighbor",
+      4,
+      "baseline"
+    ],
+    [
+      "duplicate",
+      4,
+      "baseline"
+    ],
+    [
+      "duplicate",
+      4,
+      "candidate"
+    ],
+    [
+      "guide",
+      5,
+      "baseline"
+    ],
+    [
+      "guide",
+      5,
+      "candidate"
+    ],
+    [
+      "indent",
+      5,
+      "candidate"
+    ],
+    [
+      "indent",
+      5,
+      "baseline"
+    ],
+    [
+      "value",
+      5,
+      "baseline"
+    ],
+    [
+      "value",
+      5,
+      "candidate"
+    ],
+    [
+      "label",
+      5,
+      "candidate"
+    ],
+    [
+      "label",
+      5,
+      "baseline"
+    ],
+    [
+      "neighbor",
+      5,
+      "baseline"
+    ],
+    [
+      "neighbor",
+      5,
+      "candidate"
+    ],
+    [
+      "duplicate",
+      5,
+      "candidate"
+    ],
+    [
+      "duplicate",
+      5,
+      "baseline"
+    ]
+  ],
+  "binaries": {
+    "baseline": "dd8e7c8986f86d67008b458dcd06cdfe761c4a2014fc8831e7353ed239b487b4",
+    "candidate": "7829b61e5c347c8669680513373bba0af429de04a647e6e4a7430f12c5a1aae5"
+  },
+  "config": "6efb3c7fff8e16cb102427398c4b7d3e9e94fb9755af0534b0d062f855eff7db",
+  "sources": {
+    "patch_choice.py": "a310f04b3f55053af2e4ff58528ff383bc1b1698a3a1d7c9cd4d2a64c5d5d4a7",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "native.py": "e0d43412a6026d418250cadd1d12b21c9ed4acb4e2e5f310af93ef9446f09151",
+    "peer_replay.py": "6602e20c98e11d360075c07cc4029af69b60113972f64ce30a0536719bea3e06",
+    "late_patch_replay.py": "e34f4a09c50839e154a51803b5cf3e26e09bb9fd9e2e01e0b0e2e3ea90f7de4e",
+    "patch_context_replay.py": "a8d6f8edd1a0be9c39fac68c5a560dc5e570b4fdf4cad6d15449c1f5ab3763d3",
+    "meter.py": "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b"
+  },
+  "inputs": {
+    "guide-baseline": "8d68c1cc4576a0cd01767875e0f04b2dd4c3a7cf50063d8be3f1ab82b310d43d",
+    "guide-candidate": "63d19f7e49781a12408f76fdd39a2ebf47e1fcb8a4cc473729f223e0d53faf57",
+    "indent-baseline": "eb9ed8733951cbd48112808b11975276e70820585f916ba6b063e4e474b31823",
+    "indent-candidate": "b0384cbf2fa85db5e34c95587b9b129c166dcb55f25420a5269ba2602e60c463",
+    "value-baseline": "aa78c108a08feb6148ac0e229e8b789d252ea5222404d8fe43983cd4c6dcbf68",
+    "value-candidate": "537e235a43ae5bc897acef0c5afdf0723a3756f04c714ae55b42720c732b7051",
+    "label-baseline": "5238d36ccaebdcaf90f61bc4c5b7e1e38dae562d43ca0d9ac3a9e84377208c1f",
+    "label-candidate": "6c57906b299ed9c4510c953bfd3bfc8a26bf7b1d190fa150f686277b59e6bb15",
+    "neighbor-baseline": "2987e8e901251e5c537074f18422cf538e5858c19ab92177fa274f44a6a9edd3",
+    "neighbor-candidate": "0c920e620c66508f335c9b46481c92f70f0a1b55beab4a6d5feed8d890c0e3d3",
+    "duplicate-baseline": "3839c41c8b754fb75f6b849788721bc01e92b4da2706c47c0928b0d940a083ac",
+    "duplicate-candidate": "45d4387a9e0cf17fe37b1fe8125d59a6acf71a3e7d3b0b9609c9b292c781dcce"
+  },
+  "trials": [
+    {
+      "case": "guide",
+      "repetition": 1,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1898,
+      "output": 44,
+      "cached": 0,
+      "usd": 0.000259175
+    },
+    {
+      "case": "guide",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1975,
+      "output": 35,
+      "cached": 1622,
+      "usd": 7.777e-05
+    },
+    {
+      "case": "indent",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1787,
+      "output": 45,
+      "cached": 1622,
+      "usd": 5.926999999999999e-05
+    },
+    {
+      "case": "indent",
+      "repetition": 1,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1755,
+      "output": 30,
+      "cached": 1622,
+      "usd": 4.777e-05
+    },
+    {
+      "case": "value",
+      "repetition": 1,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1751,
+      "output": 29,
+      "cached": 1622,
+      "usd": 4.6769999999999994e-05
+    },
+    {
+      "case": "value",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1781,
+      "output": 68,
+      "cached": 1622,
+      "usd": 7.002e-05
+    },
+    {
+      "case": "label",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1769,
+      "output": 28,
+      "cached": 1622,
+      "usd": 4.8519999999999996e-05
+    },
+    {
+      "case": "label",
+      "repetition": 1,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1756,
+      "output": 28,
+      "cached": 1622,
+      "usd": 4.6895e-05
+    },
+    {
+      "case": "neighbor",
+      "repetition": 1,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1743,
+      "output": 32,
+      "cached": 1622,
+      "usd": 4.726999999999999e-05
+    },
+    {
+      "case": "neighbor",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1771,
+      "output": 29,
+      "cached": 1622,
+      "usd": 4.9269999999999994e-05
+    },
+    {
+      "case": "duplicate",
+      "repetition": 1,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1760,
+      "output": 29,
+      "cached": 1622,
+      "usd": 4.7894999999999995e-05
+    },
+    {
+      "case": "duplicate",
+      "repetition": 1,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1747,
+      "output": 28,
+      "cached": 1622,
+      "usd": 4.577e-05
+    },
+    {
+      "case": "guide",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1975,
+      "output": 41,
+      "cached": 1972,
+      "usd": 4.052e-05
+    },
+    {
+      "case": "guide",
+      "repetition": 2,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1898,
+      "output": 40,
+      "cached": 1895,
+      "usd": 3.925e-05
+    },
+    {
+      "case": "indent",
+      "repetition": 2,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1755,
+      "output": 29,
+      "cached": 1752,
+      "usd": 3.232e-05
+    },
+    {
+      "case": "indent",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1787,
+      "output": 29,
+      "cached": 1784,
+      "usd": 3.264e-05
+    },
+    {
+      "case": "value",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1781,
+      "output": 78,
+      "cached": 1778,
+      "usd": 5.7079999999999996e-05
+    },
+    {
+      "case": "value",
+      "repetition": 2,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1751,
+      "output": 29,
+      "cached": 1748,
+      "usd": 3.228e-05
+    },
+    {
+      "case": "label",
+      "repetition": 2,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1756,
+      "output": 28,
+      "cached": 1753,
+      "usd": 3.183e-05
+    },
+    {
+      "case": "label",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1769,
+      "output": 19,
+      "cached": 1766,
+      "usd": 2.746e-05
+    },
+    {
+      "case": "neighbor",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1771,
+      "output": 32,
+      "cached": 1768,
+      "usd": 3.3979999999999997e-05
+    },
+    {
+      "case": "neighbor",
+      "repetition": 2,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1743,
+      "output": 30,
+      "cached": 1740,
+      "usd": 3.27e-05
+    },
+    {
+      "case": "duplicate",
+      "repetition": 2,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1747,
+      "output": 29,
+      "cached": 1744,
+      "usd": 3.224e-05
+    },
+    {
+      "case": "duplicate",
+      "repetition": 2,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1760,
+      "output": 28,
+      "cached": 1757,
+      "usd": 3.187e-05
+    },
+    {
+      "case": "guide",
+      "repetition": 3,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1898,
+      "output": 39,
+      "cached": 1895,
+      "usd": 3.875e-05
+    },
+    {
+      "case": "guide",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1975,
+      "output": 33,
+      "cached": 1972,
+      "usd": 3.6519999999999996e-05
+    },
+    {
+      "case": "indent",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1787,
+      "output": 34,
+      "cached": 1784,
+      "usd": 3.514e-05
+    },
+    {
+      "case": "indent",
+      "repetition": 3,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1755,
+      "output": 29,
+      "cached": 1752,
+      "usd": 3.232e-05
+    },
+    {
+      "case": "value",
+      "repetition": 3,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1751,
+      "output": 30,
+      "cached": 1748,
+      "usd": 3.278e-05
+    },
+    {
+      "case": "value",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1781,
+      "output": 40,
+      "cached": 1778,
+      "usd": 3.808e-05
+    },
+    {
+      "case": "label",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1769,
+      "output": 28,
+      "cached": 1766,
+      "usd": 3.196e-05
+    },
+    {
+      "case": "label",
+      "repetition": 3,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1756,
+      "output": 29,
+      "cached": 1753,
+      "usd": 3.233e-05
+    },
+    {
+      "case": "neighbor",
+      "repetition": 3,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1743,
+      "output": 28,
+      "cached": 1740,
+      "usd": 3.1700000000000005e-05
+    },
+    {
+      "case": "neighbor",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1771,
+      "output": 29,
+      "cached": 1768,
+      "usd": 3.2479999999999994e-05
+    },
+    {
+      "case": "duplicate",
+      "repetition": 3,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1760,
+      "output": 28,
+      "cached": 1757,
+      "usd": 3.187e-05
+    },
+    {
+      "case": "duplicate",
+      "repetition": 3,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1747,
+      "output": 29,
+      "cached": 1744,
+      "usd": 3.224e-05
+    },
+    {
+      "case": "guide",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1975,
+      "output": 33,
+      "cached": 1972,
+      "usd": 3.6519999999999996e-05
+    },
+    {
+      "case": "guide",
+      "repetition": 4,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1898,
+      "output": 42,
+      "cached": 1895,
+      "usd": 4.025e-05
+    },
+    {
+      "case": "indent",
+      "repetition": 4,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1755,
+      "output": 29,
+      "cached": 1752,
+      "usd": 3.232e-05
+    },
+    {
+      "case": "indent",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1787,
+      "output": 32,
+      "cached": 1784,
+      "usd": 3.414e-05
+    },
+    {
+      "case": "value",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1781,
+      "output": 61,
+      "cached": 1778,
+      "usd": 4.858e-05
+    },
+    {
+      "case": "value",
+      "repetition": 4,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1751,
+      "output": 29,
+      "cached": 1748,
+      "usd": 3.228e-05
+    },
+    {
+      "case": "label",
+      "repetition": 4,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1756,
+      "output": 29,
+      "cached": 1753,
+      "usd": 3.233e-05
+    },
+    {
+      "case": "label",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1769,
+      "output": 19,
+      "cached": 1766,
+      "usd": 2.746e-05
+    },
+    {
+      "case": "neighbor",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1771,
+      "output": 30,
+      "cached": 1768,
+      "usd": 3.298e-05
+    },
+    {
+      "case": "neighbor",
+      "repetition": 4,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1743,
+      "output": 36,
+      "cached": 1740,
+      "usd": 3.57e-05
+    },
+    {
+      "case": "duplicate",
+      "repetition": 4,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1747,
+      "output": 28,
+      "cached": 1744,
+      "usd": 3.1740000000000004e-05
+    },
+    {
+      "case": "duplicate",
+      "repetition": 4,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1760,
+      "output": 28,
+      "cached": 1757,
+      "usd": 3.187e-05
+    },
+    {
+      "case": "guide",
+      "repetition": 5,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1898,
+      "output": 44,
+      "cached": 1895,
+      "usd": 4.125e-05
+    },
+    {
+      "case": "guide",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "exact",
+      "proposal_sha256": "17649bfa426e78de0f2a44187b3b6c18c25b6d97f847b09d0d6dbe279a6f9931",
+      "input": 1975,
+      "output": 174,
+      "cached": 1972,
+      "usd": 0.00010702
+    },
+    {
+      "case": "indent",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1787,
+      "output": 29,
+      "cached": 1784,
+      "usd": 3.264e-05
+    },
+    {
+      "case": "indent",
+      "repetition": 5,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1755,
+      "output": 28,
+      "cached": 1752,
+      "usd": 3.1820000000000004e-05
+    },
+    {
+      "case": "value",
+      "repetition": 5,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1751,
+      "output": 30,
+      "cached": 1748,
+      "usd": 3.278e-05
+    },
+    {
+      "case": "value",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1781,
+      "output": 47,
+      "cached": 1778,
+      "usd": 4.158e-05
+    },
+    {
+      "case": "label",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1769,
+      "output": 19,
+      "cached": 1766,
+      "usd": 2.746e-05
+    },
+    {
+      "case": "label",
+      "repetition": 5,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1756,
+      "output": 31,
+      "cached": 1753,
+      "usd": 3.333e-05
+    },
+    {
+      "case": "neighbor",
+      "repetition": 5,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1743,
+      "output": 36,
+      "cached": 1740,
+      "usd": 3.57e-05
+    },
+    {
+      "case": "neighbor",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1771,
+      "output": 32,
+      "cached": 1768,
+      "usd": 3.3979999999999997e-05
+    },
+    {
+      "case": "duplicate",
+      "repetition": 5,
+      "arm": "candidate",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1760,
+      "output": 29,
+      "cached": 1757,
+      "usd": 3.237e-05
+    },
+    {
+      "case": "duplicate",
+      "repetition": 5,
+      "arm": "baseline",
+      "choice": "inspect",
+      "proposal_sha256": null,
+      "input": 1747,
+      "output": 28,
+      "cached": 1744,
+      "usd": 3.1740000000000004e-05
+    }
+  ],
+  "estimated_usd": 0.002574575
+}

@@ -1818,3 +1818,13 @@ python3 -B a_argument_costs.py "$root" "$original" "$replacement_root" "$amendme
 [真实模型单步登记](../../testing/orchestral-coding-eval/reports/2026-12-23-patch-choice-registered.json)将 D18 说明文档的失败行和插入需求缩成单文件开发题，另设 Python 缩进、TOML 值、JSON 文案和两个负对照。真实旧版和候选 CLI 在临时工作区收到同一错误补丁，首次拒绝之前的历史及工具定义逐项相同。JSON 文案的前缀不足 32 字节，仍保留在主指标。相似区域名负对照会显示另一区域的原文，重复键负对照不给原文。两项均要求候选 5/5 只提议检查。
 
 模型只做下一步决策，6 项各两组各五次，共 60 次，最多 0.40 美元。只有单个更新补丁或单次文本替换独立计算结果正确、再经原生受控工具确认内容完全相同才得分。不派发其他提议。四项至少 12/20、比旧版净增 8 次、任一项不退步、文档题至少 4/5，候选不得出现已确认的错误内容。输入两次重建相同，八个正确更新样本均通过本地原生确认。单步实验不计整题收益。
+
+### 直接修正补丁的实测结果
+
+[60 次决策](../../testing/orchestral-coding-eval/reports/2026-12-23-patch-choice.json)输入 107,465 token，输出 2,136 token，估算合计 0.002574575 美元。原版和候选分别为 0.001305630 和 0.001268945 美元。校验了预登记版本的代码和模型输入摘要、请求次序、逐笔用量和价格、服务端标识唯一性及账本。
+
+四个修正任务中原版直接修正 0/20，候选 1/20，净增一次，只出现在文档题的第五次。其余全部提议检查。两个负对照每端均为 10/10 仅检查。直接修正未达 12/20，原题也未达到 4/5。此前没有读取记录，不能推广到已读过源文件的情形。D 组 11 次冲突中 6 次此前在本轮成功读取过同路径，覆盖行和文件版本可能不同。
+
+**撤回候选。** [C35](../../testing/orchestral-coding-eval/reports/2026-12-23-patch-preview-replays.json) 属于 `b77ddfd`，60/60 和 95 条具名记录都通过。此前 51 份整批更新回放仍有 225 次精确应用和 30 次原样拒绝。回归通过没有替代未通过的实测门槛。已撤回原文提示，保留批次原子性与错误信息不泄露未提交文本的测试。撤回后库代码与 `d26e0d2` 一致，补丁和编辑工具测试 42 项通过、3 项默认忽略，11 份重建样本逐一五轮全部拒绝。重复回放不增加独立样本数。
+
+复算用 `06c5c5a` 中的脚本。在 agents 目录运行 `python -B -m patch_conflicts "$root" "$registration" "$continuation" "$collection" "$rejections" "$fresh_directory"`，后两个输入报告为 D 组采集索引和目录拒绝报告。比较两次独立生成的输入和参考摘要，结果一致。用环境变量 `ORCH_COMPLETE_UPDATES` 指向私有 `inputs.json`，执行 `cargo test -p orchestral-runtime --test apply_patch_tool -- replay_complete_update_batches --ignored --nocapture`。单步注册使用同目录的 `baseline` 和 `candidate` 两个二进制与运行设置，由 `python -B -m patch_choice "$settings" "$config" "$fresh_directory"` 重建，不传 `--live` 时只做本地模拟。
