@@ -302,15 +302,19 @@ impl GuardedToolExecutor for GuardedTextSearchExecutor {
         let case_sensitive = bool_argument(&execution, "case_sensitive", true);
         let matcher = match compile_text_matcher(pattern, literal, case_sensitive) {
             Ok(matcher) => matcher,
+            Err(message)
+                if !literal && compile_text_matcher(pattern, true, case_sensitive).is_ok() =>
+            {
+                return rejected(
+                    "text_search_pattern_invalid",
+                    format!(
+                        "{message}\nFor exact text set literal=true. In a regex, escape literal metacharacters."
+                    ),
+                );
+            }
             Err(message) => return rejected("text_search_pattern_invalid", message),
         };
-        let include = execution
-            .invocation
-            .arguments
-            .get("include")
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|value| !value.is_empty());
+        let include = string_argument(&execution, "include");
         let include_matcher = match include.map(|pattern| compile_glob(pattern, true)) {
             Some(Ok(matcher)) => Some(matcher),
             Some(Err(message)) => return rejected("text_search_include_invalid", message),
@@ -1276,12 +1280,12 @@ fn effective_readable_roots(execution: &GuardedToolExecution) -> Result<Vec<Path
 }
 
 fn string_argument<'a>(execution: &'a GuardedToolExecution, name: &str) -> Option<&'a str> {
+    // Whitespace is significant in patterns, including indentation-only queries.
     execution
         .invocation
         .arguments
         .get(name)
         .and_then(Value::as_str)
-        .map(str::trim)
         .filter(|value| !value.is_empty())
 }
 
