@@ -123,6 +123,7 @@ pub(super) fn same_effect(
                 map.remove(key);
             }
             if tool_id == EXEC_COMMAND_ID {
+                map.remove("background_after_ms");
                 map.remove("justification");
                 map.entry("tty").or_insert(false.into());
                 map.entry("sandbox_permissions")
@@ -222,6 +223,17 @@ mod tests {
             &retry
         ));
         assert!(!same_effect("other", &original, &retry));
+        let background = json!({"cmd":"run", "background_after_ms":10});
+        assert!(same_effect(
+            crate::tools::EXEC_COMMAND_ID,
+            &original,
+            &background
+        ));
+        assert!(!same_effect(
+            crate::tools::WRITE_STDIN_ID,
+            &original,
+            &background
+        ));
         for changed in [
             json!({"cmd":"other"}),
             json!({"cmd":"run","workdir":"another"}),

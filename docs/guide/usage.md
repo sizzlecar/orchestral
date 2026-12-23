@@ -405,8 +405,11 @@ deadline, and `wait_mode: "output"` to return after a short pause in output. Non
 and empty non-TTY `write_stdin` polls default to completion mode with a window of up to
 60 seconds per call. TTY sessions and input writes default to output mode,
 with up to 10 seconds for an initial command and 5 seconds for a subsequent poll. Host bounds
-can shorten these windows. `yield_time_ms` overrides the window within the Host execution limit;
-reaching that window leaves the process running and returns its session ID.
+can shorten these windows. Use the default wait for foreground commands. For interaction
+or parallel work, set `background_after_ms` on `exec_command` to a positive integer.
+If the process is still running when the window expires, the tool returns a session ID.
+Set `yield_time_ms` on `write_stdin` to adjust subsequent waits. Direct calls and replays
+can still use `yield_time_ms` at launch. Specifying both options fails before launch.
 New Steer input can yield either wait without stopping or
 replaying the process, so the Agent can consider the instruction alongside the collected output.
 
