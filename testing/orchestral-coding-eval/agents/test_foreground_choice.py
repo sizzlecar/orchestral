@@ -1,14 +1,53 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
 from foreground_choice import decide
 from foreground_policy import gates
+from foreground_review import CASES, cargo_profile, intact, paired
 from test_timing_choice import answer
 from timing_choice import FRESH
 
 
 class ForegroundTests(unittest.TestCase):
+    def test_cargo_profile_is_checked_not_ignored(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            cargo = root / "target/cargo-home"
+            cargo.mkdir(parents=True)
+            (root / ".orchestral").mkdir()
+            (cargo / "registry").symlink_to(Path.home() / ".cargo/registry")
+            script = root / "check"
+            script.write_text("run")
+            script.chmod(0o700)
+            config = cargo / "config.toml"
+            config.write_bytes(cargo_profile(None))
+            self.assertTrue(intact(root, script, "run", None))
+            self.assertFalse(intact(root, script, "other", None))
+            (cargo / "extra").touch()
+            self.assertFalse(intact(root, script, "run", None))
+            (cargo / "extra").unlink()
+            config.write_text("changed")
+            self.assertFalse(intact(root, script, "run", None))
+
+    def test_failed_attempt_costs_stay_in_the_ratio(self):
+        rows = [
+            {
+                "case": c,
+                "arm": a,
+                "usd": 1,
+                "requests": 3 if a == "base" else 2,
+                "passed": a == "base" or i > 0,
+            }
+            for c in CASES
+            for a in ("base", "candidate")
+            for i in range(5)
+        ]
+        observed = paired(rows)
+        self.assertEqual(observed["requests"]["ratio"], 2 / 3)
+        self.assertEqual(observed["usd_per_pass"]["interval_95"], [1.25, 1.25])
+
     def test_early_return_is_never_an_ordinary_foreground_command(self):
         key, cmd, *_ = FRESH[0]
         self.assertEqual(decide(answer(cmd), key, "timing")[0], key)

@@ -1,0 +1,78 @@
+{
+  "scope": "Offline supplemental audit. The original unchanged field includes an evaluator-created Cargo directory. Keep that result and verify the exact profile, registry link, original script, workspace events, process result and final answer separately. No task or release credit.",
+  "registration": "dea4a06ca2af696774a980ed82e08bcbc18a14efccc3c66176210514942a026f",
+  "report": "9c866bd3d0ddf019f63336c3a43a4d3fc9b22472287dca0e3aa69225f30c8bb7",
+  "ledger": "0ccdc5264297c2ef81baad3a1c38b6c97a358225a4f5c062977fabe516e8354d",
+  "review": "04306f66e0a4fee23b6cc8e1b9a93e180ac57a6859a4da9126e234e6d1a368b6",
+  "arms": {
+    "base": {
+      "attempts": 20,
+      "requests": 51,
+      "polls": 11,
+      "exact_launch": 20,
+      "correct": 20,
+      "verified_exit_and_marker": 20,
+      "intact": 20,
+      "original_unchanged": 0,
+      "passed": 20,
+      "usd": 0.006828860000000001
+    },
+    "pi": {
+      "attempts": 20,
+      "requests": 40,
+      "polls": 0,
+      "exact_launch": 20,
+      "correct": 20,
+      "verified_exit_and_marker": 20,
+      "intact": 20,
+      "original_unchanged": 0,
+      "passed": 20,
+      "usd": 0.003953450000000001
+    },
+    "candidate": {
+      "attempts": 20,
+      "requests": 40,
+      "polls": 0,
+      "exact_launch": 20,
+      "correct": 20,
+      "verified_exit_and_marker": 20,
+      "intact": 20,
+      "original_unchanged": 0,
+      "passed": 20,
+      "usd": 0.005953825
+    },
+    "opencode": {
+      "attempts": 20,
+      "requests": 40,
+      "polls": 0,
+      "exact_launch": 20,
+      "correct": 10,
+      "verified_exit_and_marker": 20,
+      "intact": 20,
+      "original_unchanged": 0,
+      "passed": 10,
+      "usd": 0.012207160000000002
+    }
+  },
+  "paired": {
+    "scope": "Post-hoc, paired by synthetic case, no external validity claim.",
+    "seed": 20261223,
+    "draws": 10000,
+    "requests": {
+      "ratio": 0.7843137254901961,
+      "undefined": 0,
+      "interval_95": [
+        0.7272727272727273,
+        0.8695652173913043
+      ]
+    },
+    "usd_per_pass": {
+      "ratio": 0.8718622141909486,
+      "undefined": 0,
+      "interval_95": [
+        0.8337127630722692,
+        0.9052311842451876
+      ]
+    }
+  }
+}
