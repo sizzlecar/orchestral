@@ -1,0 +1,62 @@
+{
+  "scope": "Artifact classification on the replacement panel only. Synthetic controls do not attribute specific commands or change grades.",
+  "local": "8ea1d205e507de9ca21dad66de53b1f7031a42245e9ed6cce6c4368e9a56ea74",
+  "local_private": "8e5ef959c40d5caba97ac7f8ab0f934c2dd634343c036630a0ecaee5ec0e9449",
+  "collector": "b1a01f217a3c77c00ee654f54ded30421b30cba1e862d020b934be92f26b4a9c",
+  "cache_controls": "44ff9eda1accefcf7eacb05aa4b372f0047d5d6f94c2ed37dd0e7fd2e75bebdd",
+  "python": "3.14.5",
+  "outside": {
+    "attempts": 3,
+    "bytecode": 3
+  },
+  "synthetic": {
+    "import": {
+      "baseline": {
+        "completed": 5,
+        "workspace": 0,
+        "redirected": 0
+      },
+      "with_prefix": {
+        "completed": 5,
+        "workspace": 0,
+        "redirected": 0
+      }
+    },
+    "explicit": {
+      "baseline": {
+        "completed": 5,
+        "workspace": 5,
+        "redirected": 0
+      },
+      "with_prefix": {
+        "completed": 5,
+        "workspace": 0,
+        "redirected": 5
+      }
+    },
+    "explicit_no_write": {
+      "baseline": {
+        "completed": 5,
+        "workspace": 5,
+        "redirected": 0
+      },
+      "with_prefix": {
+        "completed": 5,
+        "workspace": 0,
+        "redirected": 5
+      }
+    },
+    "isolated_explicit": {
+      "baseline": {
+        "completed": 5,
+        "workspace": 5,
+        "redirected": 0
+      },
+      "with_prefix": {
+        "completed": 5,
+        "workspace": 5,
+        "redirected": 0
+      }
+    }
+  }
+}

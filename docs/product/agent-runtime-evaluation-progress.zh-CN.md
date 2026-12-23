@@ -1315,3 +1315,25 @@ ORCH_EVAL_SESSION_LIST="$session_list" cargo test --locked --offline \
 ### 恢复路径修复后的完整回归
 
 [开发版 C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-23-committed-context-replays.json)在 `17786f4` 上 12 组各 5/5，按回放清单逐一核对 95 份具名日志。每份都有且仅有一个指定测试通过。运行时、CLI 与编码评测三包常规测试共 868 项通过、0 失败、22 项默认忽略。忽略项中的长命令和搜索随 C 组另跑，其他涉及在线供应商、私有材料、外部 MCP、终端性能及特定 Python 环境。工作区格式、三包全功能全目标 Clippy 均通过。这些证据不更改首批正式对比所用的版本和成绩。
+
+### 三方同轮差距与修复题的缓存检查
+
+本机 B 组按八题分别核对 5 个三方配对。修复题中 Orch 有 4 道全过、3 道各过 4 次、1 道全败。Pi 依次有 6 道全过、1 道过 4 次、1 道过 1 次。OpenCode 有 6 道全过、1 道过 2 次、1 道全败。三次均过率依次为 65%、80%、75%。功能变更题对应 92.5%、85%、75%。以上只看独立行为检查和正常交付。
+
+Orch 八次修复失败中，五次在行为检查未通过，三次被范围规则拒绝。逐次配对有两次 Pi 和 OpenCode 都过而 Orch 失败，两次均为范围问题。[匿名文件类型核对和隔离对照](../../testing/orchestral-coding-eval/reports/2026-12-23-b-scope-controls.json)在判分侧验证了 120 份修复记录、文件差异摘要及实际文件内容摘要。三次拒绝各多出一个文件，均符合原检查器的 Python 字节码路径、既有源文件、初始状态和魔数条件。没有重新判分、补跑或查看封存题的命令与答复。
+
+沿用补跑时一次性 Python 环境的启动设置，另建与原题无关的小项目。每格为五次中在项目内生成字节码的次数。开启重定向时使用与 `f75264c` 同样的环境变量，表中只改变该变量，未调用模型。
+
+| 操作 | 原设置 | 增加 `PYTHONPYCACHEPREFIX` |
+|---|---:|---:|
+| 普通导入 | 0 | 0 |
+| 显式 `py_compile` | 5 | 0 |
+| `-B` 下显式编译 | 5 | 0 |
+| `-I` 下显式编译 | 5 | 5 |
+
+开发版真实沙箱的 `real_python_imports_and_explicit_compilation_keep_the_workspace_clean` 随后单独执行 5/5 通过。隔离解释器忽略环境变量。该对照不能证明原三次写入具体由哪种操作导致，亦不能给新版增加三次成功。评测脚本 282 项通过。
+
+```sh
+python3 -B b_scope_controls.py "$replacement_root" "$private_checks" \
+  ../reports/2026-12-23-b-local-checked.json "$new_report"
+```
