@@ -22,6 +22,8 @@ mod session_scope;
 use session_scope::SessionArtifactResolver;
 
 const DEFAULT_READ_BYTES: u64 = 32 * 1024;
+const DEFAULT_MATCH_BYTES: u64 = 512;
+const MAX_FIND_CHARS: usize = 256;
 const HARD_MAX_READ_BYTES: u64 = 64 * 1024;
 
 #[derive(Clone)]
@@ -69,7 +71,7 @@ impl GuardedToolExecutor for GuardedArtifactReadExecutor {
             });
         }
         json!({
-            "contract": "orchestral.artifact-read/page-envelope/v2",
+            "contract": "orchestral.artifact-read/page-envelope/v3",
             "inline_output_limit": self.artifacts.inline_output_limit(),
             "read_observation": "complete-json-pages/v2",
             "metadata_source": "registered-session-committed-effects/v1",
@@ -82,6 +84,10 @@ impl GuardedToolExecutor for GuardedArtifactReadExecutor {
         output: &Value,
     ) -> Option<ArtifactReadObservation> {
         let arguments = &invocation.arguments;
+        // A match can jump over arbitrary bytes. It is for inspection only.
+        if arguments.get("find").is_some() {
+            return None;
+        }
         let offset = output.get("offset")?.as_u64()?;
         let content = output.get("content")?.as_str()?;
         let byte_size = output.get("total_bytes")?.as_u64()?;
@@ -149,7 +155,24 @@ impl GuardedToolExecutor for GuardedArtifactReadExecutor {
             .artifacts
             .inline_output_limit()
             .map_or(policy_max, |limit| limit.min(policy_max));
+        let find = match arguments.get("find") {
+            None => None,
+            Some(Value::String(text))
+                if self.session_scope.is_some()
+                    && !text.is_empty()
+                    && text.chars().count() <= MAX_FIND_CHARS =>
+            {
+                Some(text.as_str())
+            }
+            Some(_) => {
+                return rejected(
+                    "artifact_shape_invalid",
+                    "find requires a nonempty literal within the session reader's length limit",
+                )
+            }
+        };
         let max_bytes = match arguments.get("max_bytes") {
+            None if find.is_some() => DEFAULT_MATCH_BYTES,
             None => DEFAULT_READ_BYTES,
             Some(value) => match value.as_u64() {
                 Some(bytes) if bytes > 0 => bytes,
@@ -222,25 +245,43 @@ impl GuardedToolExecutor for GuardedArtifactReadExecutor {
                 )
             }
         };
-        let requested_end = start
-            .saturating_add(usize::try_from(max_bytes).unwrap_or(usize::MAX))
-            .min(content.len());
-        let mut end = requested_end;
-        while end > start && !content.is_char_boundary(end) {
-            end -= 1;
-        }
-        if end == start && start < content.len() {
-            end = (start + 1..=content.len())
-                .find(|candidate| content.is_char_boundary(*candidate))
-                .unwrap_or(content.len());
-        }
-        match bounded_page(&artifact, content, start, end, inline_limit) {
+        match read_page(&artifact, content, start, max_bytes, inline_limit, find) {
             Ok(output) => ToolOutcome::Completed {
                 output: output.into(),
             },
             Err(outcome) => outcome,
         }
     }
+}
+
+fn read_page(
+    artifact: &ToolArtifact,
+    content: &str,
+    start: usize,
+    max_bytes: u64,
+    inline_limit: u64,
+    find: Option<&str>,
+) -> Result<Value, ToolOutcome> {
+    let start = match find {
+        Some(text) => content[start..]
+            .find(text)
+            .map_or(content.len(), |pos| start + pos),
+        None => start,
+    };
+    let requested_end = start
+        .saturating_add(usize::try_from(max_bytes).unwrap_or(usize::MAX))
+        .min(content.len());
+    let mut end = requested_end;
+    while end > start && !content.is_char_boundary(end) {
+        end -= 1;
+    }
+    if end == start && start < content.len() {
+        end = (start + 1..=content.len())
+            .find(|candidate| content.is_char_boundary(*candidate))
+            .unwrap_or(content.len());
+    }
+    let found = find.map(|_| start < content.len());
+    bounded_page(artifact, content, start, end, inline_limit, found)
 }
 
 // Fit the complete serialized envelope, including escaping and continuation
@@ -251,9 +292,10 @@ fn bounded_page(
     start: usize,
     end: usize,
     inline_limit: u64,
+    match_found: Option<bool>,
 ) -> Result<Value, ToolOutcome> {
     let page = |end: usize| {
-        json!({
+        let mut value = json!({
             "artifact_ref": artifact.artifact.artifact_ref,
             "digest": artifact.artifact.digest,
             "offset": start as u64,
@@ -262,7 +304,11 @@ fn bounded_page(
             "total_bytes": artifact.byte_size,
             "complete": end == content.len(),
             "content": &content[start..end],
-        })
+        });
+        if let Some(found) = match_found {
+            value["match_found"] = json!(found);
+        }
+        value
     };
     let fits = |value: &Value| {
         serde_jcs::to_vec(value).is_ok_and(|bytes| bytes.len() as u64 <= inline_limit)
@@ -360,6 +406,11 @@ pub fn guarded_artifact_read_v2_descriptor(restriction: ToolRestriction) -> Tool
     for key in ["digest", "media_type", "byte_size"] {
         properties.remove(key);
     }
+    properties.insert("find".into(), json!({
+        "type": "string", "minLength": 1, "maxLength": MAX_FIND_CHARS,
+        "description": "Start at the first exact literal in the JSON at or after offset (512 bytes by default). No match returns match_found=false. Omit for full reads."
+    }));
+    descriptor.output_schema["properties"]["match_found"] = json!({"type":"boolean"});
     descriptor
 }
 
@@ -416,6 +467,37 @@ mod page_tests {
     use super::*;
 
     #[test]
+    #[ignore = "offline lookup replay on supplied local JSON results"]
+    fn replay_literal_lookups() {
+        let dir = std::path::PathBuf::from(std::env::var_os("ORCH_EVAL_LOOKUP_DIR").unwrap());
+        let inputs: Vec<Value> =
+            serde_json::from_slice(&std::fs::read(dir.join("input.json")).unwrap()).unwrap();
+        assert!(!inputs.is_empty());
+        let mut pages = Vec::new();
+        for input in inputs {
+            let content = input["blob"].as_str().unwrap();
+            let find = input["known"][0].as_str().unwrap();
+            assert!(!find.is_empty() && find.chars().count() <= MAX_FIND_CHARS);
+            let digest = Digest::sha256(content.as_bytes());
+            let artifact = ToolArtifact {
+                artifact: ArtifactRefWithDigest {
+                    artifact_ref: ArtifactRef::new(digest.as_str()),
+                    digest,
+                },
+                media_type: "application/json".to_owned(),
+                byte_size: content.len() as u64,
+                summary: String::new(),
+            };
+            let page =
+                read_page(&artifact, content, 0, DEFAULT_MATCH_BYTES, 2048, Some(find)).unwrap();
+            assert!(serde_jcs::to_vec(&page).unwrap().len() <= 2048);
+            pages.push(page);
+        }
+        let file = std::fs::File::create_new(dir.join("output.json")).unwrap();
+        serde_json::to_writer(std::io::BufWriter::new(file), &pages).unwrap();
+    }
+
+    #[test]
     fn insufficient_envelope_budget_fails_instead_of_a_nonprogressing_page() {
         let content = "\"你好🦀\"";
         let artifact = ToolArtifact {
@@ -428,13 +510,14 @@ mod page_tests {
             summary: String::new(),
         };
         assert!(matches!(
-            bounded_page(&artifact, content, 0, content.len(), 1),
+            bounded_page(&artifact, content, 0, content.len(), 1, None),
             Err(ToolOutcome::Rejected { .. })
         ));
-        let full = bounded_page(&artifact, content, 0, content.len(), 1024).unwrap();
+        let full = bounded_page(&artifact, content, 0, content.len(), 1024, None).unwrap();
         assert_eq!(full["content"], content);
         assert_eq!(full["complete"], true);
-        let empty = bounded_page(&artifact, content, content.len(), content.len(), 1024).unwrap();
+        let empty =
+            bounded_page(&artifact, content, content.len(), content.len(), 1024, None).unwrap();
         assert_eq!(empty["bytes_read"], 0);
         assert_eq!(empty["complete"], true);
     }

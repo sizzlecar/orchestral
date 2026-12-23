@@ -301,6 +301,85 @@ fn read_page(
 }
 
 #[test]
+fn stored_command_literal_lookup_returns_only_the_requested_region_without_reexecution() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("stored-command-literal");
+    let padding = "a".repeat(6000);
+    fs::write(
+        workspace.path("output.txt"),
+        format!("{padding}diagnostic[2] 编码错误{padding}"),
+    )
+    .unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|request| {
+            let reader = request.body["tools"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|tool| tool["function"]["name"] == "artifact_read")
+                .unwrap();
+            assert_eq!(
+                reader["function"]["parameters"]["properties"]["find"]["type"],
+                "string"
+            );
+            openai_tool_response(
+                "produce",
+                "exec_command",
+                json!({
+                    "cmd":"echo once >> runs.txt; cat output.txt",
+                    "max_output_tokens":512
+                }),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let item = &results[0]["result"];
+            assert_eq!(item["kind"], "artifact");
+            assert!(!item["summary"].as_str().unwrap().contains("编码错误"));
+            openai_tool_response(
+                "lookup",
+                "artifact_read",
+                json!({
+                    "artifact_ref":item["artifact"]["artifact_ref"], "find":"diagnostic[2]", "max_bytes":64
+                }),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let page = &results[1]["result"];
+            assert_eq!(page["match_found"], true);
+            assert_eq!(page["bytes_read"], 64);
+            assert!(page["offset"].as_u64().unwrap() >= 6000);
+            assert_eq!(page["complete"], false);
+            assert!(page["content"]
+                .as_str()
+                .unwrap()
+                .starts_with("diagnostic[2] 编码错误"));
+            openai_text_response("已定位")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let result = run_to_completion(
+        local_default_agent_command(
+            &workspace,
+            "stored-literal",
+            "Inspect the second diagnostic.",
+            true,
+            true,
+        ),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(result.status.success(), "{}", result.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 3);
+    assert_eq!(
+        fs::read_to_string(workspace.path("runs.txt"))
+            .unwrap()
+            .trim(),
+        "once"
+    );
+}
+
+#[test]
 fn cli_large_exec_output_preserves_nonzero_status_and_reads_without_reexecution() {
     check_stored_output(OutputLimit::Host);
 }

@@ -57,7 +57,11 @@ CLI、TUI 和 `serve` 共用的 Host 根据模型声明及用户配置中较小�
 
 `orchestral-blob-fs` 是 durable、content-addressed 文件插件，Blob ID 等于内容 SHA-256。data 与 metadata 使用同目录临时文件、fsync 和原子 rename 提交；应用的 `artifacts.backend: filesystem` 默认接入该插件。
 
-CLI、TUI 和 `serve` 共用的 `artifact_read` 使用 `orchestral/artifact_read/v2`：模型只需提供 `artifact_ref`，可选 `offset` 和 `max_bytes`，按 UTF-8 byte offset 分块读取。Host 根据调用 Run 的已注册 Session，从该会话的已提交 Tool Exchange 和对应 Effect Journal 中取得原始 digest、media_type、byte_size，再验证实际存储字节。允许读取同一 Session 中先前 Run 的结果；其他 Session、未注册 Run、只有 JSON 外形或用户文本的引用不能授予读取权限。Blob 自报的摘要不能替代日志中的原始摘要，同一引用的已提交元数据冲突会拒绝读取。
+CLI、TUI 和 `serve` 共用的 `artifact_read` 使用 `orchestral/artifact_read/v2`。模型只需提供 `artifact_ref`，可选 `offset`、`max_bytes` 和 `find`，按 UTF-8 字节位置分块读取。Host 根据调用 Run 的已注册 Session，从该会话的已提交 Tool Exchange 和对应 Effect Journal 中取得原始 digest、media_type、byte_size，再验证实际存储字节。允许读取同一 Session 中先前 Run 的结果。其他 Session、未注册 Run、只有 JSON 外形或用户文本的引用不能授予读取权限。Blob 自报的摘要不能替代日志中的原始摘要，同一引用的已提交元数据冲突会拒绝读取。
+
+查看长日志时可传入 `find`。它在校验后的规范 JSON 文本中从 `offset` 起查找第一个完全匹配的字符串，区分大小写，按原文匹配转义字符，长度限 1 至 256 个 Unicode 标量。命中时返回 `match_found=true`，页起点为命中位置，默认读取 512 字节，受 Host 页预算和 UTF-8 边界约束。未命中时返回 `match_found=false` 和空正文，两个偏移均指向末尾。要继续阅读命中处之后的内容，使用 `next_offset` 并省略 `find`。保留 `find` 会从该偏移重新搜索，可能跳过上一页中的其他命中。
+
+使用 `find` 的结果仅供查看，即使拼接后覆盖了文件也不充当整文件写入所需的读取证据。需要完整快照时应从零开始逐页读取并始终省略 `find`。会话读取器的页契约更新为 `orchestral.artifact-read/page-envelope/v3`。显式元数据读取器不支持 `find`。
 
 SDK 仍保留 `guarded_artifact_read_descriptor` 和 `GuardedArtifactReadExecutor::new` 的 v1 显式元数据接口。v2 必须将 `guarded_artifact_read_v2_descriptor` 与 `GuardedArtifactReadExecutor::new_session_scoped` 配对注册，并传入与生产者共用的 Run、Session、Effect Journal。元数据来源和读取证据契约纳入规划身份；旧版本未完成 Run 不会跨契约静默恢复。每次新读取仍经过 Tool policy，并重新验证完整 Artifact；已提交的同一调用按 Effect Journal 重放。
 
