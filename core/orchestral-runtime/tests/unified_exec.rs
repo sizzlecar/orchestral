@@ -539,6 +539,17 @@ async fn closing_a_run_reaps_pipe_and_pty_sessions() {
 #[cfg(target_os = "macos")]
 #[tokio::test]
 async fn guarded_unified_surface_executes_children_and_continues_one_tty_session() {
+    check_guarded_interaction(false).await;
+}
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn redundant_stdin_open_keeps_the_tty_connected_and_approval_bound() {
+    check_guarded_interaction(true).await;
+}
+
+#[cfg(target_os = "macos")]
+async fn check_guarded_interaction(explicit_stdin: bool) {
     let parent =
         std::env::temp_dir().join(format!("orchestral-unified-exec-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir_all(&parent).unwrap();
@@ -670,7 +681,7 @@ async fn guarded_unified_surface_executes_children_and_continues_one_tty_session
         json!("captured-at-composition|unset|unset")
     );
 
-    let interactive = invocation(
+    let mut interactive = invocation(
         "unified-run",
         "interactive",
         "orchestral/exec_command/v2",
@@ -680,6 +691,9 @@ async fn guarded_unified_surface_executes_children_and_continues_one_tty_session
             "yield_time_ms": 100
         }),
     );
+    if explicit_stdin {
+        interactive.arguments["stdin_open"] = json!(true);
+    }
     let GuardedToolResult::ApprovalRequired { binding, .. } = runtime
         .invoke(
             interactive.clone(),
