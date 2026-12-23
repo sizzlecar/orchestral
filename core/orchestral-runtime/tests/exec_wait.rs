@@ -105,6 +105,114 @@ async fn pipe_activity_is_visible_while_blocked_and_close_interrupts_the_exit_wa
 }
 
 #[tokio::test]
+async fn cancellation_and_run_close_interrupt_backpressured_pipe_input() {
+    for close_run in [true, false] {
+        let manager = ProcessSupervisor::new(1024).unwrap();
+        let run = RunId::new("cancel-pipe-input");
+        let session = spawn(&manager, &run, false, "exec sleep 10").await;
+        let cancellation = CancellationToken::new();
+        let payload = "x".repeat(4 * 1024 * 1024);
+        let send = manager.write_and_poll_with_options(
+            &run,
+            session,
+            Some(&payload),
+            options(ExecWaitMode::Completion, Duration::from_secs(10)),
+            &cancellation,
+        );
+        let stop = async {
+            if close_run {
+                assert_eq!(manager.close_run(&run).await.unwrap(), 1);
+            } else {
+                cancellation.cancel();
+            }
+        };
+        // Leave the unread pipe full. Run cleanup must not require the
+        // caller to resume polling its suspended write first.
+        let outcome = tokio::time::timeout(Duration::from_secs(1), async {
+            tokio::pin!(send);
+            tokio::select! {
+                biased;
+                result = &mut send => panic!("expected a pending write, got {result:?}"),
+                _ = std::future::ready(()) => {}
+            }
+            stop.await;
+            send.await
+        })
+        .await;
+        manager.close_run(&run).await.unwrap();
+        assert!(
+            matches!(outcome, Ok(Err(ExecProcessError::Cancelled))),
+            "close_run={close_run}: {outcome:?}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn pipe_exit_during_a_write_still_closes_input_for_remaining_readers() {
+    let manager = ProcessSupervisor::new(1024).unwrap();
+    let run = RunId::new("exit-during-input");
+    // The direct process exits without consuming the pipe. Its helper
+    // cannot finish writing the final observation until it sees stdin EOF.
+    let session = spawn(
+        &manager,
+        &run,
+        false,
+        "exec 3<&0; (sleep 0.3; cat <&3 >/dev/null; printf drained) & sleep 0.1; exit 7",
+    )
+    .await;
+    let result = manager
+        .write_and_poll_with_options(
+            &run,
+            session,
+            Some(&"x".repeat(4 * 1024 * 1024)),
+            options(ExecWaitMode::Completion, Duration::from_secs(2)),
+            &CancellationToken::new(),
+        )
+        .await
+        .unwrap();
+    manager.close_run(&run).await.unwrap();
+    assert_eq!(result.exit_code, Some(7));
+    assert_eq!(result.stdout, "drained");
+}
+
+#[tokio::test]
+async fn already_cancelled_pipe_input_never_reaches_the_child() {
+    let manager = ProcessSupervisor::new(1024).unwrap();
+    let run = RunId::new("pre-cancel-pipe-input");
+    let session = spawn(
+        &manager,
+        &run,
+        false,
+        "read answer; printf '%s' \"$answer\"",
+    )
+    .await;
+    let cancelled = CancellationToken::new();
+    cancelled.cancel();
+    let result = manager
+        .write_and_poll(
+            &run,
+            session,
+            Some("discard\n"),
+            Duration::from_secs(2),
+            &cancelled,
+        )
+        .await;
+    assert!(matches!(result, Err(ExecProcessError::Cancelled)));
+    let answer = manager
+        .write_and_poll_with_options(
+            &run,
+            session,
+            Some("expected\n"),
+            options(ExecWaitMode::Completion, Duration::from_secs(2)),
+            &CancellationToken::new(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(answer.stdout, "expected");
+    assert_eq!(answer.exit_code, Some(0));
+}
+
+#[tokio::test]
 async fn completion_wait_aggregates_bursts_and_returns_at_exit_for_pipe_and_pty() {
     for tty in [false, true] {
         let manager = ProcessSupervisor::new(16 * 1024).unwrap();

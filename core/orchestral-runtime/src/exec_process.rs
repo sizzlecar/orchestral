@@ -371,7 +371,12 @@ impl PipeSession {
     }
 
     async fn terminate(&self) {
-        self.stdin.lock().await.take();
+        // The terminal transition interrupts in-flight sends. A suspended
+        // caller can still hold the writer lock until it is polled or dropped.
+        // Reaping the child must not depend on that caller making progress.
+        if let Ok(mut stdin) = self.stdin.try_lock() {
+            stdin.take();
+        }
         let mut child = self.child.lock().await;
         terminate_process_group(self.process_group_id);
         #[cfg(windows)]
@@ -709,7 +714,13 @@ impl ProcessSupervisor {
                 "exec poll duration must be positive".to_owned(),
             ));
         }
+        if cancellation.is_cancelled() {
+            return Err(ExecProcessError::Cancelled);
+        }
         let session = self.session(run_id, session_id)?;
+        // Subscribe before checking the status. Closing the Run must also
+        // release a pending writer when the child isn't reading its pipe.
+        let status_changed = session.lifecycle.changed.notified();
         let requested_input = input.filter(|input| !input.is_empty());
         let input_to_deliver = if requested_input.is_some() {
             match session.lifecycle.status()? {
@@ -725,10 +736,19 @@ impl ProcessSupervisor {
         } else {
             None
         };
-        let result = match session.process.clone() {
+        let result = match &session.process {
             ManagedProcess::Pipe(process) => {
                 if let Some(input) = input_to_deliver {
-                    if let Err(error) = process.send(input).await {
+                    // A cancelled write may have delivered a prefix. Drop the
+                    // write without retrying it. Guarded non-idempotent tools
+                    // journal post-dispatch cancellation as an unknown effect.
+                    let sent = tokio::select! {
+                        biased;
+                        _ = cancellation.cancelled() => return Err(ExecProcessError::Cancelled),
+                        _ = status_changed => Ok(()),
+                        result = process.send(input) => result,
+                    };
+                    if let Err(error) = sent {
                         if !matches!(
                             session.lifecycle.status()?,
                             ExecSessionStatus::Exited { .. }
@@ -805,7 +825,7 @@ impl ProcessSupervisor {
                     ExecSessionStatus::Exited { exit_code },
                 )?;
             }
-            self.remove_finished(run_id, session_id, session).await;
+            self.remove_finished(run_id, session_id, &session).await;
         }
         Ok((result, continued))
     }
@@ -913,7 +933,7 @@ impl ProcessSupervisor {
         &self,
         run_id: &RunId,
         session_id: ExecSessionId,
-        session: ManagedSession,
+        session: &ManagedSession,
     ) {
         if let Ok(mut sessions) = self.sessions.lock() {
             sessions.remove(&(run_id.clone(), session_id));
@@ -929,7 +949,8 @@ impl ProcessSupervisor {
                 let _ = guard.wait().await;
             }
         }
-        if let ManagedProcess::Pty { process_id } = session.process {
+        if let ManagedProcess::Pty { process_id } = &session.process {
+            let process_id = process_id.clone();
             let pty = self.pty.clone();
             let run_id = run_id.clone();
             let _ = tokio::task::spawn_blocking(move || pty.close(&run_id, &process_id)).await;
@@ -1116,6 +1137,8 @@ fn spawn_exit_watcher(
                         ExecSessionStatus::Exited { exit_code },
                     );
                     if let ManagedProcess::Pipe(process) = &session.process {
+                        // On a normal exit a descendant can still need EOF to
+                        // close its output. The writer sees the transition above.
                         process.stdin.lock().await.take();
                     }
                     return;
