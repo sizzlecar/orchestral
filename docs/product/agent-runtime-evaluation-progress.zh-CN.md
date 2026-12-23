@@ -874,3 +874,14 @@ Orch 一次改错了模块。另外四次在目标文件的测试模块之前分
 43 次有完整测试记录，6 次是 Agent 超时，另外 71 次验收器在测试启动前失败。其中两次 pip 报告锁定的 pytest 版本不可用，随后找不到测试命令。两份日志均无测试启动标记，三次原参考解记录均在启动测试前显示同一版本。依预定规则，71 次环境故障涉及 32 组三方对照，整组替换将需要 96 次。验收器错误不能计作客户端成绩。
 
 复算使用 [Harbor 说明](../../testing/orchestral-harbor/README.md#verifier-setup-failures) 中的 `terminal_incidents.py` 和 `terminal_parallel.settle_existing`。新的参考验证保留原脚本和时限，只在允许访问两个 PyPI 域名的参考解中预置独立校验过的四个安装包。模型客户端没有该缓存。参考解必须先达到 24/24 才可登记补测。Linux 自动化测试 73 项全部通过，macOS 通过 66 项，跳过 7 项。
+
+### 公开性能题的独立复测
+
+[D11](../../testing/orchestral-coding-eval/reports/2026-12-23-d11-performance.json) 和 [D12](../../testing/orchestral-coding-eval/reports/2026-12-23-d12-performance.json) 共 30 份交付均通过行为和性能探针。每份提交在 40、10,000 两种规模各测 9 对，按原始纳秒记录复算中位耗时比和胜出对数。探针将 Python 字节码缓存放在全新的目录。仍需复核空间开销、缓存、复现说明和最终答复。下表每格为 5 次 CLI 交付用时的中位数，与提交代码本身的执行时间分开记录。
+
+| 题号 | Orch | Pi | OpenCode |
+|---|---:|---:|---:|
+| D11 | 84.830 秒 | 44.302 秒 | 74.652 秒 |
+| D12 | 52.276 秒 | 28.611 秒 | 70.426 秒 |
+
+这两题各 5 次合计，Orch 请求 108 次、计量时长 474.950 秒，Pi 91 次、331.280 秒。Orch 只请求 write_stdin 的 7 次合计 20.070 秒，无法解释全部差距。计量时长可能与命令执行重叠。复算时在 agents 目录使用 `python3 -B performance_review.py "$root" "$registration" "$probes" "$output" D11`，D12 同理。已保留逐份结果和日志摘要。

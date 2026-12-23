@@ -50,6 +50,13 @@ def run_probe(name, root, scratch, *, checks=practice.HERE):
         str(Path(sys.executable).resolve()),
         "-I",
         "-B",
+        # -B suppresses writes but still reads submitted bytecode. Keep
+        # cached imports outside the candidate tree for source benchmarks.
+        *(
+            ["-X", f"pycache_prefix={scratch / 'imports'}"]
+            if name in ("D11", "D12")
+            else []
+        ),
         str(checks / "check.py"),
         name,
         str(root),
