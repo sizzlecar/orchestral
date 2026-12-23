@@ -96,7 +96,7 @@ def panel(root, registration, probes, name, run=False):
     task = practice.TASKS[name]
     order = [(i, v) for i, v in enumerate(meta["order"]) if v[0] == name]
     if (
-        task["family"] != "greenfield"
+        task["family"] not in {"greenfield", "test-writing"}
         or len(task["turns"]) != 1
         or meta["tasks"] != sha(practice.HERE / "tasks.json")
         or [tuple(v) for v in meta["order"]] != plan(list(practice.TASKS.values()), 5)

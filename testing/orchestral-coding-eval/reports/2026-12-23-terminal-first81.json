@@ -1,0 +1,35 @@
+{
+  "scope": "Provisional independent Terminal-Bench reward and normal delivery, restricting to all three present in the same repetition and no missing or exceptional verifier. Diagnostic sensitivity only, no invalidation, no impact on budget. No task details or judgments of constraints.",
+  "harness": "d937993",
+  "plan": "b8af790876564e9db4d0eec750acb17022f76d3f2260595431da376822887507",
+  "recorded": 81,
+  "receipt_list_sha256": "3010876f5fd93ec45a3f50e6525722c2bfcdd071e104f29e3503d162025e804f",
+  "all_matched": 24,
+  "exceptional_matched": 3,
+  "pending_or_exceptional_groups": 4,
+  "arms": {
+    "orch": {
+      "recorded": 27,
+      "timeouts": 1,
+      "delivery": 21,
+      "verified": 8,
+      "both": 8
+    },
+    "pi": {
+      "recorded": 27,
+      "timeouts": 3,
+      "delivery": 21,
+      "verified": 14,
+      "both": 14
+    },
+    "opencode": {
+      "recorded": 27,
+      "timeouts": 1,
+      "delivery": 21,
+      "verified": 8,
+      "both": 8
+    }
+  },
+  "complete_triplets": 21,
+  "represented": 8
+}

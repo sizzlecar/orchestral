@@ -1,0 +1,133 @@
+{
+  "scope": "Single public task, all attempts. Commands proposed by the model do not prove execution. Overlapping intervals are not additive. No content, constraint, timing or release verdict.",
+  "task": "D15",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "private_probes": "687cd1afd5b0f94ff5ab387866865b16f24439bc749d7bda78cd75a99d14efb0",
+  "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+  "analysis": "64eb56e9f19871d2ebf70e3f82b80afb93b25146c4f417244bcb13dd877e8d9f",
+  "arms": {
+    "orch": {
+      "attempts": 5,
+      "delivered": 5,
+      "behavior": 4,
+      "delivered_and_behavior": 4,
+      "all_cli_median_ms": 26470,
+      "all_cli_total_ms": 137586,
+      "uncached": 24987,
+      "tokens": {
+        "first_uncached": 9062,
+        "later_uncached": 15925,
+        "cached": 108787,
+        "cache_write": 24876,
+        "output": 10711
+      },
+      "reasoning_in_output": 4764,
+      "estimated_usd": 0.00956397,
+      "proposals": {
+        "edit": {
+          "requests": 5,
+          "request_ms": 34422,
+          "estimated_usd": 0.00275891,
+          "output": 4341,
+          "reasoning_in_output": 1823
+        },
+        "no_tool": {
+          "requests": 5,
+          "request_ms": 17796,
+          "estimated_usd": 0.00113632,
+          "output": 1532,
+          "reasoning_in_output": 897
+        },
+        "other_tools": {
+          "requests": 27,
+          "request_ms": 72143,
+          "estimated_usd": 0.00566874,
+          "output": 4838,
+          "reasoning_in_output": 2044
+        }
+      }
+    },
+    "pi": {
+      "attempts": 5,
+      "delivered": 5,
+      "behavior": 4,
+      "delivered_and_behavior": 4,
+      "all_cli_median_ms": 16979,
+      "all_cli_total_ms": 96906,
+      "uncached": 16334,
+      "tokens": {
+        "first_uncached": 6151,
+        "later_uncached": 10183,
+        "cached": 50294,
+        "cache_write": 16247,
+        "output": 7552
+      },
+      "reasoning_in_output": 3293,
+      "estimated_usd": 0.006318515,
+      "proposals": {
+        "edit": {
+          "requests": 5,
+          "request_ms": 34093,
+          "estimated_usd": 0.00261995,
+          "output": 4806,
+          "reasoning_in_output": 2396
+        },
+        "no_tool": {
+          "requests": 5,
+          "request_ms": 12655,
+          "estimated_usd": 0.00080176,
+          "output": 966,
+          "reasoning_in_output": 440
+        },
+        "other_tools": {
+          "requests": 19,
+          "request_ms": 44903,
+          "estimated_usd": 0.002896805,
+          "output": 1780,
+          "reasoning_in_output": 457
+        }
+      }
+    },
+    "opencode": {
+      "attempts": 5,
+      "delivered": 5,
+      "behavior": 4,
+      "delivered_and_behavior": 4,
+      "all_cli_median_ms": 35972,
+      "all_cli_total_ms": 176593,
+      "uncached": 41681,
+      "tokens": {
+        "first_uncached": 20374,
+        "later_uncached": 21307,
+        "cached": 299716,
+        "cache_write": 41516,
+        "output": 13480
+      },
+      "reasoning_in_output": 4837,
+      "estimated_usd": 0.01494316,
+      "proposals": {
+        "edit": {
+          "requests": 6,
+          "request_ms": 23563,
+          "estimated_usd": 0.00227417,
+          "output": 2794,
+          "reasoning_in_output": 268
+        },
+        "no_tool": {
+          "requests": 5,
+          "request_ms": 9996,
+          "estimated_usd": 0.00084351,
+          "output": 534,
+          "reasoning_in_output": 0
+        },
+        "other_tools": {
+          "requests": 44,
+          "request_ms": 122087,
+          "estimated_usd": 0.01182548,
+          "output": 10152,
+          "reasoning_in_output": 4569
+        }
+      }
+    }
+  }
+}

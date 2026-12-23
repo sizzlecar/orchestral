@@ -1,0 +1,149 @@
+{
+  "scope": "Public D09, workspace text searches in requests 1-3. Target is the file edited by the fixture. Offline visibility only. No task, cost or performance verdict.",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "driver": "f54d68803181fa58d314cc6d3c446ec01d49857d7794b4b584791613e007673a",
+  "binaries": {
+    "control": "b7fbc48ec573cb873c8d6a5d39ca6e72bd76e9071e208864bffb42b3f240b5a2",
+    "candidate": "7b0a24586be0c1bbfbce7f585e5ecca69d5591ce193b35970984b7a45a45525f"
+  },
+  "batch_microseconds": {
+    "control": [
+      960344,
+      918099,
+      932774,
+      911247,
+      940277,
+      946730
+    ],
+    "candidate": [
+      1024649,
+      1019696,
+      1006090,
+      993865,
+      996929,
+      1029042
+    ]
+  },
+  "records": [
+    {
+      "repetition": 1,
+      "request": 2,
+      "query": "ca15aa86280a6071d482af93062e140d99b81b079301f0f4ce0ab4c19bca5868",
+      "reference_lines": 103,
+      "reference_target_lines": 1,
+      "control": {
+        "paths": 38,
+        "target_lines": 1,
+        "bytes": 12923
+      },
+      "candidate": {
+        "paths": 38,
+        "target_lines": 1,
+        "bytes": 12418
+      }
+    },
+    {
+      "repetition": 3,
+      "request": 1,
+      "query": "1589f2787bedee81005b955296c3c16193ea4b500fc62bb5614f3ec59d0d6685",
+      "reference_lines": 8563,
+      "reference_target_lines": 30,
+      "control": {
+        "paths": 4,
+        "target_lines": 0,
+        "bytes": 8752
+      },
+      "candidate": {
+        "paths": 98,
+        "target_lines": 1,
+        "bytes": 14350
+      }
+    },
+    {
+      "repetition": 3,
+      "request": 3,
+      "query": "aaea5ff164c750a965f3e02e1b64e90f8b1709612d7a7f8ed8752818c1645d66",
+      "reference_lines": 38,
+      "reference_target_lines": 1,
+      "control": {
+        "paths": 15,
+        "target_lines": 1,
+        "bytes": 4748
+      },
+      "candidate": {
+        "paths": 15,
+        "target_lines": 1,
+        "bytes": 4748
+      }
+    },
+    {
+      "repetition": 4,
+      "request": 2,
+      "query": "b20235a2f365505d747f7989728366ab49c231e4fd86bea539788aee1a4ec8d2",
+      "reference_lines": 29,
+      "reference_target_lines": 1,
+      "control": {
+        "paths": 11,
+        "target_lines": 1,
+        "bytes": 8198
+      },
+      "candidate": {
+        "paths": 11,
+        "target_lines": 1,
+        "bytes": 8198
+      }
+    },
+    {
+      "repetition": 5,
+      "request": 1,
+      "query": "e5a48ad2977fd8d0284a678a4d96b4776dbdccaa6327ddfadf4885e5cdd75839",
+      "reference_lines": 1501,
+      "reference_target_lines": 1,
+      "control": {
+        "paths": 14,
+        "target_lines": 0,
+        "bytes": 9833
+      },
+      "candidate": {
+        "paths": 55,
+        "target_lines": 1,
+        "bytes": 12436
+      }
+    },
+    {
+      "repetition": 5,
+      "request": 2,
+      "query": "48526be34d03b95720f8d64fd0c796fcf59729c77695bce4e7a61a54cb51ce89",
+      "reference_lines": 1342,
+      "reference_target_lines": 19,
+      "control": {
+        "paths": 21,
+        "target_lines": 0,
+        "bytes": 13816
+      },
+      "candidate": {
+        "paths": 60,
+        "target_lines": 3,
+        "bytes": 14637
+      }
+    },
+    {
+      "repetition": 5,
+      "request": 3,
+      "query": "6b46ecbff34a8aa62121a94d180843e75a036c4ba76a5b8e68c2874c9fa9e098",
+      "reference_lines": 99,
+      "reference_target_lines": 0,
+      "control": {
+        "paths": 26,
+        "target_lines": 0,
+        "bytes": 11342
+      },
+      "candidate": {
+        "paths": 26,
+        "target_lines": 0,
+        "bytes": 11342
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "scope": "Stage A, fully completed tasks only. Delivery and independently passing tests, pending review of constraints and claims. Timing across all three passing only. Each cost includes failures. Preliminary, below required timing sample.",
+  "registration": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd",
+  "tasks": [
+    "instructions-empty-override",
+    "instructions-non-git-scope",
+    "instructions-overlap-dedup",
+    "instructions-path-validation",
+    "instructions-worktree-boundary",
+    "retry-backoff-cap",
+    "retry-error-classification",
+    "retry-invalid-configuration"
+  ],
+  "per_arm": 40,
+  "all_three": 38,
+  "arms": {
+    "orch": {
+      "normal_and_verified": 39,
+      "all_five": 7,
+      "median_cli_ms": 35543,
+      "usd_all": 0.070494585,
+      "usd_per_attempt": 0.0017623646,
+      "usd_per_delivered_verified": 0.0018075535,
+      "requests": 300,
+      "uncached": 200237
+    },
+    "pi": {
+      "normal_and_verified": 40,
+      "all_five": 8,
+      "median_cli_ms": 28706,
+      "usd_all": 0.04877949,
+      "usd_per_attempt": 0.0012194873,
+      "usd_per_delivered_verified": 0.0012194873,
+      "requests": 250,
+      "uncached": 137966
+    },
+    "opencode": {
+      "normal_and_verified": 39,
+      "all_five": 7,
+      "median_cli_ms": 42140,
+      "usd_all": 0.117128785,
+      "usd_per_attempt": 0.0029282196,
+      "usd_per_delivered_verified": 0.0030033022,
+      "requests": 384,
+      "uncached": 434567
+    }
+  }
+}
