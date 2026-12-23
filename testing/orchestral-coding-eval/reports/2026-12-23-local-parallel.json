@@ -1,0 +1,29 @@
+{
+  "scope": "Scheduling addendum before local B and D. Concurrent across independent tasks. No changes to registered task/client rotations, budgets, client builds, scoring or prompts. Record host overlap. Analyze timing by host and load; no isolated-latency claims.",
+  "panels": {
+    "B_local": {
+      "sha256": "d7a27a73432a9fb052ea3b7c897c0e76b0ccedb8be79c6ab1a75d6c2481221dc",
+      "plan": "bb25c4dc578aad804346d1f358fefe73eaadca33f7ec3b6d43448e46ebc31818",
+      "runner": "763307ccdc13b655168534b20bbde9c5d1733171e75c29c28f38266df305a4d2",
+      "schedule": "91b95eafcdd0568fe26eb71bfd14ff8cab1ea98eb648c2c79f72cd7c1af85533",
+      "counts": [
+        60,
+        60,
+        60,
+        60
+      ]
+    },
+    "D": {
+      "sha256": "e9cda1584b595c7113a9fc265a5375457776b99821ecab19393a59794be735fa",
+      "plan": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+      "runner": "763307ccdc13b655168534b20bbde9c5d1733171e75c29c28f38266df305a4d2",
+      "schedule": "91b95eafcdd0568fe26eb71bfd14ff8cab1ea98eb648c2c79f72cd7c1af85533",
+      "counts": [
+        75,
+        75,
+        75,
+        75
+      ]
+    }
+  }
+}

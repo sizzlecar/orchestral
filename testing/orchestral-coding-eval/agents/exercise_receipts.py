@@ -104,6 +104,7 @@ def collect(root, folder=None, registered=None):
     seen, versions, sessions, native_sessions = set(), set(), set(), set()
     contract = None
     billed = []
+    by_position = []
     stop = None
     if (root / "stop.json").is_file():
         marker = read(root / "stop.json")
@@ -168,6 +169,7 @@ def collect(root, folder=None, registered=None):
             raise ValueError("missing or reused native session")
         native_sessions.add(identity)
         logs = []
+        first_request = len(billed)
         for i, turn in enumerate(turns, 1):
             task = cases[name]
             readonly = task.get("family") in exercises.READ_ONLY or (
@@ -196,6 +198,7 @@ def collect(root, folder=None, registered=None):
                 or turn["exit_code"] != 0
             ) and len(turns) > i:
                 raise ValueError("unexpected continuation after a failed turn")
+        by_position.append(billed[first_request:])
         usage = tally(meter, len(turns), contract["model"], seen)
         versions.update(usage["versions"])
         if "campaign" in meta and usage != result.get("usage"):
@@ -246,6 +249,10 @@ def collect(root, folder=None, registered=None):
                 )
             ):
                 raise ValueError("campaign drift")
+            if (root / "parallel.json").exists():
+                from parallel_schedule import reconcile_order
+
+                billed = reconcile_order(root, meta, by_position)
             actual = reconcile(root / "ledger.jsonl", billed, campaign["usd_cap"])
             if abs(actual - sum(r["usage"]["usd"] for r in rows)) > 1e-8:
                 raise ValueError("campaign total differs from ledger")

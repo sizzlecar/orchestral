@@ -1,0 +1,200 @@
+"""Run independent B or D tasks concurrently under a single registered campaign cap."""
+
+import argparse
+import fcntl
+import json
+import os
+import shutil
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import exercises
+from exercise_stage import Campaign, Stop, match_registration, stage_contract
+from exercises import holdout, limits, practice, save, sha, verify_stage_files
+from parallel_schedule import streams
+from score import read_lines, tally
+
+
+class Worker:
+    """Delegate admission and client execution to the original driver."""
+
+    def __init__(self, campaign):
+        self.campaign = campaign
+
+    def before(self, settings, seconds, turns):
+        self.campaign.before(settings, seconds, turns)
+
+    def settle(self, meter, turn):
+        # The native meter locks the shared ledger for every admission. Other
+        # processes may be streaming. Validate this turn's exact subledger here,
+        # then validate the global sequence and exposure after the last worker.
+        path = meter / f"turn-{turn}.jsonl"
+        cleanup = json.loads(path.with_suffix(".cleanup").read_text())
+        if (
+            cleanup["campaign_exhausted"] is not False
+            or cleanup["metering_complete"] is not True
+        ):
+            raise Stop("budget exhausted or incomplete metering")
+        calls = sorted(read_lines(path), key=lambda r: r["index"])
+        paid = [r for r in calls if "reserved_usd" in r]
+        if not paid:
+            raise Stop("no metered calls")
+        ids = {r["id"] for r in paid}
+        with self.campaign.ledger.open() as ledger:
+            fcntl.flock(ledger, fcntl.LOCK_SH)
+            events = [r for r in map(json.loads, ledger) if r["id"] in ids]
+        from native_evidence import ledger_check
+
+        ledger_check(events, paid, self.campaign.cap)
+        for field in ("provider_request_id", "response_id"):
+            if len({r[field] for r in paid if r.get(field)}) != len(paid):
+                raise Stop("missing or duplicate upstream identity")
+
+
+def execute(options):
+    started, wall = time.monotonic(), time.time()
+    root, registered = options.output.resolve(), options.registered.resolve()
+    meta = json.loads(registered.read_text())
+    spec = meta["campaign"]
+    order = meta["order"]
+    lanes = streams(order)
+    if bool(options.holdout) != order[0][0].startswith("B"):
+        raise ValueError("invalid panel")
+    cases = holdout(options.holdout) if options.holdout else practice.TASKS
+    tasks = [cases[name] for name in meta["limits"]]
+    settings = {
+        k: (
+            options.settings / ("settings-long.json" if k == 96 else "settings.json")
+        ).resolve()
+        for k in {limits(t)[1] for t in tasks}
+    }
+    campaign = Campaign(settings, spec["seconds"], start=started)
+    campaign.verify_binaries()
+    from stage_budget import CAPS, MODEL
+
+    cap, hours = CAPS["B_local" if options.holdout else "D"]
+    if (
+        meta["holdout"] != (exercises.HOLDOUT if options.holdout else None)
+        or meta["tasks"] != sha(practice.HERE / "tasks.json")
+        or spec["contract"] != stage_contract(options.stage_a, spec)
+        or spec["settings"] != {str(n): sha(path) for n, path in settings.items()}
+        or spec["clients"] != campaign.identities
+        or spec["client_cargo_sha256"] != campaign.profile
+        or spec["model"] != campaign.model
+        or campaign.model != MODEL
+        or spec["usd_cap"] != campaign.cap
+        or campaign.cap != cap
+        or spec["seconds"] != hours * 3600
+        or [list(t) for t in exercises.plan(tasks, 5)] != order
+        or meta["limits"] != {t["id"]: list(limits(t)) for t in tasks}
+        or spec["max_requests"]
+        != sum(
+            len(cases[name]["turns"]) * limits(cases[name])[1] for name, _, _ in order
+        )
+    ):
+        raise ValueError("changed registration")
+    verify_stage_files(meta, registered.parent)
+    spec["registration"] = match_registration(meta, registered)
+    layout = {
+        "lanes": lanes,
+        "registration": spec["registration"],
+        "runner": sha(Path(__file__)),
+        "schedule": sha(Path(__file__).with_name("parallel_schedule.py")),
+    }
+    if not options.live:
+        print(json.dumps(layout, indent=2))
+        return
+    if sys.platform != "darwin" or json.loads(options.live.read_text()) != layout:
+        raise ValueError("unexpected host or task assignment")
+    root.mkdir()
+    for n in settings:
+        config = f"config-{n}.yaml"
+        shutil.copyfile(registered.parent / config, root / config)
+    spec["started"] = wall
+    save(root / "plan.json", meta)
+    save(root / "parallel.json", layout)
+    stopped = threading.Event()
+
+    def run_lane(positions):
+        guard = Worker(campaign)
+        seen = set()
+        try:
+            for i in positions:
+                if stopped.is_set():
+                    return
+                verify_stage_files(meta, root)
+                name, rep, client = order[i]
+                task = cases[name]
+                seconds, requests, _ = limits(task)
+                campaign.admit(seconds, len(task["turns"]), 3 - i % 3)
+                output = root / f"{name}-{rep}-{client}"
+                record = {
+                    "position": i,
+                    "order": order[i],
+                    "start_ns": time.monotonic_ns(),
+                    "wall": time.time(),
+                    "load": os.getloadavg(),
+                    "disk_free": shutil.disk_usage(root).free,
+                }
+                result = exercises.attempt(
+                    task,
+                    options.holdout,
+                    output,
+                    settings[requests],
+                    client,
+                    root / f"config-{requests}.yaml",
+                    campaign=guard,
+                )
+                record.update(end_ns=time.monotonic_ns(), load_end=os.getloadavg())
+                save(output / "window.json", record)
+                result["usage"] = tally(
+                    output / "meter", len(result["turns"]), campaign.model, seen
+                )
+                save(output / "result.json", result)
+                if result["usage"]["issues"]:
+                    raise Stop("incomplete usage")
+                print(name, rep, client, result["status"], flush=True)
+        except BaseException:
+            stopped.set()
+            raise
+
+    try:
+        with ThreadPoolExecutor(max_workers=len(lanes)) as pool:
+            list(pool.map(run_lane, lanes))
+    except BaseException:
+        save(
+            root / "parallel-stop.json",
+            {
+                "planned": len(order),
+                "finished": [
+                    i
+                    for i, (n, r, c) in enumerate(order)
+                    if (root / f"{n}-{r}-{c}" / "window.json").exists()
+                ],
+            },
+        )
+        raise
+    finally:
+        if campaign.ledger.exists():
+            shutil.copyfile(campaign.ledger, root / "ledger.jsonl")
+    from exercise_receipts import collect
+
+    report = collect(root, options.holdout, registered)
+    if not report["metering_complete"]:
+        raise Stop("unreconciled campaign")
+    save(root / "reconciled.json", report)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    for arg in ("output", "registered", "stage_a", "settings"):
+        parser.add_argument(arg, type=Path)
+    parser.add_argument("--holdout", type=Path)
+    parser.add_argument(
+        "--live", type=Path, help="previously generated task assignment"
+    )
+    execute(parser.parse_args())
