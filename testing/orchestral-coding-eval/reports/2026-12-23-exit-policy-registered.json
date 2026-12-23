@@ -1,0 +1,483 @@
+{
+  "scope": "Command launch argument comparison. Separate development catalog excluded from A/B/C/D.",
+  "primary": "estimated cost per successful repair, Orch / baseline over all four tasks including failed costs",
+  "diagnostic": "requests proposing only process waits and launches that return with a running process",
+  "review": "verify actual evidence and assertions independently before task credit",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    165,
+    12,
+    2048
+  ],
+  "wall_seconds": 14400,
+  "usd_cap": 2,
+  "max_requests": 960,
+  "turns": 80,
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "tasks": [
+    "patch-final-newline",
+    "connector-list-bound",
+    "context-history-priority",
+    "openai-history-link"
+  ],
+  "suite": "ecb80ef7e576dcdab73042810a9773fa220f9dc598c4b62b5d59d3867efd27f5",
+  "catalog": "63b2525a78a39860daab983b50394e583c0969435cac220097b545191870ee25",
+  "runner": "3f06df605efd67068d95fa8782e2a2634c250b9aadbecfe5da3bac20e388c175",
+  "native": {
+    "native.py": "fa3eba12cd396e78a47d77e51a9ed7847b24d605640d813b0e25bbc0c71cca6b",
+    "meter.py": "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "driver": "5060953568a86f9687280de30cc6112144738ccd567f7a67b573132e6b75115d",
+  "python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "clients": {
+    "baseline": {
+      "sha256": "4f2b0ed150c90b8972d46189277f12db053d068c49ea6c82d3df361af5986c6f",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "orch": {
+      "sha256": "89528abf1c4283ad1a009cdc169c3ce7716248c0dcfaa6766d60052758987f1d",
+      "version": "orchestral 0.5.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "order": [
+    [
+      "patch-final-newline",
+      1,
+      "baseline"
+    ],
+    [
+      "patch-final-newline",
+      1,
+      "pi"
+    ],
+    [
+      "patch-final-newline",
+      1,
+      "orch"
+    ],
+    [
+      "patch-final-newline",
+      1,
+      "opencode"
+    ],
+    [
+      "patch-final-newline",
+      2,
+      "pi"
+    ],
+    [
+      "patch-final-newline",
+      2,
+      "orch"
+    ],
+    [
+      "patch-final-newline",
+      2,
+      "opencode"
+    ],
+    [
+      "patch-final-newline",
+      2,
+      "baseline"
+    ],
+    [
+      "patch-final-newline",
+      3,
+      "orch"
+    ],
+    [
+      "patch-final-newline",
+      3,
+      "opencode"
+    ],
+    [
+      "patch-final-newline",
+      3,
+      "baseline"
+    ],
+    [
+      "patch-final-newline",
+      3,
+      "pi"
+    ],
+    [
+      "patch-final-newline",
+      4,
+      "opencode"
+    ],
+    [
+      "patch-final-newline",
+      4,
+      "baseline"
+    ],
+    [
+      "patch-final-newline",
+      4,
+      "pi"
+    ],
+    [
+      "patch-final-newline",
+      4,
+      "orch"
+    ],
+    [
+      "patch-final-newline",
+      5,
+      "baseline"
+    ],
+    [
+      "patch-final-newline",
+      5,
+      "pi"
+    ],
+    [
+      "patch-final-newline",
+      5,
+      "orch"
+    ],
+    [
+      "patch-final-newline",
+      5,
+      "opencode"
+    ],
+    [
+      "connector-list-bound",
+      1,
+      "pi"
+    ],
+    [
+      "connector-list-bound",
+      1,
+      "orch"
+    ],
+    [
+      "connector-list-bound",
+      1,
+      "opencode"
+    ],
+    [
+      "connector-list-bound",
+      1,
+      "baseline"
+    ],
+    [
+      "connector-list-bound",
+      2,
+      "orch"
+    ],
+    [
+      "connector-list-bound",
+      2,
+      "opencode"
+    ],
+    [
+      "connector-list-bound",
+      2,
+      "baseline"
+    ],
+    [
+      "connector-list-bound",
+      2,
+      "pi"
+    ],
+    [
+      "connector-list-bound",
+      3,
+      "opencode"
+    ],
+    [
+      "connector-list-bound",
+      3,
+      "baseline"
+    ],
+    [
+      "connector-list-bound",
+      3,
+      "pi"
+    ],
+    [
+      "connector-list-bound",
+      3,
+      "orch"
+    ],
+    [
+      "connector-list-bound",
+      4,
+      "baseline"
+    ],
+    [
+      "connector-list-bound",
+      4,
+      "pi"
+    ],
+    [
+      "connector-list-bound",
+      4,
+      "orch"
+    ],
+    [
+      "connector-list-bound",
+      4,
+      "opencode"
+    ],
+    [
+      "connector-list-bound",
+      5,
+      "pi"
+    ],
+    [
+      "connector-list-bound",
+      5,
+      "orch"
+    ],
+    [
+      "connector-list-bound",
+      5,
+      "opencode"
+    ],
+    [
+      "connector-list-bound",
+      5,
+      "baseline"
+    ],
+    [
+      "context-history-priority",
+      1,
+      "orch"
+    ],
+    [
+      "context-history-priority",
+      1,
+      "opencode"
+    ],
+    [
+      "context-history-priority",
+      1,
+      "baseline"
+    ],
+    [
+      "context-history-priority",
+      1,
+      "pi"
+    ],
+    [
+      "context-history-priority",
+      2,
+      "opencode"
+    ],
+    [
+      "context-history-priority",
+      2,
+      "baseline"
+    ],
+    [
+      "context-history-priority",
+      2,
+      "pi"
+    ],
+    [
+      "context-history-priority",
+      2,
+      "orch"
+    ],
+    [
+      "context-history-priority",
+      3,
+      "baseline"
+    ],
+    [
+      "context-history-priority",
+      3,
+      "pi"
+    ],
+    [
+      "context-history-priority",
+      3,
+      "orch"
+    ],
+    [
+      "context-history-priority",
+      3,
+      "opencode"
+    ],
+    [
+      "context-history-priority",
+      4,
+      "pi"
+    ],
+    [
+      "context-history-priority",
+      4,
+      "orch"
+    ],
+    [
+      "context-history-priority",
+      4,
+      "opencode"
+    ],
+    [
+      "context-history-priority",
+      4,
+      "baseline"
+    ],
+    [
+      "context-history-priority",
+      5,
+      "orch"
+    ],
+    [
+      "context-history-priority",
+      5,
+      "opencode"
+    ],
+    [
+      "context-history-priority",
+      5,
+      "baseline"
+    ],
+    [
+      "context-history-priority",
+      5,
+      "pi"
+    ],
+    [
+      "openai-history-link",
+      1,
+      "opencode"
+    ],
+    [
+      "openai-history-link",
+      1,
+      "baseline"
+    ],
+    [
+      "openai-history-link",
+      1,
+      "pi"
+    ],
+    [
+      "openai-history-link",
+      1,
+      "orch"
+    ],
+    [
+      "openai-history-link",
+      2,
+      "baseline"
+    ],
+    [
+      "openai-history-link",
+      2,
+      "pi"
+    ],
+    [
+      "openai-history-link",
+      2,
+      "orch"
+    ],
+    [
+      "openai-history-link",
+      2,
+      "opencode"
+    ],
+    [
+      "openai-history-link",
+      3,
+      "pi"
+    ],
+    [
+      "openai-history-link",
+      3,
+      "orch"
+    ],
+    [
+      "openai-history-link",
+      3,
+      "opencode"
+    ],
+    [
+      "openai-history-link",
+      3,
+      "baseline"
+    ],
+    [
+      "openai-history-link",
+      4,
+      "orch"
+    ],
+    [
+      "openai-history-link",
+      4,
+      "opencode"
+    ],
+    [
+      "openai-history-link",
+      4,
+      "baseline"
+    ],
+    [
+      "openai-history-link",
+      4,
+      "pi"
+    ],
+    [
+      "openai-history-link",
+      5,
+      "opencode"
+    ],
+    [
+      "openai-history-link",
+      5,
+      "baseline"
+    ],
+    [
+      "openai-history-link",
+      5,
+      "pi"
+    ],
+    [
+      "openai-history-link",
+      5,
+      "orch"
+    ]
+  ],
+  "settings": {
+    "baseline": "41e281c7e87e3856215b93ce28000b936353d001c4557b875fecdc1dc4716387",
+    "pi": "7f8619e14b721db08c78c239bb3b85bdb9f8f8e91d77ae1c44e7f79e4e2620d8",
+    "orch": "7f8619e14b721db08c78c239bb3b85bdb9f8f8e91d77ae1c44e7f79e4e2620d8",
+    "opencode": "7f8619e14b721db08c78c239bb3b85bdb9f8f8e91d77ae1c44e7f79e4e2620d8"
+  },
+  "original": "patch-final-newline",
+  "transfer": [
+    "connector-list-bound",
+    "context-history-priority",
+    "openai-history-link"
+  ],
+  "cost_ratio_max": 0.9,
+  "p50_ratio_max": 1.05,
+  "guard": "No decrease in successes or verification coverage. No new same-cause failure. Report intervals and transfer cases separately. Insufficient timing pairs cannot close the gap.",
+  "base_source": "2b4ec8c",
+  "baseline_change": "Reverse 66f8519 only, identical source path, toolchain and build options",
+  "repetitions": 5,
+  "bootstrap": {
+    "draws": 10000,
+    "unit": "task",
+    "seed": 20261223
+  },
+  "controls": "Preserve interactive and explicit background waits in offline replay. Require 5/5 on original and no new polling exhaustion on transfer."
+}

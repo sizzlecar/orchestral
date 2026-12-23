@@ -74,6 +74,43 @@ class ACampaignTest(unittest.TestCase):
             self.assertEqual((len(plan["order"]), plan["max_requests"]), (80, 960))
             self.assertEqual(len(set(map(tuple, plan["order"]))), 80)
 
+    def test_exit_comparison_requires_original_and_three_separate_transfer_faults(self):
+        alternate = a_campaign.HERE.parent / "development/exit-policy.json"
+        self.assertEqual(sha(alternate), a_campaign.EXIT_CATALOG)
+        with self.assertRaisesRegex(ValueError, "wrong catalog"):
+            design(self.runner, self.current, self.old, exit_policy=True)
+        previous = {
+            t["id"]: t
+            for catalog in [
+                a_campaign.CATALOG,
+                alternate.with_name("search-locations.json"),
+            ]
+            for t in json.loads(catalog.read_text())["tasks"]
+        }
+        tasks = json.loads(alternate.read_text())["tasks"]
+        self.assertEqual(tasks[0], previous["patch-final-newline"])
+        self.assertTrue({t["id"] for t in tasks[1:]}.isdisjoint(previous))
+        self.assertEqual(len({t["checks"][0]["package"] for t in tasks[1:]}), 3)
+        with (
+            patch.object(a_campaign, "CATALOG", alternate),
+            patch.object(a_campaign, "SUITE", a_campaign.SUITES[sha(alternate)]),
+        ):
+            for extra in ({"launch": True}, {"locations": True}):
+                with self.assertRaises(ValueError):
+                    design(
+                        self.runner, self.current, self.old, exit_policy=True, **extra
+                    )
+            with self.assertRaises(ValueError):
+                design(self.runner, self.current, None, exit_policy=True)
+            with self.assertRaises(ValueError):
+                design(self.runner, self.current, None)
+            plan = design(self.runner, self.current, self.old, exit_policy=True)
+            self.assertEqual(plan["transfer"], [t["id"] for t in tasks[1:]])
+            self.assertEqual(
+                (len(set(map(tuple, plan["order"]))), plan["max_requests"]), (80, 960)
+            )
+            self.assertEqual(plan["cost_ratio_max"], 0.9)
+
     def test_no_calls_after_drift_or_on_reusing_a_ledger(self):
         plan = design(self.runner, self.current, self.old)
         live = self.root / "registration"

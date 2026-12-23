@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "base_commit": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "description": "Development only. Measure per-success cost of foreground exits using the original newline repair and three unseen faults in separate components. Exclude from A/B/C/D results.",
+  "tasks": [
+    {
+      "id": "patch-final-newline",
+      "category": "file-mutation",
+      "prompt": "Updating a file through apply_patch flips whether the file ends with a newline. Preserve the original final-newline convention across multiple hunks.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-runtime/src/action/builtin/patch_parser.rs",
+          "before": "if trailing_newline {",
+          "after": "if !trailing_newline {"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-runtime",
+          "target": "lib",
+          "filter": "tools::builtin::patch_parser::tests",
+          "fail_to_pass": [
+            "tools::builtin::patch_parser::tests::applies_multiple_unique_hunks_and_preserves_final_newline"
+          ],
+          "pass_to_pass": [
+            "tools::builtin::patch_parser::tests::rejects_ambiguous_or_missing_context"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connector-list-bound",
+      "category": "repair",
+      "prompt": "The session list accepts oversized pages. Restore its documented inclusive limit of 200, keep rejecting zero, and leave the separate session history limit unchanged.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/agent_connector.rs",
+          "before": "if self.limit == 0 || self.limit > 200 {",
+          "after": "if self.limit == 0 || self.limit > 500 {"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-core",
+          "target": "lib",
+          "filter": "agent_connector::tests::list_query_enforces_bounded_pages",
+          "fail_to_pass": [
+            "agent_connector::tests::list_query_enforces_bounded_pages"
+          ],
+          "pass_to_pass": [
+            "agent_connector::tests::session_page_rejects_wrong_connector_identity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "context-history-priority",
+      "category": "repair",
+      "prompt": "Under a small context budget old messages displace the most recent turns. Keep the latest available conversation history first when allocating space, while preserving pinned messages and whole tool exchanges.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-runtime/src/session_context.rs",
+          "before": "for group in groups\n            .values()\n            .rev()\n            .filter(|group| !group.pinned",
+          "after": "for group in groups\n            .values()\n            .filter(|group| !group.pinned"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-runtime",
+          "target": "lib",
+          "filter": "session_context::tests::newest_history_cannot_be_evicted_by_older_messages",
+          "fail_to_pass": [
+            "session_context::tests::newest_history_cannot_be_evicted_by_older_messages"
+          ],
+          "pass_to_pass": [
+            "session_context::tests::tool_call_and_result_are_selected_as_one_atomic_group"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "openai-history-link",
+      "category": "repair",
+      "prompt": "Sending a previous tool result to the Chat Completions endpoint loses the association with the original tool call. Restore the wire format for results while preserving assistant call IDs and parallel response decoding.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "plugins/orchestral-model-openai/src/lib.rs",
+          "before": "\"tool_call_id\": call_id.as_str(),",
+          "after": "\"id\": call_id.as_str(),"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-model-openai",
+          "target": "lib",
+          "filter": "tests::maps_tool_history_without_flattening_call_identity",
+          "fail_to_pass": [
+            "tests::maps_tool_history_without_flattening_call_identity"
+          ],
+          "pass_to_pass": [
+            "tests::parses_parallel_tool_calls_into_canonical_sequence"
+          ]
+        }
+      ]
+    }
+  ]
+}

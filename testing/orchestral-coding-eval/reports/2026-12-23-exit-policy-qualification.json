@@ -1,0 +1,237 @@
+{
+  "schema_version": 2,
+  "mode": "validation",
+  "base_commit": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "suite_digest": "ecb80ef7e576dcdab73042810a9773fa220f9dc598c4b62b5d59d3867efd27f5",
+  "agent": null,
+  "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+  "execution": {
+    "agent_timeout_secs_per_turn": 300,
+    "cargo_config_digest": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "client_order": [],
+    "metered_stage_seconds": null,
+    "orchestral_config_digest": "6efb3c7fff8e16cb102427398c4b7d3e9e94fb9755af0534b0d062f855eff7db",
+    "repetitions": 0,
+    "runner_binary_digest": "3f06df605efd67068d95fa8782e2a2634c250b9aadbecfe5da3bac20e388c175",
+    "tasks": [
+      "patch-final-newline",
+      "connector-list-bound",
+      "context-history-priority",
+      "openai-history-link"
+    ],
+    "verification_timeout_secs_per_command": 600,
+    "warm_dependencies": false
+  },
+  "planned_attempts": 0,
+  "attempts": [],
+  "validations": [
+    {
+      "reference": {
+        "assertion_failure": false,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "tools::builtin::patch_parser::tests::applies_multiple_unique_hunks_and_preserves_final_newline"
+            ],
+            "failed_tests": [],
+            "missing_tests": [],
+            "pass_to_pass": [
+              "tools::builtin::patch_parser::tests::rejects_ambiguous_or_missing_context"
+            ],
+            "process": {
+              "elapsed_ms": 23875,
+              "exit_code": 0,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": true
+      },
+      "regression": {
+        "assertion_failure": true,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "tools::builtin::patch_parser::tests::applies_multiple_unique_hunks_and_preserves_final_newline"
+            ],
+            "failed_tests": [
+              "tools::builtin::patch_parser::tests::applies_multiple_unique_hunks_and_preserves_final_newline"
+            ],
+            "missing_tests": [
+              "tools::builtin::patch_parser::tests::applies_multiple_unique_hunks_and_preserves_final_newline"
+            ],
+            "pass_to_pass": [
+              "tools::builtin::patch_parser::tests::rejects_ambiguous_or_missing_context"
+            ],
+            "process": {
+              "elapsed_ms": 20813,
+              "exit_code": 101,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": false
+      },
+      "task": "patch-final-newline",
+      "valid": true
+    },
+    {
+      "reference": {
+        "assertion_failure": false,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "agent_connector::tests::list_query_enforces_bounded_pages"
+            ],
+            "failed_tests": [],
+            "missing_tests": [],
+            "pass_to_pass": [
+              "agent_connector::tests::session_page_rejects_wrong_connector_identity"
+            ],
+            "process": {
+              "elapsed_ms": 9434,
+              "exit_code": 0,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": true
+      },
+      "regression": {
+        "assertion_failure": true,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "agent_connector::tests::list_query_enforces_bounded_pages"
+            ],
+            "failed_tests": [
+              "agent_connector::tests::list_query_enforces_bounded_pages"
+            ],
+            "missing_tests": [
+              "agent_connector::tests::list_query_enforces_bounded_pages"
+            ],
+            "pass_to_pass": [
+              "agent_connector::tests::session_page_rejects_wrong_connector_identity"
+            ],
+            "process": {
+              "elapsed_ms": 9718,
+              "exit_code": 101,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": false
+      },
+      "task": "connector-list-bound",
+      "valid": true
+    },
+    {
+      "reference": {
+        "assertion_failure": false,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "session_context::tests::newest_history_cannot_be_evicted_by_older_messages"
+            ],
+            "failed_tests": [],
+            "missing_tests": [],
+            "pass_to_pass": [
+              "session_context::tests::tool_call_and_result_are_selected_as_one_atomic_group"
+            ],
+            "process": {
+              "elapsed_ms": 30246,
+              "exit_code": 0,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": true
+      },
+      "regression": {
+        "assertion_failure": true,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "session_context::tests::newest_history_cannot_be_evicted_by_older_messages"
+            ],
+            "failed_tests": [
+              "session_context::tests::newest_history_cannot_be_evicted_by_older_messages"
+            ],
+            "missing_tests": [
+              "session_context::tests::newest_history_cannot_be_evicted_by_older_messages"
+            ],
+            "pass_to_pass": [
+              "session_context::tests::tool_call_and_result_are_selected_as_one_atomic_group"
+            ],
+            "process": {
+              "elapsed_ms": 25013,
+              "exit_code": 101,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": false
+      },
+      "task": "context-history-priority",
+      "valid": true
+    },
+    {
+      "reference": {
+        "assertion_failure": false,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "tests::maps_tool_history_without_flattening_call_identity"
+            ],
+            "failed_tests": [],
+            "missing_tests": [],
+            "pass_to_pass": [
+              "tests::parses_parallel_tool_calls_into_canonical_sequence"
+            ],
+            "process": {
+              "elapsed_ms": 14916,
+              "exit_code": 0,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": true
+      },
+      "regression": {
+        "assertion_failure": true,
+        "commands": [
+          {
+            "fail_to_pass": [
+              "tests::maps_tool_history_without_flattening_call_identity"
+            ],
+            "failed_tests": [
+              "tests::maps_tool_history_without_flattening_call_identity"
+            ],
+            "missing_tests": [
+              "tests::maps_tool_history_without_flattening_call_identity"
+            ],
+            "pass_to_pass": [
+              "tests::parses_parallel_tool_calls_into_canonical_sequence"
+            ],
+            "process": {
+              "elapsed_ms": 14727,
+              "exit_code": 101,
+              "output_limit": false,
+              "timed_out": false
+            }
+          }
+        ],
+        "passed": false
+      },
+      "task": "openai-history-link",
+      "valid": true
+    }
+  ]
+}

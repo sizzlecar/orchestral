@@ -34,12 +34,20 @@ LOCATION_TASKS = (
     "instruction-default-discovery",
     "instructions-empty-override",
 )
+EXIT_TASKS = (
+    "patch-final-newline",
+    "connector-list-bound",
+    "context-history-priority",
+    "openai-history-link",
+)
+EXIT_CATALOG = "63b2525a78a39860daab983b50394e583c0969435cac220097b545191870ee25"
 LOCATION_CATALOG = "501396a127b455fb9a2df0016088490b0ead4ecf999064daf5640e16aae475d7"
 STAGE_CATALOG = "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e"
 CATALOG = HERE.parent / "tasks.json"
 # The development copy has a separate compiled runner, catalog and receipts.
 # All judges consume the copy's own tasks.json, including the inspection flags.
 SUITES = {
+    EXIT_CATALOG: "ecb80ef7e576dcdab73042810a9773fa220f9dc598c4b62b5d59d3867efd27f5",
     STAGE_CATALOG: "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
     LOCATION_CATALOG: "76e46306799b350bd72698035705d99bd9745ff7c8aaff5fdc47a321d9172375",
 }
@@ -100,8 +108,20 @@ def settings(current, baseline):
     return cap, hours * 3600, paths
 
 
-def design(runner, current, baseline, *, launch=False, locations=False):
-    expected = LOCATION_CATALOG if locations else STAGE_CATALOG
+def design(
+    runner, current, baseline, *, launch=False, locations=False, exit_policy=False
+):
+    if exit_policy and (launch or locations or not baseline):
+        raise ValueError(
+            "command exit comparison requires a separate development rotation"
+        )
+    expected = (
+        EXIT_CATALOG
+        if exit_policy
+        else LOCATION_CATALOG
+        if locations
+        else STAGE_CATALOG
+    )
     if sha(CATALOG) != expected or SUITE != SUITES[expected]:
         raise ValueError("wrong catalog for this study")
     if locations and (launch or not baseline):
@@ -118,7 +138,12 @@ def design(runner, current, baseline, *, launch=False, locations=False):
         if sha(Path(opts["tools"][name])) != clients[arm]["sha256"]:
             raise ValueError("client binary changed")
     suite = json.loads(CATALOG.read_text())
-    panel = LOCATION_TASKS if locations else LAUNCH_TASKS if launch else WAIT_TASKS
+    if exit_policy:
+        panel = EXIT_TASKS
+    elif locations:
+        panel = LOCATION_TASKS
+    else:
+        panel = LAUNCH_TASKS if launch else WAIT_TASKS
     tasks = [t for t in suite["tasks"] if not baseline or t["id"] in panel]
     names = [t["id"] for t in tasks]
     if (baseline and tuple(names) != panel) or (not baseline and len(tasks) != 20):
@@ -155,7 +180,7 @@ def design(runner, current, baseline, *, launch=False, locations=False):
         "order": rotation(names, arms),
         "settings": {arm: sha(path) for arm, path in paths.items()},
     }
-    if launch:
+    if launch or exit_policy:
         plan.update(
             scope="foreground launch development rotation",
             original="patch-final-newline",
@@ -165,6 +190,15 @@ def design(runner, current, baseline, *, launch=False, locations=False):
             p50_ratio_max=1.05,
             guard="No decrease in successes or verification coverage. No new same-cause failure. Report intervals and transfer cases separately. Insufficient timing pairs cannot close the gap.",
             diagnostic="requests proposing only process waits and launches that return with a running process",
+        )
+    if exit_policy:
+        plan.update(
+            scope="Command launch argument comparison. Separate development catalog excluded from A/B/C/D.",
+            base_source="2b4ec8c",
+            baseline_change="Reverse 66f8519 only, identical source path, toolchain and build options",
+            repetitions=REPEATS,
+            bootstrap={"draws": 10000, "unit": "task", "seed": 20261223},
+            controls="Preserve interactive and explicit background waits in offline replay. Require 5/5 on original and no new polling exhaustion on transfer.",
         )
     if locations:
         plan.update(
@@ -186,6 +220,7 @@ def run(args):
         args.baseline,
         launch=args.launch,
         locations=getattr(args, "locations", False),
+        exit_policy=getattr(args, "exit_policy", False),
     )
     if not args.live:
         print(json.dumps(plan, indent=2))
@@ -250,6 +285,11 @@ if __name__ == "__main__":
     for name in ["runner", "settings"]:
         ap.add_argument(name, type=lambda s: Path(s).resolve(strict=True))
     ap.add_argument("--baseline", type=lambda s: Path(s).resolve(strict=True))
+    ap.add_argument(
+        "--exit-policy",
+        action="store_true",
+        help="Use only in the isolated command launch catalog copy",
+    )
     ap.add_argument(
         "--locations",
         action="store_true",
