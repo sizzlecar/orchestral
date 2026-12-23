@@ -730,6 +730,94 @@ async fn text_search_locates_nearby_test_declarations_without_expanding_line_con
 }
 
 #[tokio::test]
+async fn text_search_preserves_pattern_whitespace_and_exact_spans() {
+    let workspace = temp_workspace("search-spacing");
+    fs::write(workspace.join("values"), "tagged\n标签 tag \n\t\tvalue\n").unwrap();
+    let policy = bounds(&workspace, 64 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_text_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+
+    for (id, pattern, literal, line, start, end) in [
+        ("literal", " tag ", true, 2, 6, 11),
+        ("regex", " t.g ", false, 2, 6, 11),
+        ("indent", "\t\t", true, 3, 0, 2),
+    ] {
+        let result = completed(
+            invoke(
+                &runtime,
+                policy.clone(),
+                id,
+                "orchestral/text_search/v1",
+                json!({"pattern": pattern, "literal": literal}),
+            )
+            .await,
+        );
+        assert_eq!(result["count"], 1, "{id}");
+        let hit = &result["matches"][0];
+        assert_eq!(hit["line_number"], line);
+        assert_eq!(hit["match_start_byte"], start);
+        assert_eq!(hit["match_end_byte"], end);
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
+async fn file_and_text_search_preserve_glob_whitespace() {
+    let workspace = temp_workspace("search-glob");
+    for name in [" visible.txt", "visible.txt"] {
+        fs::write(workspace.join(name), "visible\n").unwrap();
+    }
+    let policy = bounds(&workspace, 64 * 1024);
+    let runtime = new_runtime(policy.clone());
+    let restriction = ToolRestriction {
+        bounds: policy.clone(),
+    };
+    runtime
+        .register(
+            guarded_file_search_descriptor(restriction.clone()),
+            Arc::new(GuardedFileSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    runtime
+        .register(
+            guarded_text_search_descriptor(restriction),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    let files = completed(
+        invoke(
+            &runtime,
+            policy.clone(),
+            "filename",
+            "orchestral/file_search/v1",
+            json!({"pattern": " *.txt"}),
+        )
+        .await,
+    );
+    assert_eq!(files["matches"], json!([" visible.txt"]));
+    let text = completed(
+        invoke(
+            &runtime,
+            policy,
+            "include",
+            "orchestral/text_search/v1",
+            json!({"pattern": "visible", "include": " *.txt"}),
+        )
+        .await,
+    );
+    assert_eq!(text["count"], 1);
+    assert_eq!(text["matches"][0]["path"], " visible.txt");
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn text_search_supports_regex_literal_filters_context_and_binary_accounting() {
     let workspace = temp_workspace("text-search");
     fs::create_dir_all(workspace.join("src")).unwrap();
@@ -859,9 +947,9 @@ async fn text_search_supports_regex_literal_filters_context_and_binary_accountin
     assert!(matches!(
         invalid,
         GuardedToolResult::Outcome {
-            outcome: ToolOutcome::Rejected { ref code, .. },
+            outcome: ToolOutcome::Rejected { ref code, ref message, .. },
             ..
-        } if code == "text_search_pattern_invalid"
+        } if code == "text_search_pattern_invalid" && message.contains("literal=true")
     ));
 
     let with_binary = completed(
