@@ -37,6 +37,35 @@ async fn batch_edits_match_original_bytes_and_commit_one_file_in_any_order() {
 }
 
 #[tokio::test]
+async fn ambiguity_reports_original_character_positions_without_copying_source() {
+    for (source, old, locations) in [
+        ("private\r\n猫ééé\r\n", "éé", "2:2 and 2:3"),
+        ("private\n_a\na\na", "a", "1:5 and 2:2"),
+        ("private\n=>\nend\n=>\nend", "=>\nend", "2:1 and 4:1"),
+    ] {
+        let workspace = Workspace::new();
+        let policy = bounds(&[&workspace.0], ApprovalPolicy::NotRequired);
+        let runtime = runtime(&workspace, &[], &policy);
+        std::fs::write(workspace.file(), source).unwrap();
+        let result = invoke(
+            &runtime,
+            &policy,
+            "ambiguous",
+            batch(&[("private", "short\nextra"), (old, "new")]),
+        )
+        .await;
+        assert!(
+            matches!(&result, GuardedToolResult::Outcome {
+            outcome: ToolOutcome::Rejected { code, message }, ..
+        } if code == "file_edit_ambiguous" && message.starts_with("edits[1]:")
+            && message.contains(locations) && !message.contains("private")),
+            "{result:?}"
+        );
+        assert_eq!(std::fs::read(workspace.file()).unwrap(), source.as_bytes());
+    }
+}
+
+#[tokio::test]
 async fn a_later_invalid_match_never_commits_an_earlier_edit() {
     let workspace = Workspace::new();
     let policy = bounds(&[&workspace.0], ApprovalPolicy::NotRequired);

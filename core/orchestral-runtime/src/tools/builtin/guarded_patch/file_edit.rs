@@ -308,10 +308,22 @@ fn unique_match(original: &str, old_text: &str) -> Result<usize, MutationError> 
             .next()
             .expect("validated non-empty old_text")
             .len_utf8();
-    if original[next..].contains(old_text) {
+    if let Some(offset) = original[next..].find(old_text) {
+        let position = |byte: usize| {
+            let prefix = &original[..byte];
+            let line = prefix.bytes().filter(|b| *b == b'\n').count() + 1;
+            let last_line = prefix.rsplit_once('\n').map_or(prefix, |(_, tail)| tail);
+            let column = last_line.chars().count() + 1;
+            format!("{line}:{column}")
+        };
         return Err(MutationError::rejected(
             "file_edit_ambiguous",
-            "old_text occurs more than once; include more unchanged context",
+            format!(
+                "old_text occurs more than once, first at {} and {} (original line:column, \
+                 1-based Unicode characters). No files changed. Include more unchanged context.",
+                position(start),
+                position(next + offset)
+            ),
         ));
     }
     Ok(start)
