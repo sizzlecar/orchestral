@@ -92,24 +92,31 @@ impl ProjectInstructionSource for FileProjectInstructionSource {
                         "instruction source must be a regular file",
                     ));
                 }
-                let mut bytes = Vec::new();
-                file.take(remaining + 1)
-                    .read_to_end(&mut bytes)
-                    .map_err(|error| file_error(&path, error))?;
-                if bytes.len() as u64 > remaining {
-                    return Err(file_error(
+                let oversized = || {
+                    file_error(
                         &path,
                         format!(
                             "project instructions exceed agent.project_instructions.max_bytes ({})",
                             self.config.max_bytes
                         ),
-                    ));
+                    )
+                };
+                // Bound each candidate before testing for whitespace. Only a
+                // selected document spends the shared instruction budget.
+                let mut bytes = Vec::new();
+                file.take(self.config.max_bytes + 1)
+                    .read_to_end(&mut bytes)
+                    .map_err(|error| file_error(&path, error))?;
+                if bytes.len() as u64 > self.config.max_bytes {
+                    return Err(oversized());
                 }
                 let content = String::from_utf8(bytes).map_err(|error| file_error(&path, error))?;
                 if content.trim().is_empty() {
                     continue;
                 }
-                remaining -= content.len() as u64;
+                remaining = remaining
+                    .checked_sub(content.len() as u64)
+                    .ok_or_else(oversized)?;
                 documents.push(ProjectInstruction {
                     source: path_text(&path)?,
                     scope: path_text(&directory)?,

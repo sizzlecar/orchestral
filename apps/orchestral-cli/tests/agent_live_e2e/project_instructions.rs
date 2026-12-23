@@ -255,6 +255,37 @@ fn cli_allows_disabling_automatic_instructions_and_configuring_fallback_names() 
 }
 
 #[test]
+fn cli_includes_nested_fallback_at_the_exact_project_byte_limit() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("project-rules-exact-limit");
+    workspace.disable_exec();
+    fs::create_dir(workspace.path(".git")).unwrap();
+    fs::create_dir(workspace.path("nested")).unwrap();
+    let ancestor = "Keep changes local.";
+    let local = "先验证";
+    fs::write(workspace.path("AGENTS.md"), ancestor).unwrap();
+    fs::write(workspace.path("nested/AGENTS.md"), " ".repeat(12)).unwrap();
+    fs::write(workspace.path("nested/CLAUDE.md"), local).unwrap();
+    workspace.rewrite_config(|config| {
+        config["agent"]["project_instructions"] =
+            serde_yaml::to_value(json!({"max_bytes": ancestor.len() + local.len()})).unwrap();
+    });
+    let (endpoint, server) = spawn_fixture_http_server(vec![Box::new(move |request| {
+        let text = model_request_text(&request.body);
+        assert!(text.find(ancestor).unwrap() < text.find(local).unwrap());
+        openai_text_response("both rules received")
+    })]);
+    workspace.configure_local_openai(&endpoint);
+    let mut command =
+        local_default_agent_command(&workspace, "nested", "Inspect the project.", true, true);
+    command.arg("-C").arg(workspace.path("nested"));
+    let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(output.stdout_text().trim(), "both rules received");
+    assert_eq!(server.join().unwrap().len(), 1);
+}
+
+#[test]
 fn cli_reports_oversized_instructions_before_dispatching_a_model() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("project-rules-limit");
