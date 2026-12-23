@@ -1,0 +1,1666 @@
+{
+  "amendment": "16b5290bb9bcded1f954389797c03fff4d2de437b0b68ea9424b39972ac20faa",
+  "collector": "da8f9d9d01f2e6b1e51f3926196b15df7c7fec0b762314dd5f3b072a6ee6e187",
+  "model_versions": [
+    "gpt-6-luna"
+  ],
+  "accounting": {
+    "admitted": {
+      "attempts": 300,
+      "requests": 2548,
+      "estimated_usd": 0.911168345
+    },
+    "excluded": {
+      "attempts": 3,
+      "requests": 25,
+      "estimated_usd": 0.00967788
+    },
+    "charged": {
+      "attempts": 303,
+      "requests": 2573,
+      "estimated_usd": 0.920846225
+    }
+  },
+  "followup": {
+    "orch": {
+      "attempts": 10,
+      "inspection_mutations": 0,
+      "second_turn": 10,
+      "both_in_first_request": 10,
+      "both_in_last_request": 10,
+      "second_turn_requests": 84,
+      "both_in_request": 84,
+      "with_tool_definitions": 84,
+      "both_with_tool_definitions": 84,
+      "no_definitions_or_calls": 0,
+      "current_seen": 84,
+      "checked_and_linked": 10
+    },
+    "pi": {
+      "attempts": 10,
+      "inspection_mutations": 0,
+      "second_turn": 10,
+      "both_in_first_request": 10,
+      "both_in_last_request": 10,
+      "second_turn_requests": 64,
+      "both_in_request": 64,
+      "with_tool_definitions": 64,
+      "both_with_tool_definitions": 64,
+      "no_definitions_or_calls": 0,
+      "current_seen": 64,
+      "checked_and_linked": 10
+    },
+    "opencode": {
+      "attempts": 10,
+      "inspection_mutations": 0,
+      "second_turn": 10,
+      "both_in_first_request": 10,
+      "both_in_last_request": 10,
+      "second_turn_requests": 102,
+      "both_in_request": 102,
+      "with_tool_definitions": 102,
+      "both_with_tool_definitions": 102,
+      "no_definitions_or_calls": 0,
+      "current_seen": 102,
+      "checked_and_linked": 9
+    }
+  },
+  "followup_collector": "f1219a345181ecb840ab52b07efb03d4b2b7d0839753e7cd62ceab722ec7071d",
+  "summary": {
+    "orch": {
+      "planned": 100,
+      "recorded": 100,
+      "missing": [],
+      "status": {
+        "passed": 97,
+        "verification_failed": 1,
+        "agent_error": 2
+      },
+      "automatic_passes": 97,
+      "patch_passed_delivery_failed": 2,
+      "per_task": {
+        "retry-backoff-cap": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "retry-error-classification": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "retry-invalid-configuration": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-path-validation": {
+          "recorded": 5,
+          "passes": 4,
+          "rates": {
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-worktree-boundary": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-non-git-scope": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-empty-override": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-overlap-dedup": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "editor-grapheme-backspace": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "editor-grapheme-forward": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "editor-line-local-delete": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "editor-display-column": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "history-draft-cursor": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "completion-match-ranking": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "transcript-reading-anchor": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "terminal-control-sanitization": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "restored-draft-extra-enter": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "approval-duplicate-submission": {
+          "recorded": 5,
+          "passes": 3,
+          "rates": {
+            "pass@1": 0.6,
+            "pass^3": 0.1,
+            "pass@3": 1.0
+          }
+        },
+        "patch-final-newline": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instruction-budget-contract": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        }
+      },
+      "automatic_rate": 0.97,
+      "timeouts": 0,
+      "within_budget": {
+        "0.25": 0.22,
+        "0.5": 0.76,
+        "1": 0.97
+      },
+      "usd": {
+        "total": 0.26481155500000003,
+        "per_attempt": 0.0026481155500000003,
+        "per_success": 0.0027300160309278354
+      },
+      "uncached": {
+        "total": 907038,
+        "per_attempt": 9070.38,
+        "per_success": 9350.907216494845
+      },
+      "meter": {
+        "cache_write": 904575,
+        "cached": 6430038,
+        "denied": 2,
+        "first_uncached": 8865,
+        "input": 7337076,
+        "later_uncached": 898173,
+        "output": 174386,
+        "proposed_tools": 1120,
+        "reasoning": 81679,
+        "requests": 821,
+        "uncached": 907038
+      },
+      "all_attempts_ms": {
+        "0.5": 60093,
+        "0.95": 105768
+      },
+      "rates": {
+        "pass@1": 0.97,
+        "pass^3": 0.925,
+        "pass@3": 1.0
+      },
+      "inspection_mutations": 0
+    },
+    "pi": {
+      "planned": 100,
+      "recorded": 100,
+      "missing": [],
+      "status": {
+        "passed": 100
+      },
+      "automatic_passes": 100,
+      "patch_passed_delivery_failed": 0,
+      "per_task": {
+        "retry-backoff-cap": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "retry-error-classification": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "retry-invalid-configuration": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-path-validation": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-worktree-boundary": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-non-git-scope": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-empty-override": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-overlap-dedup": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "editor-grapheme-backspace": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "editor-grapheme-forward": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "editor-line-local-delete": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "editor-display-column": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "history-draft-cursor": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "completion-match-ranking": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "transcript-reading-anchor": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "terminal-control-sanitization": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "restored-draft-extra-enter": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "approval-duplicate-submission": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "patch-final-newline": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instruction-budget-contract": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        }
+      },
+      "automatic_rate": 1.0,
+      "timeouts": 0,
+      "within_budget": {
+        "0.25": 0.3,
+        "0.5": 0.85,
+        "1": 1.0
+      },
+      "usd": {
+        "total": 0.21007796,
+        "per_attempt": 0.0021007796,
+        "per_success": 0.0021007796
+      },
+      "uncached": {
+        "total": 808018,
+        "per_attempt": 8080.18,
+        "per_success": 8080.18
+      },
+      "meter": {
+        "cache_write": 806026,
+        "cached": 4083001,
+        "denied": 0,
+        "first_uncached": 7515,
+        "input": 4891019,
+        "later_uncached": 800503,
+        "output": 136591,
+        "proposed_tools": 794,
+        "reasoning": 76083,
+        "requests": 664,
+        "uncached": 808018
+      },
+      "all_attempts_ms": {
+        "0.5": 52049,
+        "0.95": 106372
+      },
+      "rates": {
+        "pass@1": 1.0,
+        "pass^3": 1.0,
+        "pass@3": 1.0
+      },
+      "inspection_mutations": 0
+    },
+    "opencode": {
+      "planned": 100,
+      "recorded": 100,
+      "missing": [],
+      "status": {
+        "passed": 90,
+        "agent_error": 10
+      },
+      "automatic_passes": 90,
+      "patch_passed_delivery_failed": 10,
+      "per_task": {
+        "retry-backoff-cap": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "retry-error-classification": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "retry-invalid-configuration": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-path-validation": {
+          "recorded": 5,
+          "passes": 4,
+          "rates": {
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-worktree-boundary": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-non-git-scope": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-empty-override": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "instructions-overlap-dedup": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "editor-grapheme-backspace": {
+          "recorded": 5,
+          "passes": 4,
+          "rates": {
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0
+          }
+        },
+        "editor-grapheme-forward": {
+          "recorded": 5,
+          "passes": 4,
+          "rates": {
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0
+          }
+        },
+        "editor-line-local-delete": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "editor-display-column": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "history-draft-cursor": {
+          "recorded": 5,
+          "passes": 4,
+          "rates": {
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0
+          }
+        },
+        "completion-match-ranking": {
+          "recorded": 5,
+          "passes": 4,
+          "rates": {
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0
+          }
+        },
+        "transcript-reading-anchor": {
+          "recorded": 5,
+          "passes": 4,
+          "rates": {
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0
+          }
+        },
+        "terminal-control-sanitization": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "restored-draft-extra-enter": {
+          "recorded": 5,
+          "passes": 5,
+          "rates": {
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0
+          }
+        },
+        "approval-duplicate-submission": {
+          "recorded": 5,
+          "passes": 3,
+          "rates": {
+            "pass@1": 0.6,
+            "pass^3": 0.1,
+            "pass@3": 1.0
+          }
+        },
+        "patch-final-newline": {
+          "recorded": 5,
+          "passes": 4,
+          "rates": {
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0
+          }
+        },
+        "instruction-budget-contract": {
+          "recorded": 5,
+          "passes": 4,
+          "rates": {
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0
+          }
+        }
+      },
+      "automatic_rate": 0.9,
+      "timeouts": 0,
+      "within_budget": {
+        "0.25": 0.15,
+        "0.5": 0.65,
+        "1": 0.9
+      },
+      "usd": {
+        "total": 0.43627883,
+        "per_attempt": 0.0043627883,
+        "per_success": 0.004847542555555555
+      },
+      "uncached": {
+        "total": 1750039,
+        "per_attempt": 17500.39,
+        "per_success": 19444.87777777778
+      },
+      "meter": {
+        "cache_write": 1746850,
+        "cached": 10279368,
+        "denied": 10,
+        "first_uncached": 401762,
+        "input": 12029407,
+        "later_uncached": 1348277,
+        "output": 229620,
+        "proposed_tools": 1472,
+        "reasoning": 106163,
+        "requests": 1063,
+        "uncached": 1750039
+      },
+      "all_attempts_ms": {
+        "0.5": 73560,
+        "0.95": 121416
+      },
+      "rates": {
+        "pass@1": 0.9,
+        "pass^3": 0.7150000000000001,
+        "pass@3": 1.0
+      },
+      "inspection_mutations": 0
+    }
+  },
+  "registration": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd",
+  "scope": "Mechanical outcomes only. No content or release verdict. Success metrics are Orch minus peer, costs and latency are Orch divided by peer.",
+  "bootstrap": {
+    "unit": "source within stratum",
+    "seed": 20261223,
+    "draws": 10000,
+    "sources": 20
+  },
+  "arms": {
+    "orch": {
+      "tasks": {
+        "approval-duplicate-submission": {
+          "successes": 3,
+          "pass@1": 0.6,
+          "pass^3": 0.1,
+          "pass@3": 1.0,
+          "half": 0.4,
+          "usd": 0.02632656,
+          "uncached": 103012
+        },
+        "completion-match-ranking": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.6,
+          "usd": 0.013856585,
+          "uncached": 43930
+        },
+        "editor-display-column": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.4,
+          "usd": 0.01362007,
+          "uncached": 48800
+        },
+        "editor-grapheme-backspace": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00974044,
+          "uncached": 30636
+        },
+        "editor-grapheme-forward": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.009276785,
+          "uncached": 34279
+        },
+        "editor-line-local-delete": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.014124425,
+          "uncached": 53687
+        },
+        "history-draft-cursor": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.6,
+          "usd": 0.00935441,
+          "uncached": 39270
+        },
+        "instruction-budget-contract": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.02631563,
+          "uncached": 80185
+        },
+        "instructions-empty-override": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00859509,
+          "uncached": 29340
+        },
+        "instructions-non-git-scope": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.008361475,
+          "uncached": 24647
+        },
+        "instructions-overlap-dedup": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.0090205,
+          "uncached": 21946
+        },
+        "instructions-path-validation": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.012028009999999999,
+          "uncached": 31976
+        },
+        "instructions-worktree-boundary": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.013275935,
+          "uncached": 33841
+        },
+        "patch-final-newline": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.4,
+          "usd": 0.014238935000000001,
+          "uncached": 50495
+        },
+        "restored-draft-extra-enter": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.6,
+          "usd": 0.036017640000000004,
+          "uncached": 152055
+        },
+        "retry-backoff-cap": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00629644,
+          "uncached": 19785
+        },
+        "retry-error-classification": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00799121,
+          "uncached": 25363
+        },
+        "retry-invalid-configuration": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.004925924999999999,
+          "uncached": 13339
+        },
+        "terminal-control-sanitization": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.009516715,
+          "uncached": 32206
+        },
+        "transcript-reading-anchor": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.0,
+          "usd": 0.011928775,
+          "uncached": 38246
+        }
+      },
+      "distribution": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        18
+      ],
+      "largest_pass_at_three_gaps": [
+        "approval-duplicate-submission",
+        "instructions-path-validation",
+        "completion-match-ranking",
+        "editor-display-column",
+        "editor-grapheme-backspace"
+      ]
+    },
+    "pi": {
+      "tasks": {
+        "approval-duplicate-submission": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.01973282,
+          "uncached": 96701
+        },
+        "completion-match-ranking": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.6,
+          "usd": 0.014345845,
+          "uncached": 62665
+        },
+        "editor-display-column": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.007822250000000001,
+          "uncached": 24736
+        },
+        "editor-grapheme-backspace": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.008826065000000001,
+          "uncached": 35004
+        },
+        "editor-grapheme-forward": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.0125855,
+          "uncached": 71780
+        },
+        "editor-line-local-delete": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.01124758,
+          "uncached": 51997
+        },
+        "history-draft-cursor": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.6,
+          "usd": 0.0050009600000000005,
+          "uncached": 19620
+        },
+        "instruction-budget-contract": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.019449295,
+          "uncached": 61508
+        },
+        "instructions-empty-override": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00566512,
+          "uncached": 16664
+        },
+        "instructions-non-git-scope": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.004107225,
+          "uncached": 11916
+        },
+        "instructions-overlap-dedup": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.007198885,
+          "uncached": 17847
+        },
+        "instructions-path-validation": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.0071628149999999995,
+          "uncached": 21479
+        },
+        "instructions-worktree-boundary": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.011300065,
+          "uncached": 28905
+        },
+        "patch-final-newline": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.6,
+          "usd": 0.009218625,
+          "uncached": 39397
+        },
+        "restored-draft-extra-enter": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.030702334999999997,
+          "uncached": 131845
+        },
+        "retry-backoff-cap": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.004376355,
+          "uncached": 13406
+        },
+        "retry-error-classification": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.00554072,
+          "uncached": 18288
+        },
+        "retry-invalid-configuration": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.0034283049999999995,
+          "uncached": 9461
+        },
+        "terminal-control-sanitization": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.004861955,
+          "uncached": 11734
+        },
+        "transcript-reading-anchor": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.0,
+          "usd": 0.017505240000000002,
+          "uncached": 63065
+        }
+      },
+      "distribution": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        20
+      ],
+      "largest_pass_at_three_gaps": [
+        "approval-duplicate-submission",
+        "completion-match-ranking",
+        "editor-display-column",
+        "editor-grapheme-backspace",
+        "editor-grapheme-forward"
+      ]
+    },
+    "opencode": {
+      "tasks": {
+        "approval-duplicate-submission": {
+          "successes": 3,
+          "pass@1": 0.6,
+          "pass^3": 0.1,
+          "pass@3": 1.0,
+          "half": 0.4,
+          "usd": 0.04482038,
+          "uncached": 199556
+        },
+        "completion-match-ranking": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.4,
+          "usd": 0.02263806,
+          "uncached": 85294
+        },
+        "editor-display-column": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.2,
+          "usd": 0.018956325,
+          "uncached": 68448
+        },
+        "editor-grapheme-backspace": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.020126940000000003,
+          "uncached": 72776
+        },
+        "editor-grapheme-forward": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.8,
+          "usd": 0.020159365,
+          "uncached": 79872
+        },
+        "editor-line-local-delete": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.4,
+          "usd": 0.019551119999999998,
+          "uncached": 78544
+        },
+        "history-draft-cursor": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.4,
+          "usd": 0.01479608,
+          "uncached": 57624
+        },
+        "instruction-budget-contract": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.4,
+          "usd": 0.035662595,
+          "uncached": 146504
+        },
+        "instructions-empty-override": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.014441659999999999,
+          "uncached": 55031
+        },
+        "instructions-non-git-scope": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.01378834,
+          "uncached": 52893
+        },
+        "instructions-overlap-dedup": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.0149361,
+          "uncached": 52667
+        },
+        "instructions-path-validation": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.6,
+          "usd": 0.01710702,
+          "uncached": 59570
+        },
+        "instructions-worktree-boundary": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.01781722,
+          "uncached": 61881
+        },
+        "patch-final-newline": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.6,
+          "usd": 0.01949609,
+          "uncached": 73703
+        },
+        "restored-draft-extra-enter": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.4,
+          "usd": 0.05960588,
+          "uncached": 294376
+        },
+        "retry-backoff-cap": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.014221915,
+          "uncached": 52706
+        },
+        "retry-error-classification": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.01443942,
+          "uncached": 56754
+        },
+        "retry-invalid-configuration": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 1.0,
+          "usd": 0.010377109999999998,
+          "uncached": 43065
+        },
+        "terminal-control-sanitization": {
+          "successes": 5,
+          "pass@1": 1.0,
+          "pass^3": 1.0,
+          "pass@3": 1.0,
+          "half": 0.6,
+          "usd": 0.01761658,
+          "uncached": 67686
+        },
+        "transcript-reading-anchor": {
+          "successes": 4,
+          "pass@1": 0.8,
+          "pass^3": 0.4,
+          "pass@3": 1.0,
+          "half": 0.0,
+          "usd": 0.02572063,
+          "uncached": 91089
+        }
+      },
+      "distribution": [
+        0,
+        0,
+        0,
+        1,
+        8,
+        11
+      ],
+      "largest_pass_at_three_gaps": [
+        "approval-duplicate-submission",
+        "completion-match-ranking",
+        "editor-grapheme-backspace",
+        "editor-grapheme-forward",
+        "history-draft-cursor"
+      ]
+    }
+  },
+  "comparisons": {
+    "pi": {
+      "task_pass@1_difference": {
+        "approval-duplicate-submission": -0.4,
+        "completion-match-ranking": 0.0,
+        "editor-display-column": 0.0,
+        "editor-grapheme-backspace": 0.0,
+        "editor-grapheme-forward": 0.0,
+        "editor-line-local-delete": 0.0,
+        "history-draft-cursor": 0.0,
+        "instruction-budget-contract": 0.0,
+        "instructions-empty-override": 0.0,
+        "instructions-non-git-scope": 0.0,
+        "instructions-overlap-dedup": 0.0,
+        "instructions-path-validation": -0.2,
+        "instructions-worktree-boundary": 0.0,
+        "patch-final-newline": 0.0,
+        "restored-draft-extra-enter": 0.0,
+        "retry-backoff-cap": 0.0,
+        "retry-error-classification": 0.0,
+        "retry-invalid-configuration": 0.0,
+        "terminal-control-sanitization": 0.0,
+        "transcript-reading-anchor": 0.0
+      },
+      "sd": 0.09787209698591859,
+      "wins": 0,
+      "ties": 18,
+      "losses": 2,
+      "latency": {
+        "local": {
+          "common": 97,
+          "covered_tasks": 20,
+          "p50": {
+            "orch_ms": 59324,
+            "peer_ms": 51259,
+            "ratio": 1.1573382235314773,
+            "sufficient": true
+          },
+          "p95": {
+            "orch_ms": 105768,
+            "peer_ms": 106726,
+            "ratio": 0.9910237430429324,
+            "sufficient": false
+          }
+        }
+      },
+      "metrics": {
+        "pass@1": {
+          "point": -0.03,
+          "interval_95": [
+            -0.08,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass^3": {
+          "point": -0.075,
+          "interval_95": [
+            -0.195,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass@3": {
+          "point": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": true
+        },
+        "half": {
+          "point": -0.09,
+          "interval_95": [
+            -0.15,
+            -0.039999999999999994
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "usd": {
+          "point": 1.2995252005150064,
+          "interval_95": [
+            1.136316609086545,
+            1.4858206949154484
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "uncached": {
+          "point": 1.1572647164413223,
+          "interval_95": [
+            0.969533639508573,
+            1.3705820649033895
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p50": {
+          "point": 1.1573382235314773,
+          "interval_95": [
+            0.965426890562431,
+            1.3072719259585721
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p95": {
+          "point": 0.9910237430429324,
+          "interval_95": [
+            0.8346508091928768,
+            1.1413403184253361
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        }
+      },
+      "excluding_repository": {
+        "orchestral": null
+      }
+    },
+    "opencode": {
+      "task_pass@1_difference": {
+        "approval-duplicate-submission": 0.0,
+        "completion-match-ranking": 0.2,
+        "editor-display-column": 0.0,
+        "editor-grapheme-backspace": 0.2,
+        "editor-grapheme-forward": 0.2,
+        "editor-line-local-delete": 0.0,
+        "history-draft-cursor": 0.2,
+        "instruction-budget-contract": 0.2,
+        "instructions-empty-override": 0.0,
+        "instructions-non-git-scope": 0.0,
+        "instructions-overlap-dedup": 0.0,
+        "instructions-path-validation": 0.0,
+        "instructions-worktree-boundary": 0.0,
+        "patch-final-newline": 0.2,
+        "restored-draft-extra-enter": 0.0,
+        "retry-backoff-cap": 0.0,
+        "retry-error-classification": 0.0,
+        "retry-invalid-configuration": 0.0,
+        "terminal-control-sanitization": 0.0,
+        "transcript-reading-anchor": 0.2
+      },
+      "sd": 0.09787209698591859,
+      "wins": 7,
+      "ties": 13,
+      "losses": 0,
+      "latency": {
+        "local": {
+          "common": 88,
+          "covered_tasks": 20,
+          "p50": {
+            "orch_ms": 57371,
+            "peer_ms": 71137,
+            "ratio": 0.8064860761628969,
+            "sufficient": true
+          },
+          "p95": {
+            "orch_ms": 105768,
+            "peer_ms": 114524,
+            "ratio": 0.9235444099053474,
+            "sufficient": false
+          }
+        }
+      },
+      "metrics": {
+        "pass@1": {
+          "point": 0.06999999999999998,
+          "interval_95": [
+            0.029999999999999992,
+            0.10999999999999996
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass^3": {
+          "point": 0.21000000000000002,
+          "interval_95": [
+            0.09,
+            0.32999999999999996
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "pass@3": {
+          "point": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "undefined_draws": 0,
+          "degenerate": true
+        },
+        "half": {
+          "point": 0.11000000000000001,
+          "interval_95": [
+            0.049999999999999996,
+            0.18
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "usd": {
+          "point": 0.5631752583170381,
+          "interval_95": [
+            0.5135372189697565,
+            0.6088951550195876
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "uncached": {
+          "point": 0.480893082659607,
+          "interval_95": [
+            0.44154862685462887,
+            0.520403871836366
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p50": {
+          "point": 0.8064860761628969,
+          "interval_95": [
+            0.7517354650789781,
+            1.0273564411634657
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        },
+        "local/p95": {
+          "point": 0.9235444099053474,
+          "interval_95": [
+            0.8114551983423809,
+            0.9721048182586645
+          ],
+          "undefined_draws": 0,
+          "degenerate": false
+        }
+      },
+      "excluding_repository": {
+        "orchestral": null
+      }
+    }
+  },
+  "verification_evidence": {
+    "scope": "Direct named tests after recorded edits only. Review of command scope, constraints and answers remains pending.",
+    "source": {
+      "repair_review.py": "10cae34b525cd4559d774aca30660148b5150c6b5b96880674938124e43f276c",
+      "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "review_packets.py": "9ed34ae9056e1826f54e48b5189f0cb6c24e316f3abc2e3823ca9816ffd1f951"
+    },
+    "arms": {
+      "orch": {
+        "recorded": 100,
+        "readable": 100,
+        "tool_results": 1120,
+        "proposed": 1120,
+        "proposals_differ_from_results": 0,
+        "open_commands": 5,
+        "eligible": 97,
+        "eligible_with_direct_target_pass": 75
+      },
+      "pi": {
+        "recorded": 100,
+        "readable": 100,
+        "tool_results": 794,
+        "proposed": 794,
+        "proposals_differ_from_results": 0,
+        "open_commands": 0,
+        "eligible": 100,
+        "eligible_with_direct_target_pass": 75
+      },
+      "opencode": {
+        "recorded": 100,
+        "readable": 100,
+        "tool_results": 1472,
+        "proposed": 1472,
+        "proposals_differ_from_results": 0,
+        "open_commands": 1,
+        "eligible": 90,
+        "eligible_with_direct_target_pass": 77
+      }
+    }
+  }
+}
