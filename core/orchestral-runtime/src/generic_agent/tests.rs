@@ -792,14 +792,14 @@ mod context_planning_tests {
         )
         .await
         .unwrap();
-        assert_eq!(decision.messages.last().unwrap().role, ModelRole::System);
+        assert_eq!(decision.messages.last().unwrap().role, ModelRole::Tool);
         let committed = project_model_messages(inner, &req, defs, None, None, Some(3), None)
             .await
             .unwrap();
         assert!(crate::session_context::ends_with_exchange(
             &committed, assistant, tool
         ));
-        assert_eq!(committed, decision.messages[..decision.messages.len() - 1]);
+        assert_eq!(committed, decision.messages);
     }
 
     #[tokio::test]

@@ -155,7 +155,6 @@ pub(super) async fn replay_started_context(
         None,
         Some(trace.through_session_seq),
         ModelContextBudget {
-            committed_history: false,
             final_instruction: tools.final_instruction.as_deref(),
             remaining_input_tokens: Some(trace.input_budget_tokens),
             input_capacity_tokens: None,
