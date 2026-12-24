@@ -1,0 +1,80 @@
+{
+  "scope": "Local synthetic tests for isolating new regressions only. No agent credit.",
+  "registration": "eb412dea9e56416f1b2e163c26a26c2e1ad59a7d1ed1bd54b494562acbb2666b",
+  "driver": "a0131e1167559192e77b224791726ce15f84a34feae7230e7140c750a8bdc5ad",
+  "auditor": "ab8d2956c249928a7e1ada9a62d00ea1da31a59680b331caefa475727feea0e2",
+  "cases": {
+    "DN1": {
+      "reference": {
+        "module": "74079c28da94407e13a3dc2521e03e0c01a2d14cb4817bfd8683e335b3f110f7",
+        "names": [
+          "config::reasoning::tests::independent_literal_efforts",
+          "config::reasoning::tests::unaffected_control"
+        ],
+        "exit": 0,
+        "failed": [],
+        "log": "351fdce152de40d81db3aec3ef9f23efb52294ba3ea1d5d989d6cb8f70394594"
+      },
+      "fault": {
+        "module": "74079c28da94407e13a3dc2521e03e0c01a2d14cb4817bfd8683e335b3f110f7",
+        "names": [
+          "config::reasoning::tests::independent_literal_efforts",
+          "config::reasoning::tests::unaffected_control"
+        ],
+        "exit": 101,
+        "failed": [
+          "config::reasoning::tests::independent_literal_efforts"
+        ],
+        "log": "6b9b23ee6939df808a903fd8ce360dffdb001639ea143aaed6dcbe1777f81a75"
+      }
+    },
+    "DN2": {
+      "reference": {
+        "module": "3b0d37e40bda682bd9909e1dee5290377bb19d3b4bfce2f75d1e675b9f55e81d",
+        "names": [
+          "metadata::tests::independent_catalog_ceiling",
+          "metadata::tests::unaffected_control"
+        ],
+        "exit": 0,
+        "failed": [],
+        "log": "1cfa77871972898da97ffac9dcea7f2724811c20538750c9c9a24c7d4cfe9edb"
+      },
+      "fault": {
+        "module": "3b0d37e40bda682bd9909e1dee5290377bb19d3b4bfce2f75d1e675b9f55e81d",
+        "names": [
+          "metadata::tests::independent_catalog_ceiling",
+          "metadata::tests::unaffected_control"
+        ],
+        "exit": 101,
+        "failed": [
+          "metadata::tests::independent_catalog_ceiling"
+        ],
+        "log": "1ae73faf0c560440759cad649743e536c23f78f83c27b1da0972e9cea7783f01"
+      }
+    },
+    "DN3": {
+      "reference": {
+        "module": "44925571bd38299766a03b344bfb9fa3cb15ff788eeca4f0d21906c19c2505a8",
+        "names": [
+          "history::tests::independent_retained_ancestry",
+          "history::tests::unaffected_control"
+        ],
+        "exit": 0,
+        "failed": [],
+        "log": "b99fb9a588d2bd8a476ce67c10da66fed5931fd05dcf449932cc5f81880b47d9"
+      },
+      "fault": {
+        "module": "44925571bd38299766a03b344bfb9fa3cb15ff788eeca4f0d21906c19c2505a8",
+        "names": [
+          "history::tests::independent_retained_ancestry",
+          "history::tests::unaffected_control"
+        ],
+        "exit": 101,
+        "failed": [
+          "history::tests::independent_retained_ancestry"
+        ],
+        "log": "4562e177265f957e7aa69404f5a8313c51496f3c254b251921f3a8463b5df48d"
+      }
+    }
+  }
+}

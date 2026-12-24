@@ -8,7 +8,6 @@ from pathlib import Path
 
 import diagnosis_sensitivity as sensitivity
 from action_trace import load
-from diagnosis_cases import SPECS, cases
 from diagnosis_checks import verify
 from diagnosis_original import observe
 from exercise_receipts import read
@@ -49,9 +48,21 @@ def validate_pair(task, template, attempt, directory, registration, receipt):
     # into either implementation or accept a test list from the receipt alone.
     for condition in ("reference", "fault"):
         with sensitivity.clean_root(template) as root:
-            _, names, module = sensitivity.isolate(
-                task, template, root, turn, condition == "reference"
-            )
+            try:
+                _, names, module = sensitivity.isolate(
+                    task, template, root, turn, condition == "reference"
+                )
+            except sensitivity.NeedsReview as exc:
+                if (
+                    pair["detected"] is not None
+                    or pair.get("pending") != str(exc)
+                    or "reference" in pair
+                    or "fault" in pair
+                ):
+                    raise ValueError("unconfirmed review status") from exc
+                return None
+        if "pending" in pair or pair["detected"] is None:
+            raise ValueError("unconfirmed review status")
         if module != pair[condition]["module"] or names != pair["reference"]["names"]:
             raise ValueError("test module or selection mismatch")
     return detection(directory, pair, names)
@@ -65,8 +76,6 @@ def compare(root, registration, receipts, reviews, pairs):
     if (
         read(registration)
         != {k: v for k, v in plan.items() if k not in ("started", "config")}
-        or plan["panel"] != "diagnosis"
-        or plan["cases"] != cases()
         or plan["source"] != practice.SUITE["revision"]
         or invoice["plan_digest"] != sha(root / "plan.json")
         or invoice["missing"]
@@ -86,8 +95,7 @@ def compare(root, registration, receipts, reviews, pairs):
     invoices = dict(zip(order, invoice["attempts"], strict=True))
     results = []
     totals = defaultdict(lambda: defaultdict(Counter))
-    for name in SPECS:
-        task = plan["cases"][name]
+    for name, task in sensitivity.transfer_tasks(plan).items():
         with tempfile.TemporaryDirectory() as tmp:
             template = Path(tmp).resolve() / "workspace"
             practice.prepare(task, template)
@@ -134,10 +142,14 @@ def compare(root, registration, receipts, reviews, pairs):
                     "source_before_edit": obs["source_before_edit"],
                     "delivered": row["delivered"],
                     "behavior": outcome["verified"],
-                    "detected": detected,
-                    "all_three": both and detected,
+                    "detected": detected is True,
+                    "all_three": both and detected is True,
                 }
+                if plan["panel"] == "nested":
+                    flags["sensitivity_pending"] = detected is None
                 totals[name][arm].update(flags)
+                if detected is None:
+                    flags["detected"] = flags["all_three"] = None
                 results.append(
                     {
                         "order": list(entry),

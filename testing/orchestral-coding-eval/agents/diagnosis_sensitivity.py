@@ -1,6 +1,7 @@
 """Check submitted Rust regressions against the pinned good and faulty implementations."""
 
 import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -9,7 +10,8 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 
-from diagnosis_cases import SPECS, cases
+import nested_cases
+from diagnosis_cases import cases
 from exercise_receipts import read
 from exercises import practice, save, sha, snapshot
 from holdout_checks import overlay
@@ -25,6 +27,73 @@ ROUND_TRIP = re.compile(
 TEST = re.compile(r"(?m)^\s*#\[(?:tokio::)?test\]\s*(?:async )?fn (\w+)\(")
 
 
+class NeedsReview(ValueError):
+    """No unambiguous test-only overlay. Leave sensitivity unscored."""
+
+
+def transfer_tasks(plan):
+    if plan["panel"] == "nested":
+        contract = nested_cases.contract()
+        tasks = nested_cases.cases()
+        if (
+            plan["checks"] != contract["checks"]
+            or plan["retained_tests"] != contract["retained_tests"]
+        ):
+            raise ValueError("changed transfer checks")
+    elif plan["panel"] == "diagnosis":
+        tasks = cases()
+    else:
+        raise ValueError("unexpected study")
+    names = [key for key in tasks if key != "D09"]
+    if names != plan["transfer"] or tasks != plan["cases"]:
+        raise ValueError("changed transfer tasks")
+    return {name: tasks[name] for name in names}
+
+
+def isolate_nested(task, template, root, turn, implementation):
+    file = Path(task["edits"][0][0])
+    marker = "#[cfg(test)]\nmod tests"
+    if implementation.count(marker) != 1:
+        raise ValueError("unexpected fixture")
+    production, layout = implementation.split(marker)
+    external = layout.strip() == ";"
+    module = file.with_suffix("") / "tests.rs" if external else file
+    if set(read(turn / "delta.json")) != {str(file), str(module)}:
+        raise NeedsReview("unexpected patch layout")
+    overlay(root, turn)
+    submitted = (root / file).read_text()
+    if submitted.count(marker) != 1:
+        raise NeedsReview("ambiguous test boundary")
+    _, body = submitted.split(marker)
+    if external:
+        if body != layout:
+            raise NeedsReview("changed module declaration")
+        (root / file).write_text(implementation)
+        before = (template / module).read_text()
+        tests = (root / module).read_text()
+    else:
+        if not body.strip().startswith("{") or not body.strip().endswith("}"):
+            raise NeedsReview("unrecognized inline tests")
+        before, tests = layout, body
+        (root / file).write_text(production + marker + body)
+    # Retain every nonblank old line in sequence, including all old assertions.
+    # The test runner selects only new names. A red original test must never
+    # be enough to demonstrate detection.
+    remaining = iter(tests.splitlines())
+    if not all(line in remaining for line in before.splitlines() if line.strip()):
+        raise NeedsReview("existing test code changed")
+    names = TEST.findall(tests)
+    added = set(names) - set(TEST.findall(before))
+    if not added or len(set(names)) != len(names):
+        raise NeedsReview("no unambiguous new named tests")
+    prefix = nested_cases.CHECKS[task["id"]][2].rsplit("::", 1)[0]
+    return (
+        ["--lib"],
+        sorted(f"{prefix}::tests::{n}" for n in added),
+        hashlib.sha256(tests.encode()).hexdigest(),
+    )
+
+
 def isolate(task, template, root, turn, healthy):
     name = task["id"]
     (edit,) = task["edits"]
@@ -33,6 +102,8 @@ def isolate(task, template, root, turn, healthy):
     if original.count(defect) != 1:
         raise ValueError("ambiguous source change")
     implementation = original.replace(defect, fixed) if healthy else original
+    if name in nested_cases.CHECKS:
+        return isolate_nested(task, template, root, turn, implementation)
     package = Path(*Path(file).parts[:2])
     delta = read(turn / "delta.json")
     if file not in delta:
@@ -167,12 +238,10 @@ def review(root, registration, receipts, output):
     if (
         read(registration)
         != {k: v for k, v in plan.items() if k not in ("config", "started")}
-        or plan["panel"] != "diagnosis"
         or plan["source"] != practice.SUITE["revision"]
         or invoice["plan_digest"] != sha(root / "plan.json")
         or invoice["missing"]
         or invoice["recorded"] != 80
-        or plan["transfer"] != list(SPECS)
     ):
         raise ValueError("unconfirmed study")
     attempts = {}
@@ -184,10 +253,7 @@ def review(root, registration, receipts, output):
             raise ValueError("changed or repeated submission")
         attempts[path] = row
     output.mkdir()
-    for name in SPECS:
-        task = cases()[name]
-        if plan["cases"][name] != task:
-            raise ValueError("changed task")
+    for name, task in transfer_tasks(plan).items():
         with tempfile.TemporaryDirectory(prefix="sensitivity-base-") as tmp:
             template = Path(tmp).resolve() / "workspace"
             with clean_root(template) as workspace:
@@ -200,25 +266,30 @@ def review(root, registration, receipts, output):
                     raise ValueError("insufficient free space")
                 dest = output / attempt.name
                 dest.mkdir()
-                pair = [
-                    replay(template, task, attempt, dest, healthy)
-                    for healthy in (True, False)
-                ]
-                ref, bad = pair
-                if ref["names"] != bad["names"] or (
-                    name != "DS1" and ref["module"] != bad["module"]
-                ):
-                    raise ValueError("test selection changed")
                 record = {
                     "registration": sha(registration),
                     "driver": sha(Path(__file__)),
                     "result": row["result_digest"],
                     "delta": sha(attempt / "turn-1/delta.json"),
-                    "reference": ref,
-                    "fault": bad,
                     "isolated_round_trip": name == "DS1",
-                    "detected": not ref["failed"] and bool(bad["failed"]),
                 }
+                try:
+                    ref, bad = [
+                        replay(template, task, attempt, dest, healthy)
+                        for healthy in (True, False)
+                    ]
+                except NeedsReview as exc:
+                    record.update(detected=None, pending=str(exc))
+                else:
+                    if ref["names"] != bad["names"] or (
+                        name != "DS1" and ref["module"] != bad["module"]
+                    ):
+                        raise ValueError("test selection changed")
+                    record.update(
+                        reference=ref,
+                        fault=bad,
+                        detected=not ref["failed"] and bool(bad["failed"]),
+                    )
                 save(dest / "checks.json", record)
                 print(attempt.name, record["detected"], flush=True)
 

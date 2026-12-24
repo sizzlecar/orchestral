@@ -46,7 +46,7 @@ def compare(root, registration, receipts, reviews):
     plan = read(root / "plan.json")
     invoice = read(receipts)
     if (
-        plan["panel"] != "diagnosis"
+        plan["panel"] not in {"diagnosis", "nested"}
         or read(registration)
         != {k: v for k, v in plan.items() if k not in ("started", "config")}
         or invoice["plan_digest"] != sha(root / "plan.json")
