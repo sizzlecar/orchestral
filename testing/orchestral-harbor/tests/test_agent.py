@@ -175,6 +175,88 @@ class AdapterTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(forwarded[name], value)
         self.assertNotIn("UNRELATED_SECRET", forwarded)
 
+    def test_session_shards_share_request_and_retry_deduplication(self):
+        journal = self.agent.logs_dir / "journal"
+        first = journal / "sessions" / "one"
+        second = journal / "sessions" / "two"
+        first.mkdir(parents=True)
+        second.mkdir()
+
+        def record(session, amount):
+            return {
+                "session_id": session,
+                "run_id": "run",
+                "payload": {
+                    "type": "tool_exchange_committed",
+                    "request_id": "req",
+                    "usage": {"input_tokens": amount, "output_tokens": 2},
+                },
+            }
+
+        retry = {
+            "run_id": "run",
+            "payload": {
+                "type": "model_retry_scheduled",
+                "request_id": "req",
+                "retry_number": 1,
+                "observed_usage": {"input_tokens": 3, "output_tokens": 1},
+            },
+        }
+        for root in (journal, first):
+            (root / "session-one.json").write_text(json.dumps([record("one", 10)]))
+            (root / "generic-checkpoint-one.json").write_text(
+                json.dumps({"records": [retry]})
+            )
+        (second / "session-two.json").write_text(json.dumps([record("two", 8)]))
+        retry["payload"]["retry_number"] = 2
+        (second / "generic-checkpoint-two.json").write_text(
+            json.dumps({"records": [retry]})
+        )
+        context = AgentContext()
+        self.agent.populate_context_post_run(context)
+        self.assertEqual(context.metadata["committed_model_requests"], 2)
+        self.assertEqual(context.metadata["retried_model_requests"], 2)
+        self.assertEqual(context.n_input_tokens, 24)
+        self.assertEqual(context.n_output_tokens, 6)
+
+    def test_shard_only_unknown_retry_keeps_totals_unknown(self):
+        shard = self.agent.logs_dir / "journal/sessions/new"
+        shard.mkdir(parents=True)
+        retry = {
+            "run_id": "r",
+            "payload": {
+                "type": "model_retry_scheduled",
+                "request_id": "q",
+                "retry_number": 1,
+            },
+        }
+        (shard / "generic-checkpoint-q.json").write_text(json.dumps({"records": [retry]}))
+        context = AgentContext()
+        self.agent.populate_context_post_run(context)
+        self.assertEqual(context.metadata["model_requests"], 1)
+        self.assertIsNone(context.n_input_tokens)
+        self.assertIsNone(context.n_output_tokens)
+
+    def test_journal_discovery_ignores_symlinks_and_unrelated_depths(self):
+        journal = self.agent.logs_dir / "journal"
+        shard = journal / "sessions/new"
+        deep = shard / "nested"
+        deep.mkdir(parents=True)
+        outside = self.root / "outside"
+        outside.mkdir()
+        invalid = outside / "session-other.json"
+        invalid.write_text("should never open")
+        for folder in (journal / "sessions", deep):
+            (folder / "session-other.json").write_text("unexpected depth")
+        for folder in (journal, shard):
+            (folder / "session-link.json").symlink_to(invalid)
+            (folder / "generic-checkpoint-link.json").symlink_to(invalid)
+        (shard.parent / "linked").symlink_to(outside, target_is_directory=True)
+        context = AgentContext()
+        self.agent.populate_context_post_run(context)
+        self.assertEqual(context.metadata["model_requests"], 0)
+        self.assertIsNone(context.n_input_tokens)
+
     def test_retry_usage_is_counted_once_and_missing_usage_stays_unknown(self):
         journal = self.agent.logs_dir / "journal"
         journal.mkdir(parents=True)
