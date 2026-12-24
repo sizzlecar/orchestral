@@ -341,28 +341,8 @@ impl AgentSessionContextEngine {
                 summary_budget_exhausted |= is_summary;
             }
         }
-        let used_input_tokens = self.count_request_input(&messages, &request.tools)?;
-        let context_estimate = if policy == ContextTokenPolicy::Planning {
-            let estimate = self
-                .token_meter
-                .estimate_context_input(&messages, &request.tools)
-                .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))?;
-            if estimate.tokens > input_budget
-                || estimate.tokens > used_input_tokens
-                || (estimate.accounting != ModelTokenAccounting::Estimated
-                    && estimate.tokens != used_input_tokens)
-            {
-                return Err(SessionContextError::InvalidRequest(
-                    "context estimate is inconsistent with the input bound or selected budget"
-                        .to_owned(),
-                ));
-            }
-            // Preserve the durable trace of adapters that retain certified
-            // accounting, including checkpoints written before estimates existed.
-            (estimate.accounting == ModelTokenAccounting::Estimated).then_some(estimate)
-        } else {
-            None
-        };
+        let (used_input_tokens, context_estimate) =
+            self.measure_selected(&messages, &request.tools, policy, input_budget)?;
         let mut included_ranges = Vec::new();
         let mut deferred_ranges = Vec::new();
         for group in groups.values() {
@@ -406,6 +386,80 @@ impl AgentSessionContextEngine {
             through_session_seq: records.last().map(|record| record.session_seq).unwrap_or(0),
             config_digest: request.config_digest,
         })
+    }
+
+    fn measure_selected(
+        &self,
+        messages: &[ModelMessage],
+        tools: &[ModelToolDefinition],
+        policy: ContextTokenPolicy,
+        input_budget: u64,
+    ) -> Result<(u64, Option<ModelContextEstimate>), SessionContextError> {
+        let used_input_tokens = self.count_request_input(messages, tools)?;
+        let context_estimate = if policy == ContextTokenPolicy::Planning {
+            let estimate = self
+                .token_meter
+                .estimate_context_input(messages, tools)
+                .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))?;
+            if estimate.tokens > input_budget
+                || estimate.tokens > used_input_tokens
+                || (estimate.accounting != ModelTokenAccounting::Estimated
+                    && estimate.tokens != used_input_tokens)
+            {
+                return Err(SessionContextError::InvalidRequest(
+                    "context estimate is inconsistent with the input bound or selected budget"
+                        .to_owned(),
+                ));
+            }
+            // Preserve the durable trace of adapters that retain certified
+            // accounting, including checkpoints written before estimates existed.
+            (estimate.accounting == ModelTokenAccounting::Estimated).then_some(estimate)
+        } else {
+            None
+        };
+        Ok((used_input_tokens, context_estimate))
+    }
+
+    /// Optional guidance must never evict history or trigger compaction. Try
+    /// it only after selection and meter the complete request again. An
+    /// observed prefix may cease to match when the system message is added.
+    pub(crate) fn try_append_notice(
+        &self,
+        projection: &mut SessionContextProjection,
+        tools: &[ModelToolDefinition],
+        watermark: u64,
+        notice: &str,
+    ) {
+        let prior = projection
+            .context_estimate
+            .as_ref()
+            .map_or(projection.used_input_tokens, |estimate| estimate.tokens);
+        let limit = watermark.min(projection.input_budget_tokens);
+        if prior >= limit {
+            return;
+        }
+        projection
+            .messages
+            .push(ModelMessage::text(ModelRole::System, notice));
+        match self.measure_selected(
+            &projection.messages,
+            tools,
+            ContextTokenPolicy::Planning,
+            limit,
+        ) {
+            // Losing an observed prefix must not make a larger request
+            // appear cheaper than the selected context.
+            Ok((bound, estimate))
+                if bound >= projection.used_input_tokens
+                    && estimate.as_ref().map_or(bound, |value| value.tokens) >= prior =>
+            {
+                projection.used_input_tokens = bound;
+                projection.context_estimate = estimate;
+            }
+            _ => {
+                projection.messages.pop();
+            }
+        }
     }
 
     fn context_input_tokens(
@@ -2571,6 +2625,22 @@ mod tests {
             engine.project(request(full.used_input_tokens)).await,
             Err(SessionContextError::ContextOverflow { .. })
         ));
+        // The same text as optional guidance must yield to selected evidence,
+        // both at the hard context boundary and at a smaller working set.
+        let plain_engine = AgentSessionContextEngine::new(store.clone(), meter.clone());
+        for (capacity, watermark, fits) in [
+            (full.used_input_tokens - 1, 1_000, false),
+            (1_000, full.used_input_tokens - 1, false),
+            (full.used_input_tokens, full.used_input_tokens, true),
+        ] {
+            let mut selected = plain_engine.project(request(capacity + 1)).await.unwrap();
+            plain_engine.try_append_notice(&mut selected, &[], watermark, "finish");
+            let expected = if fits { &full } else { &plain };
+            assert_eq!(selected.messages, expected.messages);
+            assert_eq!(selected.used_input_tokens, expected.used_input_tokens);
+            assert_eq!(selected.included_ranges, plain.included_ranges);
+            assert_eq!(selected.deferred_ranges, plain.deferred_ranges);
+        }
         assert_eq!(
             store
                 .load_session(&request(1_000).session_id)

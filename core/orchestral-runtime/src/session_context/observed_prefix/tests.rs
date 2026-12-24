@@ -123,6 +123,35 @@ fn historical_transport_is_not_discounted_twice_on_an_observed_prefix() {
 }
 
 #[test]
+fn optional_notice_does_not_discard_a_larger_observed_input() {
+    let engine = new_engine(true);
+    let tools = tools();
+    let mut messages = vec![ModelMessage::text(ModelRole::User, "review")];
+    let first = anchor(&engine, &messages, &tools, 2_000);
+    let observed =
+        engine.with_observed_prefix(&RunId::new("run"), &Digest::sha256("config"), Some(&first));
+    append_exchange(&mut messages);
+    let (bound, estimate) = observed
+        .measure_selected(&messages, &tools, ContextTokenPolicy::Planning, 4_000)
+        .unwrap();
+    assert_eq!(estimate.as_ref().unwrap().tokens, 2_200);
+    let mut selected = SessionContextProjection {
+        messages: messages.clone(),
+        included_ranges: vec![],
+        deferred_ranges: vec![],
+        used_input_tokens: bound,
+        context_estimate: estimate,
+        planning: None,
+        input_budget_tokens: 4_000,
+        through_session_seq: 2,
+        config_digest: Digest::sha256("config"),
+    };
+    observed.try_append_notice(&mut selected, &tools, 3_000, "last tool opportunity");
+    assert_eq!(selected.context_estimate.unwrap().tokens, 2_200);
+    assert_eq!(selected.messages, messages);
+}
+
+#[test]
 fn three_rounds_use_raw_prior_estimate_without_repeated_calibration() {
     let engine = new_engine(true);
     let tools = tools();
