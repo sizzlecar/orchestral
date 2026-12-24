@@ -1,0 +1,1219 @@
+{
+  "scope": "Local projection only. Compare against the frozen build without transport correction. No token, cost or task verdict.",
+  "source": "c78e003bae1d88a405fafb6a9ff92a20a059f5157917fb85f34672449479762c",
+  "driver": "99a53f0bda9e62dd40ead2a13dcb21dc34e21831c1ec3d58a20f265b9316004e",
+  "builds": {
+    "previous": "eea6345d70d78f5e85b1b691a57755c9272c95da6a9412ead6bfa97487c3415f",
+    "candidate": "a48b46766e59aa34dcba4147f96761b51688b283600306a9a7f5d52ea57af072"
+  },
+  "counts": {
+    "previous": {
+      "histories": 40,
+      "calls": 270,
+      "restored": 5,
+      "displaced": 1
+    },
+    "candidate": {
+      "histories": 40,
+      "calls": 269,
+      "restored": 4,
+      "displaced": 0
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 95677,
+        "opaque_reasoning_bytes": 15676,
+        "visible_calls": 6,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 95909,
+        "opaque_reasoning_bytes": 15676,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 95909,
+        "opaque_reasoning_bytes": 15676,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 105704,
+        "opaque_reasoning_bytes": 19040,
+        "visible_calls": 5,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 105936,
+        "opaque_reasoning_bytes": 19040,
+        "visible_calls": 5,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 105936,
+        "opaque_reasoning_bytes": 19040,
+        "visible_calls": 5,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 101778,
+        "opaque_reasoning_bytes": 22428,
+        "visible_calls": 7,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 102010,
+        "opaque_reasoning_bytes": 22428,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 102010,
+        "opaque_reasoning_bytes": 22428,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 99480,
+        "opaque_reasoning_bytes": 28496,
+        "visible_calls": 5,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 99712,
+        "opaque_reasoning_bytes": 28496,
+        "visible_calls": 5,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 99712,
+        "opaque_reasoning_bytes": 28496,
+        "visible_calls": 5,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 104397,
+        "opaque_reasoning_bytes": 24556,
+        "visible_calls": 9,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 104629,
+        "opaque_reasoning_bytes": 24556,
+        "visible_calls": 9,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 104629,
+        "opaque_reasoning_bytes": 24556,
+        "visible_calls": 9,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 109401,
+        "opaque_reasoning_bytes": 27400,
+        "visible_calls": 12,
+        "deferred": [
+          3
+        ]
+      },
+      "previous": {
+        "bytes": 121674,
+        "opaque_reasoning_bytes": 30548,
+        "visible_calls": 13,
+        "deferred": [],
+        "restored": [
+          3
+        ],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 121674,
+        "opaque_reasoning_bytes": 30548,
+        "visible_calls": 13,
+        "deferred": [],
+        "restored": [
+          3
+        ],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 106030,
+        "opaque_reasoning_bytes": 18688,
+        "visible_calls": 5,
+        "deferred": [
+          2
+        ]
+      },
+      "previous": {
+        "bytes": 121430,
+        "opaque_reasoning_bytes": 21772,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [
+          2
+        ],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 121430,
+        "opaque_reasoning_bytes": 21772,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [
+          2
+        ],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 105722,
+        "opaque_reasoning_bytes": 25368,
+        "visible_calls": 7,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 105954,
+        "opaque_reasoning_bytes": 25368,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 105954,
+        "opaque_reasoning_bytes": 25368,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 111170,
+        "opaque_reasoning_bytes": 31908,
+        "visible_calls": 11,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 111402,
+        "opaque_reasoning_bytes": 31908,
+        "visible_calls": 11,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 111402,
+        "opaque_reasoning_bytes": 31908,
+        "visible_calls": 11,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 80623,
+        "opaque_reasoning_bytes": 14420,
+        "visible_calls": 7,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 80855,
+        "opaque_reasoning_bytes": 14420,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 80855,
+        "opaque_reasoning_bytes": 14420,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        1,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 59189,
+        "opaque_reasoning_bytes": 12176,
+        "visible_calls": 4,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 59421,
+        "opaque_reasoning_bytes": 12176,
+        "visible_calls": 4,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 59421,
+        "opaque_reasoning_bytes": 12176,
+        "visible_calls": 4,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        1,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 64989,
+        "opaque_reasoning_bytes": 10944,
+        "visible_calls": 3,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 65221,
+        "opaque_reasoning_bytes": 10944,
+        "visible_calls": 3,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 65221,
+        "opaque_reasoning_bytes": 10944,
+        "visible_calls": 3,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        2,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 80652,
+        "opaque_reasoning_bytes": 13836,
+        "visible_calls": 4,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 80884,
+        "opaque_reasoning_bytes": 13836,
+        "visible_calls": 4,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 80884,
+        "opaque_reasoning_bytes": 13836,
+        "visible_calls": 4,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        2,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 60059,
+        "opaque_reasoning_bytes": 9900,
+        "visible_calls": 3,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 60291,
+        "opaque_reasoning_bytes": 9900,
+        "visible_calls": 3,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 60291,
+        "opaque_reasoning_bytes": 9900,
+        "visible_calls": 3,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        3,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 99610,
+        "opaque_reasoning_bytes": 32928,
+        "visible_calls": 8,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 99842,
+        "opaque_reasoning_bytes": 32928,
+        "visible_calls": 8,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 99842,
+        "opaque_reasoning_bytes": 32928,
+        "visible_calls": 8,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        3,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 94558,
+        "opaque_reasoning_bytes": 18848,
+        "visible_calls": 7,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 94790,
+        "opaque_reasoning_bytes": 18848,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 94790,
+        "opaque_reasoning_bytes": 18848,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        4,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 82596,
+        "opaque_reasoning_bytes": 15072,
+        "visible_calls": 6,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 82828,
+        "opaque_reasoning_bytes": 15072,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 82828,
+        "opaque_reasoning_bytes": 15072,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        4,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 87371,
+        "opaque_reasoning_bytes": 14836,
+        "visible_calls": 7,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 87603,
+        "opaque_reasoning_bytes": 14836,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 87603,
+        "opaque_reasoning_bytes": 14836,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        5,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 88652,
+        "opaque_reasoning_bytes": 19548,
+        "visible_calls": 6,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 88884,
+        "opaque_reasoning_bytes": 19548,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 88884,
+        "opaque_reasoning_bytes": 19548,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        5,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 71943,
+        "opaque_reasoning_bytes": 10000,
+        "visible_calls": 2,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 72175,
+        "opaque_reasoning_bytes": 10000,
+        "visible_calls": 2,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 72175,
+        "opaque_reasoning_bytes": 10000,
+        "visible_calls": 2,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        1,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 85873,
+        "opaque_reasoning_bytes": 17736,
+        "visible_calls": 6,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 86105,
+        "opaque_reasoning_bytes": 17736,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 86105,
+        "opaque_reasoning_bytes": 17736,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        1,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 92550,
+        "opaque_reasoning_bytes": 20592,
+        "visible_calls": 8,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 92782,
+        "opaque_reasoning_bytes": 20592,
+        "visible_calls": 8,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 92782,
+        "opaque_reasoning_bytes": 20592,
+        "visible_calls": 8,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        2,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 79852,
+        "opaque_reasoning_bytes": 12992,
+        "visible_calls": 7,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 80084,
+        "opaque_reasoning_bytes": 12992,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 80084,
+        "opaque_reasoning_bytes": 12992,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        2,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 76239,
+        "opaque_reasoning_bytes": 15820,
+        "visible_calls": 7,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 76471,
+        "opaque_reasoning_bytes": 15820,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 76471,
+        "opaque_reasoning_bytes": 15820,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        3,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 93868,
+        "opaque_reasoning_bytes": 15160,
+        "visible_calls": 7,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 94100,
+        "opaque_reasoning_bytes": 15160,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 94100,
+        "opaque_reasoning_bytes": 15160,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        3,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 102703,
+        "opaque_reasoning_bytes": 17016,
+        "visible_calls": 7,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 102935,
+        "opaque_reasoning_bytes": 17016,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 102935,
+        "opaque_reasoning_bytes": 17016,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        4,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 74476,
+        "opaque_reasoning_bytes": 11368,
+        "visible_calls": 6,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 74708,
+        "opaque_reasoning_bytes": 11368,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 74708,
+        "opaque_reasoning_bytes": 11368,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        4,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 101870,
+        "opaque_reasoning_bytes": 18120,
+        "visible_calls": 9,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 102102,
+        "opaque_reasoning_bytes": 18120,
+        "visible_calls": 9,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 102102,
+        "opaque_reasoning_bytes": 18120,
+        "visible_calls": 9,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        5,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 98269,
+        "opaque_reasoning_bytes": 19404,
+        "visible_calls": 8,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 98501,
+        "opaque_reasoning_bytes": 19404,
+        "visible_calls": 8,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 98501,
+        "opaque_reasoning_bytes": 19404,
+        "visible_calls": 8,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        5,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 57577,
+        "opaque_reasoning_bytes": 11796,
+        "visible_calls": 7,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 57809,
+        "opaque_reasoning_bytes": 11796,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 57809,
+        "opaque_reasoning_bytes": 11796,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "supervision-transient-retry",
+        1,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 107690,
+        "opaque_reasoning_bytes": 16248,
+        "visible_calls": 8,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 107922,
+        "opaque_reasoning_bytes": 16248,
+        "visible_calls": 8,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 107922,
+        "opaque_reasoning_bytes": 16248,
+        "visible_calls": 8,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "supervision-transient-retry",
+        1,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 102708,
+        "opaque_reasoning_bytes": 19864,
+        "visible_calls": 9,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 102940,
+        "opaque_reasoning_bytes": 19864,
+        "visible_calls": 9,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 102940,
+        "opaque_reasoning_bytes": 19864,
+        "visible_calls": 9,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "supervision-transient-retry",
+        2,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 109195,
+        "opaque_reasoning_bytes": 20884,
+        "visible_calls": 6,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 109427,
+        "opaque_reasoning_bytes": 20884,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 109427,
+        "opaque_reasoning_bytes": 20884,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "supervision-transient-retry",
+        2,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 111016,
+        "opaque_reasoning_bytes": 17484,
+        "visible_calls": 5,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 111248,
+        "opaque_reasoning_bytes": 17484,
+        "visible_calls": 5,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 111248,
+        "opaque_reasoning_bytes": 17484,
+        "visible_calls": 5,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "supervision-transient-retry",
+        3,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 85275,
+        "opaque_reasoning_bytes": 18168,
+        "visible_calls": 4,
+        "deferred": [
+          2
+        ]
+      },
+      "previous": {
+        "bytes": 121439,
+        "opaque_reasoning_bytes": 21252,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [
+          2
+        ],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 121439,
+        "opaque_reasoning_bytes": 21252,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [
+          2
+        ],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "supervision-transient-retry",
+        3,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 95978,
+        "opaque_reasoning_bytes": 17160,
+        "visible_calls": 7,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 96210,
+        "opaque_reasoning_bytes": 17160,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 96210,
+        "opaque_reasoning_bytes": 17160,
+        "visible_calls": 7,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "supervision-transient-retry",
+        4,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 95392,
+        "opaque_reasoning_bytes": 15208,
+        "visible_calls": 4,
+        "deferred": [
+          2
+        ]
+      },
+      "previous": {
+        "bytes": 116939,
+        "opaque_reasoning_bytes": 18144,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [
+          2
+        ],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 116939,
+        "opaque_reasoning_bytes": 18144,
+        "visible_calls": 6,
+        "deferred": [],
+        "restored": [
+          2
+        ],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "supervision-transient-retry",
+        4,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 84295,
+        "opaque_reasoning_bytes": 18464,
+        "visible_calls": 8,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 84527,
+        "opaque_reasoning_bytes": 18464,
+        "visible_calls": 8,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 84527,
+        "opaque_reasoning_bytes": 18464,
+        "visible_calls": 8,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "supervision-transient-retry",
+        5,
+        "baseline"
+      ],
+      "reference": {
+        "bytes": 65599,
+        "opaque_reasoning_bytes": 15016,
+        "visible_calls": 7,
+        "deferred": [
+          3
+        ]
+      },
+      "previous": {
+        "bytes": 119405,
+        "opaque_reasoning_bytes": 15676,
+        "visible_calls": 8,
+        "deferred": [
+          2
+        ],
+        "restored": [
+          3
+        ],
+        "displaced": [
+          2
+        ]
+      },
+      "candidate": {
+        "bytes": 65831,
+        "opaque_reasoning_bytes": 15016,
+        "visible_calls": 7,
+        "deferred": [
+          3
+        ],
+        "restored": [],
+        "displaced": []
+      }
+    },
+    {
+      "order": [
+        "supervision-transient-retry",
+        5,
+        "orch"
+      ],
+      "reference": {
+        "bytes": 99967,
+        "opaque_reasoning_bytes": 19492,
+        "visible_calls": 8,
+        "deferred": []
+      },
+      "previous": {
+        "bytes": 100199,
+        "opaque_reasoning_bytes": 19492,
+        "visible_calls": 8,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      },
+      "candidate": {
+        "bytes": 100199,
+        "opaque_reasoning_bytes": 19492,
+        "visible_calls": 8,
+        "deferred": [],
+        "restored": [],
+        "displaced": []
+      }
+    }
+  ]
+}

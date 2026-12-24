@@ -1,0 +1,532 @@
+{
+  "scope": "Review queue only. Absence of exit evidence is neither failure nor a false claim. Counts include incomplete and rejected launches.",
+  "replacement": {
+    "scope": "Replacement blocks only. Local repetitions mapped to original slots. Retain all original spending and open reserves separately. Automated outcomes require review.",
+    "interruption": "0b87fd675c5e5c63116e416fbd85c741f8e6275a4b9d158b0c65d1a6145dd4bb",
+    "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+    "driver": "741045bee46a92306550802d8adcb3f6e50b8060bb405e0dac0e3379b0a7b387",
+    "sources": {
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "a_receipts.py": "513e7d6c74309b29ea80d587b21f32e30b237f47aeed5f8ec5c03ce54656425b",
+      "interrupted_rotation.py": "91bf2f918d4a30b16974cfb03f88864c603489ea9ee84051e5e152175921c0a6"
+    },
+    "starts_including_interruption": 959,
+    "settled_including_displaced_usd": 0.54574422,
+    "original_unsettled_reserve_usd": 0.035024,
+    "parts": [
+      {
+        "recovery": "b4850cbff8f2de6c32754f7b943a801a7046573a6b4779f0ec745b94cb23ee92",
+        "exit": "4119f041d6c7a0a53d3d66212550f4c17659a3c53d4b92b727397302d958421d",
+        "requests": 42,
+        "usd": 0.02364434
+      },
+      {
+        "recovery": "9ac837e6e0ed66a538039c623ca0a08734b8bc4a4dfca4b0ebaa812acd28ed79",
+        "exit": "82c0d55fda28f6e3cfd8612c857f02207f85b791f68c4aad3d383a981fe0c7f9",
+        "requests": 253,
+        "usd": 0.159523595
+      }
+    ],
+    "rows": [
+      {
+        "order": [
+          "session-profile-delta",
+          5,
+          "orch"
+        ],
+        "local": [
+          "session-profile-delta",
+          1,
+          "orch"
+        ],
+        "result": "62525dc9f244eb39d5ff5bc1bc9bcb3a5c11b5002b96bd8dc155b6d47f22af63",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 58843,
+        "usd": 0.00558412
+      },
+      {
+        "order": [
+          "session-profile-delta",
+          5,
+          "opencode"
+        ],
+        "local": [
+          "session-profile-delta",
+          1,
+          "opencode"
+        ],
+        "result": "505990171610aa34697126b796138469febd6ae41f00121bc1a6d6dca693fff0",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 74900,
+        "usd": 0.010231725
+      },
+      {
+        "order": [
+          "session-profile-delta",
+          5,
+          "baseline"
+        ],
+        "local": [
+          "session-profile-delta",
+          1,
+          "baseline"
+        ],
+        "result": "f26ad5e92ba08562d8fe324205200ac25d78a5a7ff1879eaef1f8d787aa5e6a4",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 45646,
+        "usd": 0.00277872
+      },
+      {
+        "order": [
+          "session-profile-delta",
+          5,
+          "pi"
+        ],
+        "local": [
+          "session-profile-delta",
+          1,
+          "pi"
+        ],
+        "result": "f21ef7cdd59d522bc9b0bdbd3d041cb44c07db179bebfc8d2c6281fc35ca2e3b",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 48774,
+        "usd": 0.005049775
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          1,
+          "opencode"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          1,
+          "opencode"
+        ],
+        "result": "a438eb0a476362f6fe1238acdf8cad9e46f9cbc083a1fcd43bb7e7f0c284c4bf",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 74349,
+        "usd": 0.007924255
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          1,
+          "baseline"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          1,
+          "baseline"
+        ],
+        "result": "6e745aa3e9940dede0ffc72090fb2d659018caa47e0acf571421693c033b3529",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 60764,
+        "usd": 0.0051776899999999995
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          1,
+          "pi"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          1,
+          "pi"
+        ],
+        "result": "0789b2b62257862b14646c18e8692ead0653fcb8e6b3df9ac9164644fe9daa7d",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 73530,
+        "usd": 0.006610715
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          1,
+          "orch"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          1,
+          "orch"
+        ],
+        "result": "00458dad564e00d9b544386a7e6fef94bf18902e2e72ff3d6d65705160edf3e1",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 63701,
+        "usd": 0.00473697
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          2,
+          "baseline"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          2,
+          "baseline"
+        ],
+        "result": "598feb335666c1aff13aeda4d7252e38f96aecccdaecb1c7d7870802584953d4",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 63869,
+        "usd": 0.004924405000000001
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          2,
+          "pi"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          2,
+          "pi"
+        ],
+        "result": "17edf981ca0c29f5d744b6394fe6b5bc57b51c690d8da2f4f6f9bc701f46314e",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 72480,
+        "usd": 0.008241155
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          2,
+          "orch"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          2,
+          "orch"
+        ],
+        "result": "258a84b0141300aa111d1a4b190e503c7af158e62391f7e7ceb23b85eda030e6",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 86351,
+        "usd": 0.008588624999999999
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          2,
+          "opencode"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          2,
+          "opencode"
+        ],
+        "result": "0fef1d0d7869b73ebc005554ebe4b7c96bdf4b4dc9835efbc7eca43078843c0f",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 98466,
+        "usd": 0.016270625
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          3,
+          "pi"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          3,
+          "pi"
+        ],
+        "result": "1e902594ef6929e2da86f9a10ce80de649a1205e8a73a86370ecb3fedcc88e66",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 78474,
+        "usd": 0.01071424
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          3,
+          "orch"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          3,
+          "orch"
+        ],
+        "result": "498d76438effee22ac00857e7253039443e111e6e5e7d137c281bf1fd5f1c9ce",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 74463,
+        "usd": 0.007623865
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          3,
+          "opencode"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          3,
+          "opencode"
+        ],
+        "result": "f9b4f598587431bf2435bd7d1817906aeb71504795c048d181cede3956d17e81",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 95299,
+        "usd": 0.015746435000000003
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          3,
+          "baseline"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          3,
+          "baseline"
+        ],
+        "result": "0371c2fe20dd1253b9c8cfa1be06bad16a905359813d3ee7ff7b41f679681626",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 77601,
+        "usd": 0.0046754100000000005
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          4,
+          "orch"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          4,
+          "orch"
+        ],
+        "result": "3373ff1209c49f447013c89744b0002cdd61f471da51f561451d259856657361",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 60975,
+        "usd": 0.006334565
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          4,
+          "opencode"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          4,
+          "opencode"
+        ],
+        "result": "7a1dbac5953a6abc5b06984ec878bcac8fdf0b78da7a42157a65b77fbfa520d4",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 101679,
+        "usd": 0.017316410000000004
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          4,
+          "baseline"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          4,
+          "baseline"
+        ],
+        "result": "038cf5437d6341140bf4d74c329b802d19c75aa903856f190a02ae79b96607c0",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 64437,
+        "usd": 0.00514627
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          4,
+          "pi"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          4,
+          "pi"
+        ],
+        "result": "58f837aec6f037b8c11f06d54fee65c734651bc15534c66685be58b060af9f0b",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 64961,
+        "usd": 0.003982945
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          5,
+          "opencode"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          5,
+          "opencode"
+        ],
+        "result": "94093bd2f2018ead79e67d4972abf7c512fc56588d8b6faa2a45b33fb32f3c04",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 77373,
+        "usd": 0.008610164999999998
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          5,
+          "baseline"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          5,
+          "baseline"
+        ],
+        "result": "32ffbc819845d2850e9a51ef95656ecac8345f7f5c54aeeae00ad36f4686a4e3",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 58428,
+        "usd": 0.00594741
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          5,
+          "pi"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          5,
+          "pi"
+        ],
+        "result": "a40687864b571d586517c92f565ecb5d808a2dfcbb7139b6b5b601261f0cfceb",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 61680,
+        "usd": 0.0052624099999999995
+      },
+      {
+        "order": [
+          "supervision-transient-retry",
+          5,
+          "orch"
+        ],
+        "local": [
+          "supervision-transient-retry",
+          5,
+          "orch"
+        ],
+        "result": "dbd28c43763366c9f7f34f1d6317afc12b341a96adb8755efdc1b83867ae4f63",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 69402,
+        "usd": 0.0056890299999999994
+      }
+    ]
+  },
+  "plan": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+  "source": "e352b90576557a2a95330713b8547c37648ab9ad35020b7d522ba62f4ba3574a",
+  "totals": {
+    "baseline": {
+      "attempts": 20,
+      "other": 152,
+      "without_tools": 40,
+      "turns": 40,
+      "requests": 236,
+      "missing": 1,
+      "affected_turns": 1,
+      "with_edit": 20,
+      "poll_only": 24
+    },
+    "pi": {
+      "attempts": 20,
+      "other": 122,
+      "without_tools": 40,
+      "turns": 40,
+      "requests": 182,
+      "missing": 0,
+      "affected_turns": 0,
+      "with_edit": 20
+    },
+    "orch": {
+      "attempts": 20,
+      "other": 157,
+      "without_tools": 40,
+      "turns": 40,
+      "requests": 246,
+      "missing": 0,
+      "affected_turns": 0,
+      "with_edit": 20,
+      "poll_only": 29
+    },
+    "opencode": {
+      "attempts": 20,
+      "other": 225,
+      "without_tools": 40,
+      "turns": 40,
+      "requests": 285,
+      "missing": 0,
+      "affected_turns": 0,
+      "with_edit": 20
+    }
+  },
+  "episodes": [
+    {
+      "task": "session-profile-delta",
+      "repetition": 1,
+      "arm": "baseline",
+      "turn": 2,
+      "receipt": "8c64bfe23cfe84130699729606dd3b967efbb9467eca354a317c5c543154fe43",
+      "meter": "4aa9241b08770a38338a11d348c291f8b1e7d5622d879647e1c81fec06e9ce7c",
+      "stdout": "d7d92cd1408ca2ddf9e96d2ba648ab7d6d226107b9d1e038ec8023e023f5dc0d",
+      "answer": "ec6ee935e7f17a7ba7804cc734c335f26c48f61a7758cba06565ec91951dbd00",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 3,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    }
+  ]
+}
