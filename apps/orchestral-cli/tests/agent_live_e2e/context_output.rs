@@ -949,3 +949,83 @@ fn tui_steer_yields_the_running_command_without_restarting_it() {
     );
     assert_eq!(run_payload_count(&workspace, "delivery_committed"), 1);
 }
+
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[test]
+fn sandboxed_foreground_read_does_not_block_a_sibling_file_read() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("parallel-inspection");
+    fs::write(workspace.path("note.txt"), "reader-evidence").unwrap();
+    let pipe = workspace.path("signal");
+    assert!(Command::new("mkfifo")
+        .arg(&pipe)
+        .status()
+        .unwrap()
+        .success());
+    // Hold the FIFO open until the independent read has committed. No
+    // elapsed-time threshold is used to infer concurrency.
+    let mut signal = fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(pipe)
+        .unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            let calls = json!({"choices":[{"delta":{"tool_calls":[
+                {"index":0,"id":"first","function":{"name":"exec_command","arguments":json!({"cmd":"head -n 1 signal"}).to_string()}},
+                {"index":1,"id":"second","function":{"name":"file_read","arguments":json!({"path":"note.txt"}).to_string()}}
+            ]}}]});
+            let finish = json!({"choices": [{"delta": {}, "finish_reason": "tool_calls"}]});
+            sse_response(format!(
+                "data: {calls}\n\ndata: {finish}\n\ndata: [DONE]\n\n"
+            ))
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            assert_eq!(results.len(), 2, "{results:?}");
+            assert_completed_exec_result(&results[0]["result"]);
+            assert_eq!(results[0]["result"]["stdout"], "unblocked\n");
+            assert!(results[1]["result"].to_string().contains("reader-evidence"));
+            openai_text_response("Done")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let command =
+        local_default_agent_command(&workspace, "parallel-reads", "Inspect both", true, true);
+    let output = thread::scope(|scope| {
+        let waiter = scope.spawn(|| run_to_completion(command, LOCAL_PROCESS_TIMEOUT));
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let mut overlapped = false;
+        while Instant::now() < deadline && !waiter.is_finished() {
+            if workspace.path(".orchestral/agent-journal").is_dir() {
+                let mut statuses = journal_files(&workspace, "effect-")
+                    .into_iter()
+                    .map(|path| {
+                        let events: Vec<Value> =
+                            serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+                        events.last().unwrap()["payload"]["type"]
+                            .as_str()
+                            .unwrap()
+                            .to_owned()
+                    })
+                    .collect::<Vec<_>>();
+                statuses.sort();
+                if statuses == ["committed", "invoked"] {
+                    overlapped = true;
+                    break;
+                }
+            }
+            thread::sleep(Duration::from_millis(20));
+        }
+        writeln!(signal, "unblocked").unwrap();
+        let output = waiter.join().unwrap();
+        assert!(
+            overlapped,
+            "expected one committed read while the other waited: {}",
+            output.stderr_text()
+        );
+        output
+    });
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 2);
+}

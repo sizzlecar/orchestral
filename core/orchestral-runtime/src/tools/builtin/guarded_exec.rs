@@ -296,6 +296,28 @@ impl GuardedWriteStdinExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedExecCommandExecutor {
+    fn isolated_workspace_inspection(
+        &self,
+        invocation: &ToolInvocation,
+        plan: &ToolOperationPlan,
+    ) -> bool {
+        // Routine here means the planner and executor both require the
+        // workspace read-only sandbox. Never overlap interactive sessions,
+        // early returns, explicit escalation, or Host execution.
+        let args = &invocation.arguments;
+        self.sandboxed_execution_enabled
+            && !self.full_access
+            && plan.risk == ToolOperationRisk::Routine
+            && !plan
+                .required_capabilities
+                .requires(EffectScope::HostExecution)
+            && !plan.required_capabilities.requires(EffectScope::Network)
+            && args.get("session").is_none()
+            && DIRECT_LAUNCH_CONTROLS
+                .iter()
+                .all(|key| args.get(key).is_none())
+    }
+
     fn hidden_model_arguments(&self) -> &'static [&'static str] {
         DIRECT_LAUNCH_CONTROLS
     }

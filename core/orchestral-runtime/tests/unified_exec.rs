@@ -1230,3 +1230,95 @@ async fn host_execution_requires_an_exact_approval_and_can_use_an_external_workd
 
     std::fs::remove_dir_all(parent).unwrap();
 }
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn parallel_inspection_plans_are_inert_and_exclude_writes_sessions_and_approvals() {
+    use orchestral_core::tool_effect::ToolEffectKey;
+    use orchestral_runtime::AgentToolRuntime;
+
+    let root = std::env::temp_dir().join(format!("orch-inspection-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir(&root).unwrap();
+    let root = root.canonicalize().unwrap();
+    let shell = std::fs::canonicalize("/bin/sh").unwrap();
+    let manager = Arc::new(ProcessSupervisor::new(16 * 1024).unwrap());
+    let bounds = bounds(&root, &shell, &manager);
+    let runtime =
+        runtime(bounds.clone()).with_permission_policy(Arc::new(WorkspacePermissionPolicy));
+    runtime
+        .register(
+            workspace_exec_command_descriptor(ToolRestriction {
+                bounds: bounds.clone(),
+            }),
+            Arc::new(
+                GuardedExecCommandExecutor::new(
+                    manager.clone(),
+                    shell,
+                    [PathBuf::from("/bin"), PathBuf::from("/usr/bin")],
+                    [],
+                    CommandEnvironmentSnapshot::default(),
+                )
+                .unwrap()
+                .with_primary_workspace(root.clone()),
+            ),
+        )
+        .unwrap();
+    for (args, approval, eligible) in [
+        (json!({"cmd":"pwd"}), ApprovalPolicy::NotRequired, true),
+        (json!({"cmd":"pwd"}), ApprovalPolicy::Required, false),
+        (json!({"cmd":"pwd"}), ApprovalPolicy::Deny, false),
+        (
+            json!({"cmd":"echo unsafe > file"}),
+            ApprovalPolicy::NotRequired,
+            false,
+        ),
+        (
+            json!({"cmd":"pwd","session":{"kind":"background"}}),
+            ApprovalPolicy::NotRequired,
+            false,
+        ),
+        (
+            json!({"cmd":"pwd","tty":true}),
+            ApprovalPolicy::NotRequired,
+            false,
+        ),
+        (
+            json!({"cmd":"pwd","yield_time_ms":1}),
+            ApprovalPolicy::NotRequired,
+            false,
+        ),
+        (
+            json!({"cmd":"pwd","sandbox_permissions":"require_escalated","justification":"inspect"}),
+            ApprovalPolicy::NotRequired,
+            false,
+        ),
+    ] {
+        let call = invocation(
+            "inspection",
+            "probe",
+            "orchestral/exec_command/v2",
+            args.clone(),
+        );
+        let key = ToolEffectKey::new(call.run_id.clone(), call.call_id.clone());
+        let grant = RunToolGrant {
+            bounds: ToolPolicyBounds {
+                approval,
+                ..bounds.clone()
+            },
+        };
+        let pending = runtime
+            .prepare_parallel_read(
+                call,
+                &grant,
+                CancellationToken::new(),
+                CancellationToken::new(),
+            )
+            .await;
+        assert_eq!(pending.is_some(), eligible, "{args:?} {approval:?}");
+        drop(pending);
+        assert!(runtime.inspect_effect(&key).await.unwrap().is_none());
+        assert!(manager.list(&key.run_id).unwrap().is_empty());
+    }
+    assert!(!root.join("file").exists());
+    std::fs::remove_dir(root).unwrap();
+}

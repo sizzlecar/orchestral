@@ -83,6 +83,9 @@ mod output_recovery;
 #[path = "generic_agent/model_panic.rs"]
 mod model_panic;
 
+#[path = "generic_agent/parallel_reads.rs"]
+mod parallel_reads;
+
 struct ScriptedModel;
 
 struct BlockingModel;
@@ -2541,6 +2544,22 @@ fn durable_direct_runtime(
     effect_journal: Arc<InMemoryToolEffectJournalStore>,
     tool: Arc<dyn GuardedToolExecutor>,
 ) -> Arc<GuardedToolRuntime<InMemoryApprovalCapabilityStore>> {
+    direct_runtime_with_policy(
+        bounds,
+        effect_journal,
+        tool,
+        ToolIdempotency::IdempotentWithKey,
+        ToolConcurrency::ParallelSafe,
+    )
+}
+
+fn direct_runtime_with_policy(
+    bounds: &ToolPolicyBounds,
+    effect_journal: Arc<InMemoryToolEffectJournalStore>,
+    tool: Arc<dyn GuardedToolExecutor>,
+    idempotency: ToolIdempotency,
+    concurrency: ToolConcurrency,
+) -> Arc<GuardedToolRuntime<InMemoryApprovalCapabilityStore>> {
     let verifier = HostApprovalVerifier::new(
         b"0123456789abcdef0123456789abcdef",
         InMemoryApprovalCapabilityStore::default(),
@@ -2580,8 +2599,8 @@ fn durable_direct_runtime(
                 restriction: ToolRestriction {
                     bounds: bounds.clone(),
                 },
-                idempotency: ToolIdempotency::IdempotentWithKey,
-                concurrency: ToolConcurrency::ParallelSafe,
+                idempotency,
+                concurrency,
             },
             tool,
         )

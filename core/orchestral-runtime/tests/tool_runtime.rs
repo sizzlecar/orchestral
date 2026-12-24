@@ -865,6 +865,48 @@ impl ToolPermissionPolicy for AlwaysAllowPermissionPolicy {
 }
 
 #[tokio::test]
+async fn custom_policy_is_never_consulted_speculatively_by_default() {
+    use orchestral_runtime::AgentToolRuntime;
+    struct Stateful;
+    impl ToolPermissionPolicy for Stateful {
+        fn contract_digest(&self) -> Digest {
+            Digest::sha256("test.policy/stateful")
+        }
+        fn decide(
+            &self,
+            _: &ToolDescriptor,
+            _: &ToolOperationPlan,
+            _: &EffectiveToolPolicy,
+        ) -> ToolPermissionDecision {
+            panic!("a speculative decision could consume an authorization")
+        }
+    }
+    let bounds = policy(ApprovalPolicy::NotRequired);
+    let runtime = runtime(bounds.clone()).with_permission_policy(Arc::new(Stateful));
+    let mut reader = descriptor(bounds.clone(), ToolConcurrency::ParallelSafe);
+    reader.idempotency = ToolIdempotency::Pure;
+    reader.effect_scopes.clear();
+    runtime
+        .register(
+            reader,
+            Arc::new(EchoExecutor {
+                calls: AtomicUsize::new(0),
+                delay: Duration::ZERO,
+            }),
+        )
+        .unwrap();
+    assert!(runtime
+        .prepare_parallel_read(
+            invocation("read"),
+            &RunToolGrant { bounds },
+            CancellationToken::new(),
+            CancellationToken::new()
+        )
+        .await
+        .is_none());
+}
+
+#[tokio::test]
 async fn permission_spi_cannot_relax_a_required_static_policy() {
     let bounds = policy(ApprovalPolicy::Required);
     let runtime =
