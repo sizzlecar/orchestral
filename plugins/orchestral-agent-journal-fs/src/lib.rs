@@ -25,9 +25,11 @@ use orchestral_core::agent_session::{
     AgentSessionRecord, ValidatedSessionTrace,
 };
 use orchestral_core::tool_effect::{
-    replay_tool_effect, ToolEffectAppend, ToolEffectError, ToolEffectEventDraft,
-    ToolEffectJournalRecord, ToolEffectJournalStore, ToolEffectKey,
+    replay_tool_effect, ToolEffectAppend, ToolEffectError, ToolEffectEvent, ToolEffectEventDraft,
+    ToolEffectEventId, ToolEffectJournalRecord, ToolEffectJournalStore, ToolEffectKey,
+    ToolObservationStatus,
 };
+use orchestral_core::tool_protocol::ToolOutcome;
 use orchestral_runtime::{
     AppendGenericCheckpointOutcome, CreateGenericRunOutcome, GenericAgentCheckpointStore,
     GenericAgentRunRegistration, GenericCheckpointDraft, GenericCheckpointError,
@@ -916,6 +918,61 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
                 record,
                 exact_duplicate: false,
             })
+        })
+        .await
+    }
+
+    async fn append_observation(
+        &self,
+        expected_previous: u64,
+        key: &ToolEffectKey,
+        observed_id: ToolEffectEventId,
+        committed_id: ToolEffectEventId,
+        outcome: ToolOutcome,
+    ) -> Result<ToolObservationStatus, ToolEffectError> {
+        let key = key.clone();
+        self.effect_blocking(move |store| {
+            store
+                .require_writer()
+                .map_err(ToolEffectError::StoreUnavailable)?;
+            if matches!(outcome, ToolOutcome::UnknownEffect { .. }) {
+                return Err(ToolEffectError::InvalidEvent(
+                    "unknown effect cannot be committed as an observation".to_owned(),
+                ));
+            }
+            let outcome_digest = outcome
+                .digest()
+                .map_err(|error| ToolEffectError::InvalidEvent(error.message))?;
+            let _guard = store.writer_gate.lock().map_err(|_| {
+                ToolEffectError::StoreUnavailable("writer lock poisoned".to_owned())
+            })?;
+            let mut records = store.decode_effect_sync(&key)?;
+            let actual_previous = records.len() as u64;
+            if actual_previous != expected_previous {
+                replay_tool_effect(&key, &records)?;
+                return Err(ToolEffectError::SequenceConflict {
+                    key,
+                    expected_previous,
+                    actual_previous,
+                });
+            }
+            // Neither record is visible until the complete trace (including
+            // both event identities and the outcome digest) passes replay.
+            for (event_id, payload) in [
+                (observed_id, ToolEffectEvent::Observed { outcome }),
+                (committed_id, ToolEffectEvent::Committed { outcome_digest }),
+            ] {
+                records.push(ToolEffectJournalRecord::seal(
+                    ToolEffectEventDraft {
+                        event_id,
+                        key: key.clone(),
+                        payload,
+                    },
+                    records.len() as u64 + 1,
+                )?);
+            }
+            store.write_effect_sync(&key, &records)?;
+            Ok(ToolObservationStatus::Committed)
         })
         .await
     }

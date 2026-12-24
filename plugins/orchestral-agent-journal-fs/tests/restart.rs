@@ -544,15 +544,10 @@ async fn effect_append_rejects_corrupt_prefix_even_on_retry_or_stale_sequence() 
     std::fs::remove_dir_all(root).unwrap();
 }
 
-#[tokio::test]
-async fn invoked_tool_effect_rehydrates_without_losing_its_uncertain_boundary() {
-    let root = std::env::temp_dir().join(format!(
-        "orchestral-effect-journal-test-{}",
-        uuid::Uuid::new_v4()
-    ));
+async fn persist_invocation(root: &std::path::Path) -> orchestral_core::tool_effect::ToolEffectKey {
     let prepared = effect_fixture();
     let key = prepared.key();
-    let first = FileAgentJournalStore::open(&root).expect("journal opens");
+    let first = FileAgentJournalStore::open(root).expect("journal opens");
     ToolEffectJournalStore::append(
         &first,
         0,
@@ -578,7 +573,16 @@ async fn invoked_tool_effect_rehydrates_without_losing_its_uncertain_boundary() 
     )
     .await
     .expect("invocation persists");
-    drop(first);
+    key
+}
+
+#[tokio::test]
+async fn invoked_tool_effect_rehydrates_without_losing_its_uncertain_boundary() {
+    let root = std::env::temp_dir().join(format!(
+        "orchestral-effect-journal-test-{}",
+        uuid::Uuid::new_v4()
+    ));
+    let key = persist_invocation(&root).await;
 
     let second = FileAgentJournalStore::open(&root).expect("journal reopens");
     let records = second
@@ -591,4 +595,65 @@ async fn invoked_tool_effect_rehydrates_without_losing_its_uncertain_boundary() 
     assert!(matches!(projection.phase, ToolEffectPhase::Invoked { .. }));
 
     std::fs::remove_dir_all(root).expect("temporary journal cleans up");
+}
+
+#[tokio::test]
+async fn atomic_observation_publishes_only_one_complete_known_outcome() {
+    use orchestral_core::tool_effect::{ToolEffectError, ToolObservationStatus};
+    use orchestral_core::tool_protocol::ToolOutcome;
+
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let key = persist_invocation(&root).await;
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
+    let before = store.load_effect(&key).await.unwrap();
+    let observe = |id: &'static str, outcome| {
+        store.append_observation(
+            2,
+            &key,
+            ToolEffectEventId::new("observed"),
+            ToolEffectEventId::new(id),
+            outcome,
+        )
+    };
+    // A conflicting commit identity must not publish an orphan observation.
+    assert!(observe("invoked", ToolOutcome::Cancelled).await.is_err());
+    assert!(observe(
+        "committed",
+        ToolOutcome::UnknownEffect {
+            message: "lost executor".into()
+        }
+    )
+    .await
+    .is_err());
+    assert_eq!(store.load_effect(&key).await.unwrap(), before);
+    let completed = ToolOutcome::Completed {
+        output: serde_json::json!({"result":42}).into(),
+    };
+    let (left, right) = tokio::join!(
+        observe("committed", completed.clone()),
+        observe("committed", ToolOutcome::Cancelled),
+    );
+    let winner = match (left, right) {
+        (
+            Ok(ToolObservationStatus::Committed),
+            Err(ToolEffectError::SequenceConflict {
+                actual_previous: 4, ..
+            }),
+        ) => completed,
+        (
+            Err(ToolEffectError::SequenceConflict {
+                actual_previous: 4, ..
+            }),
+            Ok(ToolObservationStatus::Committed),
+        ) => ToolOutcome::Cancelled,
+        other => panic!("expected one winner, got {other:?}"),
+    };
+    drop(store);
+    let reopened = FileAgentJournalStore::open_read_only(&root).unwrap();
+    let records = reopened.load_effect(&key).await.unwrap();
+    assert_eq!(records.len(), 4);
+    assert_eq!(records[..2], before);
+    let projection = replay_tool_effect(&key, &records).unwrap().unwrap();
+    assert!(matches!(projection.phase, ToolEffectPhase::Committed {outcome,..} if outcome==winner));
+    std::fs::remove_dir_all(root).unwrap();
 }
