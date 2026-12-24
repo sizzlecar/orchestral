@@ -105,6 +105,19 @@ def reproduction_evidence(plan, task, attempt, arm, pair, detected):
     }
 
 
+def request_gap(plan, row, review, receipts, invoice):
+    """A scope hold and an incomplete trace can apply to the same attempt."""
+    if plan["panel"] != "reproduction" or not row["usage"]["issues"]:
+        return None
+    if (
+        row["usage"]["issues"] != ["missing request identity"]
+        or review.get("incomplete_metering") != sha(receipts)
+        or invoice["total_estimated_usd"] is not None
+    ):
+        raise ValueError("unverified request gap")
+    return {"reproduction": None, "reproduction_pending": "incomplete request trace"}
+
+
 def compare(root, registration, receipts, reviews, pairs):
     root = root.resolve()
     plan = read(root / "plan.json")
@@ -150,6 +163,7 @@ def compare(root, registration, receipts, reviews, pairs):
                 f = root / key
                 audit = reviews / key
                 pair = pairs / key / "checks.json"
+                gap = request_gap(plan, row, review, receipts, invoice)
                 if plan["panel"] in {"nested", "reproduction"} and confirm_hold(
                     task, f, entry, index[entry], row
                 ):
@@ -184,7 +198,12 @@ def compare(root, registration, receipts, reviews, pairs):
                             "all_three": None,
                             "behavior_receipt": None,
                             "sensitivity_receipt": sha(pair),
-                            **reproduction_evidence(plan, task, f, arm, pair, detected),
+                            **(
+                                gap
+                                or reproduction_evidence(
+                                    plan, task, f, arm, pair, detected
+                                )
+                            ),
                         }
                     )
                     continue
@@ -212,14 +231,22 @@ def compare(root, registration, receipts, reviews, pairs):
                 detected = validate_pair(
                     task, template, f, pairs / key, registration, row
                 )
-                actions = load(f, "orch" if arm == "baseline" else arm, 1)
-                calls = calls_in_order(f / "meter/turn-1.jsonl")
-                obs = observe(actions, calls, task["edits"][0][2])
+                evidence = gap or reproduction_evidence(
+                    plan, task, f, arm, pair, detected
+                )
+                observations = {}
+                if gap is None:
+                    actions = load(f, "orch" if arm == "baseline" else arm, 1)
+                    calls = calls_in_order(f / "meter/turn-1.jsonl")
+                    obs = observe(actions, calls, task["edits"][0][2])
+                    observations = {
+                        "source_in_three": obs["early_source"],
+                        "source_before_edit": obs["source_before_edit"],
+                    }
                 both = row["delivered"] and outcome["verified"]
                 flags = {
                     "attempts": 1,
-                    "source_in_three": obs["early_source"],
-                    "source_before_edit": obs["source_before_edit"],
+                    **observations,
                     "delivered": row["delivered"],
                     "behavior": outcome["verified"],
                     "detected": detected is True,
@@ -230,21 +257,6 @@ def compare(root, registration, receipts, reviews, pairs):
                 totals[name][arm].update(flags)
                 if detected is None:
                     flags["detected"] = flags["all_three"] = None
-                if plan["panel"] == "reproduction" and row["usage"]["issues"]:
-                    if (
-                        row["usage"]["issues"] != ["missing request identity"]
-                        or review.get("incomplete_metering") != sha(receipts)
-                        or invoice["total_estimated_usd"] is not None
-                    ):
-                        raise ValueError("unverified request gap")
-                    # A lost response cannot establish pre-edit observations.
-                    # Keep the independent tests, but leave attribution open.
-                    evidence = {
-                        "reproduction": None,
-                        "reproduction_pending": "incomplete request trace",
-                    }
-                else:
-                    evidence = reproduction_evidence(plan, task, f, arm, pair, detected)
                 results.append(
                     {
                         "order": list(entry),

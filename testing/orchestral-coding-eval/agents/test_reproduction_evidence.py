@@ -1,12 +1,14 @@
 """Check the registered metadata and the model/tool boundary together."""
 
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import reproduction_cases
 from action_trace import Action
-from diagnosis_transfer import reproduction_evidence
+from diagnosis_transfer import reproduction_evidence, request_gap
+from exercises import sha
 
 
 def command(step, name, failed=True):
@@ -54,6 +56,27 @@ class ReproductionEvidence(unittest.TestCase):
                 Path("checks.json"),
                 detected,
             )
+
+    def test_incomplete_request_can_coexist_with_deferred_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / "invoice"
+            file.write_text("frozen bytes")
+            review = {"incomplete_metering": sha(file)}
+            invoice = {"total_estimated_usd": None}
+            entry = {"usage": {"issues": ["missing request identity"]}}
+            result = request_gap(self.plan, entry, review, file, invoice)
+            self.assertIsNone(result["reproduction"])
+            self.assertIn("incomplete", result["reproduction_pending"])
+            self.assertIsNone(
+                request_gap(self.plan, {"usage": {"issues": []}}, review, file, invoice)
+            )
+            for row, meta, receipt in [
+                (entry, {}, invoice),
+                (entry, review, {"total_estimated_usd": 0}),
+                ({"usage": {"issues": ["other"]}}, review, invoice),
+            ]:
+                with self.assertRaisesRegex(ValueError, "request gap"):
+                    request_gap(self.plan, row, meta, file, receipt)
 
     def test_registered_panel_only_retains_original_test_names(self):
         for name, task in self.tasks.items():
