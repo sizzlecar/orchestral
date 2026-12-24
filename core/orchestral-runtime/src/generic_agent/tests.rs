@@ -1539,3 +1539,38 @@ fn default_agent_contract_preserves_requested_end_states_and_scope() {
         .system_prompt
         .contains("unrequested integration, publication, cleanup, or reversal"));
 }
+
+#[test]
+fn diagnosis_prompt_prefers_reproduction_before_production_edits() {
+    use super::setup::system_message_for_run;
+    use orchestral_core::model_protocol::ModelContent;
+
+    let config = GenericAgentConfig::new("test/provider", "test/agent");
+    let system = system_message_for_run(&config, None).unwrap();
+    let [ModelContent::Text { text }] = &system.content[..] else {
+        panic!("expected one system instruction");
+    };
+    assert!(
+        text.contains("For bugs, reproduce safely before changing production code when feasible")
+    );
+    assert!(text.contains("Keep fixes local unless evidence requires a wider change"));
+    assert!(text.contains("verify after edits"));
+}
+
+#[test]
+fn diagnosis_prompt_respects_host_replacement_and_empty_prompt() {
+    use super::setup::system_message_for_run;
+    use orchestral_core::model_protocol::{ModelMessage, ModelRole};
+
+    let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+    config.system_prompt = "Only review and explain the supplied text.".into();
+    assert_eq!(
+        system_message_for_run(&config, None),
+        Some(ModelMessage::text(
+            ModelRole::System,
+            config.system_prompt.clone()
+        ))
+    );
+    config.system_prompt.clear();
+    assert!(system_message_for_run(&config, None).is_none());
+}
