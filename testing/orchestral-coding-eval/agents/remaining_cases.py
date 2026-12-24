@@ -49,12 +49,52 @@ CASES = {
         "E0308",
     ),
 }
+# Independent development transfers, inspired by three local API contracts.
+# These are synthetic migrations, not real defects or held-out release tasks.
+ORIGINS = {
+    "label": "core/orchestral-core/src/tool_protocol.rs#string_id",
+    "image": "apps/orchestral-cli/src/tui/clipboard.rs#has_supported_image_extension",
+    "history": "plugins/orchestral-agent-claude/src/history.rs#timestamp",
+}
+TRANSFERS = {
+    "label": (
+        "Return an owned copy of the identifier text, preserving all whitespace. Keep the borrowed argument.",
+        "pub struct Label(String); impl Label { pub fn new(s: String) -> Self { Self(s) } pub fn as_str(&self) -> &str { &self.0 } }",
+        "pub fn display(id: &Label) -> String",
+        "id.into_text()",
+        "id.as_str().to_owned()",
+        'assert_eq!(display(&Label::new("xyz".into())), "xyz");',
+        'for s in ["", "  ", " \\tλ\\n", "😄", "\\0tag"] { let id = Label::new(s.into()); let copy: String = display(&id); assert_eq!(display(&id), s); drop(id); assert_eq!(copy,s); }',
+        "E0599",
+    ),
+    "image": (
+        "继续调用现有的 supported 判断文件类型。不要修改路径内容，公开接口保持不变。",
+        'pub fn supported(path: &std::path::Path) -> bool { path.extension().and_then(|s| s.to_str()).is_some_and(|s| matches!(s.to_ascii_lowercase().as_str(), "png" | "jpg" | "jpeg" | "webp" | "gif")) }',
+        "pub fn accepts(name: &str) -> bool",
+        "supported(name)",
+        "supported(std::path::Path::new(name))",
+        'assert!(accepts("image.png"));',
+        'for s in ["", ".png", "a.png ", "图.PnG", "a.gif/x", "a.JpEg", "g.webp", "x.bin", "a.b.GIF"] { let x: fn(&str) -> bool = accepts; assert_eq!(x(s), supported(std::path::Path::new(s))); }',
+        "E0308",
+    ),
+    "history": (
+        "Keep parsing with millis. Invalid timestamps and negative values must return None. Preserve zero and positive values.",
+        "pub fn millis(raw: &str) -> Result<i64, std::num::ParseIntError> { raw.parse() }",
+        "pub fn timestamp(raw: &str) -> Option<i64>",
+        "Some(millis(raw)?)",
+        "millis(raw).ok().filter(|v| *v >= 0)",
+        'assert_eq!(timestamp("31"), Some(31));',
+        'for (s,n) in [("0",Some(0)),("-42",None),("",None),("x",None),("1 ",None),("9223372036854775807",Some(i64::MAX)),("9223372036854775808",None)] { assert_eq!(timestamp(s),n); }',
+        "E0277",
+    ),
+}
+ALL_CASES = {**CASES, **TRANSFERS}
 TARGET = "src/lib.rs"
 
 
 def prompt(case):
-    target = CASES[case][0]
-    if case in ("record", "variant"):
+    target = ALL_CASES[case][0]
+    if case in ("record", "variant", "label", "history"):
         return (
             "Our API changed and the crate no longer builds. Fix the caller in src/lib.rs. "
             + target
@@ -68,7 +108,7 @@ def prompt(case):
 
 
 def fixture(case, reference=False):
-    _, api, signature, old, fixed, visible, _, _ = CASES[case]
+    _, api, signature, old, fixed, visible, _, _ = ALL_CASES[case]
     expression = fixed if reference else old
     return {
         "Cargo.toml": '[package]\nname = "client"\nversion = "0.1.0"\nedition = "2021"\n',
@@ -112,7 +152,7 @@ def assess(case, source, dest):
     files = fixture(case)
     files[TARGET] = source
     files["tests/independent.rs"] = (
-        "use client::*;\n#[test]\nfn boundary() { " + CASES[case][6] + " }\n"
+        "use client::*;\n#[test]\nfn boundary() { " + ALL_CASES[case][6] + " }\n"
     )
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve() / "workspace"
@@ -129,7 +169,7 @@ def assess(case, source, dest):
 def verdict(case, code, out, err):
     return {
         "exit": code,
-        "diagnostic": f"error[{CASES[case][-1]}]" in err,
+        "diagnostic": f"error[{ALL_CASES[case][-1]}]" in err,
         "behavior": code == 0
         and passed(out, "public_contract")
         and passed(out, "boundary")
@@ -137,9 +177,9 @@ def verdict(case, code, out, err):
     }
 
 
-def controls(folder):
+def controls(folder, cases=CASES):
     rows = {}
-    for case in CASES:
+    for case in cases:
         for fixed in (False, True):
             label = case + ("-reference" if fixed else "-broken")
             r = assess(case, fixture(case, fixed)[TARGET], folder / label)
