@@ -1,8 +1,10 @@
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from foreground_panel import ARMS, measurements, summary
+from exercises import sha
+from foreground_panel import ARMS, catalog_for, measurements, summary
 
 
 def samples():
@@ -60,6 +62,19 @@ class ForegroundPanelTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             summary(rows, self.groups, draws=5)
 
+    def test_isolated_runner_never_substitutes_its_own_tasks_for_originals(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            transfer, original = root / "tasks.json", root / "tasks.original.json"
+            transfer.write_text("new")
+            original.write_text("previous")
+            expected = sha(original)
+            self.assertEqual(catalog_for(root, expected), original)
+            self.assertEqual(catalog_for(root, sha(transfer)), transfer)
+            original.write_text("changed")
+            with self.assertRaisesRegex(ValueError, "missing registered"):
+                catalog_for(root, expected)
+
     def test_both_turns_count_but_only_final_verification_is_eligible(self):
         with (
             patch("foreground_panel.read", return_value={"turns": [{}, {}]}),
@@ -73,7 +88,8 @@ class ForegroundPanelTest(unittest.TestCase):
                 ],
             ),
             patch(
-                "foreground_panel.measure", return_value={"requests": 1, "poll_only": 0}
+                "foreground_panel.measure",
+                return_value={"requests": 1, "poll_only": 0, "primary": True},
             ) as last,
         ):
             result = measurements(
@@ -81,5 +97,7 @@ class ForegroundPanelTest(unittest.TestCase):
             )
             self.assertEqual(result["requests"], 3)
             self.assertEqual(result["poll_only"], 1)
+            self.assertTrue(result["eligible_with_target"])
+            self.assertNotIn("primary", result)
             last.assert_called_once_with({}, [], [], ["two"])
             loader.assert_called_with(Path("fixture"), "orch", 2)

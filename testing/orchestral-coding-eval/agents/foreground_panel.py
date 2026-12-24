@@ -19,6 +19,20 @@ ROOT = HERE.parent
 TRANSFER = "18153a5c9394d4ca70b11dca3c8d8d423a55dcb65c2dc936f7a26e2ef8bf3250"
 
 
+def catalog_for(root, digest):
+    # An isolated runner embeds its transfer catalog as tasks.json. Keep a
+    # copy of the original next to it and always bind by registered content.
+    for name in (
+        "tasks.json",
+        "tasks.original.json",
+        "development/foreground-transfer.json",
+    ):
+        candidate = root / name
+        if candidate.is_file() and sha(candidate) == digest:
+            return candidate
+    raise ValueError("missing registered foreground catalog")
+
+
 def measurements(folder, arm, task, obs):
     client = "orch" if arm == "baseline" else arm
     result = read(folder / "result.json")
@@ -46,6 +60,9 @@ def measurements(folder, arm, task, obs):
         )
     # Only the final turn can contain a permitted edit and its verification.
     last = measure(obs, task["checks"], actions, calls)
+    # The pending-exit study used this intersection as its primary measure.
+    # This study uses cost per verified delivery, with coverage as a guard.
+    last["eligible_with_target"] = last.pop("primary")
     return {**last, **counts}
 
 
@@ -55,8 +72,8 @@ def panel(root, ledger, part):
     registration = ROOT / f"reports/2026-12-24-foreground-{file}-registered.json"
     if sha(registration) != (FOREGROUND_ORIGINAL if prior else TRANSFER):
         raise ValueError("changed foreground registration")
-    catalog = ROOT / ("tasks.json" if prior else "development/foreground-transfer.json")
     plan = read(registration)
+    catalog = catalog_for(ROOT, plan["catalog"])
     receipt = _collect(root, registration, ledger, REPEATS, catalog=catalog)
     tasks = {t["id"]: t for t in read(catalog)["tasks"]}
     arms = receipt["mechanical"]["attempts"]
