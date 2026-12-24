@@ -696,6 +696,70 @@ fn default_file_pages_fit_inline_and_reassemble_without_authorizing_a_rewrite() 
 }
 
 #[test]
+#[ignore = "crosses the real 60-second foreground wait with a local model fixture"]
+fn foreground_deadline_preserves_the_process_and_only_returns_new_output() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("foreground-deadline");
+    let (started, first_call) = std::sync::mpsc::channel();
+    let (endpoint, server) = spawn_fixture_http_server_with_timeout(
+        vec![
+            Box::new(move |_| {
+                started.send(std::time::Instant::now()).unwrap();
+                openai_tool_response(
+                    "foreground",
+                    "exec_command",
+                    json!({"cmd": "echo started >> starts; printf before; sleep 65; printf after; exit 7"}),
+                )
+            }),
+            Box::new(move |request| {
+                // A short initial yield followed by a long poll would also
+                // return two chunks. Require the full foreground wait.
+                let elapsed = first_call.try_recv().unwrap().elapsed();
+                assert!(elapsed >= Duration::from_secs(59), "{elapsed:?}");
+                let results = model_tool_result_envelopes(&request.body);
+                let first = &results.last().unwrap()["result"];
+                assert_eq!(first["alive"], true, "{first}");
+                assert_eq!(first["stdout"], "before");
+                assert!(first["exit_code"].is_null());
+                assert!(first["session_id"].as_u64().is_some_and(|id| id > 0));
+                openai_tool_response(
+                    "wait",
+                    "write_stdin",
+                    json!({"session_id":first["session_id"]}),
+                )
+            }),
+            Box::new(|request| {
+                let results = model_tool_result_envelopes(&request.body);
+                let last = &results.last().unwrap()["result"];
+                assert_eq!(last["exit_code"], 7, "{last}");
+                assert_eq!(last["stdout"], "after");
+                assert_eq!(last["stdout_continued"], true);
+                openai_text_response("Observed failure")
+            }),
+        ],
+        None,
+        Duration::from_secs(95),
+    );
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(
+            &workspace,
+            "long-foreground",
+            "Check the command",
+            true,
+            true,
+        ),
+        Duration::from_secs(90),
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 3);
+    assert_eq!(
+        fs::read_to_string(workspace.path("starts")).unwrap(),
+        "started\n"
+    );
+}
+
+#[test]
 fn foreground_exit_and_explicit_background_have_distinct_handoffs() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("command-foreground");
