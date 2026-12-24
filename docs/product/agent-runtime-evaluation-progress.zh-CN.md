@@ -4,7 +4,7 @@
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。开发版仍需在统一的终端权限和项目规则下重跑完整矩阵。0.6.0 只做过[发布演练](#候选版本与发布准备)。
 
-## 12 月 24 日 17 时 48 分 · 目标进度
+## 12 月 24 日 17 时 53 分 · 目标进度
 
 | 组别与版本 | Orch | Pi | OpenCode | 验收缺口 |
 |---|---:|---:|---:|---|
@@ -17,7 +17,36 @@
 
 [前台命令九题对照](../../testing/orchestral-coding-eval/reports/2026-12-24-foreground-nine.json)中，Orch 纯轮询从 60 次降到 0 次，自动通过从 44/45 到 45/45，每次自动成功费用降低 19.2%，仍比同期 Pi 高 20.1%。目标允许高出 10%。各组题目和构建不同，无法用这项改善推算全量 A 组费用。
 
-截至本节时间，[搜索对照](../../testing/orchestral-coding-eval/reports/2026-12-24-nested-registered.json)收齐 70/80 份。下一批[排障指令对照](../../testing/orchestral-coding-eval/reports/2026-12-24-reproduction-registered.json)已排队，将单独测试优先安全复现、依证据决定修改范围的指令。两批均沿用冻结版本，未纳入剩余步数提示。两批的 OpenCode 都缺少根目录规则，只作诊断。
+截至本节时间，[搜索对照](../../testing/orchestral-coding-eval/reports/2026-12-24-nested-registered.json)收齐 71/80 份。下一批[排障指令对照](../../testing/orchestral-coding-eval/reports/2026-12-24-reproduction-registered.json)已排队，将单独测试优先安全复现、依证据决定修改范围的指令。两批均沿用冻结版本，未纳入剩余步数提示。两批的 OpenCode 都缺少根目录规则，只作诊断。
+
+### DN2 在 Host 首次计算输入额度时的表现
+
+[四轮完整文件变更的离线复测](../../testing/orchestral-coding-eval/reports/2026-12-24-catalog-budget.json)发现，Orch 候选前三次均在同一个调用点编译失败。四方共 8 份新增共享输入字段，其中 3 份能构建 CLI。其余 8 份都能构建，7 份通过全部额度检查。两类分别使用 255 和 182 次模型请求。这是按改动分类的事后观察。未随机分配修改策略，无法把请求差额直接归因于扩大范围。
+
+| 每端 4 份 | 新增共享字段 | CLI 构建成功 | 八种首轮额度均符合约束 | 原客户端正常交付 | 模型请求 |
+|---|---:|---:|---:|---:|---:|
+| Orch 候选 | 3 | 1 | 1 | 4 | 128 |
+| Orch 对照 | 2 | 3 | 3 | 4 | 105 |
+| Pi | 1 | 4 | 4 | 3 | 91 |
+| OpenCode | 2 | 3 | 2 | 3 | 113 |
+
+Orch 候选前三次及 OpenCode 第三次均漏改 `plugins/orchestral-model-openai/src/lib.rs:448` 的 `ModelCapabilities` 初始化，编译器报 E0063。Orch 对照第四次在 Gemini 的容量解析处报类型错误。OpenCode 第二次能构建，但在四种场景下超限。第四次 Orch 候选和 Pi 都将示例的输入额度限制到 32,000，输出保留 4,096。Pi 该次原始运行中的三个缺字段错误位于运行时测试文件，CLI 能启动，原交付失败仍保留。上述统计各自独立。
+
+在 530 个文件的故障快照中恢复每份完整改动，用本地目录数据代替内置目录，把观测点放在运行时首次计算输入额度之后。在模型调用前记录输入与输出额度并退出。每个版本都在独立副本编译，拒绝复用工作区包的编译结果。外层禁止网络，关闭命令、MCP 和技能，未调用上游。覆盖两项约束分别较小、相等、单项缺失及为零。下限采用参考版的较小有效容量减去输出预留，上限取有效输入上限和窗口扣除输出后的较小值，只存在其一时按单项计算。要求保留目录声明的输出。下限用于发现额外缩减，是本次补充检查的选择。
+
+参考版八项符合，故障版三项超限。以 64,000 窗口、32,000 输入、4,096 输出为例，分别观测到 27,904 和 59,904。新检查允许分开计量时用足 32,000。验证只覆盖首次上下文投影，不覆盖后续压缩、实际模型发送或测试能否捕获故障。登记的原字段断言、范围复核和整题判分均未改动。
+
+首次预检中，启用命令工具时 CLI 无法在外层隔离目录之外建立临时目录，未取得投影。关闭命令工具后从两个控制重新开始。单测还发现检查器曾把零输入上限当作有效上限，已在正式补测前修正。通过 `catalog_impact.trajectory` 核对共享字段的添加请求和最终文件。Pi 的 `edit` 只在对应路径上成功且原文无声明、新文恰有一条声明时记为新增。复算前三轮的原报告仅分析脚本摘要不同。评测器 656 项通过，2 项默认跳过。清理构建目录前后分别从原始输出复算，结果一致。
+
+在 agents 目录使用已封存的本地记录复现。初次构建使用系统临时目录，重算仅需记录和日志。
+
+```bash
+cache="$(mktemp -d)"
+python3 -B catalog_budget.py "$live" "$cache"
+python3 -B catalog_budget.py "$live" "$cache" --repetitions 4 --report "$cache/report.json"
+python3 -B catalog_budget.py "$live" "$cache" --repetitions 4 --recheck --report "$cache/recheck.json"
+cmp "$cache/report.json" "$cache/recheck.json"
+```
 
 ### D09 搜索到路径后，是否复现了故障
 

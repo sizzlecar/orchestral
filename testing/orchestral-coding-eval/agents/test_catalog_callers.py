@@ -77,6 +77,24 @@ class CatalogCallersTest(unittest.TestCase):
                     )
                 )
 
+    def test_pi_edit_must_add_exactly_one_new_declaration_in_the_model(self):
+        insert = {"oldText": "before", "newText": f"before\n    {DECL}\n"}
+        args = {"path": MODEL, "edits": [insert]}
+        self.assertTrue(adds_model_field(Action("edit", args, 1, 2, error=False)))
+        for error in (True, None):
+            self.assertFalse(adds_model_field(Action("edit", args, 1, 2, error=error)))
+        for changed in (
+            {"path": "other/" + MODEL},
+            {"edits": [insert, insert]},
+            {"edits": [insert, {"oldText": DECL, "newText": ""}]},
+            {"edits": [dict(insert, oldText=DECL)]},
+            {"edits": [{"newText": DECL}]},
+            {"edits": [dict(insert, newText=f"// {DECL}")]},
+        ):
+            self.assertFalse(
+                adds_model_field(Action("edit", args | changed, 1, 2, error=False))
+            )
+
     def test_equal_task_does_not_imply_equal_tool_inputs(self):
         first = {
             "requested_model": "m",

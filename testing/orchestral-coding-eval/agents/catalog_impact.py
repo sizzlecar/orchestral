@@ -121,8 +121,29 @@ def initial_request(issued, model, prompt, arm):
 
 
 def adds_model_field(action):
-    """Only count additions within the matching update, never patch context."""
-    if action.tool != "apply_patch" or action.error is not False:
+    """Require a successful edit of the model file, excluding unchanged context."""
+    if action.error is not False:
+        return False
+    if action.tool == "edit":
+        path = action.args.get("path")
+        changes = action.args.get("edits")
+        if (
+            not isinstance(path, str)
+            or path.removeprefix("./") != MODEL
+            or not isinstance(changes, list)
+            or not changes
+        ):
+            return False
+        counts = []
+        for key in ("oldText", "newText"):
+            total = 0
+            for change in changes:
+                if not isinstance(change, dict) or not isinstance(change.get(key), str):
+                    return False
+                total += sum(line.strip() == DECL for line in change[key].splitlines())
+            counts.append(total)
+        return counts == [0, 1]
+    if action.tool != "apply_patch":
         return False
     patch = action.args.get("patch") or action.args.get("patchText") or ""
     selected = False
