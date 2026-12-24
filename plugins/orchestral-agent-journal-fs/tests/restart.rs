@@ -534,6 +534,17 @@ async fn effect_append_rejects_corrupt_prefix_even_on_retry_or_stale_sequence() 
     let corrupt = serde_json::to_vec(&records).unwrap();
     std::fs::write(&path, &corrupt).unwrap();
     assert!(store.load_effect(&key).await.is_err());
+    assert!(matches!(
+        store
+            .try_start_policy(
+                &effect_fixture(),
+                ToolEffectEventId::new("prepared"),
+                ToolEffectEventId::new("invoked"),
+                ToolEffectAttemptId::new("attempt"),
+            )
+            .await,
+        Err(ToolEffectError::Corrupt(_))
+    ));
     for (expected, draft) in [(1, invoke.clone()), (0, invoke), (0, prepare)] {
         assert!(matches!(
             ToolEffectJournalStore::append(&store, expected, draft).await,
@@ -595,6 +606,50 @@ async fn invoked_tool_effect_rehydrates_without_losing_its_uncertain_boundary() 
     assert!(matches!(projection.phase, ToolEffectPhase::Invoked { .. }));
 
     std::fs::remove_dir_all(root).expect("temporary journal cleans up");
+}
+
+#[tokio::test]
+async fn only_one_atomic_policy_start_can_dispatch_and_both_records_survive_restart() {
+    use orchestral_core::tool_effect::{ToolEffectError, ToolPolicyStart};
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
+    let effect = effect_fixture();
+    let key = effect.key();
+    let start = |id: &'static str| {
+        store.try_start_policy(
+            &effect,
+            ToolEffectEventId::new("prepared"),
+            ToolEffectEventId::new(id),
+            ToolEffectAttemptId::new("attempt"),
+        )
+    };
+    // Invalid second record must leave no intent behind.
+    assert!(start("prepared").await.is_err());
+    assert!(store.load_effect(&key).await.unwrap().is_empty());
+    let (a, b) = tokio::join!(start("invoked"), start("invoked"));
+    let loser = match (a, b) {
+        (Ok(ToolPolicyStart::Invoked), Err(error)) | (Err(error), Ok(ToolPolicyStart::Invoked)) => {
+            error
+        }
+        other => panic!("expected one unique start, got {other:?}"),
+    };
+    assert!(
+        matches!(loser, ToolEffectError::SequenceConflict {key: existing, expected_previous: 0, actual_previous: 2} if existing == key)
+    );
+    drop(store);
+    let reopened = FileAgentJournalStore::open_read_only(&root).unwrap();
+    let records = reopened.load_effect(&key).await.unwrap();
+    assert_eq!(records.len(), 2);
+    let projection = replay_tool_effect(&key, &records).unwrap().unwrap();
+    assert_eq!(projection.prepared, effect);
+    assert_eq!(
+        projection.phase,
+        ToolEffectPhase::Invoked {
+            attempt_id: ToolEffectAttemptId::new("attempt"),
+            authorization: ToolAuthorizationEvidence::Policy,
+        }
+    );
+    std::fs::remove_dir_all(root).unwrap();
 }
 
 #[tokio::test]

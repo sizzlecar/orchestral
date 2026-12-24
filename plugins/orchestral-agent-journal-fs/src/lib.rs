@@ -25,9 +25,10 @@ use orchestral_core::agent_session::{
     AgentSessionRecord, ValidatedSessionTrace,
 };
 use orchestral_core::tool_effect::{
-    replay_tool_effect, ToolEffectAppend, ToolEffectError, ToolEffectEvent, ToolEffectEventDraft,
-    ToolEffectEventId, ToolEffectJournalRecord, ToolEffectJournalStore, ToolEffectKey,
-    ToolObservationStatus,
+    replay_tool_effect, PreparedToolEffect, ToolAuthorizationEvidence, ToolEffectAppend,
+    ToolEffectAttemptId, ToolEffectError, ToolEffectEvent, ToolEffectEventDraft, ToolEffectEventId,
+    ToolEffectJournalRecord, ToolEffectJournalStore, ToolEffectKey, ToolObservationStatus,
+    ToolPolicyStart,
 };
 use orchestral_core::tool_protocol::ToolOutcome;
 use orchestral_runtime::{
@@ -918,6 +919,56 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
                 record,
                 exact_duplicate: false,
             })
+        })
+        .await
+    }
+
+    async fn try_start_policy(
+        &self,
+        effect: &PreparedToolEffect,
+        prepared_id: ToolEffectEventId,
+        invoked_id: ToolEffectEventId,
+        attempt_id: ToolEffectAttemptId,
+    ) -> Result<ToolPolicyStart, ToolEffectError> {
+        let effect = effect.clone();
+        self.effect_blocking(move |store| {
+            store
+                .require_writer()
+                .map_err(ToolEffectError::StoreUnavailable)?;
+            let _guard = store.writer_gate.lock().map_err(|_| {
+                ToolEffectError::StoreUnavailable("writer lock poisoned".to_owned())
+            })?;
+            let key = effect.key();
+            let mut records = store.decode_effect_sync(&key)?;
+            if !records.is_empty() {
+                replay_tool_effect(&key, &records)?;
+                return Err(ToolEffectError::SequenceConflict {
+                    key,
+                    expected_previous: 0,
+                    actual_previous: records.len() as u64,
+                });
+            }
+            for (event_id, payload) in [
+                (prepared_id, ToolEffectEvent::Prepared { effect }),
+                (
+                    invoked_id,
+                    ToolEffectEvent::Invoked {
+                        attempt_id,
+                        authorization: ToolAuthorizationEvidence::Policy,
+                    },
+                ),
+            ] {
+                records.push(ToolEffectJournalRecord::seal(
+                    ToolEffectEventDraft {
+                        event_id,
+                        key: key.clone(),
+                        payload,
+                    },
+                    records.len() as u64 + 1,
+                )?);
+            }
+            store.write_effect_sync(&key, &records)?;
+            Ok(ToolPolicyStart::Invoked)
         })
         .await
     }

@@ -30,7 +30,7 @@ use orchestral_core::tool_effect::{
     replay_tool_effect, InMemoryToolEffectJournalStore, PreparedToolEffect, ToolArgumentResolution,
     ToolAuthorizationEvidence, ToolEffectAttemptId, ToolEffectError, ToolEffectEvent,
     ToolEffectEventDraft, ToolEffectEventId, ToolEffectJournalStore, ToolEffectKey,
-    ToolEffectPhase, ToolEffectProjection, ToolObservationStatus,
+    ToolEffectPhase, ToolEffectProjection, ToolObservationStatus, ToolPolicyStart,
 };
 use orchestral_core::tool_protocol::{
     ApprovalBinding, ApprovalCapability, ApprovalCapabilityStore, ApprovalPolicy,
@@ -1900,6 +1900,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             .concurrency_gate(&registered, &invocation, &execution_cancellation)
             .await
         {
+            Ok(_) if execution_cancellation.is_cancelled() => ToolOutcome::Cancelled,
             Ok(gate_guard) => {
                 let _gate_guard = gate_guard;
                 let deadline = effective_policy
@@ -1997,6 +1998,31 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
                 .map_err(effect_journal_rejected)?;
             let projection = replay_tool_effect(&key, &records).map_err(effect_journal_rejected)?;
             let Some(projection) = projection else {
+                if matches!(permission, ToolPermissionDecision::Allow)
+                    && !run_cancellation.is_cancelled()
+                {
+                    let lease = CapabilityLease::policy(operation)
+                        .map_err(|error| rejected("invalid_capability_lease", error.message))?;
+                    match self
+                        .effect_journal
+                        .try_start_policy(
+                            &prepared,
+                            effect_event_id(&key, "prepared"),
+                            effect_event_id(&key, "invoked"),
+                            effect_attempt_id(&key),
+                        )
+                        .await
+                    {
+                        Ok(ToolPolicyStart::Invoked) => {
+                            return Ok(DurableInvocationStart::Execute {
+                                lease: Box::new(lease),
+                            })
+                        }
+                        Ok(ToolPolicyStart::Unsupported) => {}
+                        Err(ToolEffectError::SequenceConflict { .. }) => continue,
+                        Err(error) => return Err(effect_journal_rejected(error)),
+                    }
+                }
                 match self
                     .effect_journal
                     .append(
@@ -2075,11 +2101,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
                                 event_id: effect_event_id(&key, "invoked"),
                                 key: key.clone(),
                                 payload: ToolEffectEvent::Invoked {
-                                    attempt_id: ToolEffectAttemptId::new(format!(
-                                        "attempt:{}:{}",
-                                        key.run_id.as_str(),
-                                        key.call_id.as_str()
-                                    )),
+                                    attempt_id: effect_attempt_id(&key),
                                     authorization,
                                 },
                             },
@@ -2696,6 +2718,14 @@ fn invocation_identity(
             })
             .transpose()?,
     })
+}
+
+fn effect_attempt_id(key: &ToolEffectKey) -> ToolEffectAttemptId {
+    ToolEffectAttemptId::new(format!(
+        "attempt:{}:{}",
+        key.run_id.as_str(),
+        key.call_id.as_str()
+    ))
 }
 
 fn effect_event_id(key: &ToolEffectKey, phase: &str) -> ToolEffectEventId {
