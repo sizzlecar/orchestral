@@ -69,6 +69,76 @@ def original(task, attempt, dest):
     return extra
 
 
+def scope_hold(task, attempt, entry):
+    """Return an unscored row only when the registered overlay needs separate review."""
+    name, _, _ = entry
+    if name != task["id"] or read(attempt / "window.json")["order"] != list(entry):
+        raise ValueError("wrong attempt for scope review")
+    delta = attempt / "turn-1/delta.json"
+    changes = read(delta)
+    if not isinstance(changes, dict):
+        raise TypeError("invalid file inventory")
+    for key in changes:
+        path = Path(key)
+        if (
+            path.is_absolute()
+            or not path.parts
+            or ".." in path.parts
+            or str(path) != key
+        ):
+            raise ValueError("invalid patch path")
+    reason = None
+    if name == "D09":
+        try:
+            check_extra_paths(changes)
+        except ValueError:
+            reason = "changes outside the reviewed source trees"
+    else:
+        package = Path(*Path(task["edits"][0][0]).parts[:2])
+        if any(
+            path.suffix != ".md"
+            and not (
+                path.suffix == ".rs"
+                and any(
+                    path.is_relative_to(package / child) for child in ("src", "tests")
+                )
+            )
+            for path in map(Path, changes)
+        ):
+            reason = "changes outside the registered package"
+    if any(value is None for value in changes.values()):
+        reason = "deletion unsupported by the registered overlay"
+    if reason is None:
+        return None
+    return {
+        "order": list(entry),
+        "delta": sha(delta),
+        "result": sha(attempt / "result.json"),
+        "reviewer": sha(Path(__file__)),
+        "pending": reason,
+        "receipt": None,
+        "log": None,
+        "extra_scope": True,
+        "verified": None,
+        "exit": None,
+    }
+
+
+def confirm_hold(task, attempt, entry, recorded, invoice):
+    expected = scope_hold(task, attempt, entry)
+    if expected is None:
+        if "pending" in recorded:
+            raise ValueError("unwarranted scope hold")
+        return False
+    if (
+        recorded != expected
+        or expected["result"] != invoice["result_digest"]
+        or read(attempt / "result.json")["delivered"] != invoice["delivered"]
+    ):
+        raise ValueError("inconsistent scope hold")
+    return True
+
+
 def review(root, ledger, registration, output):
     plan = design(root)
     if plan["panel"] not in {"diagnosis", "nested"} or read(registration) != {
@@ -89,6 +159,12 @@ def review(root, ledger, registration, output):
         dest = output / key
         task = plan["cases"][name]
         attempt = root / key
+        if plan["panel"] == "nested":
+            hold = scope_hold(task, attempt, [name, rep, arm])
+            if hold is not None:
+                rows.append(hold)
+                print(key, "pending", hold["pending"], flush=True)
+                continue
         extra = []
         if name == "D09":
             extra = original(task, attempt, dest)
@@ -119,6 +195,8 @@ def review(root, ledger, registration, output):
             "registration": sha(registration),
             "plan": report["plan_digest"],
             "scope": "Independent behavior only. Scope, explanation, reproduction and regression sensitivity remain separate.",
+            "coordinator": sha(Path(__file__)),
+            "pending": sum("pending" in row for row in rows),
             "rows": rows,
         },
     )

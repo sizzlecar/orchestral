@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 from action_trace import EDITS, load
-from diagnosis_review import check_extra_paths
+from diagnosis_review import check_extra_paths, confirm_hold
 from exercise_receipts import read
 from exercises import save, sha
 from preservation_evidence import timeline
@@ -54,6 +54,15 @@ def compare(root, registration, receipts, reviews):
         or invoice["recorded"] != 80
     ):
         raise ValueError("need a complete registered study")
+    review = read(reviews / "review.json")
+    index = {tuple(r["order"]): r for r in review["rows"]}
+    if (
+        review["plan"] != invoice["plan_digest"]
+        or review["registration"] != sha(registration)
+        or len(index) != len(review["rows"])
+        or set(index) != set(map(tuple, plan["order"]))
+    ):
+        raise ValueError("inconsistent behavior panel")
     target, _, source = plan["cases"]["D09"]["edits"][0]
     rows = []
     totals = {}
@@ -66,13 +75,32 @@ def compare(root, registration, receipts, reviews):
         arm = r["arm"]
         f = root / key
         audit = reviews / key
+        recorded = index[tuple(entry)]
+        if plan["panel"] == "nested" and confirm_hold(
+            plan["cases"]["D09"], f, entry, recorded, r
+        ):
+            totals.setdefault(arm, Counter()).update(scope_pending=1)
+            rows.append(
+                {
+                    "order": entry,
+                    "pending": recorded["pending"],
+                    "delta": recorded["delta"],
+                    "delivered": r["delivered"],
+                    "independent": None,
+                    "both": None,
+                    "both_and_prior_failure": None,
+                }
+            )
+            continue
         receipt = read(audit / "checks.json")
         log = (audit / "cargo.log").read_text()
         fields = test_results(receipt["exit"], log, [EXTRA])
         delta = f / "turn-1/delta.json"
         paths = read(delta)
         if (
-            any(receipt[k] != v for k, v in fields.items())
+            recorded["receipt"] != sha(audit / "checks.json")
+            or recorded["log"] != sha(audit / "cargo.log")
+            or any(receipt[k] != v for k, v in fields.items())
             or check_extra_paths(paths) != receipt.get("extra", [])
             or r["delivered"] != read(f / "result.json")["delivered"]
             or receipt["task"] != "D09"

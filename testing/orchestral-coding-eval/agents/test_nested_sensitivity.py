@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 import nested_cases
-from diagnosis_sensitivity import isolate
+from diagnosis_sensitivity import NeedsReview, isolate
 from exercises import save, sha
 
 OLD = "#[test]\nfn old_case() { assert!(false); }\n"
@@ -62,6 +62,17 @@ class NestedSensitivity(unittest.TestCase):
                 self.assertIn(NEW, (root / module).read_text())
                 hashes.add(digest)
             self.assertEqual(len(hashes), 1)
+
+    def test_deletions_need_review_before_overlay(self):
+        task, template, turn, source, *_ = self.sample("DN1")
+        root = template.parent / "result"
+        save(turn / "delta.json", {source: None})
+        with self.assertRaises(NeedsReview):
+            isolate(task, template, root, turn, False)
+        self.assertFalse(root.exists())
+        save(turn / "delta.json", [source])
+        with self.assertRaises(TypeError):
+            isolate(task, template, root, turn, False)
 
     def test_rejects_only_retained_renamed_or_duplicate_tests(self):
         for tests in (OLD, NEW, OLD + OLD, OLD.replace("false", "true") + NEW):

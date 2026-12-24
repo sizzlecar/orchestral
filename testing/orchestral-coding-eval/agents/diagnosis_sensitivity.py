@@ -58,7 +58,10 @@ def isolate_nested(task, template, root, turn, implementation):
     production, layout = implementation.split(marker)
     external = layout.strip() == ";"
     module = file.with_suffix("") / "tests.rs" if external else file
-    if set(read(turn / "delta.json")) != {str(file), str(module)}:
+    changes = read(turn / "delta.json")
+    if not isinstance(changes, dict):
+        raise TypeError("invalid file inventory")
+    if set(changes) != {str(file), str(module)} or None in changes.values():
         raise NeedsReview("unexpected patch layout")
     overlay(root, turn)
     submitted = (root / file).read_text()

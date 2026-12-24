@@ -10,6 +10,7 @@ import diagnosis_sensitivity as sensitivity
 from action_trace import load
 from diagnosis_checks import verify
 from diagnosis_original import observe
+from diagnosis_review import confirm_hold
 from exercise_receipts import read
 from exercises import practice, save, sha, snapshot
 from score import calls_in_order
@@ -108,6 +109,43 @@ def compare(root, registration, receipts, reviews, pairs):
                 key = "-".join(map(str, entry))
                 f = root / key
                 audit = reviews / key
+                if plan["panel"] == "nested" and confirm_hold(
+                    task, f, entry, index[entry], row
+                ):
+                    if entry != (
+                        row["task"],
+                        row["repetition"],
+                        row["arm"],
+                    ) or initial != read(f / "initial.json"):
+                        raise ValueError("inconsistent deferred attempt")
+                    detected = validate_pair(
+                        task, template, f, pairs / key, registration, row
+                    )
+                    if detected is not None:
+                        raise ValueError(
+                            "unexpected automatic sensitivity for deferred scope"
+                        )
+                    flags = {
+                        "attempts": 1,
+                        "scope_pending": 1,
+                        "sensitivity_pending": 1,
+                        "delivered": row["delivered"],
+                    }
+                    totals[name][arm].update(flags)
+                    results.append(
+                        {
+                            "order": list(entry),
+                            **flags,
+                            "pending": index[entry]["pending"],
+                            "delta": index[entry]["delta"],
+                            "behavior": None,
+                            "detected": None,
+                            "all_three": None,
+                            "behavior_receipt": None,
+                            "sensitivity_receipt": sha(pairs / key / "checks.json"),
+                        }
+                    )
+                    continue
                 record = read(audit / "checks.json")
                 raw = audit / "cargo.log"
                 outcome = verify(record["exit"], raw.read_text(), name)
