@@ -1,0 +1,220 @@
+{
+  "scope": "Candidate triage using unchanged public D10 and D09. No timing or release conclusions. No claims about the effect of a single change. Separate concurrent development jobs on this host.",
+  "decision": "Stop advancing this candidate if fewer than 5/10 Orch attempts could still pass. Count only normal delivery and both retained and independent production checks. Review explanation, tests and scope separately. Unresolved evidence cannot clear a gate. A positive screen still requires all product gates and a complete matrix.",
+  "revision": "ba9ab3bb56ea40351ce3ca59356330aef219af1e",
+  "tasks_revision": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "design": {
+    "order": [
+      [
+        "D10",
+        1,
+        "orch"
+      ],
+      [
+        "D10",
+        1,
+        "pi"
+      ],
+      [
+        "D10",
+        1,
+        "opencode"
+      ],
+      [
+        "D10",
+        2,
+        "pi"
+      ],
+      [
+        "D10",
+        2,
+        "opencode"
+      ],
+      [
+        "D10",
+        2,
+        "orch"
+      ],
+      [
+        "D10",
+        3,
+        "opencode"
+      ],
+      [
+        "D10",
+        3,
+        "orch"
+      ],
+      [
+        "D10",
+        3,
+        "pi"
+      ],
+      [
+        "D10",
+        4,
+        "orch"
+      ],
+      [
+        "D10",
+        4,
+        "pi"
+      ],
+      [
+        "D10",
+        4,
+        "opencode"
+      ],
+      [
+        "D10",
+        5,
+        "pi"
+      ],
+      [
+        "D10",
+        5,
+        "opencode"
+      ],
+      [
+        "D10",
+        5,
+        "orch"
+      ],
+      [
+        "D09",
+        1,
+        "pi"
+      ],
+      [
+        "D09",
+        1,
+        "opencode"
+      ],
+      [
+        "D09",
+        1,
+        "orch"
+      ],
+      [
+        "D09",
+        2,
+        "opencode"
+      ],
+      [
+        "D09",
+        2,
+        "orch"
+      ],
+      [
+        "D09",
+        2,
+        "pi"
+      ],
+      [
+        "D09",
+        3,
+        "orch"
+      ],
+      [
+        "D09",
+        3,
+        "pi"
+      ],
+      [
+        "D09",
+        3,
+        "opencode"
+      ],
+      [
+        "D09",
+        4,
+        "pi"
+      ],
+      [
+        "D09",
+        4,
+        "opencode"
+      ],
+      [
+        "D09",
+        4,
+        "orch"
+      ],
+      [
+        "D09",
+        5,
+        "opencode"
+      ],
+      [
+        "D09",
+        5,
+        "orch"
+      ],
+      [
+        "D09",
+        5,
+        "pi"
+      ]
+    ],
+    "tasks": "8e5ff9d868d25b54bcf52481f55b023080141df20e075d2a46584769b318ab31",
+    "holdout": null,
+    "driver": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+    "limits": {
+      "D10": [
+        600,
+        32,
+        4096
+      ],
+      "D09": [
+        600,
+        32,
+        4096
+      ]
+    }
+  },
+  "model": "gpt-6-luna",
+  "price": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "reasoning": "medium",
+  "clients": {
+    "orch": {
+      "sha256": "02f9000c5267d9526a89b0f3dbcf6ea7e7a7b1292f3e78840431cc72e75d351c",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "profile": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "budget": {
+    "wall_seconds": 14400,
+    "max_requests": 960,
+    "usd_cap": 1.2
+  },
+  "sources": {
+    "exercises.py": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+    "native.py": "e288e74cf4331a0f85423c3abae72f1450487a12a0d5c4916a56865bfb989564",
+    "meter.py": "03fd4f143797d3d6d5de850877495f94248dac0c63cf0a0c2b279a8549212e7d",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+    "diagnosis_production.py": "823cf3cec5369162f66fdecf9fc1cb18e8fd87edb5ec51704250d4ecf11340e6",
+    "rust_checks.py": "076ffcf9e9c8dad9bbce577bfd1b82a28203ebf540c5b4602d5372baf5ad88fa"
+  },
+  "checks": {
+    "D10": "e08b2980895665a6bc56a12cc1fb0b53b46db1af44048faa3bd5e262ba9afce2",
+    "D09": "1101215a6c145d351d226ca0c8ea712cda8ca095673b9973ea1074a8fa626d71"
+  },
+  "config_source": "7ca00cd1bb49784486284b958d70bed70cd514f9f39f523cd8e9abc63d1218fc",
+  "wire": "0d612db53f365ab0d666fac2d1ee4da4b98012fc7baec9dc74d6621f4525b312"
+}
