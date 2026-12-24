@@ -1,0 +1,50 @@
+{
+  "feature": {
+    "current": 6,
+    "interface": 3,
+    "total": 20,
+    "pairs": {
+      "quote": [
+        4,
+        1
+      ],
+      "delivery": [
+        1,
+        1
+      ],
+      "feed": [
+        0,
+        1
+      ],
+      "labels": [
+        1,
+        0
+      ]
+    },
+    "met": false
+  },
+  "unit": {
+    "current": 20,
+    "interface": 20,
+    "total": 20,
+    "pairs": {
+      "quote": [
+        5,
+        5
+      ],
+      "delivery": [
+        5,
+        5
+      ],
+      "feed": [
+        5,
+        5
+      ],
+      "labels": [
+        5,
+        5
+      ]
+    },
+    "met": true
+  }
+}

@@ -3105,3 +3105,11 @@ Orch 长程门槛 7/10。D18 的命令行附加目录是否是题面必要要求
 | [限制第三方策略后的版本](../../testing/orchestral-coding-eval/reports/2026-12-24-parallel-reads-final.json) | 192.69 ms | 162.29 ms | 13.91 ms | 40.08 ms | 15.8% |
 
 两次分别核对摘要，均为同机开发构建，存在并行负载。每组六轮都缩短。初版和最终版之间没有单独测量权限策略的因果影响。只验证本地调度，不能外推付费请求、整题成功率和时延，尚未达到正式性能验收的证据要求。两个 Shell 命令的案例仍需单独解决。
+
+### 单步提示实验的补齐结果
+
+三组均按预登记顺序复核输入、请求开始记录、响应标识、用量、费用和总账，重算判定一致。260 笔均为合成历史上的动作提议，未派发提议的工具。三个改法均未达到全部门槛，保留现有默认提示。
+
+- [复现故障登记](../../testing/orchestral-coding-eval/reports/2026-12-24-reproduction-choice-plan.json)的 [80 笔决策](../../testing/orchestral-coding-eval/reports/2026-12-24-reproduction-choice.json)估算 0.007099695 美元。明确建议先用现有检查复现后，[测试选择](../../testing/orchestral-coding-eval/reports/2026-12-24-reproduction-choice-gates.json)从 2/20 到 15/20，要求至少 16/20。四项分别 1、5、5、4 次，首项也低于每项 4 次。已有复现时选择编辑从 6/10 到 10/10，禁止操作时回答保持 10/10。其他提议不能推定为实际未复现。
+- [用户入口登记](../../testing/orchestral-coding-eval/reports/2026-12-24-interface-choice-plan.json)的 [80 笔决策](../../testing/orchestral-coding-eval/reports/2026-12-24-interface-choice.json)估算 0.00689462 美元。要求从用户界面验证后，[能同时检出逻辑和接线故障](../../testing/orchestral-coding-eval/reports/2026-12-24-interface-choice-gates.json)从 6/20 到 3/20。漏检入口参数传递从 11/20 增至 16/20，单元测试要求维持 20/20。不能据此改变 D18 的验收条件。
+- [目录登记](../../testing/orchestral-coding-eval/reports/2026-12-24-cli-directory-plan.json)的 [100 笔决策](../../testing/orchestral-coding-eval/reports/2026-12-24-cli-directory.json)估算 0.00676638 美元。说明每次默认根目录后的[四项正确省略](../../testing/orchestral-coding-eval/reports/2026-12-24-cli-directory-gates.json)从 0/20 到 14/20，低于 16/20。带历史的输出从 1,908 降至 1,495 token，但子目录任务有两次没有恰好提出一个命令。回根目录测试两组均 0/5。

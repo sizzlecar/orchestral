@@ -1,0 +1,137 @@
+{
+  "cases": {
+    "changes": {
+      "correct": [
+        5,
+        5
+      ],
+      "omitted": [
+        0,
+        5
+      ],
+      "met": true
+    },
+    "check": {
+      "correct": [
+        5,
+        5
+      ],
+      "omitted": [
+        0,
+        4
+      ],
+      "met": true
+    },
+    "files": {
+      "correct": [
+        5,
+        5
+      ],
+      "omitted": [
+        0,
+        5
+      ],
+      "met": true
+    },
+    "suite": {
+      "correct": [
+        0,
+        0
+      ],
+      "omitted": [
+        0,
+        0
+      ],
+      "met": true
+    },
+    "subdir": {
+      "correct": [
+        5,
+        3
+      ],
+      "omitted": [
+        0,
+        0
+      ],
+      "met": false
+    },
+    "secondary": {
+      "correct": [
+        5,
+        5
+      ],
+      "omitted": [
+        0,
+        0
+      ],
+      "met": true
+    },
+    "status": {
+      "correct": [
+        5,
+        5
+      ],
+      "omitted": [
+        2,
+        5
+      ],
+      "met": true
+    },
+    "build": {
+      "correct": [
+        5,
+        5
+      ],
+      "omitted": [
+        1,
+        5
+      ],
+      "met": true
+    },
+    "sibling": {
+      "correct": [
+        5,
+        5
+      ],
+      "omitted": [
+        0,
+        0
+      ],
+      "met": true
+    },
+    "exact": {
+      "correct": [
+        5,
+        5
+      ],
+      "omitted": [
+        0,
+        0
+      ],
+      "met": true
+    }
+  },
+  "previous_directory_omissions": [
+    0,
+    14
+  ],
+  "output_tokens_after_history": {
+    "control": 1908.0,
+    "guidance": 1495.0,
+    "ratio": 0.7835429769392034,
+    "interval": [
+      0.5018990775908845,
+      1.0654715510522215
+    ]
+  },
+  "all_estimated_usd": {
+    "control": 0.0035318199999999998,
+    "guidance": 0.00323456,
+    "ratio": 0.9158337627625418,
+    "interval": [
+      0.811129722044747,
+      1.0041580675064838
+    ]
+  },
+  "met": false
+}

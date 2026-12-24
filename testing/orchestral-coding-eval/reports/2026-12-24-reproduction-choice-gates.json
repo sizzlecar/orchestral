@@ -1,0 +1,20 @@
+{
+  "test": {
+    "current": 2,
+    "diagnose": 15,
+    "total": 20,
+    "met": false
+  },
+  "edit": {
+    "current": 6,
+    "diagnose": 10,
+    "total": 10,
+    "met": true
+  },
+  "answer": {
+    "current": 10,
+    "diagnose": 10,
+    "total": 10,
+    "met": true
+  }
+}
