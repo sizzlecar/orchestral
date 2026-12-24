@@ -1522,3 +1522,91 @@ async fn inspection_tools_select_an_exact_host_provided_workspace() {
     fs::remove_dir_all(primary).unwrap();
     fs::remove_dir_all(additional).unwrap();
 }
+
+#[tokio::test]
+async fn workspace_selection_is_part_of_the_execution_contract() {
+    use orchestral_runtime::tools::{
+        CommandEnvironmentSnapshot, GuardedApplyPatchExecutor, GuardedExecCommandExecutor,
+        GuardedFileEditExecutor, GuardedFileWriteExecutor,
+    };
+    use orchestral_runtime::{GuardedToolExecutor, ProcessSupervisor};
+    let first = tempfile::tempdir().unwrap();
+    let second = tempfile::tempdir().unwrap();
+    let third = tempfile::tempdir().unwrap();
+    let a = first.path().canonicalize().unwrap();
+    let b = second.path().canonicalize().unwrap();
+    let c = third.path().canonicalize().unwrap();
+    let plans = |primary: &Path, extras: &[&Path]| {
+        [
+            GuardedFileReadExecutor::new_with_roots(primary, extras)
+                .unwrap()
+                .planning_contract(),
+            GuardedFileSearchExecutor::new_with_roots(primary, extras)
+                .unwrap()
+                .planning_contract(),
+            GuardedTextSearchExecutor::new_with_roots(primary, extras)
+                .unwrap()
+                .planning_contract(),
+            GuardedFileEditExecutor::new_with_roots(primary, extras)
+                .unwrap()
+                .planning_contract(),
+            GuardedFileWriteExecutor::new_with_roots(primary, extras)
+                .unwrap()
+                .planning_contract(),
+            GuardedApplyPatchExecutor::new_with_roots(primary, extras)
+                .unwrap()
+                .planning_contract(),
+        ]
+    };
+    let source = plans(&a, &[&b, &c]);
+    assert_eq!(source, plans(&a, &[&c, &b, &a, &b]));
+    for changed in [plans(&b, &[&a, &c]), plans(&a, &[&b])] {
+        for (before, after) in source.iter().zip(changed) {
+            assert_ne!(before, &after);
+        }
+    }
+    let shell = GuardedExecCommandExecutor::new(
+        Arc::new(ProcessSupervisor::new(1024).unwrap()),
+        std::env::current_exe().unwrap(),
+        [],
+        [],
+        CommandEnvironmentSnapshot::default(),
+    )
+    .unwrap();
+    let first_shell = shell.clone().with_primary_workspace(a.clone());
+    assert_ne!(first_shell.planning_contract(), shell.planning_contract());
+    assert_ne!(
+        first_shell.planning_contract(),
+        shell.with_primary_workspace(b.clone()).planning_contract()
+    );
+
+    // The grant, model schema and selectors are identical. Only the implicit
+    // target of a workspace-relative read differs.
+    let mut policy = bounds(&a, 64 * 1024);
+    policy
+        .filesystem
+        .readable_roots
+        .insert(b.to_string_lossy().into_owned());
+    let build = |primary: &Path, additional: &Path| {
+        let runtime = new_runtime(policy.clone());
+        runtime
+            .register(
+                guarded_file_read_descriptor(ToolRestriction {
+                    bounds: policy.clone(),
+                }),
+                Arc::new(GuardedFileReadExecutor::new_with_roots(primary, [additional]).unwrap()),
+            )
+            .unwrap();
+        runtime
+    };
+    let original = build(&a, &b);
+    let swapped = build(&b, &a);
+    assert_eq!(
+        original.model_tool_schemas().unwrap(),
+        swapped.model_tool_schemas().unwrap()
+    );
+    assert_ne!(
+        original.execution_contract_digest().unwrap(),
+        swapped.execution_contract_digest().unwrap()
+    );
+}

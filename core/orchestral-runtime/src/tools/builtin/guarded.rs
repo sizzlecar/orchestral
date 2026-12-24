@@ -214,7 +214,7 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
 
     fn planning_contract(&self) -> Value {
         json!({ "contract": "orchestral.file-read-planner/v4", "complete_read_evidence": true,
-            "default_page_bytes": self.default_page_bytes })
+            "default_page_bytes": self.default_page_bytes, "workspaces": self.workspaces.contract() })
     }
 
     fn complete_file_read(

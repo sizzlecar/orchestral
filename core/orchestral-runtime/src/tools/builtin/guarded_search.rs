@@ -82,6 +82,13 @@ impl GuardedFileSearchExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedFileSearchExecutor {
+    fn planning_contract(&self) -> Value {
+        json!({
+            "contract": "orchestral.tool-operation-planner/static-envelope/v1",
+            "workspaces": self.workspaces.contract(),
+        })
+    }
+
     fn model_output_contract(&self) -> Value {
         super::model_output::contract("file-search")
     }
@@ -262,6 +269,13 @@ impl GuardedTextSearchExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedTextSearchExecutor {
+    fn planning_contract(&self) -> Value {
+        json!({
+            "contract": "orchestral.tool-operation-planner/static-envelope/v1",
+            "workspaces": self.workspaces.contract(),
+        })
+    }
+
     fn model_output_contract(&self) -> Value {
         super::model_output::contract("text-search")
     }
