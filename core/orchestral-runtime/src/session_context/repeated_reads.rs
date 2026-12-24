@@ -12,8 +12,24 @@ struct Page {
 
 impl Page {
     fn complete_lines(result: &Value) -> Option<Self> {
-        let content = result["content"].as_str()?;
-        let first = usize::try_from(result["start_line"].as_u64()?).ok()?;
+        let start = result["start_line"].as_u64()?;
+        // During recovery earlier messages are already projected. Only the
+        // literal tail remains available as a source, never its prefix.
+        let (first, content) = if let Some(body) = result["content"].as_str() {
+            (start, body)
+        } else {
+            let first = result["remaining_from_line"].as_u64()?;
+            let prefix = &result["prefix_in_prior_read"];
+            if start == 0
+                || first <= start
+                || prefix["start_line"] != start
+                || prefix["end_line"] != first - 1
+            {
+                return None;
+            }
+            (first, result["remaining_content"].as_str()?)
+        };
+        let first = usize::try_from(first).ok()?;
         let last = usize::try_from(result["end_line"].as_u64()?).ok()?;
         let eof = result["eof"].as_bool()?;
         let reasons = result["truncation_reasons"].as_array()?;
@@ -39,16 +55,79 @@ impl Page {
         })
     }
 
-    fn covers(&self, other: &Self) -> bool {
-        self.first <= other.first
-            && self.last >= other.last
-            && other.eof == (self.eof && other.last == self.last)
+    // Compare the entire intersection, including any retained boundary
+    // lines. Neither a matching revision nor matching line numbers suffice.
+    fn agrees(&self, other: &Self) -> bool {
+        let first = self.first.max(other.first);
+        let consistent_eof = match self.last.cmp(&other.last) {
+            std::cmp::Ordering::Less => !self.eof,
+            std::cmp::Ordering::Equal => self.eof == other.eof,
+            std::cmp::Ordering::Greater => !other.eof,
+        };
+        consistent_eof
+            && first <= self.last.min(other.last)
             && self
                 .content
                 .split_inclusive('\n')
-                .skip(other.first - self.first)
-                .take(other.last - other.first + 1)
-                .eq(other.content.split_inclusive('\n'))
+                .skip(first - self.first)
+                .zip(
+                    other
+                        .content
+                        .split_inclusive('\n')
+                        .skip(first - other.first),
+                )
+                .all(|(left, right)| left == right)
+    }
+
+    fn covers(&self, other: &Self) -> bool {
+        self.first <= other.first && self.last >= other.last && self.agrees(other)
+    }
+
+    fn project_overlap(&self, pages: &[Page], result: &mut Value) -> bool {
+        let Some(left) = pages
+            .iter()
+            .filter(|p| p.first <= self.first && p.last < self.last && p.agrees(self))
+            .max_by_key(|p| p.last)
+        else {
+            return false;
+        };
+        let fields = result.as_object_mut().unwrap();
+        if pages.iter().any(|right| {
+            right.first <= left.last + 1 && right.last >= self.last && right.agrees(self)
+        }) {
+            fields.remove("content");
+            fields.insert(
+                "content_in_prior_reads".into(),
+                serde_json::json!([
+                    {"start_line":self.first, "end_line":left.last},
+                    {"start_line":left.last+1, "end_line":self.last}
+                ]),
+            );
+            return true;
+        }
+
+        // Keep the last three shared lines next to the newly read source.
+        let omit = (left.last - self.first + 1).saturating_sub(3);
+        let bytes: usize = self
+            .content
+            .split_inclusive('\n')
+            .take(omit)
+            .map(str::len)
+            .sum();
+        if bytes < 1024 {
+            return false;
+        }
+        let start = self.first + omit;
+        fields.remove("content");
+        fields.insert(
+            "prefix_in_prior_read".into(),
+            serde_json::json!({
+                "start_line": self.first, "end_line": start - 1
+            }),
+        );
+        fields.insert("remaining_from_line".into(), start.into());
+        fields.insert("remaining_content".into(), self.content[bytes..].into());
+        true
     }
 }
 
@@ -92,8 +171,16 @@ impl VisibleReads {
             let Some(page) = Page::complete_lines(result) else {
                 continue;
             };
-            let Some(prior) = pages.iter().rev().find(|prior| prior.covers(&page)) else {
+            if result.get("content").is_none() {
                 pages.push(page);
+                continue;
+            }
+            let Some(prior) = pages.iter().rev().find(|prior| prior.covers(&page)) else {
+                if !page.project_overlap(pages, result) {
+                    pages.push(page);
+                } else if let Some(tail) = Page::complete_lines(result) {
+                    pages.push(tail);
+                }
                 continue;
             };
             if let Value::Object(fields) = result {
