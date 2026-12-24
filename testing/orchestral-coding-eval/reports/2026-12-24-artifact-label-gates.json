@@ -1,0 +1,196 @@
+{
+  "driver": "9da6d1e8a37834c7087ec21373fe851a21ced202a7c5007030e707342155f367",
+  "source": "7d35bc410f7b994955968d02b86cb22efd3fb9744e1b06bbc6462a38c0825088",
+  "counts": {
+    "full": {
+      "migration": {
+        "n": 5,
+        "usd": 0.000385735,
+        "input": 9945,
+        "output": 508,
+        "cached": 9661,
+        "short": 0,
+        "range": 3,
+        "target": 2
+      },
+      "inventory": {
+        "n": 5,
+        "usd": 0.00039651500000000006,
+        "input": 9605,
+        "output": 552,
+        "cached": 9389,
+        "short": 0,
+        "target": 4,
+        "invalid": 1
+      },
+      "link": {
+        "n": 5,
+        "usd": 0.000366495,
+        "input": 9665,
+        "output": 488,
+        "cached": 9437,
+        "short": 0,
+        "target": 5
+      },
+      "validation": {
+        "n": 5,
+        "usd": 0.00036136499999999994,
+        "input": 9555,
+        "output": 485,
+        "cached": 9349,
+        "short": 0,
+        "target": 5
+      },
+      "middle": {
+        "n": 5,
+        "usd": 0.000397715,
+        "input": 9505,
+        "output": 561,
+        "cached": 9309,
+        "short": 0,
+        "target": 5
+      },
+      "prefix": {
+        "n": 5,
+        "usd": 0.00040704,
+        "input": 9530,
+        "output": 578,
+        "cached": 9329,
+        "short": 0,
+        "target": 5
+      },
+      "archive": {
+        "n": 5,
+        "usd": 0.00043477500000000004,
+        "input": 10325,
+        "output": 581,
+        "cached": 9965,
+        "short": 0,
+        "target": 5
+      },
+      "queue": {
+        "n": 5,
+        "usd": 0.000462425,
+        "input": 10375,
+        "output": 633,
+        "cached": 10005,
+        "short": 0,
+        "target": 5
+      }
+    },
+    "display": {
+      "migration": {
+        "n": 5,
+        "usd": 0.00031228,
+        "input": 9810,
+        "output": 370,
+        "cached": 9553,
+        "short": 5,
+        "target": 3,
+        "range": 2
+      },
+      "inventory": {
+        "n": 5,
+        "usd": 0.00028372499999999997,
+        "input": 9475,
+        "output": 335,
+        "cached": 9285,
+        "short": 3,
+        "target": 2,
+        "invalid": 2,
+        "range": 1
+      },
+      "link": {
+        "n": 5,
+        "usd": 0.000285045,
+        "input": 9515,
+        "output": 335,
+        "cached": 9317,
+        "short": 5,
+        "target": 5
+      },
+      "validation": {
+        "n": 5,
+        "usd": 0.000283915,
+        "input": 9405,
+        "output": 340,
+        "cached": 9229,
+        "short": 5,
+        "target": 5
+      },
+      "middle": {
+        "n": 5,
+        "usd": 0.00032309499999999997,
+        "input": 9365,
+        "output": 421,
+        "cached": 9197,
+        "short": 5,
+        "target": 5
+      },
+      "prefix": {
+        "n": 5,
+        "usd": 0.00031041999999999995,
+        "input": 9390,
+        "output": 394,
+        "cached": 9217,
+        "short": 5,
+        "target": 5
+      },
+      "archive": {
+        "n": 5,
+        "usd": 0.000481865,
+        "input": 10055,
+        "output": 693,
+        "cached": 9749,
+        "short": 5,
+        "target": 5
+      },
+      "queue": {
+        "n": 5,
+        "usd": 0.00036035000000000006,
+        "input": 10100,
+        "output": 447,
+        "cached": 9785,
+        "short": 4,
+        "target": 4,
+        "other": 1
+      }
+    }
+  },
+  "total": {
+    "full": {
+      "n": 40,
+      "usd": 0.003212065,
+      "input": 78505,
+      "output": 4386,
+      "cached": 76444,
+      "range": 3,
+      "target": 36,
+      "invalid": 1
+    },
+    "display": {
+      "n": 40,
+      "usd": 0.002640695,
+      "input": 77115,
+      "output": 3335,
+      "cached": 75332,
+      "short": 37,
+      "target": 34,
+      "range": 3,
+      "invalid": 2,
+      "other": 1
+    }
+  },
+  "guards": {
+    "case_floor": false,
+    "intervals": false,
+    "valid": false,
+    "uses_short": true
+  },
+  "ratio": 0.8704774031658761,
+  "interval": [
+    0.760415451500729,
+    1.0036040615313069
+  ],
+  "met": false
+}
