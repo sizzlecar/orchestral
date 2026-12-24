@@ -540,16 +540,9 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
 }
 
 // Size the model representation, including JSON escapes and continuation
-// metadata. Never split a line merely to stay inline. A single oversized line
-// or an already clipped excerpt uses the ordinary artifact path.
+// metadata. Keep a prefix of intact lines when a later excerpt is clipped.
+// A single oversized line still uses the ordinary artifact path.
 fn fit_file_page(output: &mut Value, budget: u64) {
-    if !output["truncated_line_numbers"]
-        .as_array()
-        .unwrap()
-        .is_empty()
-    {
-        return;
-    }
     let mut view = super::model_output::file_read_fields(output);
     let size = |v: &Value| serde_jcs::to_vec(v).map_or(u64::MAX, |bytes| bytes.len() as u64);
     if size(&view) <= budget {
@@ -562,11 +555,17 @@ fn fit_file_page(output: &mut Value, budget: u64) {
     view["file_size_bytes"] = output["file_size_bytes"].clone();
     view["truncated"] = json!(true);
     view["truncation_reasons"] = json!(["byte_limit"]);
+    let start = output["start_line"].as_u64().unwrap();
+    let first_clipped = output["truncated_line_numbers"][0].as_u64();
+    view["truncated_line_numbers"] = json!([]);
     // The original end and next line numbers bound their shorter replacements.
     let mut remaining = budget.saturating_sub(size(&view));
     let mut bytes = 0;
     let mut lines = 0;
     for line in content.split_inclusive('\n') {
+        if first_clipped == Some(start + lines) {
+            break;
+        }
         let encoded = serde_json::to_vec(line).expect("valid UTF-8 string");
         let Some(left) = remaining.checked_sub((encoded.len() - 2) as u64) else {
             break;
@@ -578,7 +577,7 @@ fn fit_file_page(output: &mut Value, budget: u64) {
     if lines == 0 || bytes == content.len() {
         return;
     }
-    let next = output["start_line"].as_u64().unwrap() + lines;
+    let next = start + lines;
     let prefix = &content[..bytes];
     let digest = Digest::sha256(prefix.as_bytes());
     output["content"] = json!(prefix);
@@ -588,6 +587,7 @@ fn fit_file_page(output: &mut Value, budget: u64) {
     output["eof"] = view["eof"].take();
     output["truncated"] = view["truncated"].take();
     output["truncation_reasons"] = view["truncation_reasons"].take();
+    output["truncated_line_numbers"] = view["truncated_line_numbers"].take();
 }
 
 #[derive(Debug)]
@@ -656,29 +656,30 @@ async fn read_file_page(
                 rendered.pop();
             }
             rendered.push_str("… [line truncated]\n");
-            reasons.insert("line_too_long");
-            truncated_line_numbers.push(line_number);
         }
         if content.len().saturating_add(rendered.len()) > content_budget {
             reasons.insert("byte_limit");
-            if content.is_empty() {
-                rendered = truncate_line_to_budget(&rendered, content_budget);
-                content.push_str(&rendered);
-                end_line = line_number;
-                selected_lines = selected_lines.saturating_add(1);
-                line_number = line_number.saturating_add(1);
+            if !content.is_empty() {
                 next_offset = line_number;
-                stopped_after_partial_line = true;
-            } else {
-                next_offset = line_number;
+                break;
             }
-            break;
+            rendered = truncate_line_to_budget(&rendered, content_budget);
+            stopped_after_partial_line = true;
+        }
+        if line.truncated {
+            reasons.insert("line_too_long");
+        }
+        if line.truncated || stopped_after_partial_line {
+            truncated_line_numbers.push(line_number);
         }
         content.push_str(&rendered);
         end_line = line_number;
         selected_lines = selected_lines.saturating_add(1);
         line_number = line_number.saturating_add(1);
         next_offset = line_number;
+        if stopped_after_partial_line {
+            break;
+        }
     }
 
     if (selected_lines == line_limit || stopped_after_partial_line) && !eof {

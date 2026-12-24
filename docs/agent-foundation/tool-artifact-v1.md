@@ -57,6 +57,8 @@ CLI、TUI 和 `serve` 共用的 Host 根据模型声明及用户配置中较小�
 
 `file_read` 省略 `limit` 时默认读取 400 行。如果这一页没有裁剪，且剩余正文不超过 1 KiB，执行器会在 Host 的读取和扫描预算内尝试读到末尾。只有实际 EOF、剩余字节数和 UTF-8 校验一致时才并入尾段。显式 `limit` 始终限制行数。内联字节预算仍可缩短页面，续读以返回的 `next_offset` 为准。只有从第一行读起、完整且通过摘要和长度核验的结果才可作为整文件覆盖的读取凭据。规划契约为 `orchestral.file-read-planner/v4`，调用名称和参数不变。
 
+`truncated_line_numbers` 只列出本页实际返回且被截短的行。后续行太长、内联预算只容得下前面的完整行时，先返回这些完整行，`next_offset` 指向未返回的第一行。只有首行也放不进 Host 内容预算时，才按字节截短该行并标明其行号，续读从下一行开始。单行本身超过内联上限时仍可转存。截短的内容不能用来证明整行或整文件已完整读取。
+
 `orchestral-blob-fs` 是 durable、content-addressed 文件插件，Blob ID 等于内容 SHA-256。data 与 metadata 使用同目录临时文件、fsync 和原子 rename 提交；应用的 `artifacts.backend: filesystem` 默认接入该插件。
 
 CLI、TUI 和 `serve` 共用的 `artifact_read` 使用 `orchestral/artifact_read/v2`。模型只需提供 `artifact_ref`，可选 `offset`、`max_bytes` 和 `find`，按 UTF-8 字节位置分块读取。Host 根据调用 Run 的已注册 Session，从该会话的已提交 Tool Exchange 和对应 Effect Journal 中取得原始 digest、media_type、byte_size，再验证实际存储字节。允许读取同一 Session 中先前 Run 的结果。其他 Session、未注册 Run、只有 JSON 外形或用户文本的引用不能授予读取权限。Blob 自报的摘要不能替代日志中的原始摘要，同一引用的已提交元数据冲突会拒绝读取。
