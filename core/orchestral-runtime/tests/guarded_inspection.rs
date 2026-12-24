@@ -874,6 +874,69 @@ async fn byte_limited_search_keeps_other_files_and_skips_unaffordable_hits() {
 }
 
 #[tokio::test]
+async fn text_search_explains_line_boundaries_without_converting_the_query() {
+    let workspace = temp_workspace("line-boundary");
+    fs::write(workspace.join("example"), "alpha\nbeta\nalpha\\nbeta\n").unwrap();
+    let policy = bounds(&workspace, 64 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_text_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    for (id, pattern, literal) in [
+        ("escaped", r"alpha\nbeta", false),
+        ("hex", r"alpha\x0Abeta", false),
+        ("actual", "alpha\nbeta", false),
+        ("fixed", "alpha\nbeta", true),
+    ] {
+        let result = invoke(
+            &runtime,
+            policy.clone(),
+            id,
+            "orchestral/text_search/v1",
+            json!({"pattern": pattern, "literal": literal}),
+        )
+        .await;
+        assert!(
+            matches!(&result, GuardedToolResult::Outcome {
+            outcome: ToolOutcome::Rejected {code, message, ..}, ..
+        } if code == "text_search_pattern_invalid" && message.contains("one line")
+            && message.contains("context") && !message.contains("literal=true")),
+            "{id}: {result:?}"
+        );
+    }
+    let literal = completed(
+        invoke(
+            &runtime,
+            policy.clone(),
+            "backslash",
+            "orchestral/text_search/v1",
+            json!({"pattern": r"alpha\nbeta", "literal":true}),
+        )
+        .await,
+    );
+    assert_eq!(literal["count"], 1);
+    assert_eq!(literal["matches"][0]["line_number"], 3);
+    let context = completed(
+        invoke(
+            &runtime,
+            policy,
+            "single",
+            "orchestral/text_search/v1",
+            json!({"pattern":"^alpha$", "context":1}),
+        )
+        .await,
+    );
+    assert_eq!(context["count"], 1);
+    assert_eq!(context["matches"][0]["context_after"], json!(["beta"]));
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn partial_text_search_samples_nested_parents_within_each_branch() {
     let workspace = temp_workspace("nested-search");
     for dir in ["modules/a/core", "modules/a/io", "modules/b"] {
