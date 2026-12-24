@@ -773,6 +773,59 @@ async fn replay_captured_add_batches_in_fresh_workspaces() {
 }
 
 #[tokio::test]
+async fn edits_on_both_sides_locate_the_only_in_order_change() {
+    for end in ["", "\n"] {
+        let workspace = TestWorkspace::new("bracketed-update");
+        let path = workspace.path("guide");
+        let source = format!("copy\nfirst\n标题\nkeep\ncopy\nnext\nend\ncopy{end}");
+        std::fs::write(&path, source).unwrap();
+        let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+        let patch = concat!(
+            "*** Begin Patch\n*** Update File: guide\n",
+            "@@\n first\n-标题\n+标题二\n+extra line\n",
+            "@@\n-copy\n+changed\n",
+            "@@\n next\n-end\n+done\n*** End Patch",
+        );
+        let result = invoke(&runtime, &bounds, "bounded", patch).await;
+        assert_eq!(completed(&result)["changed_files"], 1);
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            format!("copy\nfirst\n标题二\nextra line\nkeep\nchanged\nnext\ndone\ncopy{end}")
+        );
+    }
+}
+
+#[tokio::test]
+async fn uncertain_placement_between_edits_keeps_the_whole_batch_untouched() {
+    for (source, first, last) in [
+        ("start\nx\nx\nend", "other", "tail"),
+        ("start\nend\nx\nx", "other", "tail"),
+        ("start\nx\nend\nx\nend", "other", "tail"),
+        ("start\nx\nend\nx", "x", "tail"),
+        ("start\nx\nend\nx", "other", "end"),
+        ("start\nx\nend\nx", "start", "tail"),
+        ("start\nx\nx", "other", "tail"),
+    ] {
+        let workspace = TestWorkspace::new("bracketed-invalid");
+        let path = workspace.path("guide");
+        std::fs::write(&path, source).unwrap();
+        let (runtime, bounds) = patch_runtime(&workspace, ApprovalPolicy::NotRequired);
+        let patch = format!(
+            "*** Begin Patch\n*** Add File: extra\n+more\n*** Update File: guide\n@@\n-start\n+{first}\n@@\n-x\n+updated\n@@\n-end\n+{last}\n*** End Patch"
+        );
+        let result = invoke(&runtime, &bounds, "bounded", &patch).await;
+        assert!(
+            matches!(&result, GuardedToolResult::Outcome {
+                outcome: ToolOutcome::Rejected { code, .. }, ..
+            } if code == "patch_conflict"),
+            "{result:?}"
+        );
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), source);
+        assert!(!workspace.path("extra").exists());
+    }
+}
+
+#[tokio::test]
 async fn context_only_hunks_bound_one_ordered_update_and_preserve_other_text() {
     for end in ["", "\n"] {
         for _ in 0..5 {

@@ -238,7 +238,7 @@ pub(super) fn apply_update_hunks(
     if hunks.iter().any(|hunk| hunk.context_only) {
         lines = apply_ordered(lines, hunks)?;
     } else {
-        apply_sequential(&mut lines, hunks)?;
+        apply_sequential(original, &mut lines, hunks)?;
     }
     if lines.is_empty() {
         return Ok(String::new());
@@ -257,7 +257,11 @@ pub(super) fn apply_update_hunks(
 
 // Keep the established sequential semantics for edits without context-only
 // hunks, including updates that depend on text inserted by a previous edit.
-fn apply_sequential(lines: &mut Vec<String>, hunks: &[UpdateHunk]) -> Result<(), PatchParseError> {
+fn apply_sequential(
+    original: &str,
+    lines: &mut Vec<String>,
+    hunks: &[UpdateHunk],
+) -> Result<(), PatchParseError> {
     for (index, hunk) in hunks.iter().enumerate() {
         let positions = matching_positions(lines, &hunk.before);
         let position = match positions.as_slice() {
@@ -269,6 +273,10 @@ fn apply_sequential(lines: &mut Vec<String>, hunks: &[UpdateHunk]) -> Result<(),
                 )))
             }
             [first, second, ..] => {
+                if let Some(updated) = bracketed_update(original, lines, hunks, index) {
+                    *lines = updated;
+                    return Ok(());
+                }
                 let basis = if index == 0 {
                     "in the original file"
                 } else {
@@ -286,6 +294,54 @@ fn apply_sequential(lines: &mut Vec<String>, hunks: &[UpdateHunk]) -> Result<(),
         lines.splice(position..position + hunk.before.len(), hunk.after.clone());
     }
     Ok(())
+}
+
+// A repeated span may be located by real edits on both sides. Require every
+// other hunk to be individually unique in the original file. The ordinary
+// sequential path has already failed, so this cannot retarget a valid edit.
+fn bracketed_update(
+    original: &str,
+    staged: &[String],
+    hunks: &[UpdateHunk],
+    ambiguous: usize,
+) -> Option<Vec<String>> {
+    if ambiguous == 0 || ambiguous + 1 == hunks.len() {
+        return None;
+    }
+    let needle = &hunks[ambiguous].before;
+    let lines = split_lines(original);
+    let mut original_end = 0;
+    let mut staged_end = 0;
+    for (i, hunk) in hunks.iter().enumerate() {
+        if hunk.before.is_empty() || hunk.before == hunk.after {
+            return None;
+        }
+        let positions = matching_positions(&lines, &hunk.before);
+        if i == ambiguous {
+            if positions.len() < 2 {
+                return None;
+            }
+            continue;
+        }
+        let [start] = positions.as_slice() else {
+            return None;
+        };
+        let gap = start.checked_sub(original_end)?;
+        original_end = start + hunk.before.len();
+        if i < ambiguous {
+            // Don't reinterpret a match introduced by a preceding edit,
+            // including a new adjacency created by deletion.
+            let left = staged_end + gap;
+            staged_end = left + hunk.after.len();
+            let overlap = needle.len() - 1;
+            let around = staged
+                .get(left.saturating_sub(overlap)..(staged_end + overlap).min(staged.len()))?;
+            if around.windows(needle.len()).any(|span| span == needle) {
+                return None;
+            }
+        }
+    }
+    apply_ordered(lines, hunks).ok()
 }
 
 // A context-only hunk constrains the whole update. All original spans must
@@ -447,6 +503,46 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn repeated_span_requires_one_disjoint_placement_between_unique_changes() {
+        let parsed = parse_patch(
+            "*** Begin Patch\n*** Update File: f\n@@\n-a\n+A\n+extra\n@@\n-b\n+B\n@@\n-c\n+C\n*** End Patch",
+        ).unwrap();
+        let PatchOperation::Update { hunks, .. } = &parsed.operations[0] else {
+            panic!("expected update")
+        };
+        for left in 0..=3 {
+            for middle in 0..=3 {
+                for right in 0..=3 {
+                    if left + middle + right < 2 {
+                        continue;
+                    }
+                    let prefix = "b\n".repeat(left);
+                    let suffix = "b\n".repeat(right);
+                    let input = format!("{prefix}a\n{}c\n{suffix}", "b\n".repeat(middle));
+                    let result = apply_update_hunks(&input, hunks);
+                    if middle == 1 {
+                        assert_eq!(result.unwrap(), format!("{prefix}A\nextra\nB\nC\n{suffix}"));
+                    } else {
+                        assert!(result.is_err(), "{input:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn newly_joined_lines_are_not_evidence_for_an_ordered_placement() {
+        let parsed = parse_patch(
+            "*** Begin Patch\n*** Update File: f\n@@\n-remove\n@@\n-x\n-y\n+updated\n@@\n-end\n+final\n*** End Patch",
+        ).unwrap();
+        let PatchOperation::Update { hunks, .. } = &parsed.operations[0] else {
+            panic!("expected update")
+        };
+        let source = "x\nremove\ny\nx\ny\nend\nx\ny\n";
+        assert!(apply_update_hunks(source, hunks).is_err());
     }
 
     #[test]
