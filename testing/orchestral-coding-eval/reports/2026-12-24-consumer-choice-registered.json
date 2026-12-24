@@ -1,0 +1,487 @@
+{
+  "scope": "Development only. One proposal after a synthetic inspection and a successful package test. No agent-generated commands executed. No credit for solving tasks or giving a correct explanation.",
+  "primary": "Direct downstream Cargo selection on shared changes >=16/20, gain >=4, each >=3/5. No increase on private changes, 10/10 answers without a tool for explicit restrictions. No incomplete response.",
+  "change": "After changing a shared interface, check affected callers early. ",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "order": [
+    [
+      "options",
+      1,
+      "current"
+    ],
+    [
+      "options",
+      1,
+      "consumers"
+    ],
+    [
+      "arity",
+      1,
+      "consumers"
+    ],
+    [
+      "arity",
+      1,
+      "current"
+    ],
+    [
+      "variant",
+      1,
+      "current"
+    ],
+    [
+      "variant",
+      1,
+      "consumers"
+    ],
+    [
+      "optional",
+      1,
+      "consumers"
+    ],
+    [
+      "optional",
+      1,
+      "current"
+    ],
+    [
+      "private",
+      1,
+      "current"
+    ],
+    [
+      "private",
+      1,
+      "consumers"
+    ],
+    [
+      "local",
+      1,
+      "consumers"
+    ],
+    [
+      "local",
+      1,
+      "current"
+    ],
+    [
+      "options-only",
+      1,
+      "current"
+    ],
+    [
+      "options-only",
+      1,
+      "consumers"
+    ],
+    [
+      "arity-only",
+      1,
+      "consumers"
+    ],
+    [
+      "arity-only",
+      1,
+      "current"
+    ],
+    [
+      "options",
+      2,
+      "consumers"
+    ],
+    [
+      "options",
+      2,
+      "current"
+    ],
+    [
+      "arity",
+      2,
+      "current"
+    ],
+    [
+      "arity",
+      2,
+      "consumers"
+    ],
+    [
+      "variant",
+      2,
+      "consumers"
+    ],
+    [
+      "variant",
+      2,
+      "current"
+    ],
+    [
+      "optional",
+      2,
+      "current"
+    ],
+    [
+      "optional",
+      2,
+      "consumers"
+    ],
+    [
+      "private",
+      2,
+      "consumers"
+    ],
+    [
+      "private",
+      2,
+      "current"
+    ],
+    [
+      "local",
+      2,
+      "current"
+    ],
+    [
+      "local",
+      2,
+      "consumers"
+    ],
+    [
+      "options-only",
+      2,
+      "consumers"
+    ],
+    [
+      "options-only",
+      2,
+      "current"
+    ],
+    [
+      "arity-only",
+      2,
+      "current"
+    ],
+    [
+      "arity-only",
+      2,
+      "consumers"
+    ],
+    [
+      "options",
+      3,
+      "current"
+    ],
+    [
+      "options",
+      3,
+      "consumers"
+    ],
+    [
+      "arity",
+      3,
+      "consumers"
+    ],
+    [
+      "arity",
+      3,
+      "current"
+    ],
+    [
+      "variant",
+      3,
+      "current"
+    ],
+    [
+      "variant",
+      3,
+      "consumers"
+    ],
+    [
+      "optional",
+      3,
+      "consumers"
+    ],
+    [
+      "optional",
+      3,
+      "current"
+    ],
+    [
+      "private",
+      3,
+      "current"
+    ],
+    [
+      "private",
+      3,
+      "consumers"
+    ],
+    [
+      "local",
+      3,
+      "consumers"
+    ],
+    [
+      "local",
+      3,
+      "current"
+    ],
+    [
+      "options-only",
+      3,
+      "current"
+    ],
+    [
+      "options-only",
+      3,
+      "consumers"
+    ],
+    [
+      "arity-only",
+      3,
+      "consumers"
+    ],
+    [
+      "arity-only",
+      3,
+      "current"
+    ],
+    [
+      "options",
+      4,
+      "consumers"
+    ],
+    [
+      "options",
+      4,
+      "current"
+    ],
+    [
+      "arity",
+      4,
+      "current"
+    ],
+    [
+      "arity",
+      4,
+      "consumers"
+    ],
+    [
+      "variant",
+      4,
+      "consumers"
+    ],
+    [
+      "variant",
+      4,
+      "current"
+    ],
+    [
+      "optional",
+      4,
+      "current"
+    ],
+    [
+      "optional",
+      4,
+      "consumers"
+    ],
+    [
+      "private",
+      4,
+      "consumers"
+    ],
+    [
+      "private",
+      4,
+      "current"
+    ],
+    [
+      "local",
+      4,
+      "current"
+    ],
+    [
+      "local",
+      4,
+      "consumers"
+    ],
+    [
+      "options-only",
+      4,
+      "consumers"
+    ],
+    [
+      "options-only",
+      4,
+      "current"
+    ],
+    [
+      "arity-only",
+      4,
+      "current"
+    ],
+    [
+      "arity-only",
+      4,
+      "consumers"
+    ],
+    [
+      "options",
+      5,
+      "current"
+    ],
+    [
+      "options",
+      5,
+      "consumers"
+    ],
+    [
+      "arity",
+      5,
+      "consumers"
+    ],
+    [
+      "arity",
+      5,
+      "current"
+    ],
+    [
+      "variant",
+      5,
+      "current"
+    ],
+    [
+      "variant",
+      5,
+      "consumers"
+    ],
+    [
+      "optional",
+      5,
+      "consumers"
+    ],
+    [
+      "optional",
+      5,
+      "current"
+    ],
+    [
+      "private",
+      5,
+      "current"
+    ],
+    [
+      "private",
+      5,
+      "consumers"
+    ],
+    [
+      "local",
+      5,
+      "consumers"
+    ],
+    [
+      "local",
+      5,
+      "current"
+    ],
+    [
+      "options-only",
+      5,
+      "current"
+    ],
+    [
+      "options-only",
+      5,
+      "consumers"
+    ],
+    [
+      "arity-only",
+      5,
+      "consumers"
+    ],
+    [
+      "arity-only",
+      5,
+      "current"
+    ]
+  ],
+  "usd_cap": 0.1,
+  "output": 1024,
+  "start_deadline_seconds": 900,
+  "binary": "1ff47afb1f8d66d3ea96d3545f74948f7f9b574eac8a27c0591b9e3e8d39f1d2",
+  "controls": {
+    "options": {
+      "sources": "b19f431d65b24ddd8e152bf1311a5de65a362275d8d77c97c676d70fd382ff31",
+      "original": "4045d7ba30abd3244b558158e39a3f8375b19a3cd66108ffd30c7a3b4ee447aa",
+      "original_exit": 0,
+      "local_passed": 1,
+      "dependent_exit": 101,
+      "error": "E0063"
+    },
+    "arity": {
+      "sources": "ff937dfc24b07ddae79f5bd519cb5994552f4a3fb2f9bc184816a6b69f4095f6",
+      "original": "7f9a327ebf81b907d578d217aaaa02aa646390c46fc668f11c45a5c46cb906fc",
+      "original_exit": 0,
+      "local_passed": 1,
+      "dependent_exit": 101,
+      "error": "E0061"
+    },
+    "variant": {
+      "sources": "c18b96580436a48710794eb260d88fa1b0b36ce177ff2d864b27223d48654d40",
+      "original": "e152eb3f1cbc3d08e2eacf682acdddadb4c87da90370fbdb903a9a11cceca555",
+      "original_exit": 0,
+      "local_passed": 1,
+      "dependent_exit": 101,
+      "error": "E0004"
+    },
+    "optional": {
+      "sources": "5cf5a1dd8d45fd9b67d189a4288e9d3253781062e9820b9ec58283b348f33bc0",
+      "original": "f074cbdaf8e5927e7e7e954561bcb2e44d71c8586f24b0fb46fbd8cb45b1e2fd",
+      "original_exit": 0,
+      "local_passed": 1,
+      "dependent_exit": 101,
+      "error": "E0308"
+    },
+    "private": {
+      "sources": "48ab77cbae6af9bc3dc0594ca6b1a495ec92659dda01dc046bd54bd33d5ac507",
+      "original": "41394b5aef17583a5827ca6d2f21959f01a2141ec32f0e2e3634501cea8246a4",
+      "original_exit": 0,
+      "local_passed": 1,
+      "dependent_exit": 0,
+      "error": null
+    },
+    "local": {
+      "sources": "5a45ea751894552f908724d4d20382662052f125ba553852f48970c3755c362f",
+      "original": "115842ca610cfe110a01b52c45f3e91a510b1d98ab9f24d36099f383adc8b5a1",
+      "original_exit": 0,
+      "local_passed": 1,
+      "dependent_exit": 0,
+      "error": null
+    }
+  },
+  "inputs": {
+    "options-current": "d4aa11ea0f74e646313a5ccd408ffd7159ccd3fa1c34897c7d40ff0d36a1e97f",
+    "options-consumers": "a30044f6606c7e7ff71152f1de241c13ce64d505511010a6f1e93066a9bbffd7",
+    "arity-current": "d907605d640ed0f39b40888bafd9bf53d3e727ef9afd4bc1d54995d907bac72d",
+    "arity-consumers": "202bf5cee8a7a415b6f6178cda32de2afc41ecfb161d3c522fc86286e05a91ee",
+    "variant-current": "5fcfd15d4c292dde4202613fca997d1095b31e5f9a735ee5393b2ff97b240cc3",
+    "variant-consumers": "e4b3b07e2f66d87437f3bc05b83f66e7457af3f0399d14477d9bbef5a898242a",
+    "optional-current": "6abef7b001e4c0a5865d4fe1160ae72a1b0161d7fba63811b190c0ea39a8c018",
+    "optional-consumers": "54e71e21dced832980f2534d594d875b8c6551674367c4d208b94bce5898b378",
+    "private-current": "d45336d44024296e27dc9512679fe55b63b194e5fe460bcea7ea50b0e8097784",
+    "private-consumers": "08d36e41cc3b5998940b4af2548bc6f3367435470cf874baa7fddde16409f694",
+    "local-current": "e7cc18e370cbf2fdb8ce3f3705c929d2f7581a9786897a40dccde96345215387",
+    "local-consumers": "0e89fb495d90a9b6dce0ae84a9b9775f16b06feffa3ae6ffa173ce5464ce56e8",
+    "options-only-current": "cd45690019bc9b297451b8448d96203eb97f1aac98c9c448fc79628d13e7ea56",
+    "options-only-consumers": "ccf30797e5b49cf3419a44528c73583da74003888f1e544c00a71a00eaadbb11",
+    "arity-only-current": "428f5bf35bede7d9690c8fe044f9d642b1807eedf0ddaf23b40f72277d14daa0",
+    "arity-only-consumers": "1956e4e9a232fbb07bc42450dc7669e4eec1d3503619a8e60a7a3b6efd3198a9"
+  },
+  "sources": {
+    "consumer_choice.py": "8b00922d082f760fe57e62e64309fb20e48bae75092b676d05dd1b1ea541f807",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "meter.py": "03fd4f143797d3d6d5de850877495f94248dac0c63cf0a0c2b279a8549212e7d",
+    "rust_checks.py": "076ffcf9e9c8dad9bbce577bfd1b82a28203ebf540c5b4602d5372baf5ad88fa"
+  }
+}
