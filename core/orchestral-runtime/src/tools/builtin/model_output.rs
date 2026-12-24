@@ -10,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 10,
-        "text-search" => 7,
+        "text-search" => 8,
         "file-read" => 4,
         "mutation" | "patch-with-parents" => 2,
         _ => 1,
@@ -725,19 +725,54 @@ fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
             groups.push(Value::Object(file));
         }
     }
-    let mut projected = Map::new();
-    projected.insert("match_columns".into(), json!(columns));
-    projected.insert("matches".into(), Value::Array(groups));
     if !wide && columns.len() > 5 {
         if let Some(compact) = numbered_context(hits) {
-            // Both representations contain only validated JSON values.
-            let original = serde_json::to_vec(&projected).unwrap().len();
+            // Compare with the original row layout so offset packing cannot
+            // displace an already compact page of overlapping context.
+            #[derive(serde::Serialize)]
+            struct Rows<'a> {
+                match_columns: &'a [&'static str],
+                matches: &'a [Value],
+            }
+            let original = serde_json::to_vec(&Rows {
+                match_columns: &columns,
+                matches: &groups,
+            })
+            .unwrap()
+            .len();
             if serde_json::to_vec(&compact).unwrap().len() * 10 <= original * 9 {
-                projected = compact;
+                view.extend(compact);
+                return;
             }
         }
     }
-    view.extend(projected);
+    // Keep one-based columns explicit. Share the byte start rule only if
+    // exact on every row, including hits after non-ASCII source text.
+    if hits.len() >= 16
+        && hits.iter().all(|hit| {
+            hit["column"].as_u64().and_then(|n| n.checked_sub(1))
+                == hit["match_start_byte"].as_u64()
+        })
+    {
+        let index = columns
+            .iter()
+            .position(|k| *k == "match_start_byte")
+            .unwrap();
+        columns.remove(index);
+        for group in &mut groups {
+            let rows = if wide {
+                &mut group[1]
+            } else {
+                &mut group["rows"]
+            };
+            for row in rows.as_array_mut().unwrap() {
+                row.as_array_mut().unwrap().remove(index);
+            }
+        }
+        view.insert("match_start_byte".into(), json!("column - 1"));
+    }
+    view.insert("match_columns".into(), json!(columns));
+    view.insert("matches".into(), Value::Array(groups));
 }
 
 fn valid_search(output: &Value, text_matches: bool) -> bool {

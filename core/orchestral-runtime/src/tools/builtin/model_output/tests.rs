@@ -185,7 +185,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("text-search")["contract"],
-        "orchestral.builtin-text-search-model-output/v7"
+        "orchestral.builtin-text-search-model-output/v8"
     );
     assert_eq!(
         contract("file-search")["contract"],
@@ -866,6 +866,65 @@ fn overlapping_context_never_merges_conflicts_or_invalid_ranges() {
         assert!(!view.contains_key("line_columns"));
         assert_eq!(view["matches"][0]["rows"][2][4], hits[2]["preview"]);
     }
+}
+
+#[test]
+fn search_shares_byte_start_only_when_every_column_predicts_it() {
+    let mut hits: Vec<_> = (1..=16)
+        .map(|i| {
+            json!({
+                "path": format!("src/{i}.rs"), "line_number": i, "column": 3,
+                "match_start_byte": 2, "match_end_byte": 5, "preview": "  读",
+                "preview_truncated": false, "context_before": ["previous"], "context_after": []
+            })
+        })
+        .collect();
+    hits[5]["nearby_test"] = json!({"name":"example","line_number":1});
+    for kind in ["complete", "partial"] {
+        let mut view = Map::new();
+        view.insert("completeness".into(), json!(kind));
+        project_text_hits(&hits, &mut view);
+        assert_eq!(view.get("match_start_byte"), Some(&json!("column - 1")));
+        assert_eq!(
+            view["match_columns"],
+            json!([
+                "line_number",
+                "column",
+                "match_end_byte",
+                "preview",
+                "context_before"
+            ])
+        );
+        for (i, file) in view["matches"].as_array().unwrap().iter().enumerate() {
+            let (path, rows, tests) = if kind == "partial" {
+                (&file[0], &file[1], &file[2])
+            } else {
+                (&file["path"], &file["rows"], &file["nearby_tests"])
+            };
+            assert_eq!(path, &hits[i]["path"]);
+            assert_eq!(rows[0], json!([i + 1, 3, 5, "  读", ["previous"]]));
+            assert_eq!(
+                rows[0][1].as_u64().unwrap() - 1,
+                hits[i]["match_start_byte"]
+            );
+            if i == 5 {
+                assert_eq!(tests[0], hits[i]["nearby_test"]);
+            }
+        }
+    }
+    let mut small = Map::new();
+    project_text_hits(&hits[..5], &mut small);
+    assert!(!small.contains_key("match_start_byte"));
+    hits[14]["preview"] = json!("文 读");
+    hits[14]["match_start_byte"] = json!(4);
+    hits[14]["match_end_byte"] = json!(7);
+    let mut mixed = Map::new();
+    project_text_hits(&hits, &mut mixed);
+    assert!(!mixed.contains_key("match_start_byte"));
+    assert_eq!(
+        mixed["matches"][14]["rows"][0],
+        json!([15, 3, 4, 7, "文 读", ["previous"]])
+    );
 }
 
 #[test]
