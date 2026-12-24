@@ -30,7 +30,7 @@ use orchestral_core::tool_effect::{
     replay_tool_effect, InMemoryToolEffectJournalStore, PreparedToolEffect, ToolArgumentResolution,
     ToolAuthorizationEvidence, ToolEffectAttemptId, ToolEffectError, ToolEffectEvent,
     ToolEffectEventDraft, ToolEffectEventId, ToolEffectJournalStore, ToolEffectKey,
-    ToolEffectPhase, ToolEffectProjection,
+    ToolEffectPhase, ToolEffectProjection, ToolObservationStatus,
 };
 use orchestral_core::tool_protocol::{
     ApprovalBinding, ApprovalCapability, ApprovalCapabilityStore, ApprovalPolicy,
@@ -2123,19 +2123,18 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
                 (ToolEffectPhase::Invoked { .. }, _) => {
                     match self
                         .effect_journal
-                        .append(
+                        .append_observation(
                             projection.last_effect_seq,
-                            ToolEffectEventDraft {
-                                event_id: effect_event_id(key, "observed"),
-                                key: key.clone(),
-                                payload: ToolEffectEvent::Observed {
-                                    outcome: outcome.clone(),
-                                },
-                            },
+                            key,
+                            effect_event_id(key, "observed"),
+                            effect_event_id(key, "committed"),
+                            outcome.clone(),
                         )
                         .await
                     {
-                        Ok(_) | Err(ToolEffectError::SequenceConflict { .. }) => continue,
+                        Ok(ToolObservationStatus::Committed) => return outcome,
+                        Ok(ToolObservationStatus::Observed)
+                        | Err(ToolEffectError::SequenceConflict { .. }) => continue,
                         Err(error) => {
                             return unknown_effect(format!(
                                 "Tool effect outcome could not be observed durably: {error}"
