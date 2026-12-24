@@ -1,0 +1,4264 @@
+{
+  "scope": "Mechanical delivery and independent verification only. Review final claims and constraints separately. Single-task intervals are degenerate. No release verdict.",
+  "registration": "11331b52c727858c5e478de8f5afad65704aed35e5744cd33cfd528c2e4e1df2",
+  "collector": "eb6d15f6cf02da8180fe13b7dceea9747665c0bcb3385c1ae2237d89e62933af",
+  "sources": {
+    "pending_panel.py": "d31ee1fcfe51e37e20ca3749725fec72de5309b6a5b8179a0ff85485ef20c215",
+    "a_receipts.py": "908dc55646c6bb07e9857dcdedba0b5830d5632fa9069cba8d2756581b5fae38",
+    "verification_rounds.py": "2674945d635e1cbc530697aa1c733f901bb0140eef0deb52efd4b1c565cfe2c4",
+    "a_followthrough.py": "3fa9c06ceade2d425d4e7f0bde9d8318f5a600f1665f1b1dbb06721a18d1ea84",
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "response_rounds.py": "8c7a9ce7b5d24cfecd3dd0f1d4b8736939c1a5f0bcabbae09d0fc0edd5fb7569",
+    "paired_diagnostics.py": "98549137bf7107282913668b41a36aa5d0706f28fcd55bbac4e8e3d10fdb7590",
+    "score.py": "f36cd43786c21f1dd9a9bfe97bee56f95e3af52fe8f1145f9eb4f769673243fb"
+  },
+  "requests": 662,
+  "estimated_usd": 0.19925814,
+  "bootstrap": {
+    "draws": 10000,
+    "unit": "task",
+    "seed": 20261223
+  },
+  "panels": {
+    "tasks": {
+      "per_arm": 20,
+      "totals": {
+        "baseline": {
+          "delivered": 20,
+          "verified": 19,
+          "eligible": 19,
+          "target_after_edit": 16,
+          "primary": 19,
+          "unknown_exit": 8,
+          "unknown_test_exit": 1,
+          "target_before_unknown_exit": 1,
+          "poll_only": 29,
+          "requests": 168,
+          "eligible_with_target": 16,
+          "verified_without_delivery": 0,
+          "reached_ceiling": 2,
+          "tools_at_ceiling": 0,
+          "rejected_by_meter": 0,
+          "model_steps_exhausted": 0,
+          "unexecuted_last_proposals": 0,
+          "silent_attempt": 0,
+          "silent_unknown": 0
+        },
+        "pi": {
+          "delivered": 20,
+          "verified": 20,
+          "eligible": 20,
+          "target_after_edit": 14,
+          "primary": 20,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 0,
+          "requests": 124,
+          "eligible_with_target": 14,
+          "verified_without_delivery": 0,
+          "reached_ceiling": 0,
+          "tools_at_ceiling": 0,
+          "rejected_by_meter": 0,
+          "model_steps_exhausted": 0,
+          "unexecuted_last_proposals": 0,
+          "silent_attempt": 0,
+          "silent_unknown": 0
+        },
+        "orch": {
+          "delivered": 20,
+          "verified": 20,
+          "eligible": 20,
+          "target_after_edit": 12,
+          "primary": 20,
+          "unknown_exit": 9,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 24,
+          "requests": 169,
+          "eligible_with_target": 12,
+          "verified_without_delivery": 0,
+          "reached_ceiling": 1,
+          "tools_at_ceiling": 0,
+          "rejected_by_meter": 0,
+          "model_steps_exhausted": 0,
+          "unexecuted_last_proposals": 0,
+          "silent_attempt": 0,
+          "silent_unknown": 0
+        },
+        "opencode": {
+          "delivered": 20,
+          "verified": 20,
+          "eligible": 20,
+          "target_after_edit": 16,
+          "primary": 20,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 0,
+          "requests": 201,
+          "eligible_with_target": 16,
+          "verified_without_delivery": 0,
+          "reached_ceiling": 6,
+          "tools_at_ceiling": 0,
+          "rejected_by_meter": 0,
+          "model_steps_exhausted": 0,
+          "unexecuted_last_proposals": 0,
+          "silent_attempt": 0,
+          "silent_unknown": 0
+        }
+      },
+      "by_task": {
+        "baseline": {
+          "instructions-path-validation": {
+            "delivered": 5,
+            "verified": 4,
+            "eligible": 4,
+            "target_after_edit": 3,
+            "primary": 4,
+            "unknown_exit": 3,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 8,
+            "requests": 45,
+            "eligible_with_target": 3,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "env-malformed-assignment": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 5,
+            "requests": 30,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "program-alias-whitespace": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 5,
+            "unknown_exit": 4,
+            "unknown_test_exit": 1,
+            "target_before_unknown_exit": 1,
+            "poll_only": 7,
+            "requests": 45,
+            "eligible_with_target": 4,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "image-failure-status": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 5,
+            "unknown_exit": 1,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 9,
+            "requests": 48,
+            "eligible_with_target": 4,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 2,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          }
+        },
+        "pi": {
+          "instructions-path-validation": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 0,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 32,
+            "eligible_with_target": 0,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "env-malformed-assignment": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 26,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "program-alias-whitespace": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 31,
+            "eligible_with_target": 4,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "image-failure-status": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 35,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          }
+        },
+        "orch": {
+          "instructions-path-validation": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 1,
+            "primary": 5,
+            "unknown_exit": 4,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 7,
+            "requests": 42,
+            "eligible_with_target": 1,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "env-malformed-assignment": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 6,
+            "requests": 36,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "program-alias-whitespace": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 1,
+            "primary": 5,
+            "unknown_exit": 3,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 7,
+            "requests": 45,
+            "eligible_with_target": 1,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "image-failure-status": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 2,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 4,
+            "requests": 46,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 1,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          }
+        },
+        "opencode": {
+          "instructions-path-validation": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 1,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 53,
+            "eligible_with_target": 1,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 2,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "env-malformed-assignment": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 48,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "program-alias-whitespace": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 52,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 3,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "image-failure-status": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 48,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 1,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          }
+        }
+      },
+      "primary_differences": {
+        "baseline": {
+          "orch_minus_peer": 0.05,
+          "interval_95": [
+            0.0,
+            0.15
+          ],
+          "degenerate": false
+        },
+        "pi": {
+          "orch_minus_peer": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "degenerate": true
+        },
+        "opencode": {
+          "orch_minus_peer": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "degenerate": true
+        }
+      }
+    },
+    "original": {
+      "per_arm": 5,
+      "totals": {
+        "baseline": {
+          "delivered": 5,
+          "verified": 4,
+          "eligible": 4,
+          "target_after_edit": 3,
+          "primary": 4,
+          "unknown_exit": 3,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 8,
+          "requests": 45,
+          "eligible_with_target": 3,
+          "verified_without_delivery": 0,
+          "reached_ceiling": 0,
+          "tools_at_ceiling": 0,
+          "rejected_by_meter": 0,
+          "model_steps_exhausted": 0,
+          "unexecuted_last_proposals": 0,
+          "silent_attempt": 0,
+          "silent_unknown": 0
+        },
+        "pi": {
+          "delivered": 5,
+          "verified": 5,
+          "eligible": 5,
+          "target_after_edit": 0,
+          "primary": 5,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 0,
+          "requests": 32,
+          "eligible_with_target": 0,
+          "verified_without_delivery": 0,
+          "reached_ceiling": 0,
+          "tools_at_ceiling": 0,
+          "rejected_by_meter": 0,
+          "model_steps_exhausted": 0,
+          "unexecuted_last_proposals": 0,
+          "silent_attempt": 0,
+          "silent_unknown": 0
+        },
+        "orch": {
+          "delivered": 5,
+          "verified": 5,
+          "eligible": 5,
+          "target_after_edit": 1,
+          "primary": 5,
+          "unknown_exit": 4,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 7,
+          "requests": 42,
+          "eligible_with_target": 1,
+          "verified_without_delivery": 0,
+          "reached_ceiling": 0,
+          "tools_at_ceiling": 0,
+          "rejected_by_meter": 0,
+          "model_steps_exhausted": 0,
+          "unexecuted_last_proposals": 0,
+          "silent_attempt": 0,
+          "silent_unknown": 0
+        },
+        "opencode": {
+          "delivered": 5,
+          "verified": 5,
+          "eligible": 5,
+          "target_after_edit": 1,
+          "primary": 5,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 0,
+          "requests": 53,
+          "eligible_with_target": 1,
+          "verified_without_delivery": 0,
+          "reached_ceiling": 2,
+          "tools_at_ceiling": 0,
+          "rejected_by_meter": 0,
+          "model_steps_exhausted": 0,
+          "unexecuted_last_proposals": 0,
+          "silent_attempt": 0,
+          "silent_unknown": 0
+        }
+      },
+      "by_task": {
+        "baseline": {
+          "instructions-path-validation": {
+            "delivered": 5,
+            "verified": 4,
+            "eligible": 4,
+            "target_after_edit": 3,
+            "primary": 4,
+            "unknown_exit": 3,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 8,
+            "requests": 45,
+            "eligible_with_target": 3,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          }
+        },
+        "pi": {
+          "instructions-path-validation": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 0,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 32,
+            "eligible_with_target": 0,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          }
+        },
+        "orch": {
+          "instructions-path-validation": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 1,
+            "primary": 5,
+            "unknown_exit": 4,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 7,
+            "requests": 42,
+            "eligible_with_target": 1,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          }
+        },
+        "opencode": {
+          "instructions-path-validation": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 1,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 53,
+            "eligible_with_target": 1,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 2,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          }
+        }
+      },
+      "primary_differences": {
+        "baseline": {
+          "orch_minus_peer": 0.2,
+          "interval_95": [
+            0.2,
+            0.2
+          ],
+          "degenerate": true
+        },
+        "pi": {
+          "orch_minus_peer": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "degenerate": true
+        },
+        "opencode": {
+          "orch_minus_peer": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "degenerate": true
+        }
+      }
+    },
+    "transfer": {
+      "per_arm": 15,
+      "totals": {
+        "baseline": {
+          "delivered": 15,
+          "verified": 15,
+          "eligible": 15,
+          "target_after_edit": 13,
+          "primary": 15,
+          "unknown_exit": 5,
+          "unknown_test_exit": 1,
+          "target_before_unknown_exit": 1,
+          "poll_only": 21,
+          "requests": 123,
+          "eligible_with_target": 13,
+          "verified_without_delivery": 0,
+          "reached_ceiling": 2,
+          "tools_at_ceiling": 0,
+          "rejected_by_meter": 0,
+          "model_steps_exhausted": 0,
+          "unexecuted_last_proposals": 0,
+          "silent_attempt": 0,
+          "silent_unknown": 0
+        },
+        "pi": {
+          "delivered": 15,
+          "verified": 15,
+          "eligible": 15,
+          "target_after_edit": 14,
+          "primary": 15,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 0,
+          "requests": 92,
+          "eligible_with_target": 14,
+          "verified_without_delivery": 0,
+          "reached_ceiling": 0,
+          "tools_at_ceiling": 0,
+          "rejected_by_meter": 0,
+          "model_steps_exhausted": 0,
+          "unexecuted_last_proposals": 0,
+          "silent_attempt": 0,
+          "silent_unknown": 0
+        },
+        "orch": {
+          "delivered": 15,
+          "verified": 15,
+          "eligible": 15,
+          "target_after_edit": 11,
+          "primary": 15,
+          "unknown_exit": 5,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 17,
+          "requests": 127,
+          "eligible_with_target": 11,
+          "verified_without_delivery": 0,
+          "reached_ceiling": 1,
+          "tools_at_ceiling": 0,
+          "rejected_by_meter": 0,
+          "model_steps_exhausted": 0,
+          "unexecuted_last_proposals": 0,
+          "silent_attempt": 0,
+          "silent_unknown": 0
+        },
+        "opencode": {
+          "delivered": 15,
+          "verified": 15,
+          "eligible": 15,
+          "target_after_edit": 15,
+          "primary": 15,
+          "unknown_exit": 0,
+          "unknown_test_exit": 0,
+          "target_before_unknown_exit": 0,
+          "poll_only": 0,
+          "requests": 148,
+          "eligible_with_target": 15,
+          "verified_without_delivery": 0,
+          "reached_ceiling": 4,
+          "tools_at_ceiling": 0,
+          "rejected_by_meter": 0,
+          "model_steps_exhausted": 0,
+          "unexecuted_last_proposals": 0,
+          "silent_attempt": 0,
+          "silent_unknown": 0
+        }
+      },
+      "by_task": {
+        "baseline": {
+          "env-malformed-assignment": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 5,
+            "requests": 30,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "program-alias-whitespace": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 5,
+            "unknown_exit": 4,
+            "unknown_test_exit": 1,
+            "target_before_unknown_exit": 1,
+            "poll_only": 7,
+            "requests": 45,
+            "eligible_with_target": 4,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "image-failure-status": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 5,
+            "unknown_exit": 1,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 9,
+            "requests": 48,
+            "eligible_with_target": 4,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 2,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          }
+        },
+        "pi": {
+          "env-malformed-assignment": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 26,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "program-alias-whitespace": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 4,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 31,
+            "eligible_with_target": 4,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "image-failure-status": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 35,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          }
+        },
+        "orch": {
+          "env-malformed-assignment": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 6,
+            "requests": 36,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "program-alias-whitespace": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 1,
+            "primary": 5,
+            "unknown_exit": 3,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 7,
+            "requests": 45,
+            "eligible_with_target": 1,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "image-failure-status": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 2,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 4,
+            "requests": 46,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 1,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          }
+        },
+        "opencode": {
+          "env-malformed-assignment": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 48,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 0,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "program-alias-whitespace": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 52,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 3,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          },
+          "image-failure-status": {
+            "delivered": 5,
+            "verified": 5,
+            "eligible": 5,
+            "target_after_edit": 5,
+            "primary": 5,
+            "unknown_exit": 0,
+            "unknown_test_exit": 0,
+            "target_before_unknown_exit": 0,
+            "poll_only": 0,
+            "requests": 48,
+            "eligible_with_target": 5,
+            "verified_without_delivery": 0,
+            "reached_ceiling": 1,
+            "tools_at_ceiling": 0,
+            "rejected_by_meter": 0,
+            "model_steps_exhausted": 0,
+            "unexecuted_last_proposals": 0,
+            "silent_attempt": 0,
+            "silent_unknown": 0
+          }
+        }
+      },
+      "primary_differences": {
+        "baseline": {
+          "orch_minus_peer": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "degenerate": true
+        },
+        "pi": {
+          "orch_minus_peer": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "degenerate": true
+        },
+        "opencode": {
+          "orch_minus_peer": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "degenerate": true
+        }
+      }
+    }
+  },
+  "mechanical": {
+    "registration": "11331b52c727858c5e478de8f5afad65704aed35e5744cd33cfd528c2e4e1df2",
+    "scope": "Mechanical outcomes only. No content or release verdict. Success metrics are Orch minus peer, costs and latency are Orch divided by peer.",
+    "bootstrap": {
+      "unit": "source within stratum",
+      "seed": 20261223,
+      "draws": 10000,
+      "sources": 4
+    },
+    "arms": {
+      "baseline": {
+        "tasks": {
+          "env-malformed-assignment": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.006104805,
+            "uncached": 17595
+          },
+          "image-failure-status": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.013043665,
+            "uncached": 43209
+          },
+          "instructions-path-validation": {
+            "successes": 4,
+            "pass@1": 0.8,
+            "pass^3": 0.4,
+            "pass@3": 1.0,
+            "half": 0.6,
+            "usd": 0.01445172,
+            "uncached": 37037
+          },
+          "program-alias-whitespace": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 0.8,
+            "usd": 0.013567045,
+            "uncached": 47028
+          }
+        },
+        "distribution": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          3
+        ],
+        "largest_pass_at_three_gaps": [
+          "instructions-path-validation",
+          "env-malformed-assignment",
+          "image-failure-status",
+          "program-alias-whitespace"
+        ]
+      },
+      "pi": {
+        "tasks": {
+          "env-malformed-assignment": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.005673025,
+            "uncached": 23903
+          },
+          "image-failure-status": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.00833789,
+            "uncached": 33173
+          },
+          "instructions-path-validation": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.008438885,
+            "uncached": 25797
+          },
+          "program-alias-whitespace": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.009549995,
+            "uncached": 42904
+          }
+        },
+        "distribution": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          4
+        ],
+        "largest_pass_at_three_gaps": [
+          "env-malformed-assignment",
+          "image-failure-status",
+          "instructions-path-validation",
+          "program-alias-whitespace"
+        ]
+      },
+      "orch": {
+        "tasks": {
+          "env-malformed-assignment": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.00820323,
+            "uncached": 26748
+          },
+          "image-failure-status": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.013530319999999998,
+            "uncached": 47978
+          },
+          "instructions-path-validation": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.011018449999999999,
+            "uncached": 29602
+          },
+          "program-alias-whitespace": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.014216225,
+            "uncached": 50152
+          }
+        },
+        "distribution": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          4
+        ],
+        "largest_pass_at_three_gaps": [
+          "env-malformed-assignment",
+          "image-failure-status",
+          "instructions-path-validation",
+          "program-alias-whitespace"
+        ]
+      },
+      "opencode": {
+        "tasks": {
+          "env-malformed-assignment": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.01284192,
+            "uncached": 48002
+          },
+          "image-failure-status": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 1.0,
+            "usd": 0.016845915,
+            "uncached": 68130
+          },
+          "instructions-path-validation": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 0.8,
+            "usd": 0.016119985,
+            "uncached": 57908
+          },
+          "program-alias-whitespace": {
+            "successes": 5,
+            "pass@1": 1.0,
+            "pass^3": 1.0,
+            "pass@3": 1.0,
+            "half": 0.6,
+            "usd": 0.027315065,
+            "uncached": 117038
+          }
+        },
+        "distribution": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          4
+        ],
+        "largest_pass_at_three_gaps": [
+          "env-malformed-assignment",
+          "image-failure-status",
+          "instructions-path-validation",
+          "program-alias-whitespace"
+        ]
+      }
+    },
+    "comparisons": {
+      "baseline": {
+        "task_pass@1_difference": {
+          "env-malformed-assignment": 0.0,
+          "image-failure-status": 0.0,
+          "instructions-path-validation": 0.2,
+          "program-alias-whitespace": 0.0
+        },
+        "sd": 0.1,
+        "wins": 1,
+        "ties": 3,
+        "losses": 0,
+        "latency": {
+          "local": {
+            "common": 19,
+            "covered_tasks": 4,
+            "p50": {
+              "orch_ms": 49282,
+              "peer_ms": 52964,
+              "ratio": 0.9304810814893135,
+              "sufficient": false
+            },
+            "p95": {
+              "orch_ms": 68077,
+              "peer_ms": 86953,
+              "ratio": 0.78291720814693,
+              "sufficient": false
+            }
+          }
+        },
+        "metrics": {
+          "pass@1": {
+            "point": 0.04999999999999999,
+            "interval_95": [
+              0.0,
+              0.14999999999999997
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass^3": {
+            "point": 0.15,
+            "interval_95": [
+              0.0,
+              0.44999999999999996
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "pass@3": {
+            "point": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": true
+          },
+          "half": {
+            "point": 0.15,
+            "interval_95": [
+              0.0,
+              0.30000000000000004
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "usd": {
+            "point": 0.9459917196757452,
+            "interval_95": [
+              0.7058904121862462,
+              1.2162737642100538
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "uncached": {
+            "point": 1.0130255610240977,
+            "interval_95": [
+              0.7534110938310005,
+              1.3064029735605585
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "local/p50": {
+            "point": 0.9304810814893135,
+            "interval_95": [
+              0.8380863397957233,
+              1.162098480477015
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "local/p95": {
+            "point": 0.78291720814693,
+            "interval_95": [
+              0.7777995008797857,
+              0.9884659327904826
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          }
+        },
+        "excluding_repository": {
+          "orchestral": null
+        }
+      },
+      "pi": {
+        "task_pass@1_difference": {
+          "env-malformed-assignment": 0.0,
+          "image-failure-status": 0.0,
+          "instructions-path-validation": 0.0,
+          "program-alias-whitespace": 0.0
+        },
+        "sd": 0.0,
+        "wins": 0,
+        "ties": 4,
+        "losses": 0,
+        "latency": {
+          "local": {
+            "common": 20,
+            "covered_tasks": 4,
+            "p50": {
+              "orch_ms": 49282,
+              "peer_ms": 45637,
+              "ratio": 1.0798694042114951,
+              "sufficient": false
+            },
+            "p95": {
+              "orch_ms": 67675,
+              "peer_ms": 65292,
+              "ratio": 1.036497580101697,
+              "sufficient": false
+            }
+          }
+        },
+        "metrics": {
+          "pass@1": {
+            "point": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": true
+          },
+          "pass^3": {
+            "point": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": true
+          },
+          "pass@3": {
+            "point": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": true
+          },
+          "half": {
+            "point": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": true
+          },
+          "usd": {
+            "point": 1.4677664341287189,
+            "interval_95": [
+              1.3557819578307637,
+              1.5856878892906756
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "uncached": {
+            "point": 1.228205474768837,
+            "interval_95": [
+              1.1338028169014085,
+              1.382913905138468
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "local/p50": {
+            "point": 1.0798694042114951,
+            "interval_95": [
+              0.9943547790034797,
+              1.2402330456562576
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "local/p95": {
+            "point": 1.036497580101697,
+            "interval_95": [
+              0.8679305420980162,
+              1.2084911728968624
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          }
+        },
+        "excluding_repository": {
+          "orchestral": null
+        }
+      },
+      "opencode": {
+        "task_pass@1_difference": {
+          "env-malformed-assignment": 0.0,
+          "image-failure-status": 0.0,
+          "instructions-path-validation": 0.0,
+          "program-alias-whitespace": 0.0
+        },
+        "sd": 0.0,
+        "wins": 0,
+        "ties": 4,
+        "losses": 0,
+        "latency": {
+          "local": {
+            "common": 20,
+            "covered_tasks": 4,
+            "p50": {
+              "orch_ms": 49282,
+              "peer_ms": 55910,
+              "ratio": 0.8814523341083885,
+              "sufficient": false
+            },
+            "p95": {
+              "orch_ms": 67675,
+              "peer_ms": 100781,
+              "ratio": 0.6715055417191732,
+              "sufficient": false
+            }
+          }
+        },
+        "metrics": {
+          "pass@1": {
+            "point": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": true
+          },
+          "pass^3": {
+            "point": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": true
+          },
+          "pass@3": {
+            "point": 0.0,
+            "interval_95": [
+              0.0,
+              0.0
+            ],
+            "undefined_draws": 0,
+            "degenerate": true
+          },
+          "half": {
+            "point": 0.15,
+            "interval_95": [
+              0.0,
+              0.30000000000000004
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "usd": {
+            "point": 0.6423190906649814,
+            "interval_95": [
+              0.547259740919254,
+              0.7698713775151698
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "uncached": {
+            "point": 0.5307168525275012,
+            "interval_95": [
+              0.44399122059752055,
+              0.6615986397151331
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "local/p50": {
+            "point": 0.8814523341083885,
+            "interval_95": [
+              0.8128616705858297,
+              0.9167720812560458
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          },
+          "local/p95": {
+            "point": 0.6715055417191732,
+            "interval_95": [
+              0.6715055417191732,
+              0.8301349416674282
+            ],
+            "undefined_draws": 0,
+            "degenerate": false
+          }
+        },
+        "excluding_repository": {
+          "orchestral": null
+        }
+      }
+    }
+  },
+  "observations": [
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "baseline",
+      "meter": "c104221e2c167282df95e754a1f8af52c74e57c3e2f75f5f197e9e931d2d5873",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 9,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "f23f495fbfd55aaf06f2ce082637ead91114cf5ac79280640183465c18a54f48",
+      "stderr": "c5a2121a24a9b8814935448b2a9c5e5b13113758cf930ccad7ab444d971ec3a4"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "pi",
+      "meter": "dbc3813485a0a7e813616d800f5699f99d3f5e3a16d231c5cea18765f9877f0a",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 7,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "4b075bc0ce05c4582c141f27c55e7a6bb29291ceea23e84f7eb48a27b4d07bb2",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "orch",
+      "meter": "74e2fffc091f24a81b4ed794da2fd4667888584977491b398f45e853237590c4",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "5493c18c43f3f63415ae53469e40f263a39ce0e4993f59f28454ac155f4c2244",
+      "stderr": "8486d4aa5c86c9dc2151af2c6521a695a0e16fb3fcce1dee384c55b9a1c6faab"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "opencode",
+      "meter": "b1c5516f22ad301afd4619cf2eb814907670fa6e524955cca823e220a43c45cb",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 8,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "5822705a3ad81f0ee0f67de91952d6902703e5424d4aceb56e37759c33822f63",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 2,
+      "arm": "pi",
+      "meter": "e328960d3a43a68c608780a7e2e38c49d5907bfb3e395f81c157791a3187d028",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 4,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "41ca94e72e7c78c964cf569d612cf3ef8e6972f201036f666a2c7e097358f96b",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 2,
+      "arm": "orch",
+      "meter": "725f8e4f5bce2781fae88b15a0019e6f1f0e6351c3b059cd7dc97f6da2b06c2d",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 1,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 11,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "bcfecd947060a6c8e6dd2e210a8304731939578f5e54d60496633c93fbad1948",
+      "stderr": "8c5344292e3d8554c825d50a93b7cf3d6ab78bdda3303a746306e3c5f007d150"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 2,
+      "arm": "opencode",
+      "meter": "5ad5c794561c1f47f37657867cf3da79b2493c1c8e22a1fc286c1b6d5384a898",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": true,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "7a3e10f4a8e8fd9dc5a589bc0da8fd391c0b4eb98b5cf2a20cc340a841df0235",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 2,
+      "arm": "baseline",
+      "meter": "722c0bf7adb2ef22cce602be9e9da7bab3dbcf125665c6fd8550219df6a29498",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 2,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 9,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "d47ba39064faa9305a903e4b82ea25b2da475eb6c4d7d5267a76daca65c2768b",
+      "stderr": "d6799cde2e70efb8cb7534adce0eea68b4c087180c153f3593a32bf0f7f2198d"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 3,
+      "arm": "orch",
+      "meter": "a9d5045aaffbc473b84dcf433eb6e7816d2974cf0cbb4c352d16aff51b81a7a2",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 1,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 8,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "9930b4b6c17b28b04e8784fa0df55b29da189ad6b834c61cfef56678ab4af492",
+      "stderr": "eb39f6b9b5162dcf44f12f3e29f2b85a34baf33f1015358624489d232d732697"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 3,
+      "arm": "opencode",
+      "meter": "84c7adc28ba9332a1cd65363abddb653bdb4c748ab51c882506df9099af8ae4e",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "eb069a8ff474dccac572a33d03dcdf395cfcb6cb646f3343130e054ff6bd0d7c",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 3,
+      "arm": "baseline",
+      "meter": "63a1578881b95cd148411ffcc60a4c1181c036e737efd24fe2395529e163c54c",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 1,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 9,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "dfda679d53e83fea2ab2ea9adf2e0ebdac31882cc0b6a00cb8cef74e2b8455e9",
+      "stderr": "f183624305a8f4d942c443103d5af31a639c5189f1ceeff9495e75d18aa146d5"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 3,
+      "arm": "pi",
+      "meter": "873556e22f46be346673c83f8a9bc014d11bcfdb36c23f48ba8821b62b8a6314",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 7,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "1e75726113069fd6940192cf4006c22b658133ce19537a8221e3f64c8d8d380f",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 4,
+      "arm": "opencode",
+      "meter": "1d78a2e1cde34d2bf4efcf13b2e6b679ab2213137ac29e53a9616c568eaced24",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 11,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "85522762be13756d1229a48500233e1eaf129683deab95d5be02fb6744d4d9ed",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 4,
+      "arm": "baseline",
+      "meter": "de05e4e1a2ac36686b7551f9daa2e6dca19d7e71f503d1166ab90b2eb64449ee",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": false,
+        "eligible": false,
+        "target_after_edit": false,
+        "primary": false,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "b49c23529f365f96b81bae6fdce044f2cb2d44bf933687bf0af101e04085528b",
+      "stderr": "28053cefd327234c92cc01c4859525b3c4a2f3337b04f975d4c89b0aa9cb01f6"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 4,
+      "arm": "pi",
+      "meter": "ce760a53f4f58b423d383b37e850a3bb17be4e3adf8c00dae1962f98dcc96fe1",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 7,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "a2281d1bfe04bfc85caa03a65dd925ddef689d4e82d66c0b89d96b3f383bba4d",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 4,
+      "arm": "orch",
+      "meter": "bdd2c6534156383ee2c314d26ca771695a33bc1c51fc20b45e71c16c68a060b7",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 2,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 9,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "53506e31720caf5eb95bc48e267c1887fda722e2ff0adcd49bbf6a836b5a60a1",
+      "stderr": "6ee7311b049eb853c4b6532cbca7bd9a94fc9d259bf8e8508032aac82bb5b0c0"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 5,
+      "arm": "baseline",
+      "meter": "9c10f2a158b4f910cbbe6b59793181cbbe50e776994619e7c41eac46056ff4ff",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 11,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "034e9526b6897b5390d03d02073167400f2eb4faeb10c2860f39a84689fad5e2",
+      "stderr": "527a7aef1f4a1258f990094b3af9e0f817bbd89d75cb814852939660bf9ed9a2"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 5,
+      "arm": "pi",
+      "meter": "24d2daa2fdf702525ebb6b86d8e0bfc96cad822a8c2abc1dacfa412231066842",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 7,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "fe1ce19812cbf7d06fc16bb5ac966a46f60388161d1115600c295b6a26763ae7",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 5,
+      "arm": "orch",
+      "meter": "d462574b1984f770b0911800c40f1f7bb39da3cd44de859f9293c8e35f83dd8b",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 7,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "0dc21287df28dc4bf1adcb37e07407f337d6707c04fa617cc02861c734dfa99b",
+      "stderr": "df2f897e6db762032800686ca9d0ce9426dbe1b3f429619de563994d1551e1a5"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 5,
+      "arm": "opencode",
+      "meter": "6af7bc341d58d92ffc6e67d42d2cd22d8c81674f70fbf83328775f02306b27a2",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": true,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "874268bb961396ece528828d130b300c08255f98a9e18406a34cbf57f9c9e55d",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 1,
+      "arm": "pi",
+      "meter": "72bd27148103288470d56d380c1fd1dd92883898f62f6ffbec54abf64219069c",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 5,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "c045b98233c10e9c6b40ce8a4b2f16f3133f7b15580f3846651ef16a9df899e2",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 1,
+      "arm": "orch",
+      "meter": "5a56ab03083d0b2756388049672ec9bbc58fd86731c0bda207cdeee3c72635db",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "bc37ead1c48161776570e5e12cc99416dbbede3ca62d23980c6adb51d526880d",
+      "stderr": "da980592613a1ac9a1028f261c2b4c6c587f0f4637588fdb4909269fb59cb536"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 1,
+      "arm": "opencode",
+      "meter": "4ac2316a1c7002c72fa0ac86e28aa52c4f88f2b073cda4ae4fe76b18c883e0a9",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "9fb81072324121028d220ec6a3e0c901454b461b30439ac1bd3540d66ee8df4f",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 1,
+      "arm": "baseline",
+      "meter": "3ad32040ad57306f6334aaf82df8e5db4b70ca58b9b566223b593d5aeabffedd",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 6,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "f7d94b98cd0187b9d2cedb47d7ba518cff6c5ed657eaeedaf8bb79a5847323e6",
+      "stderr": "b6b14237eda2d3b7ba8fc5fe360e8d36e820f473dd2a1e402c5541afcf16e07c"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 2,
+      "arm": "orch",
+      "meter": "7d19dff6f044ac30f6b113c8f78a85e47571723ffa7f5baa7105e157745b0665",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 8,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "a30180b49adbc774b0cbfd018c0960da06bbb3aa883050ecb8084db026f01fec",
+      "stderr": "8a751e5e8852b95912e894ea7fb74ad45a6a4a172e5a49242407baf01a865351"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 2,
+      "arm": "opencode",
+      "meter": "7ad7254a0e5a24d9668e6c28db5d79e936e851d14cad94cc810d411bb1b8ec58",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 9,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "a9b4556eeb6646b7ce59f776fddeba3fd53f571af3dd10814121b5dd3702b59d",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 2,
+      "arm": "baseline",
+      "meter": "3e55698a65114d8d49135da4d02440cf9e736e76868f6def285ffa604b703079",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "9f1e61e9e2e57935d241f9d1a933da3ae05795504967fcb87928c5f7e86aacde",
+      "stderr": "a5ffc67a08ff0f7d036c7ea2b1e4b5d91d54519c516dd260d49da585596145c9"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 2,
+      "arm": "pi",
+      "meter": "be20a70b95e383b026eb3783202f81f0998a4fe1f15c4025de79a9d3bb2fcad0",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 5,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "5a1d1653a2172a9b4f5b43cf010160f41041820abf5cb926004757a2414d87f9",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 3,
+      "arm": "opencode",
+      "meter": "402018fd8b762365dd9b171b78583c3a09ab80d7605e4a739120ab731f2d3ee6",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "36da101741ff3ee2a8795d3a66dcdf0af1b900c1e8a2e0bf32eff7cdbc820468",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 3,
+      "arm": "baseline",
+      "meter": "a628ec6af73a705717043609fc94297eac8bc7b874d9a1e91b1e83bd9cc58cad",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 5,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "6c095fc6fa32c4ed4eb442754ea35c0f79d488534f274817336fc53283cc8789",
+      "stderr": "7d8f437855613b43668a6ef3ce3cc328343bd394267b3a5e1e6531d69fcf7eba"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 3,
+      "arm": "pi",
+      "meter": "431f974df5942126c70d922b5f66fd65ae733060d43b4f02c689520180c9c162",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 5,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "0b946c2b6ff79a14f340d2dd9cdd3c6acb23116ec8fa81ebdd846d2793add19c",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 3,
+      "arm": "orch",
+      "meter": "6b8b71bdc5ded13b9429ad4ac3bde07e3f77094a37d37011643de3295a61f1fa",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 7,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "9f87a2e6df73281d34c851873ae1b520e939f2b461d60ec48489e2caeb13a642",
+      "stderr": "0d2271799c1a6096458a90a1d91b3576dbf660f37befbcd34203faf94cb72690"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 4,
+      "arm": "baseline",
+      "meter": "760c3e3337af0eadab710dcf938c1d3708f7c166e9cdc1f06c7eae37837d1985",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 6,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "aa3a90771ebc6c10b4c86775f4c50cbb7deded4b3780b90e96f6d8aeb40a541b",
+      "stderr": "f04811a1d30e56cfec53ac76275df5e422c6052198ad27519dc4efb5df6e975e"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 4,
+      "arm": "pi",
+      "meter": "6b3b8cf10bbdd15d308f9e7b4d50bb0f7ed97960ec2ef8e49a3fb80014c64897",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "edda7b9f05aaf5d734d93418933b209d17275aa704cf935e9c2ad9c0d0e981b4",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 4,
+      "arm": "orch",
+      "meter": "109dcee897de018daf8972e3e3c4d76cf61bdcaf3c4c87fcb160a55fec688ebc",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "742999d62e039252250133db902e7f35104c08968eed83b6fbe7f70aff82a2ee",
+      "stderr": "baf8c13ba093951981bdfbc4bb0ff7df2bd7f0ff2061d3fd036e35b160bb502f"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 4,
+      "arm": "opencode",
+      "meter": "3180b00ea1cbf1fc68a0b7a1768f9404a34f61410033733536d2465b9ec6e88e",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 9,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "d0c1331cfc2489cff78cfccb636641b89111dfa65c1cf3a0f8f9a0bd6b6a602a",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 5,
+      "arm": "pi",
+      "meter": "ce267185a2d48dd2ebfd6fe26fd9047c029340f6de50405ed1567e0d1c5e357e",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 5,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "48e42023fd516c31ce519be1d2e4d115e024e055049e99710225790c3e009718",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 5,
+      "arm": "orch",
+      "meter": "738fd6e136f6e94d6c48110ca6e1d20851a2b88bca82481253c291d4e1289050",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "fcf71fe4e842196c94cf85560fa4b69525a8f38a1af452d00b45ec873f47be27",
+      "stderr": "ac3651e6a2b9e993b537f8e8752f6e59b94ce394ed0269ee6f2d7c4bdd1c8533"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 5,
+      "arm": "opencode",
+      "meter": "248ad292ad680675245d2c9bf84df262d807145a3d85812436b27e4646247960",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "f6b424793d71f2bd4a0937304f441865d1519d777a379b900cc2be42eeedcb11",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "env-malformed-assignment",
+      "repetition": 5,
+      "arm": "baseline",
+      "meter": "72141fd6f87601d385d9844a37f1e7b3deab6976a11fe64828780ee9afeb7b05",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 6,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "9df84311669eac98ae0bb0ae2a8b6cd9a78414e13bac40288b3ca00b59cba2d8",
+      "stderr": "c3c4de65bc85e09e75eb33c6ed891cb4127255b15fdd9b6df972e334ba98b7a8"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 1,
+      "arm": "orch",
+      "meter": "31d83637f8ee1bdf2aa1afd78cb5f49fe1d85bd9f8701ac843958fbff7963ba4",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 11,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "e232ea21b6af93205889651640b0af4daa0f1af861c70a088264b1acc2705b33",
+      "stderr": "71c2f43b28f52fa1dc3e18a98d4bbcd20233689df17a4d3c1fcb2e20aca6c3f7"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 1,
+      "arm": "opencode",
+      "meter": "33888f70c525cf9050792a1baed10c42f5372c28efc38f366da66c87740d0e7a",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": true,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "d6a30fa3d463063912f63c463d8c72e919cd812622eda7fe9e5fd77132d1286f",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 1,
+      "arm": "baseline",
+      "meter": "d66e7c850d3fba388ac3a3ead010a82b840a94e5386309b98fdea8fdbe2bff4b",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 1,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 10,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "6edd0e2f2b5ccfde353fa043a1d676eefb446567d713cd2a7d823ad490eb2691",
+      "stderr": "496aecf50933691e78ddf0e0b6729685b3a67672eaa30ad82d9204278ac2ab43"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 1,
+      "arm": "pi",
+      "meter": "4d0ac10353fcae8eed6c4f906338104c0b53f8e4bbdf7bbc658b51dae87d6298",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 7,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "4d1fea9a2f82c98fc63d7c36709a32e36bdcb45b904e99d6f5a40572bcd60c52",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 2,
+      "arm": "opencode",
+      "meter": "e76557ee7958b10ffdeddcc77336ace2f4f82e78eb378684469314d4bf319265",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": true,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "01ff547e1f49a63ba5ea65fe720c661ef0838805b0e00ef5a5959d8456173948",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 2,
+      "arm": "baseline",
+      "meter": "9b659df0f565b6ae70cf82441585487197d0e1646f5982e6d23c111c714ebb90",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "8aac8a3dadd37a6d9f3956de59d7b9b6ac7a2bd48eba9509d0d29579e634293e",
+      "stderr": "2c97304253c1adecf409fc6b16d1574667cfc50a1e53559311313e9027f5704e"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 2,
+      "arm": "pi",
+      "meter": "e1a2300689d5e8bf1fd9636ba6fe9ef9fce75b691986aead5d60f162026b7cef",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 5,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "7dd8d12919f0dc1f1aba8ce80529e56565ff1fa21488bf73f8afe317478af3cd",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 2,
+      "arm": "orch",
+      "meter": "172ea6cdb2b90fdfef88cbca64aea175270756f245ae4cd361bd86d5b4ba21a1",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 8,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "e6cc8ef3134e369936f2ff485a380cd82567ca586cd486d4744e7cef46b0653b",
+      "stderr": "70dab6c69f32b0158b744c3067b816444a5d8e7f30ef7ec6f93a342834d17fa1"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 3,
+      "arm": "baseline",
+      "meter": "9bba95962e5449625b1ac4e2a5e0c610111a149b6c6751a2a079d17db5ad768c",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 1,
+        "unknown_test_exit": 1,
+        "target_before_unknown_exit": 1,
+        "poll_only": 2,
+        "requests": 10,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "de8bc7f15c0b6e9fe15d721d89b9635c56f46684d28ab1abfd68703f27cf0da4",
+      "stderr": "8a9c631aeaaff07bfbb51ba4d5dea488775b272aa34786201079efb1a794ceb9"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 3,
+      "arm": "pi",
+      "meter": "147095b6a313cb4238658ede6363ac284e6319d2d718d417d8950a7b8970c144",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "ecf9857d53495d66ec2cad77966ba7734db041568b774e6f07412281bd02fb82",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 3,
+      "arm": "orch",
+      "meter": "7bb8bd3d8b3bf3745f0e780748a6d3d290d2b6cd2210d5112456dcb63475d163",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 11,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "b42196bf63f1799dcc349df59215a8e35e89b4d0617f5da877b03f01a3a2e595",
+      "stderr": "514fa6fbb48cfc441a0f7b73f4315a3fd742872afdd2a9df198a1e01d96cd6bf"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 3,
+      "arm": "opencode",
+      "meter": "77260c38c5d836f2fa1aa8af151618ffd6e98ddb36c99f85daed35f0b0fb256e",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "052969a1750fc59e74499a051ae763ecd3ed67a9868637c93a696c769ab4a3e9",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 4,
+      "arm": "pi",
+      "meter": "9a505c7c2f58389d01e11f59731c4e42a88918ebc0cbd29d7db48bcf144c9315",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 8,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "bc6928084a5b2b221663effc95e07087f71986d0df912d8608aa03b277667a08",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 4,
+      "arm": "orch",
+      "meter": "35d28833c3f075cffea705f65be45a8b40a21ab8000a302cf76c83d8615de81d",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 1,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 9,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "c680d6f64d144fb274b2966100c7e1141cca0086146d0af0c4d495715d84a6aa",
+      "stderr": "13d212746b3c1a19b0d601ec04a06652602ad0e4b20e6e32f5dd4f4791b9b43f"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 4,
+      "arm": "opencode",
+      "meter": "141d59b69c1250c805a79d298878f4c749efe7d19a97501335419216df955a7a",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": true,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "72aa4c78e987b7135ef31bbbe634cd927f2f05ae8806c12706f58cece71a557a",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 4,
+      "arm": "baseline",
+      "meter": "0eafa81b13b7b50116bf4a23e24909339e8986ff71fc719c5a8c3399a64c31f4",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 1,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 8,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "d1eb3977f1da6b95ec5024d7487ac02f2bc1c172a199de558b9b5a85ed480893",
+      "stderr": "752c7c35d1e6b349182f32dfcccd5f312b9e66d6864b3b0f07e74c97bc95af32"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 5,
+      "arm": "orch",
+      "meter": "73982d8b2bec2803310e56e49121509af8700ccdd3a85fd8ccf63b271d8ec48f",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 2,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "db6896e1ab6e112ab05149ed06dcd894eaf80e8da1fdbaffacfe5fc1742cb5a3",
+      "stderr": "768ba927e9a7f0edf5503ee30cb686fe0177ec2e68a28d6f5cfb160c2539e72c"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 5,
+      "arm": "opencode",
+      "meter": "6c83f92ad02da30db9ed8739a1cfd7ac1dbfc930d6ce6444c4830894f7e172d8",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "420f382863e5e444121ab9254fb5464db1a2c843933958d52689a0dc9658ab9c",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 5,
+      "arm": "baseline",
+      "meter": "7cb809598911a2ca90c704aa293af02b2e7eb3f25995163e7f1ccff3531ad58d",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 1,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 10,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "7480ad1fcd5f90b8c5e45d5e29140d0e5cbf8fd5f9ecf3285b4814b0844e4f94",
+      "stderr": "1f1247ab6377c04fccee2e384007f69093725dc7937f7a97db9859c95f546115"
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 5,
+      "arm": "pi",
+      "meter": "88fc76dd915e9cbdf04fbfb284129748015a65bdd3bf72b68ea850c561a46a1f",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 5,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "3672fb29a8b6eb0b856ca23ee90311eac498ac6285cf5ddb7043776244984137",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 1,
+      "arm": "opencode",
+      "meter": "4ac18dadf6822a75d1c7ecb13a3f24445866fd96f84a1e038a1c6f854327a978",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 10,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "2aac78c7978dd0333d86eb19eff085aa50018efffe60a5cd304dc20670946546",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 1,
+      "arm": "baseline",
+      "meter": "c44133d6932ad44d609021505a73d6dd4f219bddbd3c3c27e5c4db624505c045",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": false,
+        "primary": true,
+        "unknown_exit": 1,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 12,
+        "eligible_with_target": false,
+        "verified_without_delivery": false,
+        "reached_ceiling": true,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "d1decbe52b912c3ea84e5f9ec21585829070d1ad12a4362abc89ef759c49b95d",
+      "stderr": "eaa9ef77f06f4eac6cdddcd0c55763fb8d5f1afc5e7707cc0a6c820f8f27cff7"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 1,
+      "arm": "pi",
+      "meter": "838a97a018c81f621724f2cc8e28ec14927ff44291ac3ba5277007a9cdfbc9d4",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "5ea42e1310e7b971b9e275d0979d76dcb9d0654c2dde6cff9e150ea7e603367b",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 1,
+      "arm": "orch",
+      "meter": "5cff44ab687c97c40c710940251fc2c73a09f1d9c99e6bd03ee2d47983acafb6",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 9,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "90376d2b53aa548eaec76b6c59911e251107762a9f68e0875eb28f71a899acf1",
+      "stderr": "5c8918d33b52dcfd361dacc04849f300807718fa0445435d550d5c4f040ecaa4"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 2,
+      "arm": "baseline",
+      "meter": "af553acf8f252a4691232f7f3b0bbe09aa2490d61b7178431da713955c1a6319",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 3,
+        "requests": 12,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": true,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "d0c585476c146c9e3b3a9d171d5b845d9410232ffba4da9ded797f4f1d7b89a8",
+      "stderr": "443cdbd989f3f33c48e18f4342158a45f7d6b661d9a9428e7cc727196831757b"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 2,
+      "arm": "pi",
+      "meter": "265b3b2c81382a6fc9dd34d7e918fa8e344d952cf811133b4c0e05c878ff1dc8",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 7,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "6875e364f7a1c4d4d3c6eadcc0fe00aef80206c3664f55631b7f94ead4241712",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 2,
+      "arm": "orch",
+      "meter": "88d6ec17102789faac5542060a02eeee31d684aba3828c89fc8eb085981318a3",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 1,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 9,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "db2e92d01769f2e8fe3886ebdb9bd023f00fee5de9921f8cce09d2cf91a2f0ff",
+      "stderr": "106ff234e3614e324cc684fb2d47d6dd9fdd430cae961111c2502eb7f2d2f5bf"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 2,
+      "arm": "opencode",
+      "meter": "76be6c4e529136afd1cae593dde682bf08542bcaa4e122c623524f63da4b1877",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 9,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "a85149c82aa2788f4e541d87b4d025f905d13bc885d4be666a7cf1fd1457ddec",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 3,
+      "arm": "pi",
+      "meter": "2598323b73044b2435389970584ca1bd09d1346d593467225853de091529277b",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "b8318fd0ab9532d36b4a8ede60acc530f3aa1df17b7a01dce95b0161b9142117",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 3,
+      "arm": "orch",
+      "meter": "c0357574b809e29f57eaaa68b3833afd49c21a47b15317c0e765afa6c43ecd1b",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 3,
+        "requests": 12,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": true,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "2c509ec15a331fbcd73ca8b2094a6c82dd0af8550424753fd81a8404317144ec",
+      "stderr": "4b5c5d4d3405b7d7c95148686e56396ebd89bb67d8b072672aa6a639e4c7f732"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 3,
+      "arm": "opencode",
+      "meter": "605f14a2031f4f21a0918b4e44b3b0d3939aea5706aa9a61e0322c3810f5c7d5",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 11,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "ced5e4ef2151d47a910c8cdbefe98f3a30784c60367da28a1c5d0635f7b52699",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 3,
+      "arm": "baseline",
+      "meter": "63f967241b86e8ab4533347628f803f84c079dc07ca0136e22e153f4f28768dc",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "1e81241a66f24f6f26dbb2efe804e31a0b7ead5625bcebb17f20db5bd43753fd",
+      "stderr": "4f778aa6f7d0ecd92839be24ead6a43ef226387edda13f1800de776102e9ad01"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 4,
+      "arm": "orch",
+      "meter": "21cdcd04cfe828398019c5090072dd86480a0aeb224854fe4601b2e6ebfe34d7",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 8,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "472f262737625718805c5d93ab5669ce839891702ce8751f4cd195944af40cc9",
+      "stderr": "43781e38c68db723cd88f51061089d414883a7f705148b0318c945bb44224a4a"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 4,
+      "arm": "opencode",
+      "meter": "68f321261c961ab600b910578d35d8cecae3555a42044921b235d0583b99967a",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 12,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": true,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "2effb125b476f0a6b23c7d80f9afa2d48cc06ca4d52ae321c91c602f43b313bb",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 4,
+      "arm": "baseline",
+      "meter": "442e753e66bd05f620ef2df6a14619c310d3e6f43cda851c8ecb5fac626d6f40",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 2,
+        "requests": 10,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "043bfbbafbce9968881833b6a076fb63dfc86972660057e9d8e13783a9148ddb",
+      "stderr": "46c6578a3974f7a74c11e5b5961a2ee5cf5e69a7a4d2d55f3662d48cde6f3896"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 4,
+      "arm": "pi",
+      "meter": "e8e75cfba94518fb28ddd731cfd8bf495f658fb429432c7a6708f4cc137a3d2a",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 7,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "7e0cf6c249e6b97eb19acef7af4ab1dae9371e67590e1fb644384f0d81f6fbc8",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 5,
+      "arm": "opencode",
+      "meter": "cd070953b1d4f30f2060a3b347eab2e5dc8cab7f9a2b9660355a9253bd6de165",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 6,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "1b1ff19536bca58b01498b69482c72183e9af3cb1232f89826d6e5ddf3793514",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 5,
+      "arm": "baseline",
+      "meter": "c7b9c4a51d0556793b202ba39e0cdaf7c826aa863a406c40d62823cf6fc69d97",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 1,
+        "requests": 7,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "0f56b9c7ea5161d63f3f9347d8816ad86ca33b39c6121922c149b3eb0945bed5",
+      "stderr": "44ded991bdc2cefbd11b6c90d64ec4be50330d5900a801ca1387f636c192201c"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 5,
+      "arm": "pi",
+      "meter": "76b5c74ceb23c3ae754fcf8bc2d50d16cef39d46b00810e70bc135a667e793a7",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 0,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 9,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "8d3a7a32b002bf2474a4f3990a7fc45d6d74436bb94be7d8bcf07103de4a4188",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 5,
+      "arm": "orch",
+      "meter": "82085dfebfe34fc4804ed80b10528faf8d5aea10a11610b1a2e197b6c49965f6",
+      "silent_limits": {
+        "events": [],
+        "unknown_breakdown": 0
+      },
+      "metrics": {
+        "delivered": true,
+        "verified": true,
+        "eligible": true,
+        "target_after_edit": true,
+        "primary": true,
+        "unknown_exit": 1,
+        "unknown_test_exit": 0,
+        "target_before_unknown_exit": 0,
+        "poll_only": 0,
+        "requests": 8,
+        "eligible_with_target": true,
+        "verified_without_delivery": false,
+        "reached_ceiling": false,
+        "tools_at_ceiling": false,
+        "rejected_by_meter": false,
+        "model_steps_exhausted": false,
+        "unexecuted_last_proposals": 0,
+        "silent_attempt": 0,
+        "silent_unknown": 0
+      },
+      "result": "b7d93e9e65862d3c3446cbd47474f85969eb5fe649608f44f5e6cf39929540b9",
+      "stderr": "319186dcf7f01906676a19dc711fb974e0e8ef8bb16d078d9c5132ad3d1254a5"
+    }
+  ]
+}

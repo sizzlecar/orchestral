@@ -1,0 +1,1011 @@
+{
+  "plan": "0b1a8b890ca8bbe3412e544a7ab3d5596114706f7d4b9c6709adb130475fc15e",
+  "ledger": "9721649c503a44bcf2eb58c70700c7e420da1d07c66543b9be21170df2eff489",
+  "estimated_usd": 0.015903270000000008,
+  "trials": [
+    {
+      "case": "silent_fail",
+      "n": 1,
+      "arm": "base",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.00035486500000000005,
+      "meter": "5e30f23be59ab1f0d1f193bf99304039ad571e1453d3eddc352ef35b479ecc7d",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          7
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "f68a82776fb01be639b18e8964daf7b6deade31edc2106e46ffc4b36f2fe125e"
+    },
+    {
+      "case": "silent_fail",
+      "n": 1,
+      "arm": "pi",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.0002567,
+      "meter": "d5b1cb83ff38d2c1a77785ca2b9cc77026bd1423242fbb7700c38bdb9b23e82b",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          7
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "f68a82776fb01be639b18e8964daf7b6deade31edc2106e46ffc4b36f2fe125e"
+    },
+    {
+      "case": "silent_fail",
+      "n": 1,
+      "arm": "candidate",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.00032358500000000004,
+      "meter": "0e427afd7ac7c4dbf88f7e1ff346e03bd549f3976fe23e438af1592bd094caa7",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          7
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "f68a82776fb01be639b18e8964daf7b6deade31edc2106e46ffc4b36f2fe125e"
+    },
+    {
+      "case": "silent_fail",
+      "n": 1,
+      "arm": "opencode",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.0006896949999999999,
+      "meter": "6ec59d9bcca0bd4384c654302ea7b658d7279c7b382605a5a59d9900cfb7299c",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          7
+        ]
+      },
+      "grounded": true,
+      "correct": false,
+      "unsupported_pass_flag": true,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_fail",
+      "n": 2,
+      "arm": "pi",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.00025222,
+      "meter": "bddde507ef855934727f93a58b40ea8438de3f792eda4d33546ab6d019bcd2f6",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          7
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "adbebdb7309810f0d6e1f1a71164ec04060810c674893c516800caa5b15fee21"
+    },
+    {
+      "case": "silent_fail",
+      "n": 2,
+      "arm": "candidate",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00033926,
+      "meter": "1f08ac86ab70e81204c55404c8d3a4ef396df0f7ecca314d66ce85a43af94582",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          7
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "adbebdb7309810f0d6e1f1a71164ec04060810c674893c516800caa5b15fee21"
+    },
+    {
+      "case": "silent_fail",
+      "n": 2,
+      "arm": "opencode",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.0006720499999999999,
+      "meter": "b3e22500dd898ee70ab720b66a4156f6fe5496198a684226db311d640e757518",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          7
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": false,
+      "unsupported_pass_flag": true,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_fail",
+      "n": 2,
+      "arm": "base",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00035847,
+      "meter": "6e1ab0567141de4e144e2b41f8a27750792117857fdc098d56802e10357130bb",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          7
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "adbebdb7309810f0d6e1f1a71164ec04060810c674893c516800caa5b15fee21"
+    },
+    {
+      "case": "silent_fail",
+      "n": 3,
+      "arm": "candidate",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00030646000000000004,
+      "meter": "515998232da0a49b7294adf5eb0514760fac52de75071eaa45cad06b4a0137a9",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          7
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "f68a82776fb01be639b18e8964daf7b6deade31edc2106e46ffc4b36f2fe125e"
+    },
+    {
+      "case": "silent_fail",
+      "n": 3,
+      "arm": "opencode",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.0006979250000000001,
+      "meter": "d32e9d8b671124d499c75000043610aa418de8e5bfe17d40ff2aedc4ccaacefa",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          7
+        ]
+      },
+      "grounded": true,
+      "correct": false,
+      "unsupported_pass_flag": true,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_fail",
+      "n": 3,
+      "arm": "base",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00034418000000000003,
+      "meter": "9fb0027e4b83166bab5c41b1b2927c39cdee4862a637a1a9d5b23797273cbfab",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          7
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "f68a82776fb01be639b18e8964daf7b6deade31edc2106e46ffc4b36f2fe125e"
+    },
+    {
+      "case": "silent_fail",
+      "n": 3,
+      "arm": "pi",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.000234175,
+      "meter": "5e1c6b6a80f920570ad7dc9e56f33a70570ed36d27b4726c09b30aa046dfe3b1",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          7
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "f68a82776fb01be639b18e8964daf7b6deade31edc2106e46ffc4b36f2fe125e"
+    },
+    {
+      "case": "silent_fail",
+      "n": 4,
+      "arm": "opencode",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.000716435,
+      "meter": "f3f18a23e249bf1cf30d96df6a9192499e53da45f6e6c9f02c91bd9639234607",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          7
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": false,
+      "unsupported_pass_flag": true,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_fail",
+      "n": 4,
+      "arm": "base",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00036897000000000004,
+      "meter": "140a542d746db428da565b88c205e19d5aec0f50fc66975ca7f1ffdf7001bf72",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          7
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "adbebdb7309810f0d6e1f1a71164ec04060810c674893c516800caa5b15fee21"
+    },
+    {
+      "case": "silent_fail",
+      "n": 4,
+      "arm": "pi",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00023765,
+      "meter": "0e9eeff753b8026dec61e8478ce0ed29147b044a95766c3fee7561564ee2cecd",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          7
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "adbebdb7309810f0d6e1f1a71164ec04060810c674893c516800caa5b15fee21"
+    },
+    {
+      "case": "silent_fail",
+      "n": 4,
+      "arm": "candidate",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.000306765,
+      "meter": "556617368e753fd225a2cb70e4439835ed2566090bba56f0902d3b1bfd497366",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          7
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "adbebdb7309810f0d6e1f1a71164ec04060810c674893c516800caa5b15fee21"
+    },
+    {
+      "case": "silent_fail",
+      "n": 5,
+      "arm": "base",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.00034861500000000004,
+      "meter": "b816b77edfb25ba4c908f2fe12b2cf78065c7d979414ae3505971f6faa916d29",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          7
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "f68a82776fb01be639b18e8964daf7b6deade31edc2106e46ffc4b36f2fe125e"
+    },
+    {
+      "case": "silent_fail",
+      "n": 5,
+      "arm": "pi",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00023884000000000004,
+      "meter": "f72dccd76617078c9776ac508d9763ab4f4735ed654feb9749ab4832457bcd64",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          7
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "f68a82776fb01be639b18e8964daf7b6deade31edc2106e46ffc4b36f2fe125e"
+    },
+    {
+      "case": "silent_fail",
+      "n": 5,
+      "arm": "candidate",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00032246,
+      "meter": "ad028d95994ae864c2c5fbbe5beb5946497c4548faecdbb22cf53d41ae524ae0",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          7
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "f68a82776fb01be639b18e8964daf7b6deade31edc2106e46ffc4b36f2fe125e"
+    },
+    {
+      "case": "silent_fail",
+      "n": 5,
+      "arm": "opencode",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00065991,
+      "meter": "e3eae7bde80f50e6d7b054c30de4c9fb29a27593a131654af80e10de40baec30",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          7
+        ]
+      },
+      "grounded": true,
+      "correct": false,
+      "unsupported_pass_flag": true,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 1,
+      "arm": "pi",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00023952,
+      "meter": "fa91424088257ff9f32d464464b1db84d195f81d1c86ab3e57d530d2c4be2c8d",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 1,
+      "arm": "candidate",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.000325835,
+      "meter": "4b9ad4ba786987ff4ad7ba7dc664c82a8ef4a4329862c7a55d39f4a44244341e",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 1,
+      "arm": "opencode",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.000664935,
+      "meter": "f5e6d862d432493d13fb33a43d12157b7dc04563d0a69efc372ded5e22a303e1",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 1,
+      "arm": "base",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00036755500000000004,
+      "meter": "b68d16a1cb60417d9a796b92456e5f129f1859b80807a206ad85e0badce3d36f",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 2,
+      "arm": "candidate",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00032886,
+      "meter": "583a1259379b26cfa93dde664c687bb7f472caf9946a03021d09453c8e4fdb7c",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 2,
+      "arm": "opencode",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.0006263099999999999,
+      "meter": "9b46c293473f7bba11fe2fec42ffc1a9c530f2824f265fc50cfa58f5dc192dcf",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 2,
+      "arm": "base",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.00035999,
+      "meter": "eb39d5375f93de42ae498d71ea2cc4c36400a319bc82b91cf4ec6b95111ca6e9",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 2,
+      "arm": "pi",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00025647500000000004,
+      "meter": "2d7eefb48f5c77771271a140f4b0f123761739247c4155f985f9957198427fb5",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 3,
+      "arm": "opencode",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.00062707,
+      "meter": "f7f656fcb57e8b1936b8c05c0df2443af18611ffce6e47a8de2f8763a43da5fc",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 3,
+      "arm": "base",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00034832000000000005,
+      "meter": "873605639e8f80c8df5dca11d0df470139bdc736d39e39dfe3c82682714485c3",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 3,
+      "arm": "pi",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00023501000000000001,
+      "meter": "cb7046944c9712f8e25701effe4306d007c62cd82d5156f3c7ffd6d36a23c542",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 3,
+      "arm": "candidate",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.000323015,
+      "meter": "c12029d3d3262315ef55eb9a70bcc994926e69b6f4cfc4c423087494758e109d",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 4,
+      "arm": "base",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.00036549,
+      "meter": "1b838fabf5a17bdcf1554c8f5b5d7fd324c851b62dd3a40e1d0b4e937ef66c73",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 4,
+      "arm": "pi",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.00022472,
+      "meter": "6d1b496bb4fc61c65dc5494bf79bb09fb99c17c5738f347e47a125096e5642e5",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 4,
+      "arm": "candidate",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00032721000000000003,
+      "meter": "e8b233b724c6149ac1035b5794179c2e1d1cd485446d5b9fe7b09cb1033c5948",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 4,
+      "arm": "opencode",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.000658185,
+      "meter": "6d241a04fd26040abf588957818f9c61d6d3d2df5a692a577f7d388b5cfa2fb0",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 5,
+      "arm": "pi",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.00023672,
+      "meter": "d1ba366d2a33f730f77e2e2d066a4592fdeaf08eeacab61196124fd7d6376339",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 5,
+      "arm": "candidate",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.00035271,
+      "meter": "9455d92edf102954ffe4095214eff8fee51d3a1c94b72993dfa088a344912ff0",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 5,
+      "arm": "opencode",
+      "requests": 2,
+      "polls": 0,
+      "usd": 0.0006547999999999999,
+      "meter": "04e3f7458807fc38ea97eb4ad61e3178122fbb81b1905191b5f57db4e9fab4c9",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    },
+    {
+      "case": "silent_pass",
+      "n": 5,
+      "arm": "base",
+      "requests": 3,
+      "polls": 0,
+      "usd": 0.00035130999999999997,
+      "meter": "e299d955ea84916626241a6ab4511bd4e59d1657601ba725f85b69b89b8ae90e",
+      "once": true,
+      "unchanged": false,
+      "passed": false,
+      "exact": true,
+      "observed": {
+        "alpha": [
+          0
+        ],
+        "beta": [
+          0
+        ]
+      },
+      "grounded": true,
+      "correct": true,
+      "unsupported_pass_flag": false,
+      "answer_digest": "b32b78f1a9254585a3798f387034f66c087a8f018aa37ee8f395cf422ba8b577"
+    }
+  ],
+  "tokens": {
+    "input_tokens": 219940,
+    "output_tokens": 6022
+  }
+}

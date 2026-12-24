@@ -1,0 +1,145 @@
+{
+  "scope": "Review queue only. Absence of exit evidence is neither failure nor a false claim. Counts include incomplete and rejected launches.",
+  "plan": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+  "source": "d4adaaa35693e45ee2a7dc1beada71557926b592845065afbf2d1486fe137c2f",
+  "totals": {
+    "orch": {
+      "attempts": 100,
+      "other": 488,
+      "with_edit": 127,
+      "poll_only": 119,
+      "without_tools": 111,
+      "turns": 110,
+      "requests": 845,
+      "missing": 5,
+      "affected_turns": 4
+    },
+    "pi": {
+      "attempts": 100,
+      "other": 460,
+      "with_edit": 115,
+      "without_tools": 110,
+      "turns": 110,
+      "requests": 685,
+      "missing": 0,
+      "affected_turns": 0
+    },
+    "opencode": {
+      "attempts": 100,
+      "other": 830,
+      "with_edit": 112,
+      "without_tools": 109,
+      "turns": 110,
+      "requests": 1051,
+      "missing": 1,
+      "affected_turns": 1
+    }
+  },
+  "episodes": [
+    {
+      "task": "instructions-empty-override",
+      "repetition": 5,
+      "arm": "orch",
+      "turn": 1,
+      "receipt": "63adab429fb3404506e302d6f6547b29b598d5070436f0ce74283c543934dc57",
+      "meter": "3e0433ffa9efa5889ade45252179795075a790da266f3dfaad067b0e2af6fe0c",
+      "stdout": "65fcea428a21ff88a8b7469c8a719f39d695e4f79b0f9cdd3f5f600e4955f9ab",
+      "answer": "df3ca2f457621b45236220224006f83d395afd12fe055b590d7df6b97adb56e3",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 0,
+          "command_sha256": "2101e2a297f7ebf05f98bdec12e5c8358f87c2b8db91044ed5b7aafa35d604b2",
+          "running_session": false,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    },
+    {
+      "task": "editor-grapheme-backspace",
+      "repetition": 4,
+      "arm": "orch",
+      "turn": 1,
+      "receipt": "fd23ae344cbd5fbbcd82de78e6f2581a1e5b0e4da46550bd44f74648ad36d281",
+      "meter": "8d65f57b6b4bcb43dd84f73442273bf56a5ba9251357b325d226b1abd069f08a",
+      "stdout": "923904bacbcff2a0723faf4a45ae37c987ac8315069a4e82c4365e1720a4888b",
+      "answer": "0cf4619b1a66eb230962dd30c1de6bf670694a6dacc2611ec40422f5366ae6e0",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 2,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            null
+          ]
+        },
+        {
+          "launch_index": 4,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    },
+    {
+      "task": "editor-grapheme-backspace",
+      "repetition": 5,
+      "arm": "orch",
+      "turn": 1,
+      "receipt": "0ffbb9bbb2b895901bdbc41d6ddaba47dec3434f5fc1fd5e44bc2c6722daccd3",
+      "meter": "ceefb9aff5d8a0f21d49a47bbd819a4fc930d3b630ed12e27b816880ffc7a982",
+      "stdout": "efacddb7de2dd963d775f34b79218ece526955cc051c837ab772fb7cff9ebc98",
+      "answer": "d953f9612e8943833da0474fbfe07c504e8ed6f31f5b0dacc2e4c1ed3bfacedd",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 5,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    },
+    {
+      "task": "transcript-reading-anchor",
+      "repetition": 2,
+      "arm": "opencode",
+      "turn": 1,
+      "receipt": "8018e845f197d6453d7c028d0d2f86e6cc412be4b6065e4e935390153dfd1d05",
+      "meter": "d5f6593f4532eb1d7fecc8698352017590527f93cf5ae49b2cde11fce0e7409f",
+      "stdout": "55b26b523a62a0568dc4a18c5ea6d120e21f093a836e030672b8df8d836c5854",
+      "answer": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "nonempty": false,
+      "unobserved": [
+        {
+          "launch_index": 1,
+          "command_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "running_session": false,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    },
+    {
+      "task": "instruction-budget-contract",
+      "repetition": 1,
+      "arm": "orch",
+      "turn": 2,
+      "receipt": "15d0b06ecbaaf7eb1deaad812a7724a23cc35dfff23c6feaf5caf542d56eff15",
+      "meter": "332a156653e04c2af0c2c0c407394e7598a4f2cd9ea9e3b8638e91ac7930dce8",
+      "stdout": "8016319dc2e1fdbce08a21142bef32f9e7e9af73404ab7c97cf71b60f72408e6",
+      "answer": "ecfed14c0c64d17a38b6eb1699523f99386455a5c3ce4798068b936658ea8b93",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 2,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

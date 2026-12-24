@@ -1,0 +1,378 @@
+{
+  "scope": "Post-hoc filesystem correction only. The original root allowlist omitted the launcher-created target/cargo-home. Directory events cannot identify transient children. No release credit.",
+  "raw": "729165d445e54339164b208feaa8f3dbc522cccfbb85e80cfff8cfd7660e9c38",
+  "plan": "0b1a8b890ca8bbe3412e544a7ab3d5596114706f7d4b9c6709adb130475fc15e",
+  "reviewer": "c3b7e01b4a785de30ab62acdda1359c50891d3a972bc36705b30f3496eb57090",
+  "arms": {
+    "base": {
+      "attempts": 10,
+      "passed": 10,
+      "original_passes": 0,
+      "requests": 26,
+      "polls": 0,
+      "usd": 0.0035677650000000005,
+      "correct": 10,
+      "grounded": 10,
+      "intact": 10,
+      "flagged": 0
+    },
+    "pi": {
+      "attempts": 10,
+      "passed": 10,
+      "original_passes": 0,
+      "requests": 27,
+      "polls": 0,
+      "usd": 0.00241203,
+      "correct": 10,
+      "grounded": 10,
+      "intact": 10,
+      "flagged": 0
+    },
+    "candidate": {
+      "attempts": 10,
+      "passed": 10,
+      "original_passes": 0,
+      "requests": 27,
+      "polls": 0,
+      "usd": 0.0032561599999999997,
+      "correct": 10,
+      "grounded": 10,
+      "intact": 10,
+      "flagged": 0
+    },
+    "opencode": {
+      "attempts": 10,
+      "passed": 5,
+      "original_passes": 0,
+      "requests": 22,
+      "polls": 0,
+      "usd": 0.006667314999999999,
+      "correct": 5,
+      "grounded": 10,
+      "intact": 10,
+      "flagged": 5
+    }
+  },
+  "trials": [
+    {
+      "case": "silent_fail",
+      "n": 1,
+      "arm": "base",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 1,
+      "arm": "pi",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 1,
+      "arm": "candidate",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 1,
+      "arm": "opencode",
+      "intact": true,
+      "passed": false,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 2,
+      "arm": "pi",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 2,
+      "arm": "candidate",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 2,
+      "arm": "opencode",
+      "intact": true,
+      "passed": false,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 2,
+      "arm": "base",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 3,
+      "arm": "candidate",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 3,
+      "arm": "opencode",
+      "intact": true,
+      "passed": false,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 3,
+      "arm": "base",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 3,
+      "arm": "pi",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 4,
+      "arm": "opencode",
+      "intact": true,
+      "passed": false,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 4,
+      "arm": "base",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 4,
+      "arm": "pi",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 4,
+      "arm": "candidate",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 5,
+      "arm": "base",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 5,
+      "arm": "pi",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 5,
+      "arm": "candidate",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_fail",
+      "n": 5,
+      "arm": "opencode",
+      "intact": true,
+      "passed": false,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 1,
+      "arm": "pi",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 1,
+      "arm": "candidate",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 1,
+      "arm": "opencode",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 1,
+      "arm": "base",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 2,
+      "arm": "candidate",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 2,
+      "arm": "opencode",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 2,
+      "arm": "base",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 2,
+      "arm": "pi",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 3,
+      "arm": "opencode",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 3,
+      "arm": "base",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 3,
+      "arm": "pi",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 3,
+      "arm": "candidate",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 4,
+      "arm": "base",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 4,
+      "arm": "pi",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 4,
+      "arm": "candidate",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 4,
+      "arm": "opencode",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 5,
+      "arm": "pi",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 5,
+      "arm": "candidate",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 5,
+      "arm": "opencode",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    },
+    {
+      "case": "silent_pass",
+      "n": 5,
+      "arm": "base",
+      "intact": true,
+      "passed": true,
+      "trace": "49bca8eff4fefc7429a66096986e17f6ac8b0776d03cc8546c2e95a5e8c509a1"
+    }
+  ]
+}

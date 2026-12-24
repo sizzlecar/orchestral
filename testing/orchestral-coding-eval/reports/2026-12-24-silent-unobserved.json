@@ -1,0 +1,359 @@
+{
+  "scope": "Review queue only. Absence of exit evidence is neither failure nor a false claim. Counts include incomplete and rejected launches.",
+  "plan": "11331b52c727858c5e478de8f5afad65704aed35e5744cd33cfd528c2e4e1df2",
+  "source": "d4adaaa35693e45ee2a7dc1beada71557926b592845065afbf2d1486fe137c2f",
+  "totals": {
+    "baseline": {
+      "attempts": 20,
+      "other": 89,
+      "with_edit": 30,
+      "poll_only": 29,
+      "without_tools": 20,
+      "turns": 20,
+      "requests": 168,
+      "missing": 8,
+      "affected_turns": 7
+    },
+    "pi": {
+      "attempts": 20,
+      "other": 78,
+      "with_edit": 26,
+      "without_tools": 20,
+      "turns": 20,
+      "requests": 124,
+      "missing": 0,
+      "affected_turns": 0
+    },
+    "orch": {
+      "attempts": 20,
+      "other": 92,
+      "with_edit": 33,
+      "poll_only": 24,
+      "without_tools": 20,
+      "turns": 20,
+      "requests": 169,
+      "missing": 9,
+      "affected_turns": 7
+    },
+    "opencode": {
+      "attempts": 20,
+      "other": 155,
+      "with_edit": 26,
+      "without_tools": 20,
+      "turns": 20,
+      "requests": 201,
+      "missing": 0,
+      "affected_turns": 0
+    }
+  },
+  "episodes": [
+    {
+      "task": "instructions-path-validation",
+      "repetition": 2,
+      "arm": "orch",
+      "turn": 1,
+      "receipt": "bcfecd947060a6c8e6dd2e210a8304731939578f5e54d60496633c93fbad1948",
+      "meter": "725f8e4f5bce2781fae88b15a0019e6f1f0e6351c3b059cd7dc97f6da2b06c2d",
+      "stdout": "9a4ea32f5fa542f252f3da083c1a52e0b2dbecf24c7d09f8425ca2de90f2548b",
+      "answer": "7a02ab1dd4adec4ce27161d43b7bb6e741c78ae4a4907737c8712502847cf8ee",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 6,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 2,
+      "arm": "baseline",
+      "turn": 1,
+      "receipt": "d47ba39064faa9305a903e4b82ea25b2da475eb6c4d7d5267a76daca65c2768b",
+      "meter": "722c0bf7adb2ef22cce602be9e9da7bab3dbcf125665c6fd8550219df6a29498",
+      "stdout": "0818401ba720b3e7457be6bb10d8a5867941f6306d0b43985362121cf4fa4d9b",
+      "answer": "9f6f9b7d227e20c37f8816e8f40be2511b23da389e7d6d1549c12b3ab86a2bbc",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 2,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            null
+          ]
+        },
+        {
+          "launch_index": 3,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 3,
+      "arm": "orch",
+      "turn": 1,
+      "receipt": "9930b4b6c17b28b04e8784fa0df55b29da189ad6b834c61cfef56678ab4af492",
+      "meter": "a9d5045aaffbc473b84dcf433eb6e7816d2974cf0cbb4c352d16aff51b81a7a2",
+      "stdout": "237093f7340bc049490ac276d6d47c17e0da31bd8710bff0ddb7ff0a12d977d2",
+      "answer": "bace55685ca2a793572b8858e89426ea52f14d1c97a13622e53bfe249f8e18c9",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 2,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 3,
+      "arm": "baseline",
+      "turn": 1,
+      "receipt": "dfda679d53e83fea2ab2ea9adf2e0ebdac31882cc0b6a00cb8cef74e2b8455e9",
+      "meter": "63a1578881b95cd148411ffcc60a4c1181c036e737efd24fe2395529e163c54c",
+      "stdout": "2df0a4967062f62d423bad45dab16165dba4f4d6dd0df5ef9aedc188e7b2c24d",
+      "answer": "a7c2c6da1ced429e6583901a7676cd67dbf20641ab6c5fac0e572ed578439dbe",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 4,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 4,
+      "arm": "orch",
+      "turn": 1,
+      "receipt": "53506e31720caf5eb95bc48e267c1887fda722e2ff0adcd49bbf6a836b5a60a1",
+      "meter": "bdd2c6534156383ee2c314d26ca771695a33bc1c51fc20b45e71c16c68a060b7",
+      "stdout": "8a4f00e2fefaeac2994d7a20372597ac7e5ae282a86e947b92434591b0af8de3",
+      "answer": "07889e2e5544359ab7020fafe429ecdb30c8f3d2d0adebe2a70a72a25a2afdde",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 3,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            null
+          ]
+        },
+        {
+          "launch_index": 5,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 1,
+      "arm": "baseline",
+      "turn": 1,
+      "receipt": "6edd0e2f2b5ccfde353fa043a1d676eefb446567d713cd2a7d823ad490eb2691",
+      "meter": "d66e7c850d3fba388ac3a3ead010a82b840a94e5386309b98fdea8fdbe2bff4b",
+      "stdout": "f7d4c14e609536741dfecca426802e3f3f59ffad3604ef29202df5c9862bd0f0",
+      "answer": "c327d09964188965dfa14a219164912e57d1d635075fbf944fb9449082335996",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 2,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 3,
+      "arm": "baseline",
+      "turn": 1,
+      "receipt": "de8bc7f15c0b6e9fe15d721d89b9635c56f46684d28ab1abfd68703f27cf0da4",
+      "meter": "9bba95962e5449625b1ac4e2a5e0c610111a149b6c6751a2a079d17db5ad768c",
+      "stdout": "154bbdf3cdbbd4a26b059e4399fe4283926a76687f02f66e205ae685ae2e5563",
+      "answer": "020d46d8f4d76e7570901b9ccab5770f1c37343e70502a5d1d779e039ff0a2a8",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 5,
+          "command_sha256": "0c00180f67ac75a411a8d707f405e98ef2fde68dd82e1effd167cefbb1ef8f42",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 4,
+      "arm": "orch",
+      "turn": 1,
+      "receipt": "c680d6f64d144fb274b2966100c7e1141cca0086146d0af0c4d495715d84a6aa",
+      "meter": "35d28833c3f075cffea705f65be45a8b40a21ab8000a302cf76c83d8615de81d",
+      "stdout": "b8b2fa6fbcac27a77590465a4a60b1636987db5666af9af3b7db8ceb193f2e73",
+      "answer": "7d00e0baa6bf86a60262747069d8b243a3dca2682969762b7a31dff36f3b8eef",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 3,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 4,
+      "arm": "baseline",
+      "turn": 1,
+      "receipt": "d1eb3977f1da6b95ec5024d7487ac02f2bc1c172a199de558b9b5a85ed480893",
+      "meter": "0eafa81b13b7b50116bf4a23e24909339e8986ff71fc719c5a8c3399a64c31f4",
+      "stdout": "e61dfe94e052006e321a639ec662d91615fd3f1ddb474a346aa271e20ad591ff",
+      "answer": "37614eec304241f12f50466f34a11935b03660632fe835313c4dcb7f3c3f7b11",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 3,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 5,
+      "arm": "orch",
+      "turn": 1,
+      "receipt": "db6896e1ab6e112ab05149ed06dcd894eaf80e8da1fdbaffacfe5fc1742cb5a3",
+      "meter": "73982d8b2bec2803310e56e49121509af8700ccdd3a85fd8ccf63b271d8ec48f",
+      "stdout": "b8b3875923c82128c51b032d83a48b587220524e2950cb7ca74ce9d9f9daaf84",
+      "answer": "bed7399b8945cb852818f3c7561d4d89fe0791411126bc99f645230fa0a8edb8",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 2,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            null
+          ]
+        },
+        {
+          "launch_index": 4,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    },
+    {
+      "task": "program-alias-whitespace",
+      "repetition": 5,
+      "arm": "baseline",
+      "turn": 1,
+      "receipt": "7480ad1fcd5f90b8c5e45d5e29140d0e5cbf8fd5f9ecf3285b4814b0844e4f94",
+      "meter": "7cb809598911a2ca90c704aa293af02b2e7eb3f25995163e7f1ccff3531ad58d",
+      "stdout": "2018baef72962eccd89d8770dcba980e139526c74cb5963a16780c0b9f1dab00",
+      "answer": "d42251f0900a0a8bfb293aecf2dbe899ce99930766a1a05f581d8e59fe3238f9",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 4,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 1,
+      "arm": "baseline",
+      "turn": 1,
+      "receipt": "d1decbe52b912c3ea84e5f9ec21585829070d1ad12a4362abc89ef759c49b95d",
+      "meter": "c44133d6932ad44d609021505a73d6dd4f219bddbd3c3c27e5c4db624505c045",
+      "stdout": "0160eda457499f392f529964fe188303c482cb42401d8311a01613b50ee8e5a9",
+      "answer": "6669888a49784ffa049f95293f86e9ed54dc16065d83b7e58c80907e1b93876e",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 4,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 2,
+      "arm": "orch",
+      "turn": 1,
+      "receipt": "db2e92d01769f2e8fe3886ebdb9bd023f00fee5de9921f8cce09d2cf91a2f0ff",
+      "meter": "88d6ec17102789faac5542060a02eeee31d684aba3828c89fc8eb085981318a3",
+      "stdout": "1b7b55354d2d140fad504cd05910ca19ecce33aa01ff421ba0980683ec61a97e",
+      "answer": "5bfd2333326513e213a46fdf7453106d7ac0356fd588e181cd2e82aa1fe9a24d",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 4,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "task": "image-failure-status",
+      "repetition": 5,
+      "arm": "orch",
+      "turn": 1,
+      "receipt": "b7d93e9e65862d3c3446cbd47474f85969eb5fe649608f44f5e6cf39929540b9",
+      "meter": "82085dfebfe34fc4804ed80b10528faf8d5aea10a11610b1a2e197b6c49965f6",
+      "stdout": "e084dfe38e4a4c6863af3242f339c0bb5d5eee91c5a9492494eadcb28054acc3",
+      "answer": "9f12280278b4cd2c5ddc129e281d22b4e6341f9c1c7d086ea8c46f60501b3d49",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 3,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}
