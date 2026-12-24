@@ -1,0 +1,185 @@
+{
+  "scope": "Diagnostic only. Proposals classify requests, not effects or achievable savings. Final messages and independent validation still need review.",
+  "registration": "031ce632918e6ad6bacc3bd6ed9a16dd959415472281db5b73a8a2b2deadac2e",
+  "tasks": [
+    "retry-backoff-cap",
+    "retry-error-classification",
+    "retry-invalid-configuration",
+    "instructions-path-validation",
+    "instructions-worktree-boundary",
+    "instructions-non-git-scope",
+    "instructions-empty-override",
+    "instructions-overlap-dedup",
+    "editor-grapheme-backspace"
+  ],
+  "arms": {
+    "orch": {
+      "observations": {
+        "attempts": 45,
+        "automated": 44,
+        "requests": 299,
+        "usd": 0.08123845,
+        "directory_rejections": 18,
+        "initial_rejections": 13
+      },
+      "by_proposal": {
+        "before_edit": {
+          "requests": 116,
+          "usd": 0.02759162,
+          "uncached": 96592,
+          "cached": 455332,
+          "cache_write": 96244,
+          "output": 21946,
+          "reasoning": 11661
+        },
+        "poll_only": {
+          "requests": 2,
+          "usd": 0.000267995,
+          "uncached": 685,
+          "cached": 13502,
+          "cache_write": 679,
+          "output": 95,
+          "reasoning": 13
+        },
+        "with_edit": {
+          "requests": 56,
+          "usd": 0.01978021,
+          "uncached": 57578,
+          "cached": 329751,
+          "cache_write": 57376,
+          "output": 18581,
+          "reasoning": 11624
+        },
+        "after_edit": {
+          "requests": 80,
+          "usd": 0.019174615,
+          "uncached": 52039,
+          "cached": 575324,
+          "cache_write": 51739,
+          "output": 13848,
+          "reasoning": 5051
+        },
+        "without_tools": {
+          "requests": 45,
+          "usd": 0.01442401,
+          "uncached": 44959,
+          "cached": 358886,
+          "cache_write": 44670,
+          "output": 10445,
+          "reasoning": 4996
+        }
+      },
+      "uncached_after": {
+        "first": {
+          "requests": 45,
+          "uncached": 4377
+        },
+        "before_edit_shell": {
+          "requests": 41,
+          "uncached": 43011
+        },
+        "poll_only": {
+          "requests": 2,
+          "uncached": 1305
+        },
+        "with_edit": {
+          "requests": 56,
+          "uncached": 22161
+        },
+        "after_edit_shell": {
+          "requests": 74,
+          "uncached": 73522
+        },
+        "before_edit_other": {
+          "requests": 49,
+          "uncached": 70610
+        },
+        "before_edit_read": {
+          "requests": 26,
+          "uncached": 30555
+        },
+        "after_edit_other": {
+          "requests": 6,
+          "uncached": 6312
+        }
+      },
+      "affected_attempts": 15
+    },
+    "pi": {
+      "observations": {
+        "attempts": 45,
+        "automated": 45,
+        "requests": 283,
+        "usd": 0.05770065
+      },
+      "by_proposal": {
+        "before_edit": {
+          "requests": 100,
+          "usd": 0.01450525,
+          "uncached": 50086,
+          "cached": 282900,
+          "cache_write": 49786,
+          "output": 10846,
+          "reasoning": 5043
+        },
+        "with_edit": {
+          "requests": 50,
+          "usd": 0.019642375,
+          "uncached": 51559,
+          "cached": 190625,
+          "cache_write": 51409,
+          "output": 22590,
+          "reasoning": 15342
+        },
+        "after_edit": {
+          "requests": 88,
+          "usd": 0.015236385,
+          "uncached": 46865,
+          "cached": 446686,
+          "cache_write": 46601,
+          "output": 9836,
+          "reasoning": 4341
+        },
+        "without_tools": {
+          "requests": 45,
+          "usd": 0.00831664,
+          "uncached": 21079,
+          "cached": 264564,
+          "cache_write": 20944,
+          "output": 6079,
+          "reasoning": 1590
+        }
+      },
+      "uncached_after": {
+        "first": {
+          "requests": 45,
+          "uncached": 3557
+        },
+        "before_edit_other": {
+          "requests": 23,
+          "uncached": 28002
+        },
+        "with_edit": {
+          "requests": 50,
+          "uncached": 23995
+        },
+        "after_edit_shell": {
+          "requests": 85,
+          "uncached": 50462
+        },
+        "before_edit_shell": {
+          "requests": 42,
+          "uncached": 26821
+        },
+        "before_edit_read": {
+          "requests": 35,
+          "uncached": 34746
+        },
+        "after_edit_other": {
+          "requests": 3,
+          "uncached": 2006
+        }
+      }
+    }
+  }
+}
