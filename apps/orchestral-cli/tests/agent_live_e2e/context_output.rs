@@ -869,3 +869,83 @@ fn ordinary_commands_see_eof_but_explicit_pipes_accept_later_input() {
     assert!(output.status.success(), "{}", output.stderr_text());
     assert_eq!(server.join().unwrap().len(), 4);
 }
+
+#[test]
+fn tui_steer_yields_the_running_command_without_restarting_it() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("command-steer");
+    let release = workspace.path("release");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            openai_tool_response(
+                "start",
+                "exec_command",
+                json!({
+                    "cmd": "echo started >> starts; i=0; while [ ! -f release ]; do i=$((i+1)); [ $i -lt 200 ] || exit 9; sleep 0.05; done; printf finished"
+                }),
+            )
+        }),
+        Box::new(move |request| {
+            assert!(request.body["messages"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|m| m["role"] == "user"
+                    && m["content"]
+                        .to_string()
+                        .contains("Use revised-report for the next action.")));
+            let results = model_tool_result_envelopes(&request.body);
+            let active = &results.last().unwrap()["result"];
+            assert_eq!(active["alive"], true, "{active}");
+            // Only the first decision after steering can let the process finish.
+            fs::write(&release, "").unwrap();
+            openai_tool_response(
+                "wait",
+                "write_stdin",
+                json!({"session_id":active["session_id"],"chars":""}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let finished = &results.last().unwrap()["result"];
+            assert_eq!(finished["exit_code"], 0, "{finished}");
+            assert_eq!(finished["stdout"], "finished");
+            openai_tool_response(
+                "revised",
+                "exec_command",
+                json!({"cmd":"echo revised >> revised-report"}),
+            )
+        }),
+        Box::new(|_| openai_text_response("STEERING_OBSERVED")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let mut tui = PtyHarness::spawn(local_tui_command(
+        &workspace,
+        "command-steer",
+        "Work on the user's task.",
+    ));
+    tui.wait_for_text("\u{1b}[?2004h", LOCAL_PROCESS_TIMEOUT);
+    tui.send_paste("Start the workspace check. Then record its completion.");
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while !workspace.path("starts").exists() {
+        assert!(Instant::now() < deadline, "command did not start");
+        thread::sleep(Duration::from_millis(20));
+    }
+    tui.send(b"\x1b[200~Use revised-report for the next action.\x1b[201~\x1b\r");
+    tui.wait_for_text("STEERING_OBSERVED", Duration::from_secs(8));
+    tui.wait_for_text("○ replied", Duration::from_secs(5));
+    tui.send(&[0x04]);
+    tui.wait_for_terminal_restore(Duration::from_secs(5));
+    let output = tui.finish(Duration::from_secs(5));
+    assert!(output.status.success(), "{}", output.text());
+    assert_eq!(server.join().unwrap().len(), 4);
+    assert_eq!(
+        fs::read_to_string(workspace.path("starts")).unwrap(),
+        "started\n"
+    );
+    assert_eq!(
+        fs::read_to_string(workspace.path("revised-report")).unwrap(),
+        "revised\n"
+    );
+    assert_eq!(run_payload_count(&workspace, "delivery_committed"), 1);
+}
