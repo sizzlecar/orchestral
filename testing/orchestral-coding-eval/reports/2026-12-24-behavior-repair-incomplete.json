@@ -1,0 +1,39 @@
+{
+  "scope": "Incomplete. One replacement interrupted in the same logical block. No further replay, task credit or total fee inferred.",
+  "registration": "2b50c03f3b15b309ec9bddaadd393e19ed6e5b7005f95749f33f16ec18d9d20b",
+  "power": "dfb78d14981ff2421f364f13d885319e9d73b3b53516d2240fd62a7b4ff8ef71",
+  "driver": "5270c5aaa87a92f4f414557bfdce380f24f7f4ad550be49a86ee7b4bce831b12",
+  "original_stop": {
+    "completed": 44,
+    "planned": 80,
+    "denied": 0,
+    "request_starts": 393,
+    "interrupted_request_starts": 3,
+    "settled_usd_before_stop": null
+  },
+  "incident": "ac320dfeac9f70e405f227378efcde109094247444891e55a693f80135ab1f19",
+  "position": [
+    "reopened-session-duplicate",
+    2
+  ],
+  "first_client": "opencode",
+  "original_errors": [
+    "TimeoutError",
+    "gaierror",
+    null
+  ],
+  "replacement_errors": [
+    "OSError",
+    "OSError",
+    null
+  ],
+  "replacement_result": "5430a78fd6bebbb348c01ed4bfb78ecd9ee857a47eecdaad2d2381d2e3a79484",
+  "replacement_plan": "7e22b8b37eba10e5fea5c06b884c0830b780259b882ba10dbbb4544187b5d01a",
+  "ledger": "82c6c2298111d0a742ab6024199b2623cfe50712ff070fb7c256c5a852632643",
+  "request_starts": 396,
+  "known_usd": 0.14223915,
+  "held_usd": 0.210144,
+  "total_usd": null,
+  "pending_slots": 4,
+  "unstarted_slots": 32
+}
