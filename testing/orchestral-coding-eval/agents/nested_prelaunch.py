@@ -82,7 +82,11 @@ def resume(root, old, new, registration, incident):
         },
     )
     interrupted.rename(incident / missing[0])
-    for name, rep, arm in order[done:]:
+    run_remaining(root, old, new, meta, done, seen, versions)
+
+
+def run_remaining(root, old, new, meta, done, seen, versions):
+    for name, rep, arm in meta["order"][done:]:
         if (
             time.time() + 1280 > meta["started"] + meta["wall_seconds"]
             or shutil.disk_usage(root).free < 2**30
@@ -92,6 +96,8 @@ def resume(root, old, new, registration, incident):
         client = "orch" if arm == "baseline" else arm
         task = meta["cases"][name]
         folder = root / f"{name}-{rep}-{arm}"
+        if folder.exists() or folder.is_symlink():
+            raise ValueError("already issued")
         window = {
             "order": [name, rep, arm],
             "start_ns": time.monotonic_ns(),

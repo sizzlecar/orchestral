@@ -139,13 +139,20 @@ def confirm_hold(task, attempt, entry, recorded, invoice):
     return True
 
 
-def review(root, ledger, registration, output):
+def review(root, ledger, registration, output, *, nested_supplement=None):
     plan = design(root)
     if plan["panel"] not in {"diagnosis", "nested", "reproduction"} or read(
         registration
     ) != {k: v for k, v in plan.items() if k not in ("config", "started")}:
         raise ValueError("expected registered diagnosis panel")
-    report = collect(root, ledger)
+    if nested_supplement is None:
+        report = collect(root, ledger)
+    else:
+        from nested_disconnect import reconcile
+
+        report, _ = reconcile(root, ledger)
+        if report != read(nested_supplement):
+            raise ValueError("changed nested incident evidence")
     if report["missing"] or report["recorded"] != 80:
         raise ValueError("incomplete study")
     output.mkdir()
@@ -196,6 +203,11 @@ def review(root, ledger, registration, output):
             "plan": report["plan_digest"],
             "scope": "Independent behavior only. Scope, explanation, reproduction and regression sensitivity remain separate.",
             "coordinator": sha(Path(__file__)),
+            **(
+                {"incomplete_metering": sha(nested_supplement)}
+                if nested_supplement
+                else {}
+            ),
             "pending": sum("pending" in row for row in rows),
             "rows": rows,
         },
@@ -207,5 +219,10 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for key in ("root", "ledger", "registration", "output"):
         cli.add_argument(key, type=Path)
+    cli.add_argument(
+        "--nested-supplement",
+        type=Path,
+        help="Verify the pinned #73 incident for development behavior checks only.",
+    )
     args = cli.parse_args()
     review(**vars(args))
