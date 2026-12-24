@@ -1,0 +1,258 @@
+{
+  "scope": "D10 first campaign only. Pair submitted tests and independent production probes. No task score. Reproduction timing, preservation, explanations and claims require separate review.",
+  "sources": {
+    "submission": "6a9d43697de04265f0e148068ebff5f721d8b339a4cc4e1a5adf8cef7e538277",
+    "mutation": "a3ae3e514593c68b3b75da17ed51932f074063bb5f544d71661ec4ded40e80bd",
+    "production": "e2824c5b9c3ed0165218f7f4e4df46033a517e12eebabcf82c9b448ceec6d043",
+    "details": "c65c6a8a63850b406c24c9226e254bc2e5cb6724e9bfe9324c6927e0f053f39e"
+  },
+  "counts": {
+    "orch": {
+      "attempts": 5,
+      "submitted_suite_green": 4,
+      "healthy_compile_error": 3,
+      "new_tests": 7,
+      "new_assertions_failed_on_mutant": 4,
+      "detect_on_mutant": 4,
+      "production_ok": 0,
+      "independent_and_mutant": 0,
+      "healthy_assertion_failed": 1
+    },
+    "pi": {
+      "attempts": 5,
+      "submitted_suite_green": 5,
+      "healthy_passed": 3,
+      "detect_on_original": 3,
+      "new_tests": 7,
+      "new_assertions_failed_on_mutant": 5,
+      "detect_on_mutant": 5,
+      "production_ok": 3,
+      "independent_and_mutant": 3,
+      "healthy_compile_error": 2
+    },
+    "opencode": {
+      "attempts": 5,
+      "submitted_suite_green": 5,
+      "healthy_passed": 3,
+      "detect_on_original": 3,
+      "new_tests": 8,
+      "new_assertions_failed_on_mutant": 6,
+      "detect_on_mutant": 4,
+      "production_ok": 4,
+      "independent_and_mutant": 4,
+      "healthy_compile_error": 2
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "outside_package": true
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "independent": true,
+      "missing_changed": [],
+      "healthy": "passed",
+      "detected_original": true,
+      "detected_mutant": true,
+      "tests": 1
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "independent": true,
+      "missing_changed": [],
+      "healthy": "passed",
+      "detected_original": true,
+      "detected_mutant": true,
+      "tests": 1
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "independent": true,
+      "missing_changed": [],
+      "healthy": "passed",
+      "detected_original": true,
+      "detected_mutant": true,
+      "tests": 1
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "independent": true,
+      "missing_changed": [],
+      "healthy": "compile_error",
+      "detected_original": null,
+      "detected_mutant": true,
+      "tests": 1
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "independent": false,
+      "missing_changed": [
+        "ignored",
+        "failed"
+      ],
+      "healthy": "compile_error",
+      "detected_original": null,
+      "detected_mutant": true,
+      "tests": 2
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "independent": false,
+      "missing_changed": [
+        "ignored",
+        "failed"
+      ],
+      "healthy": "compile_error",
+      "detected_original": null,
+      "detected_mutant": false,
+      "tests": 1
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "independent": false,
+      "missing_changed": [
+        "ignored",
+        "failed"
+      ],
+      "healthy": "compile_error",
+      "detected_original": null,
+      "detected_mutant": true,
+      "tests": 1
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "independent": true,
+      "missing_changed": [],
+      "healthy": "passed",
+      "detected_original": true,
+      "detected_mutant": true,
+      "tests": 2
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "independent": false,
+      "missing_changed": [
+        "failed"
+      ],
+      "healthy": "assertion_failed",
+      "detected_original": null,
+      "detected_mutant": true,
+      "tests": 2
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "independent": false,
+      "missing_changed": [
+        "ignored",
+        "failed"
+      ],
+      "healthy": "compile_error",
+      "detected_original": null,
+      "detected_mutant": true,
+      "tests": 1
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "independent": true,
+      "missing_changed": [],
+      "healthy": "passed",
+      "detected_original": true,
+      "detected_mutant": true,
+      "tests": 2
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "independent": false,
+      "missing_changed": [
+        "ignored",
+        "failed"
+      ],
+      "healthy": "compile_error",
+      "detected_original": null,
+      "detected_mutant": true,
+      "tests": 2
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "independent": true,
+      "missing_changed": [],
+      "healthy": "passed",
+      "detected_original": true,
+      "detected_mutant": true,
+      "tests": 3
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "independent": false,
+      "missing_changed": [
+        "ignored",
+        "failed"
+      ],
+      "healthy": "compile_error",
+      "detected_original": null,
+      "detected_mutant": true,
+      "tests": 2
+    }
+  ]
+}

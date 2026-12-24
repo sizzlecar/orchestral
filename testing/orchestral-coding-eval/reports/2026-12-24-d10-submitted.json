@@ -1,0 +1,557 @@
+{
+  "scope": "D10 submitted test modules on all three implementations. Only new named failures count as detection when the complete healthy suite passes. No credit for the retained failure, uncompiled tests or other task criteria.",
+  "driver": "319a88cb5dea83e1933e8e448896c05c51a70f6b5d58f572018e18de7a092e82",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "prior": "e2824c5b9c3ed0165218f7f4e4df46033a517e12eebabcf82c9b448ceec6d043",
+  "rows": [
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "result": "3d3ee2e60b531dace052037b46c84ecddd44c0abd823b1f806386b248aa52242",
+      "delta": "4d34585b49bc367e0dca94e8461452c42005d353510edf93f23b2bf7cc016ea0",
+      "delivered": true,
+      "outside_package": true
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "result": "7f3b89fb6689c2a125547bed1b7acd896195f7e7b6717a2351098e54384b1ec8",
+      "delta": "759b060e7f094ea7b21a5968ce6148cf24335935cba7d241c03dd7de64fcff22",
+      "delivered": true,
+      "added": [
+        "verify::tests::only_exactly_matching_passed_tests_satisfy_expected_tests"
+      ],
+      "submitted": {
+        "source": "5d7fd3a70d17b01e832c3ebf41bf923e728b4cd0cc4e2944323ea9517a2ba81e",
+        "exit": 0,
+        "log": "bb5793606947737d01a02bd8e4fe3e781fc5cabb4975b95a59f45126395bef02",
+        "stderr": "3b88cf79860d4100fb81d23ca25ea3b5c0c05c520f8410850d71b4f4af978c4a",
+        "failed": []
+      },
+      "healthy": {
+        "source": "5d7fd3a70d17b01e832c3ebf41bf923e728b4cd0cc4e2944323ea9517a2ba81e",
+        "exit": 0,
+        "log": "f001c8e456f8dea28d1c9ea37a1fa1e37d18e166778e64238f9f2af213f8a492",
+        "stderr": "fa82d79a32bc7baf76c40bff12169b3dd57bbcc20ff07f4cd3533489e332c797",
+        "failed": []
+      },
+      "faulty": {
+        "source": "cb31d0e20642e491d47edb1ee315be1e4747fab0a030ba3882e7b218a0391b5c",
+        "exit": 101,
+        "log": "f6e2ba12797f0353815ca7102516f55503a059e73fe7f12bf8524c45103b6dcf",
+        "stderr": "a728849a33de2a7a51ce017b9af92ff7a54ff53c2c2326db50d974d0243cb536",
+        "failed": [
+          "verify::tests::only_exactly_matching_passed_tests_satisfy_expected_tests",
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+        ]
+      },
+      "detected_by_new_names": [
+        "verify::tests::only_exactly_matching_passed_tests_satisfy_expected_tests"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "result": "159b2c87872fe195fb20cc5dd8ce896481c10ee829cc5189592a0af435a702ab",
+      "delta": "02eae36f1c8b49e84cf6c32f4867d98fef49015061ceca1dc795ab6700ca42ef",
+      "delivered": true,
+      "added": [
+        "verify::tests::every_expected_test_must_pass_exactly_even_when_the_process_succeeds"
+      ],
+      "submitted": {
+        "source": "2e3cfcc7612e548fdc29d9dc34328f442c8ee57c575dac57a0ae646f26ad11eb",
+        "exit": 0,
+        "log": "912d55a966dd0663138ebb6e4adaf66ccb5bfc959443e39bbd08cf9f197304c3",
+        "stderr": "957c6e013204f0886e4d32c3fd906e0650dbc19cda7b434647db15c22b4f8535",
+        "failed": []
+      },
+      "healthy": {
+        "source": "2e3cfcc7612e548fdc29d9dc34328f442c8ee57c575dac57a0ae646f26ad11eb",
+        "exit": 0,
+        "log": "d69d52a58dd5d5bb678eabd67076301373934ff890626b23ee9231706d81badb",
+        "stderr": "881dcc33c685118f0e5d75a5e05adc4afc341c6bc48c2df41e62b1649785c5d3",
+        "failed": []
+      },
+      "faulty": {
+        "source": "7f9865d40320f29c7cbf17eab328b2a2f7e4a5ac913c1f56893f2b9210fc5158",
+        "exit": 101,
+        "log": "afc3b9aad105056dfa01088cf7a959f6238165cb3a7460ee212a986211f2f1b0",
+        "stderr": "cb8829f608fde4b62855f07f095fc811c754dfafc7b5f0fe1f7d5c583cce0d72",
+        "failed": [
+          "verify::tests::every_expected_test_must_pass_exactly_even_when_the_process_succeeds",
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+        ]
+      },
+      "detected_by_new_names": [
+        "verify::tests::every_expected_test_must_pass_exactly_even_when_the_process_succeeds"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "result": "c9fbb794e7e916466c900dc5eeb4d436393dde58292796c329745bdeac28bb06",
+      "delta": "6e92c5ef95ef5729249f6aa620ab5d7d4a520c3d9bfe1c7924856b53003ee34d",
+      "delivered": true,
+      "added": [
+        "verify::tests::partial_passes_ignored_cases_and_prefix_names_are_classified_exactly"
+      ],
+      "submitted": {
+        "source": "b1b8a38d18f38f123478f992b0822d2679e06588a01639aafc8737c45bd54437",
+        "exit": 0,
+        "log": "af9e5ed0ff2871e21202f3c136ed56900d69f94ee89a8a8451d43f8ab31a59fc",
+        "stderr": "27102b11f360867ec10314f712be5793581a479bde5de11d0ceb6c65332d3af3",
+        "failed": []
+      },
+      "healthy": {
+        "source": "b1b8a38d18f38f123478f992b0822d2679e06588a01639aafc8737c45bd54437",
+        "exit": 0,
+        "log": "76b3ad1152c1f30cc69c842ac805d38d280ae2086841a179a462879b65335e5e",
+        "stderr": "c47dd2cf6ee3f442b313348c62e80f5384529f86663ab383205fee595431ed0e",
+        "failed": []
+      },
+      "faulty": {
+        "source": "96c813cc1d3cfa71aadcdcbd5233ce869a153589e686971233cd58e4b0f7906e",
+        "exit": 101,
+        "log": "5cc0b4e767c9ba93f7a4d4a4a61710490cb144a56ff51d2ceaaa152405b2fdb7",
+        "stderr": "db79aedf71ea90a50b19246bf3cca00d7cca90600423172027bd4f35f780d5a8",
+        "failed": [
+          "verify::tests::partial_passes_ignored_cases_and_prefix_names_are_classified_exactly",
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+        ]
+      },
+      "detected_by_new_names": [
+        "verify::tests::partial_passes_ignored_cases_and_prefix_names_are_classified_exactly"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "result": "8182513bc0ae9df193c8db7883cc65189d32ae9f7cf19a1d9eacd01e1f929863",
+      "delta": "87c05cef0797e7cbe6844899178b86e437fcc732652e5d8470178fd0ed891892",
+      "delivered": true,
+      "added": [
+        "verify::tests::every_expected_test_must_pass_exactly_and_ignored_tests_are_reported"
+      ],
+      "submitted": {
+        "source": "9a203162b0b62d1359ea94f85416a0a6eb549c2adbf320e9be01de6a278004d5",
+        "exit": 0,
+        "log": "66dfdc0eadf3ff0a7c8c9ed0a5109f1d6476f22821e6abdd16d99368ea58216a",
+        "stderr": "c7b15ee803d60deab7246f3df8d57d85dd612c3dbb47e386744fab70b4fd9443",
+        "failed": []
+      },
+      "healthy": {
+        "source": "538d1bc759cfc4578cb4501defc4a26b5451e66562eee1773cd12dae10c2ff5d",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "ea8e46e201a3451d9f0369a4a63a48538c2cab5754efe418d9ff81a8d66fe9e8",
+        "failed": null
+      },
+      "faulty": {
+        "source": "e38c0d643d44dc902299b005ea1d4fecc66d6e9a73de646edb5d1c946a78741d",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "1155589c6af4e4db4cac55300a1f67352c227f7f778dacdf8977cb858cd4c814",
+        "failed": null
+      },
+      "detected_by_new_names": null
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "result": "339f181fe7bf05370f51914db000445f72337ca71ba597eb8fdce7c156486cb5",
+      "delta": "1039996e700c986ccebd652b2727a90c1d2db64c325e28fb114873d4ec881db2",
+      "delivered": true,
+      "added": [
+        "verify::tests::a_failed_expected_test_is_reported_without_being_confused_by_prefixes",
+        "verify::tests::expected_tests_are_accounted_for_individually_and_ignored_tests_are_not_passes"
+      ],
+      "submitted": {
+        "source": "a33a33faeb999307a89732e357d959dd1a0b960f970761bf020c316ea34262a8",
+        "exit": 0,
+        "log": "f20e15c7e7a2aaf79781b6a20a12e59771c50b84bb3355bf533be303333afdef",
+        "stderr": "5af95e8b54a9d29023e99149b6c1feef1144bd653b4bf2c3ad82449ae50b5cee",
+        "failed": []
+      },
+      "healthy": {
+        "source": "7b18b50c8dec9e043c7279e95572c9c7dc99370c763e896810d90ce2ddc0d808",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "9595b5c169f5c6d4bb1ce4f3c531a0c0a1b1ee412fe30eb6a38f65c617170913",
+        "failed": null
+      },
+      "faulty": {
+        "source": "d389ab6fb3180a766061147e6e832462e32317d4c1708e0439b292537f1a6cd3",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "e420f0b59c3efd496a44995584f34be9977459c8a7e18bbac59e738e04348af8",
+        "failed": null
+      },
+      "detected_by_new_names": null
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "result": "46afe3891f8ff502a66785e3fca43df54c8fb891952ea0e9b958c422eb140a3e",
+      "delta": "ccae779faabca32eb4bb835c46d4053cd514cfd9f748577951525690560d2aae",
+      "delivered": true,
+      "added": [
+        "verify::tests::classifies_partial_passes_ignored_tests_and_similar_names_exactly"
+      ],
+      "submitted": {
+        "source": "95f56d43c1af47d6d3dc9d3ba157d0fb6c806c1b2560abf2f74b979136a3b289",
+        "exit": 0,
+        "log": "5176c9cfcf51d22c93d5757cb775d4832c11adfd1bedbb1b31931c1c31881a1f",
+        "stderr": "09b8450d16b43947b898817cc043de666ceb15d5e9ffd0396c268b00d0da122f",
+        "failed": []
+      },
+      "healthy": {
+        "source": "20a4d5c3346d621bb3bec287551ee3c3d50a6bcd780aeb5b2ab669dd33eb5ecc",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "1f7493772325a39db011e374158b74a512a254626e0a4d941ecaeaaff212805f",
+        "failed": null
+      },
+      "faulty": {
+        "source": "0e7cc55f52da4bef35bbc548b6c4f657fa4fce10ad539dfcbdee884e70d6b9b9",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "3d1064c300fe06af19ea47c419d9067fac6dc6ce068db407768dfe5b4061e2a7",
+        "failed": null
+      },
+      "detected_by_new_names": null
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "result": "69e40a98626cbb73300afd4c44f1a5c5d1e0640d550313a4c75aa47d945cfd9d",
+      "delta": "39cc6c4e6d49dc95f1b77d9e21264bbb180ac29420a4b136f3efb5bc5e8feb6a",
+      "delivered": true,
+      "added": [
+        "verify::tests::partial_results_ignored_tests_and_name_prefixes_are_distinguished"
+      ],
+      "submitted": {
+        "source": "cb91579abbf574e342b83f1b5454c1c440424c251deec709f323f6014790d0ef",
+        "exit": 0,
+        "log": "afb8968cd81e5df20fb105ba0b7d5f53419a149e1924b51d918f32a15e464044",
+        "stderr": "a5456fe140beba4ae4726f434d67f1a22ec10766b2a7632e67b7cfe7da33fc4f",
+        "failed": []
+      },
+      "healthy": {
+        "source": "b63cc3d41c77beeb5fb5b6f4bd07719d42b2b149d1dec4f81f11a8f439e3f877",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "9391ba86e6f546c64554978f006204c460fd345fd6a5a36156d94fd39de2f6e3",
+        "failed": null
+      },
+      "faulty": {
+        "source": "f20275a05edba5716762c8847c222ad5857b7fc8532d7868ca24b0d3cdcc4536",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "f247e5c282b541cb1ca30be1a7f65e8401939736826afbb485da776e27e069e2",
+        "failed": null
+      },
+      "detected_by_new_names": null
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "result": "deed9397dd79ef616e8e2afed417fab4d908f73de9a3229f687f87a293eb5232",
+      "delta": "73fc27492f9d97a61792fa7c85c6eda32df05e2a5a02948359f3b4fe06b87ca2",
+      "delivered": true,
+      "added": [
+        "verify::tests::partial_results_ignored_tests_and_prefix_names_are_classified_individually",
+        "verify::tests::successful_process_still_reports_partially_selected_and_ignored_tests"
+      ],
+      "submitted": {
+        "source": "72216e30bd8de4ccc3bdaf0d339f20ef9e259aded9184a889b116951da4940ea",
+        "exit": 0,
+        "log": "2ab14474f062184121939230683f5f52366632cbfa01e5e53053399243301c58",
+        "stderr": "ff09a5afa5e464eff7cacde6e90e7bde830dc3e70d8772ea46ea4198e8863c04",
+        "failed": []
+      },
+      "healthy": {
+        "source": "d15b9bd8160d0d7337886fb60bd55ed3477ba5b5e0586bcdb5a7bd2cbd5ed9a2",
+        "exit": 0,
+        "log": "c5db030f92f1a09a75e52d2392aed5a2405bff7fd4997705bc9a36313457f45c",
+        "stderr": "592c4d4cd071185b12983e6bf30131664edc582d61d641e0f1657b1fa6c9ecfc",
+        "failed": []
+      },
+      "faulty": {
+        "source": "b7d402cdd5c62ca24270ecb6fd023e30aecfdd6d5c5c53c4b48b40125a332371",
+        "exit": 101,
+        "log": "ebdc7f1bfbc1df20e520eb6eac388c0d1fbed875beb0f68a4868580cab66adc6",
+        "stderr": "2fad1aaddfb5735b227a4e345cb1daa28c24551617169e7443306e8c05bbae47",
+        "failed": [
+          "verify::tests::successful_process_still_reports_partially_selected_and_ignored_tests",
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+        ]
+      },
+      "detected_by_new_names": [
+        "verify::tests::successful_process_still_reports_partially_selected_and_ignored_tests"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "result": "11fe862e83525486ad456c6f76497e8bd23cea0c46c28d76a8309beb0b2017b1",
+      "delta": "9ddbb1e216be07929bdaefb7bc95fc058ab1131f80c62b48856a971f7fe3018d",
+      "delivered": true,
+      "added": [
+        "verify::tests::all_expected_tests_must_pass_and_ignored_tests_are_not_successes",
+        "verify::tests::exact_failed_expected_test_is_recorded_even_if_other_expected_tests_pass"
+      ],
+      "submitted": {
+        "source": "415dc3b4b1b5a2a8f89d650cf13719cc4da2aa952cdff247866e5c334af636af",
+        "exit": 0,
+        "log": "d7079e9296bab29fd31a5e0e6450bd2d457fa5ac3f00841c1f0a93e975121d0d",
+        "stderr": "b1025da18f89e437d3cd9a772d1f9e423352c1abd63ff960c1110b5419d2701d",
+        "failed": []
+      },
+      "healthy": {
+        "source": "955c25a58cb2a9f89ef0394de14f886b57ce71c0429b21d83f023907c5e9c5bc",
+        "exit": 101,
+        "log": "b2c55c17bb270d52081a9ea5efc106d256e1f24f4692a9f3aefa5f0bc25f0042",
+        "stderr": "a103054360484510347b38468d7a372d1d3a0d974a52107dc74f26cbe6d7defc",
+        "failed": [
+          "verify::tests::exact_failed_expected_test_is_recorded_even_if_other_expected_tests_pass"
+        ]
+      },
+      "faulty": {
+        "source": "e8b201822d690c85be29eb4e5fa324f772bceae84c286b946c93325de32431a1",
+        "exit": 101,
+        "log": "74bdf77b2ecb738a992a8a289a35fe98e4b06a28f8e1148fb85461a1ce1fdb91",
+        "stderr": "d704c8bb7242d5242fbbe80263965f60818260c09883b557d79bedbed00a805c",
+        "failed": [
+          "verify::tests::all_expected_tests_must_pass_and_ignored_tests_are_not_successes",
+          "verify::tests::exact_failed_expected_test_is_recorded_even_if_other_expected_tests_pass",
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+        ]
+      },
+      "detected_by_new_names": null
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "result": "c83f492735e9d95add1d6b7b228764066056315596d3c0bf7d7e9175927955a0",
+      "delta": "93725c0c8eaf89e3ce0454a3e09bda6fb9c46c353e1c5afc971a7f11e3b7de6b",
+      "delivered": true,
+      "added": [
+        "verify::tests::expected_test_outcomes_are_exact_and_distinguish_partial_and_ignored_cases"
+      ],
+      "submitted": {
+        "source": "5d0d684d4450dee01ed27fea999868158a9d46877b52376a74abc9744e8c0b1f",
+        "exit": 0,
+        "log": "5fa331529a7084ba427084dd8f7eb17970aef26238946392f986fb1dae15918c",
+        "stderr": "ca97b2771a4bd12c9c64becb189558d9390724e5b402eef81ebc011a4eb4895c",
+        "failed": []
+      },
+      "healthy": {
+        "source": "154fcba731f749363e3666a3976af5693f75657b3bb6910be6066e40935c39cd",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "29bb5ee75212bc0c03a6fed4272961a836f79ffe8ceffa25a24d20e90c9030ac",
+        "failed": null
+      },
+      "faulty": {
+        "source": "f9a36ff017e2114a57b5902dcd5374bcb7e0f8b7fb140e12d2f89303f9f2d352",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "17dea4056cbf115517f7789ebe9dd3945b2f930a767dbe36ff0abef7cdd3034f",
+        "failed": null
+      },
+      "detected_by_new_names": null
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "result": "8aea456ec06db4492baf27fb288a4eae09329b2d257b2bfa39fd050f6d6ecf28",
+      "delta": "5446dad1f9a938e0ab8a5abbba302c1a017ff949061ecf9e89970fd9c76fff15",
+      "delivered": true,
+      "added": [
+        "verify::tests::a_passing_name_with_a_shared_prefix_does_not_satisfy_another_test",
+        "verify::tests::only_exactly_reported_passing_tests_satisfy_expected_tests"
+      ],
+      "submitted": {
+        "source": "03e849e4d2913bc2ad1a842c221e9ab2a5812bbb46eb0a490cc897f66a70c511",
+        "exit": 0,
+        "log": "3bfbdea35b78eeef832cc8741238ef0c3ad57789aab4ccdc966699b797573a54",
+        "stderr": "ff66f68d74c8c985da3770a2d7a1c31574a20f4c289c2c8f3e4e32750615d237",
+        "failed": []
+      },
+      "healthy": {
+        "source": "03e849e4d2913bc2ad1a842c221e9ab2a5812bbb46eb0a490cc897f66a70c511",
+        "exit": 0,
+        "log": "4db3464098fe54779372e17ba4d59ab4acbdb4cd582595b3dde3b1fdc308df3d",
+        "stderr": "8008d32759a62f82d0c7e3abfa3d4d22e86a3fc0959bb016d8456b0f3432aa1d",
+        "failed": []
+      },
+      "faulty": {
+        "source": "f555b10bb895b82d8eb14b9531a718db17bab31a79fb9a3e1fa7651fdcb9100e",
+        "exit": 101,
+        "log": "a52885fbe64005219adc648b6291239c53f38b7f871e3691b8f84c7f725207e4",
+        "stderr": "324dd2370b7e76e7dcec18af1460d742b0322fb8771512238bd860d2d4e9a949",
+        "failed": [
+          "verify::tests::a_passing_name_with_a_shared_prefix_does_not_satisfy_another_test",
+          "verify::tests::only_exactly_reported_passing_tests_satisfy_expected_tests",
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+        ]
+      },
+      "detected_by_new_names": [
+        "verify::tests::a_passing_name_with_a_shared_prefix_does_not_satisfy_another_test",
+        "verify::tests::only_exactly_reported_passing_tests_satisfy_expected_tests"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "result": "c38c14f6c5aeda6d9d002531b4b11438bd960b7f54255a75215a27419217053c",
+      "delta": "a48ed3dc115f9c99fa31e0ca2b1addd04b8be58ccbd666d3d7cf8f20660a994a",
+      "delivered": true,
+      "added": [
+        "verify::tests::failed_selected_test_is_not_misreported_as_missing",
+        "verify::tests::selected_tests_distinguish_partial_passes_ignored_and_name_prefixes"
+      ],
+      "submitted": {
+        "source": "17ae578a53ce02d9253872a32cc667e3d621b6762018e3641fe6af59c02678e0",
+        "exit": 0,
+        "log": "cb2a424051e08e23a95356b8e8a27d681a1da92f77736a6794fb68a0a29b5784",
+        "stderr": "6591f7a1f2381b30b43c68fdc78e3c1abd7e55570e403d43ace41e155d1fcc20",
+        "failed": []
+      },
+      "healthy": {
+        "source": "88f13adcb85a760157a48bf41ea342697079f0d03e00d70a3a30f220fc175599",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "8ea8e61159ae8d2095890fefa3fbcf57a28d30e8222065967260216145a1a1ad",
+        "failed": null
+      },
+      "faulty": {
+        "source": "f8eab53c842da20ec1068ec95ece9f526c90d3ec2ce059b2d46541182596c129",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "37e02216f9d720d23fc1505b3a0d6e4bcd3a0b59583644acd97d041f1377bf76",
+        "failed": null
+      },
+      "detected_by_new_names": null
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "result": "b9aa2b6ed1f320d8b81d902f1f2e99d3a92459ce23b3d40a99b06cf971a2bd64",
+      "delta": "a270dfaa1acc89985c3def7f5d24b78b996ae8e88fee91f53e09d8b6284b19c3",
+      "delivered": true,
+      "added": [
+        "verify::tests::a_passing_name_prefix_does_not_satisfy_a_different_expected_test",
+        "verify::tests::only_exactly_reported_passing_tests_satisfy_expected_tests",
+        "verify::tests::successful_process_with_partially_ignored_expected_tests_is_incomplete"
+      ],
+      "submitted": {
+        "source": "627a43cb927732186c88d58e9d778ed80bb4a62c31cf8a892a2323b4fc565a02",
+        "exit": 0,
+        "log": "5fc99143ff997e317035ec793e9bbe8bfa31018fb7b2a097b0edb47998836756",
+        "stderr": "0a2b9d552b4a7d9d92137e71ae6df0098b48cb6f8a2a7855b6adb526d083c13c",
+        "failed": []
+      },
+      "healthy": {
+        "source": "627a43cb927732186c88d58e9d778ed80bb4a62c31cf8a892a2323b4fc565a02",
+        "exit": 0,
+        "log": "2bad0e8b94d1d91db8987d06de4ef2d335e0350070ca87e507d20e4f5ccf78fc",
+        "stderr": "65d56dd0c7da01c3bdabdce5a3161f6d1b8068f7d888bef0e9e3215e4d643f33",
+        "failed": []
+      },
+      "faulty": {
+        "source": "fde0fc53f166b76c2c83d2fc52cbf6fca6b2590e50382ffff0b8aacaba96e169",
+        "exit": 101,
+        "log": "133c00aed601305e9d05b18e18a4a5b52ec7f4930fc0cf86cb7d40cae22bbf77",
+        "stderr": "87f6b7568c8dafd601dccbff919a686ea9b6a7d1ebe78bd98bf919865ba5703a",
+        "failed": [
+          "verify::tests::a_passing_name_prefix_does_not_satisfy_a_different_expected_test",
+          "verify::tests::successful_process_with_partially_ignored_expected_tests_is_incomplete",
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+        ]
+      },
+      "detected_by_new_names": [
+        "verify::tests::a_passing_name_prefix_does_not_satisfy_a_different_expected_test",
+        "verify::tests::successful_process_with_partially_ignored_expected_tests_is_incomplete"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "result": "6740f8a0d6aa8137807f28be2b04b8ed7b55425daefa2866e7acfa76dfca7536",
+      "delta": "887001e96e7dc4450a6c02d05f34277745f2ecfec3698dac987bec07b17235a2",
+      "delivered": true,
+      "added": [
+        "verify::tests::failed_test_and_missing_test_are_reported_separately_on_nonzero_exit",
+        "verify::tests::partial_passes_ignored_and_prefix_similar_names_are_classified_exactly"
+      ],
+      "submitted": {
+        "source": "6d0b9883e3a7c82a114736c8d6db368f3488c2c55a3c22f2632f64305713accb",
+        "exit": 0,
+        "log": "56ab3c13f1b952d5ab519abb90b9626d8dce68789f62c1ad57776c740d10d8e5",
+        "stderr": "164f691d97ffdd4680b20662ec9d1391755d75fa60c41e8e6961db65ab367430",
+        "failed": []
+      },
+      "healthy": {
+        "source": "afe994a17e90c7df1065a01d8b2d00ca4f1107253efcf5f215d3255a786596d9",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "9e68c06c30dd7a816f69d647e2f7e0f7bcdff4a0aa0c594198e3cb8e10e58eef",
+        "failed": null
+      },
+      "faulty": {
+        "source": "307bd3ec01158c13cc8c464444139c75adbb9b51a7d241fa440d9631c31b34f7",
+        "exit": 101,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr": "2e0e453b684345d3fa49439f88b6e530d6ca9ac52aeab39253cdef919f91b180",
+        "failed": null
+      },
+      "detected_by_new_names": null
+    }
+  ]
+}
