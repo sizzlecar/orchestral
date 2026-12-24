@@ -271,6 +271,47 @@ class ACampaignTest(unittest.TestCase):
                 run(args)
             launch.assert_not_called()
 
+    def test_parallel_stage_pins_whole_tasks_without_changing_the_rotation(self):
+        with self.assertRaisesRegex(ValueError, "serial schedule"):
+            design(self.runner, self.current, self.old, task_workers=2)
+        self.current.write_text(json.dumps(dict(self.opts, cap=5)))
+        serial = design(self.runner, self.current, None)
+        for n in (True, 0, 5):
+            with self.assertRaisesRegex(ValueError, "worker count"):
+                design(self.runner, self.current, None, task_workers=n)
+        for n in (2, 3, 4):
+            plan = design(self.runner, self.current, None, task_workers=n)
+            self.assertEqual(
+                plan["worker_tasks"], [plan["tasks"][i::n] for i in range(n)]
+            )
+            self.assertEqual({k: plan[k] for k in serial}, serial)
+        registration = self.root / "registered"
+        registration.write_text(json.dumps(plan))
+        args = SimpleNamespace(
+            runner=self.runner,
+            settings=self.current,
+            baseline=None,
+            launch=False,
+            live=registration,
+            repo=self.root,
+            output=self.root / "study",
+            task_workers=2,
+        )
+        with (
+            patch("a_campaign.subprocess.check_output", return_value=plan["suite"]),
+            patch(
+                "a_campaign.subprocess.run", return_value=SimpleNamespace(returncode=0)
+            ) as launch,
+        ):
+            with self.assertRaisesRegex(ValueError, "preregistration"):
+                run(args)
+            launch.assert_not_called()
+            args.task_workers = 4
+            with self.assertRaises(SystemExit):
+                run(args)
+            command = launch.call_args.args[0]
+            self.assertEqual(command[command.index("--task-workers") + 1], "4")
+
     def test_launch_carries_registration_limit_to_every_invocation(self):
         plan = design(self.runner, self.current, self.old)
         registration = self.root / "registration"

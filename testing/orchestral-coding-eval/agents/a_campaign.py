@@ -166,6 +166,7 @@ def design(
     silent_output=False,
     resume_transport=False,
     foreground_transfer=False,
+    task_workers=1,
 ):
     studies = [
         (catalog, tasks)
@@ -235,6 +236,15 @@ def design(
         "order": rotation(names, arms),
         "settings": {arm: sha(path) for arm, path in paths.items()},
     }
+    if type(task_workers) is not int or not 1 <= task_workers <= min(4, len(names)):
+        raise ValueError("invalid task worker count")
+    if task_workers > 1:
+        if baseline:
+            raise ValueError(
+                "development rotations require their original serial schedule"
+            )
+        plan["task_workers"] = task_workers
+        plan["worker_tasks"] = [names[i::task_workers] for i in range(task_workers)]
     if foreground_transfer:
         original = HERE.parent / "reports/2026-12-24-foreground-coding-registered.json"
         prior = json.loads(original.read_text())
@@ -374,6 +384,7 @@ def run(args):
         args.settings,
         args.baseline,
         launch=args.launch,
+        task_workers=getattr(args, "task_workers", 1),
         locations=getattr(args, "locations", False),
         exit_policy=getattr(args, "exit_policy", False),
         pending_exit=getattr(args, "pending_exit", False),
@@ -415,6 +426,8 @@ def run(args):
         "--metered-stage-seconds",
         str(plan["wall_seconds"]),
     ]
+    if "task_workers" in plan:
+        cmd.extend(["--task-workers", str(plan["task_workers"])])
     for name in plan["tasks"]:
         cmd.extend(["--task", name])
     for arm, path in paths.items():
@@ -490,6 +503,13 @@ if __name__ == "__main__":
         "--launch",
         action="store_true",
         help="Use the foreground launch development panel",
+    )
+    ap.add_argument(
+        "--task-workers",
+        type=int,
+        choices=range(1, 5),
+        default=1,
+        help="Pin independent full-stage task streams before collecting any responses",
     )
     ap.add_argument("--repo", type=Path, default=HERE.parents[2])
     ap.add_argument("--live", type=Path)

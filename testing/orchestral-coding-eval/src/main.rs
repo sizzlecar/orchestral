@@ -1,4 +1,5 @@
 //! Opt-in evaluation of an actual coding-agent process against pinned source tasks.
+mod campaign;
 mod process;
 mod report;
 mod stage;
@@ -69,6 +70,9 @@ struct Options {
     /// Start every agent with an independent copy of the same third-party Cargo dependencies.
     #[arg(long)]
     warm_dependencies: bool,
+    /// Run independent tasks in isolated workspaces. One task's clients always run serially.
+    #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u8).range(1..=4))]
+    task_workers: u8,
     /// Require native meter receipts and stop admitting paid work at this wall budget.
     #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
     metered_stage_seconds: Option<u64>,
@@ -180,6 +184,8 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
     );
     let requests = shared_request_limit(agents, options.metered_stage_seconds.is_some())?;
     let tasks = suite.select(&options.task)?;
+    let workers = usize::from(options.task_workers);
+    ensure!(workers <= tasks.len(), "more workers than selected tasks");
     if tasks.iter().any(|task| task.inspect_first) {
         for agent in agents {
             ensure!(
@@ -200,7 +206,11 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
             started.elapsed(),
             limit,
             agents.len(),
-            tasks[0].prompts().len(),
+            tasks[..workers]
+                .iter()
+                .map(|t| t.prompts().len())
+                .max()
+                .unwrap(),
             options.timeout_secs,
         ) {
             report::write_json(
@@ -225,10 +235,25 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
     };
     let rustc = Command::new("rustc").arg("--version").output()?;
     ensure!(rustc.status.success(), "rustc unavailable");
-    let repository = Repository::prepare(&root, &output, &suite.base_commit, &tasks)?;
+    // Cargo fingerprints include absolute paths. Prepare every worker under
+    // its own final path with identical dependencies before admitting clients.
+    let mut repositories = Vec::new();
     let config = output.join("agent-config.yaml");
-    workspace::default_config(&repository.verifier, &config, requests)?;
-    repository.prepare_dependencies(&tasks, verification)?;
+    for worker in 0..workers {
+        let dir = if workers == 1 {
+            output.clone()
+        } else {
+            let dir = output.join(format!("worker-{worker}"));
+            fs::create_dir(&dir)?;
+            dir
+        };
+        let repository = Repository::prepare(&root, &dir, &suite.base_commit, &tasks)?;
+        if worker == 0 {
+            workspace::default_config(&repository.verifier, &config, requests)?;
+        }
+        repository.prepare_dependencies(&tasks, verification)?;
+        repositories.push(repository);
+    }
     let mut reports = Vec::new();
     for index in 0..agents.len().max(1) {
         let agent = agents.get(index);
@@ -272,101 +297,30 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
             attempts: Vec::new(),
             validations: Vec::new(),
         };
+        if workers > 1 {
+            report.execution["task_workers"] = json!(workers);
+        }
         report.execution["orchestral_config_digest"] = digest(&fs::read(&config)?).into();
         report.execution["client_order"] =
             json!(agents.iter().map(|a| &a.name).collect::<Vec<_>>());
         report.save(&directory)?;
         reports.push((directory, report));
     }
-    let mut invalid = false;
-    let mut stopped = None;
-    'campaign: for (task_index, task) in tasks.iter().copied().enumerate() {
-        let task_output = output.join(&task.id);
-        fs::create_dir(&task_output)?;
-        eprintln!("{}: validating reference and regression", task.id);
-        let baseline = validate_task(&repository, task, &task_output, verification);
-        let valid = baseline.as_ref().is_ok_and(|value| value["valid"] == true);
-        let validation = match baseline {
-            Ok(value) => value,
-            Err(error) => json!({"task": task.id, "valid": false, "error": format!("{error:#}")}),
-        };
-        for (directory, report) in &mut reports {
-            report.validations.push(validation.clone());
-            report.save(directory)?;
-        }
-        if !valid {
-            eprintln!("{}: INVALID TASK (see validation logs)", task.id);
-            invalid = true;
-            if options.metered_stage_seconds.is_some() {
-                stopped = Some("reference validation failed");
-                break;
-            }
-            continue;
-        }
-        for repetition in 1..=repetitions {
-            for (position, index) in client_order(agents.len(), task_index, repetition).enumerate()
-            {
-                if options.metered_stage_seconds.is_some_and(|limit| {
-                    !stage::fits(
-                        started.elapsed(),
-                        limit,
-                        agents.len() - position,
-                        task.prompts().len(),
-                        options.timeout_secs,
-                    )
-                }) {
-                    stopped = Some("insufficient time for remaining rotation");
-                    break 'campaign;
-                }
-                let agent = &agents[index];
-                let (client_dir, report) = &mut reports[index];
-                let directory = client_dir
-                    .join(&task.id)
-                    .join(format!("attempt-{repetition}"));
-                fs::create_dir_all(&directory)?;
-                eprintln!("{}: {} attempt {}", task.id, agent.name, repetition);
-                let mut attempt = Attempt {
-                    task: task.id.clone(),
-                    category: task.category.clone(),
-                    repetition,
-                    status: "infrastructure_error".into(),
-                    turns: Vec::new(),
-                    violations: Vec::new(),
-                    verification: None,
-                    error: None,
-                    model_usage: None,
-                    cost: None,
-                    human_corrections: None,
-                };
-                if let Err(error) = run_attempt(
-                    &repository,
-                    task,
-                    agent,
-                    &config,
-                    &directory,
-                    &options,
-                    &mut attempt,
-                ) {
-                    attempt.status = "infrastructure_error".into();
-                    attempt.error = Some(format!("{error:#}"));
-                }
-                eprintln!("{} attempt {}: {}", task.id, repetition, attempt.status);
-                report::write_json(&directory.join("result.json"), &attempt)?;
-                let interrupted = options.metered_stage_seconds.is_some()
-                    && attempt.status == "infrastructure_error";
-                report.attempts.push(attempt);
-                report.save(client_dir)?;
-                if !options.keep_workspaces && !interrupted && directory.join("workspace").exists()
-                {
-                    fs::remove_dir_all(directory.join("workspace"))?;
-                }
-                if interrupted {
-                    stopped = Some("infrastructure or metering failure");
-                    break 'campaign;
-                }
-            }
-        }
+    let campaign::Outcome {
+        reports,
+        invalid,
+        stopped,
+    } = campaign::Campaign {
+        tasks: &tasks,
+        agents,
+        options: &options,
+        output: &output,
+        config: &config,
+        started,
+        verification,
+        repetitions,
     }
+    .run(&repositories, reports)?;
     if let Some(reason) = stopped {
         report::write_json(
             &output.join("stopped.json"),
@@ -378,11 +332,13 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
     }
     // Build products and pinned source are reproducible; keep the much smaller
     // patches, exact checks and process logs as the default evidence.
-    if repository.verifier.exists() {
-        fs::remove_dir_all(&repository.verifier)?;
+    for repository in repositories {
+        if repository.verifier.exists() {
+            fs::remove_dir_all(&repository.verifier)?;
+        }
+        fs::remove_dir_all(repository.dependencies())?;
+        fs::remove_file(&repository.archive)?;
     }
-    fs::remove_dir_all(repository.dependencies())?;
-    fs::remove_file(&repository.archive)?;
     ensure!(stopped.is_none(), "metered stage stopped, see stopped.json");
     ensure!(
         !invalid,
@@ -636,9 +592,8 @@ mod tests {
         assert_eq!(args, ["agent", prompt]);
     }
 
-    #[test]
     #[cfg(unix)]
-    fn independent_grading_rejects_a_false_success_and_accepts_a_real_repair() {
+    fn grading_fixture() -> (PathBuf, Repository, Task, Options, &'static str) {
         let root =
             std::env::temp_dir().join(format!("coding-eval-grading-{}", uuid::Uuid::new_v4()));
         let source = root.join("source");
@@ -665,7 +620,7 @@ mod tests {
             .status()
             .unwrap()
             .success());
-        let mut task = Task {
+        let task = Task {
             id: "grading-fixture".into(),
             category: "harness-self-test".into(),
             prompt: "Repair the code".into(),
@@ -696,9 +651,17 @@ mod tests {
             verify_timeout_secs: 60,
             keep_workspaces: false,
             warm_dependencies: false,
+            task_workers: 1,
             metered_stage_seconds: None,
             deadline: None,
         };
+        (root, repository, task, options, original)
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn independent_grading_rejects_a_false_success_and_accepts_a_real_repair() {
+        let (root, repository, mut task, options, original) = grading_fixture();
         for (name, script, expected, verified, inspect_first) in [
             (
                 "false-success",
@@ -796,6 +759,106 @@ mod tests {
                 attempt.turns.len(),
                 if name == "continuation" { 2 } else { 1 }
             );
+        }
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn metering_failure_stops_all_workers_but_preserves_the_other_active_attempt() {
+        let (root, repo, task, mut options, original) = grading_fixture();
+        let source = &repo.verifier;
+        fs::create_dir_all(source.join("configs")).unwrap();
+        fs::write(
+            source.join("configs/orchestral.cli.yaml"),
+            "agent: {}\ntools: {exec: {}}\nmcp: {}\nskills: {}\n",
+        )
+        .unwrap();
+        let extra = source.join(workspace::EXTRA_PATH);
+        fs::create_dir_all(extra.parent().unwrap()).unwrap();
+        fs::write(extra, "").unwrap();
+        workspace::git(source, &["init", "-q"]).unwrap();
+        workspace::git(source, &["add", "--all"]).unwrap();
+        workspace::git(
+            source,
+            &[
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "commit",
+                "-qm",
+                "fixture",
+            ],
+        )
+        .unwrap();
+        let mut other: Task = serde_json::from_value(json!(&task)).unwrap();
+        other.id = "second".into();
+        let suite = Suite {
+            version: 2,
+            base_commit: "HEAD".into(),
+            description: "offline".into(),
+            tasks: vec![task, other],
+        };
+        let jobs = fs::canonicalize(&root).unwrap().join("jobs");
+        options.repo = source.clone();
+        options.output = Some(jobs.clone());
+        options.task_workers = 2;
+        options.warm_dependencies = true;
+        options.metered_stage_seconds = Some(600);
+        options.timeout_secs = 30;
+        let agent = |name: &str, script: String| Agent {
+            name: name.into(),
+            model: "offline".into(),
+            requests_per_turn: NonZeroU64::new(12),
+            argv: vec![
+                "/bin/sh".into(),
+                "-ec".into(),
+                script,
+                "fixture".into(),
+                jobs.display().to_string(),
+            ],
+        };
+        // Both clients must be live together. A deliberately missing receipt
+        // in worker 0 stops admission. Worker 1 must still be graded normally.
+        let agents = [
+            agent(
+                "first",
+                r#"
+                test "$PWD" = "$1/worker-0/workspace"
+                until test -e "$1/ready"; do sleep 0.05; done
+            "#
+                .into(),
+            ),
+            agent(
+                "second",
+                format!(
+                    r#"
+                test "$PWD" = "$1/worker-1/workspace"
+                touch "$1/ready"
+                until grep -q infrastructure_error "$1/client-0/report.json"; do sleep 0.05; done
+                mkdir "$ORCHESTRAL_HOME/../meter"
+                echo '{{"metering_complete":true,"campaign_exhausted":false,"workspace_mutated":true}}' > "$ORCHESTRAL_HOME/../meter/turn-1.cleanup"
+                cat > src/lib.rs <<'SOURCE'
+{original}SOURCE
+            "#
+                ),
+            ),
+        ];
+        let err = evaluate(&suite, options, &agents, 2).unwrap_err();
+        assert!(err.to_string().contains("metered stage stopped"), "{err:#}");
+        let read = |path: &str| -> serde_json::Value {
+            serde_json::from_slice(&fs::read(jobs.join(path)).unwrap()).unwrap()
+        };
+        let stop = read("stopped.json");
+        assert_eq!(stop["reason"], "infrastructure or metering failure");
+        assert_eq!(stop["completed_attempts"], 2);
+        for (i, status) in ["infrastructure_error", "passed"].iter().enumerate() {
+            let report = read(&format!("client-{i}/report.json"));
+            assert_eq!(report["execution"]["task_workers"], 2);
+            assert_eq!(report["attempts"].as_array().unwrap().len(), 1);
+            assert_eq!(report["attempts"][0]["task"], suite.tasks[i].id);
+            assert_eq!(report["attempts"][0]["status"], *status);
         }
         fs::remove_dir_all(root).unwrap();
     }

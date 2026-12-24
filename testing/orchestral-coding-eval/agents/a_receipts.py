@@ -6,8 +6,16 @@ from pathlib import Path
 
 from a_campaign import HERE, REPEATS, SUITE, SUITES, rotation, sha
 from exercise_stage import reconcile
+from meter import quote
 from native import native_steps
-from score import calls_in_order, check_turn, stop_receipt, turn_delivered, turn_paths
+from score import (
+    calls_in_order,
+    check_turn,
+    read_lines,
+    stop_receipt,
+    turn_delivered,
+    turn_paths,
+)
 from score import collect as mechanical
 from workspace_trace import events
 
@@ -109,6 +117,122 @@ def wait_trace(records):
     }
 
 
+def worker_assignment(plan):
+    count = plan.get("task_workers", 1)
+    if type(count) is not int or not 1 <= count <= 4:
+        raise ValueError("invalid worker count")
+    tasks = plan["tasks"]
+    if count == 1:
+        if "worker_tasks" in plan or "task_workers" in plan:
+            raise ValueError("ambiguous serial schedule")
+    elif (
+        count > len(tasks)
+        or plan["scope"] != "stage A"
+        or plan["worker_tasks"] != [tasks[i::count] for i in range(count)]
+    ):
+        raise ValueError("changed worker assignment")
+    return {name: idx % count for idx, name in enumerate(tasks)}
+
+
+def reconcile_workers(ledger, streams, cap):
+    """Only distinct workers may interleave. Reconcile global exposure in real time."""
+    if len(streams) == 1:
+        return reconcile(ledger, streams[0], cap)
+    billed = {}
+    for worker, rows in enumerate(streams):
+        for row in rows:
+            if row["id"] in billed:
+                raise ValueError("duplicate charge across task streams")
+            billed[row["id"]] = (worker, row)
+    observed = [[] for _ in streams]
+    issued = []
+    for event in read_lines(ledger):
+        if event["phase"] != "reserve":
+            continue
+        if event["id"] not in billed:
+            raise ValueError("unattributed reservation")
+        worker, row = billed[event["id"]]
+        observed[worker].append(row)
+        issued.append(row)
+    if observed != streams:
+        raise ValueError("missing or reordered request within a worker")
+    return reconcile(ledger, issued, cap)
+
+
+def stopped_workers(plan, folders, completed, ledger):
+    # One failed worker can have issued requests while others were finishing.
+    # Count each prefix separately. Never infer a price for missing settlements.
+    assignment = worker_assignment(plan)
+    streams = [[] for _ in range(plan["task_workers"])]
+    closed = set()
+    missing = []
+    recorded = issued = denied = interrupted = 0
+    traceable = True
+    for entry, folder in zip(plan["order"], folders, strict=True):
+        worker = assignment[entry[0]]
+        result = folder / "result.json"
+        paths = turn_paths(folder)
+        if not result.is_file():
+            if paths:
+                raise ValueError("request outside a recorded attempt")
+            closed.add(worker)
+            missing.append(entry)
+            continue
+        if worker in closed:
+            raise ValueError("attempt after worker stopped")
+        recorded += 1
+        broken = read(result)["status"] == "infrastructure_error"
+        if broken:
+            closed.add(worker)
+            missing.append(entry)
+        elif not paths:
+            raise ValueError("missing completed turn records")
+        for path in paths:
+            starts = read_lines(path.with_suffix(".starts"))
+            issued += len(starts)
+            if broken:
+                interrupted += len(starts)
+            sent = []
+            for row in calls_in_order(path):
+                if row.get("rejected") == "campaign cap":
+                    if not broken:
+                        raise ValueError("completed after campaign cap")
+                    denied += 1
+                if "reserved_usd" in row:
+                    sent.append({"index": row["index"], "id": row["id"]})
+                    streams[worker].append(row)
+            traceable &= sent == starts
+    if recorded != completed or not missing:
+        raise ValueError("inconsistent worker stop")
+    spent = None
+    try:
+        if (
+            traceable
+            and issued
+            and all(
+                quote(r["requested_model"], r["usage"]) == r["estimated_usd"]
+                for stream in streams
+                for r in stream
+            )
+        ):
+            spent = reconcile_workers(ledger, streams, plan["usd_cap"])
+    except (OSError, KeyError, TypeError, ValueError):
+        pass
+    return {
+        "stop": {
+            "completed": len(folders) - len(missing),
+            "planned": len(folders),
+            "denied": denied,
+            "request_starts": issued,
+            "interrupted_request_starts": interrupted,
+            "settled_usd_before_stop": spent,
+        },
+        "missing": missing,
+        "metering_complete": False,
+        "estimated_usd": None,
+    }
+
+
 def stopped(jobs, plan, ledger):
     # Rust saves the failing infrastructure row before stopping. Its turn
     # may have incurred charges, but it is not a completed observation.
@@ -121,6 +245,8 @@ def stopped(jobs, plan, ledger):
     ]
     if not 0 <= completed <= len(folders):
         raise ValueError("invalid stopped count")
+    if "task_workers" in plan:
+        return stopped_workers(plan, folders, completed, ledger)
     for index, folder in enumerate(folders):
         result = folder / "result.json"
         if (index < completed) != result.is_file():
@@ -182,6 +308,8 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
         or plan["limits"] != [165, 12, 2048]
     ):
         raise ValueError("unexpected registered repair plan")
+    assignment = worker_assignment(plan)
+    workers = plan.get("task_workers", 1)
     tasks = {t["id"]: t for t in read(catalog)["tasks"]}
     score = mechanical(jobs, catalog=catalog)
     reports = {}
@@ -200,7 +328,9 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
             "cargo_config_digest": plan["native"]["cargo-config.toml"],
         }
         if (
-            ("requests_per_turn" in execution) != aligned
+            type(execution.get("task_workers", 1)) is not int
+            or execution.get("task_workers", 1) != workers
+            or ("requests_per_turn" in execution) != aligned
             or (aligned and execution["requests_per_turn"] != limit)
             or report["suite_digest"] != plan["suite"]
             or report["base_commit"] != plan["base"]
@@ -227,7 +357,7 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
         reports[arm] = {(r["task"], r["repetition"]): r for r in report["attempts"]}
     seen = set()
     native_sessions = set()
-    paid = []
+    paid = [[] for _ in range(workers)]
     observations = []
     prompts = {}
     for task, rep, arm in plan["order"]:
@@ -289,7 +419,7 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
             ):
                 raise ValueError("continued after inspection write")
             hit_cap |= any(r.get("rejected") == "request cap" for r in calls)
-            paid.extend(paid_turn)
+            paid[assignment[task]].extend(paid_turn)
             complete &= turn_delivered(client, turn, calls, log, 165)
         patch = attempt["verification"]
         verified = bool(
@@ -319,7 +449,7 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
         )
     if (
         len(observations) != sum(len(a) for a in reports.values())
-        or len(paid) > plan["max_requests"]
+        or sum(map(len, paid)) > plan["max_requests"]
     ):
         raise ValueError("schedule gap or request limit exceeded")
     if (
@@ -328,7 +458,7 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
         or (jobs / "stopped.json").exists()
     ):
         raise ValueError("incomplete campaign")
-    cost = reconcile(ledger, paid, plan["usd_cap"])
+    cost = reconcile_workers(ledger, paid, plan["usd_cap"])
     if (
         abs(
             cost
@@ -343,7 +473,7 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
         "scope": "Mechanical checks only. Review verification claims and user constraints independently.",
         "registration": sha(registered),
         "recorded": len(observations),
-        "requests": len(paid),
+        "requests": sum(map(len, paid)),
         "estimated_usd": round(cost, 10),
         "observations": observations,
         "mechanical": score,

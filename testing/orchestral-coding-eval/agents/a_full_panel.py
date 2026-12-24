@@ -173,7 +173,9 @@ def command_environment(plan, probe):
 
 def collect(root, registration, runner, settings, private_review, command_probe=None):
     plan = read(registration)
-    if plan != a_campaign.design(runner, settings, None):
+    # Older frozen serial drivers have no task_workers parameter.
+    schedule = {"task_workers": plan["task_workers"]} if "task_workers" in plan else {}
+    if plan != a_campaign.design(runner, settings, None, **schedule):
         raise ValueError("changed runner, client, driver or registration")
     ledger = settings.parent / "ledger.jsonl"
     receipt = a_receipts.collect(root, registration, ledger)
@@ -202,6 +204,9 @@ def collect(root, registration, runner, settings, private_review, command_probe=
         },
         **paired_diagnostics.repair(receipt),
     }
+    if "task_workers" in plan:
+        result["task_workers"] = plan["task_workers"]
+        result["worker_tasks"] = plan["worker_tasks"]
     result["verification_evidence"] = a_panel.review_attempts(
         root, plan, receipt["observations"], {}, private_review
     )
