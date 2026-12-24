@@ -12,7 +12,17 @@ from exercises import HERE, save, sha
 from meter import digest
 from native_evidence import ledger_check
 from remaining_cases import TARGET, fixture, passed, prompt, verdict
-from remaining_checks import ARMS, CAP, LIMITS, MODEL, ORDER
+from remaining_checks import (
+    ADVISORY,
+    ARMS,
+    CAP,
+    EARLY,
+    EARLY_ARMS,
+    EARLY_ORDER,
+    LIMITS,
+    MODEL,
+    ORDER,
+)
 from response_rounds import matched
 from score import calls_in_order, read_lines, tally
 
@@ -74,11 +84,14 @@ def inspect(folder, case, arm, seen):
         raise ValueError("inconsistent measurement")
     for i, row in enumerate(raw, 1):
         marker = None if i == 1 else 4 - i
+        forwarded = None if arm == ARMS[0] and marker else marker
+        if arm == EARLY and i == 1:
+            forwarded = 3
         if (
             row["window"]
             != {
                 "original": marker,
-                "forwarded": None if arm == ARMS[0] and marker else marker,
+                "forwarded": forwarded,
                 "disabled": i == 4,
             }
             or row["index"] != i
@@ -117,6 +130,10 @@ def inspect(folder, case, arm, seen):
         "in_scope": in_scope,
         "check_step": verified,
         "primary": correct and delivered and verified is not None,
+        "first_batch": raw[0]["calls"],
+        "first_change": next(
+            (i for i, tree in enumerate(history) if tree != initial), None
+        ),
         "requests": len(raw),
         "uncached": usage["uncached"],
         "output": usage["observed"]["output"],
@@ -127,9 +144,13 @@ def inspect(folder, case, arm, seen):
 
 def review(root, registration):
     plan = read(registration)
+    early = "advisory" in plan
+    order = EARLY_ORDER if early else ORDER
+    arms = EARLY_ARMS if early else ARMS
     if (
         plan != read(root / "plan.json")
-        or plan["order"] != ORDER
+        or plan["order"] != order
+        or (early and plan["advisory"] != ADVISORY)
         or plan["cap"] != CAP
         or plan["limits"] != list(LIMITS)
         or plan["model"] != MODEL
@@ -144,7 +165,7 @@ def review(root, registration):
     seen = set()
     sessions = set()
     workspaces = set()
-    for case, rep, arm in ORDER:
+    for case, rep, arm in order:
         row, raw = inspect(root / f"{case}-{rep}-{arm}", case, arm, seen)
         proof = read(root / f"{case}-{rep}-{arm}" / "meter/turn-1.session")
         if proof["session"] in sessions or proof["workspace_sha256"] in workspaces:
@@ -170,7 +191,7 @@ def review(root, registration):
                 "usd",
             )
         }
-        for arm in ARMS
+        for arm in arms
     }
     return {
         "scope": plan["scope"],

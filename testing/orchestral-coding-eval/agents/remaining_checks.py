@@ -1,4 +1,4 @@
-"""Registered paired native repairs. Only the trailing two advisory messages vary."""
+"""Registered paired native repairs. Vary only trailing advisory messages."""
 
 import argparse
 import io
@@ -26,6 +26,14 @@ from turn_budget_replay import tool_window
 
 ARMS = ("without_notice", "notice")
 ORDER = schedule([(name,) for name in CASES], ARMS)
+EARLY = "early"
+EARLY_ARMS = ("notice", EARLY)
+EARLY_ORDER = schedule([(name,) for name in CASES], EARLY_ARMS)
+ADVISORY = (
+    "At most three more responses can request tools, including this one. "
+    "Group independent observations now when safe. "
+    "Allow separate rounds for changes and verification if needed."
+)
 MODEL = "gpt-6-luna"
 LIMITS = (4, 2048)
 CAP = 0.20
@@ -39,7 +47,7 @@ def intervention(body, index, arm):
     history = body["input"]
     window = tool_window(history)
     if (
-        arm not in ARMS
+        arm not in (*ARMS, EARLY)
         or not 1 <= index <= 4
         or window != (None if index == 1 else 4 - index)
         or (body.get("tool_choice") == "none") != (index == 4)
@@ -54,9 +62,14 @@ def intervention(body, index, arm):
             raise ValueError("unknown system suffix")
         if arm == ARMS[0]:
             history.pop()
+    if arm == EARLY and index == 1:
+        history.append({"role": "system", "content": ADVISORY})
+        forwarded = 3
+    else:
+        forwarded = tool_window(history)
     return {
         "original": window,
-        "forwarded": tool_window(history),
+        "forwarded": forwarded,
         "disabled": index == 4,
     }
 
@@ -220,14 +233,23 @@ def main():
     for k in ("settings", "config", "folder"):
         cli.add_argument(k, type=Path)
     cli.add_argument("--live", type=Path)
+    cli.add_argument("--early", action="store_true")
     args = cli.parse_args()
     folder = args.folder.resolve()
     settings = read(args.settings)
     folder.mkdir()
     results = controls(folder)
     frozen = plan(settings, args.config, results)
+    arms = EARLY_ARMS if args.early else ARMS
+    if args.early:
+        frozen.update(
+            scope="Development only. Four steps on previously observed tasks. Both use CLI notices at two and one remaining tool rounds. Only the first request in the early arm receives an extra system message. No timing, peer, transfer or release credit.",
+            order=EARLY_ORDER,
+            advisory=ADVISORY,
+            decision="Advance to fresh testing only with at least 8/20 primary successes and at least 3 more than the concurrent control. At least 12/20 independent behaviors and no loss on behavior or delivery versus control. No scope breach or unsupported test claims. Review answers separately.",
+        )
     save(folder / "plan.json", frozen)
-    for arm in ARMS:
+    for arm in arms:
         dest = folder / ("preflight-" + arm)
         counter = iter(range(4))
         with patch(
@@ -254,7 +276,7 @@ def main():
     start = time.monotonic()
     save(folder / "start.json", {"wall": time.time()})
     seen = set()
-    for name, rep, arm in ORDER:
+    for name, rep, arm in frozen["order"]:
         if time.monotonic() - start + 190 > frozen["wall_seconds"]:
             raise SystemExit("out of registered time")
         dest = folder / f"{name}-{rep}-{arm}"

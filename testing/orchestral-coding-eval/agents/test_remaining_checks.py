@@ -8,7 +8,16 @@ if not importlib.util.find_spec("yaml"):
 
 from action_trace import Action
 from remaining_cases import verdict
-from remaining_checks import ARMS, MODEL, ORDER, WINDOW, intervention
+from remaining_checks import (
+    ADVISORY,
+    ARMS,
+    EARLY,
+    EARLY_ORDER,
+    MODEL,
+    ORDER,
+    WINDOW,
+    intervention,
+)
 from remaining_review import verification
 
 
@@ -17,6 +26,22 @@ def output(name):
 
 
 class RemainingChecks(unittest.TestCase):
+    def test_early_notice_is_only_added_to_the_first_request(self):
+        original = {"input": [{"role": "user", "content": "task"}], "model": MODEL}
+        early = deepcopy(original)
+        self.assertEqual(intervention(early, 1, EARLY)["forwarded"], 3)
+        self.assertEqual(early["input"].pop(), {"role": "system", "content": ADVISORY})
+        self.assertEqual(early, original)
+        for n in [2, 3]:
+            item = {"role": "system", "content": WINDOW[4 - n]}
+            current = {**original, "input": [*original["input"], item]}
+            early = deepcopy(current)
+            self.assertEqual(
+                intervention(early, n, EARLY), intervention(current, n, "notice")
+            )
+            self.assertEqual(early, current)
+        self.assertEqual(len(set(map(tuple, EARLY_ORDER))), 40)
+
     def test_only_advisory_can_be_removed(self):
         for index, marker in ((2, 2), (3, 1)):
             base = {
