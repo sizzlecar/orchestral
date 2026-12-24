@@ -4,6 +4,52 @@
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a` 产品代码、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 次采集已结束。A 组自动通过分别为 97、100、90 次，每家共 100 次。Orch 相对 Pi 每成功费用高 30.0%，共同成功中位耗时高 15.7%。B 组有待判轮次，D 组的约束和正确性复核未完成。0.6.0 只做过[发布演练](#候选版本与发布准备)。
 
+## 12 月 24 日 16 时 20 分 · 首次编辑报错与方案正确性分开验证
+
+[逐轮核对](../../testing/orchestral-coding-eval/reports/2026-12-24-edit-request-history.json)按题目、重复序号、用户轮次配对。只看三家都能对齐原生回执与请求、且都提出专用编辑的轮次。首次请求中任何编辑报错计一次，同批不推断先后。Shell 内编辑、命令执行与实际修复效果不在统计范围。首轮 OpenCode 未加载完整项目规则的限制仍适用。
+
+| 样本 | 共同轮次 | Orch 首次编辑报错 | Pi | OpenCode |
+|---|---:|---:|---:|---:|
+| 首轮公开 D | 84 | 25 | 2 | 5 |
+| 第二轮 A | 98 | 1 | 0 | 1 |
+
+D 组 389 个用户轮次中有 5 个 Orch 轮次无法完整匹配，逐项保留在报告里。其余 Orch 轮次中，首次专用编辑有 72 次用补丁、7 次用精确替换、5 次直接写文件。25 次报错全部是补丁，20 次输入不合法、4 次缺少父目录、1 次内容冲突。全部 428 个编辑请求有 97 个报错，96 个同轮还有后续编辑，其中 75 个在下一次编辑请求没有再报错。编辑成功不等于完成任务，也不能把后续编辑都当作可省略的重试。
+
+**重建当时文件后重放 25 份原始请求。** [首改回放](../../testing/orchestral-coding-eval/reports/2026-12-24-first-rejection-replay.json)按工作区初始快照、长程检查点或上一轮增量还原。历史命令均不执行。每份在新目录重放五次，两轮独立重建摘要一致。开启 CLI 所用的父目录创建选项后，4 份新增文件全部精确写入，关闭时全部拒绝。21 份其余请求中 14 份能落盘，每轮 70 次逐字节符合独立预期。4 份绝对路径不改写，3 份更新没有唯一的完整位置，每轮共 35 次拒绝且核对过的原文件未变。修改前的补丁执行器同样能处理其中 18 份，属于此前版本的累计改善。
+
+这 18 份包含 D10 的 4 份首改。它们的分类结果都与参考实现不符。模型同为 GPT-6 Luna medium，系统提示、可选工具、项目规则和每步观察仍不同。D10 首改的字段问题发生在工具第一次返回冲突之前。已有[等待时长对照](../../testing/orchestral-coding-eval/reports/2026-12-23-launch-system.json)说明改变系统提示可以影响动作选择，尚无对照证明哪一项输入导致 D10 的差异。下一项继续检查已登记的复现顺序实验，按独立行为和回归敏感性判定。
+
+### 重复片段的定位和取消清理
+
+`7c05281` 保留能顺序成功的补丁。只有中间改动重复、两侧均有实际修改、其他原文位置各自唯一、有序且不重叠时，才检查整份原文能否唯一定位。前一处改动引入的匹配，包括删除后新相邻的行，不参与这种定位。工具说明增加按原文顺序提供唯一上下文的要求。两种规划契约由 v4/v5 升到 v6/v7，跨版本恢复未完成的执行时应核对工具契约。
+
+[DN2 的两次候选记录](../../testing/orchestral-coding-eval/reports/2026-12-24-bracketed-replay.json)共 8 份冲突补丁。校验原始工作区、成功编辑字节数和最终内容，独立枚举有序位置。每份在新目录执行 5 次，前后版本各做两轮。每轮旧版 40 次全拒，新版第 1 次尝试的第 17 步和第 2 次的第 12、14 步共 15 次精确写入，另外 25 次拒绝且内容未变。两次尝试来自相同问题，包含重试。仅确认定位机制，不能据此推断请求减少或整题成功。正在采集的冻结版本不包含这项修改。
+
+`353c345` 在宿主丢弃受保护的 Shell 调用时清理进程组，并中止输出读取任务。旧版能复现主进程退出、后代持有管道且任务中止后进程仍存活。原压力测试失败遗留的单个子进程经父进程、进程组、脚本和临时目录确认后已终止。约 14 时 30 分至 16 时 02 分占用一个 CPU 核，重叠期间的目录搜索实验不作耗时比较。
+
+首次重跑在第 535 次启动等标记时超时，尚未要求取消。把测试中连续检查文件改为每毫秒一次，并给测试子进程增加退出上限。启动和取消各一秒的要求不变。等进程和读管道两组各 1,000 次取消均通过。中止与相邻授权用例、补丁集成 5 项及解析 8 项各过 5 遍。
+
+运行时 581 项通过、16 项默认跳过，CLI 的 `agent_live_e2e` 144 项通过、13 项默认跳过，评测脚本 628 项通过、2 项默认跳过。另行执行上述指定回放。[本地 C 组](../../testing/orchestral-coding-eval/reports/2026-12-24-bracketed-replays.json)60/60，105 份日志复核两遍一致。运行时 Clippy 全目标全特性、工作区格式和新增脚本 Ruff 检查通过。未据此认定三方验收通过。
+
+### 重放方法
+
+在评测器的 agents 目录使用已封存的采集目录、登记和新的私有输出目录。命令只输出本地文件。下列工作区文件含原始提案，仅将去除正文的报告纳入版本控制。
+
+```bash
+python3 -B edit_request_history.py "$droot" "$dreg" "$a2" "$work/history.json"
+python3 -B first_rejection_replay.py "$droot" "$dreg" "$work/history.json" "$work/first"
+python3 -B bracketed_replay.py "$nroot" "$work/bracket"
+cd ../../..
+run_patch_replay() {
+    cargo test --offline --locked -p orchestral-runtime --test apply_patch_tool -- --ignored --exact "$1" --nocapture
+}
+ORCH_ADD_BATCHES="$work/first/adds.json" run_patch_replay replay_captured_add_batches_in_fresh_workspaces
+ORCH_COMPLETE_UPDATES="$work/first/updates.json" run_patch_replay replay_complete_update_batches_in_fresh_workspaces
+ORCH_COMPLETE_UPDATES="$work/bracket/new.json" run_patch_replay replay_complete_update_batches_in_fresh_workspaces
+```
+
+对照补丁修改前的实现时，在 `353c345` 的源码目录将最后一行的 `new.json` 换成 `old.json`，其余输入保持不变。两份输入的区别仅为旧版应拒绝的预期。
+
 ## 12 月 24 日 15 时 57 分 · 同一模型看到的项目规则和编辑工具
 
 [三家客户端回放](../../testing/orchestral-coding-eval/reports/2026-12-24-d10-native-input.json)使用 D10 的初始工作区、原始题面、首轮配置及三份原版二进制。每次只让本地模拟服务返回一次读取目标文件的调用和一次结束答复。初始及读后请求均检查任务文本、模型、推理强度和工具。35 次启动均能从第二个请求还原 126 行源码，与首次修改复核中的故障版摘要一致。没有访问模型服务。该实验控制了读取选择，不能还原历史每个请求或解释实际修改质量。
