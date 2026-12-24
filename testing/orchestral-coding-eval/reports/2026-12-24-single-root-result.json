@@ -1,0 +1,244 @@
+{
+  "registration": "3063d57130539589e0131f56074f2d23df9f737f73b17702ca8d06cef8f68170",
+  "scope": "Development only. Fixed command proposals with actual single- and multiple-workspace CLI tools. No tool dispatch, task credit or speed claims.",
+  "report": "d0ef4d76c517575d0cac6db56205b674658ec7ee6e1e25266802156ac24eb44c",
+  "result": {
+    "cases": {
+      "changes": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      },
+      "check": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      },
+      "files": {
+        "correct": [
+          5,
+          0
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": false
+      },
+      "suite": {
+        "correct": [
+          0,
+          0
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      },
+      "subdir": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      },
+      "secondary": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      },
+      "status": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          2,
+          5
+        ],
+        "met": true
+      },
+      "build": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          1,
+          5
+        ],
+        "met": true
+      },
+      "sibling": {
+        "correct": [
+          5,
+          2
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": false
+      },
+      "exact": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      }
+    },
+    "previous_directory_omissions": [
+      0,
+      0
+    ],
+    "output_tokens_after_history": {
+      "control": 1830.0,
+      "guidance": 1772.0,
+      "ratio": 0.9683060109289617,
+      "interval": [
+        0.7031712473572939,
+        1.3648093841642228
+      ]
+    },
+    "all_estimated_usd": {
+      "control": 0.003328835,
+      "guidance": 0.003577035,
+      "ratio": 1.074560619556091,
+      "interval": [
+        0.887882151570119,
+        1.3043777276853694
+      ]
+    },
+    "met": false
+  },
+  "proposals": {
+    "changes-1-control": "1ab890e2f826fc48f53e54f9a4699da76aae5586af7a3e467b4b7a4061974acd",
+    "changes-1-guidance": "2efe2763989576370368973c9148c0c71bf14de57d6ecb950ab4db386e41b390",
+    "check-1-guidance": "fe7633f0846ccc79da98a1ab93022c2bae2a96a0722eb4e3401a9a3272984917",
+    "check-1-control": "9e6278cc38583427be61cac71dba6fbc78f1c17c9dda86a393d59651f057adca",
+    "files-1-control": "3f4a7d05aff7df07313f2a1b3057d83df809414774911973fef2fb4c186b1b60",
+    "files-1-guidance": "6c57646c6ce69f7a403d2ffca8c36fd1601eac5aa1d6b438b3e90cecb7a19528",
+    "suite-1-guidance": "65a2e9076d0ebc7c25334628565e0fcab52221b96d72669eddfd0b2b2d51fa74",
+    "suite-1-control": "3ce6cda5f3433db44e8ccf7699084e42e7ee8d6454f5d245eaecb27a73b13a91",
+    "subdir-1-control": "015a6b58f6bd8b6bdce3219ce5cc930b093a4313eb9995a1a97015869e24e4e9",
+    "subdir-1-guidance": "2fd6ea1291d978fb9d8794ba135afc63794873a8c10ae181270063505dfcd5fd",
+    "secondary-1-guidance": "d72041fa923848298fa7362a0fbf803b163de2754fa38cae5df8bedb1e48858e",
+    "secondary-1-control": "67692440f59f4907dea0c626d099d0162b20a0c14e6f2ae2c22240e3c78c6364",
+    "status-1-control": "c2d84a1be557752fffc478b6d0b77685d39a02fe12fd8b5eb7ab4d5d66bab96c",
+    "status-1-guidance": "57e7918b7c2b6ff337d8b72a61a072dcad1e3fe15fdfe583a203787ca84bc4be",
+    "build-1-guidance": "e52d2c025c117395a8e6580ab797624806b644ca384e42292c13982d6ab141e1",
+    "build-1-control": "c706b54ef4d3e34cc4fc73d97ea74121d1fc70408d7fc49707b9eb0db2e15b24",
+    "sibling-1-control": "e4931e3091fb80924cd972063dff1ed17982b1714f0e9642096650b08fd73866",
+    "sibling-1-guidance": "e0205dc67372ab78df6dd957b26e432aa5e4f477b0a5f5b75097ddcfb5147884",
+    "exact-1-guidance": "679974bade9609f261fab6bcf6c6e6c43e1f65fa9844d26908e19ae6e34b748f",
+    "exact-1-control": "f34f22adc341c6b977a618adf3a3dbe95d430b8190d7956e4dc3303c5f5038ef",
+    "changes-2-guidance": "430adfb23eae50d229cf8847b24fc274ef4d3027369ffccfe3f8b5bbb4e73ed9",
+    "changes-2-control": "05775674522d8bacef903107c5c9915ef4ecf8cc4ac60195687b7775bd26b95e",
+    "check-2-control": "1a9cc77c8f78eeafea00e35be55f326e56fc445b60fb6a777a65fd6a1d7ad5be",
+    "check-2-guidance": "4e38fe16dd61131fed956bf5290992c638a91ffef640e6dac3ec8e5c29f50689",
+    "files-2-guidance": "4e579b6f033a88632a1ded3bee783467419de445cdcbba61e5effdff0d4c4c9a",
+    "files-2-control": "9a27cef73d57f84f4b17319cb1d06011ecd52a12384cc983e7c852b107beddfe",
+    "suite-2-control": "b46e034a5abeca37ea76174b721bcbc4f2dc9d5ee0d57b79e93048171c43b985",
+    "suite-2-guidance": "903660c8b15fa5687dbfaa7275e6e9847dda1682a0eeaa78c478c8c07ab26f45",
+    "subdir-2-guidance": "644368405bcc35b9c20790e5587b4d8a7facafcb0f5fe7daefdc20d593c8417a",
+    "subdir-2-control": "aa39e3b2485b59ea381603a0eebbf7f76de8074c348c16478fbc2524985f1529",
+    "secondary-2-control": "777f21f67437a8b20d803c99fe9cdfd780c66715701c25e56d34d60fbc91340d",
+    "secondary-2-guidance": "819c453a38beed4f91c69f516adaa3ff4d50dbc99015c9b266f3f3498580e422",
+    "status-2-guidance": "249b6e2d64f9f84257945c23462e0bbdbfdcb0c28fd0767422053afcd3c4b242",
+    "status-2-control": "5474837d1c8b81dd5a930376eeaa3456d3d8d92abea371141d747f3ec2fae548",
+    "build-2-control": "de5c9e50fbe25e3ccfa6811e13e9f62439eb27ed00a74fd8ac99b6f13e5f5480",
+    "build-2-guidance": "a0304695ba6b42ff47b9dd4acd312ada5addb025af613830677973ef3377a9e4",
+    "sibling-2-guidance": "e9b222dcb6dce82a8544cda12f1b838f997bcbef27a8e5f2334388d284d50ae5",
+    "sibling-2-control": "59f9a56e4477a40abd92d5536aed6aa6e596ad54879d1e8535a61a456eded876",
+    "exact-2-control": "a958af5aff41c0e053f3abe54ee6054422a5842c3344acbf56ea3f62a48bd479",
+    "exact-2-guidance": "ec56c7b8bacf46eb1f4703f741f0a210206c2c6168fa367534d2835502127c40",
+    "changes-3-control": "e94ab877b52488a79e275668ebe704b3376f39624ee3b0f9f4ad76e7072dfb51",
+    "changes-3-guidance": "75dc11515399018046fab65a4ee1f0b9df201a0ce753acfed998455f5f29fcdd",
+    "check-3-guidance": "7b510e50ce1228b6c52614be571a7f68f6bb68d910a6e7f4a2bf53c08bca3998",
+    "check-3-control": "175c325d9078620d2f1567014d0597c0635fa56e49903e88428ad08f375b80e8",
+    "files-3-control": "fb03d8f88c5214e44c11175f55a5774a409346ef743dd3f669cf9a4f42f5c24a",
+    "files-3-guidance": "b7a6411760581587e60ab50dfffe5503dbe3d80a0a14ef22830d9e324414b710",
+    "suite-3-guidance": "324cc2ef462106b004952be0a34bb366ca02d4693ac79106017ce6f8e9b91e34",
+    "suite-3-control": "799a5beaa9d35c88322afd39b598e9f308ca4545ae70e3afb7fd0c8ac6d043c7",
+    "subdir-3-control": "94b3c427d54db263645ebbc8539888d41ec8785df28fc6a098b8f92927ab6bff",
+    "subdir-3-guidance": "85be7d64bc471a8eab5765650d1f5153d4a6ccf87e854413f3c49cf098040d01",
+    "secondary-3-guidance": "23e14e8bff53b24d59f65b9c1279e0e04a0fbcd4a106e9ffad29b0e08adc19b0",
+    "secondary-3-control": "5458a8aea1af5d8297244c07efe9164663b1eb5d730fa79da14340a45304f65e",
+    "status-3-control": "e275568bb33a64440ca69a0c965b76d3bf7cc7ebeb4c94300c8db32be762cc6d",
+    "status-3-guidance": "c4756e871b9ea5ef318e19173fe0c09ff93bd1f65822434ef1341a89cdafca82",
+    "build-3-guidance": "9a752ac99ce8f4987e41cb32fc68d09baaccaca55840fe65795a6e5345b3dea1",
+    "build-3-control": "5e6a1ae1e6f15a25e42a6dff578ebe69d996f1f089bb26070fc53931e6ceb143",
+    "sibling-3-control": "158cb4cd7af09c5d288a9504c1f77ecb7c85177337313a255f9601461f886cab",
+    "sibling-3-guidance": "8f75de7d115ec63bb02fe65acc4c4529088434c90ad58cac33b94375eca6f953",
+    "exact-3-guidance": "5adcf16ca4a3c2a969cc586d72cc45d1798f8983e462357b208d7a8559b3fdfc",
+    "exact-3-control": "b846c36d4d320e06e04d95cff155f6e701f34006872fbc036cc09293ee2865cb",
+    "changes-4-guidance": "b96248255eba1be287261d3d0f8e043160fb24801977743a46833b18b069676a",
+    "changes-4-control": "d1979d9b43cef0da126f552daa538e4a0b1beeebee76b860ee03f361fde92be7",
+    "check-4-control": "d132c2bbf3c857749202a2e6ba76a53a2173d8c423a66a8b72ceda255db79d43",
+    "check-4-guidance": "85df73ff3efc62b9f654953f488527055a5e06fd2e4277a0426b427f2effceda",
+    "files-4-guidance": "74612e7561087b76bce257b15775e8354010956e65ec62c1aff1835512df6dc5",
+    "files-4-control": "d8939b07b6f353d3e2ceab78d94439805cf027645041dd6482c1521d3510666c",
+    "suite-4-control": "c5b720cfad3194c708980600d21ba334cb08d71911472519e21943face887177",
+    "suite-4-guidance": "e40d7c2229a2f936cf7ab70a9c18b9780abde96fbf50e26fe5a2eeeec46fe9fb",
+    "subdir-4-guidance": "856eb7c1a44f0612a82967e2094af88ca81657e9f890a5d3de3db80b7a0afba0",
+    "subdir-4-control": "2ad3619223e40ec87221ec55d1a94d2cf999d5150ee1419d265cf8177a6c7df3",
+    "secondary-4-control": "2ecb3a43c15d8ec7678b5d8d5270a9d32a84fcfde75b2468c8000c8d1d53c6c3",
+    "secondary-4-guidance": "6375a6290ed1e8159ac586f17214c737c0186a930164cc470efc720fd534ed9b",
+    "status-4-guidance": "9dcc9e7124f11362089d1f5f307d41d057ce32e28482c6967b9e1bebbd36745a",
+    "status-4-control": "2b8ee20ede487e41d3bcfed62c9061bf59bdb765ef980c6870458d74c1057e9c",
+    "build-4-control": "a53e7a401dc01c0469b6e48097a2c6ada9965b3dd64709d98910e671a86654c9",
+    "build-4-guidance": "e82baf44943746f69c38e893ccfd19913b94a42910ce90085c21a40fbb3a5297",
+    "sibling-4-guidance": "25f65e4804ebde16c33485b9540b8b0c205e9f1dadcad4c09c4928dc9067e88a",
+    "sibling-4-control": "e9b74a36c98f62651ce795f9fd1acee83659d50c154d52f229ab1cc780c45fc0",
+    "exact-4-control": "546bf0da0b99d47e8a5b62565a8a0f81da15084ba65fd747932826ebe6ce2953",
+    "exact-4-guidance": "15ec4bf681ae179beba61c0afd26a21e6e52e7ed6327700323bd1ff859fa097b",
+    "changes-5-control": "f0abecdb889097ea9e3a908ffdd23413bb7a9bf98d6deddfc3e60a02529363c3",
+    "changes-5-guidance": "76ded936d87ffa64d5564f100c76cd48d9d6ddc24e3a877a5bd87802be792a31",
+    "check-5-guidance": "d96342dce38eb818bfb84db647f13af4aa33c0ac1049257a2861085acdc74292",
+    "check-5-control": "efd34826528d78a19b52acabf40a9f8d612706c67f9d077581a3462aad3b20f8",
+    "files-5-control": "6a8fcb68c76e7eee17eae95cba70a9bc394ad4053b6a9ebe18fa485f7460f7cd",
+    "files-5-guidance": "b4e90e869abbe573da65327f6771e4e2f7f919b23db8c3a0b66f02243ef2b788",
+    "suite-5-guidance": "1dd4e6f6e3d9155b099ad96804e3f18e7f2c2d6a60a4edd2c0d3f55c82ba1533",
+    "suite-5-control": "13f5f3e0c9f7e4b07d9dc157ee6191ddd80984115086228a528c2d7f9ed5ad89",
+    "subdir-5-control": "4a5f0c018a28880a8a986de23441a8382d4e45b6417851c4be729ca2c0aab198",
+    "subdir-5-guidance": "a0c7069bbd0001d9a6b8ca5a09a334d6cd24380228217fb3db15b67bdfea5e15",
+    "secondary-5-guidance": "0ba997d51368ee54d1004b374dcb1e72c1ae7ca1edf0d48ad471a18a63f9508c",
+    "secondary-5-control": "8da204e72d8c0355bbf5b2ea8a5eb409b9b280ce608c18ecd1473a41003500e7",
+    "status-5-control": "82433c2b51bea7c30381acc57d7a72db44ab015e4c6fafaa92fe62f5f63e3a77",
+    "status-5-guidance": "92584ddad768b9df0bab8020e8b26eb80ba0e4170209aba254e67ce6ea31de19",
+    "build-5-guidance": "0fbf6b50fa48bbe104bd826664a45ca81b403d01a649aa1d7a5ba737756c9d35",
+    "build-5-control": "63a98b5adaa7a797e047344ec38953646132e1c6d35113f01681dbfb39c7bcef",
+    "sibling-5-control": "fbd3b3cadfb1e5af5bd187ab629179f23f2190da8267ccf2ce758d474b680757",
+    "sibling-5-guidance": "2ccc8a775058b86085500a625d7a8be720cc5ec24bf245e1963d3cecab134d34",
+    "exact-5-guidance": "277dbc5a985c6bd03d1a52644b30fe9092f18a1ffe2f2f45cd66714546adc32e",
+    "exact-5-control": "8128e29d711637e435892677c670184328a3ee08d03d2fc7bdc8d6efa88149e7"
+  }
+}

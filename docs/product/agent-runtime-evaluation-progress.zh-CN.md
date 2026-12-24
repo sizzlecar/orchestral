@@ -4,6 +4,12 @@
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。开发版仍需在统一的终端权限和项目规则下重跑完整矩阵。0.6.0 只做过[发布演练](#候选版本与发布准备)。
 
+## 12 月 24 日 22 时 58 分 · 隐藏单工作区的绝对路径会选错目录
+
+[候选改动](../../testing/orchestral-coding-eval/development/single-root.patch)只将单工作区系统消息的当前目录和主目录表示为 `.`。命令接口、权限和多工作区输入均不变。用真实 CLI 向本地模型桩核实原版缺少这项表示，候选版在目录切换、越界拒绝和项目规则三项检查各过五次。[登记](../../testing/orchestral-coding-eval/reports/2026-12-24-single-root-plan.json)沿用十个场景和原有门槛。控制组十种请求、第二工作区实验请求与上次一致。
+
+[100 次提议](../../testing/orchestral-coding-eval/reports/2026-12-24-single-root-result.json)共估算 0.00690587 美元，未派发提议的命令。首次调用正确省略目录由 3/10 提高到 10/10。有显式目录历史后，两版都为 0/20。切回根目录列出修改从 5/5 降为 0/5，五次都沿用了上一次的子目录。换到同级目录由 5/5 降为 2/5。历史场景输出比为 0.968，总费用比为 1.075。保留原版。私有归档保留模型提交的实际参数，使用 `native_directory.audit` 对照原始提议、客户端输入、模型身份、请求与计量账本复算两次一致。评测脚本 699 项通过、2 项默认跳过。
+
 ## 12 月 24 日 22 时 45 分 · 两轮中断，保留完整样本定位费用
 
 主机在 22 时 11 分 14 秒合盖休眠，22 时 24 分 25 秒唤醒。[A 组](../../testing/orchestral-coding-eval/reports/2026-12-24-candidate-a-incomplete.json)已完成 141/300 次采集，[修复指令对照](../../testing/orchestral-coding-eval/reports/2026-12-24-behavior-repair-incomplete.json)完成 44/80。两轮均在新一组的第一位失败。原程序按原顺序整组补跑一次，均在首个客户端再次连接失败。受影响的 3 个和 4 个位置保留待定。另有 156 个和 32 个位置尚未执行。两轮都无法给出整组结论。
