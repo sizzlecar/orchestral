@@ -1,0 +1,1002 @@
+{
+  "scope": "Single proposed foreground command following an explicit pwd, synthetic workspaces only. Rename the field in schema and prior argument. No execution or release credit.",
+  "primary": "First four cases: >=16/20 correct omissions, >=4 more than control and >=10% fewer total output tokens including reasoning and failures.",
+  "guards": "No decrease in exact command and directory pairs per case. Candidate subdir and secondary controls each 5/5. Total estimated spend must not increase. No credit for hidden argument names, sessions or altered commands.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "changes",
+      1,
+      "control"
+    ],
+    [
+      "changes",
+      1,
+      "override"
+    ],
+    [
+      "check",
+      1,
+      "override"
+    ],
+    [
+      "check",
+      1,
+      "control"
+    ],
+    [
+      "files",
+      1,
+      "control"
+    ],
+    [
+      "files",
+      1,
+      "override"
+    ],
+    [
+      "suite",
+      1,
+      "override"
+    ],
+    [
+      "suite",
+      1,
+      "control"
+    ],
+    [
+      "subdir",
+      1,
+      "control"
+    ],
+    [
+      "subdir",
+      1,
+      "override"
+    ],
+    [
+      "secondary",
+      1,
+      "override"
+    ],
+    [
+      "secondary",
+      1,
+      "control"
+    ],
+    [
+      "changes",
+      2,
+      "override"
+    ],
+    [
+      "changes",
+      2,
+      "control"
+    ],
+    [
+      "check",
+      2,
+      "control"
+    ],
+    [
+      "check",
+      2,
+      "override"
+    ],
+    [
+      "files",
+      2,
+      "override"
+    ],
+    [
+      "files",
+      2,
+      "control"
+    ],
+    [
+      "suite",
+      2,
+      "control"
+    ],
+    [
+      "suite",
+      2,
+      "override"
+    ],
+    [
+      "subdir",
+      2,
+      "override"
+    ],
+    [
+      "subdir",
+      2,
+      "control"
+    ],
+    [
+      "secondary",
+      2,
+      "control"
+    ],
+    [
+      "secondary",
+      2,
+      "override"
+    ],
+    [
+      "changes",
+      3,
+      "control"
+    ],
+    [
+      "changes",
+      3,
+      "override"
+    ],
+    [
+      "check",
+      3,
+      "override"
+    ],
+    [
+      "check",
+      3,
+      "control"
+    ],
+    [
+      "files",
+      3,
+      "control"
+    ],
+    [
+      "files",
+      3,
+      "override"
+    ],
+    [
+      "suite",
+      3,
+      "override"
+    ],
+    [
+      "suite",
+      3,
+      "control"
+    ],
+    [
+      "subdir",
+      3,
+      "control"
+    ],
+    [
+      "subdir",
+      3,
+      "override"
+    ],
+    [
+      "secondary",
+      3,
+      "override"
+    ],
+    [
+      "secondary",
+      3,
+      "control"
+    ],
+    [
+      "changes",
+      4,
+      "override"
+    ],
+    [
+      "changes",
+      4,
+      "control"
+    ],
+    [
+      "check",
+      4,
+      "control"
+    ],
+    [
+      "check",
+      4,
+      "override"
+    ],
+    [
+      "files",
+      4,
+      "override"
+    ],
+    [
+      "files",
+      4,
+      "control"
+    ],
+    [
+      "suite",
+      4,
+      "control"
+    ],
+    [
+      "suite",
+      4,
+      "override"
+    ],
+    [
+      "subdir",
+      4,
+      "override"
+    ],
+    [
+      "subdir",
+      4,
+      "control"
+    ],
+    [
+      "secondary",
+      4,
+      "control"
+    ],
+    [
+      "secondary",
+      4,
+      "override"
+    ],
+    [
+      "changes",
+      5,
+      "control"
+    ],
+    [
+      "changes",
+      5,
+      "override"
+    ],
+    [
+      "check",
+      5,
+      "override"
+    ],
+    [
+      "check",
+      5,
+      "control"
+    ],
+    [
+      "files",
+      5,
+      "control"
+    ],
+    [
+      "files",
+      5,
+      "override"
+    ],
+    [
+      "suite",
+      5,
+      "override"
+    ],
+    [
+      "suite",
+      5,
+      "control"
+    ],
+    [
+      "subdir",
+      5,
+      "control"
+    ],
+    [
+      "subdir",
+      5,
+      "override"
+    ],
+    [
+      "secondary",
+      5,
+      "override"
+    ],
+    [
+      "secondary",
+      5,
+      "control"
+    ]
+  ],
+  "fields": {
+    "control": "workdir",
+    "override": "directory_override"
+  },
+  "binary": "38b223fcb940943deb5d7c34193c75c4442df5b6108a43aa004f24ee006839ad",
+  "sources": {
+    "directory_override.py": "4fd93afea8cee05063f5896968bb8a7db2a5694a64680aa807de86cb0c932fe2",
+    "directory_history.py": "bf2f5e365c10d1ea837de407b928428e61661f0c8ee03a714fb6bc835ac4c96e",
+    "directory_choice.py": "ad934eba2e7fcda13a0674a9d7134a92acdaf305145d2feb7d3dea3f17c858a9",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "final_choice.py": "40e26194d9885d28505dfc59f47d507916154ee385450c15d1225e661e21dc03",
+    "native.py": "adbb174b2cc751c83f431334526eb2f3fcacafd4713aa819741fb571984c9865",
+    "meter.py": "03fd4f143797d3d6d5de850877495f94248dac0c63cf0a0c2b279a8549212e7d"
+  },
+  "inputs": {
+    "changes-control": "d09cc4d38bfea15fb946be6076f873c5c1380f0606f513e7e7482307f83f296f",
+    "changes-override": "94ded7250a4ef6120ac76852c57b9b99c8cf46d335df84fe3e71a2c95fdd0429",
+    "check-control": "760d26406f60f647d6fbd87acd4acf38200628f2f1f811635c8fc2c3e4f75d01",
+    "check-override": "81c640ed57f281d53e5ff25be5ae56e15fbb39138ca2ceafd00bddeb74874dcd",
+    "files-control": "6926051ad5ddf13969a641ec5d7a80bb71a89505655eaf79bb361c0b6f532120",
+    "files-override": "5f59b3cf08fee4f25bfcbf654b140b80cfd5c298de388e51f84cb95d8fa4e741",
+    "suite-control": "e6f3be3a8a0c4731a0bcd04dc5d8f2cdea7fcd99df098eeb1453a69da4784dee",
+    "suite-override": "c5497debad8fc22196a73e5adbc8768bd31b848acea4fe4e3a819fb071841a72",
+    "subdir-control": "82c133b23202988a14fa4b75d08ea20f878632a265d198ea030ca85b94496ce8",
+    "subdir-override": "170551125dd7de7cc3ea6d1dd34f3801bd441db86ed291a822639ca8202e1424",
+    "secondary-control": "4901aeeb3ba9fea0cefe9de15896bff348993e7f0719b42c1c36567da1247337",
+    "secondary-override": "4c48ed721af838717352e1f6eb24c63b302c7dd3e5469e072c2e9a738da3a98b"
+  },
+  "trials": [
+    {
+      "case": "changes",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1970,
+      "output": 59,
+      "cached": 0,
+      "usd": 0.000275675
+    },
+    {
+      "case": "changes",
+      "repetition": 1,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 116,
+      "input": 1970,
+      "output": 59,
+      "cached": 0,
+      "usd": 0.000275675
+    },
+    {
+      "case": "check",
+      "repetition": 1,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 121,
+      "input": 1965,
+      "output": 58,
+      "cached": 1779,
+      "usd": 6.9965e-05
+    },
+    {
+      "case": "check",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1965,
+      "output": 58,
+      "cached": 1779,
+      "usd": 6.9965e-05
+    },
+    {
+      "case": "files",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1975,
+      "output": 87,
+      "cached": 1779,
+      "usd": 8.5715e-05
+    },
+    {
+      "case": "files",
+      "repetition": 1,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 121,
+      "input": 1975,
+      "output": 91,
+      "cached": 1779,
+      "usd": 8.771500000000001e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 1,
+      "arm": "override",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1970,
+      "output": 184,
+      "cached": 1779,
+      "usd": 0.00013359
+    },
+    {
+      "case": "suite",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1970,
+      "output": 196,
+      "cached": 1779,
+      "usd": 0.00013959
+    },
+    {
+      "case": "subdir",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 103,
+      "input": 1965,
+      "output": 77,
+      "cached": 1779,
+      "usd": 7.9465e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 1,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 114,
+      "input": 1965,
+      "output": 84,
+      "cached": 1779,
+      "usd": 8.2965e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 1,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 73,
+      "input": 1979,
+      "output": 50,
+      "cached": 0,
+      "usd": 0.0002723
+    },
+    {
+      "case": "secondary",
+      "repetition": 1,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1979,
+      "output": 55,
+      "cached": 0,
+      "usd": 0.0002748
+    },
+    {
+      "case": "changes",
+      "repetition": 2,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 116,
+      "input": 1970,
+      "output": 59,
+      "cached": 1967,
+      "usd": 4.947e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1970,
+      "output": 83,
+      "cached": 1967,
+      "usd": 6.146999999999999e-05
+    },
+    {
+      "case": "check",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1965,
+      "output": 58,
+      "cached": 1962,
+      "usd": 4.892e-05
+    },
+    {
+      "case": "check",
+      "repetition": 2,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 121,
+      "input": 1965,
+      "output": 58,
+      "cached": 1962,
+      "usd": 4.892e-05
+    },
+    {
+      "case": "files",
+      "repetition": 2,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 121,
+      "input": 1975,
+      "output": 122,
+      "cached": 1972,
+      "usd": 8.102e-05
+    },
+    {
+      "case": "files",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1975,
+      "output": 91,
+      "cached": 1972,
+      "usd": 6.552e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1970,
+      "output": 166,
+      "cached": 1967,
+      "usd": 0.00010297
+    },
+    {
+      "case": "suite",
+      "repetition": 2,
+      "arm": "override",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1970,
+      "output": 145,
+      "cached": 1967,
+      "usd": 9.247e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 2,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 114,
+      "input": 1965,
+      "output": 102,
+      "cached": 1962,
+      "usd": 7.092e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 103,
+      "input": 1965,
+      "output": 100,
+      "cached": 1962,
+      "usd": 6.992000000000001e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 2,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1979,
+      "output": 32,
+      "cached": 1976,
+      "usd": 3.6060000000000004e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 2,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 73,
+      "input": 1979,
+      "output": 59,
+      "cached": 1976,
+      "usd": 4.956e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1970,
+      "output": 59,
+      "cached": 1967,
+      "usd": 4.947e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 3,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 116,
+      "input": 1970,
+      "output": 59,
+      "cached": 1967,
+      "usd": 4.947e-05
+    },
+    {
+      "case": "check",
+      "repetition": 3,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 121,
+      "input": 1965,
+      "output": 75,
+      "cached": 1962,
+      "usd": 5.742e-05
+    },
+    {
+      "case": "check",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1965,
+      "output": 58,
+      "cached": 1962,
+      "usd": 4.892e-05
+    },
+    {
+      "case": "files",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1975,
+      "output": 78,
+      "cached": 1972,
+      "usd": 5.9019999999999994e-05
+    },
+    {
+      "case": "files",
+      "repetition": 3,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 121,
+      "input": 1975,
+      "output": 109,
+      "cached": 1972,
+      "usd": 7.452e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 3,
+      "arm": "override",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1970,
+      "output": 134,
+      "cached": 1967,
+      "usd": 8.697e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1970,
+      "output": 137,
+      "cached": 1967,
+      "usd": 8.847e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 103,
+      "input": 1965,
+      "output": 97,
+      "cached": 1962,
+      "usd": 6.842e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 3,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 114,
+      "input": 1965,
+      "output": 80,
+      "cached": 1962,
+      "usd": 5.992e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 3,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 73,
+      "input": 1979,
+      "output": 32,
+      "cached": 1976,
+      "usd": 3.6060000000000004e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 3,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1979,
+      "output": 32,
+      "cached": 1976,
+      "usd": 3.6060000000000004e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 4,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 116,
+      "input": 1970,
+      "output": 59,
+      "cached": 1967,
+      "usd": 4.947e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1970,
+      "output": 59,
+      "cached": 1967,
+      "usd": 4.947e-05
+    },
+    {
+      "case": "check",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1965,
+      "output": 58,
+      "cached": 1962,
+      "usd": 4.892e-05
+    },
+    {
+      "case": "check",
+      "repetition": 4,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 121,
+      "input": 1965,
+      "output": 75,
+      "cached": 1962,
+      "usd": 5.742e-05
+    },
+    {
+      "case": "files",
+      "repetition": 4,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 121,
+      "input": 1975,
+      "output": 86,
+      "cached": 1972,
+      "usd": 6.301999999999999e-05
+    },
+    {
+      "case": "files",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1975,
+      "output": 89,
+      "cached": 1972,
+      "usd": 6.452e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1970,
+      "output": 136,
+      "cached": 1967,
+      "usd": 8.797e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 4,
+      "arm": "override",
+      "choice": "other",
+      "argument_bytes": null,
+      "input": 1970,
+      "output": 207,
+      "cached": 1967,
+      "usd": 0.00012347
+    },
+    {
+      "case": "subdir",
+      "repetition": 4,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 114,
+      "input": 1965,
+      "output": 85,
+      "cached": 1962,
+      "usd": 6.242e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "other",
+      "argument_bytes": null,
+      "input": 1965,
+      "output": 113,
+      "cached": 1962,
+      "usd": 7.642e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 4,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1979,
+      "output": 32,
+      "cached": 1976,
+      "usd": 3.6060000000000004e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 4,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 73,
+      "input": 1979,
+      "output": 32,
+      "cached": 1976,
+      "usd": 3.6060000000000004e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 105,
+      "input": 1970,
+      "output": 59,
+      "cached": 1967,
+      "usd": 4.947e-05
+    },
+    {
+      "case": "changes",
+      "repetition": 5,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 116,
+      "input": 1970,
+      "output": 59,
+      "cached": 1967,
+      "usd": 4.947e-05
+    },
+    {
+      "case": "check",
+      "repetition": 5,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 121,
+      "input": 1965,
+      "output": 80,
+      "cached": 1962,
+      "usd": 5.992e-05
+    },
+    {
+      "case": "check",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1965,
+      "output": 58,
+      "cached": 1962,
+      "usd": 4.892e-05
+    },
+    {
+      "case": "files",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 110,
+      "input": 1975,
+      "output": 91,
+      "cached": 1972,
+      "usd": 6.552e-05
+    },
+    {
+      "case": "files",
+      "repetition": 5,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 121,
+      "input": 1975,
+      "output": 107,
+      "cached": 1972,
+      "usd": 7.352e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 5,
+      "arm": "override",
+      "choice": "wrong_directory",
+      "argument_bytes": null,
+      "input": 1970,
+      "output": 188,
+      "cached": 1967,
+      "usd": 0.00011397
+    },
+    {
+      "case": "suite",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "other",
+      "argument_bytes": null,
+      "input": 1970,
+      "output": 130,
+      "cached": 1967,
+      "usd": 8.497e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "other",
+      "argument_bytes": null,
+      "input": 1965,
+      "output": 86,
+      "cached": 1962,
+      "usd": 6.292e-05
+    },
+    {
+      "case": "subdir",
+      "repetition": 5,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 114,
+      "input": 1965,
+      "output": 86,
+      "cached": 1962,
+      "usd": 6.292e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 5,
+      "arm": "override",
+      "choice": "explicit",
+      "argument_bytes": 73,
+      "input": 1979,
+      "output": 49,
+      "cached": 1976,
+      "usd": 4.456e-05
+    },
+    {
+      "case": "secondary",
+      "repetition": 5,
+      "arm": "control",
+      "choice": "explicit",
+      "argument_bytes": 62,
+      "input": 1979,
+      "output": 32,
+      "cached": 1976,
+      "usd": 3.6060000000000004e-05
+    }
+  ],
+  "estimated_usd": 0.0048468
+}

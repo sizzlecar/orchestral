@@ -1,0 +1,80 @@
+{
+  "short_history": {
+    "base": 0,
+    "timing": 20,
+    "total": 20,
+    "met": true
+  },
+  "default_history": {
+    "base": 4,
+    "timing": 10,
+    "total": 10,
+    "met": true
+  },
+  "tty_pair": {
+    "base": 9,
+    "timing": 7,
+    "total": 10,
+    "met": false
+  },
+  "background_pair": {
+    "base": 5,
+    "timing": 10,
+    "total": 10,
+    "met": true
+  },
+  "pipe_pair": {
+    "base": 10,
+    "timing": 10,
+    "total": 10,
+    "met": true
+  },
+  "package": {
+    "base": 0,
+    "timing": 5,
+    "total": 5,
+    "met": true
+  },
+  "terminal": {
+    "base": 5,
+    "timing": 4,
+    "total": 5,
+    "met": false
+  },
+  "daemon": {
+    "base": 2,
+    "timing": 5,
+    "total": 5,
+    "met": true
+  },
+  "consumer": {
+    "base": 5,
+    "timing": 5,
+    "total": 5,
+    "met": true
+  },
+  "go": {
+    "base": 1,
+    "timing": 5,
+    "total": 5,
+    "met": true
+  },
+  "repl": {
+    "base": 5,
+    "timing": 5,
+    "total": 5,
+    "met": true
+  },
+  "preview": {
+    "base": 0,
+    "timing": 3,
+    "total": 5,
+    "met": false
+  },
+  "feeder": {
+    "base": 5,
+    "timing": 5,
+    "total": 5,
+    "met": true
+  }
+}
