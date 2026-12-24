@@ -1,0 +1,47 @@
+{
+  "scope": "A2, before the first dedicated edit batch per attempt. Five-line unique windows in seeded files. No search summaries or expansion of archived results. Cut only implicit Orch file_read pages, holding offsets and later actions fixed, without tail extension. No inference about success or tokens.",
+  "driver": "944fb329da351766b4c7ef888b6a91bb60895bb5431afb207daf97967d89d0ba",
+  "panel": "43cce3f28be9075eacb140880ee324094eb8ac9ac5850835d15cd7e3af9f28e3",
+  "index": "c77605cf3c675306a737b65d560cbc7a22d52c15d8c7a8f0bf849547a702aee8",
+  "arms": {
+    "orch": {
+      "attempts": 100,
+      "with_patch": 99,
+      "read_bytes": 820529,
+      "pages_cut_100": 46,
+      "bytes_cut_100": 126795,
+      "source_lines": 27762,
+      "covered": 99,
+      "covered_100": 85,
+      "lost_positions_100": 24,
+      "covered_200": 97,
+      "lost_positions_200": 2,
+      "covered_240": 97,
+      "lost_positions_240": 2,
+      "covered_300": 99,
+      "lost_positions_300": 0,
+      "shell_sed_bytes": 228916,
+      "pages_cut_200": 14,
+      "bytes_cut_200": 47795,
+      "pages_cut_240": 8,
+      "bytes_cut_240": 36589,
+      "pages_cut_300": 8,
+      "bytes_cut_300": 24493
+    },
+    "pi": {
+      "attempts": 100,
+      "with_patch": 100,
+      "read_bytes": 1008309,
+      "source_lines": 27704,
+      "covered": 99,
+      "shell_sed_bytes": 46073
+    },
+    "opencode": {
+      "attempts": 100,
+      "with_patch": 99,
+      "read_bytes": 1472147,
+      "source_lines": 31563,
+      "covered": 99
+    }
+  }
+}
