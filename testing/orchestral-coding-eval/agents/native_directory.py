@@ -157,8 +157,8 @@ def design(args):
     return plan, prompts, ports[0]
 
 
-def audit(args, root, registered):
-    plan, prompts, _ = design(args)
+def audit(args, root, registered, *, study=design, panel=cases):
+    plan, prompts, _ = study(args)
     if plan != json.loads(registered.read_text()) or plan != json.loads(
         (root / "plan.json").read_text()
     ):
@@ -185,7 +185,7 @@ def audit(args, root, registered):
             or proposal["status"] != row["status"]
             or [c["name"] for c in proposal["output"]] != row["calls"]
             or any(c["type"] != "function_call" for c in proposal["output"])
-            or classify(proposal, cases.BY_NAME[trial["case"]])
+            or classify(proposal, panel.BY_NAME[trial["case"]])
             != (trial["choice"], trial["argument_bytes"])
         ):
             raise ValueError("different invocation")
@@ -195,7 +195,7 @@ def audit(args, root, registered):
         "registration": sha(registered),
         "scope": plan["scope"],
         "report": sha(root / "report.json"),
-        "result": check_study(root, registered, cases.gates, verify),
+        "result": check_study(root, registered, panel.gates, verify),
         "proposals": evidence,
     }
 
@@ -205,7 +205,11 @@ def main():
     ap.add_argument("--candidate", type=Path, required=True)
     ap.add_argument("--relative", action="store_true")
     args = probe.arguments(ap)
-    plan, prompts, port = design(args)
+    execute(args, design, cases)
+
+
+def execute(args, study, panel):
+    plan, prompts, port = study(args)
     order = iter(plan["order"])
 
     def decide(data):
@@ -220,7 +224,7 @@ def main():
             ],
         }
         save(args.output / f"{name}-{rep}-{arm}" / "proposal.json", proposal)
-        return classify(proposal, cases.BY_NAME[name])
+        return classify(proposal, panel.BY_NAME[name])
 
     signal.alarm(plan["wall_seconds"])
     try:
@@ -230,7 +234,7 @@ def main():
     if args.live:
         save(
             args.output / "gates.json",
-            cases.gates(
+            panel.gates(
                 json.loads((args.output / "report.json").read_text())["trials"]
             ),
         )

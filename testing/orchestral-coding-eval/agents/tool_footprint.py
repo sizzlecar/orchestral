@@ -25,7 +25,13 @@ class Capture(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.seen.append(body)
-        response, events = reply(body["model"], 0, [], "OK")
+        index = len(self.server.seen) - 1
+        calls = []
+        if index == 0 and getattr(self.server, "pwd", None) is not None:
+            calls = [
+                ("exec_command", json.dumps({"cmd": "pwd", "workdir": self.server.pwd}))
+            ]
+        response, events = reply(body["model"], index, calls, "OK")
         data = wire(response)
         if body.get("stream"):
             data = (
@@ -44,7 +50,7 @@ class Capture(http.server.BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
-def capture(settings, config, peer, *, additional=False):
+def capture(settings, config, peer, *, additional=False, pwd=False):
     opts = json.loads(settings.read_text())
     tools = {k: Path(v) for k, v in opts["tools"].items()}
     if sha(tools[peer]) != opts["identities"][peer]["sha256"]:
@@ -78,6 +84,11 @@ def capture(settings, config, peer, *, additional=False):
                 raise ValueError("additional workspace capture requires Orch")
             (base / "additional").mkdir()
             cmd.extend(["--add-dir", base / "additional"])
+        if pwd:
+            if peer != "orch" or additional:
+                raise ValueError("pwd replay requires a single Orch workspace")
+            (root / "web").mkdir()
+            server.pwd = str(root / "web")
         if peer != "orch":
             cmd = sandbox(
                 cmd, home, root, port, tools, scratch, config.resolve().parent
@@ -94,7 +105,10 @@ def capture(settings, config, peer, *, additional=False):
         finally:
             server.shutdown()
             t.join()
-        (req,) = server.seen
+        if pwd:
+            _, req = server.seen
+        else:
+            (req,) = server.seen
         content = wire(req).decode().replace(str(root), "/workspace")
         if additional:
             content = content.replace(str(base / "additional"), "/additional")

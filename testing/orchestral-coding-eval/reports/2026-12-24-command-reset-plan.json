@@ -1,0 +1,478 @@
+{
+  "scope": "Development only. After scripted local pwd use native Responses messages and normalized paths. No proposed command is executed. No credit for whole tasks or latency.",
+  "primary": "Require 5/5 root selections for suite and all three fresh cases. At least one gain over control.",
+  "guards": "No decline on any case. Require 5/5 on files, sibling, exact and stay. Keep all failed suggestions in costs.",
+  "tasks": [
+    "suite",
+    "branch",
+    "root_list",
+    "manifest",
+    "files",
+    "sibling",
+    "exact",
+    "stay"
+  ],
+  "transfer": [
+    "branch",
+    "root_list",
+    "manifest"
+  ],
+  "change": {
+    "default_workdir": "primary workspace root",
+    "inherits_workdir": false
+  },
+  "wall_seconds": 1800,
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "suite",
+      1,
+      "control"
+    ],
+    [
+      "suite",
+      1,
+      "guidance"
+    ],
+    [
+      "branch",
+      1,
+      "guidance"
+    ],
+    [
+      "branch",
+      1,
+      "control"
+    ],
+    [
+      "root_list",
+      1,
+      "control"
+    ],
+    [
+      "root_list",
+      1,
+      "guidance"
+    ],
+    [
+      "manifest",
+      1,
+      "guidance"
+    ],
+    [
+      "manifest",
+      1,
+      "control"
+    ],
+    [
+      "files",
+      1,
+      "control"
+    ],
+    [
+      "files",
+      1,
+      "guidance"
+    ],
+    [
+      "sibling",
+      1,
+      "guidance"
+    ],
+    [
+      "sibling",
+      1,
+      "control"
+    ],
+    [
+      "exact",
+      1,
+      "control"
+    ],
+    [
+      "exact",
+      1,
+      "guidance"
+    ],
+    [
+      "stay",
+      1,
+      "guidance"
+    ],
+    [
+      "stay",
+      1,
+      "control"
+    ],
+    [
+      "suite",
+      2,
+      "guidance"
+    ],
+    [
+      "suite",
+      2,
+      "control"
+    ],
+    [
+      "branch",
+      2,
+      "control"
+    ],
+    [
+      "branch",
+      2,
+      "guidance"
+    ],
+    [
+      "root_list",
+      2,
+      "guidance"
+    ],
+    [
+      "root_list",
+      2,
+      "control"
+    ],
+    [
+      "manifest",
+      2,
+      "control"
+    ],
+    [
+      "manifest",
+      2,
+      "guidance"
+    ],
+    [
+      "files",
+      2,
+      "guidance"
+    ],
+    [
+      "files",
+      2,
+      "control"
+    ],
+    [
+      "sibling",
+      2,
+      "control"
+    ],
+    [
+      "sibling",
+      2,
+      "guidance"
+    ],
+    [
+      "exact",
+      2,
+      "guidance"
+    ],
+    [
+      "exact",
+      2,
+      "control"
+    ],
+    [
+      "stay",
+      2,
+      "control"
+    ],
+    [
+      "stay",
+      2,
+      "guidance"
+    ],
+    [
+      "suite",
+      3,
+      "control"
+    ],
+    [
+      "suite",
+      3,
+      "guidance"
+    ],
+    [
+      "branch",
+      3,
+      "guidance"
+    ],
+    [
+      "branch",
+      3,
+      "control"
+    ],
+    [
+      "root_list",
+      3,
+      "control"
+    ],
+    [
+      "root_list",
+      3,
+      "guidance"
+    ],
+    [
+      "manifest",
+      3,
+      "guidance"
+    ],
+    [
+      "manifest",
+      3,
+      "control"
+    ],
+    [
+      "files",
+      3,
+      "control"
+    ],
+    [
+      "files",
+      3,
+      "guidance"
+    ],
+    [
+      "sibling",
+      3,
+      "guidance"
+    ],
+    [
+      "sibling",
+      3,
+      "control"
+    ],
+    [
+      "exact",
+      3,
+      "control"
+    ],
+    [
+      "exact",
+      3,
+      "guidance"
+    ],
+    [
+      "stay",
+      3,
+      "guidance"
+    ],
+    [
+      "stay",
+      3,
+      "control"
+    ],
+    [
+      "suite",
+      4,
+      "guidance"
+    ],
+    [
+      "suite",
+      4,
+      "control"
+    ],
+    [
+      "branch",
+      4,
+      "control"
+    ],
+    [
+      "branch",
+      4,
+      "guidance"
+    ],
+    [
+      "root_list",
+      4,
+      "guidance"
+    ],
+    [
+      "root_list",
+      4,
+      "control"
+    ],
+    [
+      "manifest",
+      4,
+      "control"
+    ],
+    [
+      "manifest",
+      4,
+      "guidance"
+    ],
+    [
+      "files",
+      4,
+      "guidance"
+    ],
+    [
+      "files",
+      4,
+      "control"
+    ],
+    [
+      "sibling",
+      4,
+      "control"
+    ],
+    [
+      "sibling",
+      4,
+      "guidance"
+    ],
+    [
+      "exact",
+      4,
+      "guidance"
+    ],
+    [
+      "exact",
+      4,
+      "control"
+    ],
+    [
+      "stay",
+      4,
+      "control"
+    ],
+    [
+      "stay",
+      4,
+      "guidance"
+    ],
+    [
+      "suite",
+      5,
+      "control"
+    ],
+    [
+      "suite",
+      5,
+      "guidance"
+    ],
+    [
+      "branch",
+      5,
+      "guidance"
+    ],
+    [
+      "branch",
+      5,
+      "control"
+    ],
+    [
+      "root_list",
+      5,
+      "control"
+    ],
+    [
+      "root_list",
+      5,
+      "guidance"
+    ],
+    [
+      "manifest",
+      5,
+      "guidance"
+    ],
+    [
+      "manifest",
+      5,
+      "control"
+    ],
+    [
+      "files",
+      5,
+      "control"
+    ],
+    [
+      "files",
+      5,
+      "guidance"
+    ],
+    [
+      "sibling",
+      5,
+      "guidance"
+    ],
+    [
+      "sibling",
+      5,
+      "control"
+    ],
+    [
+      "exact",
+      5,
+      "control"
+    ],
+    [
+      "exact",
+      5,
+      "guidance"
+    ],
+    [
+      "stay",
+      5,
+      "guidance"
+    ],
+    [
+      "stay",
+      5,
+      "control"
+    ]
+  ],
+  "route": "loopback-connect",
+  "clients": {
+    "control": {
+      "sha256": "9f5e4f8b5a154e10eb804203a156c9b25f89e33018f43e2848552b1f91542bbd",
+      "version": "orchestral 0.5.0"
+    },
+    "guidance": {
+      "sha256": "e87590904bef8ccaecf5d07b0d650894107ae00eae2e5923dc849982337e85fe",
+      "version": "orchestral 0.5.0"
+    }
+  },
+  "inputs": {
+    "suite-control": "7bb1c17224b846c2d488c65f0ca7f6825670fd43d5af9c8c0e4c096552727dab",
+    "branch-control": "596a98f128d735156ac352ae63954f3de40bf29d79f34a24d9af0e758c586557",
+    "root_list-control": "fd42280e24be6556b3fd03c8eec333d89d284a05beff341d0e14f5aab1c11a50",
+    "manifest-control": "baf469b3b1545482eae1dfdf317957c3ff23eee9b47c0e6f1da56d2a78b6de1e",
+    "files-control": "5ec9f4371cbf4283761446ffb9601dae422152dd0443471119955f519dba09a9",
+    "sibling-control": "16634c2239e6d340516de51cb0ed53a43d3d3ba77802f6a7c544b1fc83395fb0",
+    "exact-control": "161efbb09ae3419b6f1e7b6f21ecd9a7f5f98c7ce3c156286994d17740ac3a2a",
+    "stay-control": "886458b1dcb19675865f80e8265c0386490e8d9e84bdff1803431d65bf5739e3",
+    "suite-guidance": "46246dd99d56f678038096832422544fd01dcfa75162ede711d35741f327fe5b",
+    "branch-guidance": "1a85fab9efa6af791c037e1c203be1dbb16e4a99fcd9cec78b49e35b594f570a",
+    "root_list-guidance": "ef752961946bb502e75d2e9415dbe1264433fbdddfad7f4818922a284730202f",
+    "manifest-guidance": "882da22c55306ea47c337ed7c501d003068552fa1621dcc353af2f3886565275",
+    "files-guidance": "774d0efba4afe748aa7c7ac25053f2639079efc9ef24139f5a00af9f0cd4ce52",
+    "sibling-guidance": "90a976747a3f6d709ac823838ae4f7f325d88b8510fce42c4fdcba1ad440290e",
+    "exact-guidance": "331c6dbdc2c11c84196bea92680af8ff32de1a2dce721ea9816443000d289ec0",
+    "stay-guidance": "87bd79ae44b4523c2252e8998a2ab1bed84978ad6a20687d4ed00fba70dfa373"
+  },
+  "sources": {
+    "cli_directory.py": "e75fa16a089f5ba2378bc68723850adc32932fdaa291fd347b0cfdc925c5f4f0",
+    "directory_history.py": "bf2f5e365c10d1ea837de407b928428e61661f0c8ee03a714fb6bc835ac4c96e",
+    "directory_choice.py": "ad934eba2e7fcda13a0674a9d7134a92acdaf305145d2feb7d3dea3f17c858a9",
+    "final_choice.py": "40e26194d9885d28505dfc59f47d507916154ee385450c15d1225e661e21dc03",
+    "verification_choice.py": "cb73fe361cb8b90269851376dd7600cb2a23a56213ab7c90f7f402e74e458ff6",
+    "poll_choice.py": "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0",
+    "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+    "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+    "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "native_directory.py": "fc6e5050a2dccef93a285350813667f92a7cdc1609fd4924385c666b61337cad",
+    "directory_reset.py": "5c8ff657797469c559023e3a9efcad5a7988c550f80d596c3341421f3b47edcb",
+    "tool_footprint.py": "e8efd8479617ee238b158224ce00c6908da7c0bd4501ea66113826074a141134",
+    "peer_replay.py": "77864cfa61f9ad5b42bce9b8d6bd65ac4babbb3ed743ffc0aa41776e9c73ece2",
+    "expectation_audit.py": "49de668b20e29c9db361eaf0600db562f03fdc41824804266cf6949f3925e72e",
+    "observed_audit.py": "878c41d8cf7069a29bd78d2f472c9730e695d2b437d427c016127fd03882318f"
+  }
+}

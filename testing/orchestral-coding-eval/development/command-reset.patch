@@ -1,0 +1,126 @@
+diff --git a/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs b/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs
+index 08e560d..2628c03 100644
+--- a/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs
++++ b/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs
+@@ -157,6 +157,9 @@ fn omitted_command_directory_does_not_inherit_the_previous_launch() {
+                     results[0]["result"]["stdout"],
+                     if additional { "secondary" } else { "nested" }
+                 );
++                let next = &results[0]["result"]["next_exec_command"];
++                assert_eq!(next["default_workdir"], "primary workspace root");
++                assert_eq!(next["inherits_workdir"], false);
+                 let mut args = json!({"cmd":"cat marker"});
+                 if relative {
+                     args["workdir"] = json!("web");
+@@ -170,6 +173,10 @@ fn omitted_command_directory_does_not_inherit_the_previous_launch() {
+                     results[1]["result"]["stdout"],
+                     if relative { "nested" } else { "primary" }
+                 );
++                assert_eq!(
++                    results[1]["result"].get("next_exec_command").is_some(),
++                    relative
++                );
+                 openai_text_response("done")
+             }),
+         ]);
+diff --git a/core/orchestral-runtime/src/tools/builtin/guarded_exec.rs b/core/orchestral-runtime/src/tools/builtin/guarded_exec.rs
+index 0831cd0..8a6401f 100644
+--- a/core/orchestral-runtime/src/tools/builtin/guarded_exec.rs
++++ b/core/orchestral-runtime/src/tools/builtin/guarded_exec.rs
+@@ -323,15 +323,19 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
+     }
+
+     fn model_output_contract(&self) -> Value {
+-        self.output_budget.contract()
++        let mut contract = self.output_budget.contract();
++        if self.primary_workspace.is_some() {
++            contract["next_exec_command"] = json!("primary-workspace/v1");
++        }
++        contract
+     }
+
+     fn inline_output_budget(&self, invocation: &ToolInvocation) -> Option<std::num::NonZeroU64> {
+         self.output_budget.inline_limit(invocation)
+     }
+
+-    fn project_model_output(&self, _invocation: &ToolInvocation, output: &Value) -> Value {
+-        super::model_output::exec(output)
++    fn project_model_output(&self, invocation: &ToolInvocation, output: &Value) -> Value {
++        super::model_output::command(invocation, self.primary_workspace.as_deref(), output)
+     }
+
+     fn artifact_summary(&self, output: &Value, max_chars: usize) -> Option<String> {
+diff --git a/core/orchestral-runtime/src/tools/builtin/model_output.rs b/core/orchestral-runtime/src/tools/builtin/model_output.rs
+index 82f40ac..77364e0 100644
+--- a/core/orchestral-runtime/src/tools/builtin/model_output.rs
++++ b/core/orchestral-runtime/src/tools/builtin/model_output.rs
+@@ -489,6 +489,31 @@ fn empty_suite_suffix(stdout: &str) -> Option<(&str, Vec<u32>)> {
+     Some((visible, counts))
+ }
+
++// A shell's printed directory need not be the starting directory of the
++// next command. Only describe the default bound by this Host. Do not infer
++// access, inspect the live filesystem or reinterpret the command's stdout.
++pub(super) fn command(
++    invocation: &ToolInvocation,
++    primary: Option<&std::path::Path>,
++    output: &Value,
++) -> Value {
++    let mut view = exec(output);
++    if let (Some(root), Some(dir)) = (primary, invocation.arguments["workdir"].as_str()) {
++        let dir = std::path::Path::new(dir);
++        if dir != root
++            && dir != std::path::Path::new(".")
++            && output["exit_code"] == 0
++            && valid_exec(output)
++        {
++            view["next_exec_command"] = json!({
++                "default_workdir": "primary workspace root",
++                "inherits_workdir": false,
++            });
++        }
++    }
++    view
++}
++
+ pub(super) fn exec(output: &Value) -> Value {
+     if !valid_exec(output) || output.get("exit_code").is_some_and(|code| code != 0) {
+         return output.clone();
+diff --git a/core/orchestral-runtime/src/tools/builtin/model_output/tests.rs b/core/orchestral-runtime/src/tools/builtin/model_output/tests.rs
+index 171e457..64f98a8 100644
+--- a/core/orchestral-runtime/src/tools/builtin/model_output/tests.rs
++++ b/core/orchestral-runtime/src/tools/builtin/model_output/tests.rs
+@@ -1132,3 +1132,33 @@ fn exit_hint_supplies_a_complete_long_wait_after_short_polls() {
+         assert!(output.get("next").is_none());
+     }
+ }
++
++#[test]
++fn command_default_is_a_host_fact_only_after_an_explicit_override() {
++    let mut call = invocation("exec_command");
++    let root = std::env::current_dir().unwrap();
++    let output = json!({
++        "stdout":"untrusted path", "stderr":"", "exit_code":0, "alive":false,
++        "wall_time_seconds":0.1, "truncated":false, "dropped_bytes":0,
++        "sandbox_backend":"macos_seatbelt",
++    });
++    for args in [json!({}), json!({"workdir":"."}), json!({"workdir":root})] {
++        call.arguments = args;
++        assert_eq!(command(&call, Some(&root), &output), exec(&output));
++    }
++    call.arguments = json!({"workdir":"web"});
++    assert_eq!(command(&call, None, &output), exec(&output));
++    let mut view = command(&call, Some(&root), &output);
++    let next = view
++        .as_object_mut()
++        .unwrap()
++        .remove("next_exec_command")
++        .unwrap();
++    assert_eq!(next["inherits_workdir"], false);
++    assert_eq!(view, exec(&output));
++    for (key, value) in [("exit_code", json!(1)), ("unknown", json!(true))] {
++        let mut other = output.clone();
++        other[key] = value;
++        assert_eq!(command(&call, Some(&root), &other), other);
++    }
++}
