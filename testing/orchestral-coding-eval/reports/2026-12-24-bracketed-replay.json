@@ -1,0 +1,109 @@
+{
+  "scope": "DN2 first two Orch attempts. Reconstructed patch inputs and independent exact ordered placements, not a task grade or a savings estimate.",
+  "plan": "9a77caa31216c0890fd6e4884856b00f2c68082116a39fee6de069f543870ce7",
+  "driver": "abd22f12541c2022fd2d03440f7716f1ae7e72024bd3ebdbc29059690770fee4",
+  "attempts": [
+    {
+      "attempt": "DN2-1-orch",
+      "checked_reads": 0,
+      "delta": "9797e8b15cf027e38a7f7bfddad3f81d49f55a981884bed9796eccc90e026c1b",
+      "result": "1ab9037b66f3ca0b001379b5f694348fb842104400e1978810e8032625cc8e99",
+      "meter": "32de6fc2db7cea858da67b23fb963031d6bbea60a8c3ea6c0857548ddd503d1c"
+    },
+    {
+      "attempt": "DN2-2-orch",
+      "checked_reads": 1,
+      "delta": "5de71e483cc77fcee81d2a0cfd75f47328bdac4e51cec8291450ee7517623213",
+      "result": "ef25a2cbddd3b4b19198f8dded19f4942764d54c699efd462a440123e1cfbf4c",
+      "meter": "dd3ef4e3365d9f718ff54b7f7dd143af2b255eb59ee7459ac08d9d556d852e60"
+    }
+  ],
+  "new": "da618fa9a1564bb7ee137a99526e3ca27419709cc0a7d1d99a5626fb61ec364e",
+  "old": "2d2a9f2e15997170d3b8cf4d97099c3ffce60673983ac67d2a32b72383b3f182",
+  "batches": [
+    {
+      "attempt": "DN2-1-orch",
+      "step": 17,
+      "patch": "85d767ad29a9b21dbb7b034002b7fe8961856050b4489e3bc8c37ed89249a7df",
+      "inputs": {
+        "plugins/orchestral-model-gemini/src/metadata.rs": "6cf05224c9e79202dc2e0a0dd3d54cd9782f2585124464d78364ae88c41858b4",
+        "plugins/orchestral-model-gemini/src/metadata/tests.rs": "5c09287e55dd0e31b841be0f08cc7e954cd6313749494deb1e08bda2bbee9212"
+      },
+      "expected": {
+        "plugins/orchestral-model-gemini/src/metadata.rs": "4edc13891d5752169680cbdc0d054fcb5ccdcc6e566b30ca9767c47685a53de4",
+        "plugins/orchestral-model-gemini/src/metadata/tests.rs": "c40b12afe8172dae51fc8895386a29d1e7ed0ec1c883390fbeef5452030f741d"
+      }
+    },
+    {
+      "attempt": "DN2-1-orch",
+      "step": 24,
+      "patch": "8eca3aab382232e1a0730ec05c52a17743e023c77edc4b5de893f4019b1f54e3",
+      "inputs": {
+        "core/orchestral-runtime/src/generic_agent/tests.rs": "17f0c6217afe54ffc4f516f569901e708a63f022049068f63d38f225412ed376"
+      },
+      "expected": null
+    },
+    {
+      "attempt": "DN2-2-orch",
+      "step": 11,
+      "patch": "6053e2d506d234b528ab6384aae7b505df6a4d0d575f0ed5921277ba3a575509",
+      "inputs": {
+        "plugins/orchestral-model-gemini/src/lib.rs": "136da7c9c8bd58b53a5d79a4aae0a649d1e46ad83ced6bc613720a76eea9be7a",
+        "plugins/orchestral-model-gemini/src/metadata/tests.rs": "5c09287e55dd0e31b841be0f08cc7e954cd6313749494deb1e08bda2bbee9212"
+      },
+      "expected": null
+    },
+    {
+      "attempt": "DN2-2-orch",
+      "step": 12,
+      "patch": "52b267b4a44152c29b1f423f488071d0e8ed66fbe23852d167d81543277c6370",
+      "inputs": {
+        "plugins/orchestral-model-gemini/src/lib.rs": "136da7c9c8bd58b53a5d79a4aae0a649d1e46ad83ced6bc613720a76eea9be7a",
+        "plugins/orchestral-model-gemini/src/metadata/tests.rs": "5c09287e55dd0e31b841be0f08cc7e954cd6313749494deb1e08bda2bbee9212"
+      },
+      "expected": {
+        "plugins/orchestral-model-gemini/src/lib.rs": "6db5b2c9d8d5c9dfa2d97771863456c74693ca1348a0683e004dfd6a2fbeb142",
+        "plugins/orchestral-model-gemini/src/metadata/tests.rs": "a62211869d6e8333251d090f8463508e4c1e4934be1f50345f7faf9c2c95c25a"
+      }
+    },
+    {
+      "attempt": "DN2-2-orch",
+      "step": 14,
+      "patch": "68406afb1aa072e9df0a0928357d79d8d68305b99b7bd51356ce77ab9a52dc60",
+      "inputs": {
+        "plugins/orchestral-model-gemini/src/metadata/tests.rs": "5c09287e55dd0e31b841be0f08cc7e954cd6313749494deb1e08bda2bbee9212"
+      },
+      "expected": {
+        "plugins/orchestral-model-gemini/src/metadata/tests.rs": "a62211869d6e8333251d090f8463508e4c1e4934be1f50345f7faf9c2c95c25a"
+      }
+    },
+    {
+      "attempt": "DN2-2-orch",
+      "step": 19,
+      "patch": "63de013f2c305deabdfed6b173d21de3c68a70a948ec8188b13d6c09052c212c",
+      "inputs": {
+        "apps/orchestral-cli/src/agent.rs": "061a97124d2c97a294594423ccc1bc74a667024abd29b42ad623dedb3cf1c103",
+        "apps/orchestral-cli/src/agent/tool_output_budget_tests.rs": "b1737ad1d1546b30d414af851b8e160216fd9441a7f5238120ad177a1be625c0"
+      },
+      "expected": null
+    },
+    {
+      "attempt": "DN2-2-orch",
+      "step": 22,
+      "patch": "1303593662d65f969d45ac04c408ee2339098666ebfc4b968e07fb8f76ddd272",
+      "inputs": {
+        "apps/orchestral-cli/src/agent/tool_output_budget_tests.rs": "b1737ad1d1546b30d414af851b8e160216fd9441a7f5238120ad177a1be625c0"
+      },
+      "expected": null
+    },
+    {
+      "attempt": "DN2-2-orch",
+      "step": 24,
+      "patch": "47a6dcf15cff48b9097f6ee7789e2ecc382a5e876c82c577ed73847b989304a1",
+      "inputs": {
+        "plugins/orchestral-model-gemini/src/metadata/tests.rs": "7eadef00ed02ee2bcfe10d3754ddbe2d7871cd150c67e7fcc3df20c4d179d415"
+      },
+      "expected": null
+    }
+  ]
+}

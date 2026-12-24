@@ -1,0 +1,216 @@
+{
+  "scope": "Historical observations only. Include whole turns with matched meter and native records. First refers to the earliest request containing a dedicated edit per turn. An error means at least one edit tool returned an error. Later edit gap counts model requests up to and including the next edit request in that turn. Common turns require a matched dedicated edit on every client for the same task, repetition and turn. Excludes shell edits. No quality, savings or causal claims.",
+  "driver": "1f6fb36442f4196c3d57363546c0e80b4f56629be146d51f52a9afc5a7341b59",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "panel": "43cce3f28be9075eacb140880ee324094eb8ac9ac5850835d15cd7e3af9f28e3",
+  "D": {
+    "total": {
+      "orch": {
+        "turns": 129,
+        "matched": 124,
+        "edit_requests": 428,
+        "with_error": 97,
+        "with_later_edit": 96,
+        "later_edit_gap": 157,
+        "next_edit_all_ok": 75,
+        "turns_with_edits": 84,
+        "first_with_error": 25
+      },
+      "pi": {
+        "turns": 130,
+        "matched": 130,
+        "edit_requests": 385,
+        "with_error": 7,
+        "turns_with_edits": 90,
+        "first_with_error": 2,
+        "with_later_edit": 7,
+        "later_edit_gap": 13,
+        "next_edit_all_ok": 6
+      },
+      "opencode": {
+        "turns": 130,
+        "matched": 130,
+        "edit_requests": 265,
+        "with_error": 13,
+        "turns_with_edits": 90,
+        "first_with_error": 7,
+        "with_later_edit": 12,
+        "later_edit_gap": 21,
+        "next_edit_all_ok": 12
+      }
+    },
+    "tools": {
+      "pi": {
+        "write": {
+          "first_requests": 26,
+          "first_with_error": 0,
+          "calls": 87,
+          "errors": 0
+        },
+        "edit": {
+          "calls": 299,
+          "errors": 7,
+          "first_requests": 64,
+          "first_with_error": 2
+        }
+      },
+      "opencode": {
+        "apply_patch": {
+          "first_requests": 90,
+          "first_with_error": 7,
+          "calls": 265,
+          "errors": 13
+        }
+      },
+      "orch": {
+        "apply_patch": {
+          "first_requests": 72,
+          "first_with_error": 25,
+          "calls": 258,
+          "errors": 89,
+          "error_patch_parent_missing": 10,
+          "first_error_patch_parent_missing": 4,
+          "error_patch_conflict": 12,
+          "error_patch_invalid": 67,
+          "first_error_patch_invalid": 20,
+          "first_error_patch_conflict": 1
+        },
+        "file_edit": {
+          "calls": 155,
+          "errors": 6,
+          "error_file_edit_ambiguous": 4,
+          "first_requests": 7,
+          "first_with_error": 0,
+          "error_file_edit_no_match": 1,
+          "error_input_schema_violation": 1
+        },
+        "file_write": {
+          "calls": 17,
+          "errors": 2,
+          "first_requests": 5,
+          "first_with_error": 0,
+          "error_file_write_precondition_missing": 1,
+          "error_file_write_conflict": 1
+        }
+      }
+    },
+    "excluded": [
+      [
+        "D09",
+        1,
+        "orch",
+        1,
+        "incomplete or inconsistent tool observations"
+      ],
+      [
+        "D09",
+        5,
+        "orch",
+        1,
+        "incomplete or inconsistent tool observations"
+      ],
+      [
+        "D18",
+        2,
+        "orch",
+        1,
+        "incomplete or inconsistent tool observations"
+      ],
+      [
+        "D18",
+        4,
+        "orch",
+        1,
+        "'calls'"
+      ],
+      [
+        "D19",
+        5,
+        "orch",
+        2,
+        "incomplete or inconsistent tool observations"
+      ]
+    ],
+    "first_errors_on_common_edit_turns": {
+      "turns": 84,
+      "pi": 2,
+      "opencode": 5,
+      "orch": 25
+    }
+  },
+  "A2": {
+    "total": {
+      "orch": {
+        "turns": 110,
+        "matched": 110,
+        "edit_requests": 127,
+        "with_error": 1,
+        "turns_with_edits": 99,
+        "first_with_error": 1,
+        "with_later_edit": 1,
+        "later_edit_gap": 1,
+        "next_edit_all_ok": 1
+      },
+      "pi": {
+        "turns": 110,
+        "matched": 110,
+        "edit_requests": 115,
+        "with_error": 0,
+        "turns_with_edits": 100,
+        "first_with_error": 0
+      },
+      "opencode": {
+        "turns": 110,
+        "matched": 110,
+        "edit_requests": 112,
+        "with_error": 1,
+        "turns_with_edits": 99,
+        "first_with_error": 1,
+        "with_later_edit": 1,
+        "later_edit_gap": 1,
+        "next_edit_all_ok": 1
+      }
+    },
+    "tools": {
+      "orch": {
+        "file_edit": {
+          "first_requests": 83,
+          "first_with_error": 1,
+          "calls": 111,
+          "errors": 1,
+          "error_input_schema_violation": 1,
+          "first_error_input_schema_violation": 1
+        },
+        "apply_patch": {
+          "first_requests": 16,
+          "first_with_error": 0,
+          "calls": 16,
+          "errors": 0
+        }
+      },
+      "pi": {
+        "edit": {
+          "first_requests": 100,
+          "first_with_error": 0,
+          "calls": 116,
+          "errors": 0
+        }
+      },
+      "opencode": {
+        "apply_patch": {
+          "first_requests": 99,
+          "first_with_error": 1,
+          "calls": 112,
+          "errors": 1
+        }
+      }
+    },
+    "excluded": [],
+    "first_errors_on_common_edit_turns": {
+      "turns": 98,
+      "orch": 1,
+      "pi": 0,
+      "opencode": 1
+    }
+  }
+}
