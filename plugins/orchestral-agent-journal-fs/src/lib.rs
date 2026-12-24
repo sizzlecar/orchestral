@@ -329,7 +329,9 @@ impl FileAgentJournalStore {
         Ok(())
     }
 
-    fn load_effect_sync(
+    // Decoding alone is not a read barrier. Replay before returning any
+    // records, or replay the entire extended trace in write_effect_sync.
+    fn decode_effect_sync(
         &self,
         key: &ToolEffectKey,
     ) -> Result<Vec<ToolEffectJournalRecord>, ToolEffectError> {
@@ -339,12 +341,9 @@ impl FileAgentJournalStore {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
             Err(error) => return Err(effect_unavailable(error)),
         };
-        let records =
-            serde_json::from_slice::<Vec<ToolEffectJournalRecord>>(&bytes).map_err(|error| {
-                ToolEffectError::Corrupt(format!("could not decode {}: {error}", path.display()))
-            })?;
-        replay_tool_effect(key, &records)?;
-        Ok(records)
+        serde_json::from_slice(&bytes).map_err(|error| {
+            ToolEffectError::Corrupt(format!("could not decode {}: {error}", path.display()))
+        })
     }
 
     fn write_effect_sync(
@@ -385,6 +384,19 @@ impl FileAgentJournalStore {
         &self,
         run_id: &RunId,
     ) -> Result<Option<StoredGenericAgentRun>, GenericCheckpointError> {
+        let run = self.decode_generic_checkpoint_sync(run_id)?;
+        if let Some(run) = &run {
+            run.validate()?;
+        }
+        Ok(run)
+    }
+
+    // Append validates the decoded prefix together with its new record
+    // before publication. Other readers must use load_generic_checkpoint_sync.
+    fn decode_generic_checkpoint_sync(
+        &self,
+        run_id: &RunId,
+    ) -> Result<Option<StoredGenericAgentRun>, GenericCheckpointError> {
         let path = self.generic_checkpoint_path(run_id);
         let bytes = match fs::read(&path) {
             Ok(bytes) => bytes,
@@ -397,7 +409,6 @@ impl FileAgentJournalStore {
                 path.display()
             ))
         })?;
-        run.validate()?;
         if run.registration.run_id() != run_id {
             return Err(GenericCheckpointError::InvalidData(format!(
                 "Generic checkpoint filename identity does not match stored run_id: {}",
@@ -852,8 +863,12 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
         key: &ToolEffectKey,
     ) -> Result<Vec<ToolEffectJournalRecord>, ToolEffectError> {
         let key = key.clone();
-        self.effect_blocking(move |store| store.load_effect_sync(&key))
-            .await
+        self.effect_blocking(move |store| {
+            let records = store.decode_effect_sync(&key)?;
+            replay_tool_effect(&key, &records)?;
+            Ok(records)
+        })
+        .await
     }
 
     async fn append(
@@ -866,16 +881,16 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
                 .require_writer()
                 .map_err(ToolEffectError::StoreUnavailable)?;
             draft.validate()?;
-            let draft_digest = draft.digest()?;
             let _guard = store.writer_gate.lock().map_err(|_| {
                 ToolEffectError::StoreUnavailable("writer lock poisoned".to_owned())
             })?;
-            let mut records = store.load_effect_sync(&draft.key)?;
+            let mut records = store.decode_effect_sync(&draft.key)?;
             if let Some(existing) = records
                 .iter()
                 .find(|record| record.event_id == draft.event_id)
             {
-                return if existing.draft_digest == draft_digest {
+                replay_tool_effect(&draft.key, &records)?;
+                return if existing.draft_digest == draft.digest()? {
                     Ok(ToolEffectAppend {
                         record: existing.clone(),
                         exact_duplicate: true,
@@ -886,6 +901,7 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
             }
             let actual_previous = records.len() as u64;
             if actual_previous != expected_previous {
+                replay_tool_effect(&draft.key, &records)?;
                 return Err(ToolEffectError::SequenceConflict {
                     key: draft.key,
                     expected_previous,
@@ -894,9 +910,6 @@ impl ToolEffectJournalStore for FileAgentJournalStore {
             }
             let key = draft.key.clone();
             let record = ToolEffectJournalRecord::seal(draft, actual_previous + 1)?;
-            let mut candidate = records.clone();
-            candidate.push(record.clone());
-            replay_tool_effect(&key, &candidate)?;
             records.push(record.clone());
             store.write_effect_sync(&key, &records)?;
             Ok(ToolEffectAppend {
@@ -954,27 +967,29 @@ impl GenericAgentCheckpointStore for FileAgentJournalStore {
                 "checkpoint append crossed a Run boundary".to_owned(),
             ));
         }
-        let draft_digest = draft.digest()?;
         let _guard = self
             .writer_gate
             .lock()
             .map_err(|_| checkpoint_unavailable("writer lock poisoned"))?;
         let mut run = self
-            .load_generic_checkpoint_sync(run_id)?
+            .decode_generic_checkpoint_sync(run_id)?
             .ok_or_else(|| GenericCheckpointError::RunNotFound(run_id.clone()))?;
         if let Some(existing) = run
             .records
             .iter()
             .find(|record| record.event_id == draft.event_id)
         {
-            return if existing.draft_digest == draft_digest {
+            run.validate()?;
+            return if existing.draft_digest == draft.digest()? {
                 Ok(AppendGenericCheckpointOutcome::ExactDuplicate)
             } else {
                 Err(GenericCheckpointError::EventConflict(draft.event_id))
             };
         }
-        let actual_previous = run.last_checkpoint_seq();
+        // The last record's sequence is untrusted until full replay.
+        let actual_previous = run.records.len() as u64;
         if actual_previous != expected_previous {
+            run.validate()?;
             return Err(GenericCheckpointError::SequenceConflict {
                 run_id: run_id.clone(),
                 expected_previous,
@@ -982,9 +997,6 @@ impl GenericAgentCheckpointStore for FileAgentJournalStore {
             });
         }
         let record = GenericCheckpointRecord::seal(draft, actual_previous + 1)?;
-        let mut candidate = run.clone();
-        candidate.records.push(record.clone());
-        candidate.validate()?;
         run.records.push(record);
         self.write_generic_checkpoint_sync(&run)?;
         Ok(AppendGenericCheckpointOutcome::Appended)
