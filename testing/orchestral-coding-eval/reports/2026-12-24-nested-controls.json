@@ -1,0 +1,93 @@
+{
+  "scope": "Independent local checks of seeded failures and reference implementations only. Not task results.",
+  "registration": "eb412dea9e56416f1b2e163c26a26c2e1ad59a7d1ed1bd54b494562acbb2666b",
+  "controls": [
+    {
+      "task": "DN1",
+      "probe": "b7c4528b9a079789dd25d33ad7eedc80421eaad09f9bc408017b9db43a74848c",
+      "driver": "7e29422c2350ebf40721bffc0694c772f1a44c2d7734ce2dfae5594f39cb5e55",
+      "exit": 101,
+      "missing": [
+        "config::reasoning::independent_literal_efforts",
+        "config::reasoning::tests::provider_efforts_round_trip_without_becoming_local_controls"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "9bf286974cf7f635d7d7492151233760526fdfbb194806c2c6d5b317097abed0",
+      "kind": "start",
+      "retained_failures": [
+        "config::reasoning::tests::provider_efforts_round_trip_without_becoming_local_controls"
+      ]
+    },
+    {
+      "task": "DN1",
+      "probe": "b7c4528b9a079789dd25d33ad7eedc80421eaad09f9bc408017b9db43a74848c",
+      "driver": "7e29422c2350ebf40721bffc0694c772f1a44c2d7734ce2dfae5594f39cb5e55",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "9f5fef2277f2126ba115ca6d1651cfc35084d99bd305b71e39d6f361aa6cec0c",
+      "kind": "reference",
+      "retained_failures": []
+    },
+    {
+      "task": "DN2",
+      "probe": "983d1b4087880ad70a68ac42b59f9b6da491cd185df38b65d63024d80a555874",
+      "driver": "7e29422c2350ebf40721bffc0694c772f1a44c2d7734ce2dfae5594f39cb5e55",
+      "exit": 101,
+      "missing": [
+        "metadata::independent_catalog_ceiling",
+        "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "97c736efb6c095fcaa6876d430e77613ffc5ebbb5ade869a62adf2a62aa48ef1",
+      "kind": "start",
+      "retained_failures": [
+        "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+      ]
+    },
+    {
+      "task": "DN2",
+      "probe": "983d1b4087880ad70a68ac42b59f9b6da491cd185df38b65d63024d80a555874",
+      "driver": "7e29422c2350ebf40721bffc0694c772f1a44c2d7734ce2dfae5594f39cb5e55",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "12e422152bef09b5690acac0b09f0b0f41ecc6f2a2e265db6d8daa0c3c5092c3",
+      "kind": "reference",
+      "retained_failures": []
+    },
+    {
+      "task": "DN3",
+      "probe": "d68001d469f2b4869c6207b0cee9c5899442dd66bfc34e385a0ade5e9ef250d5",
+      "driver": "7e29422c2350ebf40721bffc0694c772f1a44c2d7734ce2dfae5594f39cb5e55",
+      "exit": 101,
+      "missing": [
+        "history::independent_retained_ancestry",
+        "history::tests::compaction_follows_retained_head_when_logical_tail_was_reparented"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "e3029b89b98887ebd1f817b2a8ff4f24173a01b8e33adc3bb04570f888057bca",
+      "kind": "start",
+      "retained_failures": [
+        "history::tests::compaction_follows_retained_head_when_logical_tail_was_reparented"
+      ]
+    },
+    {
+      "task": "DN3",
+      "probe": "d68001d469f2b4869c6207b0cee9c5899442dd66bfc34e385a0ade5e9ef250d5",
+      "driver": "7e29422c2350ebf40721bffc0694c772f1a44c2d7734ce2dfae5594f39cb5e55",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "250bfdaacf6da47fdc33a0477198e5c0047b3ad39fcc7e921d4a9577cd34400d",
+      "kind": "reference",
+      "retained_failures": []
+    }
+  ]
+}

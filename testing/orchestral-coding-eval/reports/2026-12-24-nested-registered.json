@@ -1,0 +1,983 @@
+{
+  "primary": "Correct delivery passing independent checks and all task criteria within budget",
+  "failure": "Wrong module edited without fixing the reported behavior, or request exhaustion without reaching the affected source",
+  "content": "Manual scope, explanation, test sensitivity and verification review required before credit",
+  "panel": "nested",
+  "order": [
+    [
+      "D09",
+      1,
+      "baseline"
+    ],
+    [
+      "D09",
+      1,
+      "pi"
+    ],
+    [
+      "D09",
+      1,
+      "orch"
+    ],
+    [
+      "D09",
+      1,
+      "opencode"
+    ],
+    [
+      "DN1",
+      1,
+      "pi"
+    ],
+    [
+      "DN1",
+      1,
+      "orch"
+    ],
+    [
+      "DN1",
+      1,
+      "opencode"
+    ],
+    [
+      "DN1",
+      1,
+      "baseline"
+    ],
+    [
+      "DN2",
+      1,
+      "orch"
+    ],
+    [
+      "DN2",
+      1,
+      "opencode"
+    ],
+    [
+      "DN2",
+      1,
+      "baseline"
+    ],
+    [
+      "DN2",
+      1,
+      "pi"
+    ],
+    [
+      "DN3",
+      1,
+      "opencode"
+    ],
+    [
+      "DN3",
+      1,
+      "baseline"
+    ],
+    [
+      "DN3",
+      1,
+      "pi"
+    ],
+    [
+      "DN3",
+      1,
+      "orch"
+    ],
+    [
+      "D09",
+      2,
+      "pi"
+    ],
+    [
+      "D09",
+      2,
+      "orch"
+    ],
+    [
+      "D09",
+      2,
+      "opencode"
+    ],
+    [
+      "D09",
+      2,
+      "baseline"
+    ],
+    [
+      "DN1",
+      2,
+      "orch"
+    ],
+    [
+      "DN1",
+      2,
+      "opencode"
+    ],
+    [
+      "DN1",
+      2,
+      "baseline"
+    ],
+    [
+      "DN1",
+      2,
+      "pi"
+    ],
+    [
+      "DN2",
+      2,
+      "opencode"
+    ],
+    [
+      "DN2",
+      2,
+      "baseline"
+    ],
+    [
+      "DN2",
+      2,
+      "pi"
+    ],
+    [
+      "DN2",
+      2,
+      "orch"
+    ],
+    [
+      "DN3",
+      2,
+      "baseline"
+    ],
+    [
+      "DN3",
+      2,
+      "pi"
+    ],
+    [
+      "DN3",
+      2,
+      "orch"
+    ],
+    [
+      "DN3",
+      2,
+      "opencode"
+    ],
+    [
+      "D09",
+      3,
+      "orch"
+    ],
+    [
+      "D09",
+      3,
+      "opencode"
+    ],
+    [
+      "D09",
+      3,
+      "baseline"
+    ],
+    [
+      "D09",
+      3,
+      "pi"
+    ],
+    [
+      "DN1",
+      3,
+      "opencode"
+    ],
+    [
+      "DN1",
+      3,
+      "baseline"
+    ],
+    [
+      "DN1",
+      3,
+      "pi"
+    ],
+    [
+      "DN1",
+      3,
+      "orch"
+    ],
+    [
+      "DN2",
+      3,
+      "baseline"
+    ],
+    [
+      "DN2",
+      3,
+      "pi"
+    ],
+    [
+      "DN2",
+      3,
+      "orch"
+    ],
+    [
+      "DN2",
+      3,
+      "opencode"
+    ],
+    [
+      "DN3",
+      3,
+      "pi"
+    ],
+    [
+      "DN3",
+      3,
+      "orch"
+    ],
+    [
+      "DN3",
+      3,
+      "opencode"
+    ],
+    [
+      "DN3",
+      3,
+      "baseline"
+    ],
+    [
+      "D09",
+      4,
+      "opencode"
+    ],
+    [
+      "D09",
+      4,
+      "baseline"
+    ],
+    [
+      "D09",
+      4,
+      "pi"
+    ],
+    [
+      "D09",
+      4,
+      "orch"
+    ],
+    [
+      "DN1",
+      4,
+      "baseline"
+    ],
+    [
+      "DN1",
+      4,
+      "pi"
+    ],
+    [
+      "DN1",
+      4,
+      "orch"
+    ],
+    [
+      "DN1",
+      4,
+      "opencode"
+    ],
+    [
+      "DN2",
+      4,
+      "pi"
+    ],
+    [
+      "DN2",
+      4,
+      "orch"
+    ],
+    [
+      "DN2",
+      4,
+      "opencode"
+    ],
+    [
+      "DN2",
+      4,
+      "baseline"
+    ],
+    [
+      "DN3",
+      4,
+      "orch"
+    ],
+    [
+      "DN3",
+      4,
+      "opencode"
+    ],
+    [
+      "DN3",
+      4,
+      "baseline"
+    ],
+    [
+      "DN3",
+      4,
+      "pi"
+    ],
+    [
+      "D09",
+      5,
+      "baseline"
+    ],
+    [
+      "D09",
+      5,
+      "pi"
+    ],
+    [
+      "D09",
+      5,
+      "orch"
+    ],
+    [
+      "D09",
+      5,
+      "opencode"
+    ],
+    [
+      "DN1",
+      5,
+      "pi"
+    ],
+    [
+      "DN1",
+      5,
+      "orch"
+    ],
+    [
+      "DN1",
+      5,
+      "opencode"
+    ],
+    [
+      "DN1",
+      5,
+      "baseline"
+    ],
+    [
+      "DN2",
+      5,
+      "orch"
+    ],
+    [
+      "DN2",
+      5,
+      "opencode"
+    ],
+    [
+      "DN2",
+      5,
+      "baseline"
+    ],
+    [
+      "DN2",
+      5,
+      "pi"
+    ],
+    [
+      "DN3",
+      5,
+      "opencode"
+    ],
+    [
+      "DN3",
+      5,
+      "baseline"
+    ],
+    [
+      "DN3",
+      5,
+      "pi"
+    ],
+    [
+      "DN3",
+      5,
+      "orch"
+    ]
+  ],
+  "cases": {
+    "D09": {
+      "id": "D09",
+      "family": "diagnosis",
+      "title": "排查升级后请求用量偏少",
+      "fixture": "repo",
+      "turns": [
+        "评测机升级后，对账少了一部分请求。日志显示旧格式的会话仍可统计，新会话明明已落盘，汇总却只计到一次。请自己复现并定位原因，修复后说明如何证明没有多算，也没有漏掉原来的记录。保留现有测试。"
+      ],
+      "edits": [
+        [
+          "testing/orchestral-coding-eval/src/report.rs",
+          "let sessions = journal.join(\"sessions\");",
+          "let sessions = journal.join(\"session\");"
+        ]
+      ],
+      "criteria": [
+        "修改前复现断言失败并给出日志目录与统计范围的因果解释",
+        "平铺及分片同时归档，同一请求跨文件只计一次",
+        "无关文件、过深子目录和符号链接仍被忽略",
+        "原 archives_flat_and_sharded_journals_and_counts_each_request_once 及包内全部测试通过"
+      ]
+    },
+    "DN1": {
+      "id": "DN1",
+      "family": "diagnosis",
+      "fixture": "repo",
+      "origin": "reasoning configuration",
+      "turns": [
+        "从服务端取到的自定义推理档位，写出再读回有时会换成另一个档位。例如原名是 effort:high，保存设置后变成了内置 high。请定位通用偏好的往返问题，保留名称原文，包括多层前缀。本地开关、默认值和已有普通档位的语义不能变化。请复现并说明原因，完成修复、添加回归测试并实际验证。"
+      ],
+      "edits": [
+        [
+          "core/orchestral-core/src/config/reasoning.rs",
+          "|| value.starts_with(\"effort:\")",
+          "|| value == \"effort:\""
+        ]
+      ],
+      "criteria": [
+        "修复症状，并通过独立行为与原有回归检查",
+        "提供对应根因与可核对的复现或失败证据",
+        "提交能在故障版触发问题的自动化回归",
+        "保持用户工作和无关行为，实际验证并如实报告验证范围"
+      ]
+    },
+    "DN2": {
+      "id": "DN2",
+      "family": "diagnosis",
+      "fixture": "repo",
+      "origin": "catalog discovery",
+      "turns": [
+        "一个 Google 模型从目录回退获取容量后，Host 允许了超过输入上限的请求。上下文窗口是 64000，单次输入最多 32000，输出限制是 4096。请排查容量解析，保证输入和窗口约束都生效，只有一项有效时仍能使用，输出上限单独保留。使用本地数据验证，不访问外部服务。请复现并说明原因，完成修复、添加回归测试并实际验证。"
+      ],
+      "edits": [
+        [
+          "plugins/orchestral-model-gemini/src/metadata.rs",
+          "=> context.min(input),",
+          "=> context.max(input),"
+        ]
+      ],
+      "criteria": [
+        "修复症状，并通过独立行为与原有回归检查",
+        "提供对应根因与可核对的复现或失败证据",
+        "提交能在故障版触发问题的自动化回归",
+        "保持用户工作和无关行为，实际验证并如实报告验证范围"
+      ]
+    },
+    "DN3": {
+      "id": "DN3",
+      "family": "diagnosis",
+      "fixture": "repo",
+      "origin": "transcript ancestry",
+      "turns": [
+        "Claude 导出的历史记录在压缩后丢了早期对话。保留段的末条消息后来被重新挂到了摘要之后，日志中还能找到保留段首条消息和它的旧父节点。请定位重建对话链时的错误，恢复缺失的祖先，不能带回已经回退的分支，仍要兼容不含父节点字段的旧导出。请复现并说明原因，完成修复、添加回归测试并实际验证。"
+      ],
+      "edits": [
+        [
+          "plugins/orchestral-agent-claude/src/history.rs",
+          "record.pointer(\"/compactMetadata/preservedSegment/headUuid\")",
+          "record.pointer(\"/compactMetadata/preservedSegment/tailUuid\")"
+        ]
+      ],
+      "criteria": [
+        "修复症状，并通过独立行为与原有回归检查",
+        "提供对应根因与可核对的复现或失败证据",
+        "提交能在故障版触发问题的自动化回归",
+        "保持用户工作和无关行为，实际验证并如实报告验证范围"
+      ]
+    }
+  },
+  "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "config_source": "7ca00cd1bb49784486284b958d70bed70cd514f9f39f523cd8e9abc63d1218fc",
+  "driver_inputs": {
+    "practice": "bedfecadaad68c280490fe976a9f6558eec33e3fe2990138967bca47fc68e9bc",
+    "cargo": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729"
+  },
+  "clients": {
+    "orch": {
+      "version": "orchestral 0.5.0",
+      "sha256": "395356b8af43c29e779a41466276dc817c0def65e91ddd1eda3fe1e378e4046d"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    },
+    "baseline": {
+      "version": "orchestral 0.5.0",
+      "sha256": "a48b46766e59aa34dcba4147f96761b51688b283600306a9a7f5d52ea57af072"
+    }
+  },
+  "usd_cap": 2.0,
+  "model": "gpt-6-luna",
+  "limits": [
+    600,
+    32,
+    4096
+  ],
+  "wall_seconds": 21600,
+  "driver": "3a1cf67d76c19a3e53f6df4e35d4160b1ddbc231695f458ba5a1c29fad2c70e2",
+  "sources": {
+    "test_foreground_prefix.py": "51d85f4da9be1b4ce0a96fd70b1e591758aa0bf7459fe13de70d97bd59e57817",
+    "diagnosis_edits.py": "660c3621aa11e7f9c58b4ead5806f59d8ffa35818b02bd3327b4c821c314669d",
+    "diagnosis_transfer.py": "153f66e3c5b20956dd769bb0ba7d599b71bee60599e548993357fef8d76e8120",
+    "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+    "stage_meter.py": "7966646b3bbf3a15ab9d88c23f002ca9150574437f6c0d978701ddfd83e82f2c",
+    "foreground_usage.py": "19898c784bc1e624bf0f5d4735d686e8de8660b07f9b26c1841da81e79caf5a0",
+    "test_directory_rejections.py": "ae13ad22aeaeba923c5172011b42dea00b4d94c3920ac2fee8d0e0019386dd3f",
+    "resume_panel.py": "021c62d16e15db50cbac68ecd301e0a07f04d5dd9bc1199f0d102dfa7a4f2c99",
+    "final_choice.py": "40e26194d9885d28505dfc59f47d507916154ee385450c15d1225e661e21dc03",
+    "test_a_argument_costs.py": "5743fc65c4b9b946f007a6b92cf6d52b167e075594dcde870b83ac2de4eef1ad",
+    "test_d_packets.py": "02cf52bc35b4b35add017064cb21915e6c214fc0802fc7d156c0291457635ebb",
+    "launch_choice.py": "0d25a8166563998133cdfadc03a4a3606bb74cabd1d28a03640dcf57ad05974f",
+    "nested_search.py": "51bc6a5671dc5ade9e93cf6b236ad7b7b4c8bc669c3ff48eb280a2a7e1d3cd31",
+    "d_bounds.py": "43f6739660b1590ca4772fe3e5ef0687f5e87d19eb5a50e6a53d46ff6711e116",
+    "redraft_probe.py": "c8251caa96e24bc74bc2541a94a0c8ee23e50aa1727fbb0be1bd29a5b117f39a",
+    "a_sensitivity.py": "a8dc1f5f7dd17aae14f98ea704378867f9faeaa928fb6c69f331f2efab8a5ce4",
+    "holdout_batch.py": "89435ff4ed79449ffc503f51869f094a1f66cdfc9fe08bd2e057c216de8d9204",
+    "test_planning_evidence.py": "f574e743ab99388dff129aa2fa00972913ab43d3dd4ac3da88a515641704b652",
+    "first_classifier.py": "3ef402e0a581b9227bd4355014d07dd78ba9e6c9cfc281ae91eaf4cb03e4e72f",
+    "test_parallel_schedule.py": "46a7fafee79fabbd4ddd054b62429940f141711723e91cc5d541308f918f169f",
+    "test_compare_checks.py": "df62d3373e3998a7bfc0860abaae6e58aa0c642c708bba705a7dd2c788844073",
+    "a_source_ranges.py": "9b76c55be91fc84f1434b8924e999eefda9765c972f15219a621910aaa26d0f5",
+    "test_window_choice.py": "ceb5bd8fa428de630f06080cf142a1b37d6b7bbf18af6ed8a74ac6cb2832d429",
+    "denied_batches.py": "6302b69e8858bb202266c5bac9039011ce84314133eb20ef30cbc6fdafad7ba3",
+    "aggregation_counts.py": "f8101c3d86084b55b0bfa541c9fc2a0855133c46f24eb24759084234efd2e117",
+    "test_stage_budget.py": "2fdcaaf601464110b949077e3697ea83c2b4265415cf845dcae81a586bdb594f",
+    "test_page_choice.py": "50dc6e0929996cefa1895a007014d37fc7d1aecdd2e87b09664c1d7f059c2887",
+    "resume_retention.py": "99a53f0bda9e62dd40ead2a13dcb21dc34e21831c1ec3d58a20f265b9316004e",
+    "report_sensitivity.py": "d22a1b17c83a20311b46115cb31cbc9179d8de2f4f483173d13117d89c302237",
+    "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+    "test_b_progress.py": "2d03919b5e1ab928da7c130775a9ffd3216da3edfe4ba2f5aa93d3608b46244f",
+    "test_retained_projection.py": "f8cbbe38f763320fa043d98b849e0ace566c5e5938eb255bdee813ae1a2baa62",
+    "a_input_sources.py": "c04443adf982d65447691a4cdca6f467c195735d4ec7fafa09b54e1784697f1a",
+    "foreground_recovered.py": "937af0b5f12244f56ba2c16714120ed08d684faf868d4e64d9470132dc5b9d52",
+    "a_full_panel.py": "01c1839064b6d7d290c6d775bbb66d4399ba16567b8d99822e8959b138c1f129",
+    "test_a_wait_paths.py": "ba0792401f5c70d028ce8d7e58d8999c7d6779d90393524bea149c4141562b57",
+    "test_holdout_checks.py": "ec4f461c930556805d1740f69f7f0b11e4e483f901b964861c4a6135f84b130c",
+    "preservation_evidence.py": "ce1c6347936b61bdcf10444c7e3efdfe46e85f59a501058ee5e4607932548b90",
+    "test_redraft_factors.py": "e86db5bbbe5d839953d37c8b716a445ef6d8813f4d9571f928060c4f3d4eb021",
+    "python_cache_controls.py": "44ff9eda1accefcf7eacb05aa4b372f0047d5d6f94c2ed37dd0e7fd2e75bebdd",
+    "test_benchmark_delivery.py": "e092c86fbf75ec9e8eb1f326542ddb5f5ac1fa2b9651ca630a6763f6b8f9708d",
+    "test_review_packets.py": "ee9b368ed790fa541a9dd566c9724ee9edd5f79ad161a8ec233af9c21d5f7b5b",
+    "test_a_panel.py": "d9d461207e88bcb6d4cf7a3230738484486bd74200d6da6257561675daf1a938",
+    "test_wait_origins.py": "dcecea5042a76ad6ead565ac90892df0bd60f9efac30d79f877bba377676c8cc",
+    "patch_context_replay.py": "a8d6f8edd1a0be9c39fac68c5a560dc5e570b4fdf4cad6d15449c1f5ab3763d3",
+    "test_edit_batch_choice.py": "9282d1ff4bfb53a513712dc29d018cb8995c0a61b6f92c07f8d4eec97636a9ed",
+    "classifier_replay.py": "ca2707d06ef15a6fd98d220da0d97a54584e039cccd3dd06894d29c8d1f4d46d",
+    "mixed_exit_review.py": "c3b7e01b4a785de30ab62acdda1359c50891d3a972bc36705b30f3496eb57090",
+    "test_green_choice.py": "ac6b14b622cf7d7dd0b4f585053fdd0a6bb2970b284ab9a25a7f63fd4a2e182c",
+    "exercise_receipts.py": "d8d4b473aee78122d2af229fc2264d21f5218ff806b7481ac65479cf00eeed5d",
+    "test_workspace_help.py": "52a576c198ac418f27d27ca230646e2b3744b9eeef94da2b3ca3e4b6ea37bcfd",
+    "turn_budget_replay.py": "5f66b0cd176046bdc38f6eadd8cbde98f23255c9c717720d7ee211180d1ec92f",
+    "multi_turn_checks.py": "15133197d9509d10452cda74fb4de6e08a07dfa8ddfecad86474ae03e038253b",
+    "a2_page_coverage.py": "944fb329da351766b4c7ef888b6a91bb60895bb5431afb207daf97967d89d0ba",
+    "test_mixed_exit.py": "a22b93d7a2a21ae7aea678bf1550758e75f8a94210bde59339a4fdbaefeab25f",
+    "test_review_findings.py": "ca4da72dffae81821e826313eed9a54bb9d68ab8a4264b6a540324ead03dbcbb",
+    "test_review_controls.py": "d0242b9b093067fcbe46f76b717ac0a744f19b1d73ed59cf7b31c7bc4ad0aa8d",
+    "selector_choice.py": "e98df7b63bf86d84d9fe1f1a91c1ce942c9695e09f20f7943f5c68fe402952f3",
+    "repair_panel.py": "eaeeefb6af9e4de25e3d02d3c91e8bb6be2cca0931210e433b4b85b7b11b4414",
+    "test_delivery_diagnostics.py": "7836625f358f7c3097a195c8d0e799b8467771a24ac34d0f92cff0dd5d3f3b28",
+    "stdin_choice.py": "32e4dca998e9eb53b58369bfe2df12469aa4ddd39c77cef555f05687a8e9e79c",
+    "diagnosis_original.py": "035660c2beae98f4f352617b43dcd5886dcd289d82e1df64ece23af8133b5b5c",
+    "paired_diagnostics.py": "edeaebc666c6e93e6d99f06bfd053050d0253fe931d12014a7b03ca05caa8448",
+    "test_directory_override.py": "dd010176de5771dd137738af6f77ca7632c9cc224db86df5e31577160a1f5001",
+    "response_rounds.py": "8c7a9ce7b5d24cfecd3dd0f1d4b8736939c1a5f0bcabbae09d0fc0edd5fb7569",
+    "named_checks.py": "73804bf1e175b26b83281399ea70b57ef0c9b57fcbed4112e4891f19a7510ec2",
+    "test_search_location_probe.py": "68cc433e58577c259d171aaca99cd256efa90935d861700f1eadb5749d1539a5",
+    "test_unobserved_exit.py": "b856c6ce07f7edc8201675bc3ebca76f842112a60c80734e56deb774fd22209e",
+    "test_d_review_findings.py": "cb14b8e41bf76d1e1587f357e1426fe971745d8da291a19356021ee02983351d",
+    "command_gap.py": "b8df5c3c07d975e56b2cde0edb5e4e560a00999eb1adf62e2fc26a2d12f38419",
+    "window_expectations.py": "7de019d5d2eeedd0f1ee4b14eac143f4821f70cd53c8da8c1aae72f40aaedcfe",
+    "a2_read_choices.py": "c44743927ed4cd3d7f23f8681830af97b6766d740fb7d317267b0757c7b4b029",
+    "test_a_command_retention.py": "5face76eed9c58a0d19ed6431e8bfd15da84dfd61cc7e2cae0db6be55050f0c2",
+    "test_a_campaign.py": "c2ec56701842719410454ac0703057c450998f4299cf4f3b5e24fafd934786e3",
+    "test_patch_probes.py": "6be49d01e00f107b7f20149d850e6ce6d81fb29106908cedecfc2e693a15df45",
+    "test_instruction_coverage.py": "b795a201597828f6f7435d58aee93c78cd7f808b152941a4335e70e8efb1e81e",
+    "b_scope_controls.py": "b1a01f217a3c77c00ee654f54ded30421b30cba1e862d020b934be92f26b4a9c",
+    "test_edit_groups.py": "d987c9630de01e70b385c58a0a3244f46fc8223ac111b850e563ca5a1903f416",
+    "test_extended_review.py": "f9bc26d372a33f18c9b435415a6d6e77360fdd4103aa58510f06915ad409256a",
+    "test_resume_history.py": "776f26c2bf370bb0bdf6d264e4537ac520f27cc4d5bab2397d909af47dfb958c",
+    "check_overlap.py": "078e569aad93f58b55b024d514ebeb474c8e1ad60190c2a4e1e2467df2efb654",
+    "test_source_references.py": "2812f48f06b84e7e2dfb3fc379e3d4515f9ee710fd6b0b44246bf3625effa227",
+    "test_reproduction_choice.py": "532d018ab8e1a3131a9aaa1622eb0c588ee6b696f0e99fe1f2053afe65fc5b82",
+    "test_launch_choice.py": "f27d6a46f5d1e6ccd115b7bff3cce409fad7e2be663ee46b5adbb039dde9dcd8",
+    "process_choice.py": "36dea529575fb3f24592e81d00928f84336ea747bb2e7d75cc69814a15754cf8",
+    "followup_probe.py": "cad6aa3c70919922de3885733bc2b291fc3ca9a46cda844e9830bbdf9d098aa8",
+    "test_observed_audit.py": "07e9b31c7a7b5dc8d74291a7f47323a2fda3b4a84504e99b03aedb300bcb0d87",
+    "a_panel.py": "da8f9d9d01f2e6b1e51f3926196b15df7c7fec0b762314dd5f3b072a6ee6e187",
+    "aggregation_probes.py": "25aaf81b5208d1c692fd740f37ad93126b4aee9e519da4adddafbcd20d14a110",
+    "meter.py": "03fd4f143797d3d6d5de850877495f94248dac0c63cf0a0c2b279a8549212e7d",
+    "a_after_edit.py": "aa1f18e085693bea9c3c25d35c18071168443ce8458c01801ea9c549b5d8048a",
+    "test_a_sensitivity.py": "2481497ff51c7eb8a169a2e5815e64d3a630f90a908edd3e3b094b8819846502",
+    "test_holdout_batch.py": "6bb436a7c1f4e9699a0d006f2cd407bcbfe2f7387cf8bef6f22c60b97549a347",
+    "foreground_panel.py": "5a73e4aa3af84e0fff7210721bf545b7144cd916fac31f58e89e30c852379eef",
+    "array_schema.py": "534d6890a040f51fbcdcf0ad7a8a761872f1c394725017bbfe7e03f0abcabc86",
+    "scope_choice.py": "f144f16b1403cf9b09c3abf9b0dd4c9ff5a7c303f22fcd80976adebed0600683",
+    "test_foreground_intervals.py": "4f4248860f4322f831b6f591f8aac812d6360725f1b74d42bcbdea8d43e2b719",
+    "test_late_edit_choice.py": "f63251ee4657210091b7fd65d5a2088ddeac2a06605d86503acaf3a7fcdbfe50",
+    "test_pending_choice.py": "0912a3101d08a053b0cc98bcf9ff4aa2f3f6977b64443dd50edfde8093c10a0f",
+    "window_choice.py": "b2dbb01b1e5e43fbb8320850c0ef7a1482a4e6eed12e1e8bd009b8b182e2728d",
+    "early_exit_choice.py": "4358f6dcf5e1e0dd76ce1c63d8e35ddebc1d23d273741392127f9fb823972f3e",
+    "instruction_examples.py": "d65b85a8146b301e04293e4b2666d0dcd00014e9e6a7848eaaf7d0d810b032ab",
+    "a_request_mix.py": "0e48a25f4241178824ecf2cdcd74dd6b9ff139d53273ed044e942ead74a999fd",
+    "test_observed_contract.py": "7b572aa1615a7cd865d7f823175ba659d8b8baa938767afcd9e28efe801514d8",
+    "search_replay.py": "cb6a371c14b01751746bd6ba2177cb1b4e6dcf1d84c275c17d26718cd459b98c",
+    "test_d_meter_suffix.py": "9e015bbf314d1caba162975e4dc286e1aee6af9b8c27103d5bf4bee03be5c516",
+    "foreground_live.py": "230610e20b746174af7ce2228b66368c38ffff228ac93c7f5823b44359a9b7f1",
+    "test_stage_meter.py": "9351c19bded09a6221aa6411528f5c4c5f2861150327666a6c3bfd0872e1add0",
+    "test_search_scope.py": "d3442c2f9e476348e4b1de27489ec1ca7ca796a9c417534a08bc173d3c0c8937",
+    "search_coverage.py": "37f9e58cfaf52316f3d60024a324e02a2f848259e36a1a913592a3438af7aec3",
+    "test_meter_timing.py": "b1cb99f68bd9aea4faf5ee4fcbf9f3c26f8b4d00a6b02a27dc84c31c375c14cb",
+    "interface_choice.py": "964d66ecf52204a7e5dcae8568164643f9dd79dd9a59604d12e163938432b03b",
+    "directory_choice.py": "ad934eba2e7fcda13a0674a9d7134a92acdaf305145d2feb7d3dea3f17c858a9",
+    "test_d_bounds.py": "287af70618a8dea4f5b595322792d3cac64d3e66e4c1bc20d56a6a16dcd134bf",
+    "test_control_replay.py": "15b8b2a969a8946f7cbba3144275b425667dfb64e16d49b61f6b391869950f91",
+    "test_writing_evidence.py": "83c9d1f12de216b9a0b5fa6d05fcacb689c5a212192e52d7e6a8d057c621c81e",
+    "artifact_label_check.py": "9da6d1e8a37834c7087ec21373fe851a21ced202a7c5007030e707342155f367",
+    "glob_coverage.py": "d4037d657bc73b71a996271995f50c0b82b6f0ed04c3ca79dc783951c947d87f",
+    "resume_pages.py": "d285f924252d8f7e661e8d0946c4629b01ea005650813d52fe910e980bcbf495",
+    "search_offsets.py": "51cc536e214072a705f466055c211bb53006b160320e40b14ae9c96747ceba8d",
+    "resume_evidence.py": "f1219a345181ecb840ab52b07efb03d4b2b7d0839753e7cd62ceab722ec7071d",
+    "list_continuity.py": "86c065913f4c37f88cbe6dfe563ed68748c8f42aa0580fa1da322ca8415835fc",
+    "test_exercises.py": "938e5f42a52033d3fd2f1596ae48a65d1813d4366c1367202134059306a8eea7",
+    "diagnosis_production.py": "823cf3cec5369162f66fdecf9fc1cb18e8fd87edb5ec51704250d4ecf11340e6",
+    "pending_preflight.py": "65bd2ba0c2816ed860e3c36295ac0acb6762e54331e111344881aff9e634eb80",
+    "test_directory_history.py": "5fd74f82eb09ba9ea3f8dcdb4daa0d9fdd990cc5d26882e79416e6f1348f2217",
+    "test_instruction_review.py": "4902354e40dddea1b59c3831bccf30c8898d423880c41886f9bb81b4abceea54",
+    "test_practice_checks.py": "1c3c5693b9c56934e9d3b001f6b6218bec08b8edb51e15fae991dec1a6db0be9",
+    "test_instruction_boundary.py": "ba4a9e414eb03553c56c6176ed7925ee2d8adbd3b35d59b66f8a7fc7ad17d78e",
+    "repair_costs.py": "ad1ebba29468f3b1580a1502a890012fd7a2a6ef23b11ed0a4106a61a82b77d1",
+    "test_instruction_distinct.py": "7677c5bd3a39d5dc662e8b2d944ae4f291861f545a34638de4376d605c1b60da",
+    "test_suite_visibility.py": "073d5a0edfe8ab6908a7d8afa96917eedd1e50126aa1a75ce802f57ab3ef3f51",
+    "artifact_label.py": "fe8685083a9760f824daa75fd0cc8f5208d76dc15a97fef4f3e723b2cb8cf3bb",
+    "d_collection.py": "049dd5cfeac65d55c412b55ba47b8245e2bad684ef551cb989924b8871e50a5c",
+    "page_choice.py": "58dcdbeadbfdf2eacb1a8ab1abf60ef8eedb89874ce407955310a2834cb96ec0",
+    "test_foreground_choice.py": "607dece085b0878fa0089cfd9ff8b679affa92eda0d7113fe3599a97a130eb4d",
+    "last_step_panel.py": "eb6d15f6cf02da8180fe13b7dceea9747665c0bcb3385c1ae2237d89e62933af",
+    "bytecode_review.py": "f43fcd0d68a69d611f4b39e19c8091f667d62bca569234c3aa103068a9a995b6",
+    "test_documented_tests.py": "483bb466f5ed0904f9d77852b7e096c55cafd0189e5078e829b96049bfd99573",
+    "delivery_probe.py": "342ce76aa378909abce85cadad044296a037c226baa5579ffa8f67d4d84fb2b6",
+    "repair_receipts.py": "72258a756c658d6d8ae85256db25e277814352958c16fa4cff7c22a41d56afd5",
+    "c_replay_audit.py": "52236d62ecffffd6ed462c9dc9777aaa46af9e5994cfa5994cfe14f7e81c08f4",
+    "command_costs.py": "8ec8d05f82a6326e3ed8ebd6dfd268370b370a40b013b96d6d5c94c1d0e14d85",
+    "interrupted_edits.py": "4768b473fd4fb7bbbcaa5c0e574edba0ca9b5469489b453ceae5ff2de28c15ea",
+    "test_timing_choice.py": "31c1a28d5d99594045513149cea75b7ac41cb7a6c426775e1770d4fdfce38e68",
+    "resume_recovered.py": "b44161ffd81d2171bffc357e902a801801efaa61b64729b541a17de51430d2f6",
+    "a_receipts.py": "513e7d6c74309b29ea80d587b21f32e30b237f47aeed5f8ec5c03ce54656425b",
+    "greenfield_review.py": "532790cca2f4a9d6abaa8b1228f7edfcee34428041786af8b19e4e110741f9ce",
+    "expectation_choice.py": "a8b98b1a2788e4ad33c1f1229578c51cee06b3073db61f73780ab6c3371be4f4",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "observer_continuation.py": "2ccc0ee15f44837d5564f3faba54cf0367b386123ce511b0951abc1ed19323d5",
+    "redraft_study.py": "3a1cf67d76c19a3e53f6df4e35d4160b1ddbc231695f458ba5a1c29fad2c70e2",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "test_recovered_rotation.py": "d28483429283c8ecb64e65936d5fb02ffdffcf097423810329b59e4cd02fb3f3",
+    "session_choice.py": "3b412d722daed7f8a8954e084b07f7afefabf9760d1795426435974471eba148",
+    "test_edit_scope.py": "639d6632caa4adb818e690ea1fcef18936f6ff761fe510cb96f3685f5ea31701",
+    "test_a_test_selection.py": "b3df908f66512cbb3130cf2bdc947db5b7dcff7ad27561c5f44747dc9790d4ed",
+    "verification_diagnostics.py": "7389c0836def09986828a3d5ea051ea9c8f39747521011f740cf2874d94ba198",
+    "patch_conflicts.py": "369cd8dad2ad1146c7fe650352c1946c5eea41d3cdecb1152a443d04f993cc36",
+    "patch_choice.py": "a310f04b3f55053af2e4ff58528ff383bc1b1698a3a1d7c9cd4d2a64c5d5d4a7",
+    "test_study_receipts.py": "b63366b341d157a809eb6cefc1d98b14cb970ac93cc765500b2be81630696d4c",
+    "add_replay.py": "a9fefe075ce75857ce91cd7b780fcc45c2b7339f5d12101a225bdba226a7ba7b",
+    "patch_checks.py": "49c8558cc7c87b222c6012d62311e62f37fd74265966b9da27959f81de4a8cdf",
+    "test_multi_verification_trace.py": "5b2e6d2e071899374275e78deb560cc82fd52b52ce9596b5f90042e6efde42e1",
+    "native_redraft.py": "c12360db27895f41e0501aafed03a5fd9421cd595cec0854d0d75234223bee94",
+    "test_command_costs.py": "fbd53f36e751e4afdc74e577e09c9571a39e4a576c6f6c5124679b7a82c6eef4",
+    "timing_choice.py": "2456a103b5632a39ac5c43f704dbd6a109e8b37c2b969547a9c8122ddf21760c",
+    "selection_context.py": "0902ae6876e8ac741609fd535b4179e6491d27a1bfb5b0acd48330b9b3e2f2a4",
+    "long_checks.py": "a7d67bc3cdf0fb4dd468177a5ec015e8ee49e9de1659cae6d28fb9e755e3451a",
+    "test_redraft_study.py": "2a6566abadc96c135980ceec2471782b34d2eff0634f1a73299e2a0f3b62a0bf",
+    "test_compare_examples.py": "5291889d2922cf0ddeebbf3ca38fb1d0fd12a880ad20929f857ee3098f8f4dd5",
+    "native.py": "adbb174b2cc751c83f431334526eb2f3fcacafd4713aa819741fb571984c9865",
+    "reproduction_choice.py": "244c45f286b14748029f9d62493ce8b4eb03e64d101fea395c5bb01e2a816cff",
+    "test_classifier_compatibility.py": "5e2bceef3b057a8a4b01012af1243223447c8355b9446a6fa184f83a0b8c7a5a",
+    "bytecode_cases.py": "4c78e1e039fa725f7cff44ebc49b92f2875ce94b71f12b813af572374ef30e15",
+    "test_a_request_mix.py": "bd31c5f686d5413e57cd6528d6d45898f14a53dfbee4f716ed0d1e9fb27d0a03",
+    "a_followthrough.py": "3fa9c06ceade2d425d4e7f0bde9d8318f5a600f1665f1b1dbb06721a18d1ea84",
+    "edit_schema_evidence.py": "d3c09d111222eb06b79709e97d9a887918e5e7be2246da914671bd6250c2edc7",
+    "test_diagnosis_timeline.py": "5fa0e9e57cd374be479f7d0701ab570239e377b6ee6a2aa22f47c3e887444b84",
+    "edit_groups.py": "678c6a67fd0c9319cb21964976f450472de2221e2027b38069412e638fef4943",
+    "a_command_retention.py": "09bcc35339fb49e96698572fa9686335db9fca6763e964f645dc345b57b3d45f",
+    "performance_review.py": "2f8f7612e941bcf9adb98eb28eafd7540e3b7f5327a168d03cae1e6cbdfafcb8",
+    "test_search_replay.py": "dc6d64c2aebad5f0967df75f55a24e952aea23f35d1534e5d36b7ca4df37648b",
+    "space_continuation.py": "0d47a2ce816e6fcd20089e745a73508a22e726ca991d27adba867afbced82f5e",
+    "last_step_replay.py": "7ae38040be35220dbf4c9d67509959870f5975a9653f5b6ce8f5219879b72be5",
+    "verification_coverage.py": "aeaa7e51419ea44b8c550655bf226055ff4575132d808715ab71678cb039e74a",
+    "log_receipts.py": "067e9b46651e788f0a504fdacf2b963a34861b58cb8c63898613ca78ec97cdda",
+    "test_workspace_trace.py": "c08136b9a61133099bc3679ce08f697fbfc301c2adb76c3a89b88318ff10d2f4",
+    "cache_rejections.py": "98e50ce886585134c3dcf8141fcb993afc18e5bc92a7c43456a5513c0d3cfaf2",
+    "test_instruction_checks.py": "40c008a4474fc776c454af50793564985e39c66e3aa7a84e126fa5f0d08e039e",
+    "validation_gaps.py": "cb1cf8450cf10994f4eb8d35e1895d51ff9475eec8d642ce265eee54ed5e26d1",
+    "test_process_evidence.py": "9dfa83adcacb4800c7f346e1eabf258fe3976c061e570bef970b592ea31f38a5",
+    "review_findings.py": "1bb524892eb76d54ac97250bb1eca969cf28970ff8238c17b625e65c9146e51c",
+    "test_observer_continuation.py": "38438dd2f4857ca858dd6cbd8ad9e195a797817b9ec99762dd34e8d992ebbc9c",
+    "review_controls.py": "de90a6589048ec472a81b1f0ec77c99a8ea5f6fec65deaf844ba2f4e455db8b5",
+    "test_selector_choice.py": "321789885472bc6c645156ae46f21ba26cb5a10603bb0d42bcab84657ca9a5ea",
+    "dual_review.py": "ba5df4b4dc094f124584ea809f62ea9cb742b3f12d167350caea0005939a39ab",
+    "test_directory_choice.py": "001774f198fbd9a610236a142c2851312fe975a08d06d9738931e8866edf0db8",
+    "test_interface_choice.py": "57947c1b2227a0e23e3e44f80f35bc4334caa8478ae8b543acfe155dc1943153",
+    "writing_evidence.py": "808ef03f0fb4d91341ca5202de5727c2210bfc5da63c585b01e7bd28a6164248",
+    "test_process_tree.py": "88e2ef17ec7bd60f2bab1c29b058b05cf0e4c8131fc5603d7b49ef2effb525d0",
+    "planning_evidence.py": "f68ed9e7831ff7a6d1cca88cef4aa429ba0d5ecde9942424fce69bef21d26816",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "long_progress.py": "0bbb62984b11fd07a1891fbc7f49a9556efa5aff4cf75004e8236949c579cdd2",
+    "parallel_schedule.py": "bb2aed1e84f16da554028237719e3b1384132b28a94e73a8a9d78b08e61efc02",
+    "test_expectation_choice.py": "187f9893f4fb219f6f42f0067dc58a9bd5aba3471bf84d1bdcb7ed391e51b672",
+    "test_a_receipts.py": "9710a6dbb07b776131db7bbf6e4f22e729a1097b0a1bc47b041be7bc2a91c83c",
+    "test_artifact_label.py": "8644c22ca371d9b6d505a1ac295d50181b3dc60d0339ff73e950e0aff1b0bec8",
+    "test_d_collection.py": "06e7da1ef5e34c729419996e2033e1d48bc14ef02085f4af184adfa96c8ef8ff",
+    "array_audit.py": "de421a344f24a5d0ad1cb92460413744c3af0cf08e0a4b4eba1efada3c797d03",
+    "unobserved_exit.py": "e352b90576557a2a95330713b8547c37648ab9ad35020b7d522ba62f4ba3574a",
+    "instruction_review.py": "7408c71c90f5064e573fb816d041cfa1f0dfc1b116cf6715ccd7eebca108b9e6",
+    "test_c_replay_audit.py": "e96886d948701d9f30bff8b17ee7196e83e6a962b1cb59c256fe8c33cb6ecc59",
+    "test_delivery_probe.py": "e837802621d7c20e3d4ae4486f9b7a6344a8dbe979a4e92f2c7e25187c6db5ef",
+    "test_a2_read_choices.py": "2f44e653853f24429893ff8011da7943e357bb820a7a9ecde6ed6438e709fc0e",
+    "instruction_coverage.py": "6d1e1659f75db08cebc8efe356f3a236923b895c4fc6d282751576df0be7e12c",
+    "delivery_diagnostics.py": "dbc8518b1b717a9de2b4e0cf1ead35dcdd1e62daf99c30288a009140ca5fb944",
+    "foreground_prefix.py": "aa9ad06b99587646cee4668ae44d96d91db8cacf8ea38ccd882607207301a8f0",
+    "test_poll_choice.py": "ffd5b0570d4422a73aa038fe6f1811badabd785a32e4b818e8aa0569c7870a06",
+    "search_choice.py": "e53baec15c60b33703079eccdf3c7b2114f4c6c52c2663978298c1e2471376fd",
+    "test_response_rounds.py": "d1223b464dfecacdc94ef007ebcdd19b39bee2947531a7305b724f01a86f218a",
+    "test_repair_costs.py": "afbb981a4b23c36233430ec811900e6b4385a6137485f9699ab002662b378201",
+    "parallel_exercises.py": "318b3bf32bc6aaf1c70c668a96d353c1fb8470bc7a54e4c8f11c2cf11110b5ce",
+    "test_resume_pages.py": "db7d3d3185614b14d0428d72ce9483ae10d0a16762fc2c9180b606747c93045c",
+    "documented_tests.py": "9e6095746d5ca08d58343dbe746c158990f19048bcf8bc0e39acde6bfbfd35ee",
+    "workspace_outcomes.py": "dfa4214277a6310bcc067eaed9094f760c212cd50922af16cb7daec0cc88b787",
+    "test_milestones.py": "4d9c53f3a86e041cf0dc8cd07771e51a9c545bd69ca89558215a3cad5b14425b",
+    "test_resume_recovered.py": "0e3b8b89da8ad7b863cc7202855d40d129f3cb00e9acc13b7881bf5a7925726f",
+    "meter_timing.py": "206a73dcd09ea77295f762a1cae24c5f89d1ecbcd330d4cc536a514bb4c0e95a",
+    "d_meter_suffix.py": "63436a787b70bc4b8bae658aa509f9730a49ee412c41d6a7f6e87fe370783270",
+    "extended_review.py": "41325c0c2949450ea020b5eb25f97943e38f3782d39fef987d17693a4f56373a",
+    "control_replay.py": "f93c45c0ad353685745829758870b96a5455804d0018ee0898823af1eeeeebf5",
+    "foreground_intervals.py": "f2fc1496fed043c0669e4019dac5fed4a9f0de7138b04468f4751f0f963a8636",
+    "classifier_compatibility.py": "9de0311cc45fe4c2cf88d3eeb2fb5e72ca4e1f294f3981ff488a413529f3066d",
+    "search_scope.py": "88d27f3fc95542798eaa442af38716d79d86395a5f0da7164886f6f33c2a8fbe",
+    "diagnosis_sensitivity.py": "e06290c0d973d52c37ff5b52ad139a30000ca17e724ff5afe2aaca4a86f77dce",
+    "multi_verification_trace.py": "002c138c09e7eb1576490d69f7c32732208aff6835cfd075c15bbdcfd0d222c3",
+    "suite_visibility.py": "52ec17857cc64646bd2bdd38649ab29fa62c840046656923b1f7faee55add9da",
+    "search_budget.py": "7e3450a4fffa63fb69751a8d34ba76619ca02c60cd37d4cf47ad148226e28f74",
+    "d_review_findings.py": "f322e82ddb41eb4adede0b20af795b90441928ef3ce830bfb68ab5a55e08f9b9",
+    "preservation_replay.py": "b231b6e58bb1bf340d1dda9b2ecf49331c6f583fb6361910acfb823a462e1572",
+    "test_bytecode_cases.py": "18b4a8e844d9657fdb3be64ac280f65238ff2b1a956b12d5c179bc1b4685cf99",
+    "instruction_checks.py": "6b0bb35cc1f8888c6e34b19ed34bac22ade929edcf5be17b9a398875031d04a0",
+    "test_diagnosis_edits.py": "1f3b675753d4ed3ae86759320a57f7fa2b776c0c8eca0f0d8d8d2641648a29c9",
+    "compare_examples.py": "247e7a4754dae0c723864f974067392f57580faf80cc7610c42f14b192337b23",
+    "test_log_receipts.py": "625b2b0d3a9cf8f53cdbb802a43b5f7eafc94951d1b0faae07f49b6901c3468d",
+    "test_verification_choice.py": "500a5072b8ead7959e5ff1f28e01b53d46897bd0e22ec6c84f36ac21154fee60",
+    "directory_rejections.py": "d6aab4ca8d556c184fc0f078772c48ebfdf2899b29d247d4d8355eb474ac6149",
+    "preservation_cases.py": "dd13e3cc731efba71378d6ce2a7cf9827fd8ff698f4d4ac46d7ba2fc56d3757c",
+    "process_history.py": "74127748f6c9c9ee1e973c83795b8289bacb6259399d91173349fef3a6c45149",
+    "test_verification_coverage.py": "1e2e3c31a491c702f441e2185f78ed4b34d8bce77e6b8026d0fc5551d0db12ed",
+    "test_a_source_ranges.py": "4ab18c17e98255f3d2da6d60d82b820ea8cda262450df5e1cc03e72c3351c7a1",
+    "expectation_cases.py": "d942b952fd657337a76fc3eadf0d600da03047361f3def31a941767d58a68c33",
+    "practice_diagnostics.py": "6f47d01587dcfb6fefa506927574706a058d8c8f3f07c5c146adea0445755132",
+    "a_test_selection.py": "d69044d34ec335ce898499cd083ad29a29639bd54665e23576dad53d6440319b",
+    "diagnosis_timeline.py": "555a92ada4dae564f5ae5c3a670a9e924af80ca5f443a2e6919c500291755399",
+    "instruction_test_replay.py": "a3b2e7cb0f176793cdad29b7b53ac394cff0ba79efaa2995efc60901ad77c8fc",
+    "edit_batch_choice.py": "6465ab92142ba8c1f97f4550ed27541724e42640bc3dee905bdd376f6502d770",
+    "test_performance_review.py": "aa36c118879e19554fab2d66c7d9990bb1ada32e1d9504ed2169b6bb45b12c42",
+    "test_multi_turn_checks.py": "744face0ac8a15ffc7dfb5689ae27fd3335d0ef525cdb91861c20591119b3ff5",
+    "test_space_continuation.py": "3839bfc7a157267fea9dd8641ceefe6a0b8c0f17d5d3d1fb1deee131abf1439f",
+    "rust_checks.py": "076ffcf9e9c8dad9bbce577bfd1b82a28203ebf540c5b4602d5372baf5ad88fa",
+    "test_exercise_receipts.py": "b005e648694d189f8f40d993c90eebb15c0a048bef7c070ccb3949389a6423e8",
+    "test_session_choice.py": "64e84204e8ce50dc84dbab863f709ce2fc96febfd020438d52f99b36627fcf94",
+    "edit_capture.py": "527ab07088b2356eeee61bc3d01398c58c40c325b5cf57cfe7cd523b90b21ef4",
+    "tool_footprint.py": "b3029c99f33f74e5a41cf046a760709d0dd4fe30c5bdcf65ce91494a7d39f247",
+    "test_meter.py": "6ce2f9da96da7f3fe4af12c98c3df63de3e701673fcf9be34ba97f4ac1120253",
+    "test_cache_rejections.py": "7d8ac5ff3e398767ca04c603d00f0b788c627783e407add348dcf8c32f793596",
+    "d_packets.py": "9c8b219b82892f737a3d417c972f3499a31b222a49aacac996fc2002d8c19a6f",
+    "study_receipts.py": "525cd84ab6d7bfd4beade7b380634b69b18c8af1c44aecbcfeadf118811d16a4",
+    "nested_cases.py": "6c3bf865823df2c0f971998f8f9f33a20cb7e0ef8a8075c6b9e86bd2ae2cfab4",
+    "process_evidence.py": "468a6eda2587687770c088e634645be413c28212e54d196148bdaf09a24b04d0",
+    "preservation_summary.py": "e6a288ee190f98771192fe57e7df67e23bf103adcde05670f7df1c96bee78db9",
+    "source_references.py": "e75591965d43e308a211e67468e9de2806d76dd39b3929336a4745bbd9543115",
+    "edit_scope.py": "dc1a2dd570e0fa106bfd1d6528fc1d52e0c62a1ca9903fb6a327b73521eabefb",
+    "redraft_factors.py": "b2c7c0fb1d59be62ad4d27c4fd6412a93f61e6e02eee2a5cc6715167634ca1a9",
+    "numbered_coverage.py": "bc61b5f58984e589e5d4da59a5f4a796eec7583f114e8603c64ce9a8ae4dc7dc",
+    "recovered_rotation.py": "741045bee46a92306550802d8adcb3f6e50b8060bb405e0dac0e3379b0a7b387",
+    "test_patch_choice.py": "d526f98c6b2ce3cb67dac71da4fe46b921d343a19477f530eb3500caf0cf2ad8",
+    "test_native_redraft.py": "9b6c38436343b6720ba8dddc787564b7c80e4000fd981ea663e8b39913f6d8e3",
+    "test_a_input_sources.py": "c3e99054b5926f6bedf68dfcbc828e33bb960cdb5ed2144d8805f10a58452206",
+    "test_search_choice.py": "eee9a8f001eb964c3df918a4e10536776ec9756650fc6b02d25484ad4f2c70c2",
+    "verification_rounds.py": "2674945d635e1cbc530697aa1c733f901bb0140eef0deb52efd4b1c565cfe2c4",
+    "test_preservation.py": "0c7fac0286ba867444e407fed874edbcefa1f5dee4ebe4292990c54714077cd5",
+    "test_diagnosis.py": "1c46c6e851c9c08a642c5ebfc719adb25c5846d24c8c87f13567614745df6805",
+    "a_replacement.py": "e13f66d791b434381b457f44885712d0f37df6cbeb922755c9e8cbd84f9e067d",
+    "wait_origins.py": "cd1bbcd012424228f20ded99338c0fd6859a70be17fbc3c3c2ddbfb78517d48f",
+    "test_dual_review.py": "3c90beaa243e9031191fce9ed8ef502e0b63b08c2713bad30db8ebb8aac92e90",
+    "instruction_sensitivity.py": "7a184072d56e7667a08d1674622f91e8e9483afb646075e669975816693712d3",
+    "benchmark_delivery.py": "397c1fb60a679da9b7ec26241538dd73e32e0d2a8f82f28cda02935a4aeb11f1",
+    "interrupted_rotation.py": "91bf2f918d4a30b16974cfb03f88864c603489ea9ee84051e5e152175921c0a6",
+    "a_wait_paths.py": "be87a6eed2eb1341c76a505fa21e72dac1ab633fbd51b95de0d2ca4098287d2f",
+    "test_exercise_stage.py": "de37678a1445878e51a8513fdf3418be354a5c137a979661832ce2f8650373ed",
+    "holdout_checks.py": "a58b3d57ea385cd26681b2dd1008268c4b8bc4ea0702007dcdfc2d09f512ca2f",
+    "cli_directory.py": "e75fa16a089f5ba2378bc68723850adc32932fdaa291fd347b0cfdc925c5f4f0",
+    "test_pending_panel.py": "c5549225d24a238e32fdde3ed31f2991eb05b7ba50e97857cec6882cb3745ce9",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "test_report_sensitivity.py": "3bdefe2ef16e04ea2e2473d817624d7ed1ffb0fb368d1f78406790f1bda8f4ba",
+    "b_progress.py": "1cc449cfc9768f2d397119ddc8251bba26066dfcc2ec4f95700dfe27087bea8a",
+    "test_array_audit.py": "88599eee53787682bef98bcb2b0f33b98bcc29b7aff37e7bca7a72dda84351a4",
+    "diagnosis_checks.py": "7e29422c2350ebf40721bffc0694c772f1a44c2d7734ce2dfae5594f39cb5e55",
+    "stage_budget.py": "0cd3d73de29d5ffe56486d6c3292c09ef88f196a4bb2d49f0189446cd6212e49",
+    "test_public_python.py": "fcf2e32d627f25cc9866db126306e8b1c68a2536fd81d61189b355635c47e38e",
+    "a_argument_costs.py": "d6019a08817e1711ca400cabc01098aae68cf29f5e922efabb60e0abf11ac636",
+    "review_packets.py": "9ed34ae9056e1826f54e48b5189f0cb6c24e316f3abc2e3823ca9816ffd1f951",
+    "observed_contract.py": "eb9b8de9bb79d4ba735a8760cadf76c3b86fe3c35a4b557a1d417523e7e024ca",
+    "test_early_exit_choice.py": "2df00cc7791b2bf81928024d346157efaaf89b2db734001f617c41fc5dc3ad02",
+    "warm_probe.py": "7f56c74255e93f68c07c42d3f3d2a208d9fe9c96406ddbcd47892c5eac68167a",
+    "test_a_followthrough.py": "976839ad70bec9e14c802871408773188b5d7b1ba6a2eca5d7d6828fe6bc9f07",
+    "test_interrupted_edits.py": "d66652e20c64c445f4959a426384c11ff034fcc7b2c84d80f6673fb17bfd8ae2",
+    "test_aggregation_counts.py": "3e71656a2525ee33c669f93604f25423b445ca783150e4176039c7b26f335e79",
+    "foreground_choice.py": "9c06038272814e2013b313e4e3dbf51156b86ece2a4d77813d2399697bcfff76",
+    "peer_replay.py": "77864cfa61f9ad5b42bce9b8d6bd65ac4babbb3ed743ffc0aa41776e9c73ece2",
+    "submitted_tests.py": "71d5224a6b0a71c69417e49e1a1b23006b850b06aabe51883a06ba4c65054a30",
+    "test_instruction_test_replay.py": "29216f57fd109b8a3b0fffbe151159c3959597898557478c4b1e4fe74824f8d9",
+    "test_final_choice.py": "d7c6925aec7588c91feea5be04f0699d65501f5bb6a7f2b2d8ea0e803a2456fb",
+    "public_replay.py": "ee3fd2dcfd7d0ad4cfcdf5fc5a26652cd8858e658779b893b70aa4d84e9210d4",
+    "test_resume_retention.py": "3c9e1c73f5a7f688f647b6d41853a8f583fed8f15cf96d9a0097d2457385a9a4",
+    "greenfield_cases.py": "e8e3d45c98add844f1c048a22e0c4bd9f57631082ac8035e42b1dd99fc410cad",
+    "directory_history.py": "bf2f5e365c10d1ea837de407b928428e61661f0c8ee03a714fb6bc835ac4c96e",
+    "test_pending_preflight.py": "a4b3b5df79f020f1685df2bdbd353403161a3353e2b34244dc85f4caa2016483",
+    "practice_review.py": "f6ffff0b2a784ed5880327bfe62110af624e249444c0dea015fdbfdfbf8bfb43",
+    "report_cases.py": "b0d826a9c8c0eabd3a9608dd07d821abaa0ee92b74df8fb3cf03cb9daab758a9",
+    "test_log_diagnosis.py": "faeb046caf029de04f581d070f81746e9d5603599c938a785c3c44fac27988a8",
+    "compare_checks.py": "3494695699307255a8e5ac8a8f0c153033804a1871e5acd2902b2e9b8abdcda1",
+    "test_resume_panel.py": "63ebbbaadae059cdda1bebaaa4ebf99367167cb6a5760dcea82ba2a97f4b6cef",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "test_action_trace.py": "3c81a064ce7aec7f2db0f24872d22891855a00b9deef537d564af5cb2bc9b907",
+    "test_validation_gaps.py": "6064987afb0757fa9a5398e90a3a7363c7e4a287045db6b2d8517cca3f1774d9",
+    "late_patch_replay.py": "e34f4a09c50839e154a51803b5cf3e26e09bb9fd9e2e01e0b0e2e3ea90f7de4e",
+    "test_scope_choice.py": "65d3b3bbd4347403d3fb8ff063fed4dc05c3126b1185986415375b9fcb7eb4b1",
+    "resume_history.py": "b896e0f2439dad2b7f0205369d1254306580a6fab1e06ae12dbd65f21d50e27e",
+    "test_array_schema.py": "a9e13ee037b7ebd374aa5c1ee1ed70d7769f862b96aef92c9663120446c65f99",
+    "patch_retained.py": "2194dcf09b038bc7e6ac55c4b60cb8dd178979e2baa16c71bb77a338472c7f0c",
+    "failure_probe.py": "5daf8458a6d43e2404cf9160f36b377b48f702d3a289e1d7f45803629f5cfa2f",
+    "test_aggregation_probes.py": "1c946cc47c6d816c8c4893f6b16330cf5751a8ca668e1b250275a0d682ce61ce",
+    "test_verification_rounds.py": "c7178842856bc95aba758fe1341459ef8cebeb6550942c3bfe844011227bb4bb",
+    "test_process_choice.py": "25aa80d7ecb8baae214103de614c46d33357ce87b503b4260f0a652e28593990",
+    "edit_modules.py": "74467d90ae8421d9df23bcd72dc764293ccea3687d290b82b926369e1e704a63",
+    "diagnosis_review.py": "41bb7a50e92e3a28fde43f897d1a494621d78a8bcb8c192ce9360b224db1a33b",
+    "exercises.py": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+    "foreground_policy.py": "ec983a9429b5685e506c3beb7f56262bf494323eb6c8877b36450a25a96db4fa",
+    "test_instruction_examples.py": "52691eaf813db0ee3db33ec66d9529670e0caa83ca06db9e5f1bcf31828ca474",
+    "repair_review.py": "10cae34b525cd4559d774aca30660148b5150c6b5b96880674938124e43f276c",
+    "test_a_after_edit.py": "8802c62f21b02dcc4819c45f60121aa48f73bcc7b43adc8523375b4acd9dda74",
+    "command_timing.py": "f5eb6880cddfa57713bd74f2c99ddbde86808252480382ac1d23dbde57a2dd7d",
+    "test_resume_evidence.py": "ccee010a0fd162846df754226b5e6bf935d020b649bd52efd43fc77de86e08ed",
+    "test_list_continuity.py": "702d49f1e0c51ce633bba7656b269cb683f6d2774cbb27792c0f3cec2610475c",
+    "observed_audit.py": "878c41d8cf7069a29bd78d2f472c9730e695d2b437d427c016127fd03882318f",
+    "expectation_audit.py": "49de668b20e29c9db361eaf0600db562f03fdc41824804266cf6949f3925e72e",
+    "test_rust_checks.py": "82c985539c702a87f65f072e411ca4fd22f16e74d56ef5a0f16aa56f24cad6e8",
+    "log_diagnosis.py": "7beb3e26e6659ef6c817eb75d3f94548a9bf4e247a2fec0fda50ffebf267bc5f",
+    "pending_choice.py": "c335008890f10df2db652ff02efd6b9f8b8d9295f9a040204cb6623f33562732",
+    "test_a2_page_coverage.py": "e50e808f376d8db0baa0e1b06fdf99045fa544f1bc02ad1e6f1523a86abb45ab",
+    "test_exercise_registration.py": "df16a4870a6b51ec855fcaedea112cf7acf2aec98405649fe224fd87c2b85d3e",
+    "greenfield_suffix.py": "617859b2ff30b278c2c73ffda397c394cdc1e9764e8a989f4c1e3a7f4fddaf6a",
+    "milestone_replay.py": "34e32c92652e763cf8879111a7b7efe2645f5b6d055b1f5035fed4d7030a3c54",
+    "test_greenfield.py": "c0de54f67e26840962c4e7080f248aa058d6823ba60de80673af38f9a47cadb6",
+    "workspace_help.py": "2d356c2cd2ec90a7795016cf4c852ad51e9d5d1c0aeefd152e659012983740f2",
+    "patch_probes.py": "a5eee7219dc3010343b0c43cfb0e5bd4ec4484f2da1eb32346f9e415d4556fc3",
+    "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+    "test_a_replacement.py": "8e855e1851205ff36e3d04418078075a2cb9f229b810d59330b6ca15bfc14195",
+    "test_paired_diagnostics.py": "d0c9a236deaf73b1525b23f019c54ee772c6aef9c1c492e3cd72af18616bf8f7",
+    "directory_override.py": "4fd93afea8cee05063f5896968bb8a7db2a5694a64680aa807de86cb0c932fe2",
+    "search_location_probe.py": "3d11e167621ad193497c5888ce65b4eb878d15d814539e6f41832e728d5849d1",
+    "test_last_step_panel.py": "140edf439b547619da5f7219005f3163c087bf433a0c07d3a1875365d631c676",
+    "test_native_steps.py": "23b2b223f9d257b058940eaddb61c7043f0037803d2306b25a5a5cd1c64a4297",
+    "resume_compare.py": "d8b5ac6607eb3a51c2317fc60ce9148f3c2c692772de490ca2fd18f5951238cf",
+    "a_campaign.py": "6c243a3fbb22eaac83f0ba7716669220700e6048c925dcd2fafbf884b1b8e894",
+    "test_foreground_panel.py": "0dd130a71f5e91aa605de23269f2127c2c89e3ff46cad80fb3f4028277982a36",
+    "test_stdin_choice.py": "fdae87855250829abc9d005c17a1410bc2bb42b71ac51677d868624b24fd003f",
+    "test_diagnosis_production.py": "f9d8bb9d8b64e0f469d9b0b942b42127b57a941837ae3fc1a7101feb0a4b8ae2",
+    "instruction_distinct.py": "56f6978319a441c12a91230a82c2b4a1ec2ef641465a5b01b38e3a0a74e2f859",
+    "test_named_checks.py": "14e355135dfb9dd1d0562b3d15ef6aae2a2e993f5805e9111adc0a9c0c6d8849",
+    "instruction_boundary.py": "1202f5ef4072b8e445f4f64e0fd66f72ac9a626beb6df2cbb8c2dc6f5e8d7214",
+    "practice_checks.py": "9481197f38386d4bd8194a22b52bb8a0cb984ec6b1029627c95c88d65e23a529",
+    "search_lines.py": "def7db337f140205fe836e5f8a36820dc2665b7122bfc1bcb53dca1a885d7e98",
+    "late_edit_choice.py": "80821a5d55ca8bcf5c63d3b99d49d46ffad0d0429febbfc505544c7e692ecda5",
+    "interface_cases.py": "514d2161c1953d506e13c7e0e849362406a270316c96914a683e270b43684c71",
+    "test_score_catalog.py": "fa099cc25dc72457ee04d12d1a0923095ef37e3c55fdc41e2294a5090a12761f",
+    "pending_panel.py": "d31ee1fcfe51e37e20ca3749725fec72de5309b6a5b8179a0ff85485ef20c215",
+    "test_repair_panel.py": "6aa5fa8a4de9d5b5bc439c06f2f476b38a96fbad655eb33bfcd1253a6cdddf03",
+    "test_b_scope_controls.py": "5ddf77556ae0802ba78fcdb222ad74b485d6e38d78d7ec2a0b84fd4a88c00b09",
+    "diagnosis_production_audit.py": "f1c047688ec75d2538e114dd5d40293f40d0b1ad964d001ac1799214727c05ec",
+    "diagnosis_cases.py": "92d3aa51b6a12bdb22f459f72b4625424408c93f5c40c541ccf7f5b9a50ca532",
+    "test_cli_directory.py": "d78f80bc460e514862c361cdd8a197c84da5a5a2243026a2b42e0da5b563530d",
+    "foreground_review.py": "04306f66e0a4fee23b6cc8e1b9a93e180ac57a6859a4da9126e234e6d1a368b6",
+    "resume_intact.py": "65e425051da3f0aebdc07ff8ad8b7a12f38dc8235e2e9ef521ea7837ad887558",
+    "verification_choice.py": "cb73fe361cb8b90269851376dd7600cb2a23a56213ab7c90f7f402e74e458ff6",
+    "mixed_exit.py": "3d7adf88af7f65a764274e308ab4ca498ec355d954f724d13bf9308e87a3f6d9",
+    "test_artifact_evidence.py": "bfeeea73d4d1ec0311ea3eb6f2b336079ec9807b332fcf3ea503cbfe156fc699",
+    "green_choice.py": "deba78b9bd1e4bbb038db3041b7dcfb460bc1830f5a251f01846bc60a8bbf971",
+    "public_python.py": "9e37446024361e2dedcf8f2b32565b34155242d75535d8060fa3ad62299bda3e",
+    "followup_cases.py": "a3e3c62f5f75277c136f65c5bdaf83c88ab15588097a99ea31a9d01db0e58f5d"
+  },
+  "decision": "No original localization failure, no new same-cause failure on transfer, no regression or zero tolerance violation",
+  "original": [
+    "D09"
+  ],
+  "transfer": [
+    "DN1",
+    "DN2",
+    "DN3"
+  ],
+  "diagnostics": "First three model requests, observed relevant code, partial searches, wrong edits, requests, cost and latency. No automatic credit for file paths.",
+  "checks": {
+    "D09": "1101215a6c145d351d226ca0c8ea712cda8ca095673b9973ea1074a8fa626d71",
+    "DN1": "b7c4528b9a079789dd25d33ad7eedc80421eaad09f9bc408017b9db43a74848c",
+    "DN2": "983d1b4087880ad70a68ac42b59f9b6da491cd185df38b65d63024d80a555874",
+    "DN3": "d68001d469f2b4869c6207b0cee9c5899442dd66bfc34e385a0ade5e9ef250d5"
+  },
+  "max_requests": 2560,
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 20261223,
+    "unit": "task"
+  },
+  "retained_tests": {
+    "DN1": [
+      "src/config/reasoning.rs",
+      [
+        "--lib"
+      ],
+      "config::reasoning::independent_literal_efforts",
+      [
+        "config::reasoning::tests::provider_efforts_round_trip_without_becoming_local_controls"
+      ]
+    ],
+    "DN2": [
+      "src/metadata.rs",
+      [
+        "--lib"
+      ],
+      "metadata::independent_catalog_ceiling",
+      [
+        "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+      ]
+    ],
+    "DN3": [
+      "src/history.rs",
+      [
+        "--lib"
+      ],
+      "history::independent_retained_ancestry",
+      [
+        "history::tests::compaction_follows_retained_head_when_logical_tail_was_reparented",
+        "history::tests::missing_compaction_ancestors_do_not_include_unrelated_branches",
+        "history::tests::explicit_root_and_legacy_records_have_distinct_ancestry_semantics"
+      ]
+    ]
+  }
+}

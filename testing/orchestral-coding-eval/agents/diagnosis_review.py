@@ -71,7 +71,7 @@ def original(task, attempt, dest):
 
 def review(root, ledger, registration, output):
     plan = design(root)
-    if plan["panel"] != "diagnosis" or read(registration) != {
+    if plan["panel"] not in {"diagnosis", "nested"} or read(registration) != {
         k: v for k, v in plan.items() if k not in ("config", "started")
     }:
         raise ValueError("expected registered diagnosis panel")

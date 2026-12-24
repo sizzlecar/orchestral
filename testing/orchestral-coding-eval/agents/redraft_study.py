@@ -17,6 +17,7 @@ import yaml
 import bytecode_cases
 import diagnosis_cases
 import greenfield_cases
+import nested_cases
 import preservation_cases
 from exercise_receipts import delivered, read
 from exercises import HERE, attempt, practice, save, sha
@@ -72,6 +73,7 @@ ENGINEERING = {
     "bytecode": bytecode_cases,
     "greenfield": greenfield_cases,
     "diagnosis": diagnosis_cases,
+    "nested": nested_cases,
     "preservation": preservation_cases,
 }
 

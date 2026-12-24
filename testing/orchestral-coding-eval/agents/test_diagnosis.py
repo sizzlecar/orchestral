@@ -6,6 +6,7 @@ from pathlib import Path
 if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires the evaluation virtualenv")
 
+import nested_cases
 from action_trace import Action
 from diagnosis_cases import cases, contract
 from diagnosis_checks import CHECKS, verify
@@ -132,7 +133,10 @@ class DiagnosisTests(unittest.TestCase):
         self.assertEqual(set(tasks) & set(practice.TASKS), {"D09"})
         self.assertEqual(len({t["edits"][0][0] for t in tasks.values()}), 4)
         self.assertEqual(set(contract()["checks"]), set(tasks))
-        self.assertEqual(set(contract()["transfer"]), set(CHECKS))
+        self.assertEqual(set(contract()["transfer"]), {"DS1", "DS2", "DS3"})
+        self.assertEqual(
+            set(contract()["transfer"]) | set(nested_cases.CHECKS), set(CHECKS)
+        )
         self.assertEqual(len(set(schedule(tasks))), 80)
         for index, case in tasks.items():
             self.assertEqual(len(case["turns"]), 1)
@@ -142,6 +146,25 @@ class DiagnosisTests(unittest.TestCase):
                     [a for k, r, a in schedule(tasks) if (k, r) == (index, rep)],
                     ROSTER,
                 )
+
+    def test_nested_search_uses_new_sources_and_checks(self):
+        panel = PANELS["nested"]
+        policy = nested_cases.contract()
+        self.assertEqual(panel["D09"], practice.TASKS["D09"])
+        self.assertEqual(set(policy["checks"]), set(panel))
+        self.assertEqual(set(policy["transfer"]), set(nested_cases.CHECKS))
+        self.assertEqual(set(panel) & set(PANELS["diagnosis"]), {"D09"})
+        self.assertEqual(len(set(schedule(panel))), 80)
+        paths = {
+            t["edits"][0][0] for t in (*panel.values(), *PANELS["diagnosis"].values())
+        }
+        self.assertEqual(len(paths), 7)
+        for key in policy["transfer"]:
+            trial = panel[key]
+            self.assertEqual(len(trial["criteria"]), 4)
+            self.assertEqual(len(trial["turns"]), 1)
+            self.assertNotIn(trial["edits"][0][0], trial["turns"][0])
+            self.assertEqual(policy["retained_tests"][key], list(CHECKS[key]))
 
     def test_only_complete_independent_and_retained_results_pass(self):
         for task, (_, _, probe, original) in CHECKS.items():
