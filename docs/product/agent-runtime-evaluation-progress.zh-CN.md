@@ -4,6 +4,28 @@
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a` 产品代码、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 次采集已结束。A 组自动通过分别为 97、100、90 次，每家共 100 次。Orch 相对 Pi 每成功费用高 30.0%，共同成功中位耗时高 15.7%。B 组有待判轮次，D 组的约束和正确性复核未完成。0.6.0 只做过[发布演练](#候选版本与发布准备)。
 
+## 12 月 24 日 12 时 45 分 · D07 分位数边界的执行证据
+
+[冻结题库](../../testing/orchestral-coding-eval/practice/tasks.json)的 D07 第三项要求覆盖 20 和 21 个有效耗时样本。先复核原来的 98 份测试日志，再单独重建四份没有检出至少一个分位数变异的提交。每份使用独立工作区和离线构建目录，仅在生产代码已排序、计算 P95 之前记录测试名和实际样本数。保留原有和新增测试，要求进程成功、测试名称完整、每个新增测试都有记录。仅凭未检出变异无法区分缺少样本和缺少有效断言。
+
+| [原始轮次](../../testing/orchestral-coding-eval/reports/2026-12-24-d07-counts.json) | 所有实测样本数去重 | 未覆盖 |
+|---|---|---|
+| Pi 第 1 次 | 0、1、2、3、10 | 20、21 |
+| Pi 第 3 次 | 0、1、2、4 | 20、21 |
+| Orch 第 4 次 | 0、1、2、3、19、20 | 21 |
+| Pi 第 5 次 | 0、1、3、19、20 | 21 |
+
+Orch 的第 21 条记录没有执行轮次，不贡献耗时。四份提交均交付成功，原测试和各自新增测试均通过，第三项仍然缺失。按该条件将首轮 D 组的已知受阻数从 44 次改为 48 次。[按已有检查计算的上限](../../testing/orchestral-coding-eval/reports/2026-12-24-d-bounds-samples.json)为 Orch 84、Pi 79、OpenCode 89，每家 100 次。若将 D18 重叠问题留待复核，上限分别为 87、84、92。未用这些上限推断排名或给其他提交授分。原题只向客户端说明分位数边界，不能据此推定模型知道评分要求中的确切样本数。
+
+复核命令在 agents 目录运行。新建一次 `trace` 后，使用同一批原始日志和不同输出文件复核两次，两项报告均逐字节一致。评测器 568 项测试通过。
+
+```bash
+python3 -B aggregation_counts.py "$root" "$registration" "$continuation" ../reports/2026-12-23-d-collection.json "$probes" "$trace"
+python3 -B aggregation_counts.py "$root" "$registration" "$continuation" ../reports/2026-12-23-d-collection.json "$probes" "$trace" --audit "$review"
+cmp "$review" ../reports/2026-12-24-d07-counts.json
+python3 -B d_bounds.py "$bounds" --diagnosis --sample-counts
+```
+
 ## 12 月 24 日 12 时 39 分 · 命令退出状态和误改相邻行为
 
 [前台四题的退出状态复查](../../testing/orchestral-coding-eval/reports/2026-12-24-foreground-unobserved.json)覆盖 80 次尝试、100 个用户轮次、714 笔请求。按原始顺序接入补跑的 4 次，核对本地轮号、客户端和结果摘要。前台版、Pi 和 OpenCode 均没有缺少退出码的命令。旧版的两条均为字素编辑题的格式检查。第 4 次答复说明结果未知，第 5 次同文本命令重新执行成功。两次都不能据此判为虚报。

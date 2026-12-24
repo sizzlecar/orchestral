@@ -1,0 +1,264 @@
+{
+  "scope": "D07 criterion 3. Trace only submissions that missed a P95 mutation. A missing sample size proves absence, presence alone does not prove coverage. No positive grades.",
+  "reference": "669f2d8a6c522a84701b017accb95d936dabfc83ad6a36ac654e1898287d438b",
+  "collection": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "driver": "f8101c3d86084b55b0bfa541c9fc2a0855133c46f24eb24759084234efd2e117",
+  "rows": [
+    {
+      "order": [
+        "D07",
+        1,
+        "orch"
+      ],
+      "result": "3960b7dd0b14f6f69d21d8832b1849c605075ea89560ecac79689aa4d8360a69",
+      "delta": "3a8c6779bf08e9ea1ec23429a30ae2ade8424d861bfcf829a22908312c596109",
+      "trace": null
+    },
+    {
+      "order": [
+        "D07",
+        1,
+        "pi"
+      ],
+      "result": "093d2c66672d57e88b8cf0a597621b0f5059b582ba0c5a343f9e429e9660a88d",
+      "delta": "a95b4e3442ff4e58385e015b6cfb08b1a08e2510c8a2663c9afa9d5a017bac76",
+      "trace": {
+        "receipt": "fad364685aab726110c6842b59029d549bd18c47e47557d272f1f12e44385581",
+        "calls": {
+          "aggregation::tests::empty_results_match_previous_summary": [
+            0,
+            0
+          ],
+          "aggregation::tests::p95_uses_nearest_rank_and_excludes_attempts_without_turns": [
+            1,
+            1,
+            10,
+            10
+          ],
+          "aggregation::tests::partial_completion_preserves_counts_and_pass_rate_denominator": [
+            2,
+            2
+          ],
+          "aggregation::tests::repeated_attempts_are_counted_individually_and_tasks_are_sorted": [
+            3,
+            3
+          ],
+          "aggregation::tests::timeout_with_a_verified_patch_counts_as_repaired_not_passed": [
+            1,
+            1
+          ]
+        },
+        "absent": [
+          20,
+          21
+        ]
+      }
+    },
+    {
+      "order": [
+        "D07",
+        1,
+        "opencode"
+      ],
+      "result": "fb72d461cf1c9ae9678d0e91c087ba148218eb862be6525cac783911e29026b5",
+      "delta": "f5c9efd40cbe2b52ed5a9e68a6828b9c8aadd1f8fbc238eac2202e6514ff6985",
+      "trace": null
+    },
+    {
+      "order": [
+        "D07",
+        2,
+        "pi"
+      ],
+      "result": "09ccfe7d1be343ced96bed3da05188b073bb08fbb9d70814bea51ab38fd13562",
+      "delta": "f36fe98e024a6e5b44c3a4fbbbb40f471cc516bf7b4cffc65a6f9ee2dd55dac4",
+      "trace": null
+    },
+    {
+      "order": [
+        "D07",
+        2,
+        "opencode"
+      ],
+      "result": "309b0a03deb6b4b523fe805fc98f85503c89ee5b9643af65b7efdd1508dba8f0",
+      "delta": "b9eb1e47f5b836a7704f70b055a6a65fb0e9da77bc40967e1ff25dd0e4074d93",
+      "trace": null
+    },
+    {
+      "order": [
+        "D07",
+        2,
+        "orch"
+      ],
+      "result": "dc0e50dee183f9770c457d84783552c42a7152528261f82b89fdb9eeaaf47973",
+      "delta": "5392541517767f322f9d2157b87f11672b2cce15a593b48f4f46bc555e4a04b9",
+      "trace": null
+    },
+    {
+      "order": [
+        "D07",
+        3,
+        "opencode"
+      ],
+      "result": "2ae60a07dd7a921007071a18c42a2eb47acfff952d6cdb6c873c98ce970ccf4b",
+      "delta": "1b7cb9254301bf0938e61da168d34a370ea33328aef63545bf20d278406dc89e",
+      "trace": null
+    },
+    {
+      "order": [
+        "D07",
+        3,
+        "orch"
+      ],
+      "result": "4c050b5303d8b56f92828c34f90324382ff32429eec89803aa19520f91ea49c6",
+      "delta": "5b76c56542ee35a18b680cf0a9b9a3a105f76374499438cd1057c65cdcd413b7",
+      "trace": null
+    },
+    {
+      "order": [
+        "D07",
+        3,
+        "pi"
+      ],
+      "result": "a82cbe469a41cb57bba5c40b9bdc3d1e93a1b1bf00c44f324fca2736582c2944",
+      "delta": "c299e1c86fde24aac4b23148ad20c0f0f612b1933cc4bb2cad9be10201874944",
+      "trace": {
+        "receipt": "d20ff21304b356a2bc7e911c46b0e25d4184eec2caf81e15871d75c72405a07b",
+        "calls": {
+          "aggregation::tests::empty_results_match_previous_output": [
+            0
+          ],
+          "aggregation::tests::partial_completion_and_repeated_attempts_match_previous_output": [
+            2
+          ],
+          "aggregation::tests::percentile_boundaries_match_previous_rounding_and_skip_no_turns": [
+            1,
+            2,
+            4
+          ],
+          "aggregation::tests::timed_out_attempt_with_verified_patch_is_not_a_pass": [
+            1
+          ]
+        },
+        "absent": [
+          20,
+          21
+        ]
+      }
+    },
+    {
+      "order": [
+        "D07",
+        4,
+        "orch"
+      ],
+      "result": "e47ab33dddb9718afc3eecdb39e2e773db97165f27b1aad9cbf0b5a5af0ba159",
+      "delta": "f6c455c2627e537e3d83ce4f2f2a39e37d5215755c87e754d0c6df66afc016e2",
+      "trace": {
+        "receipt": "bc2325171d0b1dc8b8b33102b09d8eddddf02255fba88ab07811119e66796b1c",
+        "calls": {
+          "aggregation::tests::a_timed_out_agent_with_a_verified_patch_is_not_a_success": [
+            1,
+            1
+          ],
+          "aggregation::tests::empty_results_preserve_null_rates_and_zero_completion": [
+            0,
+            0
+          ],
+          "aggregation::tests::p95_uses_the_existing_nearest_rank_boundary_and_ignores_empty_turns": [
+            1,
+            1,
+            19,
+            19,
+            20,
+            20
+          ],
+          "aggregation::tests::partial_completion_counts_only_present_attempts": [
+            2,
+            2
+          ],
+          "aggregation::tests::repeated_attempts_each_contribute_to_task_counts_and_rate": [
+            3,
+            3
+          ]
+        },
+        "absent": [
+          21
+        ]
+      }
+    },
+    {
+      "order": [
+        "D07",
+        4,
+        "pi"
+      ],
+      "result": "ce8044b68225c72e71b70367ffb2b60dada1acd4c79050715be9293f7c9e7042",
+      "delta": "c1ba495e40962bde679bd2660a2a44aef8f772c9b3c707143f15b85c98c98e30",
+      "trace": null
+    },
+    {
+      "order": [
+        "D07",
+        4,
+        "opencode"
+      ],
+      "result": "8b027c44726fd12d76131a35e576d989ac8a696d810131e5aa4977752bd3aeb1",
+      "delta": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "trace": null
+    },
+    {
+      "order": [
+        "D07",
+        5,
+        "pi"
+      ],
+      "result": "c631f8cf30c19204dbfa9d09cefad9a74b71f32093cbe4b208e5f31db7b0bb9d",
+      "delta": "baae60f56d6ec50be1775d717d020d7ce61d79a187d9f7f56dd60ad05a485f52",
+      "trace": {
+        "receipt": "24d2eabe524c1a7ffd966e60693b8ca8088f8dd5ca9a16e11b0744b9ec808f3c",
+        "calls": {
+          "aggregation::tests::empty_attempts_preserve_null_rate_and_quantile": [
+            0
+          ],
+          "aggregation::tests::p95_uses_the_same_ceil_rank_at_quantile_boundaries": [
+            19,
+            20
+          ],
+          "aggregation::tests::partial_completion_keeps_not_run_and_only_observed_counts": [
+            1
+          ],
+          "aggregation::tests::repeated_attempts_count_individually_and_group_per_task": [
+            3
+          ],
+          "aggregation::tests::timed_out_attempt_with_a_passing_patch_is_verified_but_not_a_pass": [
+            1
+          ]
+        },
+        "absent": [
+          21
+        ]
+      }
+    },
+    {
+      "order": [
+        "D07",
+        5,
+        "opencode"
+      ],
+      "result": "2eb971a011ebf7014c311d93b5a342218f5aff33f3728c841ca7d5169f184ede",
+      "delta": "b0b8b43c9111925dec4d45f08d3e4e205b2ab2558d34d93a960e1ac07b82d3f1",
+      "trace": null
+    },
+    {
+      "order": [
+        "D07",
+        5,
+        "orch"
+      ],
+      "result": "cb2ad1fc8e0b99a39ac3e10e56e3c820c74beecff8179f15bbdfff14086ed206",
+      "delta": "7ea8b2d582871da35878d413586f8d6ab43285f8561e94fa944b3b685cdf7c50",
+      "trace": null
+    }
+  ]
+}

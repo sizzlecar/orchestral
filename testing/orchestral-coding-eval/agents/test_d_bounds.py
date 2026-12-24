@@ -98,3 +98,14 @@ class Bounds(unittest.TestCase):
             group = view["families"]["diagnosis"]
             self.assertEqual(group["per_task_upper"], {"D09": 3, "D10": 0})
             self.assertTrue(group["below_minimum_even_at_upper"])
+
+    def test_missing_counts_narrow_only_registered_refactoring_attempts(self):
+        before = analyze(diagnosis=True)
+        after = analyze(diagnosis=True, sample_counts=True)
+        unchanged = {tuple(row["order"]): row for row in before["constraints"]}
+        now = {tuple(row["order"]): row for row in after["constraints"]}
+        self.assertEqual({key: now[key] for key in unchanged}, unchanged)
+        self.assertEqual(
+            set(now) - set(unchanged),
+            {("D07", 4, "orch"), ("D07", 1, "pi"), ("D07", 3, "pi"), ("D07", 5, "pi")},
+        )

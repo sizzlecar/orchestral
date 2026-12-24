@@ -41,6 +41,20 @@ def flag(value):
 def blockers(task, r):
     if task in {"D05", "D06"}:
         return [] if flag(r["behavior"]["behavior"]) else ["external_behavior"]
+    if task == "D07":
+        trace = r["trace"]
+        if trace is None:
+            return []
+        calls = trace["calls"]
+        if not calls or any(
+            not values or any(type(n) is not int or n < 0 for n in values)
+            for values in calls.values()
+        ):
+            raise ValueError("invalid sample counts")
+        absent = sorted({20, 21} - {n for counts in calls.values() for n in counts})
+        if absent != trace["absent"]:
+            raise ValueError("inconsistent missing sample sizes")
+        return ["missing_p95_samples"] if absent else []
     if task in {"D09", "D10"}:
         from diagnosis_production import EXTRA, TARGETS
 
@@ -142,7 +156,7 @@ def summarize(values, families, *, include_overlap):
     }
 
 
-def analyze(*, diagnosis=False):
+def analyze(*, diagnosis=False, sample_counts=False):
     hashes = {}
 
     def read(path):
@@ -188,8 +202,29 @@ def analyze(*, diagnosis=False):
     probes = dict(PROBES)
     if diagnosis:
         probes["diagnosis-production"] = ("D09", "D10")
+    if sample_counts:
+        probes["d07-counts"] = ("D07",)
     for name, names in probes.items():
         source = report(name)
+        if name == "d07-counts":
+            original = report("d07-probes")
+            if (
+                source["collection"] != hashes["2026-12-23-d-collection.json"]
+                or source["reference"] != hashes["2026-12-24-d07-probes.json"]
+            ):
+                raise ValueError("unbound aggregation audit")
+            for row, ref in zip(source["rows"], original["rows"], strict=True):
+                must_trace = ref["module"] is not None and not {
+                    "p95_20",
+                    "p95_21",
+                }.issubset(ref["detected"])
+                if (
+                    row["order"] != ref["order"]
+                    or row["delta"] != ref["delta"]
+                    or (row["trace"] is not None) != must_trace
+                    or (must_trace and set(row["trace"]["calls"]) != set(ref["tests"]))
+                ):
+                    raise ValueError("incomplete percentile evidence")
         if name == "diagnosis-production":
             audit = report("diagnosis-production-audit")
             if (
@@ -216,7 +251,7 @@ def analyze(*, diagnosis=False):
             for name, use in [("recorded_checks", True), ("overlap_unresolved", False)]
         }
     return {
-        "scope": "Optimistic bounds only. No positive grades. Counts each attempt at most once. All unreviewed criteria assumed satisfiable for the upper bound. D18 overlap also shown as unresolved. Excludes manual findings and submitted-test diagnostics.",
+        "scope": "Optimistic bounds only. No positive grades. Counts each attempt at most once. All unreviewed criteria assumed satisfiable for the upper bound. D18 overlap also shown as unresolved. Excludes manual findings. Other submitted-test diagnostics carry no credit.",
         "sources": hashes,
         "collector": sha(Path(__file__)),
         "arms": arms,
@@ -232,5 +267,12 @@ if __name__ == "__main__":
         action="store_true",
         help="include production-only replays for D09 and D10",
     )
+    cli.add_argument(
+        "--sample-counts",
+        action="store_true",
+        help="include D07 actual P95 sample counts",
+    )
     args = cli.parse_args()
-    save(args.output, analyze(diagnosis=args.diagnosis))
+    save(
+        args.output, analyze(diagnosis=args.diagnosis, sample_counts=args.sample_counts)
+    )

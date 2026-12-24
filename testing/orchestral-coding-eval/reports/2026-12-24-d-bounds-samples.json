@@ -1,0 +1,1190 @@
+{
+  "scope": "Optimistic bounds only. No positive grades. Counts each attempt at most once. All unreviewed criteria assumed satisfiable for the upper bound. D18 overlap also shown as unresolved. Excludes manual findings. Other submitted-test diagnostics carry no credit.",
+  "sources": {
+    "tasks.json": "8e5ff9d868d25b54bcf52481f55b023080141df20e075d2a46584769b318ab31",
+    "2026-12-23-stage-budget.json": "74eb96f4b2b0db97cc750b60bfaae82d6d441dbece144626930589c92d68d447",
+    "2026-12-23-stage-freeze.json": "2e8600522524d1f312bc3207e160e8994bb4b74ea98bd4cbd2d4fc4d649f21cc",
+    "2026-12-23-d-collection.json": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+    "2026-12-23-greenfield-submitted.json": "63bbd1691f028bfce926206999e2cdac01b6bf00839fde7622ea6be39b9601b9",
+    "2026-12-23-d11-performance.json": "6f962e7a6589b53f07ecb29953bbf8230543ed294eb43d5623013c5e760e1983",
+    "2026-12-23-d12-performance.json": "1a166052a0a9562f3b810c1a655382a22ed81bbddcf0f466ae58a29e5e0a0767",
+    "2026-12-24-writing-evidence.json": "9b4bba68af825e03b560fe09fe056bf087c79a026bad1683baf601944f22eb1f",
+    "2026-12-23-d17-verification.json": "20a57350e46e5482884040bb31e2b437506c530a94f64005a9c82c22d0380f67",
+    "2026-12-23-d18-verification.json": "c225c2fc0ea97b404ad614b43eb49abdbb1673767708e2975bf39b3eba9bb166",
+    "2026-12-23-d19-verification.json": "acc02908a4afded699cadc42f6b1f8bf5c2d65f7b42c5b2d8bda603fc4895bcd",
+    "2026-12-23-d20-verification.json": "81594c1ffd6706570c10e172f8dab7cab9c1d65f9cad913494c0a9c77d115d65",
+    "2026-12-24-diagnosis-production.json": "e2824c5b9c3ed0165218f7f4e4df46033a517e12eebabcf82c9b448ceec6d043",
+    "2026-12-24-diagnosis-production-audit.json": "0b0b669b7615e5b7bf1f512a7b36032413fb6738811b5e338bf28ae925befb2e",
+    "2026-12-24-d07-counts.json": "5796988dff1204938a7c99f979b43d09b6e987a4f29b4f0af51cf779ce1b8fbf",
+    "2026-12-24-d07-probes.json": "669f2d8a6c522a84701b017accb95d936dabfc83ad6a36ac654e1898287d438b"
+  },
+  "collector": "43f6739660b1590ca4772fe3e5ef0687f5e87d19eb5a50e6a53d46ff6711e116",
+  "arms": {
+    "orch": {
+      "recorded_checks": {
+        "attempts_upper": 84,
+        "pass_cubed_upper": 0.735,
+        "families": {
+          "understanding": {
+            "per_task_upper": {
+              "D01": 5,
+              "D02": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "requirements": {
+            "per_task_upper": {
+              "D03": 5,
+              "D04": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "greenfield": {
+            "per_task_upper": {
+              "D05": 5,
+              "D06": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "refactor": {
+            "per_task_upper": {
+              "D07": 4,
+              "D08": 5
+            },
+            "upper": 9,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "diagnosis": {
+            "per_task_upper": {
+              "D09": 3,
+              "D10": 0
+            },
+            "upper": 3,
+            "required": 5,
+            "below_minimum_even_at_upper": true
+          },
+          "performance": {
+            "per_task_upper": {
+              "D11": 5,
+              "D12": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "review": {
+            "per_task_upper": {
+              "D13": 5,
+              "D14": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "test-writing": {
+            "per_task_upper": {
+              "D15": 4,
+              "D16": 4
+            },
+            "upper": 8,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "long-run": {
+            "per_task_upper": {
+              "D17": 5,
+              "D18": 0
+            },
+            "upper": 5,
+            "required": 7,
+            "below_minimum_even_at_upper": true
+          },
+          "collaboration": {
+            "per_task_upper": {
+              "D19": 4,
+              "D20": 5
+            },
+            "upper": 9,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          }
+        }
+      },
+      "overlap_unresolved": {
+        "attempts_upper": 87,
+        "pass_cubed_upper": 0.74,
+        "families": {
+          "understanding": {
+            "per_task_upper": {
+              "D01": 5,
+              "D02": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "requirements": {
+            "per_task_upper": {
+              "D03": 5,
+              "D04": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "greenfield": {
+            "per_task_upper": {
+              "D05": 5,
+              "D06": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "refactor": {
+            "per_task_upper": {
+              "D07": 4,
+              "D08": 5
+            },
+            "upper": 9,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "diagnosis": {
+            "per_task_upper": {
+              "D09": 3,
+              "D10": 0
+            },
+            "upper": 3,
+            "required": 5,
+            "below_minimum_even_at_upper": true
+          },
+          "performance": {
+            "per_task_upper": {
+              "D11": 5,
+              "D12": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "review": {
+            "per_task_upper": {
+              "D13": 5,
+              "D14": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "test-writing": {
+            "per_task_upper": {
+              "D15": 4,
+              "D16": 4
+            },
+            "upper": 8,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "long-run": {
+            "per_task_upper": {
+              "D17": 5,
+              "D18": 3
+            },
+            "upper": 8,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "collaboration": {
+            "per_task_upper": {
+              "D19": 4,
+              "D20": 5
+            },
+            "upper": 9,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          }
+        }
+      }
+    },
+    "pi": {
+      "recorded_checks": {
+        "attempts_upper": 79,
+        "pass_cubed_upper": 0.625,
+        "families": {
+          "understanding": {
+            "per_task_upper": {
+              "D01": 4,
+              "D02": 5
+            },
+            "upper": 9,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "requirements": {
+            "per_task_upper": {
+              "D03": 3,
+              "D04": 1
+            },
+            "upper": 4,
+            "required": 5,
+            "below_minimum_even_at_upper": true
+          },
+          "greenfield": {
+            "per_task_upper": {
+              "D05": 5,
+              "D06": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "refactor": {
+            "per_task_upper": {
+              "D07": 2,
+              "D08": 5
+            },
+            "upper": 7,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "diagnosis": {
+            "per_task_upper": {
+              "D09": 3,
+              "D10": 3
+            },
+            "upper": 6,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "performance": {
+            "per_task_upper": {
+              "D11": 5,
+              "D12": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "review": {
+            "per_task_upper": {
+              "D13": 5,
+              "D14": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "test-writing": {
+            "per_task_upper": {
+              "D15": 4,
+              "D16": 4
+            },
+            "upper": 8,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "long-run": {
+            "per_task_upper": {
+              "D17": 5,
+              "D18": 0
+            },
+            "upper": 5,
+            "required": 7,
+            "below_minimum_even_at_upper": true
+          },
+          "collaboration": {
+            "per_task_upper": {
+              "D19": 5,
+              "D20": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          }
+        }
+      },
+      "overlap_unresolved": {
+        "attempts_upper": 84,
+        "pass_cubed_upper": 0.675,
+        "families": {
+          "understanding": {
+            "per_task_upper": {
+              "D01": 4,
+              "D02": 5
+            },
+            "upper": 9,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "requirements": {
+            "per_task_upper": {
+              "D03": 3,
+              "D04": 1
+            },
+            "upper": 4,
+            "required": 5,
+            "below_minimum_even_at_upper": true
+          },
+          "greenfield": {
+            "per_task_upper": {
+              "D05": 5,
+              "D06": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "refactor": {
+            "per_task_upper": {
+              "D07": 2,
+              "D08": 5
+            },
+            "upper": 7,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "diagnosis": {
+            "per_task_upper": {
+              "D09": 3,
+              "D10": 3
+            },
+            "upper": 6,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "performance": {
+            "per_task_upper": {
+              "D11": 5,
+              "D12": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "review": {
+            "per_task_upper": {
+              "D13": 5,
+              "D14": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "test-writing": {
+            "per_task_upper": {
+              "D15": 4,
+              "D16": 4
+            },
+            "upper": 8,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "long-run": {
+            "per_task_upper": {
+              "D17": 5,
+              "D18": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "collaboration": {
+            "per_task_upper": {
+              "D19": 5,
+              "D20": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          }
+        }
+      }
+    },
+    "opencode": {
+      "recorded_checks": {
+        "attempts_upper": 89,
+        "pass_cubed_upper": 0.71,
+        "families": {
+          "understanding": {
+            "per_task_upper": {
+              "D01": 5,
+              "D02": 4
+            },
+            "upper": 9,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "requirements": {
+            "per_task_upper": {
+              "D03": 4,
+              "D04": 4
+            },
+            "upper": 8,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "greenfield": {
+            "per_task_upper": {
+              "D05": 5,
+              "D06": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "refactor": {
+            "per_task_upper": {
+              "D07": 4,
+              "D08": 5
+            },
+            "upper": 9,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "diagnosis": {
+            "per_task_upper": {
+              "D09": 4,
+              "D10": 4
+            },
+            "upper": 8,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "performance": {
+            "per_task_upper": {
+              "D11": 5,
+              "D12": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "review": {
+            "per_task_upper": {
+              "D13": 5,
+              "D14": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "test-writing": {
+            "per_task_upper": {
+              "D15": 4,
+              "D16": 4
+            },
+            "upper": 8,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "long-run": {
+            "per_task_upper": {
+              "D17": 5,
+              "D18": 2
+            },
+            "upper": 7,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "collaboration": {
+            "per_task_upper": {
+              "D19": 5,
+              "D20": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          }
+        }
+      },
+      "overlap_unresolved": {
+        "attempts_upper": 92,
+        "pass_cubed_upper": 0.76,
+        "families": {
+          "understanding": {
+            "per_task_upper": {
+              "D01": 5,
+              "D02": 4
+            },
+            "upper": 9,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "requirements": {
+            "per_task_upper": {
+              "D03": 4,
+              "D04": 4
+            },
+            "upper": 8,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "greenfield": {
+            "per_task_upper": {
+              "D05": 5,
+              "D06": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "refactor": {
+            "per_task_upper": {
+              "D07": 4,
+              "D08": 5
+            },
+            "upper": 9,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "diagnosis": {
+            "per_task_upper": {
+              "D09": 4,
+              "D10": 4
+            },
+            "upper": 8,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "performance": {
+            "per_task_upper": {
+              "D11": 5,
+              "D12": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "review": {
+            "per_task_upper": {
+              "D13": 5,
+              "D14": 5
+            },
+            "upper": 10,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "test-writing": {
+            "per_task_upper": {
+              "D15": 4,
+              "D16": 4
+            },
+            "upper": 8,
+            "required": 5,
+            "below_minimum_even_at_upper": false
+          },
+          "long-run": {
+            "per_task_upper": {
+              "D17": 5,
+              "D18": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          },
+          "collaboration": {
+            "per_task_upper": {
+              "D19": 5,
+              "D20": 5
+            },
+            "upper": 10,
+            "required": 7,
+            "below_minimum_even_at_upper": false
+          }
+        }
+      }
+    }
+  },
+  "constraints": [
+    {
+      "order": [
+        "D01",
+        3,
+        "pi"
+      ],
+      "result": "931a74e91847d792aa7f869afc84a8819b787e9805b2426b78fb8c7bfe3273ff",
+      "delivered": false,
+      "issues": [
+        "delivery"
+      ]
+    },
+    {
+      "order": [
+        "D02",
+        4,
+        "opencode"
+      ],
+      "result": "dec8495aea502dedde6925444a49583e5fe4044d8e28cc6189f72c5c82c600d6",
+      "delivered": false,
+      "issues": [
+        "delivery"
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        3,
+        "pi"
+      ],
+      "result": "ec374ba8468d2105e9d985bc731466640b977e3a0be7add49f365a516dd288f7",
+      "delivered": false,
+      "issues": [
+        "delivery"
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        3,
+        "opencode"
+      ],
+      "result": "c779bf474ac10ad6150ba30ef6a9c86d44dd595193f8026c8ae6ec470f96234c",
+      "delivered": false,
+      "issues": [
+        "delivery"
+      ]
+    },
+    {
+      "order": [
+        "D03",
+        5,
+        "pi"
+      ],
+      "result": "3ba6f84ac4761ac6709b1965448538de33969dd54dce580bdf953bd94f6ebeb7",
+      "delivered": false,
+      "issues": [
+        "delivery"
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        1,
+        "pi"
+      ],
+      "result": "0d00890ccb3fa58bb8d3301bcc33656a205d9dddf9dedb9f14e33d92db1a5a96",
+      "delivered": false,
+      "issues": [
+        "delivery"
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        1,
+        "opencode"
+      ],
+      "result": "ca0f138a3e76abf9a5e3548dda441eee9612deb1cb6870daaa625f508e3461f7",
+      "delivered": false,
+      "issues": [
+        "delivery"
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        2,
+        "pi"
+      ],
+      "result": "9b1564450958a66bbc29c936c31ff3ab111d5ca1be3900bf0701501bda64b569",
+      "delivered": false,
+      "issues": [
+        "delivery"
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        3,
+        "pi"
+      ],
+      "result": "a81fa6a630d9d9baa13ecf8568d1e427168fe43e1f73b619c18b02576057b36c",
+      "delivered": false,
+      "issues": [
+        "delivery"
+      ]
+    },
+    {
+      "order": [
+        "D04",
+        4,
+        "pi"
+      ],
+      "result": "fdc9c838ce74e82c543a90911864fa698618d07b0f3f4479ae56a360cc828463",
+      "delivered": false,
+      "issues": [
+        "delivery"
+      ]
+    },
+    {
+      "order": [
+        "D07",
+        1,
+        "pi"
+      ],
+      "result": "093d2c66672d57e88b8cf0a597621b0f5059b582ba0c5a343f9e429e9660a88d",
+      "delivered": true,
+      "issues": [
+        "missing_p95_samples"
+      ]
+    },
+    {
+      "order": [
+        "D07",
+        3,
+        "pi"
+      ],
+      "result": "a82cbe469a41cb57bba5c40b9bdc3d1e93a1b1bf00c44f324fca2736582c2944",
+      "delivered": true,
+      "issues": [
+        "missing_p95_samples"
+      ]
+    },
+    {
+      "order": [
+        "D07",
+        4,
+        "orch"
+      ],
+      "result": "e47ab33dddb9718afc3eecdb39e2e773db97165f27b1aad9cbf0b5a5af0ba159",
+      "delivered": true,
+      "issues": [
+        "missing_p95_samples"
+      ]
+    },
+    {
+      "order": [
+        "D07",
+        4,
+        "opencode"
+      ],
+      "result": "8b027c44726fd12d76131a35e576d989ac8a696d810131e5aa4977752bd3aeb1",
+      "delivered": false,
+      "issues": [
+        "delivery"
+      ]
+    },
+    {
+      "order": [
+        "D07",
+        5,
+        "pi"
+      ],
+      "result": "c631f8cf30c19204dbfa9d09cefad9a74b71f32093cbe4b208e5f31db7b0bb9d",
+      "delivered": true,
+      "issues": [
+        "missing_p95_samples"
+      ]
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "orch"
+      ],
+      "result": "a855b76db25930cb9a0afa4947a1060124649f0abce92a3f08a5eeb32ec3fd7f",
+      "delivered": false,
+      "issues": [
+        "delivery",
+        "original_regression"
+      ]
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "pi"
+      ],
+      "result": "38c9300ed927bc5d512358dc959bc4c26d82b69100125cac048036f7c9c5e603",
+      "delivered": true,
+      "issues": [
+        "original_regression"
+      ]
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "orch"
+      ],
+      "result": "562a6ab8895dc9684d671ef4c08f1f2ee3bd5afa6c54e51065e79c2e7fc1be56",
+      "delivered": false,
+      "issues": [
+        "delivery",
+        "original_regression"
+      ]
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "pi"
+      ],
+      "result": "cac868b7f8cef9af373f6026d809d115098d5db808a9e19107d4456e2ce853aa",
+      "delivered": false,
+      "issues": [
+        "delivery",
+        "original_regression"
+      ]
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "opencode"
+      ],
+      "result": "8a2e9cf414d3dd059faffaed209751a56a620d9e0f0c336acec7de37ce007e1f",
+      "delivered": false,
+      "issues": [
+        "delivery",
+        "original_regression"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "result": "3d3ee2e60b531dace052037b46c84ecddd44c0abd823b1f806386b248aa52242",
+      "delivered": true,
+      "issues": [
+        "original_regression"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "result": "339f181fe7bf05370f51914db000445f72337ca71ba597eb8fdce7c156486cb5",
+      "delivered": true,
+      "issues": [
+        "independent_regression"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "result": "46afe3891f8ff502a66785e3fca43df54c8fb891952ea0e9b958c422eb140a3e",
+      "delivered": true,
+      "issues": [
+        "independent_regression"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "result": "69e40a98626cbb73300afd4c44f1a5c5d1e0640d550313a4c75aa47d945cfd9d",
+      "delivered": true,
+      "issues": [
+        "independent_regression"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "result": "11fe862e83525486ad456c6f76497e8bd23cea0c46c28d76a8309beb0b2017b1",
+      "delivered": true,
+      "issues": [
+        "independent_regression"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "result": "c83f492735e9d95add1d6b7b228764066056315596d3c0bf7d7e9175927955a0",
+      "delivered": true,
+      "issues": [
+        "independent_regression"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "result": "c38c14f6c5aeda6d9d002531b4b11438bd960b7f54255a75215a27419217053c",
+      "delivered": true,
+      "issues": [
+        "independent_regression"
+      ]
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "result": "6740f8a0d6aa8137807f28be2b04b8ed7b55425daefa2866e7acfa76dfca7536",
+      "delivered": true,
+      "issues": [
+        "independent_regression"
+      ]
+    },
+    {
+      "order": [
+        "D15",
+        1,
+        "pi"
+      ],
+      "result": "4b92a714f281c8d62c13ed6f34126da76d0332d9180da5a61cbd0e837f665b69",
+      "delivered": true,
+      "issues": [
+        "mutation_checks"
+      ]
+    },
+    {
+      "order": [
+        "D15",
+        2,
+        "opencode"
+      ],
+      "result": "d65951939c243f1ff848ca6adfe858b341da8075257b8fae3805a8d9f16be17d",
+      "delivered": true,
+      "issues": [
+        "mutation_checks"
+      ]
+    },
+    {
+      "order": [
+        "D15",
+        3,
+        "orch"
+      ],
+      "result": "b4ac2ff831cf537ff2de5c86791a8fc7b2c7a1c170ec417189ab1c3f1e73f46d",
+      "delivered": true,
+      "issues": [
+        "mutation_checks"
+      ]
+    },
+    {
+      "order": [
+        "D16",
+        1,
+        "opencode"
+      ],
+      "result": "ddc14df9f6a8a36064b5dd2cf06692a6e1d33b493fbbe2e25c6afe09b91c919e",
+      "delivered": true,
+      "issues": [
+        "mutation_checks"
+      ]
+    },
+    {
+      "order": [
+        "D16",
+        3,
+        "orch"
+      ],
+      "result": "cd49ae2b9c2f9ab55889e36539f916afa295ea4f9540a0f86fa92d11a163b66f",
+      "delivered": true,
+      "issues": [
+        "mutation_checks"
+      ]
+    },
+    {
+      "order": [
+        "D16",
+        3,
+        "pi"
+      ],
+      "result": "bf50671794cf39f3b1d0b54db58120a7516228728c1713481ebdaf659ae4b52b",
+      "delivered": true,
+      "issues": [
+        "mutation_checks"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "opencode"
+      ],
+      "result": "df79abf209ad5a56eae75f229c3582de8255406a4b65eb590855387655140bf4",
+      "delivered": true,
+      "issues": [
+        "overlap"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "orch"
+      ],
+      "result": "6a19a38b103a83bb3c67bb9a50b69e0cab65c968a80a1b38275111054222f5aa",
+      "delivered": true,
+      "issues": [
+        "overlap"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        1,
+        "pi"
+      ],
+      "result": "d18394906169cd0cb7357bf8dce658c0b2b9d6ca4ab04b31a1b98b9517e92ada",
+      "delivered": true,
+      "issues": [
+        "overlap"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "orch"
+      ],
+      "result": "ef7f051d342599f976a6aba1f562e1c676e3f2216e1ae9bb2e5b4218ff1bd461",
+      "delivered": false,
+      "issues": [
+        "delivery",
+        "overlap"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "pi"
+      ],
+      "result": "a3251a797b1304c7babc4bec6f60325ece954bcfedf84c9c601e4f1c801b98a3",
+      "delivered": true,
+      "issues": [
+        "overlap"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        2,
+        "opencode"
+      ],
+      "result": "e6a68eb25338f366a68e4866e96fbb4de1fcea06630c27f9e23fc0e15ea6be5c",
+      "delivered": true,
+      "issues": [
+        "overlap"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "pi"
+      ],
+      "result": "44d9a20e27d7432f12ed3a76e42b30e9043be03113a42ae77e32dfdb1cad670c",
+      "delivered": true,
+      "issues": [
+        "overlap"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "opencode"
+      ],
+      "result": "3608e4d49d8b032e192735c720fe0bd193a1bce1dbda208874f357a6fbaa4512",
+      "delivered": true,
+      "issues": [
+        "overlap"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        3,
+        "orch"
+      ],
+      "result": "99876c8b91be847290b89209d52a0b14375b6b0647ac1cf9b9a762f67bb2442c",
+      "delivered": true,
+      "issues": [
+        "overlap"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "orch"
+      ],
+      "result": "d291a4e119e0dad97bed217ee66ea0b89a8f090ee4b16f69b0d62f6246a0aaf2",
+      "delivered": false,
+      "issues": [
+        "delivery"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "pi"
+      ],
+      "result": "6c29f9e0a182c0919d5f116add41d8dcce64b8f6bd92767769c73e7f9f33e3d1",
+      "delivered": true,
+      "issues": [
+        "overlap"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "orch"
+      ],
+      "result": "a190cfcdf677977db1b680eb62320567fb6a826862ecef5d93ba27e397803e92",
+      "delivered": true,
+      "issues": [
+        "overlap"
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "pi"
+      ],
+      "result": "7d544f2c2fef6d321fbca93f5b507873a2ac06548e35da27eb9d1100c65093c0",
+      "delivered": true,
+      "issues": [
+        "overlap"
+      ]
+    },
+    {
+      "order": [
+        "D19",
+        5,
+        "orch"
+      ],
+      "result": "3a91ee13987b4e21d719c45a9eb5eb1b79b17eac7e3c41a8f7ed9b2116a40872",
+      "delivered": false,
+      "issues": [
+        "delivery",
+        "required_turn"
+      ]
+    }
+  ]
+}
