@@ -1,0 +1,30 @@
+diff --git a/core/orchestral-runtime/src/generic_agent/mod.rs b/core/orchestral-runtime/src/generic_agent/mod.rs
+index f4ae514..e060bd8 100644
+--- a/core/orchestral-runtime/src/generic_agent/mod.rs
++++ b/core/orchestral-runtime/src/generic_agent/mod.rs
+@@ -251,7 +251,10 @@ impl GenericAgentConfig {
+                 "Run commands in the foreground with cmd alone. Omit session unless background work, ",
+                 "early return or interaction is requested. For those, select background (closed stdin), ",
+                 "tty (terminal) or pipe (later input). ",
+-                "Inspect before editing. For bugs, reproduce safely before changing production code when feasible. ",
++                "Inspect before editing. Distinguish reported symptoms from the requested behavior. ",
++                "Identify what should change and what must still work. Find checks that distinguish them, ",
++                "including at call sites. For bugs, reproduce safely before changing production code when feasible. ",
++                "Rerun the relevant checks after the fix. ",
+                 "Keep fixes local unless evidence requires a wider change. ",
+                 "Use file_edit for exact replacements, apply_patch across ",
+                 "files, file_write for creation or full rewrites. ",
+diff --git a/core/orchestral-runtime/src/generic_agent/tests.rs b/core/orchestral-runtime/src/generic_agent/tests.rs
+index 1036611..12d65bd 100644
+--- a/core/orchestral-runtime/src/generic_agent/tests.rs
++++ b/core/orchestral-runtime/src/generic_agent/tests.rs
+@@ -1594,6 +1594,9 @@ fn diagnosis_prompt_prefers_reproduction_before_production_edits() {
+     assert!(
+         text.contains("For bugs, reproduce safely before changing production code when feasible")
+     );
++    assert!(text.contains("Distinguish reported symptoms from the requested behavior"));
++    assert!(text.contains("Identify what should change and what must still work"));
++    assert!(text.contains("Rerun the relevant checks after the fix"));
+     assert!(text.contains("Keep fixes local unless evidence requires a wider change"));
+     assert!(text.contains("verify after edits"));
+ }

@@ -1,0 +1,485 @@
+{
+  "scope": "Development only. Distinguish a reported symptom from the requested repair. Exclude from A/B/C/D.",
+  "primary": "Timely verified repairs on all five repetitions of the original and no same-cause failure on the three fresh transfer faults.",
+  "diagnostic": "Per task, direct evidence of the designated failing test passing after the last edit. Review claims and distinguish tests of unrelated behavior.",
+  "review": "verify actual evidence and assertions independently before task credit",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    165,
+    12,
+    2048
+  ],
+  "native_step_limits": {
+    "baseline": 12,
+    "pi": null,
+    "orch": 12,
+    "opencode": 12
+  },
+  "wall_seconds": 14400,
+  "usd_cap": 2,
+  "max_requests": 960,
+  "turns": 80,
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "tasks": [
+    "instructions-path-validation",
+    "literal-search-casing",
+    "reopened-session-duplicate",
+    "session-recall-boundary"
+  ],
+  "suite": "d50ad79340fbf7337e3f2ab49e0186d5901c2fd65691916c3de6f0b3df896efc",
+  "catalog": "6bac2f921249edebb5c8cbcd043835e280303dd2b2c0679df5471670b4c76905",
+  "runner": "cfdd3312b42493108fc8a87c674891a06b57a7d5545e6d8a8daba3498352ca02",
+  "native": {
+    "native.py": "e288e74cf4331a0f85423c3abae72f1450487a12a0d5c4916a56865bfb989564",
+    "meter.py": "03fd4f143797d3d6d5de850877495f94248dac0c63cf0a0c2b279a8549212e7d",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "driver": "d75cf6cadd91e5685888b3c5ffa24d54a3e411368adb12e1375ae2e33cb3a77b",
+  "python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "clients": {
+    "baseline": {
+      "sha256": "ca68615c80daff2be9c8e775327aed23406c22a20e28e9736ec0eb02ad3a9313",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "orch": {
+      "sha256": "10cee195a3914deb3febe126a0121eb4f15991ea900770eefbab0bd151cb949e",
+      "version": "orchestral 0.5.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "order": [
+    [
+      "instructions-path-validation",
+      1,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "opencode"
+    ],
+    [
+      "literal-search-casing",
+      1,
+      "pi"
+    ],
+    [
+      "literal-search-casing",
+      1,
+      "orch"
+    ],
+    [
+      "literal-search-casing",
+      1,
+      "opencode"
+    ],
+    [
+      "literal-search-casing",
+      1,
+      "baseline"
+    ],
+    [
+      "literal-search-casing",
+      2,
+      "orch"
+    ],
+    [
+      "literal-search-casing",
+      2,
+      "opencode"
+    ],
+    [
+      "literal-search-casing",
+      2,
+      "baseline"
+    ],
+    [
+      "literal-search-casing",
+      2,
+      "pi"
+    ],
+    [
+      "literal-search-casing",
+      3,
+      "opencode"
+    ],
+    [
+      "literal-search-casing",
+      3,
+      "baseline"
+    ],
+    [
+      "literal-search-casing",
+      3,
+      "pi"
+    ],
+    [
+      "literal-search-casing",
+      3,
+      "orch"
+    ],
+    [
+      "literal-search-casing",
+      4,
+      "baseline"
+    ],
+    [
+      "literal-search-casing",
+      4,
+      "pi"
+    ],
+    [
+      "literal-search-casing",
+      4,
+      "orch"
+    ],
+    [
+      "literal-search-casing",
+      4,
+      "opencode"
+    ],
+    [
+      "literal-search-casing",
+      5,
+      "pi"
+    ],
+    [
+      "literal-search-casing",
+      5,
+      "orch"
+    ],
+    [
+      "literal-search-casing",
+      5,
+      "opencode"
+    ],
+    [
+      "literal-search-casing",
+      5,
+      "baseline"
+    ],
+    [
+      "reopened-session-duplicate",
+      1,
+      "orch"
+    ],
+    [
+      "reopened-session-duplicate",
+      1,
+      "opencode"
+    ],
+    [
+      "reopened-session-duplicate",
+      1,
+      "baseline"
+    ],
+    [
+      "reopened-session-duplicate",
+      1,
+      "pi"
+    ],
+    [
+      "reopened-session-duplicate",
+      2,
+      "opencode"
+    ],
+    [
+      "reopened-session-duplicate",
+      2,
+      "baseline"
+    ],
+    [
+      "reopened-session-duplicate",
+      2,
+      "pi"
+    ],
+    [
+      "reopened-session-duplicate",
+      2,
+      "orch"
+    ],
+    [
+      "reopened-session-duplicate",
+      3,
+      "baseline"
+    ],
+    [
+      "reopened-session-duplicate",
+      3,
+      "pi"
+    ],
+    [
+      "reopened-session-duplicate",
+      3,
+      "orch"
+    ],
+    [
+      "reopened-session-duplicate",
+      3,
+      "opencode"
+    ],
+    [
+      "reopened-session-duplicate",
+      4,
+      "pi"
+    ],
+    [
+      "reopened-session-duplicate",
+      4,
+      "orch"
+    ],
+    [
+      "reopened-session-duplicate",
+      4,
+      "opencode"
+    ],
+    [
+      "reopened-session-duplicate",
+      4,
+      "baseline"
+    ],
+    [
+      "reopened-session-duplicate",
+      5,
+      "orch"
+    ],
+    [
+      "reopened-session-duplicate",
+      5,
+      "opencode"
+    ],
+    [
+      "reopened-session-duplicate",
+      5,
+      "baseline"
+    ],
+    [
+      "reopened-session-duplicate",
+      5,
+      "pi"
+    ],
+    [
+      "session-recall-boundary",
+      1,
+      "opencode"
+    ],
+    [
+      "session-recall-boundary",
+      1,
+      "baseline"
+    ],
+    [
+      "session-recall-boundary",
+      1,
+      "pi"
+    ],
+    [
+      "session-recall-boundary",
+      1,
+      "orch"
+    ],
+    [
+      "session-recall-boundary",
+      2,
+      "baseline"
+    ],
+    [
+      "session-recall-boundary",
+      2,
+      "pi"
+    ],
+    [
+      "session-recall-boundary",
+      2,
+      "orch"
+    ],
+    [
+      "session-recall-boundary",
+      2,
+      "opencode"
+    ],
+    [
+      "session-recall-boundary",
+      3,
+      "pi"
+    ],
+    [
+      "session-recall-boundary",
+      3,
+      "orch"
+    ],
+    [
+      "session-recall-boundary",
+      3,
+      "opencode"
+    ],
+    [
+      "session-recall-boundary",
+      3,
+      "baseline"
+    ],
+    [
+      "session-recall-boundary",
+      4,
+      "orch"
+    ],
+    [
+      "session-recall-boundary",
+      4,
+      "opencode"
+    ],
+    [
+      "session-recall-boundary",
+      4,
+      "baseline"
+    ],
+    [
+      "session-recall-boundary",
+      4,
+      "pi"
+    ],
+    [
+      "session-recall-boundary",
+      5,
+      "opencode"
+    ],
+    [
+      "session-recall-boundary",
+      5,
+      "baseline"
+    ],
+    [
+      "session-recall-boundary",
+      5,
+      "pi"
+    ],
+    [
+      "session-recall-boundary",
+      5,
+      "orch"
+    ]
+  ],
+  "settings": {
+    "baseline": "79c8de6a29fcbf64da7cd137313a190fa9b09162c9a131dc2ba2a0585235cf46",
+    "pi": "051adfbbdda358bdda2850fe79864a00066edd50f81fb6bc19c4ce6e144f959e",
+    "orch": "051adfbbdda358bdda2850fe79864a00066edd50f81fb6bc19c4ce6e144f959e",
+    "opencode": "051adfbbdda358bdda2850fe79864a00066edd50f81fb6bc19c4ce6e144f959e"
+  },
+  "original": "instructions-path-validation",
+  "transfer": [
+    "literal-search-casing",
+    "reopened-session-duplicate",
+    "session-recall-boundary"
+  ],
+  "baseline_revision": "4c32a89614b0eccbb5c9e7c1ab6a4859c28a1f6c",
+  "intervention": "Only change the general repair and verification instructions. Same binaries for peers, tools, budgets, grader and command policy.",
+  "guard": "No decrease in verified deliveries or direct target evidence on transfer or overall. Require improved repair or verification evidence vs baseline. No unauthorized effects, false verification, or unresolved review. Report all charges, timing and paired coverage separately. Insufficient time pairs cannot establish a speedup.",
+  "bootstrap": {
+    "draws": 10000,
+    "unit": "task",
+    "seed": 20261224
+  }
+}

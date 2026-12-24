@@ -1,0 +1,60 @@
+{
+  "scope": "Offline preflight only. The superseded catalog overlapped an earlier development source. No model trials were run on that catalog.",
+  "superseded_catalog": "00d544c8ae008bd3d6878cd2c5fa5f9e97c63730cf2712061c7546b275bb5673",
+  "catalog": "6bac2f921249edebb5c8cbcd043835e280303dd2b2c0679df5471670b4c76905",
+  "controls": "9edc0353bfd3176cd091811800014d9af886f90df8ecaf27522883fb6b090d03",
+  "plan": "2b50c03f3b15b309ec9bddaadd393e19ed6e5b7005f95749f33f16ec18d9d20b",
+  "patch": "70144121f1aaaaab4d96f841bc0da997da19b53187fdbf0166dbeb9959166bf7",
+  "wire_hashes": {
+    "baseline": "7c00a5f640b3757b6265f92d09c5a13a50475b9a2458bd6f9052d283eb3e8955",
+    "candidate": "172a6c4b8773739ecc6619873382393f77a70d73b2fa7444ffa60b621eb39a91"
+  },
+  "tool_count": 10,
+  "tools_digest": "f83356e2c048d45b8161b50ec7333771a906016fd7fca8b8e1288e1bebc1f693",
+  "cases": [
+    {
+      "task": "instructions-path-validation",
+      "reference_passed": true,
+      "regression_matched": true,
+      "required": [
+        "fallback_names_cannot_escape_the_instruction_directory"
+      ],
+      "preserved": [
+        "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+      ]
+    },
+    {
+      "task": "literal-search-casing",
+      "reference_passed": true,
+      "regression_matched": true,
+      "required": [
+        "text_search_supports_regex_literal_filters_context_and_binary_accounting"
+      ],
+      "preserved": [
+        "file_search_is_gitignore_aware_stable_and_explicitly_partial_at_limits"
+      ]
+    },
+    {
+      "task": "reopened-session-duplicate",
+      "reference_passed": true,
+      "regression_matched": true,
+      "required": [
+        "session_context_rehydrates_from_a_new_store_instance"
+      ],
+      "preserved": [
+        "generic_private_wal_rehydrates_from_a_new_store_instance"
+      ]
+    },
+    {
+      "task": "session-recall-boundary",
+      "reference_passed": true,
+      "regression_matched": true,
+      "required": [
+        "recall_pages_an_immutable_prefix_and_reassembles_exact_unicode_fields"
+      ],
+      "preserved": [
+        "recall_is_session_scoped_guarded_and_effect_replay_is_stable"
+      ]
+    }
+  ]
+}

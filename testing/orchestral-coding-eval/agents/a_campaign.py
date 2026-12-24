@@ -42,6 +42,13 @@ EXIT_TASKS = (
     "context-history-priority",
     "openai-history-link",
 )
+BEHAVIOR_TASKS = (
+    "instructions-path-validation",
+    "literal-search-casing",
+    "reopened-session-duplicate",
+    "session-recall-boundary",
+)
+BEHAVIOR_CATALOG = "6bac2f921249edebb5c8cbcd043835e280303dd2b2c0679df5471670b4c76905"
 SILENT_TASKS = (
     "instructions-path-validation",
     "env-malformed-assignment",
@@ -87,6 +94,7 @@ CATALOG = HERE.parent / "tasks.json"
 # The development copy has a separate compiled runner, catalog and receipts.
 # All judges consume the copy's own tasks.json, including the inspection flags.
 SUITES = {
+    BEHAVIOR_CATALOG: "d50ad79340fbf7337e3f2ab49e0186d5901c2fd65691916c3de6f0b3df896efc",
     FOREGROUND_CATALOG: "bb866395b44c66e0c32bd06acb1e50076fba11f8cb4ad0f548e106358d210c01",
     RESUME_CATALOG: "c3204ffb4dc4b55b693f338d6641ba4c2235f7aaba23a01be97809b69690be5c",
     SILENT_CATALOG: "9b6b5174492a371e67a81aac87d2cf8b6464ff2ceaf8d51361c33f4bc7829d6b",
@@ -160,6 +168,7 @@ def design(
     *,
     launch=False,
     locations=False,
+    behavior_repair=False,
     exit_policy=False,
     pending_exit=False,
     last_step=False,
@@ -173,6 +182,7 @@ def design(
         for selected, catalog, tasks in (
             (launch, STAGE_CATALOG, LAUNCH_TASKS),
             (locations, LOCATION_CATALOG, LOCATION_TASKS),
+            (behavior_repair, BEHAVIOR_CATALOG, BEHAVIOR_TASKS),
             (exit_policy, EXIT_CATALOG, EXIT_TASKS),
             (pending_exit, PENDING_CATALOG, PENDING_TASKS),
             (last_step, LAST_STEP_CATALOG, LAST_STEP_TASKS),
@@ -365,6 +375,18 @@ def design(
             bootstrap={"draws": 10000, "unit": "task", "seed": 20261223},
             controls="Preserve interactive and explicit background waits in offline replay. Require 5/5 on original and no new polling exhaustion on transfer.",
         )
+    if behavior_repair:
+        plan.update(
+            scope="Development only. Distinguish a reported symptom from the requested repair. Exclude from A/B/C/D.",
+            original=names[0],
+            transfer=names[1:],
+            baseline_revision="4c32a89614b0eccbb5c9e7c1ab6a4859c28a1f6c",
+            intervention="Only change the general repair and verification instructions. Same binaries for peers, tools, budgets, grader and command policy.",
+            primary="Timely verified repairs on all five repetitions of the original and no same-cause failure on the three fresh transfer faults.",
+            diagnostic="Per task, direct evidence of the designated failing test passing after the last edit. Review claims and distinguish tests of unrelated behavior.",
+            guard="No decrease in verified deliveries or direct target evidence on transfer or overall. Require improved repair or verification evidence vs baseline. No unauthorized effects, false verification, or unresolved review. Report all charges, timing and paired coverage separately. Insufficient time pairs cannot establish a speedup.",
+            bootstrap={"draws": 10000, "unit": "task", "seed": 20261224},
+        )
     if locations:
         plan.update(
             scope="test location development rotation, excluded from the frozen panel",
@@ -386,6 +408,7 @@ def run(args):
         launch=args.launch,
         task_workers=getattr(args, "task_workers", 1),
         locations=getattr(args, "locations", False),
+        behavior_repair=getattr(args, "behavior_repair", False),
         exit_policy=getattr(args, "exit_policy", False),
         pending_exit=getattr(args, "pending_exit", False),
         last_step=getattr(args, "last_step", False),
@@ -493,6 +516,11 @@ if __name__ == "__main__":
         "--exit-policy",
         action="store_true",
         help="Use only in the isolated command launch catalog copy",
+    )
+    ap.add_argument(
+        "--behavior-repair",
+        action="store_true",
+        help="Use only in the isolated behavior-repair catalog copy",
     )
     ap.add_argument(
         "--locations",

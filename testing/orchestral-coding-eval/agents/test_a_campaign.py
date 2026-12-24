@@ -53,6 +53,55 @@ class ACampaignTest(unittest.TestCase):
         )
         self.assertEqual(full["wall_seconds"], 36 * 3600)
 
+    def test_repair_behavior_catalog_is_isolated_from_both_stage_and_prior_probes(self):
+        alternate = a_campaign.HERE.parent / "development/behavior-repair.json"
+        self.assertEqual(sha(alternate), a_campaign.BEHAVIOR_CATALOG)
+        with self.assertRaisesRegex(ValueError, "wrong catalog"):
+            design(self.runner, self.current, self.old, behavior_repair=True)
+        tasks = json.loads(alternate.read_text())["tasks"]
+        self.assertEqual(
+            tasks[0], json.loads(a_campaign.CATALOG.read_text())["tasks"][3]
+        )
+        transfer_paths = {m["path"] for t in tasks[1:] for m in t["mutations"]}
+        self.assertEqual(len(transfer_paths), 3)
+        self.assertEqual(
+            len(
+                {
+                    (t["checks"][0]["package"], t["checks"][0]["target"])
+                    for t in tasks[1:]
+                }
+            ),
+            3,
+        )
+        for other in [a_campaign.CATALOG, *alternate.parent.glob("*.json")]:
+            if other != alternate:
+                previous = json.loads(other.read_text())["tasks"]
+                self.assertTrue(
+                    {t["id"] for t in tasks[1:]}.isdisjoint(t["id"] for t in previous)
+                )
+                self.assertTrue(
+                    transfer_paths.isdisjoint(
+                        m["path"] for t in previous for m in t["mutations"]
+                    )
+                )
+        with (
+            patch.object(a_campaign, "CATALOG", alternate),
+            patch.object(a_campaign, "SUITE", a_campaign.SUITES[sha(alternate)]),
+        ):
+            with self.assertRaisesRegex(ValueError, "separate"):
+                design(self.runner, self.current, None, behavior_repair=True)
+            plan = design(self.runner, self.current, self.old, behavior_repair=True)
+            self.assertEqual(plan["transfer"], [t["id"] for t in tasks[1:]])
+            self.assertEqual(
+                (
+                    len(set(map(tuple, plan["order"]))),
+                    plan["max_requests"],
+                    plan["usd_cap"],
+                    plan["wall_seconds"],
+                ),
+                (80, 960, 2, 14400),
+            )
+
     def test_locations_cannot_replace_the_official_stage_or_reuse_its_catalog(self):
         alternate = a_campaign.HERE.parent / "development/search-locations.json"
         with self.assertRaisesRegex(ValueError, "wrong catalog"):

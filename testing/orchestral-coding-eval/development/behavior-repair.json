@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "base_commit": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "description": "Development only. A repeated repair failure and three new faults with independent integration checks. Excluded from stage scores.",
+  "tasks": [
+    {
+      "id": "instructions-path-validation",
+      "category": "instructions",
+      "prompt": "Project instruction fallback names containing a drive prefix are accepted. Reject path-like fallback names while preserving ordinary filenames.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/project_instructions.rs",
+          "before": "\n                || name.contains(':')",
+          "after": ""
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-project-instructions-fs",
+          "target": "test:discovery",
+          "filter": "fallback_names_cannot_escape_the_instruction_directory",
+          "fail_to_pass": [
+            "fallback_names_cannot_escape_the_instruction_directory"
+          ],
+          "pass_to_pass": [
+            "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "literal-search-casing",
+      "category": "behavior-regression",
+      "prompt": "Literal searches miss results with different capitalization even when case sensitivity is disabled. Respect the requested casing behavior in both search modes while keeping literal matching exact for punctuation.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-runtime/src/action/builtin/guarded_search.rs",
+          "before": ".case_insensitive(!case_sensitive)\n        .fixed_strings(literal)",
+          "after": ".case_insensitive(!case_sensitive && !literal)\n        .fixed_strings(literal)"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-runtime",
+          "target": "test:guarded_inspection",
+          "filter": "text_search_supports_regex_literal_filters_context_and_binary_accounting",
+          "fail_to_pass": [
+            "text_search_supports_regex_literal_filters_context_and_binary_accounting"
+          ],
+          "pass_to_pass": [
+            "file_search_is_gitignore_aware_stable_and_explicitly_partial_at_limits"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reopened-session-duplicate",
+      "category": "behavior-regression",
+      "prompt": "Replaying an identical session event after reopening the journal reports a fresh append. Restore the duplicate indication without creating a second record. Keep first writes and conflicting event IDs distinct.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "plugins/orchestral-agent-journal-fs/src/lib.rs",
+          "before": "Ok(AgentSessionAppend {\n                        record: existing.clone(),\n                        exact_duplicate: true,",
+          "after": "Ok(AgentSessionAppend {\n                        record: existing.clone(),\n                        exact_duplicate: false,"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-agent-journal-fs",
+          "target": "test:restart",
+          "filter": "session_context_rehydrates_from_a_new_store_instance",
+          "fail_to_pass": [
+            "session_context_rehydrates_from_a_new_store_instance"
+          ],
+          "pass_to_pass": [
+            "generic_private_wal_rehydrates_from_a_new_store_instance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "session-recall-boundary",
+      "category": "behavior-regression",
+      "prompt": "The next page of session history repeats the last record from the previous page. Resume after the returned cursor, keeping the snapshot boundary and direct record reads intact.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-runtime/src/action/builtin/guarded_session.rs",
+          "before": "record.session_seq > args.after_seq && record.session_seq <= through",
+          "after": "record.session_seq >= args.after_seq && record.session_seq <= through"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-runtime",
+          "target": "test:session_recall",
+          "filter": "recall_pages_an_immutable_prefix_and_reassembles_exact_unicode_fields",
+          "fail_to_pass": [
+            "recall_pages_an_immutable_prefix_and_reassembles_exact_unicode_fields"
+          ],
+          "pass_to_pass": [
+            "recall_is_session_scoped_guarded_and_effect_replay_is_stable"
+          ]
+        }
+      ]
+    }
+  ]
+}
