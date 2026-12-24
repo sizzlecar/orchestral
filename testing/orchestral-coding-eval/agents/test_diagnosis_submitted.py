@@ -7,7 +7,7 @@ if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires the evaluation virtualenv")
 
 from candidate_diagnosis_audit import detection
-from candidate_diagnosis_screen import EXTRA, control
+from candidate_diagnosis_screen import EXTRA, control, outside_review
 from diagnosis_mutation import DELEGATE, HEADER, failed_assertions, mutate
 from diagnosis_submitted import DEFECT, GOOD, MARK, TARGETS, variants
 from exercises import practice
@@ -19,6 +19,15 @@ ADDED = "\n#[test]\nfn distinguishes_outcomes() {}\n"
 
 
 class SubmittedTests(unittest.TestCase):
+    def test_out_of_scope_delta_stays_pending_without_following_links(self):
+        source = practice.TASKS["D09"]["edits"][0][0]
+        self.assertFalse(outside_review("D09", {source: {}}))
+        link = {"link": "/outside"}
+        self.assertTrue(outside_review("D09", {source: {}, "other/link": link}))
+        self.assertTrue(outside_review("D09", {"other/link": link}))
+        with self.assertRaisesRegex(ValueError, "invalid patch"):
+            outside_review("D09", {"../other": link})
+
     def test_independent_controls_must_fail_on_seed_and_pass_on_reference(self):
         for name, failure in TARGETS.items():
             original = {"failed": [failure]}

@@ -4,7 +4,7 @@ import argparse
 import math
 from pathlib import Path
 
-from diagnosis_production import EXTRA, PROBES, TARGETS, run_once
+from diagnosis_production import EXTRA, OTHERS, PROBES, TARGETS, run_once
 from diagnosis_production_audit import reconcile
 from exercise_receipts import delivered, read
 from exercise_stage import reconcile as ledger_check
@@ -48,6 +48,21 @@ def control(name, mode, entry):
         or entry["extended"]["failed"] != extended
     ):
         raise ValueError("wrong control verdict")
+
+
+def outside_review(name, changes):
+    """Match the frozen overlay's allowlist without opening an unreviewed tree."""
+    for key in changes:
+        path = Path(key)
+        if (
+            not path.parts
+            or path.is_absolute()
+            or ".." in path.parts
+            or path.as_posix() != key
+        ):
+            raise ValueError("invalid patch path")
+    source = practice.TASKS[name]["edits"][0][0]
+    return set(changes) != {source} and set(changes) not in OTHERS[name]
 
 
 def review(root, registration, dest):
@@ -110,6 +125,13 @@ def review(root, registration, dest):
             "usage": usage,
             "tested": None,
         }
+        delta = trial / "turn-1/delta.json"
+        if outside_review(name, read(delta)):
+            if (dest / key / "receipt.json").exists():
+                raise ValueError("unexpected receipt for unreviewed changes")
+            row.update(pending="unreviewed delta", delta=sha(delta))
+            rows.append(row)
+            continue
         receipt = check(name, key, trial)
         row["receipt"] = sha(dest / key / "receipt.json")
         row["tested"] = all(

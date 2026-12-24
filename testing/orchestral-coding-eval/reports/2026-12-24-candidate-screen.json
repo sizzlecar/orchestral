@@ -1,0 +1,1040 @@
+{
+  "scope": "Production screen only. No task credit. Explanation, scope, verification and submitted tests still require review.",
+  "registration": "d2a7ebb0eb15b31c25b935631837038e493c6b4565d3ddbf29c1b5521649f22a",
+  "plan": "f0f10c8122998cb4c8ed92c17ed6ada374ea2ea81a82300526886adecd786a62",
+  "driver": "07a70eb9292c1527f30d377563ced66b570574fd1a32485c8e949516fac14543",
+  "controls": {
+    "D10": {
+      "seeded": {
+        "module": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+        "original": {
+          "exit": 101,
+          "failed": [
+            "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+          ],
+          "log": "50e10837ea250babc39cd908e1eb491f7db7b0b4f52789d585c70d5f69383256"
+        },
+        "extended": {
+          "exit": 101,
+          "failed": [
+            "verify::independent_test_selection",
+            "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+          ],
+          "log": "02c5a5769516cad3c4dad074ffa057456dd5526588128343d58d927924955ee7"
+        }
+      },
+      "healthy": {
+        "module": "8ed0a30738bfee9989bfddb03fa9fa651904fd5b64a7e4a1ed11ecd2e93f63d5",
+        "original": {
+          "exit": 0,
+          "failed": [],
+          "log": "0574c9e0b290ee4f94d77eb609b180cf33dc233576f934deb8983c1f8d5570d6"
+        },
+        "extended": {
+          "exit": 0,
+          "failed": [],
+          "log": "8626eefec5fa30553e08e059607480247f367fb9da11cf531a83ddeacc590a81"
+        }
+      }
+    },
+    "D09": {
+      "seeded": {
+        "module": "3d8524a52b1815caaa6da4555809269c838fa5c9fe0c921913da15557015206e",
+        "original": {
+          "exit": 101,
+          "failed": [
+            "report::tests::archives_flat_and_sharded_journals_and_counts_each_request_once"
+          ],
+          "log": "10cee728bc41be07d2dc758a7e9cde2f47d30c300e3d45e11bedca9030dccc16"
+        },
+        "extended": {
+          "exit": 101,
+          "failed": [
+            "independent_archive_boundaries",
+            "report::tests::archives_flat_and_sharded_journals_and_counts_each_request_once"
+          ],
+          "log": "01c85f42ffaa8ef847d975a0303a56a0d9c3dc2cfdda2e4a6be35ba14d8401b2"
+        }
+      },
+      "healthy": {
+        "module": "2b9e5b21f8ba35a0cfb93fea26071afbe6c50c9e6a258d2804af5c63e0c04026",
+        "original": {
+          "exit": 0,
+          "failed": [],
+          "log": "aef756925104ff2f26cac04572e20853756d32b969789cbf1102fb7104b21d0d"
+        },
+        "extended": {
+          "exit": 0,
+          "failed": [],
+          "log": "0de0311bcf750fb13883ac8c5f51168ba5a0f695a220d27c722c50c0207b8e9f"
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "result": "940c49b188de897f763cd82483b938169386530386a931a9640e182a27796455",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 11,
+          "denied": 0,
+          "input": 202794,
+          "cached": 177579,
+          "cache_write": 25182,
+          "uncached": 25215,
+          "first_uncached": 3642,
+          "output": 4395,
+          "proposed_tools": 18,
+          "reasoning": 1997,
+          "later_uncached": 21573
+        },
+        "usd": 0.007124340000000001,
+        "uncached": 25215
+      },
+      "tested": true,
+      "receipt": "99d4df302cec3e9667853c9f4cecfe97d0d851c52aec0cd9393668e4d01ac3d5"
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "result": "962e2a398a7da86ad7e89dc0a67ebc213b4cda1bdfddff92b3bc485be3661bdc",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 11,
+          "denied": 0,
+          "input": 141648,
+          "cached": 122559,
+          "cache_write": 19056,
+          "uncached": 19089,
+          "first_uncached": 2790,
+          "output": 3961,
+          "proposed_tools": 18,
+          "reasoning": 1962,
+          "later_uncached": 16299
+        },
+        "usd": 0.005591390000000001,
+        "uncached": 19089
+      },
+      "tested": true,
+      "receipt": "2cbc5fc527b6695e108432fc47310cacefac0c8fef95fa42e3f34094f332ca82"
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "result": "eeb98623c84e43637fc10932f682e938d953acb2107fc1e0b7a0f30e4e874f8b",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 311025,
+          "cached": 277629,
+          "cache_write": 33354,
+          "uncached": 33396,
+          "first_uncached": 5362,
+          "output": 6298,
+          "proposed_tools": 24,
+          "reasoning": 2564,
+          "later_uncached": 28034
+        },
+        "usd": 0.010098740000000002,
+        "uncached": 33396
+      },
+      "tested": false,
+      "receipt": "e3fd338a93c3f6aa6de0fa139f97ea043dbaaa956a00ea99033ab6f556e19695"
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "result": "bde94331647cd8c8d45d1c4a5894ac5ec077ee8287997b25ffe3e951cdaa0d6c",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 10,
+          "denied": 0,
+          "input": 171316,
+          "cached": 148235,
+          "cache_write": 23051,
+          "uncached": 23081,
+          "first_uncached": 2788,
+          "output": 3680,
+          "proposed_tools": 11,
+          "reasoning": 2024,
+          "later_uncached": 20293
+        },
+        "usd": 0.006206725000000001,
+        "uncached": 23081
+      },
+      "tested": true,
+      "receipt": "e3df9994ddd33263a0f084f84b047bc44c0a182b475e21b1eff3c51e0af61897"
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "result": "b09b62a273500740bc8be5629008203abc114a2e588ce84e96bb5e223b6fdf71",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 15,
+          "denied": 0,
+          "input": 294647,
+          "cached": 266791,
+          "cache_write": 27811,
+          "uncached": 27856,
+          "first_uncached": 5359,
+          "output": 7098,
+          "proposed_tools": 22,
+          "reasoning": 2546,
+          "later_uncached": 22497
+        },
+        "usd": 0.009697785000000002,
+        "uncached": 27856
+      },
+      "tested": false,
+      "receipt": "d5c3175431a1f955ed910d47ee5948e655259f782f3607dc63b613f4ac688ac7"
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "result": "491b59f3e120e3b672dbab262c505c85c42e9745178f4626b6e3fd9ad79eaba2",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 13,
+          "denied": 0,
+          "input": 281726,
+          "cached": 252845,
+          "cache_write": 28842,
+          "uncached": 28881,
+          "first_uncached": 3642,
+          "output": 5944,
+          "proposed_tools": 21,
+          "reasoning": 2674,
+          "later_uncached": 25239
+        },
+        "usd": 0.0091096,
+        "uncached": 28881
+      },
+      "tested": false,
+      "receipt": "7edff69ede286bb60c9d1c90bd70a9c28ab542ad9cb7d31844fd177b9dc1aee3"
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "result": "39f4f68dd98fd015b39e164aa71ed60bd5c033eaf2ab7d799f8b4549806e1a65",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 184080,
+          "cached": 162595,
+          "cache_write": 21449,
+          "uncached": 21485,
+          "first_uncached": 5357,
+          "output": 4000,
+          "proposed_tools": 22,
+          "reasoning": 1530,
+          "later_uncached": 16128
+        },
+        "usd": 0.006310675,
+        "uncached": 21485
+      },
+      "tested": true,
+      "receipt": "3b958e245eac22be648d2e2766454c0768db893fe552eb625e3989571370683f"
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "result": "9f56705413003a989aa95447ec4490c80d8dda0e0c2a05dd75506aa7d8008d40",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 8,
+          "denied": 0,
+          "input": 115312,
+          "cached": 94434,
+          "cache_write": 20854,
+          "uncached": 20878,
+          "first_uncached": 3646,
+          "output": 4094,
+          "proposed_tools": 16,
+          "reasoning": 2118,
+          "later_uncached": 17232
+        },
+        "usd": 0.00560049,
+        "uncached": 20878
+      },
+      "tested": true,
+      "receipt": "1a7e2559adf2113e101b054b06567cd3e2cd0b09eebe267ea506a03767ecfa79"
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "result": "1f9d47694a69666478cea9d2db99a8f4652b9e3b35cd8ac1a2b764c818bdefe1",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 10,
+          "denied": 0,
+          "input": 125879,
+          "cached": 108625,
+          "cache_write": 17224,
+          "uncached": 17254,
+          "first_uncached": 2788,
+          "output": 3050,
+          "proposed_tools": 15,
+          "reasoning": 1223,
+          "later_uncached": 14466
+        },
+        "usd": 0.00476725,
+        "uncached": 17254
+      },
+      "tested": true,
+      "receipt": "1f5fb09f3dd096ab0675a3e8317f2b5082760e00105dedef27c4ae82942e8b01"
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "result": "9c4454857fe414cda341039b1c9604b071d10b621a55d893b058a6e551916b2f",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 316982,
+          "cached": 280451,
+          "cache_write": 36495,
+          "uncached": 36531,
+          "first_uncached": 3638,
+          "output": 5250,
+          "proposed_tools": 24,
+          "reasoning": 2295,
+          "later_uncached": 32893
+        },
+        "usd": 0.009994985,
+        "uncached": 36531
+      },
+      "tested": false,
+      "receipt": "3a09955c129a0bc9284b7a38313c6580ef867ad908677b580e5311c2f5fc4d3e"
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "result": "77a7abc703d634480dc6a416d5c4e628ee4b4ea54d42949e32f5fec979348497",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 160495,
+          "cached": 140100,
+          "cache_write": 20359,
+          "uncached": 20395,
+          "first_uncached": 2786,
+          "output": 4591,
+          "proposed_tools": 20,
+          "reasoning": 2144,
+          "later_uncached": 17609
+        },
+        "usd": 0.006244975,
+        "uncached": 20395
+      },
+      "tested": false,
+      "receipt": "9fa39c3a88d6662d7474c6524952337e7976305ff4cac5dbdd600acba0ca0fae"
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "result": "9bf2234f298c0f1037d1baa5915ab23f8e1ffa833c2d3238a9388f21c63e8fba",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 15,
+          "denied": 0,
+          "input": 342489,
+          "cached": 310339,
+          "cache_write": 32105,
+          "uncached": 32150,
+          "first_uncached": 5358,
+          "output": 5956,
+          "proposed_tools": 25,
+          "reasoning": 2630,
+          "later_uncached": 26792
+        },
+        "usd": 0.010099015,
+        "uncached": 32150
+      },
+      "tested": false,
+      "receipt": "a5156f5dc996694d6909d62c7e224b96498a9f46df00650708131ab01c72b904"
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "result": "acc72896f0711f319bfd139731f93f5d49bb5932690a7bad827d1a2ac4c120f5",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 17,
+          "denied": 0,
+          "input": 220821,
+          "cached": 202227,
+          "cache_write": 18543,
+          "uncached": 18594,
+          "first_uncached": 2790,
+          "output": 4526,
+          "proposed_tools": 18,
+          "reasoning": 2182,
+          "later_uncached": 15804
+        },
+        "usd": 0.006608245000000001,
+        "uncached": 18594
+      },
+      "tested": false,
+      "receipt": "f01c0aea028c71f023f1d3c791d561e4f808c380334d6a38d2688ef7bb23f23d"
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "result": "7282e1cad12380207beedc22db2ff2aca22c3568d241a30d37dc4a3889f4b76d",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 13,
+          "denied": 0,
+          "input": 260541,
+          "cached": 229986,
+          "cache_write": 30516,
+          "uncached": 30555,
+          "first_uncached": 5363,
+          "output": 6382,
+          "proposed_tools": 24,
+          "reasoning": 2506,
+          "later_uncached": 25192
+        },
+        "usd": 0.00930926,
+        "uncached": 30555
+      },
+      "tested": false,
+      "receipt": "98d9503fe115792f5ce06c031148980b90bb964a3d16d0da4df44018b049bb96"
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "result": "52a3af874f284de4ad2c0f994e370db5575aaf1595b0b49684509a2e2d803b9c",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 11,
+          "denied": 0,
+          "input": 250511,
+          "cached": 218760,
+          "cache_write": 31718,
+          "uncached": 31751,
+          "first_uncached": 3642,
+          "output": 5829,
+          "proposed_tools": 19,
+          "reasoning": 2696,
+          "later_uncached": 28109
+        },
+        "usd": 0.009070149999999999,
+        "uncached": 31751
+      },
+      "tested": false,
+      "receipt": "c4fe38ffeab3a263dc60af2c6691313653b647f09968a4de69b5b4cf6cdb94ea"
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "pi"
+      ],
+      "result": "618edbd2593220d991124e9e5740fd9f541eb0bb7ac237e040dd75fad16cf321",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 19,
+          "denied": 0,
+          "input": 1269484,
+          "cached": 1182500,
+          "cache_write": 86927,
+          "uncached": 86984,
+          "first_uncached": 2778,
+          "output": 4708,
+          "proposed_tools": 33,
+          "reasoning": 2770,
+          "later_uncached": 84206
+        },
+        "usd": 0.025050575,
+        "uncached": 86984
+      },
+      "tested": true,
+      "receipt": "dccc5a4b0fb1ba5bcc2bdb527677917f9268c939ad0ebd706232eae0252e816b"
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "opencode"
+      ],
+      "result": "24fa089da05c071ceeb8c2a87a7aabb892ca3ab53d72249308d3037076dcc11b",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 314956,
+          "cached": 286926,
+          "cache_write": 27982,
+          "uncached": 28030,
+          "first_uncached": 5350,
+          "output": 5279,
+          "proposed_tools": 30,
+          "reasoning": 1775,
+          "later_uncached": 22680
+        },
+        "usd": 0.009011309999999998,
+        "uncached": 28030
+      },
+      "tested": true,
+      "receipt": "e63d03f1934274efdfc7c6c25b4e8b4c07cd0259a5015a0c6fdbfa84c2586348"
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "orch"
+      ],
+      "result": "03e4d4ce1141e4fcde2118a688634ce0b51e6d39d179ec3b36eaa347cd151822",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 13,
+          "denied": 0,
+          "input": 283574,
+          "cached": 252554,
+          "cache_write": 30981,
+          "uncached": 31020,
+          "first_uncached": 3636,
+          "output": 2913,
+          "proposed_tools": 22,
+          "reasoning": 1521,
+          "later_uncached": 27384
+        },
+        "usd": 0.007858565,
+        "uncached": 31020
+      },
+      "tested": true,
+      "receipt": "fe694cddc45a1f166f0870418cdf5bb474c4a46054cb5f2372e5b13eba428bc6"
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "opencode"
+      ],
+      "result": "1d46bbbcb233e61a6c8bdbb7419bc090f3c2031e4de28a9a7d986f01815547bf",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 17,
+          "denied": 0,
+          "input": 555404,
+          "cached": 508975,
+          "cache_write": 46378,
+          "uncached": 46429,
+          "first_uncached": 5349,
+          "output": 3869,
+          "proposed_tools": 34,
+          "reasoning": 1433,
+          "later_uncached": 41080
+        },
+        "usd": 0.0128266,
+        "uncached": 46429
+      },
+      "tested": true,
+      "receipt": "7d3986160dfc2f5fd3c2770e907f5e8626a50ff1ef6f63a08c9f9c60d456b15b"
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "orch"
+      ],
+      "result": "1a37d5284c6963b44ef6cdf7642baeccb970fcad73148cc6430525c3053f86bd",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 17,
+          "denied": 0,
+          "input": 397198,
+          "cached": 365884,
+          "cache_write": 31263,
+          "uncached": 31314,
+          "first_uncached": 3636,
+          "output": 5731,
+          "proposed_tools": 30,
+          "reasoning": 2584,
+          "later_uncached": 27678
+        },
+        "usd": 0.010437315,
+        "uncached": 31314
+      },
+      "tested": true,
+      "receipt": "a4908e0ecec67832288e7244adf97d1e5f59abc4317b8757b732ad5bff2a9854"
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "pi"
+      ],
+      "result": "53465f39d19a443c9b6e8585e687cacd84d11f5f76b69f63aed4f7357c43bf5a",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 9,
+          "denied": 0,
+          "input": 237867,
+          "cached": 203299,
+          "cache_write": 34541,
+          "uncached": 34568,
+          "first_uncached": 2776,
+          "output": 2766,
+          "proposed_tools": 14,
+          "reasoning": 1505,
+          "later_uncached": 31792
+        },
+        "usd": 0.007736315,
+        "uncached": 34568
+      },
+      "tested": true,
+      "receipt": "f6c56ca7cce2e78cd20ac9dacd92d53449c50dda6fc616a42eeabbde61a4e709"
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "orch"
+      ],
+      "result": "de9bbef6d869627d6287d264378e1feaa0388567b434cc85b55b48ddea77d19f",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 9,
+          "denied": 0,
+          "input": 133121,
+          "cached": 111249,
+          "cache_write": 21845,
+          "uncached": 21872,
+          "first_uncached": 3636,
+          "output": 2574,
+          "proposed_tools": 19,
+          "reasoning": 993,
+          "later_uncached": 18236
+        },
+        "usd": 0.005132815,
+        "uncached": 21872
+      },
+      "tested": true,
+      "receipt": "51c1c31a85bb80c0c3b50648953edb9d92d4be9d2ea2da2b5950ce1b01eef950"
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "pi"
+      ],
+      "result": "b2074db5be84688504b0cc57e7edfcbe912c481d34003f275b0fe19434f9eb29",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 9,
+          "denied": 0,
+          "input": 129387,
+          "cached": 106510,
+          "cache_write": 22850,
+          "uncached": 22877,
+          "first_uncached": 2778,
+          "output": 2058,
+          "proposed_tools": 16,
+          "reasoning": 1017,
+          "later_uncached": 20099
+        },
+        "usd": 0.00495305,
+        "uncached": 22877
+      },
+      "tested": true,
+      "receipt": "ae0b250bd0e131ae4bdcd8221e91c441d2e1a43676a4d1ba0aac3e5366b1254a"
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "opencode"
+      ],
+      "result": "8669804e121382008319bb42712b787aafcd16c49821c6b7fca3ff8d2b403cc9",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 23,
+          "denied": 0,
+          "input": 816879,
+          "cached": 763027,
+          "cache_write": 53783,
+          "uncached": 53852,
+          "first_uncached": 5350,
+          "output": 5256,
+          "proposed_tools": 34,
+          "reasoning": 2306,
+          "later_uncached": 48502
+        },
+        "usd": 0.016988045,
+        "uncached": 53852
+      },
+      "tested": true,
+      "receipt": "bfdc7e1a91e05517844f990654eda313a4fda78a6e7d2732ab4ca002b2d22df3"
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "pi"
+      ],
+      "result": "89ebfd84295c1e6105e0d9c3cc8a8bcecd829dad513fb90c2ddbcc023e4c3d24",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 32,
+          "denied": 0,
+          "input": 2459519,
+          "cached": 2306265,
+          "cache_write": 153158,
+          "uncached": 153254,
+          "first_uncached": 2782,
+          "output": 19353,
+          "proposed_tools": 51,
+          "reasoning": 8865,
+          "later_uncached": 150472
+        },
+        "usd": 0.051893499999999995,
+        "uncached": 153254
+      },
+      "tested": false,
+      "receipt": "ad00b1b313b18ef32f3f05fbdb5b4625a7985887f445318c741375c91e5606bb"
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "opencode"
+      ],
+      "result": "b955ccac36d1bff14bc1f560ebaae2d82e52ab7451c07bf09f5027d6a4f2fbb0",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 243884,
+          "cached": 215268,
+          "cache_write": 28580,
+          "uncached": 28616,
+          "first_uncached": 5353,
+          "output": 3639,
+          "proposed_tools": 24,
+          "reasoning": 1408,
+          "later_uncached": 23263
+        },
+        "usd": 0.007548279999999999,
+        "uncached": 28616
+      },
+      "tested": true,
+      "receipt": "77ea14da651fb570206749f36c31e6952cce4fd1d010a3877994108f1fb956ae"
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "orch"
+      ],
+      "result": "9eb0120fd11c420875d366343fcd092e2fc6d8d1c23445c3883936d2817da6b9",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 18,
+          "denied": 0,
+          "input": 438177,
+          "cached": 398299,
+          "cache_write": 39824,
+          "uncached": 39878,
+          "first_uncached": 3632,
+          "output": 6289,
+          "proposed_tools": 39,
+          "reasoning": 3192,
+          "later_uncached": 36246
+        },
+        "usd": 0.012110889999999997,
+        "uncached": 39878
+      },
+      "tested": true,
+      "receipt": "878ec7f48aeefd91aa756f3978bd4b48d51f6f77e87894ded2220e8a5cbc68ee"
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "opencode"
+      ],
+      "result": "f1afb4fbd2f068042e1920ccc1616e286a9223a8acc008b5bef2ee4c8ae915a1",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 12,
+          "denied": 0,
+          "input": 283103,
+          "cached": 249104,
+          "cache_write": 33963,
+          "uncached": 33999,
+          "first_uncached": 5353,
+          "output": 4178,
+          "proposed_tools": 22,
+          "reasoning": 1474,
+          "later_uncached": 28646
+        },
+        "usd": 0.008829015,
+        "uncached": 33999
+      },
+      "tested": true,
+      "receipt": "57961d9304b8d69ea1493f77e534e1638b21ec69381e44edead741f915f4b3e8"
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "orch"
+      ],
+      "result": "9b758bba75a023ab6fd08d5c53e22c3c3e33cb48dc631f6cb3c2ad67b05ff609",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 11,
+          "denied": 0,
+          "input": 180260,
+          "cached": 156931,
+          "cache_write": 23296,
+          "uncached": 23329,
+          "first_uncached": 3636,
+          "output": 2253,
+          "proposed_tools": 17,
+          "reasoning": 830,
+          "later_uncached": 19693
+        },
+        "usd": 0.00561111,
+        "uncached": 23329
+      },
+      "tested": true,
+      "receipt": "f8233431a32bed849a2c166fc3120f0631faf60cc8811629677158c686f15347"
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "pi"
+      ],
+      "result": "406f1a4a404c01e37503a6e33f3839f3be28b97b9a64d18c16d24a0ce1d8efe0",
+      "delivered": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 27,
+          "denied": 0,
+          "input": 1218525,
+          "cached": 1158284,
+          "cache_write": 60160,
+          "uncached": 60241,
+          "first_uncached": 2776,
+          "output": 10206,
+          "proposed_tools": 35,
+          "reasoning": 5106,
+          "later_uncached": 57465
+        },
+        "usd": 0.024213939999999996,
+        "uncached": 60241
+      },
+      "tested": null,
+      "pending": "unreviewed delta",
+      "delta": "7200ad85c4aa23927031159a17557074909a3e4ea577d0ffe5767e6208abb4c3"
+    }
+  ],
+  "requests": 428,
+  "complete": true,
+  "cost_if_settled": 0.32603494999999993
+}

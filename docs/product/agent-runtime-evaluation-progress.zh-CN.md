@@ -4,7 +4,19 @@
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。开发版仍需在统一的终端权限和项目规则下重跑完整矩阵。0.6.0 只做过[发布演练](#候选版本与发布准备)。
 
-## 12 月 24 日 19 时 05 分 · 候选版筛选
+## 12 月 24 日 19 时 47 分 · 候选版通过排障初筛，A 组实测中
+
+[排障初筛](../../testing/orchestral-coding-eval/reports/2026-12-24-candidate-screen.json)的 30 次交付收齐，428 笔请求逐笔核对，估算费用 0.326035 美元。用原有测试覆盖提交中的测试代码，复查生产实现，再追加冻结的独立断言。下表只统计正常交付且两次复查均通过的样本。费用含失败和待定样本。
+
+| 客户端 | D09 归档漏计 | D10 测试漏报 | 合计确认 | 请求 | 估算美元 |
+|---|---:|---:|---:|---:|---:|
+| Orch | 5/5 | 2/5 | 7/10 | 123 | 0.082050 |
+| Pi | 3/5，另 1 份待核 | 3/5 | 6/10，另 1 份待核 | 156 | 0.143266 |
+| OpenCode | 5/5 | 1/5 | 6/10 | 149 | 0.100719 |
+
+Orch 七次都先复现了原断言失败。[D09 保留提交中的测试再跑整包](../../testing/orchestral-coding-eval/reports/2026-12-24-candidate-d09-submitted.json)，通过初筛的 13 份全部通过。Pi 的第 5 份变更位于另一个包，包含虚拟环境、符号链接及缓存文件，不在冻结的可重放范围内。保留原始变更摘要和全部费用，暂不判分。两题有并发负载，只用于决定是否进入下一阶段，无时延或产品排名结论。
+
+**下一项是 A 组费用。** [三方命令环境复核](../../testing/orchestral-coding-eval/reports/2026-12-24-candidate-command.json)通过，使用相同编译缓存、终端权限和回环监听限制。[A 组登记](../../testing/orchestral-coding-eval/reports/2026-12-24-candidate-a.json)锁定 20 题、每家每题 5 次、最多 3,960 次请求和 5 美元。12 月 24 日 19 时 32 分启动。每成功任务费用须同时不高于 Pi 和 OpenCode 的 1.10 倍，全部失败也计入费用。B 自建和 D 已分别离线复核 4 条队列各 60 次和 75 次的任务分配，尚未启动付费评测。
 
 冻结开发版 `ba9ab3b`，保留既有命令等待、补丁、搜索、上下文和验证改动。在工具还可请求三轮且调用额度允许时，提醒可合并安全的独立观察，为修改和验证留时间。[真实客户端离线回放](../../testing/orchestral-coding-eval/reports/2026-12-24-early-budget-wire.json)通过 70/70，包括三轮、四轮、五轮边界与长任务的临时提醒。运行时库测试通过 287 项，5 项默认忽略。CLI 首次完整测试有 1 项失败，补答测试错误地要求保留上一轮的临时提示。`bf7dab3` 逐项检查提示过期和工具证据不变，扩至五步和六步后连续通过 5 次。
 
@@ -23,6 +35,8 @@ REG=../reports/2026-12-24-candidate-diagnosis.json
 python -B candidate_diagnosis_screen.py "$ROOT" "$REG" "$ROOT/review"
 python -B candidate_diagnosis_audit.py "$ROOT" "$REG" "$ROOT/recheck-D10" D10
 python -B candidate_diagnosis_audit.py "$ROOT" "$REG" "$ROOT/recheck-D10" D10 --audit
+python -B candidate_diagnosis_audit.py "$ROOT" "$REG" "$ROOT/recheck-D09" D09
+python -B candidate_diagnosis_audit.py "$ROOT" "$REG" "$ROOT/recheck-D09" D09 --audit
 ```
 
 ### 首轮及分组复测
