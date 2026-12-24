@@ -14,9 +14,15 @@ class NativeStepsTest(unittest.TestCase):
     def test_budget_notice_must_be_a_single_trailing_system_message(self):
         user = {"role": "user", "content": "Read the notes"}
         notice = {"role": "system", "content": "last opportunity to request tools"}
+        early = {
+            "role": "system",
+            "content": "At most three more responses can request tools",
+        }
         self.assertIsNone(tool_window([user]))
         self.assertEqual(tool_window([user, notice]), 1)
+        self.assertEqual(tool_window([user, early]), 3)
         for invalid in (
+            [user, early, notice],
             [notice, user],
             [user, notice, notice],
             [user, dict(notice, role="assistant")],

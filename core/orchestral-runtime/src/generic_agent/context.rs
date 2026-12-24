@@ -100,6 +100,11 @@ impl<'a> RoundTools<'a> {
             // The last step is answer-only. Describe opportunities to request
             // tools, not the number of calls or a guarantee of dispatch.
             let step_notice = match steps_after_this {
+                Some(3) if remaining.is_none_or(|left| left >= 3) => Some(concat!(
+                    "At most three more responses can request tools, including this one. ",
+                    "Group independent observations now when safe. ",
+                    "Allow separate rounds for changes and verification if needed."
+                )),
                 Some(2) => Some("You have at most two more responses that can request tools, including this one. Leave room to verify changes."),
                 Some(1) => Some("This is your last opportunity to request tools. Prioritize any required checks. Only a final answer can follow."),
                 _ => None,

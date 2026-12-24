@@ -24,6 +24,7 @@ ANSWER = "END_OF_LOCAL_SEQUENCE"
 
 def tool_window(history):
     signals = {
+        3: "At most three more responses can request tools",
         2: "at most two more responses that can request tools",
         1: "last opportunity to request tools",
         0: "No further tools can run",
@@ -186,7 +187,7 @@ def trial(peer, tools, folder, config, limit, aligned):
         cap = cfg["agent"]["max_model_steps"]
         windows = [row["tool_window"] for row in seen]
         if windows != [
-            cap - step if cap - step <= 2 else None for step in range(1, limit + 1)
+            cap - step if cap - step <= 3 else None for step in range(1, limit + 1)
         ]:
             raise ValueError("wrong tool window on the outgoing request")
         flags["tool_window"] = [
@@ -230,7 +231,7 @@ def main():
         for peer in CLIENTS
         for aligned in ((True,) if peer == "pi" else (False, True))
     ]
-    cases.append((32, "orch", True))
+    cases.extend((limit, "orch", True) for limit in (3, 4, 5, 32))
     for limit, peer, aligned in cases:
         for n in range(1, 6):
             key = f"{limit}-{peer}-{int(aligned)}-{n}"
