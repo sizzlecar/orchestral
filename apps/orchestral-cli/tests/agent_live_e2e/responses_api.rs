@@ -1082,7 +1082,14 @@ fn empty_length_stop_during_active_work_allows_one_fresh_decision() {
 #[test]
 fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
     let _guard = local_e2e_guard();
-    for (steps, finish) in [(3, "success"), (2, "limit"), (4, "length"), (4, "tool")] {
+    for (steps, finish) in [
+        (3, "success"),
+        (2, "limit"),
+        (4, "length"),
+        (4, "tool"),
+        (5, "success"),
+        (6, "success"),
+    ] {
         let workspace = TestWorkspace::new("redraft");
         workspace.disable_exec();
         workspace.rewrite_config(|config| {
@@ -1158,10 +1165,25 @@ fn truncated_answer_after_tools_has_one_budgeted_text_only_redraft() {
             assert_eq!(retry["tool_choice"], "none");
             assert_eq!(retry["tools"], prior["tools"]);
             let input = retry["input"].as_array().unwrap();
-            assert_eq!(
-                &input[..input.len() - 1],
-                prior["input"].as_array().unwrap()
-            );
+            // The per-step tool notice expires before a text-only redraft.
+            // Everything else, including the original tool result, must match.
+            let history = prior["input"].as_array().unwrap().as_slice();
+            let expected_notice = match steps {
+                3 => Some("This is your last opportunity to request tools."),
+                4 => Some("You have at most two more responses"),
+                5 => Some("At most three more responses"),
+                _ => None,
+            };
+            let evidence = if let Some(prefix) = expected_notice {
+                let (notice, evidence) = history.split_last().unwrap();
+                assert_eq!(notice["role"], "system");
+                assert!(notice["content"].as_str().unwrap().starts_with(prefix));
+                evidence
+            } else {
+                history
+            };
+            assert_eq!(&input[..input.len() - 1], evidence);
+            assert_eq!(evidence.last().unwrap()["type"], "function_call_output");
             let last = input.last().unwrap();
             assert_eq!(last["role"], "system");
             assert!(last["content"]
