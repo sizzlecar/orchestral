@@ -794,6 +794,12 @@ async fn text_search_locates_nearby_test_declarations_without_expanding_line_con
         "#[test]\nfn example() {\n    decode_packet(1);\n}\n",
     )
     .unwrap();
+    fs::write(
+        workspace.join("queue.rs"),
+        "#[tokio::test(start_paused = true)]\nasync fn wakes_on_timer() {\n    decode_packet(2);\n}\n\
+         #[test]\n#[cfg(unix)]\nfn local_socket() {\n    decode_packet(3);\n}\n",
+    )
+    .unwrap();
     let policy = bounds(&workspace, 64 * 1024);
     let runtime = new_runtime(policy.clone());
     runtime
@@ -814,7 +820,7 @@ async fn text_search_locates_nearby_test_declarations_without_expanding_line_con
         )
         .await,
     );
-    assert_eq!(result["count"], 6);
+    assert_eq!(result["count"], 8);
     let hits = result["matches"].as_array().unwrap();
     assert_eq!(
         hits[0]["nearby_test"],
@@ -827,6 +833,14 @@ async fn text_search_locates_nearby_test_declarations_without_expanding_line_con
     for index in [1, 2, 4, 5] {
         assert!(hits[index].get("nearby_test").is_none());
     }
+    assert_eq!(
+        hits[6]["nearby_test"],
+        json!({"line_number":2,"name":"wakes_on_timer"})
+    );
+    assert_eq!(
+        hits[7]["nearby_test"],
+        json!({"line_number":7,"name":"local_socket"})
+    );
     for hit in hits {
         assert_eq!(hit["context_before"], json!([]));
         assert_eq!(hit["context_after"], json!([]));

@@ -16,6 +16,33 @@ pub(super) enum Language {
     Python,
 }
 
+// Only cross adjacent, single-line cfg attributes. Unknown attributes and
+// ordinary code must not cause an earlier test to be attached to a helper.
+fn rust_test_attribute<'a>(lines: impl Iterator<Item = &'a str>) -> bool {
+    for line in lines {
+        let Some((attribute, tail)) = line
+            .trim()
+            .strip_prefix("#[")
+            .and_then(|s| s.split_once(']'))
+        else {
+            return false;
+        };
+        if !tail.is_empty() && !tail.trim_start().starts_with("//") {
+            return false;
+        }
+        if attribute.starts_with("cfg(") && attribute.ends_with(')') {
+            continue;
+        }
+        return attribute == "test"
+            || ["tokio::test", "async_std::test"].iter().any(|prefix| {
+                attribute.strip_prefix(prefix).is_some_and(|args| {
+                    args.is_empty() || (args.starts_with('(') && args.ends_with(')'))
+                })
+            });
+    }
+    false
+}
+
 impl Language {
     pub(super) fn for_path(path: &str) -> Option<Self> {
         match path.rsplit_once('.')?.1 {
@@ -50,15 +77,16 @@ impl Language {
             if body.is_empty() || depth >= indentation {
                 continue;
             }
+            // rustfmt can put the closing parenthesis of a long test
+            // declaration on a separate line at the function's indentation.
+            if matches!(self, Self::Rust) && body.trim_end() == ") {" {
+                continue;
+            }
             indentation = depth;
             let declaration = body.strip_prefix("async ").unwrap_or(body);
             let name = match self {
                 Self::Rust if declaration.starts_with("fn ") => {
-                    let attribute = lines.next()?.1.trim();
-                    if !matches!(
-                        attribute,
-                        "#[test]" | "#[tokio::test]" | "#[async_std::test]"
-                    ) {
+                    if !rust_test_attribute(lines.by_ref().map(|(_, line)| line)) {
                         return None;
                     }
                     declaration.strip_prefix("fn ")?.split_once('(')?.0
@@ -91,6 +119,36 @@ impl Language {
 #[cfg(test)]
 mod tests {
     use super::Language::*;
+
+    #[test]
+    fn configured_tests_keep_the_declaration_line_and_stop_at_unrelated_attributes() {
+        for attribute in [
+            "#[tokio::test(flavor = \"multi_thread\", worker_threads = 2)]",
+            "#[async_std::test]",
+            "#[test]\n#[cfg(unix)] // native",
+        ] {
+            let text = format!("    {attribute}\n    async fn checks_body() {{\n");
+            let line = text.lines().count();
+            let found = Rust.find(&text, line + 1, "        run();").unwrap();
+            assert_eq!(found.name, "checks_body");
+            assert_eq!(found.line_number, line);
+        }
+        let wrapped = "#[tokio::test(start_paused = true)]\nasync fn checks_body(\n) {\n";
+        let found = Rust.find(wrapped, 4, "    run();").unwrap();
+        assert_eq!(found.line_number, 2);
+        assert_eq!(found.name, "checks_body");
+        for attribute in [
+            "#[cfg(test)]",
+            "#[tokio::test_helper()]",
+            "#[tokio::test(]",
+            "#[test] fn other() {}",
+            "#[test]\n#[ignore]",
+            "#[test]\nfn other() {}\n#[cfg(unix)]",
+        ] {
+            let text = format!("{attribute}\nfn helper() {{\n");
+            assert!(Rust.find(&text, 9, "    run();").is_none(), "{attribute}");
+        }
+    }
 
     #[test]
     fn source_locations_are_local_and_stop_at_helpers() {

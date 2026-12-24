@@ -1,0 +1,398 @@
+{
+  "commit": "cc383e770929a126f5815a194e42088f444675fd",
+  "source": "453155f46fe11d0b1276603eb536e83ea1df9264c5110e197ff2537f99583933",
+  "rows": [
+    {
+      "file": "apps/orchestral-cli/src/remote/api.rs",
+      "declaration": 5923,
+      "identifier": "watchdog_observes_progress_and_attempts_permanent_cancel_only_once",
+      "hit": 5924,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "apps/orchestral-cli/src/remote/artifact_access.rs",
+      "declaration": 291,
+      "identifier": "coalesces_snapshot_and_stream_without_crossing_digests_or_content_kinds",
+      "hit": 292,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "apps/orchestral-cli/src/remote/artifact_access.rs",
+      "declaration": 318,
+      "identifier": "mobile_deadline_does_not_cancel_bounded_parallel_warmup",
+      "hit": 319,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "apps/orchestral-cli/src/remote/artifact_access.rs",
+      "declaration": 345,
+      "identifier": "stale_and_invalid_links_are_never_reused",
+      "hit": 346,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "apps/orchestral-cli/src/remote/artifact_access.rs",
+      "declaration": 369,
+      "identifier": "failed_or_timed_out_lookup_can_be_retried_and_plain_text_needs_no_lookup",
+      "hit": 370,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/src/exec_process/pipe_tests.rs",
+      "declaration": 101,
+      "identifier": "pipe_waits_only_wake_for_relevant_changes",
+      "hit": 102,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/src/generic_agent/model_retry.rs",
+      "declaration": 286,
+      "identifier": "waiting_reports_progress_without_restarting_or_delaying_the_request",
+      "hit": 287,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/src/generic_agent/model_retry.rs",
+      "declaration": 307,
+      "identifier": "cancelling_a_wait_drops_its_notifications_too",
+      "hit": 308,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+      "declaration": 643,
+      "identifier": "configurable_timeout_covers_start_and_stream_and_cancels_the_backend",
+      "hit": 644,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 3037,
+      "identifier": "model_observation_is_write_ahead_of_pending_interaction",
+      "hit": 3038,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 3119,
+      "identifier": "observed_input_continuation_recovers_before_request_open",
+      "hit": 3120,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 3295,
+      "identifier": "opened_input_request_reattaches_without_duplicate_or_command_race",
+      "hit": 3296,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 3472,
+      "identifier": "accepted_input_resolution_recovers_without_asking_twice",
+      "hit": 3473,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 3661,
+      "identifier": "durable_input_resolution_recovers_before_session_tool_exchange",
+      "hit": 3662,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 3868,
+      "identifier": "committed_input_tool_exchange_recovers_before_private_loop_boundary",
+      "hit": 3869,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 4073,
+      "identifier": "durable_pending_approval_reattaches_to_a_replacement_provider",
+      "hit": 4074,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 4078,
+      "identifier": "durable_pending_approval_can_be_denied_after_recovery",
+      "hit": 4079,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 4083,
+      "identifier": "interrupted_batch_reattaches_only_the_open_approval",
+      "hit": 4084,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 4337,
+      "identifier": "accepted_approval_recovers_without_a_second_allow",
+      "hit": 4338,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 4342,
+      "identifier": "accepted_denial_recovers_without_a_second_command",
+      "hit": 4343,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 4578,
+      "identifier": "durable_approval_resolution_recovers_before_tool_execution",
+      "hit": 4579,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 4583,
+      "identifier": "durable_approval_denial_recovers_without_tool_execution",
+      "hit": 4584,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 4852,
+      "identifier": "committed_approval_tool_exchange_recovers_without_reexecution",
+      "hit": 4853,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 4857,
+      "identifier": "committed_denial_tool_exchange_recovers_without_reexecution",
+      "hit": 4858,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 5138,
+      "identifier": "observed_workflow_starts_once_after_recovery",
+      "hit": 5139,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 5261,
+      "identifier": "durable_workflow_start_fence_replays_only_after_global_effect_preflight",
+      "hit": 5262,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 5380,
+      "identifier": "durable_workflow_output_recovers_without_rerunning_the_dag",
+      "hit": 5381,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 5539,
+      "identifier": "observed_skill_load_recovers_from_each_durable_session_boundary",
+      "hit": 5540,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 5842,
+      "identifier": "observed_direct_tool_executes_once_after_recovery",
+      "hit": 5843,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 5847,
+      "identifier": "committed_direct_tool_effect_replays_without_reexecution",
+      "hit": 5848,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 5852,
+      "identifier": "unknown_direct_tool_effect_fails_without_reexecution",
+      "hit": 5853,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 6095,
+      "identifier": "committed_direct_tool_exchange_recovers_without_reexecution",
+      "hit": 6096,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 6100,
+      "identifier": "direct_tool_exchange_without_effect_evidence_is_rejected_without_execution",
+      "hit": 6101,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 6515,
+      "identifier": "prepared_private_wal_recovers_initial_input_after_confirmation",
+      "hit": 6516,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 6664,
+      "identifier": "stable_private_boundary_resumes_only_after_host_restores_continuity",
+      "hit": 6665,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 6791,
+      "identifier": "private_wal_recovery_is_bound_to_model_and_tool_authority",
+      "hit": 6792,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent.rs",
+      "declaration": 8456,
+      "identifier": "non_fatal_tool_errors_are_structured_and_the_model_can_use_a_fallback_tool",
+      "hit": 8457,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent/observed_prefix_recovery.rs",
+      "declaration": 132,
+      "identifier": "observed_prefix_started_crash_closes_incomplete_without_model_or_tool_replay",
+      "hit": 133,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent/observed_prefix_recovery.rs",
+      "declaration": 137,
+      "identifier": "observed_prefix_observed_crash_recovers_old_anchor_then_advances",
+      "hit": 138,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent/observed_prefix_recovery.rs",
+      "declaration": 142,
+      "identifier": "observed_prefix_committed_exchange_recovers_without_reexecuting_effect",
+      "hit": 143,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent/observed_prefix_recovery.rs",
+      "declaration": 147,
+      "identifier": "observed_prefix_ack_lost_over_output_cap_is_rejected_before_effects",
+      "hit": 148,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent/observed_prefix_recovery.rs",
+      "declaration": 152,
+      "identifier": "observed_action_after_silent_limit_recovers_only_the_new_action",
+      "hit": 153,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent/observed_prefix_recovery.rs",
+      "declaration": 157,
+      "identifier": "observed_action_on_final_step_cannot_run_on_recovery",
+      "hit": 158,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent/observed_prefix_recovery.rs",
+      "declaration": 162,
+      "identifier": "observed_action_at_exact_output_limit_cannot_run_on_recovery",
+      "hit": 163,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent/observed_write_recovery.rs",
+      "declaration": 18,
+      "identifier": "observed_unprepared_file_write_recovers_read_precondition_without_model_replay",
+      "hit": 19,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/generic_agent/observed_write_recovery.rs",
+      "declaration": 466,
+      "identifier": "committed_observed_file_write_recovers_original_call_and_resolved_approval_without_rewrite",
+      "hit": 468,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "core/orchestral-runtime/tests/model_retry.rs",
+      "declaration": 204,
+      "identifier": "retry_waits_and_durable_failures_keep_attempt_and_cumulative_time",
+      "hit": 205,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "plugins/orchestral-agent-codex/src/provider.rs",
+      "declaration": 7865,
+      "identifier": "direct_monitor_polls_only_when_quiet_and_waits_after_a_slow_read",
+      "hit": 7866,
+      "ignored": false,
+      "identified": true
+    },
+    {
+      "file": "plugins/orchestral-agent-codex/tests/active_writer_queue.rs",
+      "declaration": 35,
+      "identifier": "queues_into_a_thread_owned_by_another_codex_process",
+      "hit": 36,
+      "ignored": true,
+      "identified": false
+    }
+  ]
+}
