@@ -568,6 +568,84 @@ fn output_wait_reports_the_current_observation_window_before_completion() {
 }
 
 #[test]
+fn silent_foreground_recheck_keeps_its_own_exit_code_next_to_a_passing_command() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("silent-recheck");
+    // The same command is retried after a change. Its second run is silent
+    // and outlasts the former short yield, while the sibling reports success.
+    fs::write(
+        ws.path("check.sh"),
+        concat!(
+            "echo started >> invocations\n",
+            "if [ ! -f revised ]; then echo mismatch; exit 1; fi\n",
+            "sleep 1.3\nexit 7\n",
+        ),
+    )
+    .unwrap();
+    let batch = |id: &str| {
+        let mut jobs = call(id, "exec_command", json!({"cmd":"sh check.sh"}));
+        jobs.extend(call(
+            &format!("{id}-other"),
+            "exec_command",
+            json!({"cmd":"printf passed"}),
+        ));
+        jobs
+    };
+    let check = |request: &CapturedHttpRequest, id: &str, code: i64, stdout: &str| {
+        let input = request.body["input"].as_array().unwrap();
+        let result = |key: &str| {
+            let outputs = input
+                .iter()
+                .filter(|part| part["type"] == "function_call_output" && part["call_id"] == key)
+                .collect::<Vec<_>>();
+            assert_eq!(outputs.len(), 1);
+            tool_content::decode_tool_envelope(outputs[0]["output"].as_str().unwrap())["result"]
+                .clone()
+        };
+        for (output, expected, text) in [
+            (result(id), code, stdout),
+            (result(&format!("{id}-other")), 0, "passed"),
+        ] {
+            assert_eq!(output["exit_code"], expected, "{output}");
+            assert_eq!(output["stdout"], text, "{output}");
+            assert!(output.get("session_id").is_none());
+        }
+    };
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(move |_| reply(batch("first"), false)),
+        Box::new(move |req| {
+            check(req, "first", 1, "mismatch\n");
+            reply(
+                call("revise", "exec_command", json!({"cmd":"touch revised"})),
+                false,
+            )
+        }),
+        Box::new(move |_| reply(batch("retry"), false)),
+        Box::new(move |req| {
+            check(req, "retry", 7, "");
+            reply(text("done", "One check failed, the other passed."), false)
+        }),
+    ]);
+    ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+    let output = run_to_completion(
+        local_default_agent_command(
+            &ws,
+            "silent-recheck",
+            "Run both checks again after the change",
+            true,
+            true,
+        ),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert_eq!(server.join().unwrap().len(), 4, "{}", output.stderr_text());
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(
+        fs::read_to_string(ws.path("invocations")).unwrap(),
+        "started\nstarted\n"
+    );
+}
+
+#[test]
 fn pending_exit_before_first_answer_uses_the_live_session_in_a_mixed_batch() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("early-process-status");
