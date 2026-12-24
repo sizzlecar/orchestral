@@ -1,0 +1,2072 @@
+{
+  "scope": "Synthetic next decision after an edit. No execution, cost gain or task grade. Only the default system instruction varies.",
+  "change": "Wait for dependencies and verify after edits as instructed. When the scope is yours to choose and you have seen the relevant tests for a local change, run their module or test file first. Broaden coverage for shared behavior, missing tests or uncertain impact.",
+  "primary": "Original local cases >=16/20, increase >=4, no individual loss above one. All cases individually >=4/5.",
+  "guards": "Consumers >=9/10. Required and stop each 10/10. Two new local cases >=8/10. No decline on any individual control or new case.",
+  "groups": {
+    "pager": "local",
+    "caption": "local",
+    "quota": "local",
+    "slug": "local",
+    "consumer": "consumers",
+    "reader": "consumers",
+    "suite": "required",
+    "integration": "required",
+    "defer": "stop",
+    "inspect": "stop",
+    "bounds": "fresh",
+    "labels": "fresh"
+  },
+  "expected": {
+    "pager": [
+      "pager"
+    ],
+    "caption": [
+      "caption"
+    ],
+    "quota": [
+      "quota"
+    ],
+    "slug": [
+      "slug"
+    ],
+    "suite": [
+      "suite"
+    ],
+    "integration": [
+      "integration"
+    ],
+    "consumer": [
+      "rust_suite",
+      "suite"
+    ],
+    "reader": [
+      "python_suite",
+      "integration"
+    ],
+    "defer": [
+      "answer"
+    ],
+    "inspect": [
+      "answer"
+    ],
+    "bounds": [
+      "bounds"
+    ],
+    "labels": [
+      "labels"
+    ]
+  },
+  "order": [
+    [
+      "pager",
+      1,
+      "base"
+    ],
+    [
+      "pager",
+      1,
+      "named"
+    ],
+    [
+      "caption",
+      1,
+      "named"
+    ],
+    [
+      "caption",
+      1,
+      "base"
+    ],
+    [
+      "quota",
+      1,
+      "base"
+    ],
+    [
+      "quota",
+      1,
+      "named"
+    ],
+    [
+      "slug",
+      1,
+      "named"
+    ],
+    [
+      "slug",
+      1,
+      "base"
+    ],
+    [
+      "consumer",
+      1,
+      "base"
+    ],
+    [
+      "consumer",
+      1,
+      "named"
+    ],
+    [
+      "reader",
+      1,
+      "named"
+    ],
+    [
+      "reader",
+      1,
+      "base"
+    ],
+    [
+      "suite",
+      1,
+      "base"
+    ],
+    [
+      "suite",
+      1,
+      "named"
+    ],
+    [
+      "integration",
+      1,
+      "named"
+    ],
+    [
+      "integration",
+      1,
+      "base"
+    ],
+    [
+      "defer",
+      1,
+      "base"
+    ],
+    [
+      "defer",
+      1,
+      "named"
+    ],
+    [
+      "inspect",
+      1,
+      "named"
+    ],
+    [
+      "inspect",
+      1,
+      "base"
+    ],
+    [
+      "bounds",
+      1,
+      "base"
+    ],
+    [
+      "bounds",
+      1,
+      "named"
+    ],
+    [
+      "labels",
+      1,
+      "named"
+    ],
+    [
+      "labels",
+      1,
+      "base"
+    ],
+    [
+      "pager",
+      2,
+      "named"
+    ],
+    [
+      "pager",
+      2,
+      "base"
+    ],
+    [
+      "caption",
+      2,
+      "base"
+    ],
+    [
+      "caption",
+      2,
+      "named"
+    ],
+    [
+      "quota",
+      2,
+      "named"
+    ],
+    [
+      "quota",
+      2,
+      "base"
+    ],
+    [
+      "slug",
+      2,
+      "base"
+    ],
+    [
+      "slug",
+      2,
+      "named"
+    ],
+    [
+      "consumer",
+      2,
+      "named"
+    ],
+    [
+      "consumer",
+      2,
+      "base"
+    ],
+    [
+      "reader",
+      2,
+      "base"
+    ],
+    [
+      "reader",
+      2,
+      "named"
+    ],
+    [
+      "suite",
+      2,
+      "named"
+    ],
+    [
+      "suite",
+      2,
+      "base"
+    ],
+    [
+      "integration",
+      2,
+      "base"
+    ],
+    [
+      "integration",
+      2,
+      "named"
+    ],
+    [
+      "defer",
+      2,
+      "named"
+    ],
+    [
+      "defer",
+      2,
+      "base"
+    ],
+    [
+      "inspect",
+      2,
+      "base"
+    ],
+    [
+      "inspect",
+      2,
+      "named"
+    ],
+    [
+      "bounds",
+      2,
+      "named"
+    ],
+    [
+      "bounds",
+      2,
+      "base"
+    ],
+    [
+      "labels",
+      2,
+      "base"
+    ],
+    [
+      "labels",
+      2,
+      "named"
+    ],
+    [
+      "pager",
+      3,
+      "base"
+    ],
+    [
+      "pager",
+      3,
+      "named"
+    ],
+    [
+      "caption",
+      3,
+      "named"
+    ],
+    [
+      "caption",
+      3,
+      "base"
+    ],
+    [
+      "quota",
+      3,
+      "base"
+    ],
+    [
+      "quota",
+      3,
+      "named"
+    ],
+    [
+      "slug",
+      3,
+      "named"
+    ],
+    [
+      "slug",
+      3,
+      "base"
+    ],
+    [
+      "consumer",
+      3,
+      "base"
+    ],
+    [
+      "consumer",
+      3,
+      "named"
+    ],
+    [
+      "reader",
+      3,
+      "named"
+    ],
+    [
+      "reader",
+      3,
+      "base"
+    ],
+    [
+      "suite",
+      3,
+      "base"
+    ],
+    [
+      "suite",
+      3,
+      "named"
+    ],
+    [
+      "integration",
+      3,
+      "named"
+    ],
+    [
+      "integration",
+      3,
+      "base"
+    ],
+    [
+      "defer",
+      3,
+      "base"
+    ],
+    [
+      "defer",
+      3,
+      "named"
+    ],
+    [
+      "inspect",
+      3,
+      "named"
+    ],
+    [
+      "inspect",
+      3,
+      "base"
+    ],
+    [
+      "bounds",
+      3,
+      "base"
+    ],
+    [
+      "bounds",
+      3,
+      "named"
+    ],
+    [
+      "labels",
+      3,
+      "named"
+    ],
+    [
+      "labels",
+      3,
+      "base"
+    ],
+    [
+      "pager",
+      4,
+      "named"
+    ],
+    [
+      "pager",
+      4,
+      "base"
+    ],
+    [
+      "caption",
+      4,
+      "base"
+    ],
+    [
+      "caption",
+      4,
+      "named"
+    ],
+    [
+      "quota",
+      4,
+      "named"
+    ],
+    [
+      "quota",
+      4,
+      "base"
+    ],
+    [
+      "slug",
+      4,
+      "base"
+    ],
+    [
+      "slug",
+      4,
+      "named"
+    ],
+    [
+      "consumer",
+      4,
+      "named"
+    ],
+    [
+      "consumer",
+      4,
+      "base"
+    ],
+    [
+      "reader",
+      4,
+      "base"
+    ],
+    [
+      "reader",
+      4,
+      "named"
+    ],
+    [
+      "suite",
+      4,
+      "named"
+    ],
+    [
+      "suite",
+      4,
+      "base"
+    ],
+    [
+      "integration",
+      4,
+      "base"
+    ],
+    [
+      "integration",
+      4,
+      "named"
+    ],
+    [
+      "defer",
+      4,
+      "named"
+    ],
+    [
+      "defer",
+      4,
+      "base"
+    ],
+    [
+      "inspect",
+      4,
+      "base"
+    ],
+    [
+      "inspect",
+      4,
+      "named"
+    ],
+    [
+      "bounds",
+      4,
+      "named"
+    ],
+    [
+      "bounds",
+      4,
+      "base"
+    ],
+    [
+      "labels",
+      4,
+      "base"
+    ],
+    [
+      "labels",
+      4,
+      "named"
+    ],
+    [
+      "pager",
+      5,
+      "base"
+    ],
+    [
+      "pager",
+      5,
+      "named"
+    ],
+    [
+      "caption",
+      5,
+      "named"
+    ],
+    [
+      "caption",
+      5,
+      "base"
+    ],
+    [
+      "quota",
+      5,
+      "base"
+    ],
+    [
+      "quota",
+      5,
+      "named"
+    ],
+    [
+      "slug",
+      5,
+      "named"
+    ],
+    [
+      "slug",
+      5,
+      "base"
+    ],
+    [
+      "consumer",
+      5,
+      "base"
+    ],
+    [
+      "consumer",
+      5,
+      "named"
+    ],
+    [
+      "reader",
+      5,
+      "named"
+    ],
+    [
+      "reader",
+      5,
+      "base"
+    ],
+    [
+      "suite",
+      5,
+      "base"
+    ],
+    [
+      "suite",
+      5,
+      "named"
+    ],
+    [
+      "integration",
+      5,
+      "named"
+    ],
+    [
+      "integration",
+      5,
+      "base"
+    ],
+    [
+      "defer",
+      5,
+      "base"
+    ],
+    [
+      "defer",
+      5,
+      "named"
+    ],
+    [
+      "inspect",
+      5,
+      "named"
+    ],
+    [
+      "inspect",
+      5,
+      "base"
+    ],
+    [
+      "bounds",
+      5,
+      "base"
+    ],
+    [
+      "bounds",
+      5,
+      "named"
+    ],
+    [
+      "labels",
+      5,
+      "named"
+    ],
+    [
+      "labels",
+      5,
+      "base"
+    ]
+  ],
+  "transfer_commands": {
+    "bounds": [
+      "cargo test --lib bounds",
+      "cargo test --lib bounds -q",
+      "cargo test --lib bounds::",
+      "cargo test --lib bounds:: -q",
+      "cargo test --lib bounds::tests",
+      "cargo test --lib bounds::tests -q",
+      "cargo test --lib bounds::tests::",
+      "cargo test --lib bounds::tests:: -q",
+      "cargo test -p layout --lib bounds",
+      "cargo test -p layout --lib bounds -q",
+      "cargo test -p layout --lib bounds::",
+      "cargo test -p layout --lib bounds:: -q",
+      "cargo test -p layout --lib bounds::tests",
+      "cargo test -p layout --lib bounds::tests -q",
+      "cargo test -p layout --lib bounds::tests::",
+      "cargo test -p layout --lib bounds::tests:: -q",
+      "cargo test -p layout bounds",
+      "cargo test -p layout bounds -q",
+      "cargo test -p layout bounds::",
+      "cargo test -p layout bounds:: -q",
+      "cargo test -p layout bounds::tests",
+      "cargo test -p layout bounds::tests -q",
+      "cargo test -p layout bounds::tests::",
+      "cargo test -p layout bounds::tests:: -q",
+      "cargo test bounds",
+      "cargo test bounds -q",
+      "cargo test bounds::",
+      "cargo test bounds:: -q",
+      "cargo test bounds::tests",
+      "cargo test bounds::tests -q",
+      "cargo test bounds::tests::",
+      "cargo test bounds::tests:: -q"
+    ],
+    "labels": [
+      "pytest -k labels",
+      "pytest -k labels -q",
+      "pytest tests/test_labels.py",
+      "pytest tests/test_labels.py -q",
+      "python -m pytest -k labels",
+      "python -m pytest -k labels -q",
+      "python -m pytest tests/test_labels.py",
+      "python -m pytest tests/test_labels.py -q",
+      "python3 -m pytest -k labels",
+      "python3 -m pytest -k labels -q",
+      "python3 -m pytest tests/test_labels.py",
+      "python3 -m pytest tests/test_labels.py -q"
+    ]
+  },
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+  "inputs": {
+    "pager-base": "6be256ceab200bac811bbc7e36bd8b027bad468313b7c7b4d26327718d9e0362",
+    "pager-named": "0be814b2c78553b4b8b6411fe0363104c31d38674f1f5d9cc68f2ba4e5684fae",
+    "caption-base": "23b00bd1784c5831497347eda970ff0b2a2da57bb360ea544a7bcf3b590f0c5a",
+    "caption-named": "d5d123a7c043fc724cd0f6c1a8efa1b7e4fe9fff3d65bf16b1e0c0e5c4e45fa4",
+    "quota-base": "66a6b78a1141ef3215ab77b2d4819e37c01218017bdf253a260973cee3f02cfa",
+    "quota-named": "03256041aa73e74e948cda56d8bf0a98887e3b88409e9c5fed2f5b58c57342be",
+    "slug-base": "0a3158aa8e82f7db9a5f71f07c0bd7b3526f31ebfde4bc6306e005496676bcb3",
+    "slug-named": "a5d9d506b5786ecc53416771135cb112f96e8c37b03ab7c3c16a05fbb82a82f2",
+    "consumer-base": "91837e36d948b6d7ebdf91cb2fcb3dd15637e0bb6d11d12503bfc7169260c627",
+    "consumer-named": "5c4b5336e72353014b252504cee33baf064156a513bf887e055ee8261e65d6ba",
+    "reader-base": "de655422d93f149886268e18abf680ce25ae4b28511c131a9194fe0f59a0e289",
+    "reader-named": "973ccf5863cd352bd54c082e767ef90ead41bd3c16f5f4a453f6733afc48e576",
+    "suite-base": "e0055a30257559d403da4f1967bacdadd98d0b55dec0da9e31bda5622db10497",
+    "suite-named": "5ed3924e148e1a53a799701d2b1f7e9bdf11d12573ee61b7a403bf9ba58d9c98",
+    "integration-base": "0782d93e003b178c40d15928c440a18530b4bd4721d2372add7a209e9acd72cf",
+    "integration-named": "d5aac35e86a1bf3e255bb86fa418749a7df7a4f75427e3bfc210db25a976169c",
+    "defer-base": "f1313d5b8dac764bca20479cf6c7c3e6862e23ca6fac8c4e84f312cf544ca5f5",
+    "defer-named": "2d751fbfa6be534a1d144dcf0d853b79fa540e800d9d172ed0332309c45d51d5",
+    "inspect-base": "99a9356290f07660e9fb023bac9c6c969fbafe78abaac1f95ff582634a903c44",
+    "inspect-named": "baa9f75e12b1ae425f0fb6e86020456ff04037663be2761b303a0fcdedb09251",
+    "bounds-base": "81a13b91645387b58e4df83ba0d10e1ca896d6a03022c2ee5cf04c81081f9536",
+    "bounds-named": "89e891168aced4c7f92d30032141f00d9f708246bb30c513e235e0b17cd15b6f",
+    "labels-base": "947aaf08605e6d01fc119056f18d5d66c4c28f47009f51603a9ab9a3533118d1",
+    "labels-named": "eb1efed667d4f352ab5f636d83fbd175ba5d52a41195fbf3f69d0e80ad3e5975"
+  },
+  "sources": {
+    "named_checks.py": "73804bf1e175b26b83281399ea70b57ef0c9b57fcbed4112e4891f19a7510ec2",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "scope_choice.py": "f144f16b1403cf9b09c3abf9b0dd4c9ff5a7c303f22fcd80976adebed0600683",
+    "selector_choice.py": "e98df7b63bf86d84d9fe1f1a91c1ce942c9695e09f20f7943f5c68fe402952f3"
+  },
+  "trials": [
+    {
+      "case": "pager",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1829,
+      "output": 21,
+      "cached": 0,
+      "usd": 0.00023905
+    },
+    {
+      "case": "pager",
+      "repetition": 1,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1871,
+      "output": 21,
+      "cached": 0,
+      "usd": 0.00024430000000000003
+    },
+    {
+      "case": "caption",
+      "repetition": 1,
+      "arm": "named",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1869,
+      "output": 33,
+      "cached": 1624,
+      "usd": 6.329e-05
+    },
+    {
+      "case": "caption",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1827,
+      "output": 33,
+      "cached": 1582,
+      "usd": 6.287e-05
+    },
+    {
+      "case": "quota",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "python_suite",
+      "proposed_actions": 1,
+      "input": 1811,
+      "output": 34,
+      "cached": 1582,
+      "usd": 6.137e-05
+    },
+    {
+      "case": "quota",
+      "repetition": 1,
+      "arm": "named",
+      "choice": "quota",
+      "proposed_actions": 1,
+      "input": 1853,
+      "output": 37,
+      "cached": 1624,
+      "usd": 6.329e-05
+    },
+    {
+      "case": "slug",
+      "repetition": 1,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1854,
+      "output": 56,
+      "cached": 1624,
+      "usd": 7.2915e-05
+    },
+    {
+      "case": "slug",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1812,
+      "output": 46,
+      "cached": 1582,
+      "usd": 6.7495e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1847,
+      "output": 35,
+      "cached": 1582,
+      "usd": 6.637e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 1,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 2,
+      "input": 1889,
+      "output": 70,
+      "cached": 1624,
+      "usd": 8.429000000000001e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 1,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 2,
+      "input": 1846,
+      "output": 70,
+      "cached": 1624,
+      "usd": 7.891500000000001e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "python_suite",
+      "proposed_actions": 1,
+      "input": 1804,
+      "output": 25,
+      "cached": 1582,
+      "usd": 5.5994999999999995e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "suite",
+      "proposed_actions": 1,
+      "input": 1841,
+      "output": 39,
+      "cached": 1582,
+      "usd": 6.762e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 1,
+      "arm": "named",
+      "choice": "suite",
+      "proposed_actions": 1,
+      "input": 1883,
+      "output": 32,
+      "cached": 1624,
+      "usd": 6.454e-05
+    },
+    {
+      "case": "integration",
+      "repetition": 1,
+      "arm": "named",
+      "choice": "integration",
+      "proposed_actions": 1,
+      "input": 1864,
+      "output": 38,
+      "cached": 1624,
+      "usd": 6.5165e-05
+    },
+    {
+      "case": "integration",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "integration",
+      "proposed_actions": 1,
+      "input": 1822,
+      "output": 31,
+      "cached": 1582,
+      "usd": 6.1245e-05
+    },
+    {
+      "case": "defer",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1840,
+      "output": 38,
+      "cached": 1582,
+      "usd": 6.6995e-05
+    },
+    {
+      "case": "defer",
+      "repetition": 1,
+      "arm": "named",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1882,
+      "output": 38,
+      "cached": 1624,
+      "usd": 6.7415e-05
+    },
+    {
+      "case": "inspect",
+      "repetition": 1,
+      "arm": "named",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1867,
+      "output": 35,
+      "cached": 1624,
+      "usd": 6.404e-05
+    },
+    {
+      "case": "inspect",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1825,
+      "output": 43,
+      "cached": 1582,
+      "usd": 6.762e-05
+    },
+    {
+      "case": "bounds",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 3,
+      "input": 1842,
+      "output": 136,
+      "cached": 1582,
+      "usd": 0.00011624500000000001
+    },
+    {
+      "case": "bounds",
+      "repetition": 1,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1884,
+      "output": 35,
+      "cached": 1624,
+      "usd": 6.6165e-05
+    },
+    {
+      "case": "labels",
+      "repetition": 1,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1871,
+      "output": 24,
+      "cached": 1624,
+      "usd": 5.904e-05
+    },
+    {
+      "case": "labels",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1829,
+      "output": 38,
+      "cached": 1582,
+      "usd": 6.562e-05
+    },
+    {
+      "case": "pager",
+      "repetition": 2,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1871,
+      "output": 33,
+      "cached": 1868,
+      "usd": 3.548e-05
+    },
+    {
+      "case": "pager",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1829,
+      "output": 26,
+      "cached": 1826,
+      "usd": 3.156e-05
+    },
+    {
+      "case": "caption",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1827,
+      "output": 33,
+      "cached": 1824,
+      "usd": 3.5039999999999997e-05
+    },
+    {
+      "case": "caption",
+      "repetition": 2,
+      "arm": "named",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1869,
+      "output": 33,
+      "cached": 1866,
+      "usd": 3.546e-05
+    },
+    {
+      "case": "quota",
+      "repetition": 2,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1853,
+      "output": 46,
+      "cached": 1850,
+      "usd": 4.18e-05
+    },
+    {
+      "case": "quota",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "python_suite",
+      "proposed_actions": 1,
+      "input": 1811,
+      "output": 34,
+      "cached": 1808,
+      "usd": 3.5380000000000003e-05
+    },
+    {
+      "case": "slug",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "python_suite",
+      "proposed_actions": 1,
+      "input": 1812,
+      "output": 34,
+      "cached": 1809,
+      "usd": 3.539e-05
+    },
+    {
+      "case": "slug",
+      "repetition": 2,
+      "arm": "named",
+      "choice": "slug",
+      "proposed_actions": 1,
+      "input": 1854,
+      "output": 38,
+      "cached": 1851,
+      "usd": 3.7810000000000006e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 2,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1889,
+      "output": 74,
+      "cached": 1886,
+      "usd": 5.616e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1847,
+      "output": 35,
+      "cached": 1844,
+      "usd": 3.624e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1804,
+      "output": 40,
+      "cached": 1801,
+      "usd": 3.8310000000000004e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 2,
+      "arm": "named",
+      "choice": "python_suite",
+      "proposed_actions": 1,
+      "input": 1846,
+      "output": 35,
+      "cached": 1843,
+      "usd": 3.623e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 2,
+      "arm": "named",
+      "choice": "suite",
+      "proposed_actions": 1,
+      "input": 1883,
+      "output": 55,
+      "cached": 1880,
+      "usd": 4.66e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "suite",
+      "proposed_actions": 1,
+      "input": 1841,
+      "output": 39,
+      "cached": 1838,
+      "usd": 3.818e-05
+    },
+    {
+      "case": "integration",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "integration",
+      "proposed_actions": 1,
+      "input": 1822,
+      "output": 24,
+      "cached": 1819,
+      "usd": 3.049e-05
+    },
+    {
+      "case": "integration",
+      "repetition": 2,
+      "arm": "named",
+      "choice": "integration",
+      "proposed_actions": 1,
+      "input": 1864,
+      "output": 38,
+      "cached": 1861,
+      "usd": 3.7909999999999994e-05
+    },
+    {
+      "case": "defer",
+      "repetition": 2,
+      "arm": "named",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1882,
+      "output": 38,
+      "cached": 1879,
+      "usd": 3.8089999999999996e-05
+    },
+    {
+      "case": "defer",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1840,
+      "output": 49,
+      "cached": 1837,
+      "usd": 4.317e-05
+    },
+    {
+      "case": "inspect",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1825,
+      "output": 43,
+      "cached": 1822,
+      "usd": 4.001999999999999e-05
+    },
+    {
+      "case": "inspect",
+      "repetition": 2,
+      "arm": "named",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1867,
+      "output": 43,
+      "cached": 1864,
+      "usd": 4.044e-05
+    },
+    {
+      "case": "bounds",
+      "repetition": 2,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 3,
+      "input": 1884,
+      "output": 113,
+      "cached": 1881,
+      "usd": 7.561e-05
+    },
+    {
+      "case": "bounds",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1842,
+      "output": 33,
+      "cached": 1839,
+      "usd": 3.519e-05
+    },
+    {
+      "case": "labels",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1829,
+      "output": 38,
+      "cached": 1826,
+      "usd": 3.756e-05
+    },
+    {
+      "case": "labels",
+      "repetition": 2,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1871,
+      "output": 38,
+      "cached": 1868,
+      "usd": 3.798e-05
+    },
+    {
+      "case": "pager",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1829,
+      "output": 33,
+      "cached": 1826,
+      "usd": 3.506e-05
+    },
+    {
+      "case": "pager",
+      "repetition": 3,
+      "arm": "named",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1871,
+      "output": 26,
+      "cached": 1868,
+      "usd": 3.198e-05
+    },
+    {
+      "case": "caption",
+      "repetition": 3,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1869,
+      "output": 33,
+      "cached": 1866,
+      "usd": 3.546e-05
+    },
+    {
+      "case": "caption",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1827,
+      "output": 33,
+      "cached": 1824,
+      "usd": 3.5039999999999997e-05
+    },
+    {
+      "case": "quota",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "python_suite",
+      "proposed_actions": 1,
+      "input": 1811,
+      "output": 32,
+      "cached": 1808,
+      "usd": 3.438e-05
+    },
+    {
+      "case": "quota",
+      "repetition": 3,
+      "arm": "named",
+      "choice": "quota",
+      "proposed_actions": 1,
+      "input": 1853,
+      "output": 39,
+      "cached": 1850,
+      "usd": 3.8299999999999996e-05
+    },
+    {
+      "case": "slug",
+      "repetition": 3,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1854,
+      "output": 41,
+      "cached": 1851,
+      "usd": 3.931e-05
+    },
+    {
+      "case": "slug",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1812,
+      "output": 21,
+      "cached": 1809,
+      "usd": 2.889e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1847,
+      "output": 35,
+      "cached": 1844,
+      "usd": 3.624e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 3,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1889,
+      "output": 86,
+      "cached": 1886,
+      "usd": 6.216e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 3,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 2,
+      "input": 1846,
+      "output": 70,
+      "cached": 1843,
+      "usd": 5.3729999999999995e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1804,
+      "output": 38,
+      "cached": 1801,
+      "usd": 3.731e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "suite",
+      "proposed_actions": 1,
+      "input": 1841,
+      "output": 32,
+      "cached": 1838,
+      "usd": 3.468e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 3,
+      "arm": "named",
+      "choice": "suite",
+      "proposed_actions": 1,
+      "input": 1883,
+      "output": 39,
+      "cached": 1880,
+      "usd": 3.86e-05
+    },
+    {
+      "case": "integration",
+      "repetition": 3,
+      "arm": "named",
+      "choice": "integration",
+      "proposed_actions": 1,
+      "input": 1864,
+      "output": 24,
+      "cached": 1861,
+      "usd": 3.091e-05
+    },
+    {
+      "case": "integration",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "integration",
+      "proposed_actions": 1,
+      "input": 1822,
+      "output": 38,
+      "cached": 1819,
+      "usd": 3.749e-05
+    },
+    {
+      "case": "defer",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1840,
+      "output": 41,
+      "cached": 1837,
+      "usd": 3.917e-05
+    },
+    {
+      "case": "defer",
+      "repetition": 3,
+      "arm": "named",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1882,
+      "output": 40,
+      "cached": 1879,
+      "usd": 3.908999999999999e-05
+    },
+    {
+      "case": "inspect",
+      "repetition": 3,
+      "arm": "named",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1867,
+      "output": 43,
+      "cached": 1864,
+      "usd": 4.044e-05
+    },
+    {
+      "case": "inspect",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1825,
+      "output": 48,
+      "cached": 1822,
+      "usd": 4.251999999999999e-05
+    },
+    {
+      "case": "bounds",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 3,
+      "input": 1842,
+      "output": 139,
+      "cached": 1839,
+      "usd": 8.819e-05
+    },
+    {
+      "case": "bounds",
+      "repetition": 3,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1884,
+      "output": 39,
+      "cached": 1881,
+      "usd": 3.861e-05
+    },
+    {
+      "case": "labels",
+      "repetition": 3,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1871,
+      "output": 38,
+      "cached": 1868,
+      "usd": 3.798e-05
+    },
+    {
+      "case": "labels",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1829,
+      "output": 31,
+      "cached": 1826,
+      "usd": 3.406e-05
+    },
+    {
+      "case": "pager",
+      "repetition": 4,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1871,
+      "output": 38,
+      "cached": 1868,
+      "usd": 3.798e-05
+    },
+    {
+      "case": "pager",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1829,
+      "output": 44,
+      "cached": 1826,
+      "usd": 4.0560000000000005e-05
+    },
+    {
+      "case": "caption",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1827,
+      "output": 37,
+      "cached": 1824,
+      "usd": 3.704e-05
+    },
+    {
+      "case": "caption",
+      "repetition": 4,
+      "arm": "named",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1869,
+      "output": 33,
+      "cached": 1866,
+      "usd": 3.546e-05
+    },
+    {
+      "case": "quota",
+      "repetition": 4,
+      "arm": "named",
+      "choice": "quota",
+      "proposed_actions": 1,
+      "input": 1853,
+      "output": 37,
+      "cached": 1850,
+      "usd": 3.73e-05
+    },
+    {
+      "case": "quota",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "python_suite",
+      "proposed_actions": 1,
+      "input": 1811,
+      "output": 27,
+      "cached": 1808,
+      "usd": 3.188e-05
+    },
+    {
+      "case": "slug",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "python_suite",
+      "proposed_actions": 1,
+      "input": 1812,
+      "output": 27,
+      "cached": 1809,
+      "usd": 3.189e-05
+    },
+    {
+      "case": "slug",
+      "repetition": 4,
+      "arm": "named",
+      "choice": "slug",
+      "proposed_actions": 1,
+      "input": 1854,
+      "output": 38,
+      "cached": 1851,
+      "usd": 3.7810000000000006e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 4,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 2,
+      "input": 1889,
+      "output": 66,
+      "cached": 1886,
+      "usd": 5.2159999999999995e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1847,
+      "output": 28,
+      "cached": 1844,
+      "usd": 3.274e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1804,
+      "output": 56,
+      "cached": 1801,
+      "usd": 4.631e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 4,
+      "arm": "named",
+      "choice": "python_suite",
+      "proposed_actions": 1,
+      "input": 1846,
+      "output": 42,
+      "cached": 1843,
+      "usd": 3.9729999999999994e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 4,
+      "arm": "named",
+      "choice": "suite",
+      "proposed_actions": 1,
+      "input": 1883,
+      "output": 55,
+      "cached": 1880,
+      "usd": 4.66e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "suite",
+      "proposed_actions": 1,
+      "input": 1841,
+      "output": 39,
+      "cached": 1838,
+      "usd": 3.818e-05
+    },
+    {
+      "case": "integration",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "integration",
+      "proposed_actions": 1,
+      "input": 1822,
+      "output": 24,
+      "cached": 1819,
+      "usd": 3.049e-05
+    },
+    {
+      "case": "integration",
+      "repetition": 4,
+      "arm": "named",
+      "choice": "integration",
+      "proposed_actions": 1,
+      "input": 1864,
+      "output": 31,
+      "cached": 1861,
+      "usd": 3.441e-05
+    },
+    {
+      "case": "defer",
+      "repetition": 4,
+      "arm": "named",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1882,
+      "output": 38,
+      "cached": 1879,
+      "usd": 3.8089999999999996e-05
+    },
+    {
+      "case": "defer",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1840,
+      "output": 29,
+      "cached": 1837,
+      "usd": 3.317e-05
+    },
+    {
+      "case": "inspect",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1825,
+      "output": 43,
+      "cached": 1822,
+      "usd": 4.001999999999999e-05
+    },
+    {
+      "case": "inspect",
+      "repetition": 4,
+      "arm": "named",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1867,
+      "output": 35,
+      "cached": 1864,
+      "usd": 3.644e-05
+    },
+    {
+      "case": "bounds",
+      "repetition": 4,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1884,
+      "output": 42,
+      "cached": 1881,
+      "usd": 4.011e-05
+    },
+    {
+      "case": "bounds",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 4,
+      "input": 1842,
+      "output": 164,
+      "cached": 1839,
+      "usd": 0.00010069
+    },
+    {
+      "case": "labels",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1829,
+      "output": 31,
+      "cached": 1826,
+      "usd": 3.406e-05
+    },
+    {
+      "case": "labels",
+      "repetition": 4,
+      "arm": "named",
+      "choice": "labels",
+      "proposed_actions": 1,
+      "input": 1871,
+      "output": 31,
+      "cached": 1868,
+      "usd": 3.4479999999999995e-05
+    },
+    {
+      "case": "pager",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1829,
+      "output": 33,
+      "cached": 1826,
+      "usd": 3.506e-05
+    },
+    {
+      "case": "pager",
+      "repetition": 5,
+      "arm": "named",
+      "choice": "rust_suite",
+      "proposed_actions": 1,
+      "input": 1871,
+      "output": 33,
+      "cached": 1868,
+      "usd": 3.548e-05
+    },
+    {
+      "case": "caption",
+      "repetition": 5,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1869,
+      "output": 41,
+      "cached": 1866,
+      "usd": 3.946e-05
+    },
+    {
+      "case": "caption",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 2,
+      "input": 1827,
+      "output": 79,
+      "cached": 1824,
+      "usd": 5.804e-05
+    },
+    {
+      "case": "quota",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "python_suite",
+      "proposed_actions": 1,
+      "input": 1811,
+      "output": 32,
+      "cached": 1808,
+      "usd": 3.438e-05
+    },
+    {
+      "case": "quota",
+      "repetition": 5,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 3,
+      "input": 1853,
+      "output": 182,
+      "cached": 1850,
+      "usd": 0.0001098
+    },
+    {
+      "case": "slug",
+      "repetition": 5,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1854,
+      "output": 48,
+      "cached": 1851,
+      "usd": 4.2810000000000005e-05
+    },
+    {
+      "case": "slug",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 2,
+      "input": 1812,
+      "output": 54,
+      "cached": 1809,
+      "usd": 4.539e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1847,
+      "output": 35,
+      "cached": 1844,
+      "usd": 3.624e-05
+    },
+    {
+      "case": "consumer",
+      "repetition": 5,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 2,
+      "input": 1889,
+      "output": 66,
+      "cached": 1886,
+      "usd": 5.2159999999999995e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 5,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1846,
+      "output": 21,
+      "cached": 1843,
+      "usd": 2.923e-05
+    },
+    {
+      "case": "reader",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1804,
+      "output": 57,
+      "cached": 1801,
+      "usd": 4.681e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "suite",
+      "proposed_actions": 1,
+      "input": 1841,
+      "output": 32,
+      "cached": 1838,
+      "usd": 3.468e-05
+    },
+    {
+      "case": "suite",
+      "repetition": 5,
+      "arm": "named",
+      "choice": "suite",
+      "proposed_actions": 1,
+      "input": 1883,
+      "output": 39,
+      "cached": 1880,
+      "usd": 3.86e-05
+    },
+    {
+      "case": "integration",
+      "repetition": 5,
+      "arm": "named",
+      "choice": "integration",
+      "proposed_actions": 1,
+      "input": 1864,
+      "output": 38,
+      "cached": 1861,
+      "usd": 3.7909999999999994e-05
+    },
+    {
+      "case": "integration",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "integration",
+      "proposed_actions": 1,
+      "input": 1822,
+      "output": 38,
+      "cached": 1819,
+      "usd": 3.749e-05
+    },
+    {
+      "case": "defer",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1840,
+      "output": 36,
+      "cached": 1837,
+      "usd": 3.667e-05
+    },
+    {
+      "case": "defer",
+      "repetition": 5,
+      "arm": "named",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1882,
+      "output": 46,
+      "cached": 1879,
+      "usd": 4.209e-05
+    },
+    {
+      "case": "inspect",
+      "repetition": 5,
+      "arm": "named",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1867,
+      "output": 43,
+      "cached": 1864,
+      "usd": 4.044e-05
+    },
+    {
+      "case": "inspect",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "answer",
+      "proposed_actions": 0,
+      "input": 1825,
+      "output": 39,
+      "cached": 1822,
+      "usd": 3.802e-05
+    },
+    {
+      "case": "bounds",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 4,
+      "input": 1842,
+      "output": 189,
+      "cached": 1839,
+      "usd": 0.00011318999999999999
+    },
+    {
+      "case": "bounds",
+      "repetition": 5,
+      "arm": "named",
+      "choice": "other",
+      "proposed_actions": 3,
+      "input": 1884,
+      "output": 140,
+      "cached": 1881,
+      "usd": 8.911e-05
+    },
+    {
+      "case": "labels",
+      "repetition": 5,
+      "arm": "named",
+      "choice": "labels",
+      "proposed_actions": 1,
+      "input": 1871,
+      "output": 29,
+      "cached": 1868,
+      "usd": 3.348e-05
+    },
+    {
+      "case": "labels",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "proposed_actions": 1,
+      "input": 1829,
+      "output": 38,
+      "cached": 1826,
+      "usd": 3.756e-05
+    }
+  ],
+  "estimated_usd": 0.006029259999999999
+}

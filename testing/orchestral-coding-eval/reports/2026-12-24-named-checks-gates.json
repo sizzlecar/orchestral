@@ -1,0 +1,32 @@
+{
+  "local": {
+    "base": 0,
+    "named": 5,
+    "total": 20,
+    "met": false
+  },
+  "consumers": {
+    "base": 5,
+    "named": 2,
+    "total": 10,
+    "met": false
+  },
+  "required": {
+    "base": 10,
+    "named": 10,
+    "total": 10,
+    "met": true
+  },
+  "stop": {
+    "base": 10,
+    "named": 10,
+    "total": 10,
+    "met": true
+  },
+  "fresh": {
+    "base": 0,
+    "named": 2,
+    "total": 10,
+    "met": false
+  }
+}
