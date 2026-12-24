@@ -1,0 +1,963 @@
+{
+  "scope": "Development localization only. Pre-edit root text_search in the first three requests. Two alternating passes per build at 1 MiB. Compare paths and line numbers against rg. No live success credit.",
+  "locations_scope": "Also replay twice at 16 KiB. Verify identical matches, context and metadata, preserve prior hints, verify new declaration names and line numbers in source. Does not establish lexical containment, coverage or task success.",
+  "registration": "24d6677398fb4fffc65836c77176784d3103836715aa5ffb936076a98caa80a4",
+  "receipts": "b5099d0b2de914121444928d04d3be30fdfaf369beccac018ee3de5e75db116c",
+  "driver": "cce07942100cbbd42beeafe725e25a1afaf682180024d0cd2790af15854fe504",
+  "binaries": {
+    "before": "e30079bb16bda2b2d9bf905a3228329be06f94e75d49cb26fcdc26b4f4175daf",
+    "after": "8b8ef92e2db91983d58dcbb0795f26ee5694a9253df4932589d4ac274c216c5b"
+  },
+  "rows": [
+    {
+      "case": "D09",
+      "attempt": 1,
+      "request": 2,
+      "query": "8eb0dafc7d9e612389a1dcf261f859994ee2dec232cd9cfeed7345fa0dbc38d4",
+      "reference_hits": 660,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 65,
+        "target": true,
+        "limited": false,
+        "parents": 46,
+        "bytes": 14660,
+        "sha256": "6adb556871a4f9ada44d6821b22373c8c047b168829340c931988edc0b08ff97"
+      },
+      "after": {
+        "lines": 100,
+        "files": 65,
+        "target": true,
+        "limited": false,
+        "parents": 46,
+        "bytes": 15055,
+        "sha256": "7ca014e1fb8e1a4d9e9d2d636aa763337f581d6fbe5e4607ba42873347a10e0c"
+      },
+      "locations": {
+        "1024": {
+          "retained": 8,
+          "additional": 4,
+          "bytes": 395
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "D09",
+      "attempt": 1,
+      "request": 2,
+      "query": "ace9d7fbb9a6a2e8142dbcb95c2153ec24eb096268006a72e66387a101a5841d",
+      "reference_hits": 21,
+      "target_matched": false,
+      "before": {
+        "lines": 21,
+        "files": 3,
+        "target": false,
+        "limited": false,
+        "parents": 3,
+        "bytes": 2336,
+        "sha256": "e02c01fc50c24e869d331554896979d31b74e4759bfaa747293461e5fbb091a8"
+      },
+      "after": {
+        "lines": 21,
+        "files": 3,
+        "target": false,
+        "limited": false,
+        "parents": 3,
+        "bytes": 2336,
+        "sha256": "e02c01fc50c24e869d331554896979d31b74e4759bfaa747293461e5fbb091a8"
+      },
+      "locations": {
+        "1024": {
+          "retained": 3,
+          "additional": 0,
+          "bytes": 0
+        },
+        "16": {
+          "retained": 3,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "D09",
+      "attempt": 2,
+      "request": 1,
+      "query": "bbe93e2d0ff599ddee76d6e9794b57e495ccd9e9d612c539e10d5e741b943181",
+      "reference_hits": 14005,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 100,
+        "target": true,
+        "limited": false,
+        "parents": 61,
+        "bytes": 14314,
+        "sha256": "d57d3e5990fb8f46f5ba2c9ddb38f8066fed9a14b7aa2245fa5ba595d12e653b"
+      },
+      "after": {
+        "lines": 100,
+        "files": 100,
+        "target": true,
+        "limited": false,
+        "parents": 61,
+        "bytes": 14314,
+        "sha256": "d57d3e5990fb8f46f5ba2c9ddb38f8066fed9a14b7aa2245fa5ba595d12e653b"
+      },
+      "locations": {
+        "1024": {
+          "retained": 8,
+          "additional": 0,
+          "bytes": 0
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "D09",
+      "attempt": 2,
+      "request": 2,
+      "query": "31887e9da18805738e1e0d989825be6d50ccf5d29624ccb6d54b4d2d01160956",
+      "reference_hits": 43,
+      "target_matched": true,
+      "before": {
+        "lines": 43,
+        "files": 5,
+        "target": true,
+        "limited": false,
+        "parents": 2,
+        "bytes": 4344,
+        "sha256": "b50de5365c657d5bd0c514fe79a59b5629ce18bb65487f8d1fd1e6dbc31532c8"
+      },
+      "after": {
+        "lines": 43,
+        "files": 5,
+        "target": true,
+        "limited": false,
+        "parents": 2,
+        "bytes": 4344,
+        "sha256": "b50de5365c657d5bd0c514fe79a59b5629ce18bb65487f8d1fd1e6dbc31532c8"
+      },
+      "locations": {
+        "1024": {
+          "retained": 4,
+          "additional": 0,
+          "bytes": 0
+        },
+        "16": {
+          "retained": 4,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "D09",
+      "attempt": 3,
+      "request": 1,
+      "query": "d9bce6d7b3d2d311854babce22fd0828f2aa1d94567c75c51ca86ecbad5142c1",
+      "reference_hits": 6442,
+      "target_matched": true,
+      "before": {
+        "lines": 40,
+        "files": 40,
+        "target": true,
+        "limited": false,
+        "parents": 31,
+        "bytes": 6072,
+        "sha256": "3b1d84400738a904b2bad0130649ad0c16b282ea734e34246bfacbc0d5fe450c"
+      },
+      "after": {
+        "lines": 40,
+        "files": 40,
+        "target": true,
+        "limited": false,
+        "parents": 31,
+        "bytes": 6072,
+        "sha256": "3b1d84400738a904b2bad0130649ad0c16b282ea734e34246bfacbc0d5fe450c"
+      },
+      "locations": {
+        "1024": {
+          "retained": 3,
+          "additional": 0,
+          "bytes": 0
+        },
+        "16": {
+          "retained": 3,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "D09",
+      "attempt": 3,
+      "request": 2,
+      "query": "111aba16f5bddd0077ac659b70d2faeca36dabd2d7532a7aecd43b30644b5184",
+      "reference_hits": 570,
+      "target_matched": false,
+      "before": {
+        "lines": 100,
+        "files": 36,
+        "target": false,
+        "limited": false,
+        "parents": 16,
+        "bytes": 10231,
+        "sha256": "db190c73e3ec523f320f5b856a72700529c9e7b9c125fa7e06557179380f7bd8"
+      },
+      "after": {
+        "lines": 100,
+        "files": 36,
+        "target": false,
+        "limited": false,
+        "parents": 16,
+        "bytes": 10316,
+        "sha256": "bb7393ca011ad9ca2763f8c60d93bcd6d990fe84137285c71b1c9dc475e5ccd8"
+      },
+      "locations": {
+        "1024": {
+          "retained": 5,
+          "additional": 1,
+          "bytes": 85
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "D09",
+      "attempt": 4,
+      "request": 3,
+      "query": "dd474f90d476c4558dd16a6da5ca8806ad9f49dac0f1985438530e497c8a910d",
+      "reference_hits": 33,
+      "target_matched": false,
+      "before": {
+        "lines": 30,
+        "files": 1,
+        "target": false,
+        "limited": false,
+        "parents": 1,
+        "bytes": 8432,
+        "sha256": "1fd73e6cdfd3c8241cb8ff7206d79c844d7b14a8efca4b0fb232f4f703f3cbcf"
+      },
+      "after": {
+        "lines": 30,
+        "files": 1,
+        "target": false,
+        "limited": false,
+        "parents": 1,
+        "bytes": 8785,
+        "sha256": "ca08b19e43737099650972a0a5d115df3ebbaf9bd1d7bf7f43cdceddf7fec80f"
+      },
+      "locations": {
+        "1024": {
+          "retained": 1,
+          "additional": 4,
+          "bytes": 353
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS1",
+      "attempt": 1,
+      "request": 3,
+      "query": "cb56ebada1667a37db0fb976ca771ca4af6ae6aeec3c760d1173a04040f56286",
+      "reference_hits": 4,
+      "target_matched": true,
+      "before": {
+        "lines": 4,
+        "files": 2,
+        "target": true,
+        "limited": false,
+        "parents": 2,
+        "bytes": 884,
+        "sha256": "9b97e54f4e60d0e70edc8fd2e7746b29e773a6109e67a3f204188b86dacdc80a"
+      },
+      "after": {
+        "lines": 4,
+        "files": 2,
+        "target": true,
+        "limited": false,
+        "parents": 2,
+        "bytes": 884,
+        "sha256": "9b97e54f4e60d0e70edc8fd2e7746b29e773a6109e67a3f204188b86dacdc80a"
+      },
+      "locations": {
+        "1024": {
+          "retained": 2,
+          "additional": 0,
+          "bytes": 0
+        },
+        "16": {
+          "retained": 2,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS1",
+      "attempt": 2,
+      "request": 1,
+      "query": "f3e721c5c772a38bb9076d0359738fa0de51c1e3010e4b79663bddf7c7689bd8",
+      "reference_hits": 47,
+      "target_matched": true,
+      "before": {
+        "lines": 47,
+        "files": 21,
+        "target": true,
+        "limited": false,
+        "parents": 11,
+        "bytes": 5677,
+        "sha256": "631c4fea986b373c3126eb025fa41c06d06a36898fe463d80fc6f392e305cf69"
+      },
+      "after": {
+        "lines": 47,
+        "files": 21,
+        "target": true,
+        "limited": false,
+        "parents": 11,
+        "bytes": 5677,
+        "sha256": "631c4fea986b373c3126eb025fa41c06d06a36898fe463d80fc6f392e305cf69"
+      },
+      "locations": {
+        "1024": {
+          "retained": 3,
+          "additional": 0,
+          "bytes": 0
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS1",
+      "attempt": 3,
+      "request": 1,
+      "query": "51d51252e0fe9796398017f2c93a1af5043eed3d65cc22023a660cb7d07aa585",
+      "reference_hits": 26,
+      "target_matched": true,
+      "before": {
+        "lines": 26,
+        "files": 16,
+        "target": true,
+        "limited": false,
+        "parents": 10,
+        "bytes": 3930,
+        "sha256": "6e03d2cf9b91ecb5d8d79bcbe774f8698def455a7f857fb9db6453cee0f47ca9"
+      },
+      "after": {
+        "lines": 26,
+        "files": 16,
+        "target": true,
+        "limited": false,
+        "parents": 10,
+        "bytes": 3930,
+        "sha256": "6e03d2cf9b91ecb5d8d79bcbe774f8698def455a7f857fb9db6453cee0f47ca9"
+      },
+      "locations": {
+        "1024": {
+          "retained": 3,
+          "additional": 0,
+          "bytes": 0
+        },
+        "16": {
+          "retained": 3,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS1",
+      "attempt": 4,
+      "request": 1,
+      "query": "779aec1f4471498c5a5237f9a21d418ff1093716f9874d2e3679bacc7a9e26a5",
+      "reference_hits": 1840,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 53,
+        "target": true,
+        "limited": false,
+        "parents": 43,
+        "bytes": 11046,
+        "sha256": "d553f0427d64531c26028bd109bfed01ce3881bc15623d097e0158ae3bcade22"
+      },
+      "after": {
+        "lines": 100,
+        "files": 53,
+        "target": true,
+        "limited": false,
+        "parents": 43,
+        "bytes": 11240,
+        "sha256": "184aef1caccf62d9048c7807092d05a64efaabc8ddb4f9eff265bcea2a821976"
+      },
+      "locations": {
+        "1024": {
+          "retained": 5,
+          "additional": 2,
+          "bytes": 194
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS1",
+      "attempt": 4,
+      "request": 3,
+      "query": "b3400aef7869b891fc1a5467158aec9a30ba79b0ebd59d0c4668b02e9b08f826",
+      "reference_hits": 10,
+      "target_matched": true,
+      "before": {
+        "lines": 10,
+        "files": 4,
+        "target": true,
+        "limited": false,
+        "parents": 3,
+        "bytes": 1703,
+        "sha256": "046f46466fe28b89400a26fbaadda07c325b0196f67d23c0a270c9eb6b2c2c22"
+      },
+      "after": {
+        "lines": 10,
+        "files": 4,
+        "target": true,
+        "limited": false,
+        "parents": 3,
+        "bytes": 1703,
+        "sha256": "046f46466fe28b89400a26fbaadda07c325b0196f67d23c0a270c9eb6b2c2c22"
+      },
+      "locations": {
+        "1024": {
+          "retained": 3,
+          "additional": 0,
+          "bytes": 0
+        },
+        "16": {
+          "retained": 3,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS1",
+      "attempt": 4,
+      "request": 3,
+      "query": "3886ad08d40383dd0ee99c0d750bec518be7ab95fec3ec6382074700b220ce73",
+      "reference_hits": 163,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 42,
+        "target": true,
+        "limited": false,
+        "parents": 27,
+        "bytes": 10635,
+        "sha256": "073af78d5c9f6a336b3aed704a16758ad7408fa4874a061452af776e4fa2e598"
+      },
+      "after": {
+        "lines": 100,
+        "files": 42,
+        "target": true,
+        "limited": false,
+        "parents": 27,
+        "bytes": 10925,
+        "sha256": "9a5c93cd6a8000696a79af67a2b517d41e25c12e1b45718368b8abbdac42f0ba"
+      },
+      "locations": {
+        "1024": {
+          "retained": 8,
+          "additional": 3,
+          "bytes": 290
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS1",
+      "attempt": 4,
+      "request": 3,
+      "query": "f95c50cad3a918fb61d7102719737fe0a27808ff00117be6b918e9df99fe1107",
+      "reference_hits": 8,
+      "target_matched": true,
+      "before": {
+        "lines": 8,
+        "files": 3,
+        "target": true,
+        "limited": false,
+        "parents": 3,
+        "bytes": 1352,
+        "sha256": "d3c79da42f7d85a482e2ff493e657fb2008bb543076a3f78a411ec825faf686e"
+      },
+      "after": {
+        "lines": 8,
+        "files": 3,
+        "target": true,
+        "limited": false,
+        "parents": 3,
+        "bytes": 1352,
+        "sha256": "d3c79da42f7d85a482e2ff493e657fb2008bb543076a3f78a411ec825faf686e"
+      },
+      "locations": {
+        "1024": {
+          "retained": 2,
+          "additional": 0,
+          "bytes": 0
+        },
+        "16": {
+          "retained": 2,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS2",
+      "attempt": 3,
+      "request": 1,
+      "query": "bc55796b590447eb28b99aba2bb9a6d61932bf051e757e357ffe9761607a31ee",
+      "reference_hits": 372,
+      "target_matched": true,
+      "before": {
+        "lines": 50,
+        "files": 22,
+        "target": true,
+        "limited": false,
+        "parents": 20,
+        "bytes": 5777,
+        "sha256": "b9734382eaaef79a1c98ccce4aba75c8c1f9f5847015a5d58d49f95d06530c6f"
+      },
+      "after": {
+        "lines": 50,
+        "files": 22,
+        "target": true,
+        "limited": false,
+        "parents": 20,
+        "bytes": 5777,
+        "sha256": "b9734382eaaef79a1c98ccce4aba75c8c1f9f5847015a5d58d49f95d06530c6f"
+      },
+      "locations": {
+        "1024": {
+          "retained": 7,
+          "additional": 0,
+          "bytes": 0
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS3",
+      "attempt": 1,
+      "request": 1,
+      "query": "9d17aa3b4602859e82689bc723f6640ca7caa79133d73342b1d6a6b77edece91",
+      "reference_hits": 186,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 40,
+        "target": true,
+        "limited": false,
+        "parents": 17,
+        "bytes": 9369,
+        "sha256": "0c32b76f46f7bd7ff83a966af9dc90d360cec7c4cc24467cedcbd1b7330ae8ee"
+      },
+      "after": {
+        "lines": 100,
+        "files": 40,
+        "target": true,
+        "limited": false,
+        "parents": 17,
+        "bytes": 9454,
+        "sha256": "23446fe63bfdac34fb19c341d5a2bfd524c64bb455a41b5153a1017d26106670"
+      },
+      "locations": {
+        "1024": {
+          "retained": 5,
+          "additional": 1,
+          "bytes": 85
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS3",
+      "attempt": 1,
+      "request": 1,
+      "query": "480188e185770b671aa716f74a5f86ee1f941745bfe3c16de354297375ca40d5",
+      "reference_hits": 455,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 38,
+        "target": true,
+        "limited": false,
+        "parents": 24,
+        "bytes": 10657,
+        "sha256": "cc5945c231ff3a0161a1c6dd31752da737e2969c7428780f3d0e261316511481"
+      },
+      "after": {
+        "lines": 100,
+        "files": 38,
+        "target": true,
+        "limited": false,
+        "parents": 24,
+        "bytes": 10959,
+        "sha256": "8c8a6ee611b2fe470210d7382fac162705072f786d5fe2a7a47cb98191238301"
+      },
+      "locations": {
+        "1024": {
+          "retained": 5,
+          "additional": 3,
+          "bytes": 302
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS3",
+      "attempt": 2,
+      "request": 1,
+      "query": "480188e185770b671aa716f74a5f86ee1f941745bfe3c16de354297375ca40d5",
+      "reference_hits": 455,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 38,
+        "target": true,
+        "limited": false,
+        "parents": 24,
+        "bytes": 10657,
+        "sha256": "cc5945c231ff3a0161a1c6dd31752da737e2969c7428780f3d0e261316511481"
+      },
+      "after": {
+        "lines": 100,
+        "files": 38,
+        "target": true,
+        "limited": false,
+        "parents": 24,
+        "bytes": 10959,
+        "sha256": "8c8a6ee611b2fe470210d7382fac162705072f786d5fe2a7a47cb98191238301"
+      },
+      "locations": {
+        "1024": {
+          "retained": 5,
+          "additional": 3,
+          "bytes": 302
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS3",
+      "attempt": 2,
+      "request": 1,
+      "query": "2355ba2d6d6dbd9887638228032d9dbb5a249dbc07b4015b6b4d6de0f81b6fd0",
+      "reference_hits": 489,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 50,
+        "target": true,
+        "limited": false,
+        "parents": 28,
+        "bytes": 12801,
+        "sha256": "37170965da698896e6faf6a76d8eae820af5fd78d7be2eff8008e57cda0de95c"
+      },
+      "after": {
+        "lines": 100,
+        "files": 50,
+        "target": true,
+        "limited": false,
+        "parents": 28,
+        "bytes": 13202,
+        "sha256": "4765f4577b7ccf17edc1b2d0e1078b94fe266429ee22605d89253f0746d64c70"
+      },
+      "locations": {
+        "1024": {
+          "retained": 8,
+          "additional": 4,
+          "bytes": 401
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS3",
+      "attempt": 3,
+      "request": 1,
+      "query": "480188e185770b671aa716f74a5f86ee1f941745bfe3c16de354297375ca40d5",
+      "reference_hits": 455,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 38,
+        "target": true,
+        "limited": false,
+        "parents": 24,
+        "bytes": 10657,
+        "sha256": "cc5945c231ff3a0161a1c6dd31752da737e2969c7428780f3d0e261316511481"
+      },
+      "after": {
+        "lines": 100,
+        "files": 38,
+        "target": true,
+        "limited": false,
+        "parents": 24,
+        "bytes": 10959,
+        "sha256": "8c8a6ee611b2fe470210d7382fac162705072f786d5fe2a7a47cb98191238301"
+      },
+      "locations": {
+        "1024": {
+          "retained": 5,
+          "additional": 3,
+          "bytes": 302
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS3",
+      "attempt": 3,
+      "request": 1,
+      "query": "2355ba2d6d6dbd9887638228032d9dbb5a249dbc07b4015b6b4d6de0f81b6fd0",
+      "reference_hits": 489,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 50,
+        "target": true,
+        "limited": false,
+        "parents": 28,
+        "bytes": 12801,
+        "sha256": "37170965da698896e6faf6a76d8eae820af5fd78d7be2eff8008e57cda0de95c"
+      },
+      "after": {
+        "lines": 100,
+        "files": 50,
+        "target": true,
+        "limited": false,
+        "parents": 28,
+        "bytes": 13202,
+        "sha256": "4765f4577b7ccf17edc1b2d0e1078b94fe266429ee22605d89253f0746d64c70"
+      },
+      "locations": {
+        "1024": {
+          "retained": 8,
+          "additional": 4,
+          "bytes": 401
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS3",
+      "attempt": 4,
+      "request": 1,
+      "query": "f4d11d39575122c48db33f6200ca5987ce2a4a503a8cd7101ed5cb0a773cf302",
+      "reference_hits": 568,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 39,
+        "target": true,
+        "limited": false,
+        "parents": 23,
+        "bytes": 10280,
+        "sha256": "c02f72de749f80c817acb41b8cb74aa99fd58db6e2ea05747a56c99fa06dab28"
+      },
+      "after": {
+        "lines": 100,
+        "files": 39,
+        "target": true,
+        "limited": false,
+        "parents": 23,
+        "bytes": 10477,
+        "sha256": "1a20c8b948a5eb381a6dbd859c5574acd9ab983150de04973f0e61948a2c929e"
+      },
+      "locations": {
+        "1024": {
+          "retained": 4,
+          "additional": 2,
+          "bytes": 197
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS3",
+      "attempt": 5,
+      "request": 1,
+      "query": "480188e185770b671aa716f74a5f86ee1f941745bfe3c16de354297375ca40d5",
+      "reference_hits": 455,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 38,
+        "target": true,
+        "limited": false,
+        "parents": 24,
+        "bytes": 10657,
+        "sha256": "cc5945c231ff3a0161a1c6dd31752da737e2969c7428780f3d0e261316511481"
+      },
+      "after": {
+        "lines": 100,
+        "files": 38,
+        "target": true,
+        "limited": false,
+        "parents": 24,
+        "bytes": 10959,
+        "sha256": "8c8a6ee611b2fe470210d7382fac162705072f786d5fe2a7a47cb98191238301"
+      },
+      "locations": {
+        "1024": {
+          "retained": 5,
+          "additional": 3,
+          "bytes": 302
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS3",
+      "attempt": 5,
+      "request": 1,
+      "query": "cb97b9d6f730912b668bc46e40074e1dfc5031840dbbe31ea87f8a76b067d7d4",
+      "reference_hits": 515,
+      "target_matched": true,
+      "before": {
+        "lines": 100,
+        "files": 49,
+        "target": true,
+        "limited": false,
+        "parents": 30,
+        "bytes": 11086,
+        "sha256": "8c6165bbc036af8625055efc73698d5b23e217cd366f0c9695fd4798a67914a6"
+      },
+      "after": {
+        "lines": 100,
+        "files": 49,
+        "target": true,
+        "limited": false,
+        "parents": 30,
+        "bytes": 11267,
+        "sha256": "40ac8f6f43597e8c5284111e4017468451ffb9a0640b029126f0c2075f6ff1b6"
+      },
+      "locations": {
+        "1024": {
+          "retained": 8,
+          "additional": 2,
+          "bytes": 181
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    },
+    {
+      "case": "DS3",
+      "attempt": 5,
+      "request": 3,
+      "query": "2db64e0dc285548c9013372864eb425ed8ef63b8dca4c9b899224c125e5a8a97",
+      "reference_hits": 3,
+      "target_matched": true,
+      "before": {
+        "lines": 3,
+        "files": 1,
+        "target": true,
+        "limited": false,
+        "parents": 1,
+        "bytes": 1226,
+        "sha256": "9de0df548d9088b331f3081a4f39cd26add60124055baddb17a7ebb71ce1deab"
+      },
+      "after": {
+        "lines": 3,
+        "files": 1,
+        "target": true,
+        "limited": false,
+        "parents": 1,
+        "bytes": 1226,
+        "sha256": "9de0df548d9088b331f3081a4f39cd26add60124055baddb17a7ebb71ce1deab"
+      },
+      "locations": {
+        "1024": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        },
+        "16": {
+          "retained": 0,
+          "additional": 0,
+          "bytes": 0
+        }
+      }
+    }
+  ]
+}

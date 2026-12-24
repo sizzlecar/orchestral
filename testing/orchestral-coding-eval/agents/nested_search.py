@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -75,7 +76,61 @@ def counts(page, truth, target, limit):
     }
 
 
+def expand_locations(page):
+    if "match_columns" in page:
+        expanded = unpack(page)
+    else:
+        expanded = {
+            "hits": [item.copy() for item in page["matches"]],
+            "metadata": {k: v for k, v in page.items() if k != "matches"},
+        }
+    # Grouped views keep ordered hints per file, not a row-to-hint index.
+    locations = []
+    for hit in expanded["hits"]:
+        hint = hit.pop("nearby_test", None)
+        if hint is not None:
+            locations.append((hit["path"], hint["name"], hint["line_number"]))
+    return expanded, locations
+
+
+def check_locations(root, old, new):
+    left, prior = expand_locations(old)
+    right, current = expand_locations(new)
+    if left != right:
+        raise ValueError("location change altered hits, source context or metadata")
+    i = 0
+    added = []
+    for entry in current:
+        if i < len(prior) and entry == prior[i]:
+            i += 1
+        else:
+            added.append(entry)
+    if i != len(prior) or len(added) > 4 or len(set(current)) != len(current):
+        raise ValueError("dropped, reordered, duplicate or excessive locations")
+    for path, name, number in added:
+        file = (root / path).resolve(strict=True)
+        if not file.is_relative_to(root.resolve()) or file.suffix not in {".rs", ".py"}:
+            raise ValueError("invalid source path")
+        lines = file.read_text().splitlines()
+        keyword = "fn" if file.suffix == ".rs" else "def"
+        if not 1 <= number <= len(lines) or not re.match(
+            rf"^\s*(?:async\s+)?{keyword}\s+{re.escape(name)}\(", lines[number - 1]
+        ):
+            raise ValueError("location is not the named declaration")
+        if not any(
+            hit["path"] == path and 0 < hit["line_number"] - number <= 64
+            for hit in right["hits"]
+        ):
+            raise ValueError("no nearby match")
+    return {
+        "retained": len(prior),
+        "additional": len(added),
+        "bytes": len(compact(new)) - len(compact(old)),
+    }
+
+
 def study(args):
+    locations = getattr(args, "locations", False)
     invoice = read(args.receipts)
     frozen = read(ORIGINAL)
     plan = read(REGISTERED)
@@ -119,8 +174,10 @@ def study(args):
                             cases.append((rep, request, a.args))
             queries = [q for _, _, q in cases]
             pages, _ = compare(binaries, root, queries, 1024, 2)
-            for (rep, request, q), old, new in zip(
-                cases, pages["before"], pages["after"], strict=True
+            if locations:
+                tight, _ = compare(binaries, root, queries, 16, 2)
+            for index, ((rep, request, q), old, new) in enumerate(
+                zip(cases, pages["before"], pages["after"], strict=True)
             ):
                 truth = reference(root, q)
                 limit = q.get("limit", 50)
@@ -138,12 +195,26 @@ def study(args):
                         "after": counts(new, truth, target, limit),
                     }
                 )
+                if locations:
+                    rows[-1]["locations"] = {
+                        "1024": check_locations(root, old, new),
+                        "16": check_locations(
+                            root, tight["before"][index], tight["after"][index]
+                        ),
+                    }
             if snapshot(root)[0] != initial:
                 raise ValueError("changed files")
     if trials:
         raise ValueError("unexpected attempts")
     return {
         "scope": "Development localization only. Pre-edit root text_search in the first three requests. Two alternating passes per build at 1 MiB. Compare paths and line numbers against rg. No live success credit.",
+        **(
+            {
+                "locations_scope": "Also replay twice at 16 KiB. Verify identical matches, context and metadata, preserve prior hints, verify new declaration names and line numbers in source. Does not establish lexical containment, coverage or task success."
+            }
+            if locations
+            else {}
+        ),
         "registration": sha(REGISTERED),
         "receipts": sha(args.receipts),
         "driver": sha(Path(__file__)),
@@ -157,6 +228,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("root", "receipts", "before", "after", "output"):
         p.add_argument(key, type=Path)
+    p.add_argument("--locations", action="store_true")
     options = p.parse_args()
     if options.output.exists():
         p.error("use a new output")

@@ -1,0 +1,119 @@
+{
+  "scope": "Exploratory local replay of root text searches in the first three model requests on the first two completed tasks of the already-running nested panel. First repetition, registered orch arm only. No behavior or task verdict. The new candidate was not used for the live attempts.",
+  "registration": "eb412dea9e56416f1b2e163c26a26c2e1ad59a7d1ed1bd54b494562acbb2666b",
+  "driver": "cce07942100cbbd42beeafe725e25a1afaf682180024d0cd2790af15854fe504",
+  "binaries": {
+    "before": "e30079bb16bda2b2d9bf905a3228329be06f94e75d49cb26fcdc26b4f4175daf",
+    "after": "8b8ef92e2db91983d58dcbb0795f26ee5694a9253df4932589d4ac274c216c5b"
+  },
+  "rows": [
+    {
+      "name": "D09",
+      "attempt": 1,
+      "arm": "orch",
+      "result": "a824096fc329f0bfa2f7044d31eec3ab73132d35e1f121a7ba65aac54c5c776e",
+      "meter": "cf26c35b0ccedb0335a7f41c7193de53a07259159b7ce5a8af04f410eabf7672",
+      "delta": "82ec3bcc18bda932922c05d283433a80fa589813f9e625b6efc54d4473a4fedf",
+      "changed_target": false,
+      "queries": [
+        {
+          "request": 2,
+          "query": "dc6bf80101910e7403c40b4a9388f552ccf5ec1008a43d2d3daeb4200982cd22",
+          "original_inline": "a4ca41d5ccc51d74f761132001337a67c0c2a526afd4350e85104d3b12b06278",
+          "replay": "9ac27abeb0125ea493fe1745c642105cf5e6d5a07e2d58214f7558d7779a6846",
+          "hits": 100,
+          "matches_in_target": [
+            78,
+            253
+          ],
+          "added_declarations_in_target": [
+            213
+          ],
+          "locations": {
+            "retained": 8,
+            "additional": 3,
+            "bytes": 272
+          }
+        },
+        {
+          "request": 3,
+          "query": "1e55baf26fdd5ffe48cffb0cad30ec866a5ed552faf647983912922513089ee2",
+          "original_inline": "4075ea334344517143414729de484cf381b1aa6632c0a3dce001a2ae5d189edf",
+          "replay": "fc86cbd53f32f8fa17e42b5544175f1141b5a273bd8285db05260d3625d1f69b",
+          "hits": 150,
+          "matches_in_target": [
+            183,
+            190,
+            201
+          ],
+          "added_declarations_in_target": [],
+          "locations": {
+            "retained": 8,
+            "additional": 4,
+            "bytes": 391
+          }
+        }
+      ]
+    },
+    {
+      "name": "DN1",
+      "attempt": 1,
+      "arm": "orch",
+      "result": "079cc5d6c3f096e09e67bcfb82c89877a64e10a5c52bce9995c16798afe0721a",
+      "meter": "55c809128ae05f4dedb42ccd85b85d3ea5580f31013ea5ebbcf1f78e917cf00f",
+      "delta": "9493ebea35279ca0b3b6bb1e43eeab46ea609e0b5d2373637c0a3ed2aba02bd4",
+      "changed_target": true,
+      "queries": [
+        {
+          "request": 1,
+          "query": "49bc6a8e504d02c12a1347a5bd2aac4f1d44a0a19afb17541235ee914fdf9203",
+          "original_inline": "53b89d9a62f4aaa7eec2d3d3aa78b5bf8a2a1e9c239427967fc565d7e2876e8a",
+          "replay": "53b89d9a62f4aaa7eec2d3d3aa78b5bf8a2a1e9c239427967fc565d7e2876e8a",
+          "hits": 100,
+          "matches_in_target": [],
+          "added_declarations_in_target": [],
+          "locations": {
+            "retained": 8,
+            "additional": 0,
+            "bytes": 0
+          }
+        },
+        {
+          "request": 2,
+          "query": "966a8ea1b85d6e18f9af31ce1d546de896fcb7e8bd366c24c92c7194d851e821",
+          "original_inline": "75ffdf3aea1fd251f5627ad90f4abd4673a051198bcc33d35d87405589b79beb",
+          "replay": "75ffdf3aea1fd251f5627ad90f4abd4673a051198bcc33d35d87405589b79beb",
+          "hits": 133,
+          "matches_in_target": [
+            8,
+            28,
+            73,
+            79,
+            92,
+            100,
+            101,
+            122,
+            123,
+            126,
+            130,
+            135,
+            136,
+            139,
+            140,
+            143,
+            144,
+            147,
+            148,
+            151
+          ],
+          "added_declarations_in_target": [],
+          "locations": {
+            "retained": 8,
+            "additional": 0,
+            "bytes": 0
+          }
+        }
+      ]
+    }
+  ]
+}
