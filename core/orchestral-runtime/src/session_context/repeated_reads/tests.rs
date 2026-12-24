@@ -117,6 +117,80 @@ fn mismatched_or_clipped_pages_never_hide_body() {
     assert_eq!(observe(&mut reads, "two", page(26, 41)), v_for("two"));
 }
 
+// Rebuild projected text from literal bytes in earlier messages only,
+// independently of Page and the selection/overlap algorithm.
+fn check_visible_parts(
+    messages: &[ModelMessage],
+    id: &ModelToolCallId,
+    original: &Value,
+    view: &Value,
+) {
+    let mut sources = Vec::new();
+    for item in messages.iter().flat_map(|m| &m.content) {
+        let ModelContent::ToolResult {
+            result,
+            call_id,
+            is_error: false,
+        } = item
+        else {
+            continue;
+        };
+        if call_id == id {
+            break;
+        }
+        if ["workspace", "path", "revision"]
+            .iter()
+            .any(|k| result[k] != original[k])
+        {
+            continue;
+        }
+        for (line, text) in [
+            ("start_line", "content"),
+            ("remaining_from_line", "remaining_content"),
+        ] {
+            if let (Some(first), Some(body)) = (result[line].as_u64(), result[text].as_str()) {
+                sources.push((first, body));
+            }
+        }
+    }
+    let mut cursor = original["start_line"].as_u64().unwrap();
+    let mut reconstructed = String::new();
+    let parts = if let Some(parts) = view["content_in_prior_reads"].as_array() {
+        assert_eq!(parts.len(), 2);
+        parts.as_slice()
+    } else {
+        std::slice::from_ref(&view["prefix_in_prior_read"])
+    };
+    for part in parts {
+        assert_eq!(part["start_line"], cursor);
+        let last = part["end_line"].as_u64().unwrap();
+        let length = (last - cursor + 1) as usize;
+        let expected: String = original["content"]
+            .as_str()
+            .unwrap()
+            .split_inclusive('\n')
+            .skip((cursor - original["start_line"].as_u64().unwrap()) as usize)
+            .take(length)
+            .collect();
+        assert!(sources.iter().any(|(start, body)| *start <= cursor
+            && body
+                .split_inclusive('\n')
+                .skip((cursor - start) as usize)
+                .take(length)
+                .collect::<String>()
+                == expected));
+        reconstructed.push_str(&expected);
+        cursor = last + 1;
+    }
+    if let Some(rest) = view["remaining_content"].as_str() {
+        assert_eq!(view["remaining_from_line"], cursor);
+        reconstructed.push_str(rest);
+    } else {
+        assert_eq!(original["next_offset"], cursor);
+    }
+    assert_eq!(original["content"], reconstructed);
+}
+
 // Offline diagnostic only. Input is a local list of trusted journal paths.
 // Count each exchange once, without logging any paths or user content.
 #[test]
@@ -126,7 +200,12 @@ fn measure_visible_read_ranges() {
         std::fs::read_to_string(std::env::var_os("ORCH_EVAL_SESSION_LIST").unwrap()).unwrap();
     let (mut sessions, mut affected, mut pages, mut bytes, mut saved, mut references) =
         (0, 0, 0, 0, 0, 0);
+    let (mut joins, mut join_saved) = (0, 0);
+    let mut prefixes = 0;
+    let mut prefix_saved = 0;
+    let mut prefix_sessions = 0;
     for path in list.lines() {
+        let prior_count = prefixes;
         let records: Vec<AgentSessionRecord> =
             serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
         validate_session_trace(&records[0].session_id, &records).unwrap();
@@ -168,6 +247,20 @@ fn measure_visible_read_ranges() {
                 };
                 pages += 1;
                 bytes += content.len();
+                let delta = || {
+                    serde_json::to_vec(original).unwrap().len()
+                        - serde_json::to_vec(view).unwrap().len()
+                };
+                if view.get("prefix_in_prior_read").is_some() {
+                    check_visible_parts(&messages, call_id, original, view);
+                    prefixes += 1;
+                    prefix_saved += delta();
+                }
+                if view.get("content_in_prior_reads").is_some() {
+                    check_visible_parts(&messages, call_id, original, view);
+                    joins += 1;
+                    join_saved += delta();
+                }
                 if view.get("content_in_prior_read").is_some() {
                     references += 1;
                     saved += serde_json::to_vec(original).unwrap().len()
@@ -176,11 +269,14 @@ fn measure_visible_read_ranges() {
             }
         }
         affected += usize::from(references > before);
+        prefix_sessions += usize::from(prefixes > prior_count);
     }
     assert!(sessions > 0);
     println!(
         "{}",
         json!({"sessions":sessions,"affected":affected,"pages":pages,"content_bytes":bytes,
+        "joined_references":joins,"joined_json_bytes_saved":join_saved,
+        "prefix_sessions":prefix_sessions,"prefix_references":prefixes,"prefix_json_bytes_saved":prefix_saved,
         "net_json_bytes_saved":saved,"range_references":references})
     );
 }
@@ -205,4 +301,100 @@ fn a_revision_change_or_unterminated_excerpt_breaks_the_reference() {
         result(&observe(&mut reads, "again", clipped.clone())),
         &clipped
     );
+}
+
+#[test]
+fn advancing_read_preserves_boundary_lines_and_requires_visible_source() {
+    let [a, t] = exchange("first", page(1, 100));
+    let original = page(21, 120);
+    let [b, u] = exchange("second", original.clone());
+    let mut reads = VisibleReads::default();
+    reads.observe(&a, &mut t.clone());
+    let mut projected = u.clone();
+    reads.observe(&b, &mut projected);
+    let view = result(&projected);
+    assert_eq!(
+        view["prefix_in_prior_read"],
+        json!({"start_line":21,"end_line":97})
+    );
+    assert_eq!(view["remaining_from_line"], 98);
+    assert_eq!(view["remaining_content"], page(98, 120)["content"]);
+    assert!(view.get("content").is_none());
+    assert_eq!(view["start_line"], 21);
+    assert_eq!(view["next_offset"], 121);
+    assert_eq!(result(&u), &original);
+    let messages = [a, t, b.clone(), projected];
+    assert!(ends_with_exchange(&messages, &b, &u));
+    assert!(!ends_with_exchange(&messages[2..], &b, &u));
+    let mut fresh = VisibleReads::default();
+    assert_eq!(observe(&mut fresh, "second", original), u);
+}
+
+#[test]
+fn advancing_read_never_skips_changed_clipped_or_missing_bytes() {
+    let source = page(1, 100);
+    for (key, value) in [
+        ("workspace", json!("elsewhere")),
+        ("revision", json!("later")),
+        ("path", json!("other.txt")),
+        ("truncated_line_numbers", json!([25])),
+        (
+            "content",
+            json!(page(21, 120)["content"]
+                .as_str()
+                .unwrap()
+                .replace("0099", "0999")),
+        ),
+    ] {
+        let mut reads = VisibleReads::default();
+        observe(&mut reads, "first", source.clone());
+        let mut next = page(21, 120);
+        next[key] = value;
+        assert_eq!(result(&observe(&mut reads, "second", next.clone())), &next);
+    }
+    let mut reads = VisibleReads::default();
+    let mut full = source;
+    full["eof"] = json!(true);
+    full["truncated"] = json!(false);
+    full["truncation_reasons"] = json!([]);
+    observe(&mut reads, "full", full);
+    assert_eq!(
+        result(&observe(&mut reads, "more", page(21, 120))),
+        &page(21, 120)
+    );
+}
+
+#[test]
+fn later_read_can_reuse_visible_lines_on_both_sides_of_an_overlap() {
+    let [a, t] = exchange("left", page(1380, 1579));
+    let [b, u] = exchange("right", page(1430, 1609));
+    let [c, v] = exchange("later", page(1460, 1589));
+    let mut reads = VisibleReads::default();
+    reads.observe(&a, &mut t.clone());
+    let mut fragment = u.clone();
+    reads.observe(&b, &mut fragment);
+    assert_eq!(result(&fragment)["remaining_from_line"], 1577);
+    let mut last = v.clone();
+    reads.observe(&c, &mut last);
+    assert_eq!(
+        result(&last)["content_in_prior_reads"],
+        json!([
+            {"start_line":1460, "end_line":1579},
+            {"start_line":1580, "end_line":1589},
+        ])
+    );
+    assert!(result(&last).get("content").is_none());
+    let messages = [a, t, b, fragment, c.clone(), last];
+    assert!(ends_with_exchange(&messages, &c, &v));
+    assert!(!ends_with_exchange(&messages[2..], &c, &v));
+    let mut missing = messages.to_vec();
+    missing.drain(2..4);
+    assert!(!ends_with_exchange(&missing, &c, &v));
+    let mut altered = page(1460, 1589);
+    altered["content"] = json!(altered["content"].as_str().unwrap().replace("1586", "3586"));
+    let changed = observe(&mut reads, "changed", altered);
+    assert!(result(&changed)["remaining_content"]
+        .as_str()
+        .unwrap()
+        .contains("3586"));
 }

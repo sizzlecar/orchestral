@@ -86,7 +86,7 @@ group 必须来自同一 Run 的完整、可压缩工具交换或其摘要。展
 不会把旧记录再次计入模型上下文。用户修正、Skill、安全事实，以及范围外
 仍有效片段的逻辑位置都不能被跨越。合并前的历史游标仍重放原有上下文；提交和重启回放采用
 相同检查。历史份额的分配顺序、投影和审批后的工具可见性通过
-`context_projection_contract = source-positioned-summary+denial+history-retention/v11` 绑定。
+`context_projection_contract = source-positioned-summary+denial+history-retention/v12` 绑定。
 
 当 Host 在当前 Run 拒绝审批后，后续模型请求只保留原本可用的只读观察工具、请求输入和
 读取 Skill。工具列表与派发前检查共用同一判定。模型仍提交受限操作时，整个批次不执行。
@@ -112,6 +112,16 @@ User/Steer、System 更新仍使该估算退回全量。此规则仅用于规划
 workspace/path/revision 合并已完整返回的行区间；被截断的行不算完整读过。不同 revision
 不得合并，失败读取保留错误码和请求 offset。记录预算不足时保留来源序号的省略索引，
 不截断路径、引用、游标或 JSON，也不把“读过”当成当前文件内容仍然有效的保证。
+
+同一 Run 里，只有当前请求仍可见的完整行才能替代再次读取的原文。工作区、路径、版本、
+行号和对应正文须一致，文件末尾状态须相容。原始交换保留在 Journal。每次投影都从当前
+可见的交换重新建立索引，已被摘要替代的页不提供正文。重启后沿用同一检查。
+
+向后翻页时，若去掉重叠区最后三行后仍有至少 1,024 字节可复用，模型会收到
+`prefix_in_prior_read` 指定的闭区间，`remaining_from_line` 与 `remaining_content`
+给出保留的三行及后续原文。两段可见正文合在一起完整覆盖本次读取时，
+`content_in_prior_reads` 按原顺序列出两个连续闭区间。后续引用只能使用仍可见的文字，
+不沿引用链查找。原有的范围、EOF、分页偏移和截断字段描述整次读取。
 
 extractive summarizer v8 在小预算下优先保留符合 Artifact 分页输出合同的完整引用、
 `next_offset` 和 `complete`，与来源序号和工具状态一起组成不可拆分的观察记录。该观察
