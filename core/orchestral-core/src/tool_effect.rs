@@ -478,6 +478,15 @@ pub struct ToolEffectAppend {
     pub exact_duplicate: bool,
 }
 
+/// Result of attempting an atomic start for a policy-authorized call.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ToolPolicyStart {
+    /// No write attempted. Use separate Prepared and Invoked appends.
+    Unsupported,
+    /// This caller uniquely published both records and may execute.
+    Invoked,
+}
+
 /// Durability reached after recording a known executor outcome.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToolObservationStatus {
@@ -499,6 +508,19 @@ pub trait ToolEffectJournalStore: Send + Sync {
         expected_previous: u64,
         draft: ToolEffectEventDraft,
     ) -> Result<ToolEffectAppend, ToolEffectError>;
+
+    /// Atomically publish Prepared and Invoked with policy evidence only on
+    /// an empty journal. Return SequenceConflict for any existing history,
+    /// including identical records. Never grant execution on a retry.
+    async fn try_start_policy(
+        &self,
+        _effect: &PreparedToolEffect,
+        _prepared_id: ToolEffectEventId,
+        _invoked_id: ToolEffectEventId,
+        _attempt_id: ToolEffectAttemptId,
+    ) -> Result<ToolPolicyStart, ToolEffectError> {
+        Ok(ToolPolicyStart::Unsupported)
+    }
 
     /// Record an outcome after Invoked. Stores may publish Observed and
     /// Committed atomically, checking the prior sequence and outcome digest.

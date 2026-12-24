@@ -17,7 +17,7 @@ use orchestral_core::tool_effect::{
     replay_tool_effect, InMemoryToolEffectJournalStore, PreparedToolEffect,
     ToolAuthorizationEvidence, ToolEffectAppend, ToolEffectAttemptId, ToolEffectError,
     ToolEffectEvent, ToolEffectEventDraft, ToolEffectEventId, ToolEffectJournalRecord,
-    ToolEffectJournalStore, ToolEffectKey, ToolEffectPhase,
+    ToolEffectJournalStore, ToolEffectKey, ToolEffectPhase, ToolPolicyStart,
 };
 use orchestral_core::tool_protocol::HostApprovalIssuer;
 use orchestral_core::tool_protocol::{
@@ -3072,4 +3072,144 @@ async fn race_invocations(delay_duplicate: bool) {
         replay_tool_effect(&key, &records).unwrap().unwrap().phase,
         ToolEffectPhase::Committed { .. }
     ));
+}
+
+struct InterruptedStart {
+    inner: InMemoryToolEffectJournalStore,
+    cancel_after_write: Option<CancellationToken>,
+}
+
+#[async_trait]
+impl ToolEffectJournalStore for InterruptedStart {
+    async fn load_effect(
+        &self,
+        key: &ToolEffectKey,
+    ) -> Result<Vec<ToolEffectJournalRecord>, ToolEffectError> {
+        self.inner.load_effect(key).await
+    }
+
+    async fn append(
+        &self,
+        previous: u64,
+        draft: ToolEffectEventDraft,
+    ) -> Result<ToolEffectAppend, ToolEffectError> {
+        self.inner.append(previous, draft).await
+    }
+
+    async fn try_start_policy(
+        &self,
+        effect: &PreparedToolEffect,
+        prepared_id: ToolEffectEventId,
+        invoked_id: ToolEffectEventId,
+        attempt_id: ToolEffectAttemptId,
+    ) -> Result<ToolPolicyStart, ToolEffectError> {
+        let key = effect.key();
+        self.inner
+            .append(
+                0,
+                ToolEffectEventDraft {
+                    event_id: prepared_id,
+                    key: key.clone(),
+                    payload: ToolEffectEvent::Prepared {
+                        effect: effect.clone(),
+                    },
+                },
+            )
+            .await?;
+        self.inner
+            .append(
+                1,
+                ToolEffectEventDraft {
+                    event_id: invoked_id,
+                    key,
+                    payload: ToolEffectEvent::Invoked {
+                        attempt_id,
+                        authorization: ToolAuthorizationEvidence::Policy,
+                    },
+                },
+            )
+            .await?;
+        if let Some(token) = &self.cancel_after_write {
+            token.cancel();
+            Ok(ToolPolicyStart::Invoked)
+        } else {
+            Err(ToolEffectError::StoreUnavailable(
+                "start acknowledgement lost".into(),
+            ))
+        }
+    }
+}
+
+#[tokio::test]
+async fn atomic_policy_start_respects_approval_cancellation_and_lost_acknowledgement() {
+    for (approval, cancel) in [
+        (ApprovalPolicy::Required, false),
+        (ApprovalPolicy::NotRequired, true),
+        (ApprovalPolicy::NotRequired, false),
+    ] {
+        let token = CancellationToken::new();
+        let journal = Arc::new(InterruptedStart {
+            inner: Default::default(),
+            cancel_after_write: cancel.then(|| token.clone()),
+        });
+        let bounds = policy(approval);
+        let executor = Arc::new(EchoExecutor {
+            calls: AtomicUsize::new(0),
+            delay: Duration::ZERO,
+        });
+        let invoke = |token| {
+            let runtime = runtime_with_effect_journal(bounds.clone(), journal.clone());
+            runtime
+                .register(
+                    descriptor(bounds.clone(), ToolConcurrency::ParallelSafe),
+                    executor.clone(),
+                )
+                .unwrap();
+            let grant = RunToolGrant {
+                bounds: bounds.clone(),
+            };
+            async move {
+                runtime
+                    .invoke(invocation("start"), grant, None, token)
+                    .await
+            }
+        };
+        let result = invoke(token).await;
+        let call = invocation("start");
+        let key = ToolEffectKey::new(call.run_id, call.call_id);
+        let records = journal.load_effect(&key).await.unwrap();
+        let phase = replay_tool_effect(&key, &records).unwrap().unwrap().phase;
+        if approval == ApprovalPolicy::Required {
+            assert!(matches!(result, GuardedToolResult::ApprovalRequired { .. }));
+            assert_eq!(phase, ToolEffectPhase::Prepared);
+        } else if cancel {
+            assert!(matches!(
+                result,
+                GuardedToolResult::Outcome {
+                    outcome: ToolOutcome::Cancelled,
+                    ..
+                }
+            ));
+            assert!(matches!(
+                phase,
+                ToolEffectPhase::Committed {
+                    outcome: ToolOutcome::Cancelled,
+                    ..
+                }
+            ));
+        } else {
+            assert!(
+                matches!(result,GuardedToolResult::Outcome {outcome:ToolOutcome::Rejected{code,..},..} if code=="effect_journal_unavailable")
+            );
+            assert!(matches!(phase, ToolEffectPhase::Invoked { .. }));
+            assert!(matches!(
+                invoke(CancellationToken::new()).await,
+                GuardedToolResult::Outcome {
+                    outcome: ToolOutcome::UnknownEffect { .. },
+                    ..
+                }
+            ));
+        }
+        assert_eq!(executor.calls.load(Ordering::SeqCst), 0);
+    }
 }
