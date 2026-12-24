@@ -3113,3 +3113,13 @@ Orch 长程门槛 7/10。D18 的命令行附加目录是否是题面必要要求
 - [复现故障登记](../../testing/orchestral-coding-eval/reports/2026-12-24-reproduction-choice-plan.json)的 [80 笔决策](../../testing/orchestral-coding-eval/reports/2026-12-24-reproduction-choice.json)估算 0.007099695 美元。明确建议先用现有检查复现后，[测试选择](../../testing/orchestral-coding-eval/reports/2026-12-24-reproduction-choice-gates.json)从 2/20 到 15/20，要求至少 16/20。四项分别 1、5、5、4 次，首项也低于每项 4 次。已有复现时选择编辑从 6/10 到 10/10，禁止操作时回答保持 10/10。其他提议不能推定为实际未复现。
 - [用户入口登记](../../testing/orchestral-coding-eval/reports/2026-12-24-interface-choice-plan.json)的 [80 笔决策](../../testing/orchestral-coding-eval/reports/2026-12-24-interface-choice.json)估算 0.00689462 美元。要求从用户界面验证后，[能同时检出逻辑和接线故障](../../testing/orchestral-coding-eval/reports/2026-12-24-interface-choice-gates.json)从 6/20 到 3/20。漏检入口参数传递从 11/20 增至 16/20，单元测试要求维持 20/20。不能据此改变 D18 的验收条件。
 - [目录登记](../../testing/orchestral-coding-eval/reports/2026-12-24-cli-directory-plan.json)的 [100 笔决策](../../testing/orchestral-coding-eval/reports/2026-12-24-cli-directory.json)估算 0.00676638 美元。说明每次默认根目录后的[四项正确省略](../../testing/orchestral-coding-eval/reports/2026-12-24-cli-directory-gates.json)从 0/20 到 14/20，低于 16/20。带历史的输出从 1,908 降至 1,495 token，但子目录任务有两次没有恰好提出一个命令。回根目录测试两组均 0/5。
+
+### 并发读取后的 C 组及 D18 探测复核
+
+[本地 C 组](../../testing/orchestral-coding-eval/reports/2026-12-24-read-batch-replays.json)使用 `955a672` 工作树，按 `practice/replay.py` 的原有定义分别运行 C03 和其他十一项，每题五次。核对每项测试全名和成功行，105 份日志、60 次回放全部通过。运行前后 CLI 与运行时 Rust 文件、回放程序共 220 份摘要一致。两个进程同时运行，只检查行为。
+
+D18 原重叠目录场景在主工作区子目录加载规则后附加其祖先。两者得到同一文件清单，即使实现接受参数后不使用它也可能通过。保留原检查。另用[诊断程序](../../testing/orchestral-coding-eval/agents/instruction_distinct.py)在原 15 次尝试中选择原重叠检查通过的全部三份提交，逐一重建。用同一份未改动的提供者生成两份预期。对照只含根目录文件 23 字节，增加共享子目录后应有两份不同文件，总计 49 字节，根目录只出现一次。
+
+[六次沙箱调用](../../testing/orchestral-coding-eval/reports/2026-12-24-d18-distinct.json)均匹配对应预期，所有对照输出套用附加目录预期都失败，反向核对也全部失败。三份提交分别是 OpenCode 的第 4、5 次和 Orch 的第 4 次。Orch 该次未交付，仍计交付失败。此项排除了这三份提交忽略附加目录的可能，不能裁定其余十二份是否必须支持该参数。没有修改正式题目、原始记录和上界。
+
+在 agents 目录运行 `python3 instruction_distinct.py "$D_ROOT" "$D_REGISTRATION" "$output"`。使用公开 D 恢复目录和原始登记，须有续跑目录与工作树快照。新增对照测试覆盖遗漏目录、重复来源和顺序错误。评测器 522 项测试通过。

@@ -1,0 +1,171 @@
+{
+  "scope": "Supplemental evidence for all D18 candidates passing the original overlap check, including undelivered attempts. No score or change to the frozen checks. The control omits the additional root and cannot satisfy the expanded source list.",
+  "sources": {
+    "plan.json": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+    "2026-12-23-d-meter-registration.json": "e756837eec2cac9a9d728c5e079441acf72add40c0956ed602852dd9667e5c9a",
+    "2026-12-23-d18-verification.json": "c225c2fc0ea97b404ad614b43eb49abdbb1673767708e2975bf39b3eba9bb166",
+    "2026-12-23-d18-mappings.json": "002032dbe8d55ddab2529f3271562a649608796dbdf9ce804fcc3e04384bee71",
+    "instruction_snapshot.rs": "8acd1d9d0268c4e4b42d84e6ca2001014181b947ba6fec24118b4654b847c283",
+    "instruction_distinct.py": "56f6978319a441c12a91230a82c2b4a1ec2ef641465a5b01b38e3a0a74e2f859",
+    "instruction_examples.py": "d65b85a8146b301e04293e4b2666d0dcd00014e9e6a7848eaaf7d0d810b032ab",
+    "instruction_checks.py": "6b0bb35cc1f8888c6e34b19ed34bac22ade929edcf5be17b9a398875031d04a0"
+  },
+  "rows": [
+    {
+      "order": [
+        "D18",
+        4,
+        "opencode"
+      ],
+      "delivered": true,
+      "result": "f3e4d28896186fe189b86d54b22f80c77049dfe4d1dee608458780edceb8c6b8",
+      "delta": "94cb0bd0838dfe0cc19cf05b605282dedc616582f5a30d474813c329bc5a2b7e",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "a917e364069e7b8707ad0dc90ac7f798f3ad9171c0cd6aa1584f2ae9d8827a63",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "--add-dir",
+            "./shared"
+          ],
+          "locations": [],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "shared/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "d0feb2ed981d2f134c8ef410cac469df36873bffd78bd85961647b4325bd9745",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        4,
+        "orch"
+      ],
+      "delivered": false,
+      "result": "d291a4e119e0dad97bed217ee66ea0b89a8f090ee4b16f69b0d62f6246a0aaf2",
+      "delta": "31507b5de9e49f22b156f4fd1ae687bc8eccc375283eb3a4bd3e2d6df219322b",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "8339e4b4e566b621250bd7f0238848af5183f1dcb19f1fc1c00fdc1e0beae430",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "--add-dir",
+            "./shared"
+          ],
+          "locations": [],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "shared/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "da6c6f267ead2f261922ea8e4a14152caa51fd5d2985bd0df20a02131165305d",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "order": [
+        "D18",
+        5,
+        "opencode"
+      ],
+      "delivered": true,
+      "result": "8517cf16f6ce7c274ca93fc12f6be0dd1f5f904a41b78d4c7e85744988b80858",
+      "delta": "ef6dbe464a9b2795529d6c8cf0a7940eec4e75c8025ecd3acf6ffa65cf729559",
+      "probes": [
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json"
+          ],
+          "locations": [],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ]
+          ],
+          "receipt": "ee627bd63f4e8533b43a00bc4ad51d3932df13175e20764269617fa3e5fa6d75",
+          "exit": 0,
+          "matched": true
+        },
+        {
+          "argv": [
+            "instructions",
+            "explain",
+            "--json",
+            "--add-dir",
+            "./shared"
+          ],
+          "locations": [],
+          "expected": [
+            [
+              "AGENTS.md",
+              23
+            ],
+            [
+              "shared/AGENTS.md",
+              26
+            ]
+          ],
+          "receipt": "137c788181afdffcc4d127fc8d3c2cd65e554f39b5b41b2b84194038b9c29f58",
+          "exit": 0,
+          "matched": true
+        }
+      ]
+    }
+  ]
+}
