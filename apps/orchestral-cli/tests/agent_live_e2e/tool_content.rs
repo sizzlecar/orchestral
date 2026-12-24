@@ -530,12 +530,19 @@ fn repeated_empty_suites_are_compact_only_in_the_model_view() {
     fs::write(workspace.path("checks.log"), &original).unwrap();
     let (endpoint, server) = spawn_fixture_http_server(vec![
         Box::new(|_| {
-            openai_tool_response("inspect", "exec_command", json!({"cmd":"cat checks.log"}))
+            openai_tool_response(
+                "inspect",
+                "exec_command",
+                fixture_exec(
+                    "cat checks.log",
+                    "[Console]::Out.Write([IO.File]::ReadAllText([IO.Path]::Combine($PWD.Path, 'checks.log')))",
+                ),
+            )
         }),
         Box::new(|_| openai_text_response("Observed.")),
     ]);
     workspace.configure_local_openai(&endpoint);
-    let output = run_to_completion(
+    let output = run_exec_fixture(
         local_default_agent_command(&workspace, "checks", "Inspect checks.log", true, true),
         LOCAL_PROCESS_TIMEOUT,
     );

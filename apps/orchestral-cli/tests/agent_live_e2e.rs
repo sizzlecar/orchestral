@@ -3696,6 +3696,28 @@ fn well_known_adc_path() -> Option<PathBuf> {
     }
 }
 
+// Windows offers approved host execution only. Supply the native command and
+// answer each exact-operation prompt from the fixture's scripted model.
+fn fixture_exec(posix: &str, powershell: &str) -> Value {
+    if cfg!(windows) {
+        json!({
+            "cmd": powershell,
+            "sandbox_permissions": "require_escalated",
+            "justification": "Run the scripted command in this isolated test workspace"
+        })
+    } else {
+        json!({"cmd": posix})
+    }
+}
+
+fn run_exec_fixture(command: Command, timeout: Duration) -> ProcessOutput {
+    if cfg!(windows) {
+        run_with_approval(command, true, timeout)
+    } else {
+        run_to_completion(command, timeout)
+    }
+}
+
 fn run_to_completion(mut command: Command, timeout: Duration) -> ProcessOutput {
     command.stdout(Stdio::piped()).stderr(Stdio::piped());
     let mut child = command.spawn().expect("spawn orchestral CLI");

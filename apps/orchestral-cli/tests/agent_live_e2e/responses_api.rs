@@ -492,17 +492,18 @@ fn output_wait_reports_the_current_observation_window_before_completion() {
     let release = ws.path("release");
     let (endpoint, server) = spawn_fixture_http_server(vec![
         Box::new(|_| {
-            reply(
-                call(
-                    "launch",
-                    "exec_command",
-                    json!({
-                        "cmd":"printf one >&2; while [ ! -f second ]; do sleep 0.05; done; printf two >&2; while [ ! -f release ]; do sleep 0.05; done; exit 7",
-                        "wait_mode":"output", "yield_time_ms":60000
-                    }),
+            let mut args = fixture_exec(
+                "printf one >&2; while [ ! -f second ]; do sleep 0.05; done; printf two >&2; while [ ! -f release ]; do sleep 0.05; done; exit 7",
+                concat!(
+                    "[Console]::Error.Write('one'); ",
+                    "while (![IO.File]::Exists([IO.Path]::Combine($PWD.Path, 'second'))) { [Threading.Thread]::Sleep(50) }; ",
+                    "[Console]::Error.Write('two'); ",
+                    "while (![IO.File]::Exists([IO.Path]::Combine($PWD.Path, 'release'))) { [Threading.Thread]::Sleep(50) }; exit 7"
                 ),
-                true,
-            )
+            );
+            args["wait_mode"] = json!("output");
+            args["yield_time_ms"] = json!(60000);
+            reply(call("launch", "exec_command", args), true)
         }),
         Box::new(move |req| {
             fs::write(&second, "").unwrap();
@@ -537,7 +538,7 @@ fn output_wait_reports_the_current_observation_window_before_completion() {
         Box::new(|_| reply(text("done", "CHECK_FAILED"), false)),
     ]);
     ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
-    let output = run_to_completion(
+    let output = run_exec_fixture(
         local_default_agent_command(&ws, "progress-pauses", "Check exit status", true, true),
         LOCAL_PROCESS_TIMEOUT,
     );
@@ -583,11 +584,18 @@ fn silent_foreground_recheck_keeps_its_own_exit_code_next_to_a_passing_command()
     )
     .unwrap();
     let batch = |id: &str| {
-        let mut jobs = call(id, "exec_command", json!({"cmd":"sh check.sh"}));
+        let mut jobs = call(id, "exec_command", fixture_exec(
+            "sh check.sh",
+            concat!(
+                "[IO.File]::AppendAllText([IO.Path]::Combine($PWD.Path, 'invocations'), 'started' + [char]10); ",
+                "if (![IO.File]::Exists([IO.Path]::Combine($PWD.Path, 'revised'))) { [Console]::Out.Write('mismatch' + [char]10); exit 1 }; ",
+                "[Threading.Thread]::Sleep(1300); exit 7"
+            ),
+        ));
         jobs.extend(call(
             &format!("{id}-other"),
             "exec_command",
-            json!({"cmd":"printf passed"}),
+            fixture_exec("printf passed", "[Console]::Out.Write('passed')"),
         ));
         jobs
     };
@@ -616,7 +624,14 @@ fn silent_foreground_recheck_keeps_its_own_exit_code_next_to_a_passing_command()
         Box::new(move |req| {
             check(req, "first", 1, "mismatch\n");
             reply(
-                call("revise", "exec_command", json!({"cmd":"touch revised"})),
+                call(
+                    "revise",
+                    "exec_command",
+                    fixture_exec(
+                        "touch revised",
+                        "[IO.File]::WriteAllText([IO.Path]::Combine($PWD.Path, 'revised'), '')",
+                    ),
+                ),
                 false,
             )
         }),
@@ -627,7 +642,7 @@ fn silent_foreground_recheck_keeps_its_own_exit_code_next_to_a_passing_command()
         }),
     ]);
     ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
-    let output = run_to_completion(
+    let output = run_exec_fixture(
         local_default_agent_command(
             &ws,
             "silent-recheck",
@@ -645,6 +660,21 @@ fn silent_foreground_recheck_keeps_its_own_exit_code_next_to_a_passing_command()
     );
 }
 
+fn pending_check() -> Value {
+    let mut args = fixture_exec(
+        "printf 'first suite passed'; while [ ! -f release ]; do sleep 0.05; done; exit 7",
+        concat!(
+            "[Console]::Out.Write('first suite passed'); ",
+            "while (![IO.File]::Exists([IO.Path]::Combine($PWD.Path, 'release'))) { [Threading.Thread]::Sleep(50) }; exit 7"
+        ),
+    );
+    // Wait for the first output even on a cold sandbox launch. The command
+    // cannot exit until the fixture observes it and writes the release file.
+    args["wait_mode"] = json!("output");
+    args["yield_time_ms"] = json!(10000);
+    args
+}
+
 #[test]
 fn pending_exit_before_first_answer_uses_the_live_session_in_a_mixed_batch() {
     let _guard = local_e2e_guard();
@@ -652,18 +682,11 @@ fn pending_exit_before_first_answer_uses_the_live_session_in_a_mixed_batch() {
     let release = ws.path("release");
     let (endpoint, server) = spawn_fixture_http_server(vec![
         Box::new(|_| {
-            let mut jobs = call(
-                "start",
-                "exec_command",
-                json!({
-                    "cmd":"printf 'first suite passed'; while [ ! -f release ]; do sleep 0.05; done; exit 7",
-                    "yield_time_ms":1000
-                }),
-            );
+            let mut jobs = call("start", "exec_command", pending_check());
             jobs.extend(call(
                 "sibling",
                 "exec_command",
-                json!({"cmd":"printf ready"}),
+                fixture_exec("printf ready", "[Console]::Out.Write('ready')"),
             ));
             reply(jobs, false)
         }),
@@ -696,7 +719,7 @@ fn pending_exit_before_first_answer_uses_the_live_session_in_a_mixed_batch() {
         Box::new(|_| reply(text("done", "CHECK_FAILED"), false)),
     ]);
     ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
-    let output = run_to_completion(
+    let output = run_exec_fixture(
         local_default_agent_command(&ws, "early-exit", "Report both checks", true, true),
         LOCAL_PROCESS_TIMEOUT,
     );
@@ -743,25 +766,13 @@ fn pending_exit_remains_visible_after_an_unrelated_exchange() {
     let ws = TestWorkspace::new("process-observations");
     let release = ws.path("release");
     let (endpoint, server) = spawn_fixture_http_server(vec![
-        Box::new(|_| {
-            reply(
-                call(
-                    "start",
-                    "exec_command",
-                    json!({
-                        "cmd":"printf 'first suite passed'; while [ ! -f release ]; do sleep 0.05; done; exit 7",
-                        "wait_mode":"output","yield_time_ms":5000
-                    }),
-                ),
-                true,
-            )
-        }),
+        Box::new(|_| reply(call("start", "exec_command", pending_check()), true)),
         Box::new(|_| {
             reply(
                 call(
                     "independent",
                     "exec_command",
-                    json!({"cmd":"printf inspected"}),
+                    fixture_exec("printf inspected", "[Console]::Out.Write('inspected')"),
                 ),
                 false,
             )
@@ -790,7 +801,7 @@ fn pending_exit_remains_visible_after_an_unrelated_exchange() {
         Box::new(|_| reply(text("done", "CHECK_FAILED"), false)),
     ]);
     ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
-    let output = run_to_completion(
+    let output = run_exec_fixture(
         local_default_agent_command(
             &ws,
             "exit-evidence",
@@ -833,13 +844,18 @@ fn zero_test_notice_checks_redirected_suites_before_advising_the_model() {
     let nonempty = "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out";
     for (stdout, stderr, warn) in [(empty, nonempty, false), ("", empty, true)] {
         let ws = TestWorkspace::new("redirected-suites");
-        let cmd = format!("printf '%s\\n' '{stdout}'; printf '%s\\n' '{stderr}' >&2");
+        let args = fixture_exec(
+            &format!("printf '%s\\n' '{stdout}'; printf '%s\\n' '{stderr}' >&2"),
+            &format!(
+                "[Console]::Out.WriteLine('{stdout}'); [Console]::Error.WriteLine('{stderr}')"
+            ),
+        );
         let (endpoint, server) = spawn_fixture_http_server(vec![
-            Box::new(move |_| reply(call("run", "exec_command", json!({"cmd":cmd})), true)),
+            Box::new(move |_| reply(call("run", "exec_command", args.clone()), true)),
             Box::new(|_| reply(text("done", "OBSERVED"), false)),
         ]);
         ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
-        let output = run_to_completion(
+        let output = run_exec_fixture(
             local_default_agent_command(&ws, "redirected-output", "Report the checks", true, true),
             LOCAL_PROCESS_TIMEOUT,
         );
@@ -870,20 +886,19 @@ fn zero_test_notice_distinguishes_prior_stdout_from_build_progress() {
         } else {
             "printf 'building' >&2"
         };
-        let cmd = format!("{prefix}; while [ ! -f release ]; do sleep 0.05; done; printf 'running 0 tests\\ntest result: ok. 0 passed; 0 failed; 0 ignored\\n'");
+        let first = if previous_suite {
+            "[Console]::Out.Write('running 1 test' + [char]10 + 'test check ... ok' + [char]10 + 'test result: ok. 1 passed; 0 failed; 0 ignored' + [char]10)"
+        } else {
+            "[Console]::Error.Write('building')"
+        };
+        let mut args = fixture_exec(
+            &format!("{prefix}; while [ ! -f release ]; do sleep 0.05; done; printf 'running 0 tests\\ntest result: ok. 0 passed; 0 failed; 0 ignored\\n'"),
+            &format!("{first}; while (![IO.File]::Exists([IO.Path]::Combine($PWD.Path, 'release'))) {{ [Threading.Thread]::Sleep(50) }}; [Console]::Out.Write('running 0 tests' + [char]10 + 'test result: ok. 0 passed; 0 failed; 0 ignored' + [char]10)"),
+        );
+        args["wait_mode"] = json!("output");
+        args["yield_time_ms"] = json!(5000);
         let (endpoint, server) = spawn_fixture_http_server(vec![
-            Box::new(move |_| {
-                reply(
-                    call(
-                        "start",
-                        "exec_command",
-                        json!({
-                            "cmd":cmd,"wait_mode":"output","yield_time_ms":5000
-                        }),
-                    ),
-                    true,
-                )
-            }),
+            Box::new(move |_| reply(call("start", "exec_command", args.clone()), true)),
             Box::new(move |req| {
                 fs::write(&release, "").unwrap();
                 let output = req.body["input"].as_array().unwrap().last().unwrap();
@@ -910,7 +925,7 @@ fn zero_test_notice_distinguishes_prior_stdout_from_build_progress() {
             Box::new(|_| reply(text("done", "OBSERVED"), false)),
         ]);
         ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
-        let output = run_to_completion(
+        let output = run_exec_fixture(
             local_default_agent_command(&ws, "split-output", "Report the checks", true, true),
             LOCAL_PROCESS_TIMEOUT,
         );
@@ -941,22 +956,21 @@ fn final_model_step_returns_evidence_but_cannot_bypass_required_verification() {
         ws.rewrite_config(|config| {
             config["agent"]["max_model_steps"] = serde_yaml::to_value(2).unwrap();
         });
+        let verification = fixture_exec("printf checked", "[Console]::Out.Write('checked')");
+        let args = if checked {
+            verification.clone()
+        } else {
+            fixture_exec("printf inspected", "[Console]::Out.Write('inspected')")
+        };
         let (endpoint, server) = spawn_fixture_http_server(vec![
-            Box::new(move |_| {
-                let cmd = if checked {
-                    "printf checked"
-                } else {
-                    "printf inspected"
-                };
-                reply(call("inspect", "exec_command", json!({"cmd":cmd})), true)
-            }),
+            Box::new(move |_| reply(call("inspect", "exec_command", args.clone()), true)),
             Box::new(|_| reply(text("final", "VERIFIED"), false)),
         ]);
         ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
         let mut command =
             local_default_agent_command(&ws, "last-step", "Check the change", true, true);
-        command.args(["--verify", "printf checked"]);
-        let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+        command.args(["--verify", verification["cmd"].as_str().unwrap()]);
+        let output = run_exec_fixture(command, LOCAL_PROCESS_TIMEOUT);
         let requests = server.join().unwrap();
         assert_eq!(requests.len(), 2, "{}", output.stderr_text());
         let (first, last) = (&requests[0].body, &requests[1].body);
