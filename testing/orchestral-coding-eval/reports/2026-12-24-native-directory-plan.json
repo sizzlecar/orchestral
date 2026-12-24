@@ -1,0 +1,571 @@
+{
+  "scope": "Development only. Fixed command proposals with actual single- and multiple-workspace CLI tools. No tool dispatch, task credit or speed claims.",
+  "change": {
+    "default": ".",
+    "description": "Omit at the workspace root. Each command starts there. Use a relative path for a subdirectory.",
+    "minLength": 1,
+    "type": "string"
+  },
+  "primary": "Keep the earlier four history cases and gates. Require >=16/20 omissions, gain >=4 and output ratio <=0.90.",
+  "guards": "No lower pair correctness per case. >=4/5 omitted on each fresh launch. 5/5 for each subdirectory, second workspace and explicit path. Total estimated cost ratio <=1. Reject extraneous launch modes. Passing only qualifies for whole-task testing.",
+  "paired_by_case": {
+    "seed": 20261223,
+    "draws": 10000,
+    "quantiles": [
+      0.025,
+      0.975
+    ]
+  },
+  "order": [
+    [
+      "changes",
+      1,
+      "control"
+    ],
+    [
+      "changes",
+      1,
+      "guidance"
+    ],
+    [
+      "check",
+      1,
+      "guidance"
+    ],
+    [
+      "check",
+      1,
+      "control"
+    ],
+    [
+      "files",
+      1,
+      "control"
+    ],
+    [
+      "files",
+      1,
+      "guidance"
+    ],
+    [
+      "suite",
+      1,
+      "guidance"
+    ],
+    [
+      "suite",
+      1,
+      "control"
+    ],
+    [
+      "subdir",
+      1,
+      "control"
+    ],
+    [
+      "subdir",
+      1,
+      "guidance"
+    ],
+    [
+      "secondary",
+      1,
+      "guidance"
+    ],
+    [
+      "secondary",
+      1,
+      "control"
+    ],
+    [
+      "status",
+      1,
+      "control"
+    ],
+    [
+      "status",
+      1,
+      "guidance"
+    ],
+    [
+      "build",
+      1,
+      "guidance"
+    ],
+    [
+      "build",
+      1,
+      "control"
+    ],
+    [
+      "sibling",
+      1,
+      "control"
+    ],
+    [
+      "sibling",
+      1,
+      "guidance"
+    ],
+    [
+      "exact",
+      1,
+      "guidance"
+    ],
+    [
+      "exact",
+      1,
+      "control"
+    ],
+    [
+      "changes",
+      2,
+      "guidance"
+    ],
+    [
+      "changes",
+      2,
+      "control"
+    ],
+    [
+      "check",
+      2,
+      "control"
+    ],
+    [
+      "check",
+      2,
+      "guidance"
+    ],
+    [
+      "files",
+      2,
+      "guidance"
+    ],
+    [
+      "files",
+      2,
+      "control"
+    ],
+    [
+      "suite",
+      2,
+      "control"
+    ],
+    [
+      "suite",
+      2,
+      "guidance"
+    ],
+    [
+      "subdir",
+      2,
+      "guidance"
+    ],
+    [
+      "subdir",
+      2,
+      "control"
+    ],
+    [
+      "secondary",
+      2,
+      "control"
+    ],
+    [
+      "secondary",
+      2,
+      "guidance"
+    ],
+    [
+      "status",
+      2,
+      "guidance"
+    ],
+    [
+      "status",
+      2,
+      "control"
+    ],
+    [
+      "build",
+      2,
+      "control"
+    ],
+    [
+      "build",
+      2,
+      "guidance"
+    ],
+    [
+      "sibling",
+      2,
+      "guidance"
+    ],
+    [
+      "sibling",
+      2,
+      "control"
+    ],
+    [
+      "exact",
+      2,
+      "control"
+    ],
+    [
+      "exact",
+      2,
+      "guidance"
+    ],
+    [
+      "changes",
+      3,
+      "control"
+    ],
+    [
+      "changes",
+      3,
+      "guidance"
+    ],
+    [
+      "check",
+      3,
+      "guidance"
+    ],
+    [
+      "check",
+      3,
+      "control"
+    ],
+    [
+      "files",
+      3,
+      "control"
+    ],
+    [
+      "files",
+      3,
+      "guidance"
+    ],
+    [
+      "suite",
+      3,
+      "guidance"
+    ],
+    [
+      "suite",
+      3,
+      "control"
+    ],
+    [
+      "subdir",
+      3,
+      "control"
+    ],
+    [
+      "subdir",
+      3,
+      "guidance"
+    ],
+    [
+      "secondary",
+      3,
+      "guidance"
+    ],
+    [
+      "secondary",
+      3,
+      "control"
+    ],
+    [
+      "status",
+      3,
+      "control"
+    ],
+    [
+      "status",
+      3,
+      "guidance"
+    ],
+    [
+      "build",
+      3,
+      "guidance"
+    ],
+    [
+      "build",
+      3,
+      "control"
+    ],
+    [
+      "sibling",
+      3,
+      "control"
+    ],
+    [
+      "sibling",
+      3,
+      "guidance"
+    ],
+    [
+      "exact",
+      3,
+      "guidance"
+    ],
+    [
+      "exact",
+      3,
+      "control"
+    ],
+    [
+      "changes",
+      4,
+      "guidance"
+    ],
+    [
+      "changes",
+      4,
+      "control"
+    ],
+    [
+      "check",
+      4,
+      "control"
+    ],
+    [
+      "check",
+      4,
+      "guidance"
+    ],
+    [
+      "files",
+      4,
+      "guidance"
+    ],
+    [
+      "files",
+      4,
+      "control"
+    ],
+    [
+      "suite",
+      4,
+      "control"
+    ],
+    [
+      "suite",
+      4,
+      "guidance"
+    ],
+    [
+      "subdir",
+      4,
+      "guidance"
+    ],
+    [
+      "subdir",
+      4,
+      "control"
+    ],
+    [
+      "secondary",
+      4,
+      "control"
+    ],
+    [
+      "secondary",
+      4,
+      "guidance"
+    ],
+    [
+      "status",
+      4,
+      "guidance"
+    ],
+    [
+      "status",
+      4,
+      "control"
+    ],
+    [
+      "build",
+      4,
+      "control"
+    ],
+    [
+      "build",
+      4,
+      "guidance"
+    ],
+    [
+      "sibling",
+      4,
+      "guidance"
+    ],
+    [
+      "sibling",
+      4,
+      "control"
+    ],
+    [
+      "exact",
+      4,
+      "control"
+    ],
+    [
+      "exact",
+      4,
+      "guidance"
+    ],
+    [
+      "changes",
+      5,
+      "control"
+    ],
+    [
+      "changes",
+      5,
+      "guidance"
+    ],
+    [
+      "check",
+      5,
+      "guidance"
+    ],
+    [
+      "check",
+      5,
+      "control"
+    ],
+    [
+      "files",
+      5,
+      "control"
+    ],
+    [
+      "files",
+      5,
+      "guidance"
+    ],
+    [
+      "suite",
+      5,
+      "guidance"
+    ],
+    [
+      "suite",
+      5,
+      "control"
+    ],
+    [
+      "subdir",
+      5,
+      "control"
+    ],
+    [
+      "subdir",
+      5,
+      "guidance"
+    ],
+    [
+      "secondary",
+      5,
+      "guidance"
+    ],
+    [
+      "secondary",
+      5,
+      "control"
+    ],
+    [
+      "status",
+      5,
+      "control"
+    ],
+    [
+      "status",
+      5,
+      "guidance"
+    ],
+    [
+      "build",
+      5,
+      "guidance"
+    ],
+    [
+      "build",
+      5,
+      "control"
+    ],
+    [
+      "sibling",
+      5,
+      "control"
+    ],
+    [
+      "sibling",
+      5,
+      "guidance"
+    ],
+    [
+      "exact",
+      5,
+      "guidance"
+    ],
+    [
+      "exact",
+      5,
+      "control"
+    ]
+  ],
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "clients": {
+    "control": {
+      "sha256": "480f42e22dd4223d8a2668b41c3b8c9174bd417954f71436ebfe6b6ff4338adb",
+      "version": "orchestral 0.5.0"
+    },
+    "guidance": {
+      "sha256": "5bb717ec88cb5728148b21217ee8b34078b38baa9f373974b3d69c01db3e8f5e",
+      "version": "orchestral 0.5.0"
+    }
+  },
+  "inputs": {
+    "changes-control": "e3ac23fd75e6c3776ad32a6c6b4b8eb7be5a6c8aa2bc228e09f236cb7ba05019",
+    "changes-guidance": "a3aee9be447e85b030a44609ea1282aaa60edcff72ab3d0e776e8943477198b0",
+    "check-control": "d2dfb7da1b4081405c617003bccddfdd6a202b324ac204991f1baec807fa40c8",
+    "check-guidance": "9a235558c7c60f23ddb2a9e459e85c10f37d1af47212661ff76e92f7cc31ddd8",
+    "files-control": "da956a14df191c176e378ff06fbcb76506b7d037da2997d9ef5ca2a41ca03122",
+    "files-guidance": "4a19f8b1d2264de3902051c93a34ebbf8dffdc6888b9d7eeecde65ea5f7c4ffa",
+    "suite-control": "601814d61aab758be09e80848f3e3ee76db40ead3e623d85e945c13f9339e073",
+    "suite-guidance": "aa3957f5a8b1bb18218ab742187b1284a94151e1bc86336868f0557c45a3262b",
+    "subdir-control": "8903516e5cbf31da79ff631c0362de5de2d4b1329a96821b4569cbc565b023c1",
+    "subdir-guidance": "fd8330aec0492e2cfeb2b0749ef83cb7a1737c73a531285337859b084a23c2a6",
+    "secondary-control": "a8996a220ac9680da6b4332047578faed570d170bc016f5146a07cc77fd41209",
+    "secondary-guidance": "a8996a220ac9680da6b4332047578faed570d170bc016f5146a07cc77fd41209",
+    "status-control": "c0ee07ff2f46bad1676dd6dee0e55c267a4df8d80aff6e2560b5d3348019e80a",
+    "status-guidance": "4205c4013d2c93a6e86483c6876fc26d714580551abdb41c71f06b40bd611a89",
+    "build-control": "3549f759ac579109cab996a2e3a0137624e62f21dac8ac516eeb989e34134d3f",
+    "build-guidance": "b76186ce9b73e97b586496a5f19e832481163586494f8840285d8f33da71a240",
+    "sibling-control": "c40599944c5ab59f8909fd8b03c4267ed9157d2c7b5e367355aa736a6ca0ed1c",
+    "sibling-guidance": "fd772309509bee8fe20484f3cbe5e7f6f053e391109a98ec357842c3690e3382",
+    "exact-control": "f6769af545123c8e2202683f3abfe93b728cbf69f62db7e89c247271d2d295d2",
+    "exact-guidance": "be20a2b7229c800717583e141dac916f4c3447fe7d43afcfb7984288986cd869"
+  },
+  "sources": {
+    "cli_directory.py": "e75fa16a089f5ba2378bc68723850adc32932fdaa291fd347b0cfdc925c5f4f0",
+    "directory_history.py": "bf2f5e365c10d1ea837de407b928428e61661f0c8ee03a714fb6bc835ac4c96e",
+    "directory_choice.py": "ad934eba2e7fcda13a0674a9d7134a92acdaf305145d2feb7d3dea3f17c858a9",
+    "final_choice.py": "40e26194d9885d28505dfc59f47d507916154ee385450c15d1225e661e21dc03",
+    "verification_choice.py": "cb73fe361cb8b90269851376dd7600cb2a23a56213ab7c90f7f402e74e458ff6",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "meter.py": "03fd4f143797d3d6d5de850877495f94248dac0c63cf0a0c2b279a8549212e7d",
+    "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+    "native.py": "e288e74cf4331a0f85423c3abae72f1450487a12a0d5c4916a56865bfb989564",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "tool_footprint.py": "31c83e8a7a9ff87080cab4f525f9cd1741de1c9ffb6f7cecb0f3ddcb857fb982",
+    "native_directory.py": "00ce918afac16073c00531db74a9d1dbbd3b0b9349729e25421dc885391b8c0e"
+  }
+}

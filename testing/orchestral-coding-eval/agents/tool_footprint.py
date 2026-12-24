@@ -44,7 +44,7 @@ class Capture(http.server.BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
-def capture(settings, config, peer):
+def capture(settings, config, peer, *, additional=False):
     opts = json.loads(settings.read_text())
     tools = {k: Path(v) for k, v in opts["tools"].items()}
     if sha(tools[peer]) != opts["identities"][peer]["sha256"]:
@@ -73,6 +73,11 @@ def capture(settings, config, peer):
             env,
             OUTPUT,
         )
+        if additional:
+            if peer != "orch":
+                raise ValueError("additional workspace capture requires Orch")
+            (base / "additional").mkdir()
+            cmd.extend(["--add-dir", base / "additional"])
         if peer != "orch":
             cmd = sandbox(
                 cmd, home, root, port, tools, scratch, config.resolve().parent
@@ -90,7 +95,10 @@ def capture(settings, config, peer):
             server.shutdown()
             t.join()
         (req,) = server.seen
-        return json.loads(wire(req).decode().replace(str(root), "/workspace"))
+        content = wire(req).decode().replace(str(root), "/workspace")
+        if additional:
+            content = content.replace(str(base / "additional"), "/additional")
+        return json.loads(content)
 
 
 def sanitize(req, pi_path):

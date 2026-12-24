@@ -1,0 +1,50 @@
+diff --git a/apps/orchestral-cli/src/agent.rs b/apps/orchestral-cli/src/agent.rs
+index 0ed16e2..2e28b9f 100644
+--- a/apps/orchestral-cli/src/agent.rs
++++ b/apps/orchestral-cli/src/agent.rs
+@@ -1408,8 +1408,14 @@ fn build_cli_tool_runtime(
+         .with_primary_workspace(workspaces.primary.clone())
+         .with_sandboxed_execution_enabled(config.tools.exec.sandboxed_execution_enabled)
+         .with_full_access(full_access);
+-        if !workspaces.additional.is_empty() {
+-            descriptor.model_schema.input_schema["properties"]["workdir"]["description"] =
++        let workdir = &mut descriptor.model_schema.input_schema["properties"]["workdir"];
++        if workspaces.additional.is_empty() {
++            workdir["default"] = serde_json::json!(".");
++            workdir["description"] = serde_json::json!(
++                "Omit at the workspace root. Each command starts there. Use a relative path for a subdirectory."
++            );
++        } else {
++            workdir["description"] =
+                 serde_json::json!("Omitted and relative paths use the primary workspace. For another workspace use its exact absolute path.");
+         }
+         descriptor.model_schema.description.push_str(if executor.enables_pipefail() {
+diff --git a/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs b/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs
+index 08e560d..af7540e 100644
+--- a/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs
++++ b/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs
+@@ -138,12 +138,18 @@ fn omitted_command_directory_does_not_inherit_the_previous_launch() {
+                     .iter()
+                     .find(|tool| tool["function"]["name"] == "exec_command")
+                     .unwrap();
+-                let hint = &exec["function"]["parameters"]["properties"]["workdir"]["description"];
+-                assert_eq!(
+-                    hint.as_str()
+-                        .is_some_and(|s| s.contains("primary workspace")),
+-                    additional
+-                );
++                let field = &exec["function"]["parameters"]["properties"]["workdir"];
++                let hint = field["description"]
++                    .as_str()
++                    .expect("describe the workdir base");
++                if additional {
++                    assert!(hint.contains("primary workspace") && hint.contains("absolute path"));
++                    assert!(field.get("default").is_none());
++                } else {
++                    assert_eq!(field["default"], ".");
++                    assert!(hint.contains("Omit") && hint.contains("Each command"));
++                    assert!(hint.contains("relative") && hint.contains("subdirectory"));
++                }
+                 openai_tool_response(
+                     "explicit",
+                     "exec_command",

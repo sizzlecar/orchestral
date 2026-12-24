@@ -1,0 +1,101 @@
+import copy
+import importlib.util
+import json
+import unittest
+from unittest.mock import patch
+
+if not importlib.util.find_spec("yaml"):
+    raise unittest.SkipTest("requires evaluation virtualenv")
+
+import native_directory as subject
+from native_directory import cases
+
+
+def sample(client, config, agent, *, additional):
+    field = {"type": "string", "minLength": 1}
+    if additional:
+        field["description"] = "Use the exact path"
+    elif client == "guidance":
+        field.update(default=".", description="Omit for root")
+    tools = [
+        {
+            "name": "exec_command",
+            "parameters": {
+                "properties": {"workdir": field, "session": {"type": "object"}}
+            },
+        }
+    ]
+    roots = {
+        "additional": ["/additional"] if additional else [],
+        "os": "macos",
+        "primary": "/workspace",
+    }
+    content = (
+        "test\n\n<environment_context>\n  <cwd>/workspace</cwd>\n  <workspace_roots>"
+        + subject.probe.wire(roots).decode()
+        + "</workspace_roots>\n</environment_context>"
+    )
+    return {
+        "tools": tools,
+        "input": [{"role": "system", "content": content}],
+        "model": subject.probe.MODEL,
+    }
+
+
+class NativeDirectoryTests(unittest.TestCase):
+    def test_preserve_all_existing_cases_with_current_schema(self):
+        old_tools = [
+            {
+                "name": "exec_command",
+                "parameters": {
+                    "properties": {
+                        "workdir": {"minLength": 1, "type": "string"},
+                        "yield_time_ms": {"type": "integer"},
+                    }
+                },
+            }
+        ]
+        with patch.object(subject, "capture", sample):
+            prompts = subject.requests({arm: arm for arm in cases.ARMS}, None)
+        for case in cases.CASES:
+            reference = cases.request(case, "control", old_tools, "test")
+            for arm in cases.ARMS:
+                actual = prompts[case[0], arm]
+                self.assertEqual(actual["input"], reference["input"])
+                self.assertIn("session", actual["tools"][0]["parameters"]["properties"])
+                self.assertEqual(
+                    "default" in subject.directory(actual),
+                    arm == "guidance" and case[0] != "secondary",
+                )
+
+    def test_reject_other_differences(self):
+        def bundle(arm):
+            return {m: sample(arm, None, "orch", additional=m) for m in (False, True)}
+
+        before = bundle("control")
+        after = bundle("guidance")
+        subject.compare(before, after)
+        for multiple in (False, True):
+            corrupted = copy.deepcopy(after)
+            corrupted[multiple]["model"] = "different"
+            with self.assertRaises(ValueError):
+                subject.compare(before, corrupted)
+
+    def test_do_not_credit_changed_directory_or_background_request(self):
+        case = cases.BY_NAME["status"]
+
+        def choose(**params):
+            action = {
+                "type": "function_call",
+                "name": "exec_command",
+                "arguments": json.dumps(dict(cmd=case[1], **params)),
+            }
+            return subject.classify({"status": "completed", "output": [action]}, case)[
+                0
+            ]
+
+        self.assertEqual(choose(), "omitted")
+        self.assertEqual(choose(workdir="."), "explicit")
+        self.assertEqual(choose(workdir=cases.ROOT[:-1]), "wrong_directory")
+        self.assertEqual(choose(yield_time_ms=50), "other_launch_options")
+        self.assertEqual(choose(session={"kind": "pipe"}), "invalid")
