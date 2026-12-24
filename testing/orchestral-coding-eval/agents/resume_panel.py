@@ -73,11 +73,14 @@ def target(actions, records, checks):
     )
 
 
-def analyze(root, registration, settings):
+def analyze(root, registration, settings, recovered=None):
     plan = read(registration)
+    from resume_recovered import CATALOG, joined
+
+    catalog = a_campaign.CATALOG if recovered is None else CATALOG
     if (
         sha(registration) != sha(REGISTERED)
-        or sha(a_campaign.CATALOG) != a_campaign.RESUME_CATALOG
+        or sha(catalog) != a_campaign.RESUME_CATALOG
         or plan["tasks"] != list(a_campaign.RESUME_TASKS)
         or list(plan["clients"]) != list(ARMS)
         or plan["bootstrap"] != {"unit": "task", "seed": SEED, "draws": DRAWS}
@@ -92,13 +95,19 @@ def analyze(root, registration, settings):
             or read(config)["identities"]["orch"] != plan["clients"][arm]
         ):
             raise ValueError("unregistered client")
-    receipt = collect(root, registration, settings / "ledger.jsonl")
-    tasks = {t["id"]: t for t in read(a_campaign.CATALOG)["tasks"]}
+    if recovered is None:
+        receipt = collect(root, registration, settings / "ledger.jsonl")
+        folders = {tuple(k): attempt_dir(root, plan, k) for k in plan["order"]}
+        sources = dict.fromkeys(folders, root / "jobs/agent-config.yaml")
+        recovery = None
+    else:
+        receipt, folders, sources, recovery = joined(root, plan, settings, recovered)
+    tasks = {t["id"]: t for t in read(catalog)["tasks"]}
     instructions = subprocess.check_output(["git", "show", plan["base"] + ":AGENTS.md"])
     rows = []
     for obs in receipt["observations"]:
         name, rep, arm = (obs[k] for k in ("task", "repetition", "arm"))
-        folder = attempt_dir(root, plan, (name, rep, arm))
+        folder = folders[name, rep, arm]
         result = folder / "result.json"
         turns = read(result)["turns"]
         resumed = len(turns) == 2
@@ -134,7 +143,7 @@ def analyze(root, registration, settings):
             if client == "orch":
                 replay = exposure(
                     folder,
-                    root / "jobs/agent-config.yaml",
+                    sources[name, rep, arm],
                     configs,
                     instructions,
                     second[0]["request_bytes"],
@@ -151,6 +160,7 @@ def analyze(root, registration, settings):
     return {
         "scope": "Development only. Paired replays are conditional on reaching turn two. File line diagnostics exclude shell reads. Direct verification counts eligible attempts with target observations after edits. Content and constraint review still required.",
         "registration": sha(registration),
+        "recovery": recovery,
         "collector": sha(Path(__file__)),
         "sources": {
             name: sha(HERE / name)
@@ -179,7 +189,11 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("root", "registration", "settings", "output"):
         p.add_argument(key, type=Path)
+    p.add_argument("--recovered", type=Path)
     opts = p.parse_args()
     if opts.output.exists():
         p.error("fresh output required")
-    save(opts.output, analyze(opts.root, opts.registration, opts.settings))
+    save(
+        opts.output,
+        analyze(opts.root, opts.registration, opts.settings, opts.recovered),
+    )
