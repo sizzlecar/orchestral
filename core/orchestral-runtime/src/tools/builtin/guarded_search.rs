@@ -623,43 +623,50 @@ fn scan_file_paths(
     BlockingSearch::Completed(page)
 }
 
-fn sample_file_page(page: &mut SearchPage<String>, root: &str, limit: usize, budget: usize) {
-    // Pick one path per direct parent before repeating. Within each
-    // top-level branch this favors distinct packages over sibling files.
+/// For path-sorted candidates, visit different direct parents before
+/// siblings within a branch, then interleave branches under the search root.
+/// Both glob output and text scanning use this order when limits bind.
+fn sample_order<'a, T: Ord>(
+    root: &Path,
+    files: impl ExactSizeIterator<Item = (T, &'a Path)>,
+) -> Vec<T> {
     let mut parents = BTreeMap::new();
-    let mut ranked = Vec::with_capacity(page.matches.len());
-    let paths = std::mem::take(&mut page.matches);
-    for path in &paths {
-        let parent = Path::new(path).parent().unwrap_or(Path::new(""));
+    let mut ranked = Vec::with_capacity(files.len());
+    for (file, path) in files {
+        let parent = path.parent().unwrap_or(Path::new(""));
         let rank = parents.entry(parent).or_insert(0usize);
-        ranked.push((*rank, path, parent));
+        ranked.push((*rank, file, parent));
         *rank += 1;
     }
     ranked.sort_unstable();
-    // Interleave the branches relative to the requested search root.
     let mut branches = BTreeMap::new();
     let mut order = Vec::with_capacity(ranked.len());
-    for (rank, path, parent) in ranked {
+    for (rank, file, parent) in ranked {
         let relative = parent.strip_prefix(root).unwrap_or(parent);
         let index = branches
             .entry(relative.components().next())
             .or_insert(0usize);
-        order.push((*index, rank, path));
+        order.push((*index, rank, file));
         *index += 1;
     }
     order.sort_unstable();
-    page.matches = order
-        .iter()
-        .take(limit)
-        .map(|(_, _, path)| (*path).clone())
-        .collect();
+    order.into_iter().map(|(_, _, file)| file).collect()
+}
+
+fn sample_file_page(page: &mut SearchPage<String>, root: &str, limit: usize, budget: usize) {
+    let paths = std::mem::take(&mut page.matches);
+    let order = sample_order(
+        Path::new(root),
+        paths.iter().map(|path| (path, Path::new(path))),
+    );
+    page.matches = order.iter().take(limit).copied().cloned().collect();
     if page_bytes(page) > budget {
         // Charge the envelope once, then count the escaped strings and
         // commas. A long path must not evict every shorter one after it.
         page.reasons.insert("output_limit");
         page.matches.clear();
         let mut remaining = budget.saturating_sub(page_bytes(page));
-        for (_, _, path) in order {
+        for path in order {
             let bytes = serde_json::to_vec(path).expect("path string").len()
                 + usize::from(!page.matches.is_empty());
             if bytes <= remaining {
@@ -750,7 +757,9 @@ fn scan_text(
         }
     }
     let mut selected = text_page::Selection::new(spec.limit);
-    for (index, (display, path)) in text_page::interleave(files, root).enumerate() {
+    files.sort_by(|a, b| a.0.cmp(&b.0));
+    let order = sample_order(root, files.iter().map(|file| (file, file.1.as_path())));
+    for (index, (display, path)) in order.into_iter().enumerate() {
         if cancellation.is_cancelled() {
             return BlockingSearch::Cancelled;
         }
@@ -766,7 +775,7 @@ fn scan_text(
             page.reasons.insert("byte_limit");
             break;
         }
-        let file = match File::open(&path) {
+        let file = match File::open(path) {
             Ok(file) => file,
             Err(error) => {
                 page.stats.skipped_unreadable_files =
@@ -778,7 +787,7 @@ fn scan_text(
         };
         let deadline = started + spec.limits.deadline;
         let mut reader = BoundedSearchReader::new(file, cancellation, deadline, remaining_bytes);
-        let mut sink = TextMatchSink::new(&spec.matcher, selected.file_limit(), &display);
+        let mut sink = TextMatchSink::new(&spec.matcher, selected.file_limit(), display);
         let mut searcher = SearcherBuilder::new()
             .line_number(true)
             .before_context(spec.context)
@@ -817,7 +826,7 @@ fn scan_text(
         selected.add(
             index,
             page.stats.scanned_bytes,
-            sink.into_matches(&display, spec.context),
+            sink.into_matches(display, spec.context),
         );
     }
     selected.finish(&mut page, spec.limits.output_bytes);
