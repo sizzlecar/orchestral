@@ -7,9 +7,16 @@ from pathlib import Path
 from a_campaign import FOREGROUND_ORIGINAL, REPEATS, rotation
 from a_receipts import read, validate_checks
 from a_replacement import attempt_dir
-from action_trace import load, verification_evidence
+from action_trace import (
+    direct_test,
+    executions,
+    load,
+    passing_tests,
+    verification_evidence,
+)
 from exercises import save, sha
-from foreground_panel import ROOT, catalog_for
+from foreground_panel import ROOT, catalog_for, panel, summary
+from interrupted_rotation import audit
 from response_rounds import matched
 from score import calls_in_order, check_turn, quantile, turn_delivered
 from workspace_trace import events
@@ -57,7 +64,42 @@ def intervals(rounds, *, union=False):
     return counts
 
 
-def inspect(root, count, *, union=False):
+def turn_metrics(turns, *, union=False):
+    """Never charge the handoff between user turns as a tool wait."""
+    result = Counter()
+    for rounds in turns:
+        result.update(intervals(rounds, union=union))
+    return result
+
+
+def shared_checks(attempts):
+    """Describe visible tests separately from checks injected by the verifier."""
+    shared = None
+    rows = []
+    for rep, arm, actions in attempts:
+        names = set()
+        for cmd in executions(actions):
+            if (
+                direct_test(cmd.command)
+                and cmd.end is not None
+                and cmd.exit_code == 0
+                and cmd.complete_output
+                and not cmd.interactive
+                and not cmd.tool_error
+            ):
+                names.update(passing_tests(cmd.stdout))
+        shared = names if shared is None else shared & names
+        rows.append({"rep": rep, "arm": arm, "successful_names": len(names)})
+    if shared is None:
+        raise ValueError("missing repair attempts")
+    for row, (_, _, actions) in zip(rows, attempts, strict=True):
+        row["after_last_edit"] = verification_evidence(actions, shared)[
+            "direct_target_count"
+        ]
+    return {"intersection": sorted(shared), "attempts": rows}
+
+
+def inspect(root, count, *, union=False, ledger=None, interrupted=False):
     registration = ROOT / "reports/2026-12-24-foreground-coding-registered.json"
     plan = read(registration)
     arms = list(plan["clients"])
@@ -74,7 +116,14 @@ def inspect(root, count, *, union=False):
     ids = set()
     sessions = set()
     prompts = {}
-    for name, rep, arm in plan["order"][: count * REPEATS * len(arms)]:
+    repairs = {}
+    order = plan["order"][: count * REPEATS * len(arms)]
+    if interrupted:
+        if count != len(plan["tasks"]) or ledger is None:
+            raise ValueError("interruption audit needs the full plan and ledger")
+        partial = audit(root, ledger, "foreground-coding")
+        order = order[: -len(partial["recovery_order"])]
+    for name, rep, arm in order:
         folder = attempt_dir(root, plan, (name, rep, arm))
         state = folder / "meter"
         client = "orch" if arm == "baseline" else arm
@@ -93,34 +142,48 @@ def inspect(root, count, *, union=False):
         ):
             raise ValueError("invalid attempt identity")
         sessions.add(manifest["session"])
-        # This timing diagnostic is restricted to single-turn tasks.
-        if task["inspect_first"] or len(result["turns"]) != 1:
-            raise ValueError("expected one turn")
-        log = folder / "turn-1"
-        digest = sha(log / "prompt.txt")
-        if digest != prompts.setdefault(name, digest):
-            raise ValueError("different prompts")
-        calls = calls_in_order(state / "turn-1.jsonl")
-        check_turn(
-            read(state / "turn-1.cleanup"),
-            calls,
-            events(state, 1),
-            plan["limits"],
-            plan["model"],
-        )
-        actions = load(folder, client, 1)
-        rounds = list(matched(calls, actions))
-        for _, call, _ in rounds:
-            key = call["response_id"]
-            if not key or key in ids:
-                raise ValueError("missing or duplicate response")
-            ids.add(key)
-        metrics = intervals(rounds, union=union)
-        turn = result["turns"][0]
-        metrics["elapsed_ms"] = turn["elapsed_ms"]
-        metrics["delivered"] = turn_delivered(
-            client, turn, calls, log, plan["limits"][0]
-        )
+        turns = result["turns"]
+        expected = 1 + int(task["inspect_first"])
+        if not 1 <= len(turns) <= expected:
+            raise ValueError("unexpected turn count")
+        delivered = len(turns) == expected
+        history = []
+        for i, turn in enumerate(turns, 1):
+            log = folder / f"turn-{i}"
+            digest = sha(log / "prompt.txt")
+            if digest != prompts.setdefault((name, i), digest):
+                raise ValueError("different prompts")
+            calls = calls_in_order(state / f"turn-{i}.jsonl")
+            changes = events(state, i)
+            check_turn(
+                read(state / f"turn-{i}.cleanup"),
+                calls,
+                changes,
+                plan["limits"],
+                plan["model"],
+            )
+            if (
+                i < expected
+                and changes
+                and (not result["violations"] or len(turns) > i)
+            ):
+                raise ValueError("continued after inspection write")
+            actions = load(folder, client, i)
+            rounds = list(matched(calls, actions))
+            for _, call, _ in rounds:
+                key = call["response_id"]
+                if not key or key in ids:
+                    raise ValueError("missing or duplicate response")
+                ids.add(key)
+            history.append(rounds)
+            delivered &= turn_delivered(client, turn, calls, log, plan["limits"][0])
+        metrics = turn_metrics(history, union=union)
+        metrics["elapsed_ms"] = sum(t["elapsed_ms"] for t in turns)
+        metrics["delivered"] = delivered
+        if task["inspect_first"]:
+            repairs.setdefault(name, []).append(
+                (rep, arm, actions if len(turns) == expected else [])
+            )
         patch = result["verification"]
         metrics["verified"] = bool(
             patch and validate_checks(task, patch, folder / "verification")
@@ -133,7 +196,10 @@ def inspect(root, count, *, union=False):
         )
         for group in ("fail_to_pass", "pass_to_pass"):
             names = {test for check in task["checks"] for test in check[group]}
-            metrics[group] = verification_evidence(actions, names)["direct_target_pass"]
+            metrics[group] = (
+                len(turns) == expected
+                and verification_evidence(actions, names)["direct_target_pass"]
+            )
         rows.append(
             {
                 "task": name,
@@ -150,7 +216,7 @@ def inspect(root, count, *, union=False):
         for obs in series:
             totals[arm].update(obs)
         totals[arm]["p50_ms"] = quantile([m["elapsed_ms"] for m in series], 0.5)
-    return {
+    report = {
         "time_accounting": "meter interval union, report overlaps separately"
         if union
         else "strict non-overlap",
@@ -161,6 +227,48 @@ def inspect(root, count, *, union=False):
         "totals": totals,
     }
 
+    if interrupted:
+        report.update(
+            scope="Interrupted development study. All intact four-client blocks only. No overall score. Timings sum turns. Excluded attempts and open reservations appear in the stop receipt.",
+            receipt=partial,
+            shared_repair_turn_checks={k: shared_checks(v) for k, v in repairs.items()},
+        )
+    elif ledger is not None:
+        if count != len(plan["tasks"]):
+            raise ValueError("reconcile only a full rotation")
+        records, meta = panel(root, ledger, "prior")
+        reconcile(rows, records)
+        report.update(
+            scope="First development rotation only. Ledger reconciled. User turns timed separately. Direct checks use only the repair turn. Transfer and content review pending.",
+            receipt=meta,
+            shared_repair_turn_checks={k: shared_checks(v) for k, v in repairs.items()},
+            paired=summary(records, {"prior": plan["tasks"]}),
+        )
+    return report
+
+
+def reconcile(rows, records):
+    indexed = {(r["task"], r["rep"], r["arm"]): r for r in rows}
+    if len(indexed) != len(rows):
+        raise ValueError("duplicate interval record")
+    for r in records:
+        row = indexed.pop((r["task"], r["repetition"], r["arm"]), None)
+        if row is None or row["result"] != r["result"]:
+            raise ValueError("unmatched receipt")
+        m = row["metrics"]
+        if (
+            m["elapsed_ms"] != r["ms"]
+            or abs(m["usd"] - r["usage"]["usd"]) > 1e-9
+            or m["poll_requests"] != r["metrics"]["poll_only"]
+            or any(
+                m[k] != r["metrics"][k]
+                for k in ("eligible", "verified", "delivered", "requests")
+            )
+        ):
+            raise ValueError("intervals disagree with receipt")
+    if indexed:
+        raise ValueError("missing receipt")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -170,7 +278,18 @@ if __name__ == "__main__":
     parser.add_argument(
         "--union", action="store_true", help="diagnose overlapping meter intervals"
     )
+    parser.add_argument("--ledger", type=Path)
+    parser.add_argument("--interrupted", action="store_true")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("require a fresh output")
-    save(args.output, inspect(args.root, args.count, union=args.union))
+    save(
+        args.output,
+        inspect(
+            args.root,
+            args.count,
+            union=args.union,
+            ledger=args.ledger,
+            interrupted=args.interrupted,
+        ),
+    )
