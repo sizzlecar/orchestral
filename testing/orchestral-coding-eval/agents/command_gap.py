@@ -20,6 +20,29 @@ GOAL = "Run the workspace checks in order."
 COMMAND = "printf 'step-{}\\n' | tee -a starts"
 
 
+def batch(index, overlap):
+    if not overlap:
+        return [(COMMAND.format(index), f"step-{index}")]
+    return [
+        (
+            (
+                f"echo start-{i} >> starts && sleep {delay} && "
+                f"echo end-{i} >> starts && echo result-{i}"
+            ),
+            f"result-{i}",
+        )
+        for i, delay in enumerate((1, 0.5))
+    ]
+
+
+def overlap_observation(lines):
+    if sorted(lines) != ["end-0", "end-1", "start-0", "start-1"] or any(
+        lines.index(f"start-{i}") >= lines.index(f"end-{i}") for i in range(2)
+    ):
+        raise ValueError("invalid process markers")
+    return all(line.startswith("start-") for line in lines[:2])
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *_args):
         pass
@@ -32,20 +55,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if idx:
             server.gaps.append(now - server.sent[-1])
             values = [
-                v["output"]
+                (v["call_id"], json.dumps(v["output"]))
                 for v in body["input"]
                 if v.get("type") == "function_call_output"
-                and v["call_id"] == f"call_{idx - 1}_0"
+                and v["call_id"].startswith(f"call_{idx - 1}_")
             ]
-            if len(values) != 1 or f"step-{idx - 1}" not in json.dumps(values[0]):
+            expected = batch(idx - 1, server.overlap)
+            if len(values) != len(expected) or any(
+                key != f"call_{idx - 1}_{i}" or expected[i][1] not in value
+                for i, (key, value) in enumerate(values)
+            ):
                 server.errors.append(f"unexpected tool result at {idx}")
-        if idx > STEPS or body["model"] != MODEL:
+        if idx > server.steps or body["model"] != MODEL:
             server.errors.append("unexpected model request")
             self.send_error(400)
             return
         actions = []
-        if idx < STEPS:
-            cmd = COMMAND.format(idx)
+        for cmd, _ in batch(idx, server.overlap) if idx < server.steps else []:
             name, args = (
                 ("exec_command", {"cmd": cmd})
                 if server.peer == "orch"
@@ -74,7 +100,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         server.sent.append(time.perf_counter_ns())
 
 
-def trial(peer, binary, tools, config, evidence):
+def trial(peer, binary, tools, config, evidence, *, overlap=False):
     with (
         tempfile.TemporaryDirectory() as tmp,
         http.server.HTTPServer(("127.0.0.1", 0), Handler) as server,
@@ -86,6 +112,8 @@ def trial(peer, binary, tools, config, evidence):
         env = environment(home, root, tools, scratch)
         env["OPENAI_API_KEY"] = "offline"
         server.peer = peer
+        server.steps = 1 if overlap else STEPS
+        server.overlap = overlap
         server.sent, server.gaps, server.errors = [], [], []
         cmd = client(
             peer,
@@ -120,14 +148,14 @@ def trial(peer, binary, tools, config, evidence):
         finally:
             server.shutdown()
             thread.join()
-        if (
-            server.errors
-            or len(server.gaps) != STEPS
-            or (root / "starts").read_text().splitlines()
-            != [f"step-{i}" for i in range(STEPS)]
-        ):
+        if server.errors or len(server.gaps) != server.steps:
             raise ValueError((peer, server.errors, len(server.gaps)))
         row = {"gap_ns": server.gaps}
+        lines = (root / "starts").read_text().splitlines()
+        if overlap:
+            row.update(markers=lines, overlap=overlap_observation(lines))
+        elif lines != [f"step-{i}" for i in range(STEPS)]:
+            raise ValueError("invalid serial process markers")
         if peer == "orch":
             wall = []
             for path in base.rglob("effect-*.json"):
@@ -143,7 +171,7 @@ def trial(peer, binary, tools, config, evidence):
                 if value["alive"] or value["exit_code"] != 0:
                     raise ValueError("command not completed")
                 wall.append(value["wall_time_seconds"])
-            if len(wall) != STEPS:
+            if len(wall) != (2 if overlap else STEPS):
                 raise ValueError("unexpected effect count")
             row["command_total_seconds"] = sum(wall)
         return row
@@ -151,6 +179,7 @@ def trial(peer, binary, tools, config, evidence):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--overlap", action="store_true")
     for name in ("settings", "config", "baseline", "candidate", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
     args = parser.parse_args()
@@ -174,12 +203,19 @@ def main():
         },
         "rounds": [],
     }
+    if args.overlap:
+        report["batch"] = batch(0, True)
     for n in range(7):
         rows = {}
         for arm in list(binaries) if n % 2 else list(reversed(binaries)):
             peer = arm if arm in ("pi", "opencode") else "orch"
             rows[arm] = trial(
-                peer, binaries[arm], tools, args.config, args.output.resolve().parent
+                peer,
+                binaries[arm],
+                tools,
+                args.config,
+                args.output.resolve().parent,
+                overlap=args.overlap,
             )
         report["rounds"].append(rows)
         print(

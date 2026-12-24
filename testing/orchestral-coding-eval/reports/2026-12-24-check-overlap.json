@@ -1,0 +1,301 @@
+{
+  "scope": "Offline scheduling probe only. Trusted fixed commands, no agent, warm dependencies, forced library rebuilds. Lock messages are not a lock trace.",
+  "source": "078e569aad93f58b55b024d514ebeb474c8e1ad60190c2a4e1e2467df2efb654",
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "test": "cargo test --locked --offline -p orchestral-core --lib model_retry::tests",
+  "format": "cargo fmt --all -- --check",
+  "rows": [
+    {
+      "concurrent": false,
+      "test": {
+        "start": 0,
+        "end": 5693126333,
+        "names": [
+          "test model_retry::tests::invalid_delay_configuration_is_rejected ... ok",
+          "test model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors ... ok"
+        ],
+        "exit": 0,
+        "compiled": true,
+        "lock_message": false
+      },
+      "format": {
+        "start": 5693201791,
+        "end": 6677800666,
+        "names": [],
+        "exit": 0,
+        "compiled": false,
+        "lock_message": false
+      },
+      "elapsed_ns": 6677800666,
+      "overlap_ns": 0
+    },
+    {
+      "concurrent": true,
+      "test": {
+        "start": 0,
+        "end": 5769268125,
+        "names": [
+          "test model_retry::tests::invalid_delay_configuration_is_rejected ... ok",
+          "test model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors ... ok"
+        ],
+        "exit": 0,
+        "compiled": true,
+        "lock_message": false
+      },
+      "format": {
+        "start": 1504500,
+        "end": 1009878916,
+        "names": [],
+        "exit": 0,
+        "compiled": false,
+        "lock_message": false
+      },
+      "elapsed_ns": 5769268125,
+      "overlap_ns": 1008374416
+    },
+    {
+      "concurrent": true,
+      "test": {
+        "start": 0,
+        "end": 5856657000,
+        "names": [
+          "test model_retry::tests::invalid_delay_configuration_is_rejected ... ok",
+          "test model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors ... ok"
+        ],
+        "exit": 0,
+        "compiled": true,
+        "lock_message": false
+      },
+      "format": {
+        "start": 89750,
+        "end": 1010690292,
+        "names": [],
+        "exit": 0,
+        "compiled": false,
+        "lock_message": false
+      },
+      "elapsed_ns": 5856657000,
+      "overlap_ns": 1010600542
+    },
+    {
+      "concurrent": false,
+      "test": {
+        "start": 0,
+        "end": 6173258541,
+        "names": [
+          "test model_retry::tests::invalid_delay_configuration_is_rejected ... ok",
+          "test model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors ... ok"
+        ],
+        "exit": 0,
+        "compiled": true,
+        "lock_message": false
+      },
+      "format": {
+        "start": 6173347041,
+        "end": 7179452291,
+        "names": [],
+        "exit": 0,
+        "compiled": false,
+        "lock_message": false
+      },
+      "elapsed_ns": 7179452291,
+      "overlap_ns": 0
+    },
+    {
+      "concurrent": false,
+      "test": {
+        "start": 0,
+        "end": 5595731458,
+        "names": [
+          "test model_retry::tests::invalid_delay_configuration_is_rejected ... ok",
+          "test model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors ... ok"
+        ],
+        "exit": 0,
+        "compiled": true,
+        "lock_message": false
+      },
+      "format": {
+        "start": 5595847958,
+        "end": 6564403875,
+        "names": [],
+        "exit": 0,
+        "compiled": false,
+        "lock_message": false
+      },
+      "elapsed_ns": 6564403875,
+      "overlap_ns": 0
+    },
+    {
+      "concurrent": true,
+      "test": {
+        "start": 0,
+        "end": 5619239291,
+        "names": [
+          "test model_retry::tests::invalid_delay_configuration_is_rejected ... ok",
+          "test model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors ... ok"
+        ],
+        "exit": 0,
+        "compiled": true,
+        "lock_message": false
+      },
+      "format": {
+        "start": 114416,
+        "end": 993202041,
+        "names": [],
+        "exit": 0,
+        "compiled": false,
+        "lock_message": false
+      },
+      "elapsed_ns": 5619239291,
+      "overlap_ns": 993087625
+    },
+    {
+      "concurrent": true,
+      "test": {
+        "start": 0,
+        "end": 5613051500,
+        "names": [
+          "test model_retry::tests::invalid_delay_configuration_is_rejected ... ok",
+          "test model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors ... ok"
+        ],
+        "exit": 0,
+        "compiled": true,
+        "lock_message": false
+      },
+      "format": {
+        "start": 1396416,
+        "end": 992190250,
+        "names": [],
+        "exit": 0,
+        "compiled": false,
+        "lock_message": false
+      },
+      "elapsed_ns": 5613051500,
+      "overlap_ns": 990793834
+    },
+    {
+      "concurrent": false,
+      "test": {
+        "start": 0,
+        "end": 5945499917,
+        "names": [
+          "test model_retry::tests::invalid_delay_configuration_is_rejected ... ok",
+          "test model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors ... ok"
+        ],
+        "exit": 0,
+        "compiled": true,
+        "lock_message": false
+      },
+      "format": {
+        "start": 5945568834,
+        "end": 6917044292,
+        "names": [],
+        "exit": 0,
+        "compiled": false,
+        "lock_message": false
+      },
+      "elapsed_ns": 6917044292,
+      "overlap_ns": 0
+    },
+    {
+      "concurrent": false,
+      "test": {
+        "start": 0,
+        "end": 5812228708,
+        "names": [
+          "test model_retry::tests::invalid_delay_configuration_is_rejected ... ok",
+          "test model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors ... ok"
+        ],
+        "exit": 0,
+        "compiled": true,
+        "lock_message": false
+      },
+      "format": {
+        "start": 5812327375,
+        "end": 6824270833,
+        "names": [],
+        "exit": 0,
+        "compiled": false,
+        "lock_message": false
+      },
+      "elapsed_ns": 6824270833,
+      "overlap_ns": 0
+    },
+    {
+      "concurrent": true,
+      "test": {
+        "start": 0,
+        "end": 6295866042,
+        "names": [
+          "test model_retry::tests::invalid_delay_configuration_is_rejected ... ok",
+          "test model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors ... ok"
+        ],
+        "exit": 0,
+        "compiled": true,
+        "lock_message": false
+      },
+      "format": {
+        "start": 160125,
+        "end": 1033972708,
+        "names": [],
+        "exit": 0,
+        "compiled": false,
+        "lock_message": false
+      },
+      "elapsed_ns": 6295866042,
+      "overlap_ns": 1033812583
+    },
+    {
+      "concurrent": true,
+      "test": {
+        "start": 0,
+        "end": 6158293917,
+        "names": [
+          "test model_retry::tests::invalid_delay_configuration_is_rejected ... ok",
+          "test model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors ... ok"
+        ],
+        "exit": 0,
+        "compiled": true,
+        "lock_message": false
+      },
+      "format": {
+        "start": 133167,
+        "end": 1005809208,
+        "names": [],
+        "exit": 0,
+        "compiled": false,
+        "lock_message": false
+      },
+      "elapsed_ns": 6158293917,
+      "overlap_ns": 1005676041
+    },
+    {
+      "concurrent": false,
+      "test": {
+        "start": 0,
+        "end": 5728294792,
+        "names": [
+          "test model_retry::tests::invalid_delay_configuration_is_rejected ... ok",
+          "test model_retry::tests::retry_policy_is_bounded_and_only_accepts_transient_errors ... ok"
+        ],
+        "exit": 0,
+        "compiled": true,
+        "lock_message": false
+      },
+      "format": {
+        "start": 5728372042,
+        "end": 6705008708,
+        "names": [],
+        "exit": 0,
+        "compiled": false,
+        "lock_message": false
+      },
+      "elapsed_ns": 6705008708,
+      "overlap_ns": 0
+    }
+  ],
+  "median_ms": {
+    "serial": 6764.64,
+    "parallel": 5812.96
+  }
+}

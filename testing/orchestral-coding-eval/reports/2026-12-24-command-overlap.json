@@ -1,0 +1,392 @@
+{
+  "sha256": {
+    "baseline": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+    "candidate": "38b223fcb940943deb5d7c34193c75c4442df5b6108a43aa004f24ee006839ad",
+    "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+    "opencode": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "runner": "15a0dd73ae62aa20874512115be3bc0f3b9b4d73cf92b62a9cc215e9e366a046"
+  },
+  "rounds": [
+    {
+      "opencode": {
+        "gap_ns": [
+          1211312500
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "pi": {
+        "gap_ns": [
+          1036666000
+        ],
+        "markers": [
+          "start-1",
+          "start-0",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "candidate": {
+        "gap_ns": [
+          1776990500
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.586366791
+      },
+      "baseline": {
+        "gap_ns": [
+          1794608542
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.582211417
+      }
+    },
+    {
+      "baseline": {
+        "gap_ns": [
+          1772571917
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.5798075420000002
+      },
+      "candidate": {
+        "gap_ns": [
+          1746689375
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.5771528750000001
+      },
+      "pi": {
+        "gap_ns": [
+          1038291208
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "opencode": {
+        "gap_ns": [
+          1201965084
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      }
+    },
+    {
+      "opencode": {
+        "gap_ns": [
+          1206381708
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "pi": {
+        "gap_ns": [
+          1033449500
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "candidate": {
+        "gap_ns": [
+          1729704042
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.5678927909999998
+      },
+      "baseline": {
+        "gap_ns": [
+          1776332375
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.574644584
+      }
+    },
+    {
+      "baseline": {
+        "gap_ns": [
+          1760870167
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.575452833
+      },
+      "candidate": {
+        "gap_ns": [
+          1760806209
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.576527999
+      },
+      "pi": {
+        "gap_ns": [
+          1041706667
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "opencode": {
+        "gap_ns": [
+          1203739458
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      }
+    },
+    {
+      "opencode": {
+        "gap_ns": [
+          1207775209
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "pi": {
+        "gap_ns": [
+          1033064584
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "candidate": {
+        "gap_ns": [
+          1734539958
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.5713765839999998
+      },
+      "baseline": {
+        "gap_ns": [
+          1813609500
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.5882549579999998
+      }
+    },
+    {
+      "baseline": {
+        "gap_ns": [
+          1786244667
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.5828535000000001
+      },
+      "candidate": {
+        "gap_ns": [
+          1729180542
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.562928958
+      },
+      "pi": {
+        "gap_ns": [
+          1038807709
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "opencode": {
+        "gap_ns": [
+          1203891375
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      }
+    },
+    {
+      "opencode": {
+        "gap_ns": [
+          1204509458
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "pi": {
+        "gap_ns": [
+          1049219333
+        ],
+        "markers": [
+          "start-0",
+          "start-1",
+          "end-1",
+          "end-0"
+        ],
+        "overlap": true
+      },
+      "candidate": {
+        "gap_ns": [
+          1738113708
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.57550925
+      },
+      "baseline": {
+        "gap_ns": [
+          1755446625
+        ],
+        "markers": [
+          "start-0",
+          "end-0",
+          "start-1",
+          "end-1"
+        ],
+        "overlap": false,
+        "command_total_seconds": 1.574679
+      }
+    }
+  ],
+  "batch": [
+    [
+      "echo start-0 >> starts && sleep 1 && echo end-0 >> starts && echo result-0",
+      "result-0"
+    ],
+    [
+      "echo start-1 >> starts && sleep 0.5 && echo end-1 >> starts && echo result-1",
+      "result-1"
+    ]
+  ],
+  "median_round_mean_ms": {
+    "baseline": 1774.45,
+    "candidate": 1736.33,
+    "pi": 1038.55,
+    "opencode": 1204.2
+  }
+}

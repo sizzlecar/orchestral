@@ -3060,3 +3060,17 @@ Orch 六轮都缩短，汇总降低 16.7%。工具内部的时间从 31.65 ms �
 [登记](../../testing/orchestral-coding-eval/reports/2026-12-24-directory-override-plan.json)使用 `c41f86a` 的前台命令接口。仅在模型可见的参数结构与此前一次模拟调用中，把 `workdir` 改为 `directory_override`，保持目录、当前任务和其他说明不变。正反顺序交替，六种情况各五对。两次从二进制重建输入摘要一致。[60 笔提议](../../testing/orchestral-coding-eval/reports/2026-12-24-directory-override.json)均有请求、开始记录、响应和费用核对，不执行提议。
 
 四项根目录任务，两版正确省略均为 0/20，输出含推理从 1,810 增至 2,014 token。六项合计估算从 0.00237165 增至 0.00247515 美元。子目录命令与位置同时正确从 3/5 到 5/5，第二工作区保持 5/5。两版从子目录切回根运行测试一项均为 0/5，按固定判分各 4 次目录不匹配，1 次其他不符。判分将目录参数相对主工作区解析，未保留原始参数，不能分辨具体错误路径。没有达到省略率、输出量和总费用要求，保留原名。
+
+### Pi 如何等待命令及同批执行
+
+对照参评 Pi 1.11.0 安装包，`core/tools/bash.js` 只要求 `command`，可选 `timeout`。正常输出走更新回调，工具在 `utils/child-process.js` 等待退出，父进程退出后若子孙继承输出管道，用输出静默窗口结束等待。超时会尝试终止进程树。Pi 的 `pi-agent-core/dist/agent.js` 默认并发，`agent-loop.js` 先准备调用，再并发执行并按提议顺序发回结果。有串行工具或明确选择串行时例外。Orch 的 `generic_agent/tool_step.rs` 逐个调用，命令还有 `PerRunSerial` 约束。前台等待、同批并发是两个独立决策。
+
+[逐轮重建](../../testing/orchestral-coding-eval/reports/2026-12-24-a2-wait-origins.json)按第二轮 A 组登记顺序、原生调用和计量记录配对。前 96 次 Orch 尝试的 792 笔请求中，113 笔纯查询共 163 个调用，全部来自明确要求 1,000 ms 返回的启动。63 笔查一条，其余 50 笔查同批启动的两条。111 笔紧跟启动。完整 100 次的 845 笔请求中，119 笔纯查询共 174 个调用，全部来自一秒启动。173 个取得退出码，其中 38 个非零。不能通过丢弃查询消除这些开销，必须保留失败证据。Pi 685 笔、OpenCode 1,051 笔均没有这种空输入查询。
+
+同一批模型请求提出至少两条命令的次数，Orch 165、Pi 112、OpenCode 106。Orch 同时包含测试和格式命令的 62 次中，61 次格式命令按空白拆分后正好是 `cargo fmt --all -- --check`，另一次串接 `git diff --check`。这是事后分类，不能据此对命令授予权限或判定独立。执行 `wait_origins.py "$A2" ../reports/2026-12-24-a-9fbdcf6-registered.json "$output"` 可复查。两次结果一致。
+
+[双命令本机回放](../../testing/orchestral-coding-eval/reports/2026-12-24-command-overlap.json)在上述 `command_gap.py` 命令增加 `--overlap`，基线换为 `32be1b6`，候选为 `c41f86a`。本地替身一次请求给出两条命令，分别等待 1 秒、0.5 秒。每个进程独立追加起止标记，下一次请求必须按调用 ID 和顺序带回各自输出，Orch 另查退出码与副作用记录。预热一次，六轮交替顺序。两版 Orch 的标记均没有重叠，中位往返分别为 1,774.45 ms 和 1,736.33 ms。Pi 和 OpenCode 六轮全部重叠，中位数为 1,038.55 ms 和 1,204.20 ms。这只能确认调度差异。正式批次有外层环境差异，不能按这些数据推算验收收益。
+
+### 两条真实检查的调度代价
+
+[本机固定命令实验](../../testing/orchestral-coding-eval/reports/2026-12-24-check-overlap.json)在 A 组公开基准 `3cef7ef` 的独立归档上预热依赖，每次只更新一个源文件的修改时间并核对内容摘要，要求 Cargo 确实重新编译该库。对照依次运行 `cargo test --locked --offline -p orchestral-core --lib model_retry::tests` 和 `cargo fmt --all -- --check`。实验组同时派发。六对按正反顺序交替。每次退出 0，两个具名测试与预热一致。六对实验组均更快，中位耗时 6,764.64 → 5,812.96 ms，下降 14.1%。并发时调用窗口重叠 991–1,034 ms，未出现等锁提示，未跟踪真实锁。仅代表受信任的固定检查，未经过 Agent，也未改变命令默认串行、审批、取消、恢复和同批依赖规则。复现用 `python3 check_overlap.py "$SETTINGS" "$output"`。评测器 520 项测试通过。
