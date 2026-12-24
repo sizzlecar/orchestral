@@ -537,9 +537,9 @@ impl GuardedToolExecutor for GuardedApplyPatchExecutor {
 
     fn planning_contract(&self) -> Value {
         if self.create_parents {
-            return json!({ "contract": "orchestral.apply-patch-planner/v5" });
+            return json!({ "contract": "orchestral.apply-patch-planner/v7" });
         }
-        json!({ "contract": "orchestral.apply-patch-planner/v4" })
+        json!({ "contract": "orchestral.apply-patch-planner/v6" })
     }
 
     fn activity_evidence(
@@ -893,7 +893,7 @@ pub fn guarded_apply_patch_descriptor(restriction: ToolRestriction) -> ToolDescr
                 "Patch UTF-8 files using `*** Begin Patch` / `*** End Patch`, with one or more ",
                 "directives: `*** Add File: path`, `*** Update File: path` with `@@` hunks, ",
                 "or `*** Delete File: path`. Directive colons are required. ",
-                "Use normalized workspace-relative paths."
+                "List hunks in source order with unique context. Use normalized workspace-relative paths."
             )
             .to_owned(),
             input_schema: json!({
