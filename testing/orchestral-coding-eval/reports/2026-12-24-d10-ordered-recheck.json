@@ -1,0 +1,158 @@
+{
+  "scope": "Public D05-D10 rejected context patches on reconstructed historical inputs. D10 annotations by original model request. No counterfactual task score or savings.",
+  "sources": {
+    "2026-12-23-ordered-replay.json": "8a1ef26562857080686c13903ddb8ea9bfb180a4187c0b286f21a77b40309556",
+    "2026-12-24-d10-first-classifier.json": "048800759fee2e0e8245289ccbf99c7d1287ac21e1a93fcbf8fa4e161148fcb8",
+    "2026-12-24-d-diagnosis-timeline.json": "8b9160df70db718107fc308dfb65f9b2528e72c5f8d7940ef6a1d27916ce8786",
+    "2026-12-24-d10-edit-requests.json": "98f55786d659a2e94d422d5f3427db0f4d75ecae84b25dc62bb27c34e28c0853",
+    "patch_context_replay.py": "a8d6f8edd1a0be9c39fac68c5a560dc5e570b4fdf4cad6d15449c1f5ab3763d3"
+  },
+  "inputs": "915babb0a23195f955e7eb1a217902a98ba07ad73ac6b5dc5163d74631f66602",
+  "replay": {
+    "runtime": "86e9dbc",
+    "test": "replay_ordered_updates_in_fresh_workspaces",
+    "binary": "b6f2e7ce306cc3dca104cfc239fd5266a7098d31b62a5c34a7ea610e626fba6a",
+    "confirmations": [
+      "3b22fb66ab62f7878a2e1d5eaf91e2f1e32ae2691deccfef0c42a888cd1014b2",
+      "69850cab01a7474b542b2df2a43c31a319930ddc6204cb65a3d115849cc3a537"
+    ],
+    "repetitions_per_case": 5,
+    "exact_results": 85,
+    "safe_rejections": 15,
+    "trials_per_confirmation": 100
+  },
+  "between": {
+    "exact_write": 5,
+    "rejected_unchanged": 2,
+    "outside_panel": 4
+  },
+  "d10": [
+    {
+      "repeat": 1,
+      "request": 7,
+      "phase": "between",
+      "error": "patch_invalid",
+      "replay": "exact_write"
+    },
+    {
+      "repeat": 1,
+      "request": 10,
+      "phase": "between",
+      "error": "patch_invalid",
+      "replay": "rejected_unchanged"
+    },
+    {
+      "repeat": 2,
+      "request": 5,
+      "phase": "through_first",
+      "error": "patch_invalid",
+      "replay": "exact_write",
+      "missing_mismatch": [
+        "ignored",
+        "failed"
+      ]
+    },
+    {
+      "repeat": 2,
+      "request": 7,
+      "phase": "between",
+      "error": "patch_invalid",
+      "replay": "exact_write"
+    },
+    {
+      "repeat": 2,
+      "request": 17,
+      "phase": "between",
+      "error": "file_edit_ambiguous",
+      "replay": "outside_panel"
+    },
+    {
+      "repeat": 2,
+      "request": 18,
+      "phase": "between",
+      "error": "file_edit_ambiguous",
+      "replay": "outside_panel"
+    },
+    {
+      "repeat": 2,
+      "request": 25,
+      "phase": "between",
+      "error": "patch_invalid",
+      "replay": "rejected_unchanged"
+    },
+    {
+      "repeat": 2,
+      "request": 26,
+      "phase": "between",
+      "error": "patch_conflict",
+      "replay": "outside_panel"
+    },
+    {
+      "repeat": 3,
+      "request": 6,
+      "phase": "through_first",
+      "error": "patch_invalid",
+      "replay": "exact_write",
+      "missing_mismatch": [
+        "ignored",
+        "failed"
+      ]
+    },
+    {
+      "repeat": 3,
+      "request": 8,
+      "phase": "between",
+      "error": "patch_invalid",
+      "replay": "exact_write"
+    },
+    {
+      "repeat": 4,
+      "request": 4,
+      "phase": "through_first",
+      "error": "patch_invalid",
+      "replay": "exact_write",
+      "missing_mismatch": [
+        "failed"
+      ]
+    },
+    {
+      "repeat": 4,
+      "request": 5,
+      "phase": "through_first",
+      "error": "patch_conflict",
+      "replay": "outside_panel"
+    },
+    {
+      "repeat": 4,
+      "request": 7,
+      "phase": "between",
+      "error": "patch_invalid",
+      "replay": "exact_write"
+    },
+    {
+      "repeat": 4,
+      "request": 10,
+      "phase": "between",
+      "error": "patch_invalid",
+      "replay": "exact_write"
+    },
+    {
+      "repeat": 5,
+      "request": 4,
+      "phase": "through_first",
+      "error": "patch_invalid",
+      "replay": "exact_write",
+      "missing_mismatch": [
+        "ignored",
+        "failed"
+      ]
+    },
+    {
+      "repeat": 5,
+      "request": 7,
+      "phase": "between",
+      "error": "patch_conflict",
+      "replay": "outside_panel"
+    }
+  ]
+}

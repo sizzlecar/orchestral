@@ -33,7 +33,15 @@ D09 五份、D10 一份只修改了其他包，原故障仍在。D10 另有七�
 
 Orch 比 Pi 多 54 次请求，其中 38 次在中段。11 个失败编辑批次后的下一次编辑有 8 次成功，没有原样重复上一批失败编辑参数。直接测试只标记可解析的 Cargo 测试命令，不表示测试已经通过。分段不能证明多出的编辑都可消除。执行 `python3 -B diagnosis_edits.py "$recovered" "$output"` 可重建。请求分段、行为审计和上界各复算两次结果一致。评测器 544 项单测通过。
 
-下一轮需把修改范围与工具拒绝分开验证。先用完整第一版改动验证相邻行为是否保持，再对照后续补丁。对已有改动仅减少工具往返，无法证明分类器行为正确。前台等待与续聊实验仍独立计量。
+### 现版能处理多少旧版拒绝的编辑
+
+用 `86e9dbc` 对照[旧版拒绝的补丁和当时的输入](../../testing/orchestral-coding-eval/reports/2026-12-24-d10-ordered-recheck.json)。D05 至 D10 中因定位块没有修改而被拒绝的 20 个补丁，17 个有唯一结果，3 个有歧义。每个补丁在新目录中运行 5 次，两轮均得到 85 次逐字节一致的写入和 15 次拒绝且文件未变。重建输入的摘要和逐条预期与原记录相同。
+
+D10 中段 11 次编辑失败中，5 次可以在历史输入上写入，2 次仍有歧义并正确拒绝。余下 2 次 `file_edit_ambiguous` 和 2 次 `patch_conflict` 不属于这项回放。以上均从原始状态独立重放，不能据此从 116 次请求中扣掉 5 次。
+
+第 2 至 5 次尝试的首个补丁也能写入，产物摘要均与[独立分类检查](#d10-首次补丁与最终交付)的输入一致。四个都会把失败用例移出 `missing_tests`，其中三个还移走了忽略用例。这个判断在工具返回错误前已经形成。没有把可执行的补丁记作任务成功。
+
+在评测器 agents 目录运行 `python3 -B patch_context_replay.py "$recovered" "$registration" "$work"`。回到仓库根目录，运行 `ORCH_UPDATE_BATCHES="$work/inputs.json" cargo test --offline --locked -p orchestral-runtime --test apply_patch_tool -- --ignored --exact replay_ordered_updates_in_fresh_workspaces`。按尝试和请求号与上节中段对照，首个补丁同时核对提案和预期文件摘要。
 
 ## 12 月 24 日 10 时 30 分 · 前台等待对照已完成前三题
 
