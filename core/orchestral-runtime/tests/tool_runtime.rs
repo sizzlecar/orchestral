@@ -2939,3 +2939,137 @@ async fn guarded_file_read_uses_effective_roots_without_model_authority_fields()
     assert_eq!(second["next_offset"], json!(4));
     std::fs::remove_dir_all(root).unwrap();
 }
+
+/// Force two distinct runtimes past the same Prepared snapshot. Hold one
+/// acknowledgement to cover both in-flight and already committed races.
+struct CompetingInvocations {
+    inner: InMemoryToolEffectJournalStore,
+    ready: tokio::sync::Barrier,
+    delay_duplicate: bool,
+    release: tokio::sync::Notify,
+}
+
+#[async_trait]
+impl ToolEffectJournalStore for CompetingInvocations {
+    async fn load_effect(
+        &self,
+        key: &ToolEffectKey,
+    ) -> Result<Vec<ToolEffectJournalRecord>, ToolEffectError> {
+        self.inner.load_effect(key).await
+    }
+
+    async fn append(
+        &self,
+        expected_previous: u64,
+        draft: ToolEffectEventDraft,
+    ) -> Result<ToolEffectAppend, ToolEffectError> {
+        let invoked = matches!(draft.payload, ToolEffectEvent::Invoked { .. });
+        let committed = matches!(draft.payload, ToolEffectEvent::Committed { .. });
+        if invoked {
+            self.ready.wait().await;
+        }
+        let result = self.inner.append(expected_previous, draft).await?;
+        if committed {
+            self.release.notify_one();
+        }
+        if invoked && result.exact_duplicate == self.delay_duplicate {
+            self.release.notified().await;
+        }
+        Ok(result)
+    }
+}
+
+#[tokio::test]
+async fn duplicate_invoked_acknowledgement_does_not_grant_a_second_execution() {
+    race_invocations(true).await;
+}
+
+#[tokio::test]
+async fn losing_dispatcher_leaves_the_winners_observation_slot_open() {
+    race_invocations(false).await;
+}
+
+async fn race_invocations(delay_duplicate: bool) {
+    let bounds = policy(ApprovalPolicy::NotRequired);
+    let journal = Arc::new(CompetingInvocations {
+        inner: Default::default(),
+        ready: tokio::sync::Barrier::new(2),
+        delay_duplicate,
+        release: tokio::sync::Notify::new(),
+    });
+    let executor = Arc::new(EchoExecutor {
+        calls: AtomicUsize::new(0),
+        delay: Duration::ZERO,
+    });
+    let dispatch = || async {
+        let runtime = runtime_with_effect_journal(bounds.clone(), journal.clone());
+        let mut schema = descriptor(bounds.clone(), ToolConcurrency::PerRunSerial);
+        schema.idempotency = ToolIdempotency::NonIdempotent;
+        runtime.register(schema, executor.clone()).unwrap();
+        let result = runtime
+            .invoke(
+                invocation("once"),
+                RunToolGrant {
+                    bounds: bounds.clone(),
+                },
+                None,
+                CancellationToken::new(),
+            )
+            .await;
+        if matches!(
+            result,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::UnknownEffect { .. },
+                ..
+            }
+        ) {
+            journal.release.notify_one();
+        }
+        result
+    };
+    let (a, b) = tokio::time::timeout(Duration::from_secs(5), async {
+        tokio::join!(dispatch(), dispatch())
+    })
+    .await
+    .unwrap();
+    assert_eq!(executor.calls.load(Ordering::SeqCst), 1);
+    let results = [a, b];
+    let winner = |r: &GuardedToolResult| {
+        matches!(
+            r,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::Completed { .. },
+                cached: false,
+            }
+        )
+    };
+    assert_eq!(results.iter().filter(|r| winner(r)).count(), 1);
+    let loser = results
+        .into_iter()
+        .find(|r| !winner(r))
+        .expect("only one executor");
+    if delay_duplicate {
+        assert!(matches!(
+            loser,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::Completed { .. },
+                cached: true
+            }
+        ));
+    } else {
+        assert!(matches!(
+            loser,
+            GuardedToolResult::Outcome {
+                outcome: ToolOutcome::UnknownEffect { .. },
+                cached: false
+            }
+        ));
+    }
+    let call = invocation("once");
+    let key = ToolEffectKey::new(call.run_id, call.call_id);
+    let records = journal.load_effect(&key).await.unwrap();
+    assert!(matches!(
+        replay_tool_effect(&key, &records).unwrap().unwrap().phase,
+        ToolEffectPhase::Committed { .. }
+    ));
+}

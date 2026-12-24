@@ -26,7 +26,12 @@ Model ToolCall
 - `ToolEffectJournal`：`Prepared → Invoked → Observed → Committed | UnknownEffect`。
 - `AgentToolRuntime`：Generic Agent 唯一可调用的 Tool 端口。
 
-`Invoked` 必须先于执行器调用持久化。执行器返回确定结果后，
+`Invoked` 必须先于执行器调用持久化。只有首次成功写入它的调用方可以执行工具。
+收到重复回执后重读结果。若调用方已看到空记录或 `Prepared`，重读时另一调用方
+已经写入 `Invoked` 但尚无结果，则返回未缓存的 `UnknownEffect`，保留对方提交结果的机会。
+恢复时首次读到孤立的 `Invoked` 仍按未知副作用处理。
+
+执行器返回确定结果后，
 `ToolEffectJournalStore::append_observation` 默认只写入 `Observed`，
 运行时重读并核对结果后再提交。文件存储可在一次原子替换中发布
 `Observed` 和 `Committed` 两条记录，仍逐条校验身份、顺序、状态迁移和结果摘要。
