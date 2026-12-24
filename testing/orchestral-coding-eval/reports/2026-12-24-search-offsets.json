@@ -1,0 +1,62 @@
+{
+  "scope": "Grouped public text search pages only. Reconstructed hint order by file, not original row assignment. Local compact JSON, no model call, task or cost credit.",
+  "encoding": "o200k_base",
+  "driver": "51cc536e214072a705f466055c211bb53006b160320e40b14ae9c96747ceba8d",
+  "decoder": "def7db337f140205fe836e5f8a36820dc2665b7122bfc1bcb53dca1a885d7e98",
+  "before": "8030282ff056a60257b43adbd6fcd829aa344513169411f5f2de0f3b97358fda",
+  "after": "27b81d0a38f45196df964d29d540238efaaaf39f1a63ccfa69e03902793224f9",
+  "inputs": "290b70aaa1c90e27c55cae3e4cdbabdeca2313064bee32fc5e50d2f890c89a21",
+  "totals": {
+    "a2": {
+      "errors": 3,
+      "ungrouped": 14,
+      "pages": 67,
+      "hits": 1499,
+      "before_bytes": 332064,
+      "after_bytes": 329692,
+      "changed": 27,
+      "larger": 0,
+      "before_tokens": 86876,
+      "after_tokens": 85087,
+      "more_tokens": 0
+    },
+    "coding": {
+      "ungrouped": 5,
+      "errors": 1,
+      "pages": 17,
+      "hits": 488,
+      "before_bytes": 90989,
+      "after_bytes": 89898,
+      "changed": 10,
+      "larger": 0,
+      "before_tokens": 24318,
+      "after_tokens": 23504,
+      "more_tokens": 0
+    },
+    "resume": {
+      "ungrouped": 3,
+      "pages": 28,
+      "hits": 1021,
+      "before_bytes": 236788,
+      "after_bytes": 235974,
+      "changed": 7,
+      "larger": 0,
+      "before_tokens": 62796,
+      "after_tokens": 62205,
+      "more_tokens": 0
+    },
+    "d": {
+      "errors": 5,
+      "ungrouped": 104,
+      "pages": 360,
+      "hits": 13603,
+      "before_bytes": 1966374,
+      "after_bytes": 1940984,
+      "changed": 150,
+      "larger": 0,
+      "before_tokens": 529451,
+      "after_tokens": 511241,
+      "more_tokens": 0
+    }
+  }
+}

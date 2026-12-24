@@ -29,6 +29,11 @@ def wire(page):
 
 def fixture(page):
     columns = page["match_columns"]
+    shared = "match_start_byte" in page
+    if shared:
+        if page["match_start_byte"] != "column - 1" or "match_start_byte" in columns:
+            raise ValueError("unknown byte position")
+        columns = [*columns[:2], "match_start_byte", *columns[2:]]
     if columns[:5] != FIELDS or columns[5:] not in (
         [],
         [BEFORE],
@@ -41,6 +46,10 @@ def fixture(page):
         if set(file) != {"path", "rows"}:
             raise ValueError("unverified search group")
         for row in file["rows"]:
+            if shared:
+                if len(row) < 2 or type(row[1]) is not int or row[1] < 1:
+                    raise ValueError("missing one-based column")
+                row = [*row[:2], row[1] - 1, *row[2:]]
             hits.append(
                 {
                     "path": file["path"],
@@ -53,7 +62,9 @@ def fixture(page):
     return {
         "hits": hits,
         "metadata": {
-            k: v for k, v in page.items() if k not in ("matches", "match_columns")
+            k: v
+            for k, v in page.items()
+            if k not in ("matches", "match_columns", "match_start_byte")
         },
     }
 

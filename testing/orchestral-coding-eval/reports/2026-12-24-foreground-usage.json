@@ -1,0 +1,976 @@
+{
+  "scope": "Intact four-client blocks only. Replay of recorded costs, excluding displaced and interrupted attempts. Reasoning is part of output. No new task verdict.",
+  "receipt": "442dc2233bddd8b821fe659c32d350ffffae3cde2e3b415411c214f939ae6448",
+  "driver": "b96ca92fec6ab1f1154bc5900f6da83b40fdb86087417eb439e97522f6df3a3f",
+  "totals": {
+    "baseline": {
+      "requests": 171,
+      "ordinary": 837,
+      "cache_read": 1364286,
+      "cache_write": 167007,
+      "output": 34493,
+      "reasoning": 16452,
+      "nanousd": 51848935
+    },
+    "pi": {
+      "requests": 146,
+      "ordinary": 438,
+      "cache_read": 845148,
+      "cache_write": 150463,
+      "output": 25312,
+      "reasoning": 13637,
+      "nanousd": 39959155
+    },
+    "orch": {
+      "requests": 129,
+      "ordinary": 387,
+      "cache_read": 918356,
+      "cache_write": 148137,
+      "output": 31226,
+      "reasoning": 17588,
+      "nanousd": 43352385
+    },
+    "opencode": {
+      "requests": 226,
+      "ordinary": 1982,
+      "cache_read": 2190601,
+      "cache_write": 346112,
+      "output": 50139,
+      "reasoning": 24664,
+      "nanousd": 90437710
+    }
+  },
+  "by_task": {
+    "retry-error-classification": {
+      "baseline": {
+        "requests": 38,
+        "ordinary": 114,
+        "cache_read": 223410,
+        "cache_write": 31786,
+        "output": 5076,
+        "reasoning": 1396,
+        "nanousd": 8756750
+      },
+      "pi": {
+        "requests": 42,
+        "ordinary": 126,
+        "cache_read": 190662,
+        "cache_write": 23361,
+        "output": 3816,
+        "reasoning": 1293,
+        "nanousd": 6747345
+      },
+      "orch": {
+        "requests": 31,
+        "ordinary": 93,
+        "cache_read": 164332,
+        "cache_write": 29126,
+        "output": 4356,
+        "reasoning": 1444,
+        "nanousd": 7471370
+      },
+      "opencode": {
+        "requests": 56,
+        "ordinary": 494,
+        "cache_read": 454662,
+        "cache_write": 63336,
+        "output": 8766,
+        "reasoning": 2565,
+        "nanousd": 16896020
+      }
+    },
+    "editor-grapheme-forward": {
+      "pi": {
+        "requests": 31,
+        "ordinary": 93,
+        "cache_read": 193431,
+        "cache_write": 55967,
+        "output": 4596,
+        "reasoning": 2390,
+        "nanousd": 11237485
+      },
+      "orch": {
+        "requests": 33,
+        "ordinary": 99,
+        "cache_read": 180759,
+        "cache_write": 23509,
+        "output": 6567,
+        "reasoning": 3488,
+        "nanousd": 8039615
+      },
+      "opencode": {
+        "requests": 54,
+        "ordinary": 488,
+        "cache_read": 455463,
+        "cache_write": 67825,
+        "output": 10862,
+        "reasoning": 5029,
+        "nanousd": 18512555
+      },
+      "baseline": {
+        "requests": 43,
+        "ordinary": 237,
+        "cache_read": 294312,
+        "cache_write": 35043,
+        "output": 7660,
+        "reasoning": 3200,
+        "nanousd": 11177195
+      }
+    },
+    "patch-final-newline": {
+      "orch": {
+        "requests": 27,
+        "ordinary": 81,
+        "cache_read": 172861,
+        "cache_write": 39892,
+        "output": 5605,
+        "reasoning": 2548,
+        "nanousd": 9525710
+      },
+      "opencode": {
+        "requests": 55,
+        "ordinary": 491,
+        "cache_read": 511837,
+        "cache_write": 75681,
+        "output": 10352,
+        "reasoning": 4712,
+        "nanousd": 19803595
+      },
+      "baseline": {
+        "requests": 39,
+        "ordinary": 117,
+        "cache_read": 293432,
+        "cache_write": 47683,
+        "output": 7445,
+        "reasoning": 3483,
+        "nanousd": 12628895
+      },
+      "pi": {
+        "requests": 34,
+        "ordinary": 102,
+        "cache_read": 181777,
+        "cache_write": 32269,
+        "output": 5474,
+        "reasoning": 2872,
+        "nanousd": 8598595
+      }
+    },
+    "instruction-budget-contract": {
+      "opencode": {
+        "requests": 61,
+        "ordinary": 509,
+        "cache_read": 768639,
+        "cache_write": 139270,
+        "output": 20159,
+        "reasoning": 12358,
+        "nanousd": 35225540
+      },
+      "baseline": {
+        "requests": 51,
+        "ordinary": 369,
+        "cache_read": 553132,
+        "cache_write": 52495,
+        "output": 14312,
+        "reasoning": 8373,
+        "nanousd": 19286095
+      },
+      "pi": {
+        "requests": 39,
+        "ordinary": 117,
+        "cache_read": 279278,
+        "cache_write": 38866,
+        "output": 11426,
+        "reasoning": 7082,
+        "nanousd": 13375730
+      },
+      "orch": {
+        "requests": 38,
+        "ordinary": 114,
+        "cache_read": 400404,
+        "cache_write": 55610,
+        "output": 14698,
+        "reasoning": 10108,
+        "nanousd": 18315690
+      }
+    }
+  },
+  "by_response": {
+    "retry-error-classification": {
+      "turn-1": {
+        "baseline": {
+          "other_batch": {
+            "requests": 18,
+            "ordinary": 54,
+            "cache_read": 79684,
+            "cache_write": 23020,
+            "output": 2538,
+            "reasoning": 567,
+            "nanousd": 4948740
+          },
+          "with_edit": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 30170,
+            "cache_write": 4317,
+            "output": 677,
+            "reasoning": 302,
+            "nanousd": 1181325
+          },
+          "direct_test_batch": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 34487,
+            "cache_write": 967,
+            "output": 830,
+            "reasoning": 341,
+            "nanousd": 882245
+          },
+          "poll_only": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 35454,
+            "cache_write": 1639,
+            "output": 279,
+            "reasoning": 25,
+            "nanousd": 700415
+          },
+          "without_tools": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 43615,
+            "cache_write": 1843,
+            "output": 752,
+            "reasoning": 161,
+            "nanousd": 1044025
+          }
+        },
+        "pi": {
+          "other_batch": {
+            "requests": 27,
+            "ordinary": 81,
+            "cache_read": 102712,
+            "cache_write": 18839,
+            "output": 2300,
+            "reasoning": 797,
+            "nanousd": 4540095
+          },
+          "with_edit": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 26507,
+            "cache_write": 2354,
+            "output": 597,
+            "reasoning": 233,
+            "nanousd": 859320
+          },
+          "direct_test_batch": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 28861,
+            "cache_write": 737,
+            "output": 372,
+            "reasoning": 208,
+            "nanousd": 568235
+          },
+          "without_tools": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 32582,
+            "cache_write": 1431,
+            "output": 547,
+            "reasoning": 55,
+            "nanousd": 779695
+          }
+        },
+        "orch": {
+          "other_batch": {
+            "requests": 15,
+            "ordinary": 45,
+            "cache_read": 59418,
+            "cache_write": 19002,
+            "output": 1943,
+            "reasoning": 586,
+            "nanousd": 3945430
+          },
+          "with_edit": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 28107,
+            "cache_write": 4459,
+            "output": 727,
+            "reasoning": 378,
+            "nanousd": 1203445
+          },
+          "direct_test_batch": {
+            "requests": 6,
+            "ordinary": 18,
+            "cache_read": 38301,
+            "cache_write": 1285,
+            "output": 922,
+            "reasoning": 274,
+            "nanousd": 1006435
+          },
+          "without_tools": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 38506,
+            "cache_write": 4380,
+            "output": 764,
+            "reasoning": 206,
+            "nanousd": 1316060
+          }
+        },
+        "opencode": {
+          "other_batch": {
+            "requests": 40,
+            "ordinary": 120,
+            "cache_read": 282935,
+            "cache_write": 58225,
+            "output": 7048,
+            "reasoning": 2380,
+            "nanousd": 13643475
+          },
+          "with_edit": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 46178,
+            "cache_write": 1907,
+            "output": 452,
+            "reasoning": 15,
+            "nanousd": 927655
+          },
+          "direct_test_batch": {
+            "requests": 6,
+            "ordinary": 18,
+            "cache_read": 63536,
+            "cache_write": 1881,
+            "output": 604,
+            "reasoning": 136,
+            "nanousd": 1174285
+          },
+          "without_tools": {
+            "requests": 5,
+            "ordinary": 341,
+            "cache_read": 62013,
+            "cache_write": 1323,
+            "output": 662,
+            "reasoning": 34,
+            "nanousd": 1150605
+          }
+        }
+      }
+    },
+    "editor-grapheme-forward": {
+      "turn-1": {
+        "pi": {
+          "other_batch": {
+            "requests": 13,
+            "ordinary": 39,
+            "cache_read": 58814,
+            "cache_write": 5389,
+            "output": 1036,
+            "reasoning": 398,
+            "nanousd": 1783665
+          },
+          "with_edit": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 19962,
+            "cache_write": 7220,
+            "output": 1430,
+            "reasoning": 920,
+            "nanousd": 1818620
+          },
+          "direct_test_batch": {
+            "requests": 8,
+            "ordinary": 24,
+            "cache_read": 44296,
+            "cache_write": 40756,
+            "output": 1023,
+            "reasoning": 609,
+            "nanousd": 6051360
+          },
+          "without_tools": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 70359,
+            "cache_write": 2602,
+            "output": 1107,
+            "reasoning": 463,
+            "nanousd": 1583840
+          }
+        },
+        "orch": {
+          "other_batch": {
+            "requests": 11,
+            "ordinary": 33,
+            "cache_read": 50944,
+            "cache_write": 6129,
+            "output": 1322,
+            "reasoning": 506,
+            "nanousd": 1939865
+          },
+          "with_edit": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 21091,
+            "cache_write": 7738,
+            "output": 1112,
+            "reasoning": 652,
+            "nanousd": 1735660
+          },
+          "direct_test_batch": {
+            "requests": 11,
+            "ordinary": 33,
+            "cache_read": 65525,
+            "cache_write": 4546,
+            "output": 2256,
+            "reasoning": 1327,
+            "nanousd": 2354800
+          },
+          "artifact_batch": {
+            "requests": 1,
+            "ordinary": 3,
+            "cache_read": 7477,
+            "cache_write": 193,
+            "output": 166,
+            "reasoning": 97,
+            "nanousd": 182195
+          },
+          "without_tools": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 35722,
+            "cache_write": 4903,
+            "output": 1711,
+            "reasoning": 906,
+            "nanousd": 1827095
+          }
+        },
+        "opencode": {
+          "other_batch": {
+            "requests": 34,
+            "ordinary": 102,
+            "cache_read": 233073,
+            "cache_write": 58753,
+            "output": 8159,
+            "reasoning": 4544,
+            "nanousd": 13764555
+          },
+          "with_edit": {
+            "requests": 7,
+            "ordinary": 21,
+            "cache_read": 65344,
+            "cache_write": 4163,
+            "output": 974,
+            "reasoning": 148,
+            "nanousd": 1662915
+          },
+          "direct_test_batch": {
+            "requests": 8,
+            "ordinary": 24,
+            "cache_read": 90822,
+            "cache_write": 3308,
+            "output": 1179,
+            "reasoning": 337,
+            "nanousd": 1913620
+          },
+          "without_tools": {
+            "requests": 5,
+            "ordinary": 341,
+            "cache_read": 66224,
+            "cache_write": 1601,
+            "output": 550,
+            "reasoning": 0,
+            "nanousd": 1171465
+          }
+        },
+        "baseline": {
+          "other_batch": {
+            "requests": 13,
+            "ordinary": 39,
+            "cache_read": 80447,
+            "cache_write": 4935,
+            "output": 1942,
+            "reasoning": 592,
+            "nanousd": 2396245
+          },
+          "with_edit": {
+            "requests": 6,
+            "ordinary": 18,
+            "cache_read": 24819,
+            "cache_write": 13334,
+            "output": 1494,
+            "reasoning": 904,
+            "nanousd": 2663740
+          },
+          "direct_test_batch": {
+            "requests": 14,
+            "ordinary": 42,
+            "cache_read": 107782,
+            "cache_write": 6914,
+            "output": 2629,
+            "reasoning": 1171,
+            "nanousd": 3260770
+          },
+          "poll_only": {
+            "requests": 4,
+            "ordinary": 12,
+            "cache_read": 27313,
+            "cache_write": 1443,
+            "output": 253,
+            "reasoning": 38,
+            "nanousd": 581205
+          },
+          "without_tools": {
+            "requests": 5,
+            "ordinary": 123,
+            "cache_read": 46593,
+            "cache_write": 5384,
+            "output": 1104,
+            "reasoning": 420,
+            "nanousd": 1703230
+          },
+          "artifact_batch": {
+            "requests": 1,
+            "ordinary": 3,
+            "cache_read": 7358,
+            "cache_write": 3033,
+            "output": 238,
+            "reasoning": 75,
+            "nanousd": 572005
+          }
+        }
+      }
+    },
+    "patch-final-newline": {
+      "turn-1": {
+        "orch": {
+          "other_batch": {
+            "requests": 9,
+            "ordinary": 27,
+            "cache_read": 35693,
+            "cache_write": 9595,
+            "output": 1684,
+            "reasoning": 522,
+            "nanousd": 2401005
+          },
+          "with_edit": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 25409,
+            "cache_write": 12136,
+            "output": 1244,
+            "reasoning": 862,
+            "nanousd": 2394590
+          },
+          "direct_test_batch": {
+            "requests": 8,
+            "ordinary": 24,
+            "cache_read": 60587,
+            "cache_write": 12305,
+            "output": 1492,
+            "reasoning": 572,
+            "nanousd": 2892395
+          },
+          "without_tools": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 51172,
+            "cache_write": 5856,
+            "output": 1185,
+            "reasoning": 592,
+            "nanousd": 1837720
+          }
+        },
+        "opencode": {
+          "other_batch": {
+            "requests": 36,
+            "ordinary": 108,
+            "cache_read": 276203,
+            "cache_write": 68145,
+            "output": 7866,
+            "reasoning": 4112,
+            "nanousd": 15223955
+          },
+          "with_edit": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 51041,
+            "cache_write": 2379,
+            "output": 444,
+            "reasoning": 47,
+            "nanousd": 1031285
+          },
+          "direct_test_batch": {
+            "requests": 9,
+            "ordinary": 27,
+            "cache_read": 110386,
+            "cache_write": 3683,
+            "output": 1392,
+            "reasoning": 553,
+            "nanousd": 2262935
+          },
+          "without_tools": {
+            "requests": 5,
+            "ordinary": 341,
+            "cache_read": 74207,
+            "cache_write": 1474,
+            "output": 650,
+            "reasoning": 0,
+            "nanousd": 1285420
+          }
+        },
+        "baseline": {
+          "other_batch": {
+            "requests": 8,
+            "ordinary": 24,
+            "cache_read": 34432,
+            "cache_write": 7571,
+            "output": 1630,
+            "reasoning": 723,
+            "nanousd": 2108095
+          },
+          "with_edit": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 22740,
+            "cache_write": 12565,
+            "output": 1381,
+            "reasoning": 1001,
+            "nanousd": 2490025
+          },
+          "direct_test_batch": {
+            "requests": 10,
+            "ordinary": 30,
+            "cache_read": 75594,
+            "cache_write": 16362,
+            "output": 2341,
+            "reasoning": 880,
+            "nanousd": 3974690
+          },
+          "poll_only": {
+            "requests": 10,
+            "ordinary": 30,
+            "cache_read": 91956,
+            "cache_write": 7126,
+            "output": 609,
+            "reasoning": 148,
+            "nanousd": 2117810
+          },
+          "without_tools": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 60975,
+            "cache_write": 3734,
+            "output": 1409,
+            "reasoning": 719,
+            "nanousd": 1782500
+          },
+          "artifact_batch": {
+            "requests": 1,
+            "ordinary": 3,
+            "cache_read": 7735,
+            "cache_write": 325,
+            "output": 75,
+            "reasoning": 12,
+            "nanousd": 155775
+          }
+        },
+        "pi": {
+          "other_batch": {
+            "requests": 14,
+            "ordinary": 42,
+            "cache_read": 56814,
+            "cache_write": 10519,
+            "output": 1538,
+            "reasoning": 512,
+            "nanousd": 2656215
+          },
+          "with_edit": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 23367,
+            "cache_write": 7314,
+            "output": 1519,
+            "reasoning": 1117,
+            "nanousd": 1908920
+          },
+          "direct_test_batch": {
+            "requests": 10,
+            "ordinary": 30,
+            "cache_read": 61756,
+            "cache_write": 8756,
+            "output": 1579,
+            "reasoning": 980,
+            "nanousd": 2504560
+          },
+          "without_tools": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 39840,
+            "cache_write": 5680,
+            "output": 838,
+            "reasoning": 263,
+            "nanousd": 1528900
+          }
+        }
+      }
+    },
+    "instruction-budget-contract": {
+      "turn-1": {
+        "opencode": {
+          "other_batch": {
+            "requests": 13,
+            "ordinary": 39,
+            "cache_read": 46605,
+            "cache_write": 36205,
+            "output": 3372,
+            "reasoning": 1358,
+            "nanousd": 6681575
+          },
+          "without_tools": {
+            "requests": 4,
+            "ordinary": 12,
+            "cache_read": 36205,
+            "cache_write": 15456,
+            "output": 2666,
+            "reasoning": 1949,
+            "nanousd": 3628250
+          }
+        },
+        "baseline": {
+          "other_batch": {
+            "requests": 8,
+            "ordinary": 24,
+            "cache_read": 27616,
+            "cache_write": 8443,
+            "output": 2470,
+            "reasoning": 1600,
+            "nanousd": 2568935
+          },
+          "without_tools": {
+            "requests": 4,
+            "ordinary": 12,
+            "cache_read": 22179,
+            "cache_write": 10554,
+            "output": 1762,
+            "reasoning": 1166,
+            "nanousd": 2423240
+          }
+        },
+        "pi": {
+          "other_batch": {
+            "requests": 8,
+            "ordinary": 24,
+            "cache_read": 23329,
+            "cache_write": 8319,
+            "output": 1864,
+            "reasoning": 982,
+            "nanousd": 2207565
+          },
+          "without_tools": {
+            "requests": 4,
+            "ordinary": 12,
+            "cache_read": 19035,
+            "cache_write": 9163,
+            "output": 2142,
+            "reasoning": 1485,
+            "nanousd": 2407925
+          }
+        },
+        "orch": {
+          "other_batch": {
+            "requests": 10,
+            "ordinary": 30,
+            "cache_read": 40144,
+            "cache_write": 15403,
+            "output": 3392,
+            "reasoning": 2172,
+            "nanousd": 4025815
+          },
+          "without_tools": {
+            "requests": 4,
+            "ordinary": 12,
+            "cache_read": 29227,
+            "cache_write": 15472,
+            "output": 2172,
+            "reasoning": 1616,
+            "nanousd": 3313470
+          }
+        }
+      },
+      "turn-2": {
+        "opencode": {
+          "other_batch": {
+            "requests": 25,
+            "ordinary": 75,
+            "cache_read": 358051,
+            "cache_write": 72930,
+            "output": 8012,
+            "reasoning": 5725,
+            "nanousd": 16710260
+          },
+          "with_edit": {
+            "requests": 6,
+            "ordinary": 18,
+            "cache_read": 87092,
+            "cache_write": 2922,
+            "output": 1371,
+            "reasoning": 500,
+            "nanousd": 1923470
+          },
+          "direct_test_batch": {
+            "requests": 9,
+            "ordinary": 27,
+            "cache_read": 154135,
+            "cache_write": 10699,
+            "output": 3045,
+            "reasoning": 2009,
+            "nanousd": 4403925
+          },
+          "without_tools": {
+            "requests": 4,
+            "ordinary": 338,
+            "cache_read": 86551,
+            "cache_write": 1058,
+            "output": 1693,
+            "reasoning": 817,
+            "nanousd": 1878060
+          }
+        },
+        "baseline": {
+          "with_edit": {
+            "requests": 7,
+            "ordinary": 21,
+            "cache_read": 72671,
+            "cache_write": 9664,
+            "output": 2273,
+            "reasoning": 1449,
+            "nanousd": 3073310
+          },
+          "direct_test_batch": {
+            "requests": 8,
+            "ordinary": 24,
+            "cache_read": 102595,
+            "cache_write": 4667,
+            "output": 2074,
+            "reasoning": 1016,
+            "nanousd": 2648725
+          },
+          "poll_only": {
+            "requests": 9,
+            "ordinary": 27,
+            "cache_read": 117625,
+            "cache_write": 6347,
+            "output": 656,
+            "reasoning": 83,
+            "nanousd": 2300325
+          },
+          "other_batch": {
+            "requests": 11,
+            "ordinary": 33,
+            "cache_read": 145506,
+            "cache_write": 11673,
+            "output": 3048,
+            "reasoning": 1774,
+            "nanousd": 4441485
+          },
+          "without_tools": {
+            "requests": 4,
+            "ordinary": 228,
+            "cache_read": 64940,
+            "cache_write": 1147,
+            "output": 2029,
+            "reasoning": 1285,
+            "nanousd": 1830075
+          }
+        },
+        "pi": {
+          "other_batch": {
+            "requests": 7,
+            "ordinary": 21,
+            "cache_read": 56162,
+            "cache_write": 6899,
+            "output": 2217,
+            "reasoning": 1547,
+            "nanousd": 2534595
+          },
+          "with_edit": {
+            "requests": 10,
+            "ordinary": 30,
+            "cache_read": 81626,
+            "cache_write": 8127,
+            "output": 2089,
+            "reasoning": 1180,
+            "nanousd": 2879635
+          },
+          "direct_test_batch": {
+            "requests": 6,
+            "ordinary": 18,
+            "cache_read": 54250,
+            "cache_write": 1652,
+            "output": 1118,
+            "reasoning": 642,
+            "nanousd": 1309800
+          },
+          "without_tools": {
+            "requests": 4,
+            "ordinary": 12,
+            "cache_read": 44876,
+            "cache_write": 4706,
+            "output": 1996,
+            "reasoning": 1246,
+            "nanousd": 2036210
+          }
+        },
+        "orch": {
+          "other_batch": {
+            "requests": 6,
+            "ordinary": 18,
+            "cache_read": 80225,
+            "cache_write": 11295,
+            "output": 2424,
+            "reasoning": 1638,
+            "nanousd": 3427925
+          },
+          "with_edit": {
+            "requests": 9,
+            "ordinary": 27,
+            "cache_read": 119009,
+            "cache_write": 8191,
+            "output": 2977,
+            "reasoning": 2115,
+            "nanousd": 3705165
+          },
+          "direct_test_batch": {
+            "requests": 5,
+            "ordinary": 15,
+            "cache_read": 65830,
+            "cache_write": 1784,
+            "output": 1427,
+            "reasoning": 1007,
+            "nanousd": 1596300
+          },
+          "without_tools": {
+            "requests": 4,
+            "ordinary": 12,
+            "cache_read": 65969,
+            "cache_write": 3465,
+            "output": 2306,
+            "reasoning": 1560,
+            "nanousd": 2247015
+          }
+        }
+      }
+    }
+  },
+  "priority": [
+    "without_tools",
+    "poll_only",
+    "with_edit",
+    "direct_test_batch",
+    "artifact_batch",
+    "other_batch"
+  ]
+}
