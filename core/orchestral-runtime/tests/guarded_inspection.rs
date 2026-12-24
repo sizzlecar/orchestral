@@ -197,6 +197,99 @@ async fn default_file_read_keeps_partial_evidence_when_the_tail_cannot_fit() {
 }
 
 #[tokio::test]
+async fn file_read_reports_only_clipped_lines_on_the_returned_page() {
+    let workspace = temp_workspace("clip-page");
+    let path = workspace.join("log.txt");
+    let prefix = "header\n".repeat(3);
+    let long = "字".repeat(25000);
+    for (id, host, inline) in [("host", 8192, None), ("model", 262144, Some(2048))] {
+        let policy = bounds(&workspace, host);
+        let runtime = new_runtime(policy.clone());
+        runtime
+            .register(
+                guarded_file_read_descriptor(ToolRestriction {
+                    bounds: policy.clone(),
+                }),
+                Arc::new(
+                    GuardedFileReadExecutor::new(&workspace)
+                        .unwrap()
+                        .with_default_page_budget(inline),
+                ),
+            )
+            .unwrap();
+        fs::write(&path, format!("{prefix}{long}\nlast\n")).unwrap();
+        let page = completed(
+            invoke(
+                &runtime,
+                policy.clone(),
+                id,
+                "orchestral/file_read/v3",
+                json!({"path":"log.txt","offset":2,"limit":8}),
+            )
+            .await,
+        );
+        assert_eq!(page["content"].as_str().unwrap().len(), 14, "{id}");
+        assert_eq!(page["content"], "header\nheader\n");
+        assert_eq!(page["end_line"], 3);
+        assert_eq!(page["next_offset"], 4);
+        assert_eq!(page["truncated_line_numbers"], json!([]), "{id}");
+        assert_eq!(page["truncation_reasons"], json!(["byte_limit"]));
+        assert_eq!(page["eof"], false);
+        let rest = completed(
+            invoke(
+                &runtime,
+                policy.clone(),
+                &format!("{id}-rest"),
+                "orchestral/file_read/v3",
+                json!({"path":"log.txt","offset":page["next_offset"],"limit":1}),
+            )
+            .await,
+        );
+        assert_eq!(rest["truncated_line_numbers"], json!([4]));
+        assert_eq!(rest["next_offset"], 5);
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
+async fn file_read_marks_a_host_clipped_first_line_even_below_the_line_limit() {
+    let workspace = temp_workspace("host-clipped");
+    fs::write(
+        workspace.join("log.txt"),
+        format!("{}\nnext\n", "界".repeat(3500)),
+    )
+    .unwrap();
+    let policy = bounds(&workspace, 8192);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_file_read_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedFileReadExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    let page = completed(
+        invoke(
+            &runtime,
+            policy,
+            "clipped",
+            "orchestral/file_read/v3",
+            json!({"path":"log.txt"}),
+        )
+        .await,
+    );
+    assert_eq!(page["truncation_reasons"], json!(["byte_limit"]));
+    assert_eq!(page["truncated_line_numbers"], json!([1]));
+    assert_eq!(page["next_offset"], 2);
+    assert!(page["content"]
+        .as_str()
+        .unwrap()
+        .ends_with("… [output truncated]\n"));
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn file_read_pages_lines_and_reports_long_line_truncation_without_looping() {
     let workspace = temp_workspace("read-lines");
     let long_line = "界".repeat(30_000);
