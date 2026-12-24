@@ -52,6 +52,22 @@ python -B candidate_diagnosis_audit.py "$ROOT" "$REG" "$ROOT/recheck-D09" D09 --
 
 [前台命令九题对照](../../testing/orchestral-coding-eval/reports/2026-12-24-foreground-nine.json)中，Orch 纯轮询从 60 次降到 0 次，自动通过从 44/45 到 45/45，每次自动成功费用降低 19.2%，仍比同期 Pi 高 20.1%。目标允许高出 10%。各组题目和构建不同，无法用这项改善推算全量 A 组费用。
 
+**整包测试只能解释部分现象。** [按上一批操作拆账](../../testing/orchestral-coding-eval/reports/2026-12-24-foreground-observation-cost.json)复核九题开发对照的全部 180 份有效记录，每笔模型请求只归入一次，每个用户回合重置归类。Orch 和 Pi 各 45 份，分别发出 292 和 318 笔请求。Orch 多花 0.015505 美元，其中 0.007809 美元来自多生成的 15,617 个输出 token，含推理。按计费项拆分与按上一批操作拆分是同一笔差额的两个视角。
+
+| 上批操作 | Orch 后续请求数 | Pi 后续请求数 | 估算费用差，美元，Orch 减 Pi |
+|---|---:|---:|---:|
+| 仅整包测试 | 14 | 16 | −0.002516 |
+| 整包测试与其他操作同批 | 19 | 5 | +0.004371 |
+| 仅专用读文件 | 34 | 48 | −0.002977 |
+| 专用读文件与其他操作同批 | 21 | 24 | +0.001513 |
+| 单独用 Shell 读取 | 3 | 1 | +0.001120 |
+| Shell 读取与其他操作同批 | 12 | 0 | +0.006161 |
+| 单独使用带运算符的 Shell 命令 | 12 | 56 | −0.006911 |
+
+表格节选。整包只认参数恰为 `cargo test -p <受检包>` 的命令。Shell 读取只按开头的读文件程序识别，含管道、串联、重定向等符号的命令另列。两端组合命令的方式不同。费用含下一步输出、推理和缓存，不可把组间差额当作删除操作可节省的费用。两类整包测试合计差 0.001855 美元，占总差额约 12%。现阶段保留完整验证能力，继续核对输出和上下文开销。
+
+在 agents 目录执行 `python -B observation_cost.py "$prior" "$recovery" "$transfer" ../reports/2026-12-24-foreground-nine.json "$output"`。输入为四题原归档、替换归档及五题迁移归档。逐份核对原始计量、工具批次与定价，复算两次结果一致。未新增模型调用。
+
 [搜索对照的 80 份记录](../../testing/orchestral-coding-eval/reports/2026-12-24-nested-observations.json)已完成两次独立复算。第 73 次失败保留，两笔请求缺少服务端身份和费用。这批和后续[排障指令对照](../../testing/orchestral-coding-eval/reports/2026-12-24-reproduction-registered.json)都早于剩余轮次提示，OpenCode 均缺少根目录规则，只作诊断。
 
 **搜索顺序改动没有消除定位错误。** [D09 原题](../../testing/orchestral-coding-eval/reports/2026-12-24-nested-original.json)要求同时看到修改前的失败、正常交付和独立行为通过。旧、新 Orch 各确认 4/5，Pi 和 OpenCode 各 3/5。旧版另有 1 份变更范围待核，新版有 1 次改错包。[三道迁移题](../../testing/orchestral-coding-eval/reports/2026-12-24-nested-transfer.json)同时确认交付、行为和回归测试有效的次数依次为 4、2、5、2，各有 15 次机会。其中 27/60 份变更超出单包复核范围，保留待定。新版在前两题的 10 份变更均待核。在第三题中旧版确认 4 次，新版 2 次。覆盖更多目录的回放收益不能证明整题收益。搜索定位仍未达标。

@@ -1,0 +1,499 @@
+{
+  "scope": "Nine-task development rotation, all admitted turns. The previous batch groups observed request costs. This does not isolate causes or show obtainable savings. Excluded attempts remain on the original invoice.",
+  "classification": "Package test requires exactly cargo test -p <checked package>. Shell readers use a leading reader word with no shell operators. Mixed batches use edit, package test, other test, file read, shell reader priority. Proposals do not establish verification or success.",
+  "source": "5ef3055b53291ea8c784ebc7041bcfcae32833bbfa972347fb3205030274decc",
+  "driver": "e09a818b6f822869763b3809b40fb5da3b77b78e57148df36d1dfdc7edfd3958",
+  "attempts": {
+    "baseline": 45,
+    "pi": 45,
+    "orch": 45,
+    "opencode": 45
+  },
+  "after": {
+    "baseline": {
+      "initial": {
+        "requests": 50,
+        "uncached": 13769,
+        "cached": 185922,
+        "cache_write": 13619,
+        "output": 8292,
+        "reasoning": 2525,
+        "nanodollars": 7722595
+      },
+      "file_read_mixed": {
+        "requests": 43,
+        "uncached": 119397,
+        "cached": 238890,
+        "cache_write": 119268,
+        "output": 10946,
+        "reasoning": 6719,
+        "nanodollars": 22783300
+      },
+      "other_mixed": {
+        "requests": 28,
+        "uncached": 40192,
+        "cached": 248017,
+        "cache_write": 40000,
+        "output": 6092,
+        "reasoning": 2942,
+        "nanodollars": 10545370
+      },
+      "file_read": {
+        "requests": 22,
+        "uncached": 38740,
+        "cached": 149348,
+        "cache_write": 38674,
+        "output": 4341,
+        "reasoning": 2248,
+        "nanodollars": 8504830
+      },
+      "edit": {
+        "requests": 55,
+        "uncached": 16511,
+        "cached": 503915,
+        "cache_write": 16238,
+        "output": 11357,
+        "reasoning": 4295,
+        "nanodollars": 12774700
+      },
+      "package_test": {
+        "requests": 12,
+        "uncached": 9010,
+        "cached": 104638,
+        "cache_write": 8974,
+        "output": 685,
+        "reasoning": 98,
+        "nanodollars": 2514230
+      },
+      "session": {
+        "requests": 60,
+        "uncached": 65720,
+        "cached": 627859,
+        "cache_write": 65432,
+        "output": 13192,
+        "reasoning": 6243,
+        "nanodollars": 21082390
+      },
+      "shell_reader_mixed": {
+        "requests": 6,
+        "uncached": 11427,
+        "cached": 27235,
+        "cache_write": 11409,
+        "output": 551,
+        "reasoning": 199,
+        "nanodollars": 1975775
+      },
+      "search": {
+        "requests": 8,
+        "uncached": 11146,
+        "cached": 51150,
+        "cache_write": 11122,
+        "output": 2268,
+        "reasoning": 1560,
+        "nanodollars": 3038150
+      },
+      "package_test_mixed": {
+        "requests": 20,
+        "uncached": 10621,
+        "cached": 195307,
+        "cache_write": 10561,
+        "output": 1447,
+        "reasoning": 219,
+        "nanodollars": 4002695
+      },
+      "compound_shell": {
+        "requests": 18,
+        "uncached": 18838,
+        "cached": 157181,
+        "cache_write": 18676,
+        "output": 2585,
+        "reasoning": 766,
+        "nanodollars": 5215010
+      },
+      "other_test": {
+        "requests": 20,
+        "uncached": 9159,
+        "cached": 200871,
+        "cache_write": 9099,
+        "output": 1744,
+        "reasoning": 560,
+        "nanodollars": 4024085
+      },
+      "other_test_mixed": {
+        "requests": 21,
+        "uncached": 19378,
+        "cached": 212012,
+        "cache_write": 19315,
+        "output": 2312,
+        "reasoning": 755,
+        "nanodollars": 5696795
+      },
+      "other": {
+        "requests": 7,
+        "uncached": 8198,
+        "cached": 69920,
+        "cache_write": 8069,
+        "output": 1143,
+        "reasoning": 303,
+        "nanodollars": 2292225
+      }
+    },
+    "pi": {
+      "initial": {
+        "requests": 50,
+        "uncached": 11776,
+        "cached": 144111,
+        "cache_write": 11626,
+        "output": 6858,
+        "reasoning": 3169,
+        "nanodollars": 6338360
+      },
+      "compound_shell": {
+        "requests": 56,
+        "uncached": 37144,
+        "cached": 280126,
+        "cache_write": 36976,
+        "output": 4959,
+        "reasoning": 1417,
+        "nanodollars": 9919560
+      },
+      "file_read": {
+        "requests": 48,
+        "uncached": 75925,
+        "cached": 219421,
+        "cache_write": 75781,
+        "output": 8264,
+        "reasoning": 4728,
+        "nanodollars": 15813235
+      },
+      "edit": {
+        "requests": 53,
+        "uncached": 12194,
+        "cached": 349819,
+        "cache_write": 12035,
+        "output": 5743,
+        "reasoning": 2695,
+        "nanodollars": 7889965
+      },
+      "other_test": {
+        "requests": 34,
+        "uncached": 26402,
+        "cached": 260259,
+        "cache_write": 26300,
+        "output": 4137,
+        "reasoning": 1872,
+        "nanodollars": 7968790
+      },
+      "other_mixed": {
+        "requests": 10,
+        "uncached": 3820,
+        "cached": 75683,
+        "cache_write": 3790,
+        "output": 1992,
+        "reasoning": 879,
+        "nanodollars": 2229580
+      },
+      "file_read_mixed": {
+        "requests": 24,
+        "uncached": 50611,
+        "cached": 85534,
+        "cache_write": 50539,
+        "output": 5142,
+        "reasoning": 3265,
+        "nanodollars": 9750915
+      },
+      "search": {
+        "requests": 1,
+        "uncached": 407,
+        "cached": 5005,
+        "cache_write": 404,
+        "output": 133,
+        "reasoning": 69,
+        "nanodollars": 167350
+      },
+      "package_test": {
+        "requests": 16,
+        "uncached": 43234,
+        "cached": 107337,
+        "cache_write": 43186,
+        "output": 1760,
+        "reasoning": 714,
+        "nanodollars": 7356420
+      },
+      "other_test_mixed": {
+        "requests": 12,
+        "uncached": 17432,
+        "cached": 108223,
+        "cache_write": 17396,
+        "output": 2730,
+        "reasoning": 1389,
+        "nanodollars": 4625330
+      },
+      "package_test_mixed": {
+        "requests": 5,
+        "uncached": 19307,
+        "cached": 42419,
+        "cache_write": 19292,
+        "output": 760,
+        "reasoning": 284,
+        "nanodollars": 3217190
+      },
+      "shell_reader": {
+        "requests": 1,
+        "uncached": 1210,
+        "cached": 4617,
+        "cache_write": 1207,
+        "output": 254,
+        "reasoning": 174,
+        "nanodollars": 324345
+      },
+      "other": {
+        "requests": 8,
+        "uncached": 3052,
+        "cached": 70828,
+        "cache_write": 3028,
+        "output": 1081,
+        "reasoning": 214,
+        "nanodollars": 1629680
+      }
+    },
+    "orch": {
+      "initial": {
+        "requests": 50,
+        "uncached": 14164,
+        "cached": 196124,
+        "cache_write": 14014,
+        "output": 8036,
+        "reasoning": 2948,
+        "nanodollars": 7745990
+      },
+      "file_read": {
+        "requests": 34,
+        "uncached": 59062,
+        "cached": 201316,
+        "cache_write": 58960,
+        "output": 6885,
+        "reasoning": 3682,
+        "nanodollars": 12835860
+      },
+      "other_mixed": {
+        "requests": 26,
+        "uncached": 31366,
+        "cached": 229437,
+        "cache_write": 31288,
+        "output": 7091,
+        "reasoning": 4345,
+        "nanodollars": 9758670
+      },
+      "edit": {
+        "requests": 56,
+        "uncached": 15278,
+        "cached": 489786,
+        "cache_write": 15110,
+        "output": 9597,
+        "reasoning": 4028,
+        "nanodollars": 11601910
+      },
+      "package_test_mixed": {
+        "requests": 19,
+        "uncached": 35872,
+        "cached": 145985,
+        "cache_write": 35815,
+        "output": 3291,
+        "reasoning": 1552,
+        "nanodollars": 7587925
+      },
+      "shell_reader_mixed": {
+        "requests": 12,
+        "uncached": 31107,
+        "cached": 47332,
+        "cache_write": 31071,
+        "output": 3600,
+        "reasoning": 658,
+        "nanodollars": 6160795
+      },
+      "other_test": {
+        "requests": 20,
+        "uncached": 23606,
+        "cached": 182502,
+        "cache_write": 23546,
+        "output": 4653,
+        "reasoning": 2404,
+        "nanodollars": 7100770
+      },
+      "other_test_mixed": {
+        "requests": 13,
+        "uncached": 16976,
+        "cached": 120835,
+        "cache_write": 16937,
+        "output": 3142,
+        "reasoning": 1768,
+        "nanodollars": 4900375
+      },
+      "package_test": {
+        "requests": 14,
+        "uncached": 18380,
+        "cached": 123461,
+        "cache_write": 18338,
+        "output": 2619,
+        "reasoning": 1084,
+        "nanodollars": 4840560
+      },
+      "compound_shell": {
+        "requests": 12,
+        "uncached": 10444,
+        "cached": 70465,
+        "cache_write": 10408,
+        "output": 1998,
+        "reasoning": 981,
+        "nanodollars": 3008250
+      },
+      "other": {
+        "requests": 8,
+        "uncached": 3089,
+        "cached": 77554,
+        "cache_write": 3065,
+        "output": 1585,
+        "reasoning": 549,
+        "nanodollars": 1953565
+      },
+      "shell_reader": {
+        "requests": 3,
+        "uncached": 7394,
+        "cached": 16789,
+        "cache_write": 7385,
+        "output": 705,
+        "reasoning": 403,
+        "nanodollars": 1444415
+      },
+      "file_read_mixed": {
+        "requests": 21,
+        "uncached": 61170,
+        "cached": 100505,
+        "cache_write": 61107,
+        "output": 5229,
+        "reasoning": 3453,
+        "nanodollars": 11264225
+      },
+      "search": {
+        "requests": 4,
+        "uncached": 14175,
+        "cached": 26084,
+        "cache_write": 14163,
+        "output": 999,
+        "reasoning": 539,
+        "nanodollars": 2531915
+      }
+    },
+    "opencode": {
+      "initial": {
+        "requests": 50,
+        "uncached": 246591,
+        "cached": 0,
+        "cache_write": 246441,
+        "output": 10733,
+        "reasoning": 5735,
+        "nanodollars": 36186625
+      },
+      "other": {
+        "requests": 150,
+        "uncached": 50572,
+        "cached": 1543694,
+        "cache_write": 49144,
+        "output": 19270,
+        "reasoning": 1517,
+        "nanodollars": 31357740
+      },
+      "file_read_mixed": {
+        "requests": 72,
+        "uncached": 235452,
+        "cached": 521568,
+        "cache_write": 235236,
+        "output": 17726,
+        "reasoning": 10616,
+        "nanodollars": 43504780
+      },
+      "edit": {
+        "requests": 56,
+        "uncached": 9610,
+        "cached": 619136,
+        "cache_write": 9442,
+        "output": 9730,
+        "reasoning": 3210,
+        "nanodollars": 12253410
+      },
+      "other_test_mixed": {
+        "requests": 14,
+        "uncached": 17564,
+        "cached": 200175,
+        "cache_write": 17522,
+        "output": 4376,
+        "reasoning": 3193,
+        "nanodollars": 6384200
+      },
+      "compound_shell": {
+        "requests": 19,
+        "uncached": 7479,
+        "cached": 252791,
+        "cache_write": 6770,
+        "output": 2749,
+        "reasoning": 838,
+        "nanodollars": 4819560
+      },
+      "other_mixed": {
+        "requests": 30,
+        "uncached": 29362,
+        "cached": 311730,
+        "cache_write": 29109,
+        "output": 5028,
+        "reasoning": 2372,
+        "nanodollars": 9295225
+      },
+      "other_test": {
+        "requests": 33,
+        "uncached": 32302,
+        "cached": 414518,
+        "cache_write": 32040,
+        "output": 8518,
+        "reasoning": 5446,
+        "nanodollars": 12435380
+      },
+      "package_test": {
+        "requests": 12,
+        "uncached": 16872,
+        "cached": 154969,
+        "cache_write": 16836,
+        "output": 2216,
+        "reasoning": 1117,
+        "nanodollars": 4765790
+      },
+      "file_read": {
+        "requests": 28,
+        "uncached": 71718,
+        "cached": 283976,
+        "cache_write": 71308,
+        "output": 7753,
+        "reasoning": 4495,
+        "nanodollars": 15670760
+      },
+      "search": {
+        "requests": 9,
+        "uncached": 8083,
+        "cached": 88890,
+        "cache_write": 8056,
+        "output": 1545,
+        "reasoning": 513,
+        "nanodollars": 2671100
+      },
+      "package_test_mixed": {
+        "requests": 5,
+        "uncached": 7982,
+        "cached": 62111,
+        "cache_write": 7967,
+        "output": 1026,
+        "reasoning": 573,
+        "nanodollars": 2131485
+      }
+    }
+  }
+}
