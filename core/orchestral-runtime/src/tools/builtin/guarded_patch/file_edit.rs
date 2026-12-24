@@ -144,7 +144,7 @@ impl GuardedToolExecutor for GuardedFileEditExecutor {
     }
 
     fn planning_contract(&self) -> Value {
-        json!({ "contract": "orchestral.file-edit-planner/v1" })
+        json!({ "contract": "orchestral.file-edit-planner/v1", "workspaces": self.workspaces.contract() })
     }
 
     fn activity_evidence(

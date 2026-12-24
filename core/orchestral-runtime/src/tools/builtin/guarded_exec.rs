@@ -350,6 +350,9 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
             "environment_names": self.environment.names(),
             "runtime_temp_root": self.manager.runtime_temp_root(),
         });
+        if let Some(primary) = &self.primary_workspace {
+            contract["primary_workspace"] = json!(primary.as_os_str().as_encoded_bytes());
+        }
         if self.full_access {
             contract["full_access"] = json!(true);
         }

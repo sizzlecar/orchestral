@@ -49,6 +49,13 @@ struct MutationWorkspaceSet {
 }
 
 impl MutationWorkspaceSet {
+    fn contract(&self) -> Value {
+        super::support::workspace_contract(
+            &self.primary,
+            self.by_selector.values().map(|w| &w.root),
+        )
+    }
+
     fn new<I, P>(primary: impl AsRef<Path>, additional: I) -> io::Result<Self>
     where
         I: IntoIterator<Item = P>,
@@ -254,7 +261,7 @@ impl GuardedToolExecutor for GuardedFileWriteExecutor {
     }
 
     fn planning_contract(&self) -> Value {
-        json!({ "contract": "orchestral.file-write-planner/v2", "default_precondition": "observed_complete_read" })
+        json!({ "contract": "orchestral.file-write-planner/v2", "default_precondition": "observed_complete_read", "workspaces": self.workspaces.contract() })
     }
 
     fn requires_observed_arguments(&self, invocation: &ToolInvocation) -> bool {
@@ -536,10 +543,12 @@ impl GuardedToolExecutor for GuardedApplyPatchExecutor {
     }
 
     fn planning_contract(&self) -> Value {
-        if self.create_parents {
-            return json!({ "contract": "orchestral.apply-patch-planner/v7" });
-        }
-        json!({ "contract": "orchestral.apply-patch-planner/v6" })
+        let contract = if self.create_parents {
+            "orchestral.apply-patch-planner/v7"
+        } else {
+            "orchestral.apply-patch-planner/v6"
+        };
+        json!({ "contract": contract, "workspaces": self.workspaces.contract() })
     }
 
     fn activity_evidence(
