@@ -375,6 +375,7 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
         manifest = read(state / "manifest.json")
         if (
             manifest["client"] != client
+            or manifest.get("route") != plan.get("route")
             or ("native_step_limit" in manifest) != aligned
             or (aligned and manifest["native_step_limit"] != hints[arm])
             or manifest["binary"] != plan["clients"][arm]
@@ -406,6 +407,8 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
                 native_sessions.add(identity)
             path = state / f"turn-{i}.jsonl"
             calls = calls_in_order(path)
+            if any(row.get("route") != plan.get("route") for row in calls):
+                raise ValueError("changed provider route")
             cleanup = read(path.with_suffix(".cleanup"))
             changes = events(state, i)
             paid_turn = check_turn(

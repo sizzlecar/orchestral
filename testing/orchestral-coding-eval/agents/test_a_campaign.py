@@ -348,6 +348,7 @@ class ACampaignTest(unittest.TestCase):
         )
         with (
             patch("a_campaign.subprocess.check_output", return_value=plan["suite"]),
+            patch("a_campaign.check_upstream") as probe,
             patch(
                 "a_campaign.subprocess.run", return_value=SimpleNamespace(returncode=0)
             ) as launch,
@@ -355,7 +356,14 @@ class ACampaignTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "preregistration"):
                 run(args)
             launch.assert_not_called()
+            probe.assert_not_called()
             args.task_workers = 4
+            probe.side_effect = TimeoutError
+            with self.assertRaises(TimeoutError):
+                run(args)
+            launch.assert_not_called()
+            self.assertFalse(args.output.exists())
+            probe.side_effect = None
             with self.assertRaises(SystemExit):
                 run(args)
             command = launch.call_args.args[0]
@@ -379,6 +387,7 @@ class ACampaignTest(unittest.TestCase):
             patch(
                 "a_campaign.subprocess.check_output", return_value=plan["suite"] + "\n"
             ) as suite_check,
+            patch("a_campaign.check_upstream"),
             patch(
                 "a_campaign.subprocess.run", return_value=SimpleNamespace(returncode=0)
             ) as launch,

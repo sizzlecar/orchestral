@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from exercises import HERE, save, sha
+from meter import check_upstream, route
 from native import CLIENTS, cargo_profile, native_steps
 from stage_budget import CAPS, MODEL, REPEATS
 
@@ -236,6 +237,7 @@ def design(
         "suite": SUITE,
         "catalog": expected,
         "runner": sha(runner),
+        "route": route(opts.get("connect_port")),
         "native": {k: sha(HERE / k) for k in NATIVE},
         "client_cargo_sha256": hashlib.sha256(
             cargo_profile(opts["tools"].get("macos_sdk"))
@@ -432,6 +434,7 @@ def run(args):
     output = args.output.resolve()
     if any((p / ".git").exists() for p in output.parents):
         raise ValueError("place the trial outside any Git checkout")
+    check_upstream(json.loads(args.settings.read_text()).get("connect_port"))
     output.mkdir()
     save(output / "plan.json", plan)
     cmd = [

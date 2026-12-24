@@ -15,7 +15,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from meter import CONTEXT, PRICES, Meter, quote
+from meter import CONTEXT, PRICES, Meter, quote, route
 from native_evidence import ledger_check
 from process_tree import ClientTree
 from session import record_session
@@ -331,6 +331,8 @@ def sandbox(command, home, root, port, tools, tmp, evidence_root):
 
 
 def configure(args):
+    connect_port = getattr(args, "connect_port", None)
+    route(connect_port)
     if (
         not math.isfinite(args.cap)
         or args.cap <= 0
@@ -384,6 +386,7 @@ def configure(args):
                 "identities": identities,
                 "model": args.model,
                 "cap": args.cap,
+                **({"connect_port": connect_port} if connect_port is not None else {}),
                 "limits": [args.requests, args.output_tokens],
             }
         )
@@ -453,6 +456,7 @@ def invoke(args, tmp):
         "native_step_limit": steps,
         "binary": identity,
         "model": options["model"],
+        "route": route(options.get("connect_port")),
         "limits": options["limits"],
         "context": CONTEXT,
         "reasoning": "medium",
@@ -611,6 +615,7 @@ def serve(args):
             options["cap"],
             options["limits"],
             prompts,
+            connect_port=options.get("connect_port"),
         ) as server,
         WorkspaceTrace(Path.cwd()) as trace,
     ):
@@ -656,6 +661,11 @@ def main():
     generate.add_argument("directory", type=Path)
     generate.add_argument("--model", choices=PRICES, required=True)
     generate.add_argument("--cap", type=float, required=True)
+    generate.add_argument(
+        "--connect-port",
+        type=int,
+        help="optional local HTTP CONNECT proxy port on 127.0.0.1",
+    )
     generate.add_argument("--requests", type=int, default=12)
     generate.add_argument("--output-tokens", type=int, default=2048)
     for name in CLIENTS:

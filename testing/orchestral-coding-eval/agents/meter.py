@@ -20,6 +20,41 @@ PRICES = {
 }
 
 
+def route(connect_port):
+    if connect_port is None:
+        return "direct"
+    if type(connect_port) is not int or not 1 <= connect_port <= 65535:
+        raise ValueError("invalid local CONNECT port")
+    return "loopback-connect"
+
+
+def upstream(connect_port, *, timeout):
+    # Only the evaluator can choose a loopback CONNECT port. The API hostname,
+    # TLS peer verification and destination port remain fixed in both modes.
+    if route(connect_port) == "direct":
+        return http.client.HTTPSConnection("api.openai.com", timeout=timeout)
+    connection = http.client.HTTPSConnection("127.0.0.1", connect_port, timeout=timeout)
+    connection.set_tunnel("api.openai.com", 443)
+    return connection
+
+
+def check_upstream(connect_port):
+    """Check the actual meter route without sending credentials or generating tokens."""
+    conn = upstream(connect_port, timeout=15)
+    try:
+        conn.request("GET", "/v1/models")
+        response = conn.getresponse()
+        try:
+            if response.status != 401:
+                raise ValueError(
+                    f"unexpected provider preflight HTTP {response.status}"
+                )
+        finally:
+            response.close()
+    finally:
+        conn.close()
+
+
 def quote(model, usage):
     total = usage.get("input_tokens")
     output = usage.get("output_tokens")
@@ -123,7 +158,21 @@ class Meter(http.server.ThreadingHTTPServer):
     daemon_threads = False
     client = None
 
-    def __init__(self, port, key, model, evidence, ledger, cap, limits, prompts):
+    def __init__(
+        self,
+        port,
+        key,
+        model,
+        evidence,
+        ledger,
+        cap,
+        limits,
+        prompts,
+        *,
+        connect_port=None,
+    ):
+        self.route = route(connect_port)
+        self.connect_port = connect_port
         self.key = key
         self.model = model
         self.ledger, self.cap = Path(ledger), cap
@@ -185,6 +234,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         row = {
             "id": uuid.uuid4().hex,
             "requested_model": server.model,
+            "route": server.route,
             "rates": PRICES[server.model],
             "turn": len(server.prompts),
         }
@@ -297,7 +347,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             server.evidence.with_suffix(".starts"),
             {"id": row["id"], "index": row["index"]},
         )
-        conn = http.client.HTTPSConnection("api.openai.com", timeout=90)
+        conn = upstream(server.connect_port, timeout=90)
         try:
             timing = row["timing_ns"]
             payload = json.dumps(body, ensure_ascii=False).encode()

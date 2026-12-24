@@ -13,7 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from meter import Meter, digest, observed, quote, reserve
+from meter import Meter, check_upstream, digest, observed, quote, reserve, upstream
 from meter_timing import measure
 from native import cargo_profile, cleanup_receipt, environment, prepare_profile, sandbox
 from score import paired, quantile, stop_receipt, success_rates, summarize, tally
@@ -30,6 +30,33 @@ USAGE = {
 
 
 class MeterTest(unittest.TestCase):
+    def test_preflight_uses_the_same_verified_tls_route_without_credentials(self):
+        for port in (None, 12345):
+            with patch("meter.http.client.HTTPSConnection") as transport:
+                conn = transport.return_value
+                conn.getresponse.return_value.status = 401
+                check_upstream(port)
+                if port is None:
+                    transport.assert_called_once_with("api.openai.com", timeout=15)
+                    conn.set_tunnel.assert_not_called()
+                else:
+                    transport.assert_called_once_with("127.0.0.1", port, timeout=15)
+                    conn.set_tunnel.assert_called_once_with("api.openai.com", 443)
+                conn.request.assert_called_once_with("GET", "/v1/models")
+                conn.close.assert_called_once()
+
+    def test_bad_proxy_settings_and_unexpected_success_stop_before_admission(self):
+        with patch("meter.http.client.HTTPSConnection") as transport:
+            for port in (True, 0, -1, 65536, "proxy:1", 3.1):
+                with self.assertRaises(ValueError):
+                    upstream(port, timeout=90)
+            transport.assert_not_called()
+            conn = transport.return_value
+            conn.getresponse.return_value.status = 200
+            with self.assertRaises(ValueError):
+                check_upstream(12345)
+            conn.close.assert_called_once()
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
