@@ -642,7 +642,6 @@ pub struct StoredGenericAgentRun {
 
 impl StoredGenericAgentRun {
     pub fn validate(&self) -> Result<GenericAgentCheckpointProjection, GenericCheckpointError> {
-        self.registration.validate()?;
         replay_generic_agent_checkpoint(self)
     }
 
