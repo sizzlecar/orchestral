@@ -251,7 +251,7 @@ pub(super) fn generic_config_digest(
         "project_instructions": config.project_instructions,
         "answer_recovery_contract": "single-recovery+silent-decision+final-step+tool-budget/v9",
         "approval_denial_contract": "observation-only-until-next-run/v1",
-        "context_projection_contract": "source-positioned-summary+denial/v10",
+        "context_projection_contract": "source-positioned-summary+denial+history-retention/v11",
         "context_pressure_contract": "capacity-aware-preserved-tail+bounded-steps/v5",
         "observed_prefix_planning_contract": "completed-input-prefix/v2",
         "model_retry": config.model_retry,
