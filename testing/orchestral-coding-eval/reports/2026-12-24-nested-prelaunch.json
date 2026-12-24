@@ -1,0 +1,17 @@
+{
+  "scope": "Binary missing before native launch. No session or request issued. Retain the entire prefix including client errors. Exclude the interrupted block from timing. No main panel credit.",
+  "registration": "eb412dea9e56416f1b2e163c26a26c2e1ad59a7d1ed1bd54b494562acbb2666b",
+  "plan": "9a77caa31216c0890fd6e4884856b00f2c68082116a39fee6de069f543870ce7",
+  "driver": "4fe9cb33233e92c836104cbaf03f22ed1e98da8b72c38bb9b055c1f05679c732",
+  "ledger": "27375134463218cbe41cc876bc6db1a30fb7afe7a9e68e0eed7a6324dfc5e0f1",
+  "ledger_bytes": 30947,
+  "before": "88b597dc4d0ea47202de6a3b9a90e0c237355f7235c7ac5da2f9a96a14d1aa94",
+  "stderr": "5f30f81d7c40ce6704c401d04c094c3a709d275727ac8e10208d110579895e6b",
+  "binary": "a48b46766e59aa34dcba4147f96761b51688b283600306a9a7f5d52ea57af072",
+  "unissued": [
+    "DN2",
+    1,
+    "baseline"
+  ],
+  "resumed": 1798095091.808442
+}
