@@ -874,6 +874,61 @@ async fn byte_limited_search_keeps_other_files_and_skips_unaffordable_hits() {
 }
 
 #[tokio::test]
+async fn partial_text_search_samples_nested_parents_within_each_branch() {
+    let workspace = temp_workspace("nested-search");
+    for dir in ["modules/a/core", "modules/a/io", "modules/b"] {
+        fs::create_dir_all(workspace.join(dir)).unwrap();
+        for leaf in ["one", "two", "zero"] {
+            fs::write(workspace.join(dir).join(leaf), "found\n").unwrap();
+        }
+    }
+    let policy = bounds(&workspace, 64 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_text_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    for (id, root, limit, parents) in [
+        ("whole", ".", 3, 3),
+        ("subtree", "modules", 2, 2),
+        ("nested", "modules", 3, 3),
+        ("full", "modules", 9, 3),
+    ] {
+        let page = completed(
+            invoke(
+                &runtime,
+                policy.clone(),
+                id,
+                "orchestral/text_search/v1",
+                json!({"pattern":"found","path":root,"limit":limit}),
+            )
+            .await,
+        );
+        let paths: Vec<_> = page["matches"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|hit| std::path::Path::new(hit["path"].as_str().unwrap()))
+            .collect();
+        assert_eq!(paths.len(), limit);
+        let dirs: BTreeSet<_> = paths.iter().map(|path| path.parent().unwrap()).collect();
+        assert_eq!(dirs.len(), parents, "{id}: {paths:?}");
+        assert!(dirs.contains(std::path::Path::new("modules/b")));
+        if limit == 9 {
+            assert_eq!(page["completeness"], "complete");
+            assert!(paths.is_sorted());
+        } else {
+            assert_eq!(page["partial_reasons"], json!(["result_limit"]));
+        }
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn broad_text_search_samples_files_across_subdirectories_before_repeating_lines() {
     let workspace = temp_workspace("broad-search");
     for dir in ["packages/alpha", "packages/zeta"] {

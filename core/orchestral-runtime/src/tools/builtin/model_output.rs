@@ -10,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 10,
-        "text-search" => 8,
+        "text-search" => 9,
         "file-read" => 4,
         "mutation" | "patch-with-parents" => 2,
         _ => 1,

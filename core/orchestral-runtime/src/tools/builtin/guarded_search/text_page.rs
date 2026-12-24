@@ -4,32 +4,6 @@
 use super::{page_bytes, text_page_fits, SearchPage, MAX_TEXT_SCAN_BYTES};
 use serde_json::Value;
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
-
-type Candidate = (String, PathBuf);
-
-/// First file under each child directory, then second file, and so on.
-/// The walk has already filtered candidates using the workspace rules.
-pub(super) fn interleave(
-    mut files: Vec<Candidate>,
-    root: &Path,
-) -> impl Iterator<Item = Candidate> {
-    files.sort_by(|left, right| left.0.cmp(&right.0));
-    let mut counts = BTreeMap::new();
-    let mut ranked = Vec::with_capacity(files.len());
-    for file in files {
-        let relative = file.1.strip_prefix(root).unwrap_or(&file.1);
-        let group = relative
-            .parent()
-            .and_then(|p| p.components().next())
-            .map(|c| c.as_os_str().to_owned());
-        let index = counts.entry(group).or_insert(0usize);
-        ranked.push((*index, file));
-        *index += 1;
-    }
-    ranked.sort_by_key(|(rank, _)| *rank);
-    ranked.into_iter().map(|(_, file)| file)
-}
 
 pub(super) struct Selection {
     limit: usize,
