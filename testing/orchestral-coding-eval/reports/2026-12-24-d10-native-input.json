@@ -1,0 +1,155 @@
+{
+  "scope": "Offline D10 public initial fixture. First native client request and next request after one scripted read. Before meter normalization. No inference, historical request reconstruction or credit.",
+  "driver": "eaec92f6dacdde4e39292f3469f26363297f3bfec7b323a815dbbf6e6f182b00",
+  "registration": "7b98fd9b3b765befdec5ce7eedddad2097ca84d722c8c280edecf9afef8edc73",
+  "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "repetitions": 5,
+  "launcher": {
+    "archived": "4b1f2e4882d266342a135c0e1ab86fa73cd92098827b8c0fa5418fb41399dd6c",
+    "before": "adbb174b2cc751c83f431334526eb2f3fcacafd4713aa819741fb571984c9865",
+    "aligned": "e288e74cf4331a0f85423c3abae72f1450487a12a0d5c4916a56865bfb989564"
+  },
+  "binaries": {
+    "orch": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+    "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+    "opencode": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698"
+  },
+  "observations": {
+    "archived": {
+      "orch": {
+        "role": "system",
+        "project_rules": [
+          "json"
+        ],
+        "tools": [
+          "apply_patch",
+          "artifact_read",
+          "exec_command",
+          "file_edit",
+          "file_read",
+          "file_search",
+          "file_write",
+          "session_read",
+          "text_search",
+          "write_stdin"
+        ],
+        "skill_catalog": false,
+        "targeted_edit_guidance": false,
+        "read_source": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+        "project_source": "a8f1f41d1d133cd4f1d037b1b682524e038d7f43c2fbf7b9e4e11ca229c23bd1"
+      },
+      "pi": {
+        "role": "system",
+        "project_rules": [
+          "literal"
+        ],
+        "tools": [
+          "read",
+          "bash",
+          "edit",
+          "write"
+        ],
+        "skill_catalog": false,
+        "targeted_edit_guidance": true,
+        "read_source": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+        "project_source": "a8f1f41d1d133cd4f1d037b1b682524e038d7f43c2fbf7b9e4e11ca229c23bd1"
+      },
+      "opencode": {
+        "role": "developer",
+        "project_rules": [],
+        "tools": [
+          "apply_patch",
+          "bash",
+          "glob",
+          "grep",
+          "read",
+          "skill",
+          "todowrite"
+        ],
+        "skill_catalog": true,
+        "targeted_edit_guidance": false,
+        "read_source": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+        "project_source": "a8f1f41d1d133cd4f1d037b1b682524e038d7f43c2fbf7b9e4e11ca229c23bd1"
+      }
+    },
+    "before": {
+      "opencode": {
+        "role": "developer",
+        "project_rules": [],
+        "tools": [
+          "apply_patch",
+          "bash",
+          "glob",
+          "grep",
+          "read",
+          "skill",
+          "todowrite"
+        ],
+        "skill_catalog": true,
+        "targeted_edit_guidance": false,
+        "read_source": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+        "project_source": "a8f1f41d1d133cd4f1d037b1b682524e038d7f43c2fbf7b9e4e11ca229c23bd1"
+      }
+    },
+    "aligned": {
+      "orch": {
+        "role": "system",
+        "project_rules": [
+          "json"
+        ],
+        "tools": [
+          "apply_patch",
+          "artifact_read",
+          "exec_command",
+          "file_edit",
+          "file_read",
+          "file_search",
+          "file_write",
+          "session_read",
+          "text_search",
+          "write_stdin"
+        ],
+        "skill_catalog": false,
+        "targeted_edit_guidance": false,
+        "read_source": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+        "project_source": "a8f1f41d1d133cd4f1d037b1b682524e038d7f43c2fbf7b9e4e11ca229c23bd1"
+      },
+      "pi": {
+        "role": "system",
+        "project_rules": [
+          "literal"
+        ],
+        "tools": [
+          "read",
+          "bash",
+          "edit",
+          "write"
+        ],
+        "skill_catalog": false,
+        "targeted_edit_guidance": true,
+        "read_source": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+        "project_source": "a8f1f41d1d133cd4f1d037b1b682524e038d7f43c2fbf7b9e4e11ca229c23bd1"
+      },
+      "opencode": {
+        "role": "developer",
+        "project_rules": [
+          "literal"
+        ],
+        "tools": [
+          "apply_patch",
+          "bash",
+          "glob",
+          "grep",
+          "read",
+          "todowrite"
+        ],
+        "skill_catalog": false,
+        "targeted_edit_guidance": false,
+        "read_source": "0817a0ec2be78c51626170a66c9f88d9fd42602064f26fe7c06d939f8a434258",
+        "project_source": "a8f1f41d1d133cd4f1d037b1b682524e038d7f43c2fbf7b9e4e11ca229c23bd1"
+      }
+    }
+  }
+}

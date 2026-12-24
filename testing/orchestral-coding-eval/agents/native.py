@@ -65,6 +65,7 @@ def client(
     max_output,
     *,
     steps=None,
+    workspace=None,
 ):
     if client_id == "orch":
         return [
@@ -143,9 +144,22 @@ def client(
                 }
             },
         }
+        # Disabling project config also suppresses automatic AGENTS.md
+        # discovery. Keep plugins and project config disabled and use only the
+        # root guidance file via the native instructions setting.
+        guidance = {}
+        if workspace is not None:
+            path = workspace.resolve(strict=True) / "AGENTS.md"
+            if path.is_symlink() or (path.exists() and not path.is_file()):
+                raise ValueError("expected a regular workspace instructions file")
+            if path.is_file():
+                if any(ch in str(path) for ch in "*?[]{}"):
+                    raise ValueError("workspace instructions path must be literal")
+                guidance["instructions"] = [str(path)]
         oc.write_text(
             json.dumps(
                 {
+                    **guidance,
                     "autoupdate": False,
                     "snapshot": False,
                     "share": "disabled",
@@ -163,6 +177,7 @@ def client(
                         "webfetch": "deny",
                         "websearch": "deny",
                         "task": "deny",
+                        "skill": "deny",
                     },
                     "provider": {"local": provider},
                 }
@@ -499,6 +514,7 @@ def invoke(args, tmp):
                 env,
                 options["limits"][1],
                 steps=steps,
+                workspace=root,
             )
             if args.name != "orch":
                 cmd = sandbox(

@@ -72,3 +72,47 @@ class NativeStepsTest(unittest.TestCase):
             aligned = prepare(12)
             self.assertEqual(aligned["agent"].pop("build"), {"steps": 12})
             self.assertEqual(aligned, original)
+
+    def test_opencode_keeps_project_plugins_off_with_only_the_workspace_rules(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp).resolve()
+            home = base / "home"
+            home.mkdir()
+            workspace = base / "workspace"
+            workspace.mkdir()
+
+            def prepare(resume):
+                env = {}
+                client(
+                    "opencode",
+                    "opencode",
+                    home,
+                    "http://localhost/v1",
+                    None,
+                    "id",
+                    "request",
+                    "model",
+                    resume,
+                    env,
+                    2048,
+                    steps=12,
+                    workspace=workspace,
+                )
+                self.assertEqual(env["OPENCODE_DISABLE_PROJECT_CONFIG"], "1")
+                self.assertEqual(env["OPENCODE_DISABLE_DEFAULT_PLUGINS"], "1")
+                self.assertEqual(env["OPENCODE_DISABLE_CLAUDE_CODE"], "1")
+                config = json.loads(Path(env["OPENCODE_CONFIG"]).read_text())
+                self.assertEqual(config["permission"]["skill"], "deny")
+                self.assertEqual(config["permission"]["task"], "deny")
+                return config.get("instructions")
+
+            (base / "AGENTS.md").write_text("unrelated parent")
+            self.assertIsNone(prepare(False))
+            guide = workspace / "AGENTS.md"
+            guide.write_text("project rules")
+            for resume in (False, True):
+                self.assertEqual(prepare(resume), [str(guide)])
+            guide.unlink()
+            guide.symlink_to(base / "AGENTS.md")
+            with self.assertRaises(ValueError):
+                prepare(True)

@@ -1,0 +1,64 @@
+{
+  "scope": "Offline diagnostic reader preflight on two existing DN2 repetitions, without supplemental tests. No task verdict or changes to the registered panel.",
+  "registration": "928ef7f91011e9b5dd69c06fe649898276b87ac7a9203b412b0b689da8f4ea4c",
+  "original": "bf742b1f69674fa02eaf3e6adea892513de83b13ee8c8d9a40571e98bc21ee38",
+  "postprocessor": "9dd63db0ce04ee02431899ac2ba7c676a558316b25b9d7c87ebfeb2f47dbe9c2",
+  "attempts": [
+    {
+      "attempt": "DN2-1-baseline",
+      "result": "d8df7f2e6a42483d13ff2fc8344dea2cd404c1a4e4c0c4c053408d1a74fe7292",
+      "meter": "355dcb7c1a73cce143fb60c39419478413c8626842d08e93ffb99e5c51af04a4",
+      "previous_type_error": true,
+      "request_order_matched": true
+    },
+    {
+      "attempt": "DN2-1-orch",
+      "result": "1ab9037b66f3ca0b001379b5f694348fb842104400e1978810e8032625cc8e99",
+      "meter": "32de6fc2db7cea858da67b23fb963031d6bbea60a8c3ea6c0857548ddd503d1c",
+      "previous_type_error": true,
+      "request_order_matched": true
+    },
+    {
+      "attempt": "DN2-1-pi",
+      "result": "910c235a24981015575350faf76cd0b8edaeec40c824643a76d257fd97cd8751",
+      "meter": "cfd071215129633dadd5ab8dd961804676cf506231a16d3e9f739403a6e421d1",
+      "previous_type_error": true,
+      "request_order_matched": true
+    },
+    {
+      "attempt": "DN2-1-opencode",
+      "result": "9e347ff33fcd9d7b7fbd0a31fc91cb167741c8106ba4b457c816568213d99c96",
+      "meter": "b3b75a48e311accc42ced0c9e799ec958a6ba06d1324bd49944ce1d2bc441f76",
+      "previous_type_error": true,
+      "request_order_matched": true
+    },
+    {
+      "attempt": "DN2-2-baseline",
+      "result": "76290434f46d194869c8452a259d0452e5c95e1b6aac13ab9112c4563c898901",
+      "meter": "79dc131d3da333978a38d580d43d4cdbb522b6331321148a7e7e65e1c3641b3b",
+      "previous_type_error": true,
+      "request_order_matched": true
+    },
+    {
+      "attempt": "DN2-2-orch",
+      "result": "ef25a2cbddd3b4b19198f8dded19f4942764d54c699efd462a440123e1cfbf4c",
+      "meter": "dd3ef4e3365d9f718ff54b7f7dd143af2b255eb59ee7459ac08d9d556d852e60",
+      "previous_type_error": true,
+      "request_order_matched": true
+    },
+    {
+      "attempt": "DN2-2-pi",
+      "result": "003b8806d9eeebd4e6609b3ea8fc80f97796a43854289e143e17b0876673b09d",
+      "meter": "77f9018ccbcd67acd4736e8220d289f78ae7c3c2b38e1754de07208b739fdcd2",
+      "previous_type_error": true,
+      "request_order_matched": true
+    },
+    {
+      "attempt": "DN2-2-opencode",
+      "result": "34c663b4ba6be3ab6698153437d1de37e7360b4147ea2fab6eb68c1d6663cc0a",
+      "meter": "bbbc827e8e25d3acfd68734c95aab52d15bac60ddf0a4b8164894453676e2fca",
+      "previous_type_error": true,
+      "request_order_matched": true
+    }
+  ]
+}
