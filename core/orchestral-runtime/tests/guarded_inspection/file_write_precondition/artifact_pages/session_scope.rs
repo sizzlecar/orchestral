@@ -230,6 +230,15 @@ async fn session_search_respects_scope_literal_offsets_and_utf8_pages() {
         .map(|(index, _)| index)
         .collect::<Vec<_>>();
     let mut offset = 0;
+    for (case, args) in [
+        ("short-search", json!({"find":"你好","max_bytes":2})),
+        ("short-page", json!({"offset":expected[0],"max_bytes":1})),
+    ] {
+        rejected_with(
+            locate(&runtime, &fixture, "run", case, &artifact, args).await,
+            "artifact_byte_limit_too_small",
+        );
+    }
     for (index, start) in expected[..2].iter().copied().enumerate() {
         let page = completed(
             locate(
