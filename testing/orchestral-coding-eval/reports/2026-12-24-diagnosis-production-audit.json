@@ -1,0 +1,107 @@
+{
+  "scope": "Original package then original plus independent probe. Diagnostic counts only. No positive grades.",
+  "driver": "f1c047688ec75d2538e114dd5d40293f40d0b1ad964d001ac1799214727c05ec",
+  "source": "e2824c5b9c3ed0165218f7f4e4df46033a517e12eebabcf82c9b448ceec6d043",
+  "prior": {
+    "D09": "ebf16bc895d7fea4ceaed79a454199379044eab10ef1f7f530538b2ff7cbc817",
+    "D10": "5804d649fd1336c54720450dacd9ede1db52215b2a6a60c4704d7cc25b5cb078"
+  },
+  "timeline": "8b9160df70db718107fc308dfb65f9b2528e72c5f8d7940ef6a1d27916ce8786",
+  "details": "c65c6a8a63850b406c24c9226e254bc2e5cb6724e9bfe9324c6927e0f053f39e",
+  "counts": {
+    "D09": {
+      "orch": {
+        "attempts": 5,
+        "requests": 116,
+        "through_first_edit": 71,
+        "between_first_and_last": 24,
+        "after_last_edit": 21,
+        "estimated_usd": 0.08186565,
+        "failed_check_requests": 64,
+        "failed_check_usd": 0.040667245000000005,
+        "outside": 2,
+        "original": 3,
+        "both": 3,
+        "delivered_and_both": 3,
+        "red_before_edit_and_both": 3
+      },
+      "pi": {
+        "attempts": 5,
+        "requests": 83,
+        "through_first_edit": 54,
+        "between_first_and_last": 13,
+        "after_last_edit": 16,
+        "estimated_usd": 0.08042774999999999,
+        "failed_check_requests": 52,
+        "failed_check_usd": 0.051762539999999996,
+        "outside": 2,
+        "original": 3,
+        "both": 3,
+        "delivered_and_both": 3,
+        "red_before_edit_and_both": 3
+      },
+      "opencode": {
+        "attempts": 5,
+        "requests": 90,
+        "through_first_edit": 57,
+        "between_first_and_last": 8,
+        "after_last_edit": 25,
+        "estimated_usd": 0.08758344000000001,
+        "failed_check_requests": 32,
+        "failed_check_usd": 0.038660725000000014,
+        "outside": 1,
+        "original": 4,
+        "both": 4,
+        "delivered_and_both": 4,
+        "red_before_edit_and_both": 4
+      }
+    },
+    "D10": {
+      "orch": {
+        "attempts": 5,
+        "requests": 116,
+        "through_first_edit": 30,
+        "between_first_and_last": 59,
+        "after_last_edit": 27,
+        "estimated_usd": 0.07378808999999999,
+        "failed_check_requests": 116,
+        "failed_check_usd": 0.07378808999999999,
+        "outside": 1,
+        "original": 4,
+        "both": 0,
+        "delivered_and_both": 0,
+        "red_before_edit_and_both": 0
+      },
+      "pi": {
+        "attempts": 5,
+        "requests": 62,
+        "through_first_edit": 25,
+        "between_first_and_last": 21,
+        "after_last_edit": 16,
+        "estimated_usd": 0.0341643,
+        "failed_check_requests": 27,
+        "failed_check_usd": 0.015112845,
+        "outside": 0,
+        "original": 5,
+        "both": 3,
+        "delivered_and_both": 3,
+        "red_before_edit_and_both": 1
+      },
+      "opencode": {
+        "attempts": 5,
+        "requests": 78,
+        "through_first_edit": 41,
+        "between_first_and_last": 16,
+        "after_last_edit": 21,
+        "estimated_usd": 0.058891215000000004,
+        "failed_check_requests": 19,
+        "failed_check_usd": 0.013800679999999997,
+        "outside": 0,
+        "original": 5,
+        "both": 4,
+        "delivered_and_both": 4,
+        "red_before_edit_and_both": 3
+      }
+    }
+  }
+}

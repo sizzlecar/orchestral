@@ -1,0 +1,324 @@
+{
+  "scope": "D10 batches after the first through the last successful dedicated edit, including test edits. Next edit after an error is a sequence marker, not proof of intent. Direct cargo test requests exclude compound shell commands except chains of tests. No score.",
+  "timeline": "8b9160df70db718107fc308dfb65f9b2528e72c5f8d7940ef6a1d27916ce8786",
+  "driver": "660c3621aa11e7f9c58b4ead5806f59d8ffa35818b02bd3327b4c821c314669d",
+  "totals": {
+    "orch": {
+      "through_first": 30,
+      "between": 59,
+      "after_last": 27,
+      "requests": 116,
+      "failed_edit": 11,
+      "other": 12,
+      "successful_edit": 22,
+      "direct_cargo_test": 6,
+      "poll": 8,
+      "identical_failed_action_repeated": 0,
+      "edit_also_testing": 0,
+      "next_edit_after_failure": 11,
+      "next_edit_succeeded": 8
+    },
+    "pi": {
+      "through_first": 25,
+      "between": 21,
+      "after_last": 16,
+      "requests": 62,
+      "other": 7,
+      "failed_edit": 1,
+      "successful_edit": 9,
+      "direct_cargo_test": 4,
+      "identical_failed_action_repeated": 0,
+      "edit_also_testing": 0,
+      "next_edit_after_failure": 1,
+      "next_edit_succeeded": 1
+    },
+    "opencode": {
+      "through_first": 41,
+      "between": 16,
+      "after_last": 21,
+      "requests": 78,
+      "other": 4,
+      "successful_edit": 7,
+      "direct_cargo_test": 5,
+      "identical_failed_action_repeated": 0,
+      "edit_also_testing": 0
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "metrics": {
+        "through_first": 6,
+        "between": 10,
+        "after_last": 6,
+        "requests": 22,
+        "failed_edit": 2,
+        "other": 3,
+        "successful_edit": 3,
+        "direct_cargo_test": 1,
+        "poll": 1,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0,
+        "next_edit_after_failure": 2,
+        "next_edit_succeeded": 1
+      }
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "metrics": {
+        "through_first": 5,
+        "between": 7,
+        "after_last": 3,
+        "requests": 15,
+        "other": 2,
+        "failed_edit": 1,
+        "successful_edit": 2,
+        "direct_cargo_test": 2,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0,
+        "next_edit_after_failure": 1,
+        "next_edit_succeeded": 1
+      }
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "metrics": {
+        "through_first": 7,
+        "between": 0,
+        "after_last": 5,
+        "requests": 12
+      }
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "metrics": {
+        "through_first": 5,
+        "between": 2,
+        "after_last": 4,
+        "requests": 11,
+        "other": 1,
+        "successful_edit": 1,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0
+      }
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "metrics": {
+        "through_first": 9,
+        "between": 0,
+        "after_last": 5,
+        "requests": 14
+      }
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "metrics": {
+        "through_first": 6,
+        "between": 22,
+        "after_last": 4,
+        "requests": 32,
+        "failed_edit": 5,
+        "successful_edit": 5,
+        "direct_cargo_test": 4,
+        "poll": 5,
+        "other": 3,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0,
+        "next_edit_after_failure": 5,
+        "next_edit_succeeded": 3
+      }
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "metrics": {
+        "through_first": 8,
+        "between": 7,
+        "after_last": 4,
+        "requests": 19,
+        "other": 2,
+        "successful_edit": 3,
+        "direct_cargo_test": 2,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0
+      }
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "metrics": {
+        "through_first": 7,
+        "between": 11,
+        "after_last": 4,
+        "requests": 22,
+        "failed_edit": 1,
+        "other": 2,
+        "successful_edit": 5,
+        "poll": 2,
+        "direct_cargo_test": 1,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0,
+        "next_edit_after_failure": 1,
+        "next_edit_succeeded": 1
+      }
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "metrics": {
+        "through_first": 5,
+        "between": 2,
+        "after_last": 2,
+        "requests": 9,
+        "direct_cargo_test": 1,
+        "successful_edit": 1,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0
+      }
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "metrics": {
+        "through_first": 6,
+        "between": 6,
+        "after_last": 8,
+        "requests": 20,
+        "failed_edit": 2,
+        "other": 2,
+        "successful_edit": 2,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0,
+        "next_edit_after_failure": 2,
+        "next_edit_succeeded": 2
+      }
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "metrics": {
+        "through_first": 4,
+        "between": 2,
+        "after_last": 4,
+        "requests": 10,
+        "successful_edit": 2,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0
+      }
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "metrics": {
+        "through_first": 7,
+        "between": 4,
+        "after_last": 3,
+        "requests": 14,
+        "other": 1,
+        "successful_edit": 2,
+        "direct_cargo_test": 1,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0
+      }
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "metrics": {
+        "through_first": 6,
+        "between": 8,
+        "after_last": 3,
+        "requests": 17,
+        "successful_edit": 3,
+        "other": 4,
+        "direct_cargo_test": 1,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0
+      }
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "metrics": {
+        "through_first": 10,
+        "between": 5,
+        "after_last": 4,
+        "requests": 19,
+        "direct_cargo_test": 2,
+        "successful_edit": 2,
+        "other": 1,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0
+      }
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "metrics": {
+        "through_first": 5,
+        "between": 10,
+        "after_last": 5,
+        "requests": 20,
+        "successful_edit": 7,
+        "failed_edit": 1,
+        "other": 2,
+        "identical_failed_action_repeated": 0,
+        "edit_also_testing": 0,
+        "next_edit_after_failure": 1,
+        "next_edit_succeeded": 1
+      }
+    }
+  ]
+}

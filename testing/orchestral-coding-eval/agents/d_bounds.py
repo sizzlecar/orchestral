@@ -41,6 +41,25 @@ def flag(value):
 def blockers(task, r):
     if task in {"D05", "D06"}:
         return [] if flag(r["behavior"]["behavior"]) else ["external_behavior"]
+    if task in {"D09", "D10"}:
+        from diagnosis_production import EXTRA, TARGETS
+
+        original = r["original"]["failed"]
+        extended = r["extended"]["failed"]
+        if (
+            original not in ([], [TARGETS[task]])
+            or extended not in (original, sorted([*original, EXTRA[task]]))
+            or any(
+                type(r[k]["exit"]) is not int
+                or r[k]["exit"] != (101 if r[k]["failed"] else 0)
+                for k in ("original", "extended")
+            )
+            or (flag(r["outside_package"]) and not original)
+        ):
+            raise ValueError("inconsistent diagnosis verdict")
+        if original:
+            return ["original_regression"]
+        return ["independent_regression"] if extended else []
     if task in {"D11", "D12"}:
         timings = r["timings"]
         if [x["size"] for x in timings] != [40, 10000]:
@@ -123,7 +142,7 @@ def summarize(values, families, *, include_overlap):
     }
 
 
-def analyze():
+def analyze(*, diagnosis=False):
     hashes = {}
 
     def read(path):
@@ -166,8 +185,18 @@ def analyze():
         or len({r["result"] for r in rows}) != 300
     ):
         raise ValueError("collection not aligned with frozen plan")
-    for name, names in PROBES.items():
+    probes = dict(PROBES)
+    if diagnosis:
+        probes["diagnosis-production"] = ("D09", "D10")
+    for name, names in probes.items():
         source = report(name)
+        if name == "diagnosis-production":
+            audit = report("diagnosis-production-audit")
+            if (
+                source["collection"] != hashes["2026-12-23-d-collection.json"]
+                or audit["source"] != hashes["2026-12-24-diagnosis-production.json"]
+            ):
+                raise ValueError("unbound diagnosis audit")
         if (
             source.get("registration", collection["registration"])
             != collection["registration"]
@@ -198,4 +227,10 @@ def analyze():
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("output", type=Path)
-    save(cli.parse_args().output, analyze())
+    cli.add_argument(
+        "--diagnosis",
+        action="store_true",
+        help="include production-only replays for D09 and D10",
+    )
+    args = cli.parse_args()
+    save(args.output, analyze(diagnosis=args.diagnosis))

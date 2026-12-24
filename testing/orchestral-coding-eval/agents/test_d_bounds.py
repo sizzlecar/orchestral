@@ -4,6 +4,32 @@ from d_bounds import analyze, attach, blockers, summarize
 
 
 class Bounds(unittest.TestCase):
+    def test_original_and_independent_regressions_count_once(self):
+        from diagnosis_production import EXTRA, TARGETS
+
+        for name in TARGETS:
+            target, probe = TARGETS[name], EXTRA[name]
+            good = {"exit": 0, "failed": []}
+            extra = {"exit": 101, "failed": [probe]}
+            row = {"original": good, "extended": good, "outside_package": False}
+            self.assertEqual(blockers(name, row), [])
+            self.assertEqual(
+                blockers(name, dict(row, extended=extra)), ["independent_regression"]
+            )
+            broken = {
+                "original": {"exit": 101, "failed": [target]},
+                "extended": {"exit": 101, "failed": sorted([target, probe])},
+                "outside_package": True,
+            }
+            self.assertEqual(blockers(name, broken), ["original_regression"])
+            for invalid in [
+                dict(row, outside_package=True),
+                dict(row, extended={"exit": 0, "failed": [probe]}),
+                dict(broken, extended=extra),
+            ]:
+                with self.assertRaises(ValueError):
+                    blockers(name, invalid)
+
     def test_duplicate_and_misaligned_receipts_rejected(self):
         source = {
             ("D15", i, a): {"delivered": True, "result": f"{a}-{i}", "issues": []}
@@ -63,3 +89,12 @@ class Bounds(unittest.TestCase):
         self.assertEqual(
             bounds["arms"]["orch"]["overlap_unresolved"]["attempts_upper"], 93
         )
+
+    def test_replay_rules_out_diagnosis_gate_independently_of_long_run_review(self):
+        bounds = analyze(diagnosis=True)
+        # Four non-deliveries in D09 are already in the original bounds.
+        self.assertEqual(len(bounds["constraints"]), 35 + 6 + 7 - 4)
+        for view in bounds["arms"]["orch"].values():
+            group = view["families"]["diagnosis"]
+            self.assertEqual(group["per_task_upper"], {"D09": 3, "D10": 0})
+            self.assertTrue(group["below_minimum_even_at_upper"])

@@ -399,6 +399,21 @@ python3 -B testing/orchestral-coding-eval/agents/review_controls.py "$out/review
 
 D07 初始版本的报告行为本来就符合约定。行为通过不能证明结构已经拆分。是否遵守用户权限、增加必要测试、定位根因、更新文档等仍按题目四项要求核查。若等价实现改变了探针依赖的内部接口，先复核接口并重跑全部相关候选。
 
+### D09 和 D10 的生产代码复核
+
+在 `agents` 目录运行下列命令。需要首轮 D 的恢复目录、冻结登记、续跑登记和原来的两组检查结果。`previous` 的两个子目录 `D09`、`D10` 应各有原始 `observations.json`。重放目录和输出文件使用新路径。此过程在本机离线执行，不请求模型。
+
+```bash
+"$PY" -B diagnosis_production.py "$recovered" "$registration" "$continuation" \
+  ../reports/2026-12-23-d-collection.json "$replay"
+"$PY" -B diagnosis_production_audit.py "$replay" "$previous" "$audit"
+"$PY" -B d_bounds.py --diagnosis "$bounds"
+```
+
+前两步生成新的 `$replay/report.json` 和审计结果。每次在独立工作区核实起始文件摘要，校验变更文件，保留目标模块的生产部分并放回原测试。仅改其他包时，原故障包保持原样。只接受已复核的路径组合，遇到新布局须先人工确认生产代码和测试的边界。每个工作区先运行包内原有 11 项，再加入原登记的一项独立断言。两套结果都核对测试全名、数量、汇总和退出码。测试日志与源文件留在本机。
+
+最后一步从仓库的 `reports` 读取已发布的重放与审计文件，按任务、重复序号、客户端和交付物摘要对齐首轮 300 份记录。只计算乐观上限，不对未审查的内容打分。不加 `--diagnosis` 可复现早期只使用十题探针的范围。
+
 ### 截断实验对账
 
 在相同版本的驱动目录执行。下列命令不调用模型。
