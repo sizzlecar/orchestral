@@ -359,11 +359,16 @@ def comparison_identity(agent, identity, settings):
     return common
 
 
-def collect(root):
-    suite = json.loads(
-        (Path(__file__).resolve().parent.parent / "tasks.json").read_text()
-    )
-    inspect = {t["id"] for t in suite["tasks"] if t.get("inspect_first")}
+def collect(root, *, catalog=None):
+    if catalog is None:
+        catalog = Path(__file__).resolve().parent.parent / "tasks.json"
+    contracts = {}
+    for task in json.loads(catalog.read_text())["tasks"]:
+        name = task["id"]
+        inspect_first = task.get("inspect_first", False)
+        if name in contracts or type(inspect_first) is not bool:
+            raise ValueError("ambiguous interaction contract in catalog")
+        contracts[name] = inspect_first
     reports = sorted(root.glob("client-*/report.json"))
     if not reports:
         reports = [root / "report.json"]
@@ -386,6 +391,8 @@ def collect(root):
             raise ValueError("incompatible or duplicated client")
         execution = metadata
         settings = data["execution"]
+        if not set(settings["tasks"]) <= contracts.keys():
+            raise ValueError("missing task in selected catalog")
         plan = {
             (task, n)
             for task in settings["tasks"]
@@ -412,9 +419,10 @@ def collect(root):
             turns = attempt["turns"]
             usage = tally(folder, len(turns), model, seen)
             versions.update(usage["versions"])
-            readonly_mutation = bool(key[0] in inspect and turns and events(folder, 1))
+            inspect = contracts[key[0]]
+            readonly_mutation = bool(inspect and turns and events(folder, 1))
             patch = bool((attempt.get("verification") or {}).get("passed"))
-            delivered = len(turns) == 1 + int(key[0] in inspect) and all(
+            delivered = len(turns) == 1 + int(inspect) and all(
                 turn_delivered(
                     "orch" if agent == "baseline" else agent,
                     turn,
@@ -485,8 +493,9 @@ def collect(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("campaign", type=Path)
+    parser.add_argument("--catalog", type=Path)
     args = parser.parse_args()
-    result = collect(args.campaign)
+    result = collect(args.campaign, catalog=args.catalog)
     print(json.dumps(result, indent=2))
     if not result["measurement_complete"]:
         raise SystemExit(1)

@@ -14,24 +14,33 @@ from score import calls_in_order
 RECEIPT = HERE.parent / "reports/2026-12-24-foreground-intact.json"
 
 
-def measure(root):
-    report = read(RECEIPT)
+def measure(root, *, resume=False):
+    source = RECEIPT.with_name("2026-12-24-resume-intact.json") if resume else RECEIPT
+    report = read(source)
     plan = read(root / "plan.json")
     if sha(root / "plan.json") != report["registration"]:
         raise ValueError("different registration")
     rows = report["rows"]
-    if len(rows) != len(plan["order"]) - len(report["receipt"]["recovery_order"]):
+    if resume:
+        stop = source.with_name("2026-12-24-development-interruption.json")
+        if sha(stop) != report["stop"]:
+            raise ValueError("changed interruption record")
+        receipt = read(stop)["resume"]
+        if receipt["registration"] != report["registration"]:
+            raise ValueError("different interrupted trial")
+    else:
+        receipt = report["receipt"]
+    if len(rows) != len(plan["order"]) - len(receipt["recovery_order"]):
         raise ValueError("incomplete prefix")
     seen = set()
     totals = {a: Counter() for a in plan["clients"]}
     tasks = {}
     split = {}
     for row, entry in zip(rows, plan["order"][: len(rows)], strict=True):
-        task, n, a = entry
+        task, _n, a = entry
         d = attempt_dir(root, plan, entry)
-        if (task, n, a) != (row["task"], row["rep"], row["arm"]) or sha(
-            d / "result.json"
-        ) != row["result"]:
+        identity = row["order"] if resume else [row["task"], row["rep"], row["arm"]]
+        if entry != identity or sha(d / "result.json") != row["result"]:
             raise ValueError("changed attempt")
         counts = Counter()
         for i in range(1, len(read(d / "result.json")["turns"]) + 1):
@@ -47,6 +56,14 @@ def measure(root):
                         label = "direct_test_batch"
                     elif any(x.tool == "artifact_read" for x in batch):
                         label = "artifact_batch"
+                    elif resume and all(x.tool in ("file_read", "read") for x in batch):
+                        label = "read_only"
+                    elif resume and all(
+                        x.tool
+                        in ("text_search", "file_search", "grep", "find", "ls", "glob")
+                        for x in batch
+                    ):
+                        label = "search_only"
                     else:
                         label = "other_batch"
 
@@ -80,15 +97,23 @@ def measure(root):
                     .setdefault(a, {})
                 )
                 part.setdefault(label, Counter()).update(charge)
-        if counts["requests"] != row["metrics"]["requests"] or counts[
-            "nanousd"
-        ] != round(row["metrics"]["usd"] * 1e9):
+        if not resume and (
+            counts["requests"] != row["metrics"]["requests"]
+            or counts["nanousd"] != round(row["metrics"]["usd"] * 1e9)
+        ):
             raise ValueError("different meter totals")
         totals[a].update(counts)
         tasks.setdefault(task, {}).setdefault(a, Counter()).update(counts)
+    if resume:
+        for arm, counts in totals.items():
+            expected = report["totals"][arm]
+            if counts["requests"] != expected["requests"] or counts["nanousd"] != round(
+                expected["estimated_usd"] * 1e9
+            ):
+                raise ValueError("different resumed meter totals")
     return {
         "scope": "Intact four-client blocks only. Replay of recorded costs, excluding displaced and interrupted attempts. Reasoning is part of output. No new task verdict.",
-        "receipt": sha(RECEIPT),
+        "receipt": sha(source),
         "driver": sha(Path(__file__)),
         "totals": totals,
         "by_task": tasks,
@@ -99,6 +124,7 @@ def measure(root):
             "with_edit",
             "direct_test_batch",
             "artifact_batch",
+            *(["read_only", "search_only"] if resume else []),
             "other_batch",
         ],
     }
@@ -108,5 +134,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("root", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
-    save(args.output, measure(args.root))
+    save(args.output, measure(args.root, resume=args.resume))

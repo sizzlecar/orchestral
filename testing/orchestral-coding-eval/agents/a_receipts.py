@@ -183,7 +183,7 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
     ):
         raise ValueError("unexpected registered repair plan")
     tasks = {t["id"]: t for t in read(catalog)["tasks"]}
-    score = mechanical(jobs)
+    score = mechanical(jobs, catalog=catalog)
     reports = {}
     for i, arm in enumerate(arms):
         report = read(jobs / f"client-{i}" / "report.json")
