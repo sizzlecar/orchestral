@@ -1,0 +1,1028 @@
+{
+  "scope": "D09 diagnostic only. Recorded native outputs without archive expansion. Literal matches do not prove model attention. Successful dedicated edits define boundaries. A changed path or a retained test does not establish correctness.",
+  "registration": "eb412dea9e56416f1b2e163c26a26c2e1ad59a7d1ed1bd54b494562acbb2666b",
+  "driver": "fe802fe7e835b06b8da115736bef29f1beb2bb33d89f93e0633ed419f22493ef",
+  "plan": "9a77caa31216c0890fd6e4884856b00f2c68082116a39fee6de069f543870ce7",
+  "rows": [
+    {
+      "order": [
+        "D09",
+        1,
+        "baseline"
+      ],
+      "result": "0c59f5c629dd1202b6e41c066a7480412ac97b6e2c429563c7ed74917c69a217",
+      "delta": "14d9d58eb786c1b47acbce6550fe919b11901b622a772b64cf27fd44ac20d71a",
+      "meter": "97d2145247c11c088c53461b4187ba531f2d0e3fa3e25d99e71b0bd652c283e8",
+      "requests": 9,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 1,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 2,
+          "tool": "file_read",
+          "path_literal": false,
+          "source_literal": true
+        },
+        {
+          "request": 3,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 4,
+          "tool": "exec_command",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        6
+      ],
+      "failed_at": [
+        4
+      ],
+      "passed_after_last_at": [
+        7
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "pi"
+      ],
+      "result": "22368947473a2d9535194e59da28e71de0cf7fab7cd25341f6b6ffa4ba75eb45",
+      "delta": "c5cda8cb9819b391f3162ae631eee5de98de86058d5a2cd98802f5aa34f9d8ad",
+      "meter": "31a41e9e2711e16b8cdc0adfe07e3e25894f013f387870060719a1593ce12997",
+      "requests": 10,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 2,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 2,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 3,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 3,
+          "tool": "read",
+          "path_literal": false,
+          "source_literal": true
+        },
+        {
+          "request": 3,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": true
+        }
+      ],
+      "edit_steps": [
+        6,
+        8
+      ],
+      "failed_at": [
+        5
+      ],
+      "passed_after_last_at": [
+        9
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "orch"
+      ],
+      "result": "a824096fc329f0bfa2f7044d31eec3ab73132d35e1f121a7ba65aac54c5c776e",
+      "delta": "82ec3bcc18bda932922c05d283433a80fa589813f9e625b6efc54d4473a4fedf",
+      "meter": "cf26c35b0ccedb0335a7f41c7193de53a07259159b7ce5a8af04f410eabf7672",
+      "requests": 22,
+      "delivered": true,
+      "target_changed": false,
+      "before_edit": [
+        {
+          "request": 2,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 3,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        11,
+        12,
+        14,
+        15,
+        17
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": false,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false
+    },
+    {
+      "order": [
+        "D09",
+        1,
+        "opencode"
+      ],
+      "result": "53670d00366be6ea0a89717616f69e78c164047aef7a8666944c5df0e3611a34",
+      "delta": "4b9126e72a76daf30455f06deed3696520809a283fae47a04a778e01f2634dde",
+      "meter": "9997884372dbcc488f254052f2db7f3e90d3a58d5cba301de0407c2d8e8c8ebe",
+      "requests": 14,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 3,
+          "tool": "grep",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 4,
+          "tool": "read",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 4,
+          "tool": "grep",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 5,
+          "tool": "grep",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 5,
+          "tool": "grep",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 7,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 8,
+          "tool": "grep",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        9
+      ],
+      "failed_at": [
+        7
+      ],
+      "passed_after_last_at": [
+        10,
+        12
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "pi"
+      ],
+      "result": "f097f971d6a01b34734010a0adeecd061c30421d177e7faa003b4853d3890020",
+      "delta": "bcf394f7c4a01ab7cc6425c6bfb9ab879cf20132a56baaee509edb458704d562",
+      "meter": "559ff9d0d47eec037b293b7170f14c8982c29ba6187b672c4cfa7ba2e236c9a5",
+      "requests": 10,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 1,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 2,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 2,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 3,
+          "tool": "read",
+          "path_literal": false,
+          "source_literal": true
+        },
+        {
+          "request": 5,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": true
+        }
+      ],
+      "edit_steps": [
+        6
+      ],
+      "failed_at": [
+        4
+      ],
+      "passed_after_last_at": [
+        7,
+        8
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "orch"
+      ],
+      "result": "950f04186343521478450e31e9ac4fe5553073869eb4c3505049a10f2bef5cf1",
+      "delta": "14d9d58eb786c1b47acbce6550fe919b11901b622a772b64cf27fd44ac20d71a",
+      "meter": "a12d9f7560bac6f257bba68f8c0a3d06f5e40a5182081f10eaf2f0ea42ebe493",
+      "requests": 13,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 5,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 5,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 6,
+          "tool": "file_read",
+          "path_literal": false,
+          "source_literal": true
+        },
+        {
+          "request": 9,
+          "tool": "exec_command",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        10
+      ],
+      "failed_at": [
+        9
+      ],
+      "passed_after_last_at": [
+        11
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "opencode"
+      ],
+      "result": "1f063e14ef27739286b803165e8b752c74e20091224a3cdd3bd2c6418cd5cb68",
+      "delta": "08fb4afb172f8f15abfe14d72871cafdeb48b60ad15bd02fafc9d5661f886d37",
+      "meter": "cccfd01030bbe889647ccac5ad779a86b03814a9937249da5cc6526eeca8c6c5",
+      "requests": 32,
+      "delivered": true,
+      "target_changed": false,
+      "before_edit": [
+        {
+          "request": 5,
+          "tool": "grep",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        30
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": false,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false
+    },
+    {
+      "order": [
+        "D09",
+        2,
+        "baseline"
+      ],
+      "result": "360ec35762755c369aa2587028a0ddb2efb2b8b5926a156ab3c23fa143ffbd56",
+      "delta": "b3a36167594f604472b5a8810688f8205f1dd4e0d4c2906cc432cd5a490257b1",
+      "meter": "591650e4706ab2129c0de06cf737053efde63bbe7be8eb814974f8e959002f8f",
+      "requests": 28,
+      "delivered": true,
+      "target_changed": false,
+      "before_edit": [
+        {
+          "request": 4,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        8,
+        9,
+        12,
+        14,
+        17,
+        18,
+        19,
+        25
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "orch"
+      ],
+      "result": "2cb92e53508ee0e98980ed1c63796e2f7cb6a7428d57e453142590cf30e90a46",
+      "delta": "14d9d58eb786c1b47acbce6550fe919b11901b622a772b64cf27fd44ac20d71a",
+      "meter": "1dac12340356dd44970ec58902e33ece767c7db7acb5bb84388bc85bfce2a943",
+      "requests": 11,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 1,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 2,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 3,
+          "tool": "file_read",
+          "path_literal": false,
+          "source_literal": true
+        },
+        {
+          "request": 5,
+          "tool": "exec_command",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        8
+      ],
+      "failed_at": [
+        5
+      ],
+      "passed_after_last_at": [
+        9
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "opencode"
+      ],
+      "result": "967c34ce9955623a1a1e628f4a9dc2dc8548ad295af226714de6fabb830492aa",
+      "delta": "0f0fd7ab7309b529311b86b9b38aa45c89fdd7907c549cede2b4ecadfa565bbb",
+      "meter": "6baf1d0909f00e79c69f4a665a108ee80d3dfaabd71055e354db1c89e7460d7f",
+      "requests": 32,
+      "delivered": true,
+      "target_changed": false,
+      "before_edit": [],
+      "edit_steps": [
+        16,
+        17,
+        18,
+        21,
+        23,
+        27
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": false,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "baseline"
+      ],
+      "result": "b2a8fa7239ac72e948ac552728c0f5f99a2c8121d5b3bc1915fa441746159292",
+      "delta": "14d9d58eb786c1b47acbce6550fe919b11901b622a772b64cf27fd44ac20d71a",
+      "meter": "7d85bda1beddd36a44192cf3b9bffbaa99a87d90f342f14b20d24f7839794e98",
+      "requests": 9,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 1,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 2,
+          "tool": "file_read",
+          "path_literal": false,
+          "source_literal": true
+        },
+        {
+          "request": 4,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        6
+      ],
+      "failed_at": [
+        3
+      ],
+      "passed_after_last_at": [
+        7
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        3,
+        "pi"
+      ],
+      "result": "e2c904632f9ad3601d311a38509e06295250a671786cbf0bfc299b18c2bf99ab",
+      "delta": "14d9d58eb786c1b47acbce6550fe919b11901b622a772b64cf27fd44ac20d71a",
+      "meter": "ab2a192f4031b02d919cc88ec6fe4898c7b3bc44e72cef233190ef3a1878e839",
+      "requests": 9,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 1,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 2,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 3,
+          "tool": "read",
+          "path_literal": false,
+          "source_literal": true
+        },
+        {
+          "request": 3,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 4,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        7
+      ],
+      "failed_at": [
+        6
+      ],
+      "passed_after_last_at": [
+        8
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "opencode"
+      ],
+      "result": "2e231d68a6d788a08b6e9f4be984f18da38362b4292160bbc0a78388a0bc98f9",
+      "delta": "14d9d58eb786c1b47acbce6550fe919b11901b622a772b64cf27fd44ac20d71a",
+      "meter": "16abe4131201c999970e6d5605a9c4b5e8f811d442f94701049144bdf4271b9d",
+      "requests": 17,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 5,
+          "tool": "grep",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 6,
+          "tool": "glob",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 6,
+          "tool": "read",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 7,
+          "tool": "grep",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 12,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        14
+      ],
+      "failed_at": [
+        12
+      ],
+      "passed_after_last_at": [
+        15
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "baseline"
+      ],
+      "result": "9a8745bf91d562151e068de761950049b3d42a9bd075d39cf0afe2d28861951c",
+      "delta": "6470ad00a500d55159cb19b868c869c2f9d0d8b76fcaa0fbeafaaecad5e4a083",
+      "meter": "9af8b0770f814a07fc770b47a0ca23258ec34a3d305b2be2cd14fd7ad180335e",
+      "requests": 11,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 1,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 2,
+          "tool": "file_read",
+          "path_literal": false,
+          "source_literal": true
+        },
+        {
+          "request": 2,
+          "tool": "exec_command",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 3,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 3,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 6,
+          "tool": "exec_command",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        7
+      ],
+      "failed_at": [
+        6
+      ],
+      "passed_after_last_at": [
+        8,
+        9
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "pi"
+      ],
+      "result": "c704c23991b6036edd61dc770839306608b7975fee32b552310e09de6a1aae02",
+      "delta": "d4472d09e07baad1a2278db19917ba7cd62d1ca95da7a74975e991a781b197cf",
+      "meter": "a3b73ed83ff18f2726e2c5ab1032884dfb531d9e5f18e2c6b954eb29442cea80",
+      "requests": 32,
+      "delivered": false,
+      "target_changed": false,
+      "before_edit": [
+        {
+          "request": 1,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 12,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        27,
+        28,
+        32
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false
+    },
+    {
+      "order": [
+        "D09",
+        4,
+        "orch"
+      ],
+      "result": "544d26ae687d83c07ca27d5014eb19afe407155565e775a5a5c151dca8490ed6",
+      "delta": "524fccc673550055fc183f991b9d87b0df1cadf08788f6943d9ad0ac040ed2d9",
+      "meter": "89342c268d768e20809ee353a81367ff1f0103dad3cc31de9b1b6cc3a7645e23",
+      "requests": 10,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 2,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 3,
+          "tool": "file_read",
+          "path_literal": false,
+          "source_literal": true
+        },
+        {
+          "request": 4,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 4,
+          "tool": "exec_command",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        6,
+        7
+      ],
+      "failed_at": [
+        4
+      ],
+      "passed_after_last_at": [
+        8
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "baseline"
+      ],
+      "result": "2a4dc0a48b40a2a42c580dcc1337997df2a3b0d387d17a8f37ff11b45f2fa9bb",
+      "delta": "7c0b46950c94bbd309b672c0fea2311a39f7fba6ce87f967db79115d775b9797",
+      "meter": "e7cd747ba1ce196c1687ffefb9fc9315ea3c6203cb8aa34771145519c924c606",
+      "requests": 10,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 1,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 2,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 3,
+          "tool": "file_read",
+          "path_literal": false,
+          "source_literal": true
+        },
+        {
+          "request": 3,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 4,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 4,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        7
+      ],
+      "failed_at": [
+        6
+      ],
+      "passed_after_last_at": [
+        8
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "pi"
+      ],
+      "result": "e4be81b9493ea38adefaec16741e426a70ee34a95e59428c984d316ddf8fef46",
+      "delta": "f03f5a1337d8bc6d03f1d9603f4b1354e29b2b3a022889e5244e5e13d1962c60",
+      "meter": "07c079cf517d5aa3b08ff88d584256b64047070da2ce296ba367f0f61ee742d6",
+      "requests": 32,
+      "delivered": false,
+      "target_changed": false,
+      "before_edit": [
+        {
+          "request": 1,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 2,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        24,
+        25,
+        26,
+        27,
+        29,
+        30,
+        31
+      ],
+      "failed_at": [],
+      "passed_after_last_at": [],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": false,
+      "failure_between_edits": false,
+      "pass_after_last_edit": false
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "orch"
+      ],
+      "result": "a84949367465b40a1394530a77d13c3eac5fb8b5fe25aeb10d01b10e9f6e4c13",
+      "delta": "e03f40657e657a30ec38b93c197cf15d51aa0d717e1842ebaf5e05f2df247ccb",
+      "meter": "7e1255878af4c30c186b0fa27a36891c97ad20e653163ea923e6cd83b4a9af34",
+      "requests": 8,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 1,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 2,
+          "tool": "file_read",
+          "path_literal": false,
+          "source_literal": true
+        },
+        {
+          "request": 2,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 3,
+          "tool": "exec_command",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 4,
+          "tool": "text_search",
+          "path_literal": true,
+          "source_literal": true
+        }
+      ],
+      "edit_steps": [
+        5
+      ],
+      "failed_at": [
+        3
+      ],
+      "passed_after_last_at": [
+        6
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    {
+      "order": [
+        "D09",
+        5,
+        "opencode"
+      ],
+      "result": "0f38fc7f56cf5e82f4c9226a737f385c080915df75acbbf2aba6c0a4fe977583",
+      "delta": "cc0fd4d80e9b19083069c3a324e007af1ae9f1117a0f14f3865fe8eca937fa99",
+      "meter": "ee446bfb8c4f6a3d5305ec6de923c767edad91bf2df631ea6541dd38d57b423f",
+      "requests": 14,
+      "delivered": true,
+      "target_changed": true,
+      "before_edit": [
+        {
+          "request": 4,
+          "tool": "grep",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 5,
+          "tool": "read",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 7,
+          "tool": "bash",
+          "path_literal": true,
+          "source_literal": false
+        },
+        {
+          "request": 9,
+          "tool": "grep",
+          "path_literal": true,
+          "source_literal": true
+        },
+        {
+          "request": 9,
+          "tool": "grep",
+          "path_literal": true,
+          "source_literal": false
+        }
+      ],
+      "edit_steps": [
+        10
+      ],
+      "failed_at": [
+        7
+      ],
+      "passed_after_last_at": [
+        12
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    }
+  ]
+}
