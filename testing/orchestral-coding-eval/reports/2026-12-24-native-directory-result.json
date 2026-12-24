@@ -1,0 +1,166 @@
+{
+  "scope": "Single-step directory choices only. No actions executed. Reconciled native input templates, issued requests, usage and decision labels. Raw arguments were not retained, so wrong-directory labels cannot distinguish the selected paths.",
+  "plan": "da4cdab33afadb9fe1d504d5cb3f02fc45fd3eb41e82447f78372a14faaf3dca",
+  "report": "004b970de604bb847c9cd769afb3f174a6a7936af40ae4ea706ed1ae84d0c882",
+  "ledger": "ceef3ce5b770aacf82cf43d4faa21eaa38ae7479d2dc1ac8b491cc585b1fcd94",
+  "usd": 0.006741285,
+  "decisions": 100,
+  "counts": {
+    "control": {
+      "explicit": 38,
+      "output": 4027,
+      "input": 99515,
+      "cache": 96146,
+      "reasoning": 1416,
+      "wrong_directory": 5,
+      "omitted": 6,
+      "no_single_command": 1
+    },
+    "guidance": {
+      "explicit": 35,
+      "output": 3423,
+      "input": 100640,
+      "cache": 95120,
+      "reasoning": 935,
+      "wrong_directory": 5,
+      "omitted": 10
+    }
+  },
+  "gates": {
+    "cases": {
+      "changes": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          1,
+          0
+        ],
+        "met": true
+      },
+      "check": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      },
+      "files": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      },
+      "suite": {
+        "correct": [
+          0,
+          0
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      },
+      "subdir": {
+        "correct": [
+          4,
+          5
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      },
+      "secondary": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      },
+      "status": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          4,
+          5
+        ],
+        "met": true
+      },
+      "build": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          1,
+          5
+        ],
+        "met": true
+      },
+      "sibling": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      },
+      "exact": {
+        "correct": [
+          5,
+          5
+        ],
+        "omitted": [
+          0,
+          0
+        ],
+        "met": true
+      }
+    },
+    "previous_directory_omissions": [
+      1,
+      0
+    ],
+    "output_tokens_after_history": {
+      "control": 1806.0,
+      "guidance": 1639.0,
+      "ratio": 0.907530454042082,
+      "interval": [
+        0.7361359570661896,
+        1.186046511627907
+      ]
+    },
+    "all_estimated_usd": {
+      "control": 0.003392335,
+      "guidance": 0.00334895,
+      "ratio": 0.9872108739260715,
+      "interval": [
+        0.8432270069977897,
+        1.1856852149980608
+      ]
+    },
+    "met": false
+  }
+}
