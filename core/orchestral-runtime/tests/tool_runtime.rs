@@ -1313,7 +1313,7 @@ async fn one_thousand_guarded_shell_wait_cancellations_reap_processes_with_subse
         )
         .unwrap();
     let script = format!(
-        "printf '%s' \"$$\" > '{}'; printf x >> '{}'; while :; do :; done",
+        "printf '%s' \"$$\" > '{}'; printf x >> '{}'; while (( SECONDS < 60 )); do :; done",
         pid_file.display(),
         marker.display()
     );
@@ -1369,7 +1369,11 @@ async fn one_thousand_guarded_shell_wait_cancellations_reap_processes_with_subse
                 {
                     break;
                 }
-                tokio::task::yield_now().await;
+                assert!(
+                    !task.is_finished(),
+                    "Shell ended before the marker at {index}"
+                );
+                tokio::time::sleep(Duration::from_millis(1)).await;
             }
         })
         .await
@@ -1404,6 +1408,95 @@ async fn one_thousand_guarded_shell_wait_cancellations_reap_processes_with_subse
     );
 
     std::fs::remove_dir_all(workspace).unwrap();
+}
+
+#[cfg(target_os = "macos")]
+#[tokio::test]
+async fn aborting_guarded_shell_invocation_stops_descendants_holding_pipes() {
+    for leader in ["exit 0", "wait"] {
+        let dir = std::env::temp_dir().join(format!("orch-shell-abort-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&dir).unwrap();
+        let dir = std::fs::canonicalize(dir).unwrap();
+        let pid_file = dir.join("holder");
+        let executable = std::fs::canonicalize("/bin/bash")
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
+        let (mut bounds, _) = strict_shell_security_bounds(&dir);
+        bounds.process = interactive_process(BTreeSet::from([executable.clone()]));
+        bounds.max_timeout_ms = Some(30_000);
+        let runtime = runtime(bounds.clone());
+        runtime
+            .register(
+                guarded_shell_descriptor(ToolRestriction {
+                    bounds: bounds.clone(),
+                }),
+                Arc::new(GuardedShellExecutor::default()),
+            )
+            .unwrap();
+        // The child exits on its own even if the tested cleanup is broken.
+        let script = format!(
+            "(trap '' HUP; while (( SECONDS < 5 )); do :; done) & printf '%s' \"$!\" > '{}'; {leader}",
+            pid_file.display()
+        );
+        let invocation = ToolInvocation {
+            run_id: RunId::new("abort-shell-run"),
+            call_id: ToolCallId::new("abort-shell-call"),
+            tool_id: ToolId::new("orchestral/shell_exec/v1"),
+            arguments: json!({"command": executable, "args":["--noprofile","--norc","-c",script]}),
+        };
+        let grant = RunToolGrant { bounds };
+        let GuardedToolResult::ApprovalRequired { binding, .. } = runtime
+            .invoke(
+                invocation.clone(),
+                grant.clone(),
+                None,
+                CancellationToken::new(),
+            )
+            .await
+        else {
+            panic!("expected exact approval")
+        };
+        let approval = HostApprovalIssuer::new(SIGNING_KEY)
+            .unwrap()
+            .issue(binding, i64::MAX)
+            .unwrap();
+        let task = tokio::spawn(async move {
+            runtime
+                .invoke(invocation, grant, Some(approval), CancellationToken::new())
+                .await
+        });
+        let pid = tokio::time::timeout(Duration::from_secs(5), async {
+            loop {
+                if let Some(pid) = std::fs::read_to_string(&pid_file)
+                    .ok()
+                    .and_then(|s| s.parse::<i32>().ok())
+                {
+                    break pid;
+                }
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await
+        .unwrap();
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        // SAFETY: signal 0 checks existence without sending a signal.
+        assert!(pid > 0 && unsafe { libc::kill(pid, 0) } == 0);
+        task.abort();
+        assert!(task.await.unwrap_err().is_cancelled());
+        let stopped = tokio::time::timeout(Duration::from_secs(1), async {
+            // SAFETY: signal 0 only checks whether the child still exists.
+            while unsafe { libc::kill(pid, 0) } == 0 {
+                tokio::time::sleep(Duration::from_millis(5)).await;
+            }
+        })
+        .await;
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(
+            stopped.is_ok(),
+            "pipe holder survived abort with leader command {leader}"
+        );
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -1457,7 +1550,7 @@ async fn one_thousand_guarded_shell_read_cancellations_reap_pipe_holders_with_su
         )
         .unwrap();
     let script = format!(
-        "(trap '' HUP; while :; do :; done) & child=$!; printf '%s' \"$child\" > '{}'; printf x >> '{}'; exit 0",
+        "(trap '' HUP; while (( SECONDS < 60 )); do :; done) & child=$!; printf '%s' \"$child\" > '{}'; printf x >> '{}'; exit 0",
         pid_file.display(),
         marker.display()
     );
@@ -1513,7 +1606,11 @@ async fn one_thousand_guarded_shell_read_cancellations_reap_pipe_holders_with_su
                 {
                     break;
                 }
-                tokio::task::yield_now().await;
+                assert!(
+                    !task.is_finished(),
+                    "Shell ended before the marker at {index}"
+                );
+                tokio::time::sleep(Duration::from_millis(1)).await;
             }
         })
         .await
