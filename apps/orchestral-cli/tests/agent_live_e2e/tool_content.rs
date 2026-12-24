@@ -517,3 +517,45 @@ fn committed_output(effect: &ToolEffectProjection) -> &Value {
         _ => panic!("expected a committed inline effect: {effect:?}"),
     }
 }
+
+#[test]
+fn repeated_empty_suites_are_compact_only_in_the_model_view() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("empty-suites");
+    let passed = "test module::named ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s\n\n";
+    let suite = |n| {
+        format!("\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; {n} filtered out; finished in 0.00s\n\n")
+    };
+    let original = format!("{passed}{}{}{}", suite(13), suite(17), suite(5));
+    fs::write(workspace.path("checks.log"), &original).unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            openai_tool_response("inspect", "exec_command", json!({"cmd":"cat checks.log"}))
+        }),
+        Box::new(|_| openai_text_response("Observed.")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "checks", "Inspect checks.log", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    let requests = server.join().unwrap();
+    assert!(output.status.success(), "{}", output.stderr_text());
+    let messages = rendered_tool_messages(&requests[1]);
+    let view = &messages[0].1["result"];
+    assert_eq!(view["stdout"], format!("{passed}{}", suite(13)));
+    assert_eq!(
+        view["stdout_suffix"]["repeat_last_empty_suite_with_filtered_out"],
+        json!([17, 5])
+    );
+    assert!(view.get("test_notice").is_none());
+    let effects = effect_journals(&workspace);
+    assert_eq!(effects.len(), 1);
+    let records = &effects[0];
+    let projection = replay_tool_effect(&records[0].key, records)
+        .unwrap()
+        .unwrap();
+    let canonical = committed_output(&projection);
+    assert_eq!(canonical["stdout"], original);
+    assert!(canonical.get("stdout_suffix").is_none());
+}

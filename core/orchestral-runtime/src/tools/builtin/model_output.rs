@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 10,
+        "exec" => 11,
         "text-search" => 9,
         "file-read" => 4,
         "mutation" | "patch-with-parents" => 2,
@@ -455,6 +455,40 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
     Some(summary)
 }
 
+// Factor only an exact trailing run of empty libtest suites. Keep the first
+// one verbatim. The remaining reports differ only by their filtered counts.
+// This is a reversible model view, never evidence that a check ran.
+fn empty_suite_suffix(stdout: &str) -> Option<(&str, Vec<u32>)> {
+    const START: &str =
+        "\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; ";
+    const END: &str = " filtered out; finished in 0.00s\n\n";
+    let mut remaining = stdout;
+    let mut visible = stdout;
+    let mut counts = Vec::new();
+    while let Some(head) = remaining.strip_suffix(END) {
+        let digits = head.bytes().rev().take_while(u8::is_ascii_digit).count();
+        if !(1..=10).contains(&digits) || counts.len() == 4096 {
+            return None;
+        }
+        let (prefix, number) = head.split_at(head.len() - digits);
+        let Some(prefix) = prefix.strip_suffix(START) else {
+            break;
+        };
+        if number.len() > 1 && number.starts_with('0') {
+            return None;
+        }
+        counts.push(number.parse().ok()?);
+        visible = remaining;
+        remaining = prefix;
+    }
+    if counts.len() < 3 {
+        return None;
+    }
+    counts.pop();
+    counts.reverse();
+    Some((visible, counts))
+}
+
 pub(super) fn exec(output: &Value) -> Value {
     if !valid_exec(output) || output.get("exit_code").is_some_and(|code| code != 0) {
         return output.clone();
@@ -464,6 +498,18 @@ pub(super) fn exec(output: &Value) -> Value {
         output,
         &["stdout", "stderr", "exit_code", "stdout_continued"],
     );
+    if output["exit_code"] == 0
+        && output["truncated"] == false
+        && output["stdout_continued"] != true
+    {
+        if let Some((prefix, counts)) = empty_suite_suffix(output["stdout"].as_str().unwrap()) {
+            view.insert("stdout".to_owned(), json!(prefix));
+            view.insert(
+                "stdout_suffix".to_owned(),
+                json!({"repeat_last_empty_suite_with_filtered_out": counts}),
+            );
+        }
+    }
     if alive {
         view.insert("next".to_owned(), wait_hint(output).into());
         view.extend(select(output, &["output_wait_ms"]));

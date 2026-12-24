@@ -181,7 +181,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v10"
+        "orchestral.builtin-exec-model-output/v11"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -265,6 +265,79 @@ fn completed_command(stdout: &str) -> Value {
         "alive": false, "wall_time_seconds": 0.25, "truncated": false,
         "dropped_bytes": 0, "sandbox_backend": "existing_session",
     })
+}
+
+fn empty_suite(filtered: &str) -> String {
+    format!("\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; {filtered} filtered out; finished in 0.00s\n\n")
+}
+
+#[test]
+fn empty_suite_suffix_preserves_real_checks_and_ordered_filter_counts() {
+    let passed = "test local::check ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s\n\n";
+    let suffix = ["9", "1", "0", "1"].map(empty_suite).concat();
+    for prefix in ["", passed, "warning: 字符\n"] {
+        let mut output = completed_command(&format!("{prefix}{suffix}"));
+        output["stderr"] = json!("warning: untouched\n");
+        let view = exec(&output);
+        assert_eq!(view["stdout"], format!("{prefix}{}", empty_suite("9")));
+        assert_eq!(
+            view["stdout_suffix"]["repeat_last_empty_suite_with_filtered_out"],
+            json!([1, 0, 1])
+        );
+        assert_eq!(view["stderr"], output["stderr"]);
+        assert_eq!(view["exit_code"], 0);
+        assert_eq!(view.get("test_notice").is_some(), prefix != passed);
+        assert_eq!(output["stdout"], format!("{prefix}{suffix}"));
+    }
+}
+
+#[test]
+fn empty_suite_suffix_requires_complete_exact_adjacent_reports() {
+    let empty = empty_suite("11");
+    let tail = empty.repeat(3);
+    for stdout in [
+        empty.repeat(2),
+        format!("{tail}\n"),
+        format!("{tail}a warning"),
+        format!("{empty}a warning\n{empty}{empty}"),
+        tail.replace("0.00s", "0.01s"),
+        tail.replace("0 ignored", "1 ignored"),
+        tail.replace("11 filtered", "01 filtered"),
+        tail.replace("11 filtered", "+1 filtered"),
+        tail.replace("11 filtered", "4294967296 filtered"),
+        tail.replace('\n', "\r\n"),
+    ] {
+        assert_eq!(exec(&completed_command(&stdout))["stdout"], stdout);
+    }
+    for extra in [
+        json!({"exit_code": 1}),
+        json!({"stdout_continued": true}),
+        json!({"truncated": true,"dropped_bytes": 2}),
+        json!({"unknown": 42}),
+        json!({"alive":true,"session_id": 5}),
+    ] {
+        let mut output = completed_command(&tail);
+        if extra.get("alive").is_some() {
+            output.as_object_mut().unwrap().remove("exit_code");
+        }
+        output
+            .as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        assert_eq!(exec(&output)["stdout"], tail);
+    }
+}
+
+#[test]
+#[ignore = "offline replay of completed command observations"]
+fn replay_completed_commands() {
+    let dir = std::path::PathBuf::from(std::env::var_os("ORCH_EVAL_COMPLETED_DIR").unwrap());
+    let input = std::fs::read(dir.join("input.json")).unwrap();
+    let commands: Vec<Value> = serde_json::from_slice(&input).unwrap();
+    assert!(!commands.is_empty());
+    let output = std::fs::File::create_new(dir.join("output.json")).unwrap();
+    let views: Vec<Value> = commands.iter().map(exec).collect();
+    serde_json::to_writer(std::io::BufWriter::new(output), &views).unwrap();
 }
 
 #[test]
