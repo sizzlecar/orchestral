@@ -4,11 +4,15 @@ import argparse
 import copy
 import hashlib
 import json
+import signal
 from pathlib import Path
 
 import cli_directory as cases
 import poll_choice as probe
 from exercises import save, sha
+from expectation_audit import check_study
+from meter import digest, route, user_text
+from observed_audit import unique
 from tool_footprint import capture
 
 
@@ -17,10 +21,21 @@ def directory(body):
     return command["parameters"]["properties"]["workdir"]
 
 
-def compare(before, after):
+def compare(before, after, *, relative=False):
     if before[True] != after[True]:
         raise ValueError("changed multiple-workspace input")
     candidate = copy.deepcopy(after[False])
+    if relative:
+        system = candidate["input"][0]
+        content = system["content"]
+        if content.count("<cwd>.</cwd>") != 1 or content.count('"primary":"."') != 1:
+            raise ValueError("missing relative single workspace")
+        system["content"] = content.replace(
+            "<cwd>.</cwd>", "<cwd>/workspace</cwd>"
+        ).replace('"primary":"."', '"primary":"/workspace"')
+        if before[False] != candidate:
+            raise ValueError("unexpected intervention")
+        return
     field = directory(candidate)
     if field.pop("default", None) != "." or not field.pop("description", None):
         raise ValueError("missing single-workspace directory default or description")
@@ -28,7 +43,7 @@ def compare(before, after):
         raise ValueError("unexpected intervention")
 
 
-def requests(configs, config):
+def requests(configs, config, *, relative=False):
     templates = {
         arm: {
             multiple: capture(path, config, "orch", additional=multiple)
@@ -36,7 +51,7 @@ def requests(configs, config):
         }
         for arm, path in configs.items()
     }
-    compare(*templates.values())
+    compare(*templates.values(), relative=relative)
     prompts = {}
     for case in cases.CASES:
         for arm in cases.ARMS:
@@ -48,8 +63,13 @@ def requests(configs, config):
                 .replace('"/workspace"', json.dumps(cases.ROOT))
                 .replace('"/additional"', json.dumps(cases.history.OTHER))
             )
+            root = (
+                "."
+                if relative and arm == "guidance" and case[-1] != cases.history.OTHER
+                else cases.ROOT
+            )
             if (
-                f"<cwd>{cases.ROOT}</cwd>" not in actual
+                f"<cwd>{root}</cwd>" not in actual
                 or "</workspace_roots>" not in actual
                 or native["model"] != probe.MODEL
             ):
@@ -96,16 +116,20 @@ def classify(data, case):
     return result
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--candidate", type=Path, required=True)
-    args = probe.arguments(ap)
+def design(args):
     configs = dict(zip(cases.ARMS, (args.settings, args.candidate), strict=True))
-    prompts = requests(configs, args.config)
+    prompts = requests(configs, args.config, relative=args.relative)
+    ports = [json.loads(p.read_text()).get("connect_port") for p in configs.values()]
+    if route(ports[0]) != route(ports[1]) or ports[0] != ports[1]:
+        raise ValueError("use a common provider route")
     sources = (*cases.SOURCES, "tool_footprint", "native_directory")
     plan = {
+        "wall_seconds": 1800,
         "scope": "Development only. Fixed command proposals with actual single- and multiple-workspace CLI tools. No tool dispatch, task credit or speed claims.",
-        "change": directory(prompts["status", "guidance"]),
+        "change": "Single root represented as . in cwd and primary. No change to tools or multiple roots."
+        if args.relative
+        else directory(prompts["status", "guidance"]),
+        "route": route(ports[0]),
         "primary": "Keep the earlier four history cases and gates. Require >=16/20 omissions, gain >=4 and output ratio <=0.90.",
         "guards": "No lower pair correctness per case. >=4/5 omitted on each fresh launch. 5/5 for each subdirectory, second workspace and explicit path. Total estimated cost ratio <=1. Reject extraneous launch modes. Passing only qualifies for whole-task testing.",
         "paired_by_case": {
@@ -130,14 +154,79 @@ def main():
             n + ".py": sha(Path(__file__).with_name(n + ".py")) for n in sources
         },
     }
+    return plan, prompts, ports[0]
+
+
+def audit(args, root, registered):
+    plan, prompts, _ = design(args)
+    if plan != json.loads(registered.read_text()) or plan != json.loads(
+        (root / "plan.json").read_text()
+    ):
+        raise ValueError("different registration")
+    elapsed = (root / "report.json").stat().st_mtime - (
+        root / "plan.json"
+    ).stat().st_mtime
+    if not 0 < elapsed <= plan["wall_seconds"]:
+        raise ValueError("expired study")
+    evidence = {}
+
+    def verify(folder, trial, row):
+        item = folder / "proposal.json"
+        proposal = json.loads(item.read_text(), object_pairs_hook=unique)
+        body = prompts[trial["case"], trial["arm"]]
+        if (
+            row.get("route") != plan["route"]
+            or row["index"] != 1
+            or row["streamed"]
+            or row["requested_model"] != plan["model"]
+            or row["request_bytes"] != len(probe.wire(body))
+            or row["user_digests"] != [digest(s) for s in user_text(body)]
+            or proposal["id"] != row["response_id"]
+            or proposal["status"] != row["status"]
+            or [c["name"] for c in proposal["output"]] != row["calls"]
+            or any(c["type"] != "function_call" for c in proposal["output"])
+            or classify(proposal, cases.BY_NAME[trial["case"]])
+            != (trial["choice"], trial["argument_bytes"])
+        ):
+            raise ValueError("different invocation")
+        evidence[folder.name] = sha(item)
+
+    return {
+        "registration": sha(registered),
+        "scope": plan["scope"],
+        "report": sha(root / "report.json"),
+        "result": check_study(root, registered, cases.gates, verify),
+        "proposals": evidence,
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--candidate", type=Path, required=True)
+    ap.add_argument("--relative", action="store_true")
+    args = probe.arguments(ap)
+    plan, prompts, port = design(args)
     order = iter(plan["order"])
-    probe.execute(
-        args,
-        plan,
-        prompts,
-        lambda data: classify(data, cases.BY_NAME[next(order)[0]]),
-        "argument_bytes",
-    )
+
+    def decide(data):
+        name, rep, arm = next(order)
+        proposal = {
+            "id": data["id"],
+            "status": data["status"],
+            "output": [
+                {k: c.get(k) for k in ("type", "name", "arguments")}
+                for c in data["output"]
+                if c.get("type") == "function_call"
+            ],
+        }
+        save(args.output / f"{name}-{rep}-{arm}" / "proposal.json", proposal)
+        return classify(proposal, cases.BY_NAME[name])
+
+    signal.alarm(plan["wall_seconds"])
+    try:
+        probe.execute(args, plan, prompts, decide, "argument_bytes", connect_port=port)
+    finally:
+        signal.alarm(0)
     if args.live:
         save(
             args.output / "gates.json",

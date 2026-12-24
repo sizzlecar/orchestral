@@ -1,0 +1,45 @@
+diff --git a/apps/orchestral-cli/src/agent.rs b/apps/orchestral-cli/src/agent.rs
+index 0ed16e2..92a6816 100644
+--- a/apps/orchestral-cli/src/agent.rs
++++ b/apps/orchestral-cli/src/agent.rs
+@@ -412,14 +412,21 @@ async fn build_agent_host_with_journals(
+         );
+         agent_config.system_prompt.push_str(system_prompt.trim());
+     }
++    // Relative paths and omitted workdirs always start at the single root.
++    // Additional roots require the exact Host selectors to disambiguate them.
++    let model_root = if workspaces.additional.is_empty() {
++        std::path::Path::new(".")
++    } else {
++        workspaces.primary.as_path()
++    };
+     let workspace_context = serde_json::json!({
+-        "primary": workspaces.primary,
++        "primary": model_root,
+         "additional": workspaces.additional,
+         "os": std::env::consts::OS,
+     });
+     agent_config.system_prompt.push_str(&format!(
+         "\n\n<environment_context>\n  <cwd>{}</cwd>\n  <workspace_roots>{}</workspace_roots>\n</environment_context>",
+-        workspaces.primary.display(),
++        model_root.display(),
+         workspace_context
+     ));
+     let base_journal_root = std::path::PathBuf::from(&config.journal.root_dir);
+diff --git a/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs b/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs
+index 08e560d..6524147 100644
+--- a/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs
++++ b/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs
+@@ -132,6 +132,12 @@ fn omitted_command_directory_does_not_inherit_the_previous_launch() {
+         };
+         let (endpoint, server) = spawn_fixture_http_server(vec![
+             Box::new(move |request| {
++                let system = request.body["messages"][0]["content"].as_str().unwrap();
++                assert!(system.contains("<environment_context>"));
++                assert_eq!(system.contains("<cwd>.</cwd>"), !additional);
++                assert_eq!(system.contains(r#""primary":".""#), !additional);
++                assert_eq!(system.contains("z-command-directory"), additional);
++                assert_eq!(system.contains("a-command-secondary"), additional);
+                 let exec = request.body["tools"]
+                     .as_array()
+                     .unwrap()

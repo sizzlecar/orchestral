@@ -12,7 +12,7 @@ import threading
 from pathlib import Path
 
 from exercises import save, sha
-from meter import Meter
+from meter import Meter, check_upstream, route
 from native import client, environment, provider_key
 from native_evidence import ledger_check
 from peer_replay import reply
@@ -224,7 +224,7 @@ def classify(data, *, session_id=3):
     return ("long" if ms >= 30000 else "short"), ms
 
 
-def run(dest, ledger, body, decision=classify):
+def run(dest, ledger, body, decision=classify, *, connect_port=None):
     dest.mkdir()
     with Meter(
         0,
@@ -235,6 +235,7 @@ def run(dest, ledger, body, decision=classify):
         CAP,
         (1, OUTPUT),
         [next(m["content"] for m in body["input"] if m.get("role") == "user")],
+        connect_port=connect_port,
     ) as meter:
         thread = threading.Thread(
             target=meter.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True
@@ -303,18 +304,25 @@ def main():
     execute(args, plan, prompts, classify, "ms")
 
 
-def execute(args, plan, prompts, decision, detail_field):
+def execute(args, plan, prompts, decision, detail_field, *, connect_port=None):
     save(args.output / "plan.json", plan)
     if not args.live:
         return
     if plan != json.loads(args.live.read_text()):
         raise ValueError("changed preregistered plan")
+    if plan.get("route", "direct") != route(connect_port):
+        raise ValueError("changed route")
+    check_upstream(connect_port)
     rows = []
     trials = []
     ledger = args.output / "ledger.jsonl"
     for name, rep, arm in plan["order"]:
         row, (label, detail) = run(
-            args.output / f"{name}-{rep}-{arm}", ledger, prompts[name, arm], decision
+            args.output / f"{name}-{rep}-{arm}",
+            ledger,
+            prompts[name, arm],
+            decision,
+            connect_port=connect_port,
         )
         rows.append(row)
         for key in ("provider_request_id", "response_id", "id"):

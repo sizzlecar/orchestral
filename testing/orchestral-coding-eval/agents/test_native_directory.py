@@ -43,6 +43,23 @@ def sample(client, config, agent, *, additional):
 
 
 class NativeDirectoryTests(unittest.TestCase):
+    def test_relative_experiment_changes_only_the_single_workspace_location(self):
+        before = {
+            multi: sample("control", None, "orch", additional=multi)
+            for multi in (True, False)
+        }
+        after = copy.deepcopy(before)
+        system = after[False]["input"][0]
+        system["content"] = (
+            system["content"]
+            .replace(">/workspace<", ">.<")
+            .replace('"/workspace"', '"."')
+        )
+        subject.compare(before, after, relative=True)
+        subject.directory(after[False])["description"] = "unrelated change"
+        with self.assertRaises(ValueError):
+            subject.compare(before, after, relative=True)
+
     def test_preserve_all_existing_cases_with_current_schema(self):
         old_tools = [
             {
