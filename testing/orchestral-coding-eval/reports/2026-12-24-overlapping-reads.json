@@ -1,0 +1,65 @@
+{
+  "scope": "Local session replay only. One count per committed file read. Net JSON bytes for range, prefix and two-range references only, excluding unchanged full-file references. No model token, cost, latency or task claims.",
+  "baseline": "3a0c0a5",
+  "revision": "28d9de5ec820beec518b1d75aa00ed0c168556fe",
+  "test": "session_context::repeated_reads::tests::measure_visible_read_ranges",
+  "files": {
+    "repeated_reads.rs": "0fbe6d90eef2a4eee04885e515fe20d8ac1b6c62759c00cec478e9c2a331ade0",
+    "repeated_reads/tests.rs": "01b6b6e9e8733536daede97dbc9583d1bf928acac6769fce1dfda162745ab040"
+  },
+  "repeats": 2,
+  "panels": {
+    "A2": {
+      "panel": "43cce3f28be9075eacb140880ee324094eb8ac9ac5850835d15cd7e3af9f28e3",
+      "ordered_journals_sha256": "5363bcc18ab0857132323e5acd12c48e6cc49c918d35fb37abbe2512dab7cb33",
+      "before": {
+        "affected": 0,
+        "content_bytes": 842452,
+        "net_json_bytes_saved": 0,
+        "pages": 148,
+        "range_references": 0,
+        "sessions": 100
+      },
+      "after": {
+        "affected": 0,
+        "content_bytes": 842452,
+        "joined_json_bytes_saved": 0,
+        "joined_references": 0,
+        "net_json_bytes_saved": 0,
+        "pages": 148,
+        "prefix_json_bytes_saved": 18732,
+        "prefix_references": 4,
+        "prefix_sessions": 3,
+        "range_references": 0,
+        "sessions": 100
+      },
+      "additional_json_bytes_saved": 18732
+    },
+    "D": {
+      "panel": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+      "ordered_journals_sha256": "7872f004b5beed4036342dac240a83820f6437ad908939a8226bb6f1c06a788d",
+      "before": {
+        "affected": 21,
+        "content_bytes": 3664808,
+        "net_json_bytes_saved": 178913,
+        "pages": 824,
+        "range_references": 52,
+        "sessions": 100
+      },
+      "after": {
+        "affected": 21,
+        "content_bytes": 3664808,
+        "joined_json_bytes_saved": 5518,
+        "joined_references": 1,
+        "net_json_bytes_saved": 173356,
+        "pages": 824,
+        "prefix_json_bytes_saved": 45409,
+        "prefix_references": 14,
+        "prefix_sessions": 9,
+        "range_references": 51,
+        "sessions": 100
+      },
+      "additional_json_bytes_saved": 45370
+    }
+  }
+}
