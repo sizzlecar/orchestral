@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from a_campaign import HERE, REPEATS, SUITE, rotation, sha
+from a_campaign import HERE, REPEATS, SUITE, SUITES, rotation, sha
 from exercise_stage import reconcile
 from native import native_steps
 from score import calls_in_order, check_turn, stop_receipt, turn_delivered, turn_paths
@@ -155,7 +155,15 @@ def collect_triplet(root, registered, ledger):
     return _collect(root, registered, ledger, 1)
 
 
-def _collect(root, registered, ledger, repetitions):
+def _collect(root, registered, ledger, repetitions, *, catalog=None):
+    # Only an explicitly pinned development catalog may replace the embedded
+    # suite, for joining separately registered rotations in one analysis.
+    if catalog is None:
+        catalog, suite = HERE.parent / "tasks.json", SUITE
+    else:
+        suite = SUITES.get(sha(catalog))
+        if not suite:
+            raise ValueError("unknown development catalog")
     plan = read(registered)
     jobs = root / "jobs"
     arms = list(plan["clients"])
@@ -167,14 +175,14 @@ def _collect(root, registered, ledger, repetitions):
     if (
         plan != read(root / "plan.json")
         or (aligned and plan["native_step_limits"] != hints)
-        or plan["suite"] != SUITE
+        or plan["suite"] != suite
         or plan["order"]
         != [row for row in rotation(plan["tasks"], arms) if row[1] <= repetitions]
-        or plan["catalog"] != sha(HERE.parent / "tasks.json")
+        or plan["catalog"] != sha(catalog)
         or plan["limits"] != [165, 12, 2048]
     ):
         raise ValueError("unexpected registered repair plan")
-    tasks = {t["id"]: t for t in read(HERE.parent / "tasks.json")["tasks"]}
+    tasks = {t["id"]: t for t in read(catalog)["tasks"]}
     score = mechanical(jobs)
     reports = {}
     for i, arm in enumerate(arms):

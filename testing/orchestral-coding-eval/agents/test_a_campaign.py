@@ -125,6 +125,42 @@ class ACampaignTest(unittest.TestCase):
             "silent-output", a_campaign.SILENT_CATALOG, silent_output=True
         )
 
+    def test_foreground_transfer_binds_original_conditions_and_fresh_tasks(self):
+        path = a_campaign.HERE.parent / "development/foreground-transfer.json"
+        self.assertEqual(sha(path), a_campaign.FOREGROUND_CATALOG)
+        tasks = json.loads(path.read_text())["tasks"]
+        prior = [
+            task
+            for catalog in [a_campaign.CATALOG, *path.parent.glob("*.json")]
+            if catalog != path
+            for task in json.loads(catalog.read_text())["tasks"]
+        ]
+        self.assertEqual(len({t["checks"][0]["package"] for t in tasks}), 5)
+        self.assertFalse({t["id"] for t in prior}.intersection(t["id"] for t in tasks))
+        self.assertTrue(
+            {m["path"] for t in prior for m in t["mutations"]}.isdisjoint(
+                m["path"] for t in tasks for m in t["mutations"]
+            )
+        )
+        with self.assertRaisesRegex(ValueError, "wrong catalog"):
+            design(self.runner, self.current, self.old, foreground_transfer=True)
+        with (
+            patch.object(a_campaign, "CATALOG", path),
+            patch.object(a_campaign, "SUITE", a_campaign.SUITES[sha(path)]),
+        ):
+            with self.assertRaisesRegex(ValueError, "match the original"):
+                design(self.runner, self.current, self.old, foreground_transfer=True)
+            with self.assertRaisesRegex(ValueError, "separate development"):
+                design(self.runner, self.current, None, foreground_transfer=True)
+            with self.assertRaisesRegex(ValueError, "separate development"):
+                design(
+                    self.runner,
+                    self.current,
+                    self.old,
+                    foreground_transfer=True,
+                    launch=True,
+                )
+
     def test_resume_uses_two_turns_in_all_four_distinct_components(self):
         self.assert_repair_controls(
             "resume-transport", a_campaign.RESUME_CATALOG, resume_transport=True

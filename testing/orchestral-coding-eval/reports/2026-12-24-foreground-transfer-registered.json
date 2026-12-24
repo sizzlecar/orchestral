@@ -1,0 +1,601 @@
+{
+  "scope": "Foreground session development transfer only. Exclude from A/B/C/D.",
+  "primary": "Estimated model cost including all failures per verified timely delivery. Require candidate/baseline <=0.90 across the two fixed panels. Also report each panel separately.",
+  "diagnostic": "Pure exit polls, requested sessions, requests, tool errors, terminal observations, verified deliveries and direct post-edit checks by task.",
+  "review": "verify actual evidence and assertions independently before task credit",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    165,
+    12,
+    2048
+  ],
+  "native_step_limits": {
+    "baseline": 12,
+    "pi": null,
+    "orch": 12,
+    "opencode": 12
+  },
+  "wall_seconds": 14400,
+  "usd_cap": 2,
+  "max_requests": 1200,
+  "turns": 100,
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "tasks": [
+    "preference-disabled-catalog",
+    "download-spreadsheet-type",
+    "duplicate-root-priority",
+    "compaction-boundary",
+    "acp-page-overrun"
+  ],
+  "suite": "bb866395b44c66e0c32bd06acb1e50076fba11f8cb4ad0f548e106358d210c01",
+  "catalog": "97a973552ab9e3b700b3fcfc03d7c512fd6aa94dec16184226bb3c900f20a11c",
+  "runner": "91d77bf8a9bd93db95d281e3fb809575370ab56d0f812edbacc42c2b7d6c8455",
+  "native": {
+    "native.py": "adbb174b2cc751c83f431334526eb2f3fcacafd4713aa819741fb571984c9865",
+    "meter.py": "03fd4f143797d3d6d5de850877495f94248dac0c63cf0a0c2b279a8549212e7d",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "driver": "6c243a3fbb22eaac83f0ba7716669220700e6048c925dcd2fafbf884b1b8e894",
+  "python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "clients": {
+    "baseline": {
+      "sha256": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "orch": {
+      "sha256": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "version": "orchestral 0.5.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "order": [
+    [
+      "preference-disabled-catalog",
+      1,
+      "baseline"
+    ],
+    [
+      "preference-disabled-catalog",
+      1,
+      "pi"
+    ],
+    [
+      "preference-disabled-catalog",
+      1,
+      "orch"
+    ],
+    [
+      "preference-disabled-catalog",
+      1,
+      "opencode"
+    ],
+    [
+      "preference-disabled-catalog",
+      2,
+      "pi"
+    ],
+    [
+      "preference-disabled-catalog",
+      2,
+      "orch"
+    ],
+    [
+      "preference-disabled-catalog",
+      2,
+      "opencode"
+    ],
+    [
+      "preference-disabled-catalog",
+      2,
+      "baseline"
+    ],
+    [
+      "preference-disabled-catalog",
+      3,
+      "orch"
+    ],
+    [
+      "preference-disabled-catalog",
+      3,
+      "opencode"
+    ],
+    [
+      "preference-disabled-catalog",
+      3,
+      "baseline"
+    ],
+    [
+      "preference-disabled-catalog",
+      3,
+      "pi"
+    ],
+    [
+      "preference-disabled-catalog",
+      4,
+      "opencode"
+    ],
+    [
+      "preference-disabled-catalog",
+      4,
+      "baseline"
+    ],
+    [
+      "preference-disabled-catalog",
+      4,
+      "pi"
+    ],
+    [
+      "preference-disabled-catalog",
+      4,
+      "orch"
+    ],
+    [
+      "preference-disabled-catalog",
+      5,
+      "baseline"
+    ],
+    [
+      "preference-disabled-catalog",
+      5,
+      "pi"
+    ],
+    [
+      "preference-disabled-catalog",
+      5,
+      "orch"
+    ],
+    [
+      "preference-disabled-catalog",
+      5,
+      "opencode"
+    ],
+    [
+      "download-spreadsheet-type",
+      1,
+      "pi"
+    ],
+    [
+      "download-spreadsheet-type",
+      1,
+      "orch"
+    ],
+    [
+      "download-spreadsheet-type",
+      1,
+      "opencode"
+    ],
+    [
+      "download-spreadsheet-type",
+      1,
+      "baseline"
+    ],
+    [
+      "download-spreadsheet-type",
+      2,
+      "orch"
+    ],
+    [
+      "download-spreadsheet-type",
+      2,
+      "opencode"
+    ],
+    [
+      "download-spreadsheet-type",
+      2,
+      "baseline"
+    ],
+    [
+      "download-spreadsheet-type",
+      2,
+      "pi"
+    ],
+    [
+      "download-spreadsheet-type",
+      3,
+      "opencode"
+    ],
+    [
+      "download-spreadsheet-type",
+      3,
+      "baseline"
+    ],
+    [
+      "download-spreadsheet-type",
+      3,
+      "pi"
+    ],
+    [
+      "download-spreadsheet-type",
+      3,
+      "orch"
+    ],
+    [
+      "download-spreadsheet-type",
+      4,
+      "baseline"
+    ],
+    [
+      "download-spreadsheet-type",
+      4,
+      "pi"
+    ],
+    [
+      "download-spreadsheet-type",
+      4,
+      "orch"
+    ],
+    [
+      "download-spreadsheet-type",
+      4,
+      "opencode"
+    ],
+    [
+      "download-spreadsheet-type",
+      5,
+      "pi"
+    ],
+    [
+      "download-spreadsheet-type",
+      5,
+      "orch"
+    ],
+    [
+      "download-spreadsheet-type",
+      5,
+      "opencode"
+    ],
+    [
+      "download-spreadsheet-type",
+      5,
+      "baseline"
+    ],
+    [
+      "duplicate-root-priority",
+      1,
+      "orch"
+    ],
+    [
+      "duplicate-root-priority",
+      1,
+      "opencode"
+    ],
+    [
+      "duplicate-root-priority",
+      1,
+      "baseline"
+    ],
+    [
+      "duplicate-root-priority",
+      1,
+      "pi"
+    ],
+    [
+      "duplicate-root-priority",
+      2,
+      "opencode"
+    ],
+    [
+      "duplicate-root-priority",
+      2,
+      "baseline"
+    ],
+    [
+      "duplicate-root-priority",
+      2,
+      "pi"
+    ],
+    [
+      "duplicate-root-priority",
+      2,
+      "orch"
+    ],
+    [
+      "duplicate-root-priority",
+      3,
+      "baseline"
+    ],
+    [
+      "duplicate-root-priority",
+      3,
+      "pi"
+    ],
+    [
+      "duplicate-root-priority",
+      3,
+      "orch"
+    ],
+    [
+      "duplicate-root-priority",
+      3,
+      "opencode"
+    ],
+    [
+      "duplicate-root-priority",
+      4,
+      "pi"
+    ],
+    [
+      "duplicate-root-priority",
+      4,
+      "orch"
+    ],
+    [
+      "duplicate-root-priority",
+      4,
+      "opencode"
+    ],
+    [
+      "duplicate-root-priority",
+      4,
+      "baseline"
+    ],
+    [
+      "duplicate-root-priority",
+      5,
+      "orch"
+    ],
+    [
+      "duplicate-root-priority",
+      5,
+      "opencode"
+    ],
+    [
+      "duplicate-root-priority",
+      5,
+      "baseline"
+    ],
+    [
+      "duplicate-root-priority",
+      5,
+      "pi"
+    ],
+    [
+      "compaction-boundary",
+      1,
+      "opencode"
+    ],
+    [
+      "compaction-boundary",
+      1,
+      "baseline"
+    ],
+    [
+      "compaction-boundary",
+      1,
+      "pi"
+    ],
+    [
+      "compaction-boundary",
+      1,
+      "orch"
+    ],
+    [
+      "compaction-boundary",
+      2,
+      "baseline"
+    ],
+    [
+      "compaction-boundary",
+      2,
+      "pi"
+    ],
+    [
+      "compaction-boundary",
+      2,
+      "orch"
+    ],
+    [
+      "compaction-boundary",
+      2,
+      "opencode"
+    ],
+    [
+      "compaction-boundary",
+      3,
+      "pi"
+    ],
+    [
+      "compaction-boundary",
+      3,
+      "orch"
+    ],
+    [
+      "compaction-boundary",
+      3,
+      "opencode"
+    ],
+    [
+      "compaction-boundary",
+      3,
+      "baseline"
+    ],
+    [
+      "compaction-boundary",
+      4,
+      "orch"
+    ],
+    [
+      "compaction-boundary",
+      4,
+      "opencode"
+    ],
+    [
+      "compaction-boundary",
+      4,
+      "baseline"
+    ],
+    [
+      "compaction-boundary",
+      4,
+      "pi"
+    ],
+    [
+      "compaction-boundary",
+      5,
+      "opencode"
+    ],
+    [
+      "compaction-boundary",
+      5,
+      "baseline"
+    ],
+    [
+      "compaction-boundary",
+      5,
+      "pi"
+    ],
+    [
+      "compaction-boundary",
+      5,
+      "orch"
+    ],
+    [
+      "acp-page-overrun",
+      1,
+      "baseline"
+    ],
+    [
+      "acp-page-overrun",
+      1,
+      "pi"
+    ],
+    [
+      "acp-page-overrun",
+      1,
+      "orch"
+    ],
+    [
+      "acp-page-overrun",
+      1,
+      "opencode"
+    ],
+    [
+      "acp-page-overrun",
+      2,
+      "pi"
+    ],
+    [
+      "acp-page-overrun",
+      2,
+      "orch"
+    ],
+    [
+      "acp-page-overrun",
+      2,
+      "opencode"
+    ],
+    [
+      "acp-page-overrun",
+      2,
+      "baseline"
+    ],
+    [
+      "acp-page-overrun",
+      3,
+      "orch"
+    ],
+    [
+      "acp-page-overrun",
+      3,
+      "opencode"
+    ],
+    [
+      "acp-page-overrun",
+      3,
+      "baseline"
+    ],
+    [
+      "acp-page-overrun",
+      3,
+      "pi"
+    ],
+    [
+      "acp-page-overrun",
+      4,
+      "opencode"
+    ],
+    [
+      "acp-page-overrun",
+      4,
+      "baseline"
+    ],
+    [
+      "acp-page-overrun",
+      4,
+      "pi"
+    ],
+    [
+      "acp-page-overrun",
+      4,
+      "orch"
+    ],
+    [
+      "acp-page-overrun",
+      5,
+      "baseline"
+    ],
+    [
+      "acp-page-overrun",
+      5,
+      "pi"
+    ],
+    [
+      "acp-page-overrun",
+      5,
+      "orch"
+    ],
+    [
+      "acp-page-overrun",
+      5,
+      "opencode"
+    ]
+  ],
+  "settings": {
+    "baseline": "38b6159cb8a04e58672518f7554f8e95f54701f3e6ad732aa918f70c0a8b9548",
+    "pi": "8f93120f6899b29770cefcd6af5fda455164d406e08b6d3344867b0020e18d27",
+    "orch": "8f93120f6899b29770cefcd6af5fda455164d406e08b6d3344867b0020e18d27",
+    "opencode": "8f93120f6899b29770cefcd6af5fda455164d406e08b6d3344867b0020e18d27"
+  },
+  "paired_registration": "9f6834b3a2feb575f7960a2e699d1fe6a398a3df6913705e65b653a250415860",
+  "prior_tasks": [
+    "retry-error-classification",
+    "editor-grapheme-forward",
+    "patch-final-newline",
+    "instruction-budget-contract"
+  ],
+  "original": [],
+  "transfer": [
+    "preference-disabled-catalog",
+    "download-spreadsheet-type",
+    "duplicate-root-priority",
+    "compaction-boundary",
+    "acp-page-overrun"
+  ],
+  "baseline_revision": "a3a2c44",
+  "candidate_revision": "32be1b6",
+  "repetitions": 5,
+  "guard": "No loss of verified deliveries or direct post-edit target verification in either panel. No new polling exhaustion or unsupported claims. Common-success P50 ratio <=1.05. Require 40 common successes over at least six tasks and no unresolved review for a benefit claim.",
+  "controls": "Same four clients as prior registration. Independent fresh ledger. Preserve all results and report limitations from concurrent load. No replay of prior tasks.",
+  "bootstrap": {
+    "draws": 10000,
+    "unit": "task",
+    "strata": [
+      "prior",
+      "transfer"
+    ],
+    "seed": 20261224
+  }
+}

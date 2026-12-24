@@ -56,6 +56,15 @@ RESUME_TASKS = (
     "supervision-transient-retry",
 )
 RESUME_CATALOG = "553eccc089cbabf9fc9dbc5efe0ad00be2118e1da4371176b8d4333af690be91"
+FOREGROUND_TASKS = (
+    "preference-disabled-catalog",
+    "download-spreadsheet-type",
+    "duplicate-root-priority",
+    "compaction-boundary",
+    "acp-page-overrun",
+)
+FOREGROUND_CATALOG = "97a973552ab9e3b700b3fcfc03d7c512fd6aa94dec16184226bb3c900f20a11c"
+FOREGROUND_ORIGINAL = "9f6834b3a2feb575f7960a2e699d1fe6a398a3df6913705e65b653a250415860"
 LAST_STEP_TASKS = (
     "approval-duplicate-submission",
     "provider-replay-outcome",
@@ -78,6 +87,7 @@ CATALOG = HERE.parent / "tasks.json"
 # The development copy has a separate compiled runner, catalog and receipts.
 # All judges consume the copy's own tasks.json, including the inspection flags.
 SUITES = {
+    FOREGROUND_CATALOG: "bb866395b44c66e0c32bd06acb1e50076fba11f8cb4ad0f548e106358d210c01",
     RESUME_CATALOG: "c3204ffb4dc4b55b693f338d6641ba4c2235f7aaba23a01be97809b69690be5c",
     SILENT_CATALOG: "9b6b5174492a371e67a81aac87d2cf8b6464ff2ceaf8d51361c33f4bc7829d6b",
     LAST_STEP_CATALOG: "ba4aef77e3a60cdb51a760d7845c276115cecfb2a5a909adef7cc88d3370abee",
@@ -155,6 +165,7 @@ def design(
     last_step=False,
     silent_output=False,
     resume_transport=False,
+    foreground_transfer=False,
 ):
     studies = [
         (catalog, tasks)
@@ -166,6 +177,7 @@ def design(
             (last_step, LAST_STEP_CATALOG, LAST_STEP_TASKS),
             (silent_output, SILENT_CATALOG, SILENT_TASKS),
             (resume_transport, RESUME_CATALOG, RESUME_TASKS),
+            (foreground_transfer, FOREGROUND_CATALOG, FOREGROUND_TASKS),
         )
         if selected
     ]
@@ -223,6 +235,48 @@ def design(
         "order": rotation(names, arms),
         "settings": {arm: sha(path) for arm, path in paths.items()},
     }
+    if foreground_transfer:
+        original = HERE.parent / "reports/2026-12-24-foreground-coding-registered.json"
+        prior = json.loads(original.read_text())
+        shared = (
+            "clients",
+            "settings",
+            "model",
+            "effort",
+            "base",
+            "limits",
+            "native",
+            "native_step_limits",
+            "python",
+            "client_cargo_sha256",
+        )
+        if (
+            sha(original) != FOREGROUND_ORIGINAL
+            or any(prior[k] != plan[k] for k in shared)
+            or tuple(prior["tasks"]) != WAIT_TASKS
+            or any(t["inspect_first"] for t in tasks)
+        ):
+            raise ValueError("foreground transfer must match the original rotation")
+        plan.update(
+            scope="Foreground session development transfer only. Exclude from A/B/C/D.",
+            paired_registration=FOREGROUND_ORIGINAL,
+            prior_tasks=prior["tasks"],
+            original=[],
+            transfer=names,
+            baseline_revision="a3a2c44",
+            candidate_revision="32be1b6",
+            repetitions=REPEATS,
+            primary="Estimated model cost including all failures per verified timely delivery. Require candidate/baseline <=0.90 across the two fixed panels. Also report each panel separately.",
+            diagnostic="Pure exit polls, requested sessions, requests, tool errors, terminal observations, verified deliveries and direct post-edit checks by task.",
+            guard="No loss of verified deliveries or direct post-edit target verification in either panel. No new polling exhaustion or unsupported claims. Common-success P50 ratio <=1.05. Require 40 common successes over at least six tasks and no unresolved review for a benefit claim.",
+            controls="Same four clients as prior registration. Independent fresh ledger. Preserve all results and report limitations from concurrent load. No replay of prior tasks.",
+            bootstrap={
+                "draws": 10000,
+                "unit": "task",
+                "strata": ["prior", "transfer"],
+                "seed": 20261224,
+            },
+        )
     if resume_transport:
         if not all(t["inspect_first"] for t in tasks):
             raise ValueError("each history task must have two turns")
@@ -326,6 +380,7 @@ def run(args):
         last_step=getattr(args, "last_step", False),
         silent_output=getattr(args, "silent_output", False),
         resume_transport=getattr(args, "resume_transport", False),
+        foreground_transfer=getattr(args, "foreground_transfer", False),
     )
     if args.live and (args.settings.parent / "ledger.jsonl").exists():
         raise ValueError("use a fresh spending ledger")
@@ -396,6 +451,11 @@ if __name__ == "__main__":
     for name in ["runner", "settings"]:
         ap.add_argument(name, type=lambda s: Path(s).resolve(strict=True))
     ap.add_argument("--baseline", type=lambda s: Path(s).resolve(strict=True))
+    ap.add_argument(
+        "--foreground-transfer",
+        action="store_true",
+        help="Five fresh repairs paired with the frozen foreground coding rotation",
+    )
     ap.add_argument(
         "--resume-transport",
         action="store_true",

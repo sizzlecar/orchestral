@@ -1,0 +1,137 @@
+{
+  "version": 2,
+  "base_commit": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "description": "Independent development faults for the foreground execution study. Use with the frozen four original repairs. Exclude from stage scores.",
+  "tasks": [
+    {
+      "id": "preference-disabled-catalog",
+      "category": "cli-preferences",
+      "prompt": "The CLI records a disabled skill but the list of disabled sources sent to discovery contains enabled entries instead. Return only the disabled paths, keeping the default enabled state and existing preferences format.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "apps/orchestral-cli/src/skill_config.rs",
+          "before": ".filter(|entry| !entry.enabled)",
+          "after": ".filter(|entry| entry.enabled)"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-cli",
+          "target": "lib",
+          "filter": "skill_config::tests",
+          "fail_to_pass": [
+            "skill_config::tests::preferences_round_trip_by_absolute_skill_path"
+          ],
+          "pass_to_pass": [
+            "skill_config::tests::enabled_is_the_default_without_an_override"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "download-spreadsheet-type",
+      "category": "artifact-publishing",
+      "prompt": "An XLSX report downloads with the document media type. Restore the correct spreadsheet content type without changing how other extensions or unknown formats are handled.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "plugins/orchestral-artifact-r2/src/lib.rs",
+          "before": "\"xlsx\" => \"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\",",
+          "after": "\"xlsx\" => \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\","
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-artifact-r2",
+          "target": "lib",
+          "filter": "tests",
+          "fail_to_pass": [
+            "tests::infers_common_download_media_types"
+          ],
+          "pass_to_pass": [
+            "tests::validates_content_addressed_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duplicate-root-priority",
+      "category": "discovery",
+      "prompt": "When multiple roots contain the same skill name, the lower priority source now wins. Restore selection of the higher precedence root while retaining deterministic path ordering for ties and recording conflicts.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-runtime/src/skill/runtime.rs",
+          "before": "right\n                .precedence\n                .cmp(&left.precedence)",
+          "after": "left\n                .precedence\n                .cmp(&right.precedence)"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-runtime",
+          "target": "lib",
+          "filter": "skill::runtime::tests",
+          "fail_to_pass": [
+            "skill::runtime::tests::one_thousand_conflict_resolutions_are_deterministic_and_visible"
+          ],
+          "pass_to_pass": [
+            "skill::runtime::tests::disabled_source_is_absent_from_catalog_and_context_reads"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compaction-boundary",
+      "category": "configuration",
+      "prompt": "The runtime accepts undersized compaction summaries. Enforce the 256-character minimum when compaction is enabled without imposing it when disabled.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/config/loader.rs",
+          "before": "config.agent.compaction.summary_max_chars < 256",
+          "after": "config.agent.compaction.summary_max_chars < 128"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-core",
+          "target": "lib",
+          "filter": "config::loader::tests",
+          "fail_to_pass": [
+            "config::loader::tests::enabled_session_compaction_requires_bounded_positive_limits"
+          ],
+          "pass_to_pass": [
+            "config::loader::tests::default_config_is_valid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acp-page-overrun",
+      "category": "connector",
+      "prompt": "The ACP connector can return one session more than requested and move that extra session out of the next page. Respect the requested page size and preserve all remaining sessions in order.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "plugins/orchestral-agent-acp/src/lib.rs",
+          "before": "cached.sessions.split_off(limit as usize)",
+          "after": "cached.sessions.split_off(limit as usize + 1)"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-agent-acp",
+          "target": "lib",
+          "filter": "tests",
+          "fail_to_pass": [
+            "tests::connector_pages_large_acp_responses_without_duplicates_or_omissions"
+          ],
+          "pass_to_pass": [
+            "tests::connector_uses_acp_session_methods_and_normalizes_replayed_history"
+          ]
+        }
+      ]
+    }
+  ]
+}

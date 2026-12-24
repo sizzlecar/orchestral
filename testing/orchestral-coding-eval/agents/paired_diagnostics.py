@@ -119,7 +119,7 @@ def estimates(selected, data, common):
     return result
 
 
-def comparison(tasks, strata, arms, stats, peer, draws):
+def comparison(tasks, strata, arms, stats, peer, draws, *, seed=SEED):
     first, second = arms["orch"], arms[peer]
     data = stats["orch"], stats[peer]
     latency = {}
@@ -145,7 +145,7 @@ def comparison(tasks, strata, arms, stats, peer, draws):
     point = estimates(tasks, data, common)
     # Start from the same seed for both comparisons. Each includes precisely
     # the same source draws, even when one of the cost ratios is undefined.
-    rng = random.Random(SEED)
+    rng = random.Random(seed)
     values = defaultdict(list)
     for _ in range(draws):
         for key, value in estimates(list(samples(strata, rng)), data, common).items():
@@ -181,7 +181,7 @@ def comparison(tasks, strata, arms, stats, peer, draws):
     }
 
 
-def analyze(tasks, arms, *, draws=DRAWS):
+def analyze(tasks, arms, *, draws=DRAWS, seed=SEED):
     tasks = sorted(tasks, key=lambda t: t.name)
     strata = groups(tasks)
     check(tasks, arms)
@@ -206,13 +206,13 @@ def analyze(tasks, arms, *, draws=DRAWS):
         "scope": "Mechanical outcomes only. No content or release verdict. Success metrics are Orch minus peer, costs and latency are Orch divided by peer.",
         "bootstrap": {
             "unit": "source within stratum",
-            "seed": SEED,
+            "seed": seed,
             "draws": draws,
             "sources": sum(map(len, strata)),
         },
         "arms": summary,
         "comparisons": {
-            k: comparison(tasks, strata, arms, stats, k, draws)
+            k: comparison(tasks, strata, arms, stats, k, draws, seed=seed)
             for k in arms
             if k != "orch"
         },

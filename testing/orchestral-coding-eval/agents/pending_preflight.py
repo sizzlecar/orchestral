@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 
 from a_campaign import (
+    FOREGROUND_CATALOG,
+    FOREGROUND_TASKS,
     HERE,
     LAST_STEP_CATALOG,
     LAST_STEP_TASKS,
@@ -65,7 +67,14 @@ def check_run(folder, plan, tasks, names):
 
 def check(registration, dirs):
     plan = read(registration)
-    if plan["catalog"] == RESUME_CATALOG:
+    if plan["catalog"] == FOREGROUND_CATALOG:
+        source, expected, names, n = (
+            "foreground-transfer",
+            FOREGROUND_CATALOG,
+            FOREGROUND_TASKS,
+            0,
+        )
+    elif plan["catalog"] == RESUME_CATALOG:
         source, expected, names, n = "resume-transport", RESUME_CATALOG, RESUME_TASKS, 1
     elif plan["catalog"] == SILENT_CATALOG:
         source, expected, names, n = "silent-output", SILENT_CATALOG, SILENT_TASKS, 1
@@ -93,7 +102,9 @@ def check(registration, dirs):
     if len({c["report"] for c in checks}) != 3:
         raise ValueError("duplicated validation evidence")
     return {
-        "scope": "Original repairs checked again once. Three fresh immutable repairs checked three times. No model calls.",
+        "scope": "Original repairs checked again once. Three fresh immutable repairs checked three times. No model calls."
+        if n
+        else "Five foreground transfer cases checked three times. Prior registration is separate. No model calls.",
         "registration": sha(registration),
         "checker": sha(Path(__file__)),
         "checks": checks,
