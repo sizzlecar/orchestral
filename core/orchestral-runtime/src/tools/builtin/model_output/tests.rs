@@ -181,7 +181,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v9"
+        "orchestral.builtin-exec-model-output/v10"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -302,6 +302,33 @@ fn zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture() {
     assert!(!exec_summary(&truncated, 256)
         .unwrap()
         .contains("zero tests"));
+}
+
+#[test]
+fn zero_test_notice_reconciles_both_output_streams() {
+    let empty = "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out";
+    let success = "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out";
+    let failure = "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out";
+    for (stdout, stderr, warn) in [
+        (empty, success, false),
+        (empty, failure, false),
+        (success, empty, false),
+        ("", empty, true),
+        (empty, empty, true),
+        (empty, "building", true),
+        ("", "building", false),
+    ] {
+        let mut output = completed_command(stdout);
+        output["stderr"] = json!(stderr);
+        let view = exec(&output);
+        assert_eq!(view.get("test_notice").is_some(), warn, "{output}");
+        assert_eq!(
+            exec_summary(&output, 512).unwrap().contains("zero tests"),
+            warn
+        );
+        assert_eq!(view["stdout"], stdout);
+        assert_eq!(view["stderr"], stderr);
+    }
 }
 
 #[test]

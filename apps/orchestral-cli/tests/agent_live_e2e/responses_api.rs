@@ -827,6 +827,39 @@ fn pending_exit_remains_visible_after_an_unrelated_exchange() {
 }
 
 #[test]
+fn zero_test_notice_checks_redirected_suites_before_advising_the_model() {
+    let _guard = local_e2e_guard();
+    let empty = "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out";
+    let nonempty = "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out";
+    for (stdout, stderr, warn) in [(empty, nonempty, false), ("", empty, true)] {
+        let ws = TestWorkspace::new("redirected-suites");
+        let cmd = format!("printf '%s\\n' '{stdout}'; printf '%s\\n' '{stderr}' >&2");
+        let (endpoint, server) = spawn_fixture_http_server(vec![
+            Box::new(move |_| reply(call("run", "exec_command", json!({"cmd":cmd})), true)),
+            Box::new(|_| reply(text("done", "OBSERVED"), false)),
+        ]);
+        ws.configure_local_openai(&format!("{endpoint}/v1/responses"));
+        let output = run_to_completion(
+            local_default_agent_command(&ws, "redirected-output", "Report the checks", true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        let requests = server.join().unwrap();
+        assert!(output.status.success(), "{}", output.stderr_text());
+        let tail = requests[1].body["input"]
+            .as_array()
+            .unwrap()
+            .last()
+            .unwrap();
+        let body = tool_content::decode_tool_envelope(tail["output"].as_str().unwrap());
+        let result = &body["result"];
+        assert_eq!(result["exit_code"], 0);
+        assert_eq!(result["stdout"].as_str().unwrap().trim(), stdout);
+        assert_eq!(result["stderr"].as_str().unwrap().trim(), stderr);
+        assert_eq!(result.get("test_notice").is_some(), warn, "{result}");
+    }
+}
+
+#[test]
 fn zero_test_notice_distinguishes_prior_stdout_from_build_progress() {
     let _guard = local_e2e_guard();
     for previous_suite in [true, false] {
