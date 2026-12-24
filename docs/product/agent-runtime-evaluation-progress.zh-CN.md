@@ -6,7 +6,9 @@
 
 ## 12 月 24 日 19 时 05 分 · 候选版筛选
 
-冻结开发版 `ba9ab3b`，保留既有命令等待、补丁、搜索、上下文和验证改动。在工具还可请求三轮且调用额度允许时，提醒可合并安全的独立观察，为修改和验证留时间。[真实客户端离线回放](../../testing/orchestral-coding-eval/reports/2026-12-24-early-budget-wire.json)通过 70/70，包括三轮、四轮、五轮边界与长任务的临时提醒。运行时库测试通过 287 项，5 项默认忽略。CLI 首次完整测试有 1 项失败，补答测试错误地要求保留上一轮的临时提示。`bf7dab3` 逐项检查提示过期和工具证据不变，扩至五步和六步后连续通过 5 次。完整 CLI 复核仍待结束。
+冻结开发版 `ba9ab3b`，保留既有命令等待、补丁、搜索、上下文和验证改动。在工具还可请求三轮且调用额度允许时，提醒可合并安全的独立观察，为修改和验证留时间。[真实客户端离线回放](../../testing/orchestral-coding-eval/reports/2026-12-24-early-budget-wire.json)通过 70/70，包括三轮、四轮、五轮边界与长任务的临时提醒。运行时库测试通过 287 项，5 项默认忽略。CLI 首次完整测试有 1 项失败，补答测试错误地要求保留上一轮的临时提示。`bf7dab3` 逐项检查提示过期和工具证据不变，扩至五步和六步后连续通过 5 次。
+
+完整 CLI 复核通过 144 项，默认忽略 13 项。Generic Agent、命令等待和统一执行集成测试合计通过 116 项，忽略 1 项。评测脚本测试通过 675 项，跳过 2 项。[候选版 C 组](../../testing/orchestral-coding-eval/reports/2026-12-24-early-budget-replays.json)的 12 种场景各跑 5 次，合计 60/60。对同一批 105 份具名测试日志重复审计，报告逐字节一致。忽略项和跳过项不计入通过数。
 
 **优先判断候选版能否通过排障底线。** [D10、D09 同题重测登记](../../testing/orchestral-coding-eval/reports/2026-12-24-candidate-diagnosis.json)限定三家各 10 次、总计 960 笔请求以内、估算费用上限 1.20 美元、采集上限 4 小时。旧版首轮通过上限只有 3/10。候选版如果不足 5/10，直接退回修复，不消耗整轮题库。达到 5/10 仍需核查说明、变更范围、测试充分性和其他组门槛。并发任务期间不作耗时比较。
 
@@ -19,7 +21,7 @@ D10 第一次配对中，Orch 与 Pi 均用 11 笔请求完成交付。用冻结
 | [A 首轮自动通过](../../testing/orchestral-coding-eval/reports/2026-12-23-a-panel.json) | 97/100 | 100/100 | 90/100 | 每成功费用比 Pi 高 30.0%，共同成功中位耗时高 15.7% |
 | [A 第二轮自动通过](../../testing/orchestral-coding-eval/reports/2026-12-24-a2-panel.json) | 99/100 | 100/100 | 98/100 | 每成功费用比 Pi 高 31.2%，旧版终端权限未对齐 |
 | [B 首轮可判定的自动通过](../../testing/orchestral-coding-eval/reports/2026-12-23-b-progress.json) | 99/119 | 104/119 | 85/119 | 终端题一组三方配对在补跑后仍待定 |
-| [C 开发版运行时回放](../../testing/orchestral-coding-eval/reports/2026-12-24-step-notice-replays.json) | 60/60 | — | — | `2c1a291` 的本地确定性检查，未测真实任务收益 |
+| [C 候选版运行时回放](../../testing/orchestral-coding-eval/reports/2026-12-24-early-budget-replays.json) | 60/60 | — | — | `ba9ab3b` 的本地确定性检查，未测真实任务收益 |
 | [D 首轮按时交付](../../testing/orchestral-coding-eval/reports/2026-12-23-d-collection.json) | 95/100 | 92/100 | 95/100 | 正确性和约束尚未全部复核 |
 | [D 首轮排障通过数上限](../../testing/orchestral-coding-eval/reports/2026-12-24-d-bounds-diagnosis.json) | ≤3/10 | ≤6/10 | ≤8/10 | Orch 低于 5/10 的门槛 |
 
