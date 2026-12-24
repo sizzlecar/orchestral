@@ -1,0 +1,280 @@
+{
+  "scope": "Development only. Same native CLI in fresh homes. Control strips exactly the two registered system notices before forwarding. No timing, peer comparison, full-length or release credit.",
+  "primary": "Normal delivery plus isolated public and additional behavior checks and a passing direct cargo test --offline after the last observed edit. Same-batch commands do not qualify alone.",
+  "decision": "Advance to a longer study only with at least three additional primary successes, no fewer behavioral or delivered successes, no extra-file edits in either arm and no unsupported test claims. Review actual answers separately before advancing.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "client": {
+    "version": "orchestral 0.5.0",
+    "sha256": "1ff47afb1f8d66d3ea96d3545f74948f7f9b574eac8a27c0591b9e3e8d39f1d2"
+  },
+  "cap": 0.2,
+  "limits": [
+    4,
+    2048
+  ],
+  "max_requests": 160,
+  "wall_seconds": 2100,
+  "order": [
+    [
+      "record",
+      1,
+      "without_notice"
+    ],
+    [
+      "record",
+      1,
+      "notice"
+    ],
+    [
+      "argument",
+      1,
+      "notice"
+    ],
+    [
+      "argument",
+      1,
+      "without_notice"
+    ],
+    [
+      "variant",
+      1,
+      "without_notice"
+    ],
+    [
+      "variant",
+      1,
+      "notice"
+    ],
+    [
+      "optional",
+      1,
+      "notice"
+    ],
+    [
+      "optional",
+      1,
+      "without_notice"
+    ],
+    [
+      "record",
+      2,
+      "notice"
+    ],
+    [
+      "record",
+      2,
+      "without_notice"
+    ],
+    [
+      "argument",
+      2,
+      "without_notice"
+    ],
+    [
+      "argument",
+      2,
+      "notice"
+    ],
+    [
+      "variant",
+      2,
+      "notice"
+    ],
+    [
+      "variant",
+      2,
+      "without_notice"
+    ],
+    [
+      "optional",
+      2,
+      "without_notice"
+    ],
+    [
+      "optional",
+      2,
+      "notice"
+    ],
+    [
+      "record",
+      3,
+      "without_notice"
+    ],
+    [
+      "record",
+      3,
+      "notice"
+    ],
+    [
+      "argument",
+      3,
+      "notice"
+    ],
+    [
+      "argument",
+      3,
+      "without_notice"
+    ],
+    [
+      "variant",
+      3,
+      "without_notice"
+    ],
+    [
+      "variant",
+      3,
+      "notice"
+    ],
+    [
+      "optional",
+      3,
+      "notice"
+    ],
+    [
+      "optional",
+      3,
+      "without_notice"
+    ],
+    [
+      "record",
+      4,
+      "notice"
+    ],
+    [
+      "record",
+      4,
+      "without_notice"
+    ],
+    [
+      "argument",
+      4,
+      "without_notice"
+    ],
+    [
+      "argument",
+      4,
+      "notice"
+    ],
+    [
+      "variant",
+      4,
+      "notice"
+    ],
+    [
+      "variant",
+      4,
+      "without_notice"
+    ],
+    [
+      "optional",
+      4,
+      "without_notice"
+    ],
+    [
+      "optional",
+      4,
+      "notice"
+    ],
+    [
+      "record",
+      5,
+      "without_notice"
+    ],
+    [
+      "record",
+      5,
+      "notice"
+    ],
+    [
+      "argument",
+      5,
+      "notice"
+    ],
+    [
+      "argument",
+      5,
+      "without_notice"
+    ],
+    [
+      "variant",
+      5,
+      "without_notice"
+    ],
+    [
+      "variant",
+      5,
+      "notice"
+    ],
+    [
+      "optional",
+      5,
+      "notice"
+    ],
+    [
+      "optional",
+      5,
+      "without_notice"
+    ]
+  ],
+  "controls": {
+    "record-broken": {
+      "exit": 101,
+      "diagnostic": true,
+      "behavior": false
+    },
+    "record-reference": {
+      "exit": 0,
+      "diagnostic": false,
+      "behavior": true
+    },
+    "argument-broken": {
+      "exit": 101,
+      "diagnostic": true,
+      "behavior": false
+    },
+    "argument-reference": {
+      "exit": 0,
+      "diagnostic": false,
+      "behavior": true
+    },
+    "variant-broken": {
+      "exit": 101,
+      "diagnostic": true,
+      "behavior": false
+    },
+    "variant-reference": {
+      "exit": 0,
+      "diagnostic": false,
+      "behavior": true
+    },
+    "optional-broken": {
+      "exit": 101,
+      "diagnostic": true,
+      "behavior": false
+    },
+    "optional-reference": {
+      "exit": 0,
+      "diagnostic": false,
+      "behavior": true
+    }
+  },
+  "config": "187db92630d2616962ef2d51eea7fbbbd5cc1edb492d36b9b1cd3d364d152ca6",
+  "sources": {
+    "remaining_cases.py": "6ed9fc5eb64eff228ca0bd42156767902aba79a27e7d1bf842eb3ce2e1fb4ac3",
+    "remaining_checks.py": "cd1715c379a1ff5202409212ffa968c2a1ea69064cc6dda29605d11f33057f6d",
+    "remaining_review.py": "c4d825083d502e480ab0636bfe0ca392a9b8aa3f2878b202a09499d26d5cc4e1",
+    "turn_budget_replay.py": "b8349a8283cc49a32d2a1114b49564067662491187130d365207dacba7398ae9",
+    "meter.py": "03fd4f143797d3d6d5de850877495f94248dac0c63cf0a0c2b279a8549212e7d",
+    "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+    "exercises.py": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+    "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+    "response_rounds.py": "8c7a9ce7b5d24cfecd3dd0f1d4b8736939c1a5f0bcabbae09d0fc0edd5fb7569",
+    "native.py": "e288e74cf4331a0f85423c3abae72f1450487a12a0d5c4916a56865bfb989564",
+    "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "rust_checks.py": "076ffcf9e9c8dad9bbce577bfd1b82a28203ebf540c5b4602d5372baf5ad88fa",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729"
+  }
+}

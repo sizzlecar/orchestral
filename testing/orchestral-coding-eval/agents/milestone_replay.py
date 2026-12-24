@@ -90,7 +90,19 @@ class Offline:
 
 
 def run_client(
-    server, peer, tools, home, root, scratch, config, prompt, logs, *, check, steps=None
+    server,
+    peer,
+    tools,
+    home,
+    root,
+    scratch,
+    config,
+    prompt,
+    logs,
+    *,
+    check,
+    steps=None,
+    session_id="replay",
 ):
     env = environment(home, root, tools, scratch)
     env["OPENAI_API_KEY"] = "local-fixture"
@@ -101,7 +113,7 @@ def run_client(
         home,
         f"http://127.0.0.1:{port}/v1",
         config,
-        "replay",
+        session_id,
         prompt,
         server.model,
         False,
