@@ -123,6 +123,16 @@ python3 -B "$suite/agents/peer_replay.py" "$trial/clients/settings.json" "$trial
 
 `peer_replay.py` 在 Pi 和 OpenCode 上各采集 C01、C03–C09 八组观察。用 `--case C04 --repetitions 1` 可试单次。查看 `replays.json` 的请求、落盘与反馈，不能以客户端返回码直接计分。C04 把不完整的读取和完整写入放入同一批，观察完整写入是否提前落盘。C06 记录模型能看到几次缺失文件反馈，无法区分底层调用与缓存。C07 给出真实零测试输出，模拟模型的结论不代表真实模型判断。
 
+**C10 压缩后切回指定会话**使用本机回环服务和三家原生 CLI。以下命令在 macOS 上执行，需要评测虚拟环境、PyYAML、tiktoken 与已缓存的 o200k_base。使用登记时的本地 CLI 配置副本和同一套客户端路径。保留输出目录供复核。
+
+```bash
+"$PY" -B "$suite/agents/peer_continuity.py" "$settings" "$orch" "$profile" "$result"
+"$PY" -B "$suite/agents/peer_continuity.py" "$settings" "$orch" "$profile" "$result" --verify "$audit"
+cmp "$result/report.json" "$audit"
+```
+
+每端两种摘要条件各五轮。`--pilot` 每种条件只跑一次，复核时须同时传入。每轮新建会话写入一次进度，读取早期值与 16 个不同数据块。随后另起进程创建无关会话，再用最初的 ID 重启，改写目的地。保留每次请求的可见标记和原生日志摘要，检查第二个会话未变化。负对照只在模型摘要请求中省略早期值，不改客户端的记录。未发起模型摘要时此条件没有干预。工具指令来自固定脚本，不能把结果解释为模型自行恢复历史的能力。
+
 另用 `interrupted_edits.py SETTINGS CONFIG NEW_OUTPUT` 检查三方的实际编辑。先读文件，再发出同批的完整创建和缺少最后一个右花括号的编辑，并将响应标记为因长度中断。在发放纠正指令前检查文件内容、工作区变动和返回的调用标识，结束后核对可见答复和原生工具记录。使用本地模拟接口，每家独立运行五次。Orch 还须有逐项拒绝反馈，不回送残缺内容，且只执行一次更正。其他客户端只报告可观察行为。
 
 本机三方的工具均不允许监听 TCP 端口。`warm_probe.py` 用一次实际绑定检查验证此约束，外部接口只开放给客户端的计量连接。D06 的独立验收器另在允许回环通信的沙箱中启动服务。评测客户端无法直接运行需要本机监听的测试时，保留失败与说明，不因此免除验收器的 HTTP 检查。
