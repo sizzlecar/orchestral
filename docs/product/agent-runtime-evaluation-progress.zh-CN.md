@@ -4,6 +4,12 @@
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。开发版仍需在统一的终端权限和项目规则下重跑完整矩阵。0.6.0 只做过[发布演练](#候选版本与发布准备)。
 
+## 12 月 24 日 23 时 11 分 · 显式目录历史与默认工作区
+
+[目录提示对照](../../testing/orchestral-coding-eval/reports/2026-12-24-command-reset-plan.json)使用真实 CLI 的工具输出格式。在子目录执行一次本地 `pwd` 后，[候选版](../../testing/orchestral-coding-eval/development/command-reset.patch)只增加后续命令不继承该目录的说明。两版都只采集下一条命令提议。此前采用简化历史的试验单独保留。[80 次结果](../../testing/orchestral-coding-eval/reports/2026-12-24-command-reset-result.json)由 `directory_reset.audit` 复核两次一致。原版 30/40 选对，候选版 32/40。切回根目录跑测试两版均为 0/5，列全部条目从 1/5 到 2/5。估算费用分别为 0.003300295 和 0.00296465 美元。候选版未通过，保留现有工具输出。
+
+另外，SDK 用户可以在授权根目录集合不变的情况下交换主工作区。原来省略工作区参数时会改变读写和命令的目标，恢复时却仍被视为同一工具配置。`8dd3307` 将默认工作区纳入七种工具的执行契约。使用旧契约的未完成检查点可能无法继续。新增回归先复现失败，修复后连续通过五次。运行时库、Generic Agent、受控检查与工具集测试分别通过 288、94、42、38 项，共跳过 7 项，格式和相关 Clippy 检查通过。该修复独立于上述候选改动。
+
 ## 12 月 24 日 22 时 58 分 · 隐藏单工作区的绝对路径会选错目录
 
 [候选改动](../../testing/orchestral-coding-eval/development/single-root.patch)只将单工作区系统消息的当前目录和主目录表示为 `.`。命令接口、权限和多工作区输入均不变。用真实 CLI 向本地模型桩核实原版缺少这项表示，候选版在目录切换、越界拒绝和项目规则三项检查各过五次。[登记](../../testing/orchestral-coding-eval/reports/2026-12-24-single-root-plan.json)沿用十个场景和原有门槛。控制组十种请求、第二工作区实验请求与上次一致。
