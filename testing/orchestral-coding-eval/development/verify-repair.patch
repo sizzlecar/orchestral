@@ -1,0 +1,28 @@
+diff --git a/core/orchestral-runtime/src/generic_agent/mod.rs b/core/orchestral-runtime/src/generic_agent/mod.rs
+index f4ae514..4c25682 100644
+--- a/core/orchestral-runtime/src/generic_agent/mod.rs
++++ b/core/orchestral-runtime/src/generic_agent/mod.rs
+@@ -252,6 +252,8 @@ impl GenericAgentConfig {
+                 "early return or interaction is requested. For those, select background (closed stdin), ",
+                 "tty (terminal) or pipe (later input). ",
+                 "Inspect before editing. For bugs, reproduce safely before changing production code when feasible. ",
++                "Find the test that exercises the reported behavior, including in callers. ",
++                "Rerun it after the fix. Preserve existing checks unless requirements change. ",
+                 "Keep fixes local unless evidence requires a wider change. ",
+                 "Use file_edit for exact replacements, apply_patch across ",
+                 "files, file_write for creation or full rewrites. ",
+diff --git a/core/orchestral-runtime/src/generic_agent/tests.rs b/core/orchestral-runtime/src/generic_agent/tests.rs
+index 1036611..efd357f 100644
+--- a/core/orchestral-runtime/src/generic_agent/tests.rs
++++ b/core/orchestral-runtime/src/generic_agent/tests.rs
+@@ -1594,6 +1594,10 @@ fn diagnosis_prompt_prefers_reproduction_before_production_edits() {
+     assert!(
+         text.contains("For bugs, reproduce safely before changing production code when feasible")
+     );
++    assert!(text.contains("Find the test that exercises the reported behavior"));
++    assert!(text.contains("including in callers"));
++    assert!(text.contains("Rerun it after the fix"));
++    assert!(text.contains("Preserve existing checks"));
+     assert!(text.contains("Keep fixes local unless evidence requires a wider change"));
+     assert!(text.contains("verify after edits"));
+ }

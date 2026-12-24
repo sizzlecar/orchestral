@@ -53,6 +53,57 @@ class ACampaignTest(unittest.TestCase):
         )
         self.assertEqual(full["wall_seconds"], 36 * 3600)
 
+    def test_parallel_repair_requires_the_isolated_catalog_and_pinned_clients(self):
+        from a_receipts import worker_assignment
+
+        catalog = a_campaign.HERE.parent / "development/verify-repair.json"
+        self.assertEqual(sha(catalog), a_campaign.VERIFY_CATALOG)
+        tasks = json.loads(catalog.read_text())["tasks"]
+        self.assertEqual(
+            tasks[0], json.loads(a_campaign.CATALOG.read_text())["tasks"][3]
+        )
+        paths = {t["mutations"][0]["path"] for t in tasks[1:]}
+        self.assertEqual(len(paths), 3)
+        for other in [a_campaign.CATALOG, *catalog.parent.glob("*.json")]:
+            if other != catalog:
+                self.assertTrue(
+                    paths.isdisjoint(
+                        m["path"]
+                        for task in json.loads(other.read_text())["tasks"]
+                        for m in task["mutations"]
+                    )
+                )
+        with self.assertRaisesRegex(ValueError, "wrong catalog"):
+            design(self.runner, self.current, self.old, verify_repair=True)
+        with (
+            patch.object(a_campaign, "CATALOG", catalog),
+            patch.object(a_campaign, "SUITE", a_campaign.SUITES[sha(catalog)]),
+        ):
+            with self.assertRaisesRegex(ValueError, "separate"):
+                design(self.runner, self.current, None, verify_repair=True)
+            serial = design(self.runner, self.current, self.old, verify_repair=True)
+            for n in (2, 4):
+                plan = design(
+                    self.runner,
+                    self.current,
+                    self.old,
+                    verify_repair=True,
+                    task_workers=n,
+                )
+                self.assertEqual({k: plan[k] for k in serial}, serial)
+                self.assertEqual(len(set(map(tuple, plan["order"]))), 80)
+                self.assertEqual(plan["max_requests"], 960)
+                self.assertEqual(
+                    list(worker_assignment(plan).values()), [i % n for i in range(4)]
+                )
+                for broken in (
+                    {"catalog": "other"},
+                    {"clients": {"orch": {}}},
+                    {"scope": "unregistered"},
+                ):
+                    with self.assertRaisesRegex(ValueError, "worker assignment"):
+                        worker_assignment({**plan, **broken})
+
     def test_repair_behavior_catalog_is_isolated_from_both_stage_and_prior_probes(self):
         alternate = a_campaign.HERE.parent / "development/behavior-repair.json"
         self.assertEqual(sha(alternate), a_campaign.BEHAVIOR_CATALOG)

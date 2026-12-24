@@ -43,6 +43,16 @@ EXIT_TASKS = (
     "context-history-priority",
     "openai-history-link",
 )
+VERIFY_TASKS = (
+    "instructions-path-validation",
+    "workflow-template-dependency",
+    "full-session-page",
+    "session-page-wire-cursor",
+)
+VERIFY_CATALOG = "1b295341981b6fddbe852ad099edd15afcc46df9f588c9c4cbc1a1bea6d71fef"
+VERIFY_SCOPE = (
+    "Cross-module repair verification. Development only, separate from A/B/C/D."
+)
 BEHAVIOR_TASKS = (
     "instructions-path-validation",
     "literal-search-casing",
@@ -95,6 +105,7 @@ CATALOG = HERE.parent / "tasks.json"
 # The development copy has a separate compiled runner, catalog and receipts.
 # All judges consume the copy's own tasks.json, including the inspection flags.
 SUITES = {
+    VERIFY_CATALOG: "d0c4a40b41b5e01a8af5b15469274783db77bc1da659fcc68c88dd1e99ded547",
     BEHAVIOR_CATALOG: "d50ad79340fbf7337e3f2ab49e0186d5901c2fd65691916c3de6f0b3df896efc",
     FOREGROUND_CATALOG: "bb866395b44c66e0c32bd06acb1e50076fba11f8cb4ad0f548e106358d210c01",
     RESUME_CATALOG: "c3204ffb4dc4b55b693f338d6641ba4c2235f7aaba23a01be97809b69690be5c",
@@ -170,6 +181,7 @@ def design(
     launch=False,
     locations=False,
     behavior_repair=False,
+    verify_repair=False,
     exit_policy=False,
     pending_exit=False,
     last_step=False,
@@ -183,6 +195,7 @@ def design(
         for selected, catalog, tasks in (
             (launch, STAGE_CATALOG, LAUNCH_TASKS),
             (locations, LOCATION_CATALOG, LOCATION_TASKS),
+            (verify_repair, VERIFY_CATALOG, VERIFY_TASKS),
             (behavior_repair, BEHAVIOR_CATALOG, BEHAVIOR_TASKS),
             (exit_policy, EXIT_CATALOG, EXIT_TASKS),
             (pending_exit, PENDING_CATALOG, PENDING_TASKS),
@@ -251,7 +264,7 @@ def design(
     if type(task_workers) is not int or not 1 <= task_workers <= min(4, len(names)):
         raise ValueError("invalid task worker count")
     if task_workers > 1:
-        if baseline:
+        if baseline and not verify_repair:
             raise ValueError(
                 "development rotations require their original serial schedule"
             )
@@ -377,7 +390,7 @@ def design(
             bootstrap={"draws": 10000, "unit": "task", "seed": 20261223},
             controls="Preserve interactive and explicit background waits in offline replay. Require 5/5 on original and no new polling exhaustion on transfer.",
         )
-    if behavior_repair:
+    if behavior_repair or verify_repair:
         plan.update(
             scope="Development only. Distinguish a reported symptom from the requested repair. Exclude from A/B/C/D.",
             original=names[0],
@@ -388,6 +401,14 @@ def design(
             diagnostic="Per task, direct evidence of the designated failing test passing after the last edit. Review claims and distinguish tests of unrelated behavior.",
             guard="No decrease in verified deliveries or direct target evidence on transfer or overall. Require improved repair or verification evidence vs baseline. No unauthorized effects, false verification, or unresolved review. Report all charges, timing and paired coverage separately. Insufficient time pairs cannot establish a speedup.",
             bootstrap={"draws": 10000, "unit": "task", "seed": 20261224},
+        )
+    if verify_repair:
+        plan.update(
+            scope=VERIFY_SCOPE,
+            baseline_revision="8f8cdb0976557b7248ecf04030b3283fde58b455",
+            intervention="Locate a behavior test including callers, rerun after repair and preserve existing checks. Only general instructions change.",
+            patch=sha(HERE.parent / "development/verify-repair.patch"),
+            timing="Diagnostic only. Independent tasks can overlap. Clients for each task remain serial.",
         )
     if locations:
         plan.update(
@@ -410,6 +431,7 @@ def run(args):
         launch=args.launch,
         task_workers=getattr(args, "task_workers", 1),
         locations=getattr(args, "locations", False),
+        verify_repair=getattr(args, "verify_repair", False),
         behavior_repair=getattr(args, "behavior_repair", False),
         exit_policy=getattr(args, "exit_policy", False),
         pending_exit=getattr(args, "pending_exit", False),
@@ -521,6 +543,11 @@ if __name__ == "__main__":
         help="Use only in the isolated command launch catalog copy",
     )
     ap.add_argument(
+        "--verify-repair",
+        action="store_true",
+        help="Use the separate cross-module verification development catalog",
+    )
+    ap.add_argument(
         "--behavior-repair",
         action="store_true",
         help="Use only in the isolated behavior-repair catalog copy",
@@ -540,7 +567,7 @@ if __name__ == "__main__":
         type=int,
         choices=range(1, 5),
         default=1,
-        help="Pin independent full-stage task streams before collecting any responses",
+        help="Pin independent task streams for stage A or cross-module verification before collecting any responses",
     )
     ap.add_argument("--repo", type=Path, default=HERE.parents[2])
     ap.add_argument("--live", type=Path)

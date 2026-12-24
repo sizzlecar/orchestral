@@ -4,7 +4,17 @@ import argparse
 import json
 from pathlib import Path
 
-from a_campaign import HERE, REPEATS, SUITE, SUITES, rotation, sha
+from a_campaign import (
+    HERE,
+    REPEATS,
+    SUITE,
+    SUITES,
+    VERIFY_CATALOG,
+    VERIFY_SCOPE,
+    VERIFY_TASKS,
+    rotation,
+    sha,
+)
 from exercise_stage import reconcile
 from meter import quote
 from native import native_steps
@@ -127,7 +137,16 @@ def worker_assignment(plan):
             raise ValueError("ambiguous serial schedule")
     elif (
         count > len(tasks)
-        or plan["scope"] != "stage A"
+        or (
+            plan["scope"] != "stage A"
+            and not (
+                plan["scope"] == VERIFY_SCOPE
+                and plan.get("catalog") == VERIFY_CATALOG
+                and tasks == list(VERIFY_TASKS)
+                and list(plan.get("clients", {}))
+                == ["baseline", "pi", "orch", "opencode"]
+            )
+        )
         or plan["worker_tasks"] != [tasks[i::count] for i in range(count)]
     ):
         raise ValueError("changed worker assignment")

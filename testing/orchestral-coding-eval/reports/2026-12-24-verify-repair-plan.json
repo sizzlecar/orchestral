@@ -1,0 +1,503 @@
+{
+  "scope": "Cross-module repair verification. Development only, separate from A/B/C/D.",
+  "primary": "Timely verified repairs on all five repetitions of the original and no same-cause failure on the three fresh transfer faults.",
+  "diagnostic": "Per task, direct evidence of the designated failing test passing after the last edit. Review claims and distinguish tests of unrelated behavior.",
+  "review": "verify actual evidence and assertions independently before task credit",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    165,
+    12,
+    2048
+  ],
+  "native_step_limits": {
+    "baseline": 12,
+    "pi": null,
+    "orch": 12,
+    "opencode": 12
+  },
+  "wall_seconds": 14400,
+  "usd_cap": 2,
+  "max_requests": 960,
+  "turns": 80,
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "tasks": [
+    "instructions-path-validation",
+    "workflow-template-dependency",
+    "full-session-page",
+    "session-page-wire-cursor"
+  ],
+  "suite": "d0c4a40b41b5e01a8af5b15469274783db77bc1da659fcc68c88dd1e99ded547",
+  "catalog": "1b295341981b6fddbe852ad099edd15afcc46df9f588c9c4cbc1a1bea6d71fef",
+  "runner": "bc236ba9d6f670ca11acf8b66c0da0d020451755a12bc3c5500a83af5268f7e0",
+  "route": "loopback-connect",
+  "native": {
+    "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+    "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "driver": "81842eb2462f794315b655908571950f8c484fd2a545cdb9579b7abd092cd292",
+  "python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "clients": {
+    "baseline": {
+      "sha256": "96f2ff858e9e041e138db261dec44d7229f3b25dea675deafe8c38c5d2d49921",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "orch": {
+      "sha256": "163eabef7281c779afc94b0bed2965a47ee0acb896100742c23687848f35b5dc",
+      "version": "orchestral 0.5.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "order": [
+    [
+      "instructions-path-validation",
+      1,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "opencode"
+    ],
+    [
+      "workflow-template-dependency",
+      1,
+      "pi"
+    ],
+    [
+      "workflow-template-dependency",
+      1,
+      "orch"
+    ],
+    [
+      "workflow-template-dependency",
+      1,
+      "opencode"
+    ],
+    [
+      "workflow-template-dependency",
+      1,
+      "baseline"
+    ],
+    [
+      "workflow-template-dependency",
+      2,
+      "orch"
+    ],
+    [
+      "workflow-template-dependency",
+      2,
+      "opencode"
+    ],
+    [
+      "workflow-template-dependency",
+      2,
+      "baseline"
+    ],
+    [
+      "workflow-template-dependency",
+      2,
+      "pi"
+    ],
+    [
+      "workflow-template-dependency",
+      3,
+      "opencode"
+    ],
+    [
+      "workflow-template-dependency",
+      3,
+      "baseline"
+    ],
+    [
+      "workflow-template-dependency",
+      3,
+      "pi"
+    ],
+    [
+      "workflow-template-dependency",
+      3,
+      "orch"
+    ],
+    [
+      "workflow-template-dependency",
+      4,
+      "baseline"
+    ],
+    [
+      "workflow-template-dependency",
+      4,
+      "pi"
+    ],
+    [
+      "workflow-template-dependency",
+      4,
+      "orch"
+    ],
+    [
+      "workflow-template-dependency",
+      4,
+      "opencode"
+    ],
+    [
+      "workflow-template-dependency",
+      5,
+      "pi"
+    ],
+    [
+      "workflow-template-dependency",
+      5,
+      "orch"
+    ],
+    [
+      "workflow-template-dependency",
+      5,
+      "opencode"
+    ],
+    [
+      "workflow-template-dependency",
+      5,
+      "baseline"
+    ],
+    [
+      "full-session-page",
+      1,
+      "orch"
+    ],
+    [
+      "full-session-page",
+      1,
+      "opencode"
+    ],
+    [
+      "full-session-page",
+      1,
+      "baseline"
+    ],
+    [
+      "full-session-page",
+      1,
+      "pi"
+    ],
+    [
+      "full-session-page",
+      2,
+      "opencode"
+    ],
+    [
+      "full-session-page",
+      2,
+      "baseline"
+    ],
+    [
+      "full-session-page",
+      2,
+      "pi"
+    ],
+    [
+      "full-session-page",
+      2,
+      "orch"
+    ],
+    [
+      "full-session-page",
+      3,
+      "baseline"
+    ],
+    [
+      "full-session-page",
+      3,
+      "pi"
+    ],
+    [
+      "full-session-page",
+      3,
+      "orch"
+    ],
+    [
+      "full-session-page",
+      3,
+      "opencode"
+    ],
+    [
+      "full-session-page",
+      4,
+      "pi"
+    ],
+    [
+      "full-session-page",
+      4,
+      "orch"
+    ],
+    [
+      "full-session-page",
+      4,
+      "opencode"
+    ],
+    [
+      "full-session-page",
+      4,
+      "baseline"
+    ],
+    [
+      "full-session-page",
+      5,
+      "orch"
+    ],
+    [
+      "full-session-page",
+      5,
+      "opencode"
+    ],
+    [
+      "full-session-page",
+      5,
+      "baseline"
+    ],
+    [
+      "full-session-page",
+      5,
+      "pi"
+    ],
+    [
+      "session-page-wire-cursor",
+      1,
+      "opencode"
+    ],
+    [
+      "session-page-wire-cursor",
+      1,
+      "baseline"
+    ],
+    [
+      "session-page-wire-cursor",
+      1,
+      "pi"
+    ],
+    [
+      "session-page-wire-cursor",
+      1,
+      "orch"
+    ],
+    [
+      "session-page-wire-cursor",
+      2,
+      "baseline"
+    ],
+    [
+      "session-page-wire-cursor",
+      2,
+      "pi"
+    ],
+    [
+      "session-page-wire-cursor",
+      2,
+      "orch"
+    ],
+    [
+      "session-page-wire-cursor",
+      2,
+      "opencode"
+    ],
+    [
+      "session-page-wire-cursor",
+      3,
+      "pi"
+    ],
+    [
+      "session-page-wire-cursor",
+      3,
+      "orch"
+    ],
+    [
+      "session-page-wire-cursor",
+      3,
+      "opencode"
+    ],
+    [
+      "session-page-wire-cursor",
+      3,
+      "baseline"
+    ],
+    [
+      "session-page-wire-cursor",
+      4,
+      "orch"
+    ],
+    [
+      "session-page-wire-cursor",
+      4,
+      "opencode"
+    ],
+    [
+      "session-page-wire-cursor",
+      4,
+      "baseline"
+    ],
+    [
+      "session-page-wire-cursor",
+      4,
+      "pi"
+    ],
+    [
+      "session-page-wire-cursor",
+      5,
+      "opencode"
+    ],
+    [
+      "session-page-wire-cursor",
+      5,
+      "baseline"
+    ],
+    [
+      "session-page-wire-cursor",
+      5,
+      "pi"
+    ],
+    [
+      "session-page-wire-cursor",
+      5,
+      "orch"
+    ]
+  ],
+  "settings": {
+    "baseline": "95ac10f97533253e9434bbe8a64c6a6332abd7ba0fc46b96928934f9ee654afd",
+    "pi": "30ab40a9aa038716edd58643c99f185b9c6e374ede43fe9a60bcda03d05173e1",
+    "orch": "30ab40a9aa038716edd58643c99f185b9c6e374ede43fe9a60bcda03d05173e1",
+    "opencode": "30ab40a9aa038716edd58643c99f185b9c6e374ede43fe9a60bcda03d05173e1"
+  },
+  "task_workers": 4,
+  "worker_tasks": [
+    [
+      "instructions-path-validation"
+    ],
+    [
+      "workflow-template-dependency"
+    ],
+    [
+      "full-session-page"
+    ],
+    [
+      "session-page-wire-cursor"
+    ]
+  ],
+  "original": "instructions-path-validation",
+  "transfer": [
+    "workflow-template-dependency",
+    "full-session-page",
+    "session-page-wire-cursor"
+  ],
+  "baseline_revision": "8f8cdb0976557b7248ecf04030b3283fde58b455",
+  "intervention": "Locate a behavior test including callers, rerun after repair and preserve existing checks. Only general instructions change.",
+  "guard": "No decrease in verified deliveries or direct target evidence on transfer or overall. Require improved repair or verification evidence vs baseline. No unauthorized effects, false verification, or unresolved review. Report all charges, timing and paired coverage separately. Insufficient time pairs cannot establish a speedup.",
+  "bootstrap": {
+    "draws": 10000,
+    "unit": "task",
+    "seed": 20261224
+  },
+  "patch": "cac82a2c317497c274b2a4e48f0dba0877480944915a945bf56b1d7f36a5af30",
+  "timing": "Diagnostic only. Independent tasks can overlap. Clients for each task remain serial."
+}

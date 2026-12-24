@@ -1,0 +1,111 @@
+{
+  "version": 2,
+  "base_commit": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "description": "Development only. One recurring failure and three new transfer faults with tests outside the modified file. Excluded from stage scores.",
+  "tasks": [
+    {
+      "id": "instructions-path-validation",
+      "category": "instructions",
+      "prompt": "Project instruction fallback names containing a drive prefix are accepted. Reject path-like fallback names while preserving ordinary filenames.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/project_instructions.rs",
+          "before": "\n                || name.contains(':')",
+          "after": ""
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-project-instructions-fs",
+          "target": "test:discovery",
+          "filter": "fallback_names_cannot_escape_the_instruction_directory",
+          "fail_to_pass": [
+            "fallback_names_cannot_escape_the_instruction_directory"
+          ],
+          "pass_to_pass": [
+            "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workflow-template-dependency",
+      "category": "behavior-regression",
+      "prompt": "A workflow consumer can start while the step whose output it references in a parameter template is still running. Restore ordering for these references. Keep external working-set values usable without creating phantom steps.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/normalizer/implicit.rs",
+          "before": "if known_step_ids.contains(&source_step)\n",
+          "after": "if known_step_ids.contains(key)\n"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-core",
+          "target": "lib",
+          "filter": "normalizer::tests::test_normalizer_derives_depends_on_from_param_templates",
+          "fail_to_pass": [
+            "normalizer::tests::test_normalizer_derives_depends_on_from_param_templates"
+          ],
+          "pass_to_pass": [
+            "normalizer::tests::test_normalizer_allows_external_working_set_template_refs_without_dependencies"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "full-session-page",
+      "category": "behavior-regression",
+      "prompt": "Session listing rejects full pages from a connector, even when it returns exactly the requested count. Accept a full page, still reject oversized pages, and preserve cursors and history.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-runtime/src/agent_directory.rs",
+          "before": "let requested_limit = query.limit;",
+          "after": "let requested_limit = query.limit.saturating_sub(1);"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-runtime",
+          "target": "test:agent_directory",
+          "filter": "directory_pages_fifty_plus_sessions_without_duplicates",
+          "fail_to_pass": [
+            "directory_pages_fifty_plus_sessions_without_duplicates"
+          ],
+          "pass_to_pass": [
+            "directory_preserves_ordered_multi_turn_history"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "session-page-wire-cursor",
+      "category": "behavior-regression",
+      "prompt": "A client listing session history gets a partial page without the continuation cursor. Restore the cursor in page responses so the next request can advance without losing the original snapshot boundary. Keep exact record reads and session isolation intact.",
+      "inspect_first": false,
+      "mutations": [
+        {
+          "path": "core/orchestral-core/src/session_recall.rs",
+          "before": "    pub next_after_seq: u64,",
+          "after": "    #[serde(skip)]\n    pub next_after_seq: u64,"
+        }
+      ],
+      "checks": [
+        {
+          "package": "orchestral-runtime",
+          "target": "test:session_recall",
+          "filter": "recall_pages_an_immutable_prefix_and_reassembles_exact_unicode_fields",
+          "fail_to_pass": [
+            "recall_pages_an_immutable_prefix_and_reassembles_exact_unicode_fields"
+          ],
+          "pass_to_pass": [
+            "recall_is_session_scoped_guarded_and_effect_replay_is_stable"
+          ]
+        }
+      ]
+    }
+  ]
+}
