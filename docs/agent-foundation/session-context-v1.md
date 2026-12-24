@@ -85,8 +85,8 @@ Run 设置累计 input/output token 或 cost 上限时，Generic Agent 不调用
 group 必须来自同一 Run 的完整、可压缩工具交换或其摘要。展开原始来源时沿向后引用去重，
 不会把旧记录再次计入模型上下文。用户修正、Skill、安全事实，以及范围外
 仍有效片段的逻辑位置都不能被跨越。合并前的历史游标仍重放原有上下文；提交和重启回放采用
-相同检查。投影和审批后的工具可见性通过
-`context_projection_contract = source-positioned-summary+denial/v10` 绑定。
+相同检查。历史份额的分配顺序、投影和审批后的工具可见性通过
+`context_projection_contract = source-positioned-summary+denial+history-retention/v11` 绑定。
 
 当 Host 在当前 Run 拒绝审批后，后续模型请求只保留原本可用的只读观察工具、请求输入和
 读取 Skill。工具列表与派发前检查共用同一判定。模型仍提交受限操作时，整个批次不执行。
