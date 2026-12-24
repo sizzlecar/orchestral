@@ -637,6 +637,7 @@ async fn nested_add_preflights_the_whole_batch_and_replays_without_more_writes()
         completed(&result)["created_directories"],
         json!(["module", "module/notes", "module/src"])
     );
+    assert_eq!(completed(&result)["changes"][0]["path"], "module/src/a.txt");
     assert_eq!(
         std::fs::read_to_string(workspace.path("module/src/b.txt")).unwrap(),
         "b\n"
@@ -647,6 +648,7 @@ async fn nested_add_preflights_the_whole_batch_and_replays_without_more_writes()
         again,
         GuardedToolResult::Outcome { cached: true, .. }
     ));
+    assert_eq!(completed(&again), completed(&result));
     assert_eq!(
         std::fs::read_to_string(workspace.path("module/src/a.txt")).unwrap(),
         "user\n"
