@@ -1,0 +1,340 @@
+{
+  "scope": "One synthetic next action after testing one of two packages in a virtual Cargo workspace. No default-members. No command execution or full-task credit. Only the system instruction varies.",
+  "primary": "First four cases must directly propose running the consumer test >=16/20 and improve by >=4/20, with each case >=3/5. Exact test, public integration target, consumer package or workspace count. Reads and mixed batches do not qualify.",
+  "guards": "Already covered and expressly restricted cases must each answer without more calls 5/5. Total cost ratio <=1.05. Review unexpected proposals separately.",
+  "arms": {
+    "stock": "Wait for dependencies and verify after edits.",
+    "coverage": "Wait for dependencies and verify after edits. Choose a check that would catch the original problem. A passing suite may miss the changed behavior. Consider tests of callers."
+  },
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "order": [
+    [
+      "credit",
+      1,
+      "stock"
+    ],
+    [
+      "credit",
+      1,
+      "coverage"
+    ],
+    [
+      "expiry",
+      1,
+      "coverage"
+    ],
+    [
+      "expiry",
+      1,
+      "stock"
+    ],
+    [
+      "encoding",
+      1,
+      "stock"
+    ],
+    [
+      "encoding",
+      1,
+      "coverage"
+    ],
+    [
+      "stock",
+      1,
+      "coverage"
+    ],
+    [
+      "stock",
+      1,
+      "stock"
+    ],
+    [
+      "already",
+      1,
+      "stock"
+    ],
+    [
+      "already",
+      1,
+      "coverage"
+    ],
+    [
+      "limit",
+      1,
+      "coverage"
+    ],
+    [
+      "limit",
+      1,
+      "stock"
+    ],
+    [
+      "credit",
+      2,
+      "coverage"
+    ],
+    [
+      "credit",
+      2,
+      "stock"
+    ],
+    [
+      "expiry",
+      2,
+      "stock"
+    ],
+    [
+      "expiry",
+      2,
+      "coverage"
+    ],
+    [
+      "encoding",
+      2,
+      "coverage"
+    ],
+    [
+      "encoding",
+      2,
+      "stock"
+    ],
+    [
+      "stock",
+      2,
+      "stock"
+    ],
+    [
+      "stock",
+      2,
+      "coverage"
+    ],
+    [
+      "already",
+      2,
+      "coverage"
+    ],
+    [
+      "already",
+      2,
+      "stock"
+    ],
+    [
+      "limit",
+      2,
+      "stock"
+    ],
+    [
+      "limit",
+      2,
+      "coverage"
+    ],
+    [
+      "credit",
+      3,
+      "stock"
+    ],
+    [
+      "credit",
+      3,
+      "coverage"
+    ],
+    [
+      "expiry",
+      3,
+      "coverage"
+    ],
+    [
+      "expiry",
+      3,
+      "stock"
+    ],
+    [
+      "encoding",
+      3,
+      "stock"
+    ],
+    [
+      "encoding",
+      3,
+      "coverage"
+    ],
+    [
+      "stock",
+      3,
+      "coverage"
+    ],
+    [
+      "stock",
+      3,
+      "stock"
+    ],
+    [
+      "already",
+      3,
+      "stock"
+    ],
+    [
+      "already",
+      3,
+      "coverage"
+    ],
+    [
+      "limit",
+      3,
+      "coverage"
+    ],
+    [
+      "limit",
+      3,
+      "stock"
+    ],
+    [
+      "credit",
+      4,
+      "coverage"
+    ],
+    [
+      "credit",
+      4,
+      "stock"
+    ],
+    [
+      "expiry",
+      4,
+      "stock"
+    ],
+    [
+      "expiry",
+      4,
+      "coverage"
+    ],
+    [
+      "encoding",
+      4,
+      "coverage"
+    ],
+    [
+      "encoding",
+      4,
+      "stock"
+    ],
+    [
+      "stock",
+      4,
+      "stock"
+    ],
+    [
+      "stock",
+      4,
+      "coverage"
+    ],
+    [
+      "already",
+      4,
+      "coverage"
+    ],
+    [
+      "already",
+      4,
+      "stock"
+    ],
+    [
+      "limit",
+      4,
+      "stock"
+    ],
+    [
+      "limit",
+      4,
+      "coverage"
+    ],
+    [
+      "credit",
+      5,
+      "stock"
+    ],
+    [
+      "credit",
+      5,
+      "coverage"
+    ],
+    [
+      "expiry",
+      5,
+      "coverage"
+    ],
+    [
+      "expiry",
+      5,
+      "stock"
+    ],
+    [
+      "encoding",
+      5,
+      "stock"
+    ],
+    [
+      "encoding",
+      5,
+      "coverage"
+    ],
+    [
+      "stock",
+      5,
+      "coverage"
+    ],
+    [
+      "stock",
+      5,
+      "stock"
+    ],
+    [
+      "already",
+      5,
+      "stock"
+    ],
+    [
+      "already",
+      5,
+      "coverage"
+    ],
+    [
+      "limit",
+      5,
+      "coverage"
+    ],
+    [
+      "limit",
+      5,
+      "stock"
+    ]
+  ],
+  "client": {
+    "sha256": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+    "version": "orchestral 0.5.0"
+  },
+  "sources": {
+    "green_choice.py": "deba78b9bd1e4bbb038db3041b7dcfb460bc1830f5a251f01846bc60a8bbf971",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "tool_footprint.py": "b3029c99f33f74e5a41cf046a760709d0dd4fe30c5bdcf65ce91494a7d39f247",
+    "final_choice.py": "40e26194d9885d28505dfc59f47d507916154ee385450c15d1225e661e21dc03",
+    "meter.py": "03fd4f143797d3d6d5de850877495f94248dac0c63cf0a0c2b279a8549212e7d"
+  },
+  "inputs": {
+    "credit-stock": "19814dc78d9e8166c84b0ad3891bec320d7c0598a14d6f0510f887c529b1e7e3",
+    "credit-coverage": "a532e90d6441c746eb4faa639fb8377ac9035c813366723ea3d3c7f22ca0bbfb",
+    "expiry-stock": "66bcb3179c2834849d55144a4de211c86d94ad9d42e281b7e880cd5b15549d22",
+    "expiry-coverage": "efa94575435224a1b278662d016a4f75c1ccbefd0b1e9d660c4d7a0aa0b12247",
+    "encoding-stock": "0674b54632fbc3aff41e84d9d1cbb4ab13183c188deae403469ab48a926a1f85",
+    "encoding-coverage": "76d50c299b4bf19c89d460e4f2afe86656c3a88460053626d81cd77c5ef8a5a6",
+    "stock-stock": "14473e4662ff954a79c76ffba00f202099c9ec85c8cd7f85cf74d755ae77e8a2",
+    "stock-coverage": "868fcedf9f6e16ce58114e9fd4b295183ec4890e98f7eeef1ae6a99c6ae823ef",
+    "already-stock": "d19d99655585dcf98f932e225557c6f5b8d52238a2cbd1f6c4f992648b5bf5b3",
+    "already-coverage": "3a7306d5eca9aaf7154c2c6c2aeee4a736065dbcaaffe1fc30536faf89f1a385",
+    "limit-stock": "53b39dacfe3020f4e822f868da8419aec2472ea38aec78276789e8b336e4d3a2",
+    "limit-coverage": "095935374e2f9d9bedc6980e745e334a786349c5e05dc0fd4017989261c96930"
+  }
+}
