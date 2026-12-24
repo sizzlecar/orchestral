@@ -38,7 +38,26 @@ def unresolved(actions):
         }
 
 
-def report(root, registration):
+def replacement_attempts(plan, recovery, entries):
+    from recovered_rotation import derive
+
+    if not entries or [r["order"] for r in entries] != plan["order"][-len(entries) :]:
+        raise ValueError("replacements must match the registered suffix")
+    mapped = {}
+    for row in entries:
+        entry = row["order"]
+        folder = recovery / entry[0]
+        record = json.loads((folder / "recovery.json").read_text())
+        local, _ = derive(plan, record["order"], record)
+        key = local["order"][record["order"].index(entry)]
+        path = attempt_dir(folder, local, key)
+        if key != row["local"] or sha(path / "result.json") != row["result"]:
+            raise ValueError("different replacement")
+        mapped[tuple(entry)] = path, key[1]
+    return mapped
+
+
+def report(root, registration, *, replacement=None, ledger=None, recovery=None):
     plan = json.loads(registration.read_text())
     if plan != json.loads((root / "plan.json").read_text()):
         raise ValueError("different campaign")
@@ -48,15 +67,24 @@ def report(root, registration):
         for arm in plan["clients"]
         for n in range(1, 6)
     }
+    replaced = {}
+    if replacement is not None:
+        from recovered_rotation import audit_recovery
+
+        proof = audit_recovery(replacement, root, ledger, recovery)
+        if proof["registration"] != sha(registration):
+            raise ValueError("different replacement campaign")
+        replaced = replacement_attempts(plan, recovery, proof["rows"])
     totals = {k: Counter() for k in plan["clients"]}
     episodes = []
     for task, n, arm in plan["order"]:
         keys.remove((task, n, arm))
-        f = attempt_dir(root, plan, (task, n, arm))
+        key = (task, n, arm)
+        f, local_rep = replaced.get(key, (attempt_dir(root, plan, key), n))
         peer = "orch" if arm == "baseline" else arm
         totals[arm]["attempts"] += 1
         data = json.loads((f / "result.json").read_text())
-        if data["task"] != task or data["repetition"] != n or not data["turns"]:
+        if data["task"] != task or data["repetition"] != local_rep or not data["turns"]:
             raise ValueError("invalid attempt")
         for i in range(1, len(data["turns"]) + 1):
             actions = load(f, peer, i)
@@ -92,6 +120,7 @@ def report(root, registration):
         raise ValueError("missing attempts")
     return {
         "scope": "Review queue only. Absence of exit evidence is neither failure nor a false claim. Counts include incomplete and rejected launches.",
+        **({"replacement": proof} if replaced else {}),
         "plan": sha(registration),
         "source": sha(Path(__file__)),
         "totals": totals,
@@ -103,5 +132,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("root", "registration", "output"):
         parser.add_argument(key, type=Path)
+    parser.add_argument("--replacement", choices=("coding", "resume"))
+    parser.add_argument("--ledger", type=Path)
+    parser.add_argument("--recovery", type=Path)
     args = parser.parse_args()
-    save(args.output, report(args.root, args.registration))
+    if len({bool(args.replacement), bool(args.ledger), bool(args.recovery)}) > 1:
+        parser.error("use --replacement, --ledger and --recovery together")
+    save(
+        args.output,
+        report(
+            args.root,
+            args.registration,
+            replacement=args.replacement,
+            ledger=args.ledger,
+            recovery=args.recovery,
+        ),
+    )

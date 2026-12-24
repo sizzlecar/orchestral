@@ -12,14 +12,16 @@ from native_evidence import ledger_check
 from score import read_lines
 
 
-def audit(root):
-    plan = read(HERE.parent / "reports/2026-12-24-expectation-choice-plan.json")
+def audit(root, *, registration=None, grade=gates, verify=None):
+    plan = read(
+        registration or HERE.parent / "reports/2026-12-24-expectation-choice-plan.json"
+    )
     study = read(root / "report.json")
     trials = study.pop("trials")
     paid = study.pop("estimated_usd")
     if study != plan or any(sha(HERE / k) != v for k, v in plan["sources"].items()):
         raise ValueError("different registration")
-    result = gates(trials)
+    result = grade(trials)
     if result != read(root / "gates.json"):
         raise ValueError("gate discrepancy")
     records = []
@@ -40,6 +42,8 @@ def audit(root):
             or read_lines(folder / "meter.starts") != [{"index": 1, "id": r["id"]}]
         ):
             raise ValueError("usage discrepancy")
+        if verify is not None:
+            verify(folder, t, r)
         observed = t["observed"]
         if r["calls"] != ["file_write"] or r["status"] != "completed":
             choice = "no_single_write"

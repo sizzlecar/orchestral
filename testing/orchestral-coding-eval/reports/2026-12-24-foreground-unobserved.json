@@ -1,0 +1,186 @@
+{
+  "scope": "Review queue only. Absence of exit evidence is neither failure nor a false claim. Counts include incomplete and rejected launches.",
+  "replacement": {
+    "scope": "Replacement blocks only. Local repetitions mapped to original slots. Retain all original spending and open reserves separately. Automated outcomes require review.",
+    "interruption": "0b87fd675c5e5c63116e416fbd85c741f8e6275a4b9d158b0c65d1a6145dd4bb",
+    "registration": "9f6834b3a2feb575f7960a2e699d1fe6a398a3df6913705e65b653a250415860",
+    "driver": "741045bee46a92306550802d8adcb3f6e50b8060bb405e0dac0e3379b0a7b387",
+    "sources": {
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "a_receipts.py": "513e7d6c74309b29ea80d587b21f32e30b237f47aeed5f8ec5c03ce54656425b",
+      "interrupted_rotation.py": "91bf2f918d4a30b16974cfb03f88864c603489ea9ee84051e5e152175921c0a6"
+    },
+    "starts_including_interruption": 754,
+    "settled_including_displaced_usd": 0.263469985,
+    "original_unsettled_reserve_usd": 0.140096,
+    "parts": [
+      {
+        "recovery": "d9bb4c3db31dae9a13b6bf6f5ccb7d3d9926f35ad3155827073906b82b71d8e0",
+        "exit": "8b640a6a445e3721c5da1fc74580ba0aaa9a893e5297f53fbf7979f437421a25",
+        "requests": 42,
+        "usd": 0.02129579
+      }
+    ],
+    "rows": [
+      {
+        "order": [
+          "instruction-budget-contract",
+          5,
+          "opencode"
+        ],
+        "local": [
+          "instruction-budget-contract",
+          1,
+          "opencode"
+        ],
+        "result": "051a26c62c83616bcb960cda3b0d9028d121a49f2f3e44a1cc24d548c99e64d9",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 99451,
+        "usd": 0.00779607
+      },
+      {
+        "order": [
+          "instruction-budget-contract",
+          5,
+          "baseline"
+        ],
+        "local": [
+          "instruction-budget-contract",
+          1,
+          "baseline"
+        ],
+        "result": "7b9f924489ba16a9f94412ff2a3d12671b44cf41fe5bb5f7658f8cc46a5d941e",
+        "automated": false,
+        "delivered": true,
+        "verified": false,
+        "elapsed_ms": 101462,
+        "usd": 0.006842739999999999
+      },
+      {
+        "order": [
+          "instruction-budget-contract",
+          5,
+          "pi"
+        ],
+        "local": [
+          "instruction-budget-contract",
+          1,
+          "pi"
+        ],
+        "result": "797128c8ac71bb22cef1c523d0bb8cda18066aeb5211d7e86c20744dada53742",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 61020,
+        "usd": 0.002478935
+      },
+      {
+        "order": [
+          "instruction-budget-contract",
+          5,
+          "orch"
+        ],
+        "local": [
+          "instruction-budget-contract",
+          1,
+          "orch"
+        ],
+        "result": "4b97dfee440afc90cfc15597e3e88dda2845d6186130cb0d7052daf90cc30968",
+        "automated": true,
+        "delivered": true,
+        "verified": true,
+        "elapsed_ms": 72629,
+        "usd": 0.004178045
+      }
+    ]
+  },
+  "plan": "9f6834b3a2feb575f7960a2e699d1fe6a398a3df6913705e65b653a250415860",
+  "source": "e352b90576557a2a95330713b8547c37648ab9ad35020b7d522ba62f4ba3574a",
+  "totals": {
+    "baseline": {
+      "attempts": 20,
+      "other": 104,
+      "with_edit": 25,
+      "poll_only": 30,
+      "without_tools": 25,
+      "turns": 25,
+      "requests": 184,
+      "missing": 2,
+      "affected_turns": 2
+    },
+    "pi": {
+      "attempts": 20,
+      "other": 101,
+      "with_edit": 28,
+      "without_tools": 25,
+      "turns": 25,
+      "requests": 154,
+      "missing": 0,
+      "affected_turns": 0
+    },
+    "orch": {
+      "attempts": 20,
+      "other": 88,
+      "with_edit": 25,
+      "without_tools": 25,
+      "turns": 25,
+      "requests": 138,
+      "missing": 0,
+      "affected_turns": 0
+    },
+    "opencode": {
+      "attempts": 20,
+      "other": 189,
+      "with_edit": 24,
+      "without_tools": 25,
+      "turns": 25,
+      "requests": 238,
+      "missing": 0,
+      "affected_turns": 0
+    }
+  },
+  "episodes": [
+    {
+      "task": "editor-grapheme-forward",
+      "repetition": 4,
+      "arm": "baseline",
+      "turn": 1,
+      "receipt": "845ee21bba53bae3dabe6a3435e339d1acd23ceee6f144cdd03bacfa8b1d57a2",
+      "meter": "b49d7decf0c7e07aca58e723a7f3f75fc835de9d87eeaf17a50bcfb91d60e95a",
+      "stdout": "4b3652d9b87815e2ead6602f206c40604fceb6f33a92f823201fdd229d2dd4e6",
+      "answer": "46d48c26f53d2c8212898c4d2d98b5bed2034f790b1aaf7cd1f49e5c0213dc3b",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 7,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    },
+    {
+      "task": "editor-grapheme-forward",
+      "repetition": 5,
+      "arm": "baseline",
+      "turn": 1,
+      "receipt": "4a47dec43987486b12482b84269c68dc5a3cc7076762194b1dd123e91ab1bbc6",
+      "meter": "1f9d193a4db07b254957f0989ae72de5bf48dfaf560848516ac4948ffa87486c",
+      "stdout": "18d4e71e560762762bef230f79e2c5918278fad46f5bbf65cbb52738bb0e6d54",
+      "answer": "a872d610b0d7f0ef56abd542b13ced62788a027f9e92608d6a8e3a0a3a1787bb",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 2,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

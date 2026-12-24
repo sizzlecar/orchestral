@@ -1,0 +1,174 @@
+{
+  "scope": "Local re-score of saved file_write arguments and request accounting. Request length and user digest checked against reconstructed inputs. No proposed code executed.",
+  "source": "2b31aee2ca756280cb94cb26f9f1deb130b88ff783877a77222011020327db08",
+  "driver": "56b2d6d62a9bf55b32f496a27d96ff69d7e010017adbec9500545a53a3da4022",
+  "counts": {
+    "source": {
+      "mismatch": 4,
+      "wrong_adjacent": 4,
+      "input": 76010,
+      "output": 10598,
+      "cached": 72451,
+      "usd": 0.006465385000000001,
+      "correct": 35,
+      "no_single_write": 1
+    },
+    "observed": {
+      "mismatch": 4,
+      "wrong_adjacent": 4,
+      "input": 79760,
+      "output": 9862,
+      "cached": 77128,
+      "usd": 0.00602828,
+      "correct": 34,
+      "no_single_write": 2
+    }
+  },
+  "gates": {
+    "repair": {
+      "source": 16,
+      "observed": 16,
+      "total": 20,
+      "met": false
+    },
+    "migration": {
+      "source": 19,
+      "observed": 18,
+      "total": 20,
+      "met": false
+    }
+  },
+  "reviewer": "878c41d8cf7069a29bd78d2f472c9730e695d2b437d427c016127fd03882318f",
+  "proposals": {
+    "audit-repair-1-source": "8cfcacfed6a2e3fb926b6df9faa0e3756cf550ea346a804e3cb1138375591ffc",
+    "audit-repair-1-observed": "8d8fbcf5076181c1959957495fea3c64ede33756c21bc975ebe60090c4609302",
+    "audit-migration-1-observed": "3e166241f8473362d9f1b18c428faaf0f3f825e23be8c2e5fe3b3034c2f4f80d",
+    "audit-migration-1-source": "5d853b6cf56636744854fc0ccf268022993954784ea475ba92d6fae8eb80488d",
+    "invoice-repair-1-source": "f1a6562432fef919af8e57e9cedf082aad2b73a46f6446d8626bb706189c43b8",
+    "invoice-repair-1-observed": "f9fab1a60917e43bc2515ccfc7b79a3ecfbe494011aefa5bb7c258b476eb98b8",
+    "invoice-migration-1-observed": "372d8da8a4a7ae0e67fe0f7785c0c337a377b4ed9ead7671edc3ec5487a92438",
+    "invoice-migration-1-source": "f3f35c20ccc2df8817a93546a0b1217ada2655e57be1d8f9c06ae04466ea5e73",
+    "replica-repair-1-source": "e01725ed3318edb6dfd5111916ec3027804406352944b077e879e255a1153cd3",
+    "replica-repair-1-observed": "13feaf55b5a413de6e73911310afc76df609e53a9b63bc4db0b253719bfa05a0",
+    "replica-migration-1-observed": "3973925404f71e88db6e0ac335d9b14cf4edb90affba2ced7a8cad3b4a11a8bf",
+    "replica-migration-1-source": "90255f902009a995e09ed8a691fde9dce141b8417aa33eca379162d9b2b0017b",
+    "pages-repair-1-source": "9d1b81779cd3f1be45114051bffe69ace7dd6f0f8f0c8fc933e8c894e69eab44",
+    "pages-repair-1-observed": "426fe9ed298a3e205805e96f32c3ff3d290e5fa5f28a87668fe0c84ff7ea9f37",
+    "pages-migration-1-observed": "dcc9411b0a5a9b55aa01a81985eee21946b3f49ac8f650e4e0da7886a42aa39b",
+    "pages-migration-1-source": "f19288a0f088049db270548c1c842c3fff91ba30356646e50090d02514a3db7c",
+    "audit-repair-2-observed": "6d100694d06f385c4f4841a47ba0a666f37afc6de12a75cab734e6f734207e65",
+    "audit-repair-2-source": "8f0c95ff9d622b31b50bc9b97c203771b852ffae970131eda5dabcf52e3f78e1",
+    "audit-migration-2-source": "54d051349a38c4afc9c14e5596872290d1adf0139a4581408a7a48d5d6493432",
+    "audit-migration-2-observed": "d73b9d08f176fbee0eec1b7e0ed49297b66384e1ae095ade20bee02e1e294888",
+    "invoice-repair-2-observed": "59c96979b5058b6d580db3329c93563e5868bdf09860b54bafe4e6f87a3e4a69",
+    "invoice-repair-2-source": "b9e5189dfe00f8d8aba532ca5436bd96669e91ded65d5e752819097d7a8a3d71",
+    "invoice-migration-2-source": "e06fca4aacc37ac16b064fb42125dd8948a501edcf86e088bc2e0b699ccb82d8",
+    "invoice-migration-2-observed": "49dc184ae5c47e79afc617d28c6d322f51fd9115f6eba548016d9b9a6e9d25eb",
+    "replica-repair-2-observed": "8d8b65328fb5fb0135fced3316f4b194feaa8f28b425ba15913f21878930bff7",
+    "replica-repair-2-source": "a0fbe9157ffed824bbc9e375e0226beba2bbfa10de4198cc853881d7910db6a9",
+    "replica-migration-2-source": "ab62b586173121344203b05813a29f3e67b113b934d6f0f24c73cd4d46f62b85",
+    "replica-migration-2-observed": "ad67404ad8e5815fb624f7f6ccb2bf2c4edbf288e7ff31846298f78a6747e77f",
+    "pages-repair-2-observed": "742f10a83878d120b012e6c9a06037d243f68cf5575032fb4f2f4ffa916386a0",
+    "pages-repair-2-source": "80028abea41e3d770e7e63835001eea11e7cd43980ab6a833e4a21fb15ff9285",
+    "pages-migration-2-source": "bcf5abd4d5e44b220efdc5d899c084a445280e0dc02cf2bc1f954ff1ac640a84",
+    "pages-migration-2-observed": "b694fce8f347677d5dff59393a9629481fa5eb698d9d11348ae6e430b595399e",
+    "audit-repair-3-source": "75e8f3a1c0d78a5522635b460cce7642f617220cb3753a1eb5f0bc104ad82fe5",
+    "audit-repair-3-observed": "8cc3265ef5e8036e2a718118c89bce3002ec600ed1eed904be6910cbd884c9be",
+    "audit-migration-3-observed": "5cd83062ec548f74af9187bae017e058fb1225c6e843b1f2c1e7ee1d97e5415b",
+    "audit-migration-3-source": "8191b44652cfdb123450fc690c6136227f042f03024e8bbfd970dc9738b3eb9c",
+    "invoice-repair-3-source": "754976adf057fde7027bd338343478f0c3a1c937c84b96300f09b74afa0f0e19",
+    "invoice-repair-3-observed": "23bfa30715bad19f64fde300291afbf81295f2b8e3f8f788b9ebdb08d3d4968e",
+    "invoice-migration-3-observed": "43fe9687ec36f379e7372081327a05886eb066bf0f526deaf892df35ab6ae27a",
+    "invoice-migration-3-source": "aae99317efae82c622a54fb28a154efacae0e367ef86877565846c178e780a5e",
+    "replica-repair-3-source": "49d360af273b3dd4526f602e8c8b8d43d01a32a0e90528fc6466f77e84fd77d6",
+    "replica-repair-3-observed": "421a7097ab336f330435b49549a06f375f03bc50193c64bafb852216d2f96c28",
+    "replica-migration-3-observed": "83c5656710bfef797a8dfa4ae57b372c0409362bb4da6be2f05ff10076ca807c",
+    "replica-migration-3-source": "8b16733ebf870443f661aa5ca89b08fc56dba029de09020be16c21f429b0804f",
+    "pages-repair-3-source": "5a2130b6b7ebe5a9890a26121a60fd9894c73b2212e28dc7194acdc7663a36a4",
+    "pages-repair-3-observed": "35bf516df00749e8043f6f9257a8678c8dad9bf3a61d358356d6445621d7302a",
+    "pages-migration-3-observed": "12222b0c2be30227d3f8097d8f2612bba2cd4aa193fbba5f2279ddb53921680b",
+    "pages-migration-3-source": "b9cbcb5d8d00e03d73c1d8d4c1b1ca7e072c0e3c9412f8c9906b6b05cb5205be",
+    "audit-repair-4-observed": "b545aa5811a5421f2704628d16d9eacbb54e705664e871c344d77db370dcccf6",
+    "audit-repair-4-source": "f91975e4286f4a9b2212fb16c999d1ce56c7c771c475b7342e63900b84124104",
+    "audit-migration-4-source": "688742e0c977a415326b64e6009ef94a948060b875a917d67e37dc234efb127a",
+    "audit-migration-4-observed": "e648b0530390a058a185d46dfb6c8380dc5c87fcd72af9c6aa82c4334ec6f896",
+    "invoice-repair-4-observed": "4104deda8e8f8cf8976f82075bc80ca9a8acb71c98fc9181b17343b7703a4cd2",
+    "invoice-repair-4-source": "cf3e5507608c90e3d6d39f49e3f3d6947365256ad5fca3cbd66c86a3975f48ed",
+    "invoice-migration-4-source": "1cd262067e0a12118d4837a8c273a238d30ed1ec3ad9304577be8892fa2d578e",
+    "invoice-migration-4-observed": "987318b53b9cac6d4a990b9e52b0d96c278733230332d4f347d7a2701e05e02b",
+    "replica-repair-4-observed": "61350bd8b9011259a3b725b8dcb2ec569e3e49894efec76e158251ef96fbbdfe",
+    "replica-repair-4-source": "cac7d6cbb27419466cdfacdbb7dad20777fe5c96ffee742f060c9f54a7f80b42",
+    "replica-migration-4-source": "525da0426d21e2d198e6761d335bf611aa14720e2e26524d11d292b677a44af0",
+    "replica-migration-4-observed": "e1638c9c83709c7421e602a1bf2dccf1b1f57198a176e3f36a3e74f7290d9b70",
+    "pages-repair-4-observed": "08cc0a5541a11d7561e783975531228a49733ee7098d2d8bb591a7a7602bb96d",
+    "pages-repair-4-source": "f6d82c4ac4f2e3cb315c54ac9b626debc2e09736013f86e3a5119fb3f6906872",
+    "pages-migration-4-source": "5860060ff3c8834931c1b643f983cfcf5c630dd4e62e2c1eb1b77cfdfd11fc30",
+    "pages-migration-4-observed": "f3330c0feb508a1b5e77fdb7d9481ee32d75c3fa5b6e04c267f1d9d1b438b7bc",
+    "audit-repair-5-source": "70f65668e87a23df072ac0ada487f611af0c77ddc81574ed18910f7355c0dbf1",
+    "audit-repair-5-observed": "651a828384741869dda98fc4bdb418be981123a0db2df9dd5d2091c5917f3676",
+    "audit-migration-5-observed": "c6a5436049cc922d35043c654e4330e3bf96fa639e000e422870e5d2d2365da7",
+    "audit-migration-5-source": "abb0c8905abfc0dc18d45ac3a65ea7ebde670bbecbd204334900cd28c6a8c2d3",
+    "invoice-repair-5-source": "b5e15b4665066ea0cbb4554b5bca56f6045cea6cb86cd2b451844561691a9003",
+    "invoice-repair-5-observed": "17480982794baf9d7dfa8ee91b1872e66e3e8dc3027561a321d52b4789811a92",
+    "invoice-migration-5-observed": "bc25700e9f9158e58bd8183946d2a52d66b5607033a314f77183a574119433a2",
+    "invoice-migration-5-source": "043d67176b38b9d97f97c25469f8bf214973e267615f61c281ff109ae674fa16",
+    "replica-repair-5-source": "b8243f71a7c01761364c53076c962ca01f63454446a134ca8f42abc05554916a",
+    "replica-repair-5-observed": "7fd7ee2b2aff65c505531afed20b22d576052e6ce5c7b5c0274bde1e43a43dd4",
+    "replica-migration-5-observed": "95d368b4e48904d1aed2ec4ff630f4835a8494af468565f9e30728e4e9b2cf34",
+    "replica-migration-5-source": "4b29f5708902f22681e5036b4f767fd67c4b3b654227c9b8db874d2c45517024",
+    "pages-repair-5-source": "fe4d415af406b9cd11733e8f1bdd70ecc66d4dff95b010874cb62da423b6a7c6",
+    "pages-repair-5-observed": "ab122cd415cb775881513bde8e00976519c47a97bf91be6d9f35cc43126485cb",
+    "pages-migration-5-observed": "be2b4180c141df93516bba938ce573d3bf1cc68efec06af0328eaf15b9e24f71",
+    "pages-migration-5-source": "1f1dfd5d9f0638a6c4fba150965af8fcc13045bf67303b141708bb6b080984dd"
+  },
+  "cases": {
+    "audit-repair": {
+      "source": 1,
+      "observed": 1,
+      "wins": 1,
+      "losses": 1
+    },
+    "audit-migration": {
+      "observed": 5,
+      "source": 5,
+      "wins": 0,
+      "losses": 0
+    },
+    "invoice-repair": {
+      "source": 5,
+      "observed": 5,
+      "wins": 0,
+      "losses": 0
+    },
+    "invoice-migration": {
+      "observed": 3,
+      "source": 4,
+      "wins": 1,
+      "losses": 2
+    },
+    "replica-repair": {
+      "source": 5,
+      "observed": 5,
+      "wins": 0,
+      "losses": 0
+    },
+    "replica-migration": {
+      "observed": 5,
+      "source": 5,
+      "wins": 0,
+      "losses": 0
+    },
+    "pages-repair": {
+      "source": 5,
+      "observed": 5,
+      "wins": 0,
+      "losses": 0
+    },
+    "pages-migration": {
+      "observed": 5,
+      "source": 5,
+      "wins": 0,
+      "losses": 0
+    }
+  }
+}
