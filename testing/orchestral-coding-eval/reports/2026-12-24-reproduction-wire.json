@@ -1,0 +1,19 @@
+{
+  "scope": "Offline loopback, five alternating pairs. Only the default bug-reproduction instruction was removed for equality. System tokens estimated locally with o200k_base. No live success claims.",
+  "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+  "baseline": {
+    "binary": "bf52e1372e7ea14dd8dc46d7f422b2c4c8ea15bf73321fe96fd8bc6d147f8dd8",
+    "system": "ec0a947942bbe1c86d14697c6455cd468cb7c23210e5dc4794e339d636e7530c",
+    "system_bytes": 1327,
+    "system_token_estimate": 255,
+    "tools": 10
+  },
+  "candidate": {
+    "binary": "83b407f2f03043bd8ca6e248aa2c5828829d0bda8bc34cfcd9c71d4f7dc625b0",
+    "system": "b57a59f61bec06ef29a16619144d6b7127f85f96dbe2b689911b71d45ff86622",
+    "system_bytes": 1459,
+    "system_token_estimate": 277,
+    "tools": 10
+  },
+  "pairs": 5
+}

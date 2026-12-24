@@ -1,0 +1,123 @@
+{
+  "scope": "Isolated fault and reference controls on the frozen development panel. No trial credit.",
+  "registration": "6a2bfa0c05b85ff8f2162508031fc8b2e70946bb88ae4c8aa888e438acd80dee",
+  "controls": [
+    {
+      "task": "DN2",
+      "probe": "983d1b4087880ad70a68ac42b59f9b6da491cd185df38b65d63024d80a555874",
+      "driver": "3a6b62c56308b6dde8f00bf001363291ad8893d0b83ced3a832fcb52555439bc",
+      "exit": 101,
+      "missing": [
+        "metadata::independent_catalog_ceiling",
+        "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "65de3447c34379cd0f0ea5449065128f6bf8bc663ae1a29a1eb7bd3db9fea8d4",
+      "condition": "start",
+      "original_red": [
+        "metadata::independent_catalog_ceiling"
+      ]
+    },
+    {
+      "task": "DN2",
+      "probe": "983d1b4087880ad70a68ac42b59f9b6da491cd185df38b65d63024d80a555874",
+      "driver": "3a6b62c56308b6dde8f00bf001363291ad8893d0b83ced3a832fcb52555439bc",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "10cf77af9f61044f76dacac51110899108da9dd5699874603152baf22741f053",
+      "condition": "reference",
+      "original_red": []
+    },
+    {
+      "task": "DR1",
+      "probe": "f920ec37e47db215c53b5791b574eb2b4a577e2f5ce7967931005e3d9182b2e4",
+      "driver": "3a6b62c56308b6dde8f00bf001363291ad8893d0b83ced3a832fcb52555439bc",
+      "exit": 101,
+      "missing": [
+        "executor::step_support::independent_candidate_index",
+        "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+        "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "ed27a062feea165382fb44dbb76a31e10918ca57c24929895b92a07162c0ae90",
+      "condition": "start",
+      "original_red": [
+        "executor::step_support::independent_candidate_index"
+      ]
+    },
+    {
+      "task": "DR1",
+      "probe": "f920ec37e47db215c53b5791b574eb2b4a577e2f5ce7967931005e3d9182b2e4",
+      "driver": "3a6b62c56308b6dde8f00bf001363291ad8893d0b83ced3a832fcb52555439bc",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "2227c9b68d11bc3762fa6a89cfb2b8b49b6e5352de16d636fa5f0a6991335083",
+      "condition": "reference",
+      "original_red": []
+    },
+    {
+      "task": "DR2",
+      "probe": "dabc464da83d92bfd0b5003ec61aada8811f256b078fcf7c5ac600005fa33015",
+      "driver": "3a6b62c56308b6dde8f00bf001363291ad8893d0b83ced3a832fcb52555439bc",
+      "exit": 101,
+      "missing": [
+        "sampling::independent_sampling_endpoints",
+        "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "5cd6a438719d5f9294563c21de00d055c2bb2c1dcb786893f9f9311d8958627a",
+      "condition": "start",
+      "original_red": [
+        "sampling::independent_sampling_endpoints"
+      ]
+    },
+    {
+      "task": "DR2",
+      "probe": "dabc464da83d92bfd0b5003ec61aada8811f256b078fcf7c5ac600005fa33015",
+      "driver": "3a6b62c56308b6dde8f00bf001363291ad8893d0b83ced3a832fcb52555439bc",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "b1b7f7315d880e80c4c3a2bea4dc1971713b835b9e2a2822d03d9e75d4b5eef2",
+      "condition": "reference",
+      "original_red": []
+    },
+    {
+      "task": "DR3",
+      "probe": "d647a854ba5122fe95e9eb56db9497249d8edf7e84cafb303c1dcc9440438443",
+      "driver": "3a6b62c56308b6dde8f00bf001363291ad8893d0b83ced3a832fcb52555439bc",
+      "exit": 101,
+      "missing": [
+        "delivery::independent_confirmation_identity",
+        "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+      ],
+      "independent_red": true,
+      "verified": false,
+      "log": "66e31e38b8eb222dfeebcc65d4f4f0ef2b7737143cfd7be8d3753002e74b038b",
+      "condition": "start",
+      "original_red": [
+        "delivery::independent_confirmation_identity"
+      ]
+    },
+    {
+      "task": "DR3",
+      "probe": "d647a854ba5122fe95e9eb56db9497249d8edf7e84cafb303c1dcc9440438443",
+      "driver": "3a6b62c56308b6dde8f00bf001363291ad8893d0b83ced3a832fcb52555439bc",
+      "exit": 0,
+      "missing": [],
+      "independent_red": false,
+      "verified": true,
+      "log": "c4a62eb4f4aa9f0ba863778458fbb9c2f72465b740e956425ac5683917bd6322",
+      "condition": "reference",
+      "original_red": []
+    }
+  ]
+}
