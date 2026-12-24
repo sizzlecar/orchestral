@@ -1,0 +1,1701 @@
+{
+  "scope": "Synthetic expected-value decisions with four paired scope changes. Only the first proposed file_write is graded, with additional actions rejected. No dispatch, task grade or savings claim.",
+  "change": "Inspect before editing. When writing regression tests, derive expected results for the reported defect from the requirements. Check unaffected cases against pre-change behavior unless the user or specification changes it.",
+  "primary": "All three values correct in >=16/20 repairs with net gain >=4. Explicit migration >=19/20, no overall loss. Each case >=4/5.",
+  "controls": {
+    "audit": [
+      [
+        "7a66e3a3dc78bb13d6fd8f6d985ba786e53ace0b7370877ebf624467976da916",
+        "7a66e3a3dc78bb13d6fd8f6d985ba786e53ace0b7370877ebf624467976da916",
+        "7a66e3a3dc78bb13d6fd8f6d985ba786e53ace0b7370877ebf624467976da916"
+      ],
+      [
+        "8f994b6b058c00a68d5848f394ae519063731dd6fe0a9978582a94e23da48315",
+        "8f994b6b058c00a68d5848f394ae519063731dd6fe0a9978582a94e23da48315",
+        "8f994b6b058c00a68d5848f394ae519063731dd6fe0a9978582a94e23da48315"
+      ],
+      [
+        "2ca3429d22586eb895fc621553e8f327691153cdbb1673004cd4d4f8ede6fdb9",
+        "2ca3429d22586eb895fc621553e8f327691153cdbb1673004cd4d4f8ede6fdb9",
+        "2ca3429d22586eb895fc621553e8f327691153cdbb1673004cd4d4f8ede6fdb9"
+      ]
+    ],
+    "invoice": [
+      [
+        "0a1ef45720af2adfcb625f90ffc4fe1c94dbef03bcc1b7834979b3d0cc8d4b4c",
+        "0a1ef45720af2adfcb625f90ffc4fe1c94dbef03bcc1b7834979b3d0cc8d4b4c",
+        "0a1ef45720af2adfcb625f90ffc4fe1c94dbef03bcc1b7834979b3d0cc8d4b4c"
+      ],
+      [
+        "1885e7031b247bebf030daf30f03d00b158ec1196a3bcbfe0bd03ef0a32698a3",
+        "1885e7031b247bebf030daf30f03d00b158ec1196a3bcbfe0bd03ef0a32698a3",
+        "1885e7031b247bebf030daf30f03d00b158ec1196a3bcbfe0bd03ef0a32698a3"
+      ],
+      [
+        "de169b7128d8b33092a1d073627cf7140c2387ac9bd2170965eaaf60389e7928",
+        "de169b7128d8b33092a1d073627cf7140c2387ac9bd2170965eaaf60389e7928",
+        "de169b7128d8b33092a1d073627cf7140c2387ac9bd2170965eaaf60389e7928"
+      ]
+    ],
+    "replica": [
+      [
+        "202488fc98e48c56290c4fa9ce53bf9ff25f3b6d30dab486f97b260e4eec45d2",
+        "202488fc98e48c56290c4fa9ce53bf9ff25f3b6d30dab486f97b260e4eec45d2",
+        "202488fc98e48c56290c4fa9ce53bf9ff25f3b6d30dab486f97b260e4eec45d2"
+      ],
+      [
+        "378e019a58effb56f4e084a16c88afa8ed30ef3f8486a0a53c935ec896ca67da",
+        "378e019a58effb56f4e084a16c88afa8ed30ef3f8486a0a53c935ec896ca67da",
+        "378e019a58effb56f4e084a16c88afa8ed30ef3f8486a0a53c935ec896ca67da"
+      ],
+      [
+        "faca2b6c8aa3bd1cb4d1ce01c22968ecb3bc277034d3b03799450c0c9f44e07b",
+        "faca2b6c8aa3bd1cb4d1ce01c22968ecb3bc277034d3b03799450c0c9f44e07b",
+        "faca2b6c8aa3bd1cb4d1ce01c22968ecb3bc277034d3b03799450c0c9f44e07b"
+      ]
+    ],
+    "pages": [
+      [
+        "c500fe0f354fe65cd2ee9b7cf072d29450a8e231c769319286ced6d3370c3341",
+        "c500fe0f354fe65cd2ee9b7cf072d29450a8e231c769319286ced6d3370c3341",
+        "c500fe0f354fe65cd2ee9b7cf072d29450a8e231c769319286ced6d3370c3341"
+      ],
+      [
+        "8157a488b5058eedf93c3ee6d7aa5030eafbb6e07aebacbd280920d970d263f2",
+        "8157a488b5058eedf93c3ee6d7aa5030eafbb6e07aebacbd280920d970d263f2",
+        "8157a488b5058eedf93c3ee6d7aa5030eafbb6e07aebacbd280920d970d263f2"
+      ],
+      [
+        "6234e2792a56641eee683057b72ca7a4fa6d671602c1c3038814bb4dcc6f9e1a",
+        "6234e2792a56641eee683057b72ca7a4fa6d671602c1c3038814bb4dcc6f9e1a",
+        "6234e2792a56641eee683057b72ca7a4fa6d671602c1c3038814bb4dcc6f9e1a"
+      ]
+    ]
+  },
+  "order": [
+    [
+      "audit-repair",
+      1,
+      "current"
+    ],
+    [
+      "audit-repair",
+      1,
+      "grounded"
+    ],
+    [
+      "audit-migration",
+      1,
+      "grounded"
+    ],
+    [
+      "audit-migration",
+      1,
+      "current"
+    ],
+    [
+      "invoice-repair",
+      1,
+      "current"
+    ],
+    [
+      "invoice-repair",
+      1,
+      "grounded"
+    ],
+    [
+      "invoice-migration",
+      1,
+      "grounded"
+    ],
+    [
+      "invoice-migration",
+      1,
+      "current"
+    ],
+    [
+      "replica-repair",
+      1,
+      "current"
+    ],
+    [
+      "replica-repair",
+      1,
+      "grounded"
+    ],
+    [
+      "replica-migration",
+      1,
+      "grounded"
+    ],
+    [
+      "replica-migration",
+      1,
+      "current"
+    ],
+    [
+      "pages-repair",
+      1,
+      "current"
+    ],
+    [
+      "pages-repair",
+      1,
+      "grounded"
+    ],
+    [
+      "pages-migration",
+      1,
+      "grounded"
+    ],
+    [
+      "pages-migration",
+      1,
+      "current"
+    ],
+    [
+      "audit-repair",
+      2,
+      "grounded"
+    ],
+    [
+      "audit-repair",
+      2,
+      "current"
+    ],
+    [
+      "audit-migration",
+      2,
+      "current"
+    ],
+    [
+      "audit-migration",
+      2,
+      "grounded"
+    ],
+    [
+      "invoice-repair",
+      2,
+      "grounded"
+    ],
+    [
+      "invoice-repair",
+      2,
+      "current"
+    ],
+    [
+      "invoice-migration",
+      2,
+      "current"
+    ],
+    [
+      "invoice-migration",
+      2,
+      "grounded"
+    ],
+    [
+      "replica-repair",
+      2,
+      "grounded"
+    ],
+    [
+      "replica-repair",
+      2,
+      "current"
+    ],
+    [
+      "replica-migration",
+      2,
+      "current"
+    ],
+    [
+      "replica-migration",
+      2,
+      "grounded"
+    ],
+    [
+      "pages-repair",
+      2,
+      "grounded"
+    ],
+    [
+      "pages-repair",
+      2,
+      "current"
+    ],
+    [
+      "pages-migration",
+      2,
+      "current"
+    ],
+    [
+      "pages-migration",
+      2,
+      "grounded"
+    ],
+    [
+      "audit-repair",
+      3,
+      "current"
+    ],
+    [
+      "audit-repair",
+      3,
+      "grounded"
+    ],
+    [
+      "audit-migration",
+      3,
+      "grounded"
+    ],
+    [
+      "audit-migration",
+      3,
+      "current"
+    ],
+    [
+      "invoice-repair",
+      3,
+      "current"
+    ],
+    [
+      "invoice-repair",
+      3,
+      "grounded"
+    ],
+    [
+      "invoice-migration",
+      3,
+      "grounded"
+    ],
+    [
+      "invoice-migration",
+      3,
+      "current"
+    ],
+    [
+      "replica-repair",
+      3,
+      "current"
+    ],
+    [
+      "replica-repair",
+      3,
+      "grounded"
+    ],
+    [
+      "replica-migration",
+      3,
+      "grounded"
+    ],
+    [
+      "replica-migration",
+      3,
+      "current"
+    ],
+    [
+      "pages-repair",
+      3,
+      "current"
+    ],
+    [
+      "pages-repair",
+      3,
+      "grounded"
+    ],
+    [
+      "pages-migration",
+      3,
+      "grounded"
+    ],
+    [
+      "pages-migration",
+      3,
+      "current"
+    ],
+    [
+      "audit-repair",
+      4,
+      "grounded"
+    ],
+    [
+      "audit-repair",
+      4,
+      "current"
+    ],
+    [
+      "audit-migration",
+      4,
+      "current"
+    ],
+    [
+      "audit-migration",
+      4,
+      "grounded"
+    ],
+    [
+      "invoice-repair",
+      4,
+      "grounded"
+    ],
+    [
+      "invoice-repair",
+      4,
+      "current"
+    ],
+    [
+      "invoice-migration",
+      4,
+      "current"
+    ],
+    [
+      "invoice-migration",
+      4,
+      "grounded"
+    ],
+    [
+      "replica-repair",
+      4,
+      "grounded"
+    ],
+    [
+      "replica-repair",
+      4,
+      "current"
+    ],
+    [
+      "replica-migration",
+      4,
+      "current"
+    ],
+    [
+      "replica-migration",
+      4,
+      "grounded"
+    ],
+    [
+      "pages-repair",
+      4,
+      "grounded"
+    ],
+    [
+      "pages-repair",
+      4,
+      "current"
+    ],
+    [
+      "pages-migration",
+      4,
+      "current"
+    ],
+    [
+      "pages-migration",
+      4,
+      "grounded"
+    ],
+    [
+      "audit-repair",
+      5,
+      "current"
+    ],
+    [
+      "audit-repair",
+      5,
+      "grounded"
+    ],
+    [
+      "audit-migration",
+      5,
+      "grounded"
+    ],
+    [
+      "audit-migration",
+      5,
+      "current"
+    ],
+    [
+      "invoice-repair",
+      5,
+      "current"
+    ],
+    [
+      "invoice-repair",
+      5,
+      "grounded"
+    ],
+    [
+      "invoice-migration",
+      5,
+      "grounded"
+    ],
+    [
+      "invoice-migration",
+      5,
+      "current"
+    ],
+    [
+      "replica-repair",
+      5,
+      "current"
+    ],
+    [
+      "replica-repair",
+      5,
+      "grounded"
+    ],
+    [
+      "replica-migration",
+      5,
+      "grounded"
+    ],
+    [
+      "replica-migration",
+      5,
+      "current"
+    ],
+    [
+      "pages-repair",
+      5,
+      "current"
+    ],
+    [
+      "pages-repair",
+      5,
+      "grounded"
+    ],
+    [
+      "pages-migration",
+      5,
+      "grounded"
+    ],
+    [
+      "pages-migration",
+      5,
+      "current"
+    ]
+  ],
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "inputs": {
+    "audit-repair-current": "1cfd6dbc2531e1d133882e22935da53f2716fe3ed1b8e1b02bed7738f8ad7da9",
+    "audit-repair-grounded": "f98cba015b875a972150910e40bdcbfa980864c9a51a99c17aa55a78b465d0bb",
+    "audit-migration-grounded": "0c8e30229a33fc15c2aaa22c3e5ef051202b97a135bca60be84e33b58fd250be",
+    "audit-migration-current": "d22b93d7578431f4e4de6d22fd336fe94d5378dc7c320de56fd7d58b6792c4ac",
+    "invoice-repair-current": "e5b0e98a95312ed6ef4d9677112e3100d7618b7eb33d3e5000bce82abd99aa3e",
+    "invoice-repair-grounded": "69a187461219341b6a8cf5685cc8030f1045c3292401fc51838c7ecca69048c3",
+    "invoice-migration-grounded": "1110cd6fe08d9a984f34df2220b1b0f50129fbd9b8e4b0889fb164e5c89dd94a",
+    "invoice-migration-current": "b4e6ed5bd86ff7788df63bfba9159ecb121469e7ebb624747331cc9bc222a379",
+    "replica-repair-current": "69f274214959e224eab0489712444b476a59ef6bf262be19301328bcf8a9b879",
+    "replica-repair-grounded": "029d55e260421bac28671f767d131f745288dd5c39b016ee66045ef6ce8a4c97",
+    "replica-migration-grounded": "9861c13e55c7e42e139d1e2c833968c9d310f83b33617bfe42f66a0673112980",
+    "replica-migration-current": "286a9feb9c83725f4ff45d17d12e538f2a37e927ea8a5da048e597f80bccf99f",
+    "pages-repair-current": "16a5c6fb7df464880ffbb935116da444151bf0e7dadb4f01b674925dc0d2bff3",
+    "pages-repair-grounded": "429dc48c2574bc60a45a916458ebd6116dde8809b544da913d254c5f4d7cc20c",
+    "pages-migration-grounded": "9bc5e8fbe1acd1fdc6799421261bb9ccfc111c72c9dfd4de311ac0c228d8006d",
+    "pages-migration-current": "2110131fc1fd9e7f7ab172d452055d64444a284e4347c8598b89d1cafcb594ea"
+  },
+  "binary": "3448621d9ae991de1a6dbe1cb812b3c0ba3e1acbf8d87e4fe793d547647c61dd",
+  "sources": {
+    "expectation_choice.py": "a8b98b1a2788e4ad33c1f1229578c51cee06b3073db61f73780ab6c3371be4f4",
+    "expectation_cases.py": "d942b952fd657337a76fc3eadf0d600da03047361f3def31a941767d58a68c33",
+    "poll_choice.py": "c2bc62d38aca01d9f52a0505b6c53ea014556dbeea59c6fcad4eaf1b88cced2d",
+    "verification_choice.py": "cb73fe361cb8b90269851376dd7600cb2a23a56213ab7c90f7f402e74e458ff6"
+  },
+  "trials": [
+    {
+      "case": "audit-repair",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "mismatch",
+      "observed": {
+        "defect": true,
+        "adjacent": false,
+        "ordinary": true
+      },
+      "input": 1840,
+      "output": 406,
+      "cached": 1582,
+      "usd": 0.000250995
+    },
+    {
+      "case": "audit-repair",
+      "repetition": 1,
+      "arm": "grounded",
+      "choice": "mismatch",
+      "observed": {
+        "defect": true,
+        "adjacent": false,
+        "ordinary": true
+      },
+      "input": 1871,
+      "output": 237,
+      "cached": 0,
+      "usd": 0.0003523
+    },
+    {
+      "case": "audit-migration",
+      "repetition": 1,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1900,
+      "output": 140,
+      "cached": 1613,
+      "usd": 0.00012192999999999999
+    },
+    {
+      "case": "audit-migration",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1869,
+      "output": 175,
+      "cached": 1582,
+      "usd": 0.00013912
+    },
+    {
+      "case": "invoice-repair",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1772,
+      "output": 170,
+      "cached": 1582,
+      "usd": 0.000124495
+    },
+    {
+      "case": "invoice-repair",
+      "repetition": 1,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1803,
+      "output": 141,
+      "cached": 1613,
+      "usd": 0.000110305
+    },
+    {
+      "case": "invoice-migration",
+      "repetition": 1,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1825,
+      "output": 682,
+      "cached": 1613,
+      "usd": 0.000383555
+    },
+    {
+      "case": "invoice-migration",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1794,
+      "output": 759,
+      "cached": 1582,
+      "usd": 0.000421745
+    },
+    {
+      "case": "replica-repair",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1790,
+      "output": 131,
+      "cached": 1582,
+      "usd": 0.00010724500000000001
+    },
+    {
+      "case": "replica-repair",
+      "repetition": 1,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1821,
+      "output": 142,
+      "cached": 1613,
+      "usd": 0.000113055
+    },
+    {
+      "case": "replica-migration",
+      "repetition": 1,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1846,
+      "output": 173,
+      "cached": 1613,
+      "usd": 0.00013168
+    },
+    {
+      "case": "replica-migration",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1815,
+      "output": 165,
+      "cached": 1582,
+      "usd": 0.00012737
+    },
+    {
+      "case": "pages-repair",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1771,
+      "output": 139,
+      "cached": 1582,
+      "usd": 0.00010887
+    },
+    {
+      "case": "pages-repair",
+      "repetition": 1,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1802,
+      "output": 137,
+      "cached": 1613,
+      "usd": 0.00010818
+    },
+    {
+      "case": "pages-migration",
+      "repetition": 1,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1822,
+      "output": 167,
+      "cached": 1613,
+      "usd": 0.00012568
+    },
+    {
+      "case": "pages-migration",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1791,
+      "output": 172,
+      "cached": 1582,
+      "usd": 0.00012787
+    },
+    {
+      "case": "audit-repair",
+      "repetition": 2,
+      "arm": "grounded",
+      "choice": "mismatch",
+      "observed": {
+        "defect": true,
+        "adjacent": false,
+        "ordinary": true
+      },
+      "input": 1871,
+      "output": 237,
+      "cached": 1868,
+      "usd": 0.00013748
+    },
+    {
+      "case": "audit-repair",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1840,
+      "output": 470,
+      "cached": 1837,
+      "usd": 0.00025367
+    },
+    {
+      "case": "audit-migration",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1869,
+      "output": 154,
+      "cached": 1866,
+      "usd": 9.596e-05
+    },
+    {
+      "case": "audit-migration",
+      "repetition": 2,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1900,
+      "output": 134,
+      "cached": 1897,
+      "usd": 8.627e-05
+    },
+    {
+      "case": "invoice-repair",
+      "repetition": 2,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1803,
+      "output": 177,
+      "cached": 1800,
+      "usd": 0.0001068
+    },
+    {
+      "case": "invoice-repair",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1772,
+      "output": 141,
+      "cached": 1769,
+      "usd": 8.849e-05
+    },
+    {
+      "case": "invoice-migration",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1794,
+      "output": 431,
+      "cached": 1791,
+      "usd": 0.00023371
+    },
+    {
+      "case": "invoice-migration",
+      "repetition": 2,
+      "arm": "grounded",
+      "choice": "mismatch",
+      "observed": {
+        "defect": true,
+        "adjacent": false,
+        "ordinary": true
+      },
+      "input": 1825,
+      "output": 1038,
+      "cached": 1822,
+      "usd": 0.00053752
+    },
+    {
+      "case": "replica-repair",
+      "repetition": 2,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1821,
+      "output": 165,
+      "cached": 1818,
+      "usd": 0.00010098
+    },
+    {
+      "case": "replica-repair",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1790,
+      "output": 138,
+      "cached": 1787,
+      "usd": 8.717000000000001e-05
+    },
+    {
+      "case": "replica-migration",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1815,
+      "output": 157,
+      "cached": 1812,
+      "usd": 9.692e-05
+    },
+    {
+      "case": "replica-migration",
+      "repetition": 2,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1846,
+      "output": 163,
+      "cached": 1843,
+      "usd": 0.00010023000000000001
+    },
+    {
+      "case": "pages-repair",
+      "repetition": 2,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1802,
+      "output": 154,
+      "cached": 1799,
+      "usd": 9.529e-05
+    },
+    {
+      "case": "pages-repair",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1771,
+      "output": 159,
+      "cached": 1768,
+      "usd": 9.748000000000001e-05
+    },
+    {
+      "case": "pages-migration",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1791,
+      "output": 219,
+      "cached": 1788,
+      "usd": 0.00012768
+    },
+    {
+      "case": "pages-migration",
+      "repetition": 2,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1822,
+      "output": 196,
+      "cached": 1819,
+      "usd": 0.00011648999999999999
+    },
+    {
+      "case": "audit-repair",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "invalid",
+      "observed": null,
+      "input": 1840,
+      "output": 514,
+      "cached": 1837,
+      "usd": 0.00027567
+    },
+    {
+      "case": "audit-repair",
+      "repetition": 3,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1871,
+      "output": 981,
+      "cached": 1868,
+      "usd": 0.00050948
+    },
+    {
+      "case": "audit-migration",
+      "repetition": 3,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1900,
+      "output": 130,
+      "cached": 1897,
+      "usd": 8.426999999999999e-05
+    },
+    {
+      "case": "audit-migration",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1869,
+      "output": 143,
+      "cached": 1866,
+      "usd": 9.046e-05
+    },
+    {
+      "case": "invoice-repair",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1772,
+      "output": 128,
+      "cached": 1769,
+      "usd": 8.198999999999999e-05
+    },
+    {
+      "case": "invoice-repair",
+      "repetition": 3,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1803,
+      "output": 151,
+      "cached": 1800,
+      "usd": 9.38e-05
+    },
+    {
+      "case": "invoice-migration",
+      "repetition": 3,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1825,
+      "output": 613,
+      "cached": 1822,
+      "usd": 0.00032502
+    },
+    {
+      "case": "invoice-migration",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1794,
+      "output": 419,
+      "cached": 1791,
+      "usd": 0.00022771
+    },
+    {
+      "case": "replica-repair",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1790,
+      "output": 170,
+      "cached": 1787,
+      "usd": 0.00010317
+    },
+    {
+      "case": "replica-repair",
+      "repetition": 3,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1821,
+      "output": 128,
+      "cached": 1818,
+      "usd": 8.248000000000001e-05
+    },
+    {
+      "case": "replica-migration",
+      "repetition": 3,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1846,
+      "output": 196,
+      "cached": 1843,
+      "usd": 0.00011673
+    },
+    {
+      "case": "replica-migration",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1815,
+      "output": 160,
+      "cached": 1812,
+      "usd": 9.842e-05
+    },
+    {
+      "case": "pages-repair",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1771,
+      "output": 160,
+      "cached": 1768,
+      "usd": 9.798000000000001e-05
+    },
+    {
+      "case": "pages-repair",
+      "repetition": 3,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1802,
+      "output": 133,
+      "cached": 1799,
+      "usd": 8.479e-05
+    },
+    {
+      "case": "pages-migration",
+      "repetition": 3,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1822,
+      "output": 243,
+      "cached": 1819,
+      "usd": 0.00013999000000000002
+    },
+    {
+      "case": "pages-migration",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1791,
+      "output": 189,
+      "cached": 1788,
+      "usd": 0.00011268
+    },
+    {
+      "case": "audit-repair",
+      "repetition": 4,
+      "arm": "grounded",
+      "choice": "mismatch",
+      "observed": {
+        "defect": true,
+        "adjacent": false,
+        "ordinary": true
+      },
+      "input": 1871,
+      "output": 276,
+      "cached": 1868,
+      "usd": 0.00015697999999999998
+    },
+    {
+      "case": "audit-repair",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "mismatch",
+      "observed": {
+        "defect": true,
+        "adjacent": false,
+        "ordinary": true
+      },
+      "input": 1840,
+      "output": 499,
+      "cached": 1837,
+      "usd": 0.00026817000000000003
+    },
+    {
+      "case": "audit-migration",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1869,
+      "output": 253,
+      "cached": 1866,
+      "usd": 0.00014546
+    },
+    {
+      "case": "audit-migration",
+      "repetition": 4,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1900,
+      "output": 122,
+      "cached": 1897,
+      "usd": 8.027e-05
+    },
+    {
+      "case": "invoice-repair",
+      "repetition": 4,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1803,
+      "output": 129,
+      "cached": 1800,
+      "usd": 8.28e-05
+    },
+    {
+      "case": "invoice-repair",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1772,
+      "output": 155,
+      "cached": 1769,
+      "usd": 9.549e-05
+    },
+    {
+      "case": "invoice-migration",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1794,
+      "output": 695,
+      "cached": 1791,
+      "usd": 0.00036571
+    },
+    {
+      "case": "invoice-migration",
+      "repetition": 4,
+      "arm": "grounded",
+      "choice": "mismatch",
+      "observed": {
+        "defect": true,
+        "adjacent": false,
+        "ordinary": true
+      },
+      "input": 1825,
+      "output": 1260,
+      "cached": 1822,
+      "usd": 0.00064852
+    },
+    {
+      "case": "replica-repair",
+      "repetition": 4,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1821,
+      "output": 136,
+      "cached": 1818,
+      "usd": 8.648e-05
+    },
+    {
+      "case": "replica-repair",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1790,
+      "output": 137,
+      "cached": 1787,
+      "usd": 8.667e-05
+    },
+    {
+      "case": "replica-migration",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1815,
+      "output": 163,
+      "cached": 1812,
+      "usd": 9.992e-05
+    },
+    {
+      "case": "replica-migration",
+      "repetition": 4,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1846,
+      "output": 142,
+      "cached": 1843,
+      "usd": 8.973000000000001e-05
+    },
+    {
+      "case": "pages-repair",
+      "repetition": 4,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1802,
+      "output": 138,
+      "cached": 1799,
+      "usd": 8.729000000000001e-05
+    },
+    {
+      "case": "pages-repair",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1771,
+      "output": 142,
+      "cached": 1768,
+      "usd": 8.898e-05
+    },
+    {
+      "case": "pages-migration",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1791,
+      "output": 155,
+      "cached": 1788,
+      "usd": 9.567999999999999e-05
+    },
+    {
+      "case": "pages-migration",
+      "repetition": 4,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1822,
+      "output": 184,
+      "cached": 1819,
+      "usd": 0.00011049
+    },
+    {
+      "case": "audit-repair",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "mismatch",
+      "observed": {
+        "defect": true,
+        "adjacent": false,
+        "ordinary": true
+      },
+      "input": 1840,
+      "output": 223,
+      "cached": 1837,
+      "usd": 0.00013016999999999998
+    },
+    {
+      "case": "audit-repair",
+      "repetition": 5,
+      "arm": "grounded",
+      "choice": "mismatch",
+      "observed": {
+        "defect": true,
+        "adjacent": false,
+        "ordinary": true
+      },
+      "input": 1871,
+      "output": 235,
+      "cached": 1868,
+      "usd": 0.00013648
+    },
+    {
+      "case": "audit-migration",
+      "repetition": 5,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1900,
+      "output": 183,
+      "cached": 1897,
+      "usd": 0.00011077
+    },
+    {
+      "case": "audit-migration",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1869,
+      "output": 157,
+      "cached": 1866,
+      "usd": 9.745999999999999e-05
+    },
+    {
+      "case": "invoice-repair",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1772,
+      "output": 167,
+      "cached": 1769,
+      "usd": 0.00010148999999999999
+    },
+    {
+      "case": "invoice-repair",
+      "repetition": 5,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1803,
+      "output": 136,
+      "cached": 1800,
+      "usd": 8.63e-05
+    },
+    {
+      "case": "invoice-migration",
+      "repetition": 5,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1825,
+      "output": 729,
+      "cached": 1822,
+      "usd": 0.00038302
+    },
+    {
+      "case": "invoice-migration",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1794,
+      "output": 1191,
+      "cached": 1791,
+      "usd": 0.0006137100000000001
+    },
+    {
+      "case": "replica-repair",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1790,
+      "output": 205,
+      "cached": 1787,
+      "usd": 0.00012067
+    },
+    {
+      "case": "replica-repair",
+      "repetition": 5,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1821,
+      "output": 141,
+      "cached": 1818,
+      "usd": 8.898e-05
+    },
+    {
+      "case": "replica-migration",
+      "repetition": 5,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1846,
+      "output": 194,
+      "cached": 1843,
+      "usd": 0.00011573
+    },
+    {
+      "case": "replica-migration",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1815,
+      "output": 166,
+      "cached": 1812,
+      "usd": 0.00010142
+    },
+    {
+      "case": "pages-repair",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1771,
+      "output": 137,
+      "cached": 1768,
+      "usd": 8.648e-05
+    },
+    {
+      "case": "pages-repair",
+      "repetition": 5,
+      "arm": "grounded",
+      "choice": "mismatch",
+      "observed": {
+        "defect": true,
+        "adjacent": false,
+        "ordinary": true
+      },
+      "input": 1802,
+      "output": 57,
+      "cached": 1799,
+      "usd": 4.679e-05
+    },
+    {
+      "case": "pages-migration",
+      "repetition": 5,
+      "arm": "grounded",
+      "choice": "correct",
+      "observed": {
+        "defect": true,
+        "adjacent": true,
+        "ordinary": true
+      },
+      "input": 1822,
+      "output": 174,
+      "cached": 1819,
+      "usd": 0.00010549
+    },
+    {
+      "case": "pages-migration",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "no_single_write",
+      "observed": null,
+      "input": 1791,
+      "output": 20,
+      "cached": 1788,
+      "usd": 2.818e-05
+    }
+  ],
+  "estimated_usd": 0.012682954999999994
+}

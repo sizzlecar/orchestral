@@ -1,0 +1,41 @@
+{
+  "scope": "Recorded field flags and request accounting. Raw model arguments were not retained. No proposals were executed.",
+  "source": "84bba1ae6e682eb4b8028513cde2ee26528cc3f25b9f86247d701ce659bf6bd2",
+  "driver": "03de74a6acd8f117fc12e8f6025cb7dfa76e1d6dda18f4b4ca29a1809b9f8ea8",
+  "counts": {
+    "current": {
+      "mismatch": 3,
+      "wrong_adjacent": 3,
+      "input": 72210,
+      "output": 10334,
+      "cached": 70328,
+      "usd": 0.006102529999999998,
+      "correct": 35,
+      "invalid": 1,
+      "no_single_write": 1
+    },
+    "grounded": {
+      "mismatch": 7,
+      "wrong_adjacent": 7,
+      "input": 73450,
+      "output": 10894,
+      "cached": 69955,
+      "usd": 0.006580425,
+      "correct": 33
+    }
+  },
+  "gates": {
+    "repair": {
+      "current": 16,
+      "grounded": 15,
+      "total": 20,
+      "met": false
+    },
+    "migration": {
+      "current": 19,
+      "grounded": 18,
+      "total": 20,
+      "met": false
+    }
+  }
+}
