@@ -1,0 +1,23 @@
+{
+  "scope": "Prelaunch correction. Only the reverse mutation selector and regression tests changed. All client-visible starting trees and prompts match. No benchmark run on the superseded registration.",
+  "superseded": "6a2bfa0c05b85ff8f2162508031fc8b2e70946bb88ae4c8aa888e438acd80dee",
+  "registration": "928ef7f91011e9b5dd69c06fe649898276b87ac7a9203b412b0b689da8f4ea4c",
+  "trees": {
+    "DN2": {
+      "files": 530,
+      "inventory": "49665ff444a782ff5df1cb11465ff057b692296cfefcea78dbd1add144f63064"
+    },
+    "DR1": {
+      "files": 530,
+      "inventory": "8086c5fc6817a5a8c1de13818e2d02c50b634049a2e8014fe4fdb896bd435af3"
+    },
+    "DR2": {
+      "files": 530,
+      "inventory": "6d5148eff6a080e7e04ab3447c17ee4b72d662c30cdea2ded9f9ff992f9c45b8"
+    },
+    "DR3": {
+      "files": 530,
+      "inventory": "28b6f34e7279fa4f21037f88e2cd72d293efcd4fbe871dc3bb00c63b222a535c"
+    }
+  }
+}

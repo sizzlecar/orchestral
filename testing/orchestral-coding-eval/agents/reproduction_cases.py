@@ -30,8 +30,8 @@ SPECS = {
     "DR3": (
         "queued submission acknowledgement",
         "plugins/orchestral-agent-claude/src/delivery.rs",
-        'record.pointer("/attachment/source_uuid"),',
-        'record.get("uuid"),',
+        'record.pointer("/attachment/source_uuid"),\n                record.pointer("/attachment/origin"),',
+        'record.get("uuid"),\n                record.pointer("/attachment/origin"),',
         (
             "向忙碌的 Claude 会话追加输入，日志里已经出现了排队消息的落盘记录，"
             "调用端仍在等确认。空闲时直接发消息可以正常确认。请排查提交身份是如何关联的，"

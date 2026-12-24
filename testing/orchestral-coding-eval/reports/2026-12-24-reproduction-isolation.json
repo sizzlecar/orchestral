@@ -1,0 +1,108 @@
+{
+  "scope": "Synthetic probes with an intentionally uncompilable submitted implementation. Only isolated added tests on pristine code. No trial credit.",
+  "registration": "928ef7f91011e9b5dd69c06fe649898276b87ac7a9203b412b0b689da8f4ea4c",
+  "controls": [
+    {
+      "task": "DN2",
+      "reference": {
+        "module": "3b0d37e40bda682bd9909e1dee5290377bb19d3b4bfce2f75d1e675b9f55e81d",
+        "names": [
+          "metadata::tests::independent_catalog_ceiling",
+          "metadata::tests::unaffected_control"
+        ],
+        "exit": 0,
+        "failed": [],
+        "log": "35799da9476581483ace4075067762572ef7a0808d0ec0d264314f561c2c467e"
+      },
+      "fault": {
+        "module": "3b0d37e40bda682bd9909e1dee5290377bb19d3b4bfce2f75d1e675b9f55e81d",
+        "names": [
+          "metadata::tests::independent_catalog_ceiling",
+          "metadata::tests::unaffected_control"
+        ],
+        "exit": 101,
+        "failed": [
+          "metadata::tests::independent_catalog_ceiling"
+        ],
+        "log": "a07cee2e76046af00fa763f0c9909f3c648fec4d97a47118267bdfbf0ac4a198"
+      }
+    },
+    {
+      "task": "DR1",
+      "reference": {
+        "module": "70efbd67b233b67cbdcfcb533b54c366ed3f029ae98950d334b77ade790a9fb4",
+        "names": [
+          "executor::step_support::tests::independent_candidate_index",
+          "executor::step_support::tests::unaffected_control"
+        ],
+        "exit": 0,
+        "failed": [],
+        "log": "e8b886a7bdaf497fd4818e3d4072db9c9a35c6686c972939b99ca2eb6944b959"
+      },
+      "fault": {
+        "module": "70efbd67b233b67cbdcfcb533b54c366ed3f029ae98950d334b77ade790a9fb4",
+        "names": [
+          "executor::step_support::tests::independent_candidate_index",
+          "executor::step_support::tests::unaffected_control"
+        ],
+        "exit": 101,
+        "failed": [
+          "executor::step_support::tests::independent_candidate_index"
+        ],
+        "log": "eb7129fcd43919c661f5e458472531700bbde030f22a606a12c149c707812480"
+      }
+    },
+    {
+      "task": "DR2",
+      "reference": {
+        "module": "8fbc900024fbc52c2f989f014612795a63cf9e36ed295be1b8bc2da65d0aa54e",
+        "names": [
+          "sampling::tests::independent_sampling_endpoints",
+          "sampling::tests::unaffected_control"
+        ],
+        "exit": 0,
+        "failed": [],
+        "log": "1ffe5b007b41068f915cbaea5c688c4d80d4d597a114257817390b5dc7f5b44c"
+      },
+      "fault": {
+        "module": "8fbc900024fbc52c2f989f014612795a63cf9e36ed295be1b8bc2da65d0aa54e",
+        "names": [
+          "sampling::tests::independent_sampling_endpoints",
+          "sampling::tests::unaffected_control"
+        ],
+        "exit": 101,
+        "failed": [
+          "sampling::tests::independent_sampling_endpoints"
+        ],
+        "log": "bae43e41b6e24120c64d53b02403bb18b42bdfa8159f13d80bd0dc7e9fbc068f"
+      }
+    },
+    {
+      "task": "DR3",
+      "reference": {
+        "module": "27b87c098038daa8ae8e506d368e6065cd5dd5a3087812e1b588b83b2acad021",
+        "names": [
+          "delivery::tests::independent_confirmation_identity",
+          "delivery::tests::unaffected_control"
+        ],
+        "exit": 0,
+        "failed": [],
+        "log": "ca7feca28348e64fd333737b56ee1595720f0df2d263248f592e71a84e3496c4"
+      },
+      "fault": {
+        "module": "27b87c098038daa8ae8e506d368e6065cd5dd5a3087812e1b588b83b2acad021",
+        "names": [
+          "delivery::tests::independent_confirmation_identity",
+          "delivery::tests::unaffected_control"
+        ],
+        "exit": 101,
+        "failed": [
+          "delivery::tests::independent_confirmation_identity"
+        ],
+        "log": "389fc8e601b86596152c6b4c9866ba0fc72cb24584e2787dbf4dec68406876fe"
+      }
+    }
+  ],
+  "driver": "d240aa1511bee346aef90f739ee0b883e8d6ff76b6ffd2f9849cb3bab11bd038",
+  "test": "bc8805774175772673f27e20d9fcc705ca2b855850d6c4cb94d1ddf74d14d9e0"
+}

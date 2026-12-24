@@ -5,6 +5,7 @@ import unittest
 import diagnosis_sensitivity as sensitivity
 import reproduction_cases as cases
 from action_trace import Action
+from exercises import practice
 from reproduction_trace import external_tests_only, failures, observe_reproduction
 
 SOURCE = "src/feature.rs"
@@ -38,6 +39,19 @@ class ReproductionTests(unittest.TestCase):
         plan["transfer"].pop()
         with self.assertRaises(ValueError):
             sensitivity.transfer_tasks(plan)
+
+    def test_each_mutation_has_a_unique_inverse_in_the_frozen_tree(self):
+        for name, task in cases.cases().items():
+            with self.subTest(name=name):
+                (edit,) = task["edits"]
+                path, good, fault = edit
+                original = practice.git(
+                    practice.REPO, "show", f"{practice.SUITE['revision']}:{path}"
+                ).decode("utf-8")
+                self.assertEqual(original.count(good), 1)
+                mutated = original.replace(good, fault)
+                self.assertEqual(mutated.count(fault), 1)
+                self.assertEqual(mutated.replace(fault, good), original)
 
     def test_red_must_precede_source_edit_and_green_must_follow_it(self):
         steps = [

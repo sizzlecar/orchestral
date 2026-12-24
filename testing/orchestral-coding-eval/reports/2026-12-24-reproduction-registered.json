@@ -483,8 +483,8 @@
       "edits": [
         [
           "plugins/orchestral-agent-claude/src/delivery.rs",
-          "record.pointer(\"/attachment/source_uuid\"),",
-          "record.get(\"uuid\"),"
+          "record.pointer(\"/attachment/source_uuid\"),\n                record.pointer(\"/attachment/origin\"),",
+          "record.get(\"uuid\"),\n                record.pointer(\"/attachment/origin\"),"
         ]
       ],
       "criteria": [
@@ -793,7 +793,7 @@
     "test_verification_coverage.py": "1e2e3c31a491c702f441e2185f78ed4b34d8bce77e6b8026d0fc5551d0db12ed",
     "test_a_source_ranges.py": "4ab18c17e98255f3d2da6d60d82b820ea8cda262450df5e1cc03e72c3351c7a1",
     "expectation_cases.py": "d942b952fd657337a76fc3eadf0d600da03047361f3def31a941767d58a68c33",
-    "test_reproduction.py": "ec46af7685935a31190078545bde2725633c24da02a54a211a634ade13058e97",
+    "test_reproduction.py": "2696c17c61da1a7e916e1a00921f5b60299f6ef96df2e08e48d4aa378009f52d",
     "practice_diagnostics.py": "6f47d01587dcfb6fefa506927574706a058d8c8f3f07c5c146adea0445755132",
     "a_test_selection.py": "d69044d34ec335ce898499cd083ad29a29639bd54665e23576dad53d6440319b",
     "diagnosis_timeline.py": "555a92ada4dae564f5ae5c3a670a9e924af80ca5f443a2e6919c500291755399",
@@ -933,7 +933,7 @@
     "test_cli_directory.py": "d78f80bc460e514862c361cdd8a197c84da5a5a2243026a2b42e0da5b563530d",
     "foreground_review.py": "04306f66e0a4fee23b6cc8e1b9a93e180ac57a6859a4da9126e234e6d1a368b6",
     "resume_intact.py": "65e425051da3f0aebdc07ff8ad8b7a12f38dc8235e2e9ef521ea7837ad887558",
-    "reproduction_cases.py": "2d8ad68d812681be7415b7d2013ecc1da504526800ce811d9c07a6872cc731fe",
+    "reproduction_cases.py": "3eab00f3aad32989a29a2a7a5d4fd4fad54496b3ff70e9ceadc622d2195fe551",
     "verification_choice.py": "cb73fe361cb8b90269851376dd7600cb2a23a56213ab7c90f7f402e74e458ff6",
     "mixed_exit.py": "3d7adf88af7f65a764274e308ab4ca498ec355d954f724d13bf9308e87a3f6d9",
     "test_artifact_evidence.py": "bfeeea73d4d1ec0311ea3eb6f2b336079ec9807b332fcf3ea503cbfe156fc699",
