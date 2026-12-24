@@ -1,0 +1,1294 @@
+{
+  "scope": "Intact blocks only. Input and cache counts cover the first resumed request only. Prices cover both turns. Replays compare the same journal locally, with no external model calls. No task credit or primary verdict.",
+  "driver": "a7f8779519b64f1a8c2938e48914c742b8f8734d9e712e22469bc95d5e24b3af",
+  "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+  "stop": "0b87fd675c5e5c63116e416fbd85c741f8e6275a4b9d158b0c65d1a6145dd4bb",
+  "totals": {
+    "baseline": {
+      "requests": 173,
+      "estimated_usd": 0.083224135,
+      "resumed": 14,
+      "input": 213924,
+      "cached": 179886,
+      "uncached": 34038,
+      "restored_attempts": 2,
+      "restored_batches": 2,
+      "newly_deferred": 0,
+      "additional_calls_visible": 3,
+      "dedicated_rereads": 533,
+      "rereads_visible_only_with_change": 0
+    },
+    "pi": {
+      "requests": 121,
+      "estimated_usd": 0.0567874,
+      "resumed": 14,
+      "input": 166830,
+      "cached": 161099,
+      "uncached": 5731
+    },
+    "orch": {
+      "requests": 170,
+      "estimated_usd": 0.077000605,
+      "resumed": 14,
+      "input": 213875,
+      "cached": 208061,
+      "uncached": 5814,
+      "restored_attempts": 0,
+      "restored_batches": 0,
+      "newly_deferred": 0,
+      "additional_calls_visible": 0,
+      "dedicated_rereads": 66,
+      "rereads_visible_only_with_change": 0
+    },
+    "opencode": {
+      "requests": 190,
+      "estimated_usd": 0.140670295,
+      "resumed": 14,
+      "input": 283430,
+      "cached": 0,
+      "uncached": 283430
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "baseline"
+      ],
+      "result": "8a1ab666dc277465a504c712951ce9cacce44c103a80d42e3075e045d5d0a434",
+      "second_start": {
+        "input": 17436,
+        "cached": 16957,
+        "uncached": 479
+      },
+      "replay": {
+        "before": {
+          "bytes": 95677,
+          "opaque_reasoning_bytes": 15676,
+          "visible_calls": 6,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 95677,
+          "opaque_reasoning_bytes": 15676,
+          "visible_calls": 6,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 40,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "pi"
+      ],
+      "result": "d7dca7479735bd38baca171352c86a88a0954138f8a58b7307ddc337417e4479",
+      "second_start": {
+        "input": 14069,
+        "cached": 13607,
+        "uncached": 462
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "orch"
+      ],
+      "result": "caf76798a81877a09a5d510a1d2a248f987d5848aaa3ca32ab14ee8f18a715fd",
+      "second_start": {
+        "input": 18660,
+        "cached": 18207,
+        "uncached": 453
+      },
+      "replay": {
+        "before": {
+          "bytes": 105704,
+          "opaque_reasoning_bytes": 19040,
+          "visible_calls": 5,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 105704,
+          "opaque_reasoning_bytes": 19040,
+          "visible_calls": 5,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "opencode"
+      ],
+      "result": "61f77bd3341a75909290a2444e86991c55e45254467d35bae6d2a387de8b9316",
+      "second_start": {
+        "input": 19813,
+        "cached": 0,
+        "uncached": 19813
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "pi"
+      ],
+      "result": "09cbd7fac50e8f65c29cbf4c576cfe330d1884a90e25672de018f320fb53281a",
+      "second_start": {
+        "input": 11463,
+        "cached": 10956,
+        "uncached": 507
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "orch"
+      ],
+      "result": "ed6921fdb5bb6cd04eca1e3a0b34d54a041126859099309dc5c9e2c6f78f9b50",
+      "second_start": {
+        "input": 16898,
+        "cached": 16445,
+        "uncached": 453
+      },
+      "replay": {
+        "before": {
+          "bytes": 101778,
+          "opaque_reasoning_bytes": 22428,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 101778,
+          "opaque_reasoning_bytes": 22428,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "opencode"
+      ],
+      "result": "a33dbcda95c5ef6559d5800f219f785d295686ee11e75680b475d22dcf851933",
+      "second_start": {
+        "input": 21648,
+        "cached": 0,
+        "uncached": 21648
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "baseline"
+      ],
+      "result": "89be03e8e51738aa74cbe2429260637b4b1c5b5a9390d7d1c8dc98c586ef64c8",
+      "second_start": {
+        "input": 16474,
+        "cached": 15854,
+        "uncached": 620
+      },
+      "replay": {
+        "before": {
+          "bytes": 99480,
+          "opaque_reasoning_bytes": 28496,
+          "visible_calls": 5,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 99480,
+          "opaque_reasoning_bytes": 28496,
+          "visible_calls": 5,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 70,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "orch"
+      ],
+      "result": "7c29ec08f2e6761859bf3e069184e792ef6659d1a85c98d92694ff14ebb5de28",
+      "second_start": {
+        "input": 16794,
+        "cached": 16647,
+        "uncached": 147
+      },
+      "replay": {
+        "before": {
+          "bytes": 104397,
+          "opaque_reasoning_bytes": 24556,
+          "visible_calls": 9,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 104397,
+          "opaque_reasoning_bytes": 24556,
+          "visible_calls": 9,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "opencode"
+      ],
+      "result": "d43006eaa61691570fba6296b08d805a29cf24cc80834ca6795bacf0aaa8ecaf",
+      "second_start": {
+        "input": 25092,
+        "cached": 0,
+        "uncached": 25092
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "baseline"
+      ],
+      "result": "016af2b3ccd1b65b6d1ae0699a673d66e5671c37db539ef25815993dd1df0b65",
+      "second_start": {
+        "input": 17786,
+        "cached": 3808,
+        "uncached": 13978
+      },
+      "replay": {
+        "before": {
+          "bytes": 109401,
+          "opaque_reasoning_bytes": 27400,
+          "visible_calls": 12,
+          "deferred": [
+            3
+          ]
+        },
+        "after": {
+          "bytes": 121442,
+          "opaque_reasoning_bytes": 30548,
+          "visible_calls": 13,
+          "deferred": []
+        },
+        "restored": [
+          3
+        ],
+        "newly_deferred": [],
+        "dedicated_rereads": 120,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "pi"
+      ],
+      "result": "36462eba346ac348217ccc9d582e89313a020012a7281fc6bc17eb3eaa314ce8",
+      "second_start": {
+        "input": 11347,
+        "cached": 11069,
+        "uncached": 278
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "opencode"
+      ],
+      "result": "4510efea7cadee492f48305a00b4b6c980b90ac437dbf0996ec72eb2d778cd30",
+      "second_start": {
+        "input": 24530,
+        "cached": 0,
+        "uncached": 24530
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "baseline"
+      ],
+      "result": "bda0cb90789243160d14809f69f696ae73bf8d11f9b57f12a4478c8fba1a59bd",
+      "second_start": {
+        "input": 19031,
+        "cached": 3433,
+        "uncached": 15598
+      },
+      "replay": {
+        "before": {
+          "bytes": 106030,
+          "opaque_reasoning_bytes": 18688,
+          "visible_calls": 5,
+          "deferred": [
+            2
+          ]
+        },
+        "after": {
+          "bytes": 121198,
+          "opaque_reasoning_bytes": 21772,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "restored": [
+          2
+        ],
+        "newly_deferred": [],
+        "dedicated_rereads": 140,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "pi"
+      ],
+      "result": "8d78665f3f82535cbfade9ef87d735fb7e769d04fd3ffa29cef0e6cf6fccc630",
+      "second_start": {
+        "input": 14642,
+        "cached": 14214,
+        "uncached": 428
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "orch"
+      ],
+      "result": "263964f649c7c02a5f41797350f138a9b1c744a75f677a2ca1f298c8898da267",
+      "second_start": {
+        "input": 17357,
+        "cached": 16742,
+        "uncached": 615
+      },
+      "replay": {
+        "before": {
+          "bytes": 105722,
+          "opaque_reasoning_bytes": 25368,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 105722,
+          "opaque_reasoning_bytes": 25368,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 21,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "baseline"
+      ],
+      "result": "00ba6bcc105ba49a7007bae21ce20d93adff5a922a4e7368d82d042bf32acd47",
+      "second_start": {
+        "input": 17770,
+        "cached": 17367,
+        "uncached": 403
+      },
+      "replay": {
+        "before": {
+          "bytes": 111170,
+          "opaque_reasoning_bytes": 31908,
+          "visible_calls": 11,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 111170,
+          "opaque_reasoning_bytes": 31908,
+          "visible_calls": 11,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "pi"
+      ],
+      "result": "fd8aef4866ddb4b9455a916a563bca357ff86b6343a9bd8fb3c8fa10d7a4ba3e",
+      "second_start": {
+        "input": 15069,
+        "cached": 14665,
+        "uncached": 404
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "orch"
+      ],
+      "result": "9732ca524d358bc1a87f0de61c6bd26b1ceef031af3134c88a5840f806dd075d",
+      "second_start": {
+        "input": 13982,
+        "cached": 13515,
+        "uncached": 467
+      },
+      "replay": {
+        "before": {
+          "bytes": 80623,
+          "opaque_reasoning_bytes": 14420,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 80623,
+          "opaque_reasoning_bytes": 14420,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "opencode"
+      ],
+      "result": "bf166b45b2ee4cd9862307edd16b552b81be373c3f55598f5d16eede1ee68fb4",
+      "second_start": {
+        "input": 16140,
+        "cached": 0,
+        "uncached": 16140
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        1,
+        "pi"
+      ],
+      "result": "25820b285b37d791437532d4e3548f4d4164dee46f6b9fb957ce48eca442cff9",
+      "second_start": {
+        "input": 14056,
+        "cached": 13650,
+        "uncached": 406
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        1,
+        "orch"
+      ],
+      "result": "419c00f15c25ff1f799fe70004d5293700b13b4f5180e06c37a6a8c4a4418080",
+      "second_start": {
+        "input": 10114,
+        "cached": 9778,
+        "uncached": 336
+      },
+      "replay": {
+        "before": {
+          "bytes": 59189,
+          "opaque_reasoning_bytes": 12176,
+          "visible_calls": 4,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 59189,
+          "opaque_reasoning_bytes": 12176,
+          "visible_calls": 4,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        1,
+        "opencode"
+      ],
+      "result": "9ea4bda8993947482cb783aabaea554eda15845981c8586e64c274f544944821",
+      "second_start": {
+        "input": 12608,
+        "cached": 0,
+        "uncached": 12608
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        1,
+        "baseline"
+      ],
+      "result": "8c9eabd307dee4fc0a5cc7799c02eeb2947f93313b6002c68657936adfb76695",
+      "second_start": {
+        "input": 11432,
+        "cached": 11126,
+        "uncached": 306
+      },
+      "replay": {
+        "before": {
+          "bytes": 64989,
+          "opaque_reasoning_bytes": 10944,
+          "visible_calls": 3,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 64989,
+          "opaque_reasoning_bytes": 10944,
+          "visible_calls": 3,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        2,
+        "orch"
+      ],
+      "result": "3253b44bbecdd2cc4839e22acbc6c02022b68260353d941d566335dc7bb6b0d7",
+      "second_start": {
+        "input": 14548,
+        "cached": 14315,
+        "uncached": 233
+      },
+      "replay": {
+        "before": {
+          "bytes": 80652,
+          "opaque_reasoning_bytes": 13836,
+          "visible_calls": 4,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 80652,
+          "opaque_reasoning_bytes": 13836,
+          "visible_calls": 4,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 45,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        2,
+        "opencode"
+      ],
+      "result": "1aa7f9b5716ba24837e614b81fe7d4ac6eae986974d7a707a5f0dbbde084eaba",
+      "second_start": {
+        "input": 19012,
+        "cached": 0,
+        "uncached": 19012
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        2,
+        "baseline"
+      ],
+      "result": "452bbdc09c72998dd4dc3fa50ab61962bb916ab45ac5a5ed2d687f9775b2398c",
+      "second_start": {
+        "input": 10083,
+        "cached": 9843,
+        "uncached": 240
+      },
+      "replay": {
+        "before": {
+          "bytes": 60059,
+          "opaque_reasoning_bytes": 9900,
+          "visible_calls": 3,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 60059,
+          "opaque_reasoning_bytes": 9900,
+          "visible_calls": 3,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        2,
+        "pi"
+      ],
+      "result": "8a7afb072c6d58fa41486ef5e4aa7d8adbcc0392224c6ea1b94add8fe76e2fdc",
+      "second_start": {
+        "input": 13826,
+        "cached": 13559,
+        "uncached": 267
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        3,
+        "opencode"
+      ],
+      "result": "a10a5605420fcb83b8477aa01a1b448e8b70035be1a70fd0902d6d316688a5e8",
+      "second_start": {
+        "input": 19036,
+        "cached": 0,
+        "uncached": 19036
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        3,
+        "baseline"
+      ],
+      "result": "783df97a4a8da983038d26bd9e335a7ff5b9c6452277989fdf670c2f699134aa",
+      "second_start": {
+        "input": 13977,
+        "cached": 13708,
+        "uncached": 269
+      },
+      "replay": {
+        "before": {
+          "bytes": 99610,
+          "opaque_reasoning_bytes": 32928,
+          "visible_calls": 8,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 99610,
+          "opaque_reasoning_bytes": 32928,
+          "visible_calls": 8,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 35,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        3,
+        "pi"
+      ],
+      "result": "a147834f6048a88fa722f931485883a8f07439b4031702f08a807d67fe3c57c8",
+      "second_start": {
+        "input": 13908,
+        "cached": 13562,
+        "uncached": 346
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        3,
+        "orch"
+      ],
+      "result": "953a276caabfec9915abfd892a747135ce384fffdeeee3e570dc1ff9b0c92649",
+      "second_start": {
+        "input": 15844,
+        "cached": 15267,
+        "uncached": 577
+      },
+      "replay": {
+        "before": {
+          "bytes": 94558,
+          "opaque_reasoning_bytes": 18848,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 94558,
+          "opaque_reasoning_bytes": 18848,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        4,
+        "baseline"
+      ],
+      "result": "bb315c0b6299b45da433bb2404abb866e3f964b9904a2b849bbc398672928947",
+      "second_start": {
+        "input": 13887,
+        "cached": 13587,
+        "uncached": 300
+      },
+      "replay": {
+        "before": {
+          "bytes": 82596,
+          "opaque_reasoning_bytes": 15072,
+          "visible_calls": 6,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 82596,
+          "opaque_reasoning_bytes": 15072,
+          "visible_calls": 6,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        4,
+        "pi"
+      ],
+      "result": "28109c9d71e7663b187e9f1e43e4715f610a2db328fa1586a728880c42cd651f",
+      "second_start": {
+        "input": 8162,
+        "cached": 7737,
+        "uncached": 425
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        4,
+        "orch"
+      ],
+      "result": "146d2f9d01e3da1c7e769ffe5a2b482c045a22f1a558a3d3d9e7f48e7d98250e",
+      "second_start": {
+        "input": 14808,
+        "cached": 14473,
+        "uncached": 335
+      },
+      "replay": {
+        "before": {
+          "bytes": 87371,
+          "opaque_reasoning_bytes": 14836,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 87371,
+          "opaque_reasoning_bytes": 14836,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        4,
+        "opencode"
+      ],
+      "result": "4baff99d06d461dc6e1afb14d1661b90be098f40e1604329c9b2d47b18b4369e",
+      "second_start": {
+        "input": 19095,
+        "cached": 0,
+        "uncached": 19095
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        5,
+        "pi"
+      ],
+      "result": "f29833866b322369001357486b1248b3830932e97bcc3c746b82f5a740510a51",
+      "second_start": {
+        "input": 8758,
+        "cached": 8151,
+        "uncached": 607
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        5,
+        "orch"
+      ],
+      "result": "45c1e6d9867bb5b71a95f31846e67957696ebbfd41baa2c31ecab529821dbbd4",
+      "second_start": {
+        "input": 14955,
+        "cached": 14286,
+        "uncached": 669
+      },
+      "replay": {
+        "before": {
+          "bytes": 88652,
+          "opaque_reasoning_bytes": 19548,
+          "visible_calls": 6,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 88652,
+          "opaque_reasoning_bytes": 19548,
+          "visible_calls": 6,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        5,
+        "opencode"
+      ],
+      "result": "12bbb7ae5914d070b53f6dcb5e210680dc41249774a796184e13b8334a2ab391",
+      "second_start": {
+        "input": 22085,
+        "cached": 0,
+        "uncached": 22085
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        5,
+        "baseline"
+      ],
+      "result": "974ccef600a66a1893fc7908a544ebd605795e1ede7f5b08d25e252f1c03b4cc",
+      "second_start": {
+        "input": 12491,
+        "cached": 12248,
+        "uncached": 243
+      },
+      "replay": {
+        "before": {
+          "bytes": 71943,
+          "opaque_reasoning_bytes": 10000,
+          "visible_calls": 2,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 71943,
+          "opaque_reasoning_bytes": 10000,
+          "visible_calls": 2,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 55,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        1,
+        "orch"
+      ],
+      "result": "9ab0e5bad04da963cdcd6c5f25f448a13cdf5779e8f451e46e449eb650a055a3",
+      "second_start": {
+        "input": 14865,
+        "cached": 14365,
+        "uncached": 500
+      },
+      "replay": {
+        "before": {
+          "bytes": 85873,
+          "opaque_reasoning_bytes": 17736,
+          "visible_calls": 6,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 85873,
+          "opaque_reasoning_bytes": 17736,
+          "visible_calls": 6,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        1,
+        "opencode"
+      ],
+      "result": "8577a5c6481f9fac281e5b1cf5eef6f3bf9726c3b53a832d1de42f4e7f35fff2",
+      "second_start": {
+        "input": 23053,
+        "cached": 0,
+        "uncached": 23053
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        1,
+        "baseline"
+      ],
+      "result": "8c64bfe23cfe84130699729606dd3b967efbb9467eca354a317c5c543154fe43",
+      "second_start": {
+        "input": 14544,
+        "cached": 14145,
+        "uncached": 399
+      },
+      "replay": {
+        "before": {
+          "bytes": 92550,
+          "opaque_reasoning_bytes": 20592,
+          "visible_calls": 8,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 92550,
+          "opaque_reasoning_bytes": 20592,
+          "visible_calls": 8,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 35,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        1,
+        "pi"
+      ],
+      "result": "47cb9dde4185c75941677989da272c95b605d8b7f8076eb30723a3f6defab1f1",
+      "second_start": {
+        "input": 7714,
+        "cached": 7389,
+        "uncached": 325
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        2,
+        "opencode"
+      ],
+      "result": "22d6f8ce56f62b775ca58342d0aae9fc04f1a37a4163dfdc535b8874ffc03da2",
+      "second_start": {
+        "input": 21915,
+        "cached": 0,
+        "uncached": 21915
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        2,
+        "baseline"
+      ],
+      "result": "6ed5ce80fcc0c4a88af806ccaef6d1ea0ee69297df792a3b3b8efa22b1bc7576",
+      "second_start": {
+        "input": 13778,
+        "cached": 13374,
+        "uncached": 404
+      },
+      "replay": {
+        "before": {
+          "bytes": 79852,
+          "opaque_reasoning_bytes": 12992,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 79852,
+          "opaque_reasoning_bytes": 12992,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 38,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        2,
+        "pi"
+      ],
+      "result": "1d92953c919ce6003f37b091b8facce2ef4623e0d9a3db804cf32aba0c40f6ef",
+      "second_start": {
+        "input": 10763,
+        "cached": 10309,
+        "uncached": 454
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        2,
+        "orch"
+      ],
+      "result": "7b4d2ebba7aa5292608c715831b0bc7460e7038e2e80ea59065af0d2f480cb9b",
+      "second_start": {
+        "input": 13339,
+        "cached": 13004,
+        "uncached": 335
+      },
+      "replay": {
+        "before": {
+          "bytes": 76239,
+          "opaque_reasoning_bytes": 15820,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 76239,
+          "opaque_reasoning_bytes": 15820,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        3,
+        "baseline"
+      ],
+      "result": "2a8c650b2319f2bb4881a362245656c9b9bf337f9616e54553357496e56fcad1",
+      "second_start": {
+        "input": 17283,
+        "cached": 17001,
+        "uncached": 282
+      },
+      "replay": {
+        "before": {
+          "bytes": 93868,
+          "opaque_reasoning_bytes": 15160,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 93868,
+          "opaque_reasoning_bytes": 15160,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        3,
+        "pi"
+      ],
+      "result": "e576dae43f72f2f8630db751c4ddae5e830e1b637e5e072731aefc86cf393977",
+      "second_start": {
+        "input": 11331,
+        "cached": 10992,
+        "uncached": 339
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        3,
+        "orch"
+      ],
+      "result": "98313a8ade743eb44bf9435ce56e4baa77be26c7c0ab8bf89ed10f304ef890d0",
+      "second_start": {
+        "input": 18108,
+        "cached": 17677,
+        "uncached": 431
+      },
+      "replay": {
+        "before": {
+          "bytes": 102703,
+          "opaque_reasoning_bytes": 17016,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 102703,
+          "opaque_reasoning_bytes": 17016,
+          "visible_calls": 7,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        3,
+        "opencode"
+      ],
+      "result": "2528cfc7da3ffddeede280bc9e0d3c2c2250b35c5793a6d99b68af42b4183a53",
+      "second_start": {
+        "input": 26128,
+        "cached": 0,
+        "uncached": 26128
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        4,
+        "pi"
+      ],
+      "result": "059e1c7b3b63afd591260458eeb11668b688edcf0b2e1dfaef117464da7739b9",
+      "second_start": {
+        "input": 11722,
+        "cached": 11239,
+        "uncached": 483
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        4,
+        "orch"
+      ],
+      "result": "3aa4896d0f619eedfd1ba52d00b3a8c35b38c8abc79300d2522c9e7c9f437deb",
+      "second_start": {
+        "input": 13603,
+        "cached": 13340,
+        "uncached": 263
+      },
+      "replay": {
+        "before": {
+          "bytes": 74476,
+          "opaque_reasoning_bytes": 11368,
+          "visible_calls": 6,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 74476,
+          "opaque_reasoning_bytes": 11368,
+          "visible_calls": 6,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        4,
+        "opencode"
+      ],
+      "result": "51382980c77d986721b2344ae403d2c7ae711d2339727e2c4f71c6d40c4070aa",
+      "second_start": {
+        "input": 13275,
+        "cached": 0,
+        "uncached": 13275
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        4,
+        "baseline"
+      ],
+      "result": "fc218a17f9d30eb9a3eea933b8a3d99fedcf0ba4bb15023676eb8c234649f83f",
+      "second_start": {
+        "input": 17952,
+        "cached": 17435,
+        "uncached": 517
+      },
+      "replay": {
+        "before": {
+          "bytes": 101870,
+          "opaque_reasoning_bytes": 18120,
+          "visible_calls": 9,
+          "deferred": []
+        },
+        "after": {
+          "bytes": 101870,
+          "opaque_reasoning_bytes": 18120,
+          "visible_calls": 9,
+          "deferred": []
+        },
+        "restored": [],
+        "newly_deferred": [],
+        "dedicated_rereads": 0,
+        "rereads_visible_only_with_change": 0
+      }
+    }
+  ]
+}

@@ -75,7 +75,7 @@ def summarize(view, truth, target, limit):
     }
 
 
-def study(args, root):
+def initial_searches(args, root):
     campaign = args.campaign
     plan = read(campaign / "plan.json")
     registration = match_registration(plan, args.registration)
@@ -97,6 +97,11 @@ def study(args, root):
                 cases.append((rep, action))
     if not cases:
         raise ValueError("empty replay")
+    return registration, target, cases
+
+
+def study(args, root):
+    registration, target, cases = initial_searches(args, root)
     queries = [a.args for _, a in cases]
     binaries = {"control": args.control.resolve(), "candidate": args.candidate.resolve()}
     views = {}
