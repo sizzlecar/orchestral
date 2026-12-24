@@ -1,0 +1,236 @@
+{
+  "scope": "Same decision checks on public D10 first edit versions. Original failed proposals reconstructed independently, no credit for edits that did not execute. For identical production code the final receipt is referenced. Syntax errors have no decision.",
+  "driver": "cc1e3ff96f43023b7c5dd104381068a5616e3a5918a4abc81ca90a2437e5c7c9",
+  "first": "99bdc82f4554f49d7b643034e8cc0e27e134ea1a735d444005f916bde4f99424",
+  "final": "247c475c5cee94872adde0a7190ca31a242e0490000b4afbd01a0efd417855df",
+  "rows": [
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "production": "84f08ccad8a3971280af5a34d9d15a4c8559e8c29336fe3062a9fe9c32b02d8c",
+      "rejected": false,
+      "changed_target": false,
+      "final_wrong": [
+        "empty",
+        "partial",
+        "prefix",
+        "skipped",
+        "reason"
+      ],
+      "origin": "identical",
+      "first_wrong": [
+        "empty",
+        "partial",
+        "prefix",
+        "skipped",
+        "reason"
+      ],
+      "receipt": "ed2a7a0717e2d40f7d47fd192ac6107e8ef7e4981f15be61ecb9efe064a29973"
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "production": "601cbf53d0e42101505eb4aba43c8764323e5200f660aa172af99256165cbee4",
+      "rejected": false,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "identical",
+      "first_wrong": [],
+      "receipt": "1fef89f3d032706949595c5f331f09965f5f0cff023aa79aa85d9f576888d7ef"
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "production": "601cbf53d0e42101505eb4aba43c8764323e5200f660aa172af99256165cbee4",
+      "rejected": false,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "identical",
+      "first_wrong": [],
+      "receipt": "a25665e927fbf60d1f08d41dbc1e1f3e3c2f99bde4d22f2a3a48bea3452b75b5"
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "production": "601cbf53d0e42101505eb4aba43c8764323e5200f660aa172af99256165cbee4",
+      "rejected": false,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "identical",
+      "first_wrong": [],
+      "receipt": "7864f5eb3bb39c65bc1d994638ea65aa2ce8fdc2f229b2ee5bb5815f62c4e523"
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "production": "795c5fdcd42e13a88aa3e4fe23ad0a7fe9ec753a443cdbda2f6426012b514a75",
+      "rejected": false,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "identical",
+      "first_wrong": [],
+      "receipt": "937bfbd13fe9d3210a03ec60b76e6ede253d9f822571bd6fe0a7bb346a9536a3"
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "production": "7fd1884fb6f9a1bfa6425bdce3c83b22541ac7637d6369877c880d1fe6f7629a",
+      "rejected": true,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "replay",
+      "first_wrong": [],
+      "receipt": "327249cdef910f542407bd617cabae3b9289cb8436ad484aa961a1a64114f74e"
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "production": "20ccc8bc1d2a641e90b25a41bfbe7aa31a98bac5010b6099fd60523b5a62cbdc",
+      "rejected": false,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "syntax_error",
+      "log": "b85ebd2829298eec7317ae0527ebbaacbed0696e64e88c59c4ddbf6913defe71",
+      "first_wrong": null
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "production": "f1169ddbb01a5c41f6056e173f8f23e04a2384f817c6112811a653d09eabad77",
+      "rejected": true,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "replay",
+      "first_wrong": [],
+      "receipt": "738543ae6c91af6817c098784bbc1141d8d903d5805ffc95ef7a2b19d4f8b367"
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "production": "e5f933db25adb1a4c3331cc3770ae9326d06d34c00cc2afbec62e41e09ccf42f",
+      "rejected": false,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "identical",
+      "first_wrong": [],
+      "receipt": "9e99564dee1b9f5812b5775dc67a10120e45aa04fc5e972db104cce46fa19b58"
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "production": "799adf87d32333abec9c062f480891f4eb24ab256f16852c2d14982305fed2eb",
+      "rejected": true,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "replay",
+      "first_wrong": [],
+      "receipt": "bbc0eea1aa9e11a8e2993bcfcc45cfcbee6953281eb1ec41a1f6cb421342035e"
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "production": "fd06866074cee7056db0b0911dd84baf9af9625bcdb4aac9808cb9e2bfc93ba9",
+      "rejected": false,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "replay",
+      "first_wrong": [],
+      "receipt": "3dd71cf6e048592fb9fa602d0499ab61d6951e0e97cde77fef6567f6623b49e6"
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "production": "601cbf53d0e42101505eb4aba43c8764323e5200f660aa172af99256165cbee4",
+      "rejected": false,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "identical",
+      "first_wrong": [],
+      "receipt": "0a79e9ba2ff6674b114743db50e69484b0f174c23a30847b9b9983c1374a818c"
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "production": "586628c460c19ceea9a406b69498de86d6c4b7e163ece658d8a87cbfda929816",
+      "rejected": false,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "replay",
+      "first_wrong": [],
+      "receipt": "2996b98ccf8d1e0720fb26980207f304d84b3518ef13d4addb89b0191bbf9c9f"
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "production": "84f08ccad8a3971280af5a34d9d15a4c8559e8c29336fe3062a9fe9c32b02d8c",
+      "rejected": false,
+      "changed_target": false,
+      "final_wrong": [],
+      "origin": "replay",
+      "first_wrong": [
+        "empty",
+        "partial",
+        "prefix",
+        "skipped",
+        "reason"
+      ],
+      "receipt": "687e82394923e896070f39bac1aff748855ca07d3e082018fe60069a90786836"
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "production": "095c43e94fe6bcfd50bac2ca173bf66599e7a1eead1f755599c20eac8e6cc91e",
+      "rejected": true,
+      "changed_target": true,
+      "final_wrong": [],
+      "origin": "replay",
+      "first_wrong": [],
+      "receipt": "949aa88e5e3ef99105bfed45aebe4b4280e35b828bb03b7e7557485aed042b89"
+    }
+  ]
+}

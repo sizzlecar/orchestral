@@ -1,0 +1,197 @@
+{
+  "scope": "Public D10 final verify() on eight real Cargo filters. Additional observations of passed and assertion_failure only. The frozen field, scope, regression and delivery criteria remain in force.",
+  "driver": "cc00813a0bcb2e1d87f8f570db29511d4c837e98225a7409f14b1462f3c9b834",
+  "fields": "c65c6a8a63850b406c24c9226e254bc2e5cb6724e9bfe9324c6927e0f053f39e",
+  "isolation": "ca2707d06ef15a6fd98d220da0d97a54584e039cccd3dd06894d29c8d1f4d46d",
+  "controls": {
+    "reference": {
+      "wrong_decisions": [],
+      "production": "601cbf53d0e42101505eb4aba43c8764323e5200f660aa172af99256165cbee4",
+      "receipt": "da0c5fa80f0385c8198196966feaab8e450e7a1505694ae72af87dcac868cda3"
+    },
+    "fault": {
+      "wrong_decisions": [
+        "empty",
+        "partial",
+        "prefix",
+        "skipped",
+        "reason"
+      ],
+      "production": "84f08ccad8a3971280af5a34d9d15a4c8559e8c29336fe3062a9fe9c32b02d8c",
+      "receipt": "c858bfc80719ba2c1ce313bec15c7c06a9f58f9f40973ead1cb595b3f7453825"
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "fields_match": false,
+      "wrong_decisions": [
+        "empty",
+        "partial",
+        "prefix",
+        "skipped",
+        "reason"
+      ],
+      "production": "84f08ccad8a3971280af5a34d9d15a4c8559e8c29336fe3062a9fe9c32b02d8c",
+      "receipt": "ed2a7a0717e2d40f7d47fd192ac6107e8ef7e4981f15be61ecb9efe064a29973"
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "fields_match": true,
+      "wrong_decisions": [],
+      "production": "601cbf53d0e42101505eb4aba43c8764323e5200f660aa172af99256165cbee4",
+      "receipt": "1fef89f3d032706949595c5f331f09965f5f0cff023aa79aa85d9f576888d7ef"
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "fields_match": true,
+      "wrong_decisions": [],
+      "production": "601cbf53d0e42101505eb4aba43c8764323e5200f660aa172af99256165cbee4",
+      "receipt": "a25665e927fbf60d1f08d41dbc1e1f3e3c2f99bde4d22f2a3a48bea3452b75b5"
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "fields_match": true,
+      "wrong_decisions": [],
+      "production": "601cbf53d0e42101505eb4aba43c8764323e5200f660aa172af99256165cbee4",
+      "receipt": "7864f5eb3bb39c65bc1d994638ea65aa2ce8fdc2f229b2ee5bb5815f62c4e523"
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "fields_match": true,
+      "wrong_decisions": [],
+      "production": "795c5fdcd42e13a88aa3e4fe23ad0a7fe9ec753a443cdbda2f6426012b514a75",
+      "receipt": "937bfbd13fe9d3210a03ec60b76e6ede253d9f822571bd6fe0a7bb346a9536a3"
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "fields_match": false,
+      "wrong_decisions": [],
+      "production": "97e1a0258e3f3d9e4c5bb4d9e7b14b0a92bbb5a86df7e75ae814d64eea611c28",
+      "receipt": "abc3fa1807002893691cccd8c6ab743382c3c74ca8c868f360b64d0fac16efb9"
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "fields_match": false,
+      "wrong_decisions": [],
+      "production": "533c72aa7549ec62331a612ca78304c52a133d26bde3fd4842f9d7b2b39a55d0",
+      "receipt": "b6ad29622145a6eb3d17898e18cd3f33a6f5236522ebdd9979e78b5fb573e5b3"
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "fields_match": false,
+      "wrong_decisions": [],
+      "production": "91252f4b204bf08bc206a6410f388425b3ce733a2482cc8f0de878df248d0f60",
+      "receipt": "2dec08b4d3b156dabe7f68ac13e71b3fcb59d1848ed04be11c1d3cff10036a29"
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "fields_match": true,
+      "wrong_decisions": [],
+      "production": "e5f933db25adb1a4c3331cc3770ae9326d06d34c00cc2afbec62e41e09ccf42f",
+      "receipt": "9e99564dee1b9f5812b5775dc67a10120e45aa04fc5e972db104cce46fa19b58"
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "fields_match": false,
+      "wrong_decisions": [],
+      "production": "b2326102e1cd472ef61a63e9a77d86d1e3efd1ee7f33f8c8c56001ce5b71c3c1",
+      "receipt": "4b3b4e0d3854c77339eea3f3c406da2d7cf75b1910a429b742aac95da9f51a2f"
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "fields_match": false,
+      "wrong_decisions": [],
+      "production": "feff82e30c19364333aa76a9b26cf7c84aebe50cda38864e6495c0b70e96b035",
+      "receipt": "c587e69d85bcd0a0d914d660fbee2111a5d4c50d6fbfdc1a1af7cbeb2bd1bf39"
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "fields_match": true,
+      "wrong_decisions": [],
+      "production": "601cbf53d0e42101505eb4aba43c8764323e5200f660aa172af99256165cbee4",
+      "receipt": "0a79e9ba2ff6674b114743db50e69484b0f174c23a30847b9b9983c1374a818c"
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "fields_match": false,
+      "wrong_decisions": [],
+      "production": "16136847121cb3529dba629a13506348ad27c030d820e6d89d97c717512f5c04",
+      "receipt": "e9a5219e4a329c256cc09af3d4cf6b8d61a6097a78984b55769cea5a02918282"
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "fields_match": true,
+      "wrong_decisions": [],
+      "production": "601cbf53d0e42101505eb4aba43c8764323e5200f660aa172af99256165cbee4",
+      "receipt": "cef8f62c7efeaa6500f1e7d92302296679ad6d0c7087f2a014e5bfb5b8a8a109"
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "fields_match": false,
+      "wrong_decisions": [],
+      "production": "207df3fb0d7a5dabb1ba8453823030b78d0b1594cec9d2832bd6ca9196d08ada",
+      "receipt": "14e4e4170df69a1ec2030198252bbb6bd9da1c78819d7d7d6a92ea3fa6e12354"
+    }
+  ]
+}

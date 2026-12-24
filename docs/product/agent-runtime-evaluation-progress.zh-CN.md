@@ -4,6 +4,32 @@
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a` 产品代码、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 次采集已结束。A 组自动通过分别为 97、100、90 次，每家共 100 次。Orch 相对 Pi 每成功费用高 30.0%，共同成功中位耗时高 15.7%。B 组有待判轮次，D 组的约束和正确性复核未完成。0.6.0 只做过[发布演练](#候选版本与发布准备)。
 
+## 12 月 24 日 16 时 32 分 · D10 的最终判定与原字段契约
+
+**修正对差距的解释。** 原先的 0/5 是两份列表在指定输入下与参考实现一致的次数。若看实际运行后返回的通过状态和断言失败状态，首轮 Orch 的 5 份交付中有 4 份在新增的 8 个场景下全部判对。两个统计回答不同的问题。[原独立字段检查](../../testing/orchestral-coding-eval/reports/2026-12-23-selection-details.json)与整题门槛都保留，不将补充观察计为任务成功。
+
+| 每端 5 次 | 首改版本的 8 项判定全对 | 交付版本的 8 项判定全对 | 交付版本的原 6 组字段全对 |
+|---|---:|---:|---:|
+| Orch | 4 | 4 | 0 |
+| Pi | 5 | 5 | 3 |
+| OpenCode | 3 | 5 | 4 |
+
+[交付回放](../../testing/orchestral-coding-eval/reports/2026-12-24-selection-decisions.json)从每份交付的验收模块提取生产代码，使用冻结包的进程执行器。通过真实的 `verify()` 启动独立小项目的 Cargo 测试。8 种情况覆盖零命中、部分命中、同名前缀、忽略、带原因的忽略、完整通过、断言失败和编译失败。核对实际测试名称、结果、退出状态及 `passed`、`assertion_failure`。健康版全部正确，故障版在前五种情况都误报通过。这个探针不验证交付的新测试质量、解释和其他包。
+
+[首改回放](../../testing/orchestral-coding-eval/reports/2026-12-24-selection-first-decisions.json)严格核对首个提案与此前重建的源码。7 份生产代码与交付时逐字节相同，引用同一证据。另 7 份重新编译运行，1 份确认语法错误，保留空结果。共取得 24 份可运行版本的 192 个实际命令结果，含两个控制。Orch 其中 4 份首次补丁在首轮被拒，结果只代表独立还原后的代码。OpenCode 有一份首改只加了测试，生产代码仍会误报通过。
+
+[逐条复核](../../testing/orchestral-coding-eval/reports/2026-12-24-selection-decision-audit.json)以实际成功行推导未通过目标，以实际失败行和退出码确认断言失败。7 份改变 `missing_tests` 中失败项语义的交付均能正确拒绝失败任务。Orch 其中 3 份还单列通过与忽略项并调整总判定。第 4 份没有增加列表，但仍按进程和失败项判定。依赖旧列表的读取方仍会看到差异。补充检查不支持把字段差异直接解释为同等数量的假通过。
+
+Orch 第 1 次在另一模块修改了命令输出提示。原评测器仍在 5 种输入上误报通过。逐批查看第 1、5 次尝试的首个原生命令返回，两次都能找到评测模块的 `verify.rs` 和运行时 `model_output/tests.rs`。后者含题面相同的零通过输出。第 1 次随后只在运行时调查，第 5 次下一批读取了两边源码。两次返回的全文长度、查询和其他工具不同，不能由此推断哪一项导致了选择。
+
+复现时在 agents 目录使用封存的 D 组和新的私有工作目录。对照先于候选执行，编译与被测代码均在隔离目录运行，候选之间不共享可写构建产物。最后一步以日志和逐项回执复算，两次输出一致。评测脚本通过 632 项，默认跳过 2 项。全程没有请求上游模型。
+
+```bash
+python3 -B selection_decisions.py "$droot" "$dreg" "$work/final"
+python3 -B selection_first_decisions.py "$droot" "$dreg" "$work/final" "$work/first"
+python3 -B selection_decision_audit.py "$work/final" "$work/first" "$work/decisions.json"
+```
+
 ## 12 月 24 日 16 时 20 分 · 首次编辑报错与方案正确性分开验证
 
 [逐轮核对](../../testing/orchestral-coding-eval/reports/2026-12-24-edit-request-history.json)按题目、重复序号、用户轮次配对。只看三家都能对齐原生回执与请求、且都提出专用编辑的轮次。首次请求中任何编辑报错计一次，同批不推断先后。Shell 内编辑、命令执行与实际修复效果不在统计范围。首轮 OpenCode 未加载完整项目规则的限制仍适用。

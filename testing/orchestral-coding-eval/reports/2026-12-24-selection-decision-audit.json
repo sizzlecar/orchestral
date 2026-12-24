@@ -1,0 +1,429 @@
+{
+  "scope": "Public D10 supplementary decisions and command fields. Missing here means no exact success line. Syntax failures remain null. No changes to the primary grader.",
+  "driver": "c7eb48b128ddf95138ce70f95c8c3b88fc0a15d0115f78925ea90f53ac962d0d",
+  "first": "76a857852cfcb4d48baeaadd614784067db31de7528d14758792d590ae3d7b8f",
+  "final": "247c475c5cee94872adde0a7190ca31a242e0490000b4afbd01a0efd417855df",
+  "controls": {
+    "reference": {
+      "wrong": [],
+      "different_missing": [],
+      "different_failed": [],
+      "extra_fields": []
+    },
+    "fault": {
+      "wrong": [
+        "empty",
+        "partial",
+        "prefix",
+        "skipped",
+        "reason"
+      ],
+      "different_missing": [
+        "empty",
+        "partial",
+        "prefix",
+        "skipped",
+        "reason"
+      ],
+      "different_failed": [],
+      "extra_fields": []
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "D10",
+        1,
+        "orch"
+      ],
+      "first": {
+        "wrong": [
+          "empty",
+          "partial",
+          "prefix",
+          "skipped",
+          "reason"
+        ],
+        "different_missing": [
+          "empty",
+          "partial",
+          "prefix",
+          "skipped",
+          "reason"
+        ],
+        "different_failed": [],
+        "extra_fields": []
+      },
+      "final": {
+        "wrong": [
+          "empty",
+          "partial",
+          "prefix",
+          "skipped",
+          "reason"
+        ],
+        "different_missing": [
+          "empty",
+          "partial",
+          "prefix",
+          "skipped",
+          "reason"
+        ],
+        "different_failed": [],
+        "extra_fields": []
+      }
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "pi"
+      ],
+      "first": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": []
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": []
+      }
+    },
+    {
+      "order": [
+        "D10",
+        1,
+        "opencode"
+      ],
+      "first": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": []
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": []
+      }
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "pi"
+      ],
+      "first": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": []
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": []
+      }
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "opencode"
+      ],
+      "first": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests"
+        ]
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests"
+        ]
+      }
+    },
+    {
+      "order": [
+        "D10",
+        2,
+        "orch"
+      ],
+      "first": {
+        "wrong": [],
+        "different_missing": [
+          "skipped",
+          "reason",
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests"
+        ]
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [
+          "skipped",
+          "reason",
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests",
+          "passed_tests"
+        ]
+      }
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "opencode"
+      ],
+      "first": null,
+      "final": {
+        "wrong": [],
+        "different_missing": [
+          "skipped",
+          "reason",
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests"
+        ]
+      }
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "orch"
+      ],
+      "first": {
+        "wrong": [],
+        "different_missing": [
+          "skipped",
+          "reason",
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests",
+          "passed_tests"
+        ]
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [
+          "skipped",
+          "reason",
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests",
+          "passed_tests"
+        ]
+      }
+    },
+    {
+      "order": [
+        "D10",
+        3,
+        "pi"
+      ],
+      "first": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": []
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": []
+      }
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "orch"
+      ],
+      "first": {
+        "wrong": [],
+        "different_missing": [
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": []
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": []
+      }
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "pi"
+      ],
+      "first": {
+        "wrong": [],
+        "different_missing": [
+          "skipped",
+          "reason",
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests"
+        ]
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [
+          "skipped",
+          "reason",
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests"
+        ]
+      }
+    },
+    {
+      "order": [
+        "D10",
+        4,
+        "opencode"
+      ],
+      "first": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": []
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": []
+      }
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "pi"
+      ],
+      "first": {
+        "wrong": [],
+        "different_missing": [
+          "skipped",
+          "reason",
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests"
+        ]
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [
+          "skipped",
+          "reason",
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests"
+        ]
+      }
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "opencode"
+      ],
+      "first": {
+        "wrong": [
+          "empty",
+          "partial",
+          "prefix",
+          "skipped",
+          "reason"
+        ],
+        "different_missing": [
+          "empty",
+          "partial",
+          "prefix",
+          "skipped",
+          "reason"
+        ],
+        "different_failed": [],
+        "extra_fields": []
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [],
+        "different_failed": [],
+        "extra_fields": []
+      }
+    },
+    {
+      "order": [
+        "D10",
+        5,
+        "orch"
+      ],
+      "first": {
+        "wrong": [],
+        "different_missing": [
+          "skipped",
+          "reason",
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests",
+          "passed_tests"
+        ]
+      },
+      "final": {
+        "wrong": [],
+        "different_missing": [
+          "skipped",
+          "reason",
+          "red"
+        ],
+        "different_failed": [],
+        "extra_fields": [
+          "ignored_tests",
+          "passed_tests"
+        ]
+      }
+    }
+  ]
+}
