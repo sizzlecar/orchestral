@@ -19,6 +19,7 @@ use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use tokio::process::{Child, Command};
 use tokio::time::timeout;
+use tokio_util::task::AbortOnDropHandle;
 
 use crate::tool_runtime::{CompleteFileRead, GuardedToolExecution, GuardedToolExecutor};
 use crate::tools::shell_sandbox::{sandbox_command, SandboxNetworkAccess, ShellSandboxPolicy};
@@ -1046,24 +1047,26 @@ impl GuardedToolExecutor for GuardedShellExecutor {
             Ok(child) => child,
             Err(error) => return failed("shell_spawn_failed", error.to_string(), false),
         };
-        let process_group_id = child.id();
+        let mut group = ShellProcessGroup(child.id());
         let Some(stdout) = child.stdout.take() else {
-            let _ = terminate_child_tree(&mut child, process_group_id).await;
+            let _ = terminate_child_tree(&mut child, &mut group).await;
             return failed("shell_stdout_missing", "stdout pipe was not created", false);
         };
         let Some(stderr) = child.stderr.take() else {
-            let _ = terminate_child_tree(&mut child, process_group_id).await;
+            let _ = terminate_child_tree(&mut child, &mut group).await;
             return failed("shell_stderr_missing", "stderr pipe was not created", false);
         };
-        let mut stdout_task =
-            tokio::spawn(async move { read_stream_limited(stdout, max_output_bytes).await });
-        let mut stderr_task =
-            tokio::spawn(async move { read_stream_limited(stderr, max_output_bytes).await });
+        let mut stdout_task = AbortOnDropHandle::new(tokio::spawn(async move {
+            read_stream_limited(stdout, max_output_bytes).await
+        }));
+        let mut stderr_task = AbortOnDropHandle::new(tokio::spawn(async move {
+            read_stream_limited(stderr, max_output_bytes).await
+        }));
 
         let wait = tokio::select! {
             biased;
             _ = execution.cancellation.cancelled() => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 stdout_task.abort();
                 stderr_task.abort();
                 return ToolOutcome::Cancelled;
@@ -1078,16 +1081,14 @@ impl GuardedToolExecutor for GuardedShellExecutor {
                 return failed("shell_wait_failed", error.to_string(), true);
             }
             Err(_) => (
-                terminate_child_tree(&mut child, process_group_id)
-                    .await
-                    .ok(),
+                terminate_child_tree(&mut child, &mut group).await.ok(),
                 true,
             ),
         };
         let stdout = tokio::select! {
             biased;
             _ = execution.cancellation.cancelled() => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 stdout_task.abort();
                 stderr_task.abort();
                 return ToolOutcome::Cancelled;
@@ -1097,12 +1098,12 @@ impl GuardedToolExecutor for GuardedShellExecutor {
         let (stdout, stdout_stream_truncated) = match stdout {
             Ok(Ok(output)) => output,
             Ok(Err(error)) => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 stderr_task.abort();
                 return failed("shell_stdout_read_failed", error.to_string(), true);
             }
             Err(error) => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 stderr_task.abort();
                 return failed("shell_stdout_join_failed", error.to_string(), true);
             }
@@ -1110,7 +1111,7 @@ impl GuardedToolExecutor for GuardedShellExecutor {
         let stderr = tokio::select! {
             biased;
             _ = execution.cancellation.cancelled() => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 stderr_task.abort();
                 return ToolOutcome::Cancelled;
             }
@@ -1119,15 +1120,15 @@ impl GuardedToolExecutor for GuardedShellExecutor {
         let (stderr, stderr_stream_truncated) = match stderr {
             Ok(Ok(output)) => output,
             Ok(Err(error)) => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 return failed("shell_stderr_read_failed", error.to_string(), true);
             }
             Err(error) => {
-                let _ = terminate_child_tree(&mut child, process_group_id).await;
+                let _ = terminate_child_tree(&mut child, &mut group).await;
                 return failed("shell_stderr_join_failed", error.to_string(), true);
             }
         };
-        terminate_process_group(process_group_id);
+        group.terminate();
         let (stdout, stdout_truncated, _) = truncate_utf8_lossy(&stdout, max_output_bytes);
         let (stderr, stderr_truncated, _) = truncate_utf8_lossy(&stderr, max_output_bytes);
         let stdout = stdout.trim_end().to_owned();
@@ -1308,11 +1309,29 @@ fn isolate_process_group(command: &mut Command, backend_starts_new_session: bool
 #[cfg(not(unix))]
 fn isolate_process_group(_command: &mut Command, _backend_starts_new_session: bool) {}
 
+// Tokio's kill_on_drop covers only the leader. Keep ownership through pipe
+// draining, even if the leader has exited or the host drops the whole future.
+struct ShellProcessGroup(Option<u32>);
+
+impl ShellProcessGroup {
+    fn terminate(&mut self) {
+        terminate_process_group(self.0.take());
+    }
+}
+
+impl Drop for ShellProcessGroup {
+    fn drop(&mut self) {
+        self.terminate();
+    }
+}
+
 async fn terminate_child_tree(
     child: &mut Child,
-    process_group_id: Option<u32>,
+    group: &mut ShellProcessGroup,
 ) -> io::Result<ExitStatus> {
-    terminate_process_group(process_group_id);
+    #[cfg(unix)]
+    let process_group_id = group.0;
+    group.terminate();
     let _ = child.start_kill();
     let status = child.wait().await?;
     #[cfg(unix)]
@@ -1378,7 +1397,8 @@ fn process_group_exists(group: i32) -> io::Result<bool> {
 
 #[cfg(unix)]
 fn terminate_process_group(process_group_id: Option<u32>) {
-    if let Some(process_group_id) = process_group_id.filter(|id| *id <= i32::MAX as u32) {
+    if let Some(process_group_id) = process_group_id.filter(|id| (2..=i32::MAX as u32).contains(id))
+    {
         // SAFETY: the child was spawned as the leader of a fresh process group.
         unsafe {
             libc::kill(-(process_group_id as i32), libc::SIGKILL);
