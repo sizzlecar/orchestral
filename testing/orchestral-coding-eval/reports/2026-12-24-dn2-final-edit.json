@@ -1,0 +1,72 @@
+{
+  "registry": "eb412dea9e56416f1b2e163c26a26c2e1ad59a7d1ed1bd54b494562acbb2666b",
+  "input": "3163a439b3c2248ebe2fffe0a2f8585fcca10aa2902b1c54bdde13c8a5e26132",
+  "changes": "8f8f09ad47b963687dabaa91a5080c6e29ffadcdca4d19c5c8f23f9574a0442c",
+  "source": "3dda08e3b780cd3645abd57a4ff10e6da58203167d05c8dbabe4727c8f0b8d14",
+  "checks": [
+    {
+      "args": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "result": 0,
+      "confirmed": true,
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_text": ""
+    },
+    {
+      "args": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "-p",
+        "orchestral-model-gemini",
+        "--lib",
+        "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output",
+        "--",
+        "--exact"
+      ],
+      "result": 0,
+      "confirmed": true,
+      "stdout": "47fd413359ddfde98d297dcf34a04491b580bcce2de461644b604ed5c0a8a2c1",
+      "stderr": "edc05be471f6869d16e4902bb3eb794e76b9e6dc600290298b7c9dd05426ff90",
+      "stdout_text": "\nrunning 1 test\ntest metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "args": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "-p",
+        "orchestral-model-gemini",
+        "--lib",
+        "metadata::tests::bundled_capacity_is_immediate_exact_and_not_applied_to_custom_gateways",
+        "--",
+        "--exact"
+      ],
+      "result": 0,
+      "confirmed": true,
+      "stdout": "8043d663eed639acb349fef0a6ee976abf7bf2db560f6ba5acb93510a1bc62b3",
+      "stderr": "f5359ca38911c912b432a0c38067d3fd9d4bf692ec51bb9c7594778f33305d92",
+      "stdout_text": "\nrunning 1 test\ntest metadata::tests::bundled_capacity_is_immediate_exact_and_not_applied_to_custom_gateways ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.00s\n\n"
+    }
+  ],
+  "scope": "Offline supplemental replay of the complete DN2-4-orch delta. Only two submitted tests and formatting checked. No task credit or original verification credit.",
+  "attempt": "DN2-4-orch",
+  "meter": "ceaff4fd8b248eb0686d5eff584cad3fcd74ce8075c1aa5c1aece9024feecbf5",
+  "requests": 32,
+  "last_patch_request": 31,
+  "original_metadata_suite": {
+    "request": 27,
+    "exit": 101,
+    "passed": 2,
+    "failed": 4,
+    "permission_denied": 4
+  }
+}

@@ -2,7 +2,30 @@
 
 2026-12-24 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a` 产品代码、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 次采集已结束。A 组自动通过分别为 97、100、90 次，每家共 100 次。Orch 相对 Pi 每成功费用高 30.0%，共同成功中位耗时高 15.7%。B 组有待判轮次，D 组的约束和正确性复核未完成。0.6.0 只做过[发布演练](#候选版本与发布准备)。
+**尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。开发版仍需在统一的终端权限和项目规则下重跑完整矩阵。0.6.0 只做过[发布演练](#候选版本与发布准备)。
+
+## 12 月 24 日 17 时 34 分 · 目标进度
+
+| 组别与版本 | Orch | Pi | OpenCode | 验收缺口 |
+|---|---:|---:|---:|---|
+| [A 首轮自动通过](../../testing/orchestral-coding-eval/reports/2026-12-23-a-panel.json) | 97/100 | 100/100 | 90/100 | 每成功费用比 Pi 高 30.0%，共同成功中位耗时高 15.7% |
+| [A 第二轮自动通过](../../testing/orchestral-coding-eval/reports/2026-12-24-a2-panel.json) | 99/100 | 100/100 | 98/100 | 每成功费用比 Pi 高 31.2%，旧版终端权限未对齐 |
+| [B 首轮可判定的自动通过](../../testing/orchestral-coding-eval/reports/2026-12-23-b-progress.json) | 99/119 | 104/119 | 85/119 | 终端题一组三方配对在补跑后仍待定 |
+| [C 开发版运行时回放](../../testing/orchestral-coding-eval/reports/2026-12-24-step-notice-replays.json) | 60/60 | — | — | `2c1a291` 的本地确定性检查，未测真实任务收益 |
+| [D 首轮按时交付](../../testing/orchestral-coding-eval/reports/2026-12-23-d-collection.json) | 95/100 | 92/100 | 95/100 | 正确性和约束尚未全部复核 |
+| [D 首轮排障通过数上限](../../testing/orchestral-coding-eval/reports/2026-12-24-d-bounds-diagnosis.json) | ≤3/10 | ≤6/10 | ≤8/10 | Orch 低于 5/10 的门槛 |
+
+[前台命令九题对照](../../testing/orchestral-coding-eval/reports/2026-12-24-foreground-nine.json)中，Orch 纯轮询从 60 次降到 0 次，自动通过从 44/45 到 45/45，每次自动成功费用降低 19.2%，仍比同期 Pi 高 20.1%。目标允许高出 10%。各组题目和构建不同，无法用这项改善推算全量 A 组费用。
+
+截至本节时间，[搜索对照](../../testing/orchestral-coding-eval/reports/2026-12-24-nested-registered.json)收齐前四轮 64/80 份。下一批[排障指令对照](../../testing/orchestral-coding-eval/reports/2026-12-24-reproduction-registered.json)已排队，将单独测试优先安全复现、依证据决定修改范围的指令。两批均沿用冻结版本，未纳入剩余步数提示。两批的 OpenCode 都缺少根目录规则，只作诊断。
+
+### 容量题第四轮的最后一次编辑
+
+Orch 在第 27 次请求中运行元数据测试，2 项通过、4 项因本地监听端口权限失败，退出 101。第 28 至 30 次中，解析、内置容量、Host 预算和格式检查分别成功。第 31 次在已有解析测试中补了一组原生容量断言，第 32 次只能作答。答复披露了最后一次修改未复验。
+
+[独立补测](../../testing/orchestral-coding-eval/reports/2026-12-24-dn2-final-edit.json)在无网络临时目录内按原有 530 个文件的快照恢复全部 5 个文件变更。使用 `catalog_callers.apply` 和 `catalog_callers.sandbox`，按记录的参数执行格式检查和两条精确筛选的 Gemini 测试，每条各运行 1 项并通过，执行前后源码快照相同。未重跑 Host 预算和监听端口测试。原始失败和 Agent 验证记录不变。
+
+该提交把输入上限和上下文窗口分别交给 Host，改动横跨 Gemini 和 CLI。原自动检查限定单包，且[独立断言](../../testing/orchestral-coding-eval/development/diagnosis/DN2.rs)直接读取旧类型的窗口字段。这两条补测无法证明最终请求符合限制，保留待复核，不计整题通过。
 
 ## 12 月 24 日 17 时 24 分 · 本机 B 组验证命令与答复数量核对
 
