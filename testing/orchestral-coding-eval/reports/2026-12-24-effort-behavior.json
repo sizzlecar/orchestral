@@ -1,0 +1,401 @@
+{
+  "scope": "Supplemental production-only DN1 with original tests and frozen independent probe. CLI table additions checked structurally only. No submitted test sensitivity, scope or release credit.",
+  "driver": "105fe858ff042456f268805aa2421fac70e396e990864a673f74f9139acfb4fd",
+  "registration": "eb412dea9e56416f1b2e163c26a26c2e1ad59a7d1ed1bd54b494562acbb2666b",
+  "plan": "9a77caa31216c0890fd6e4884856b00f2c68082116a39fee6de069f543870ce7",
+  "checks": [
+    "config::reasoning::independent_literal_efforts",
+    "config::reasoning::tests::provider_efforts_round_trip_without_becoming_local_controls"
+  ],
+  "builds": {
+    "01d411b55ddd85c91bd33a38bfec8aa719f0275226bdf4c9bff79ec6e346ae7c": {
+      "exit": 101,
+      "source": "01d411b55ddd85c91bd33a38bfec8aa719f0275226bdf4c9bff79ec6e346ae7c",
+      "stdout": "9f24b518a3b56e4102b78c42781ad7370ad4de7035e9e44eeb869b37e8c67d63",
+      "stderr": "43c3d4ce8fdb1c6bf61104ea163b0ba6022a7fce31df86a440434e075e9de63f",
+      "failed": [
+        "config::reasoning::independent_literal_efforts",
+        "config::reasoning::tests::provider_efforts_round_trip_without_becoming_local_controls"
+      ]
+    },
+    "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba": {
+      "exit": 0,
+      "source": "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba",
+      "stdout": "2da8ebf3384e42f9029969c58708948a07677db759a0a7c28dbfd19f9da7f94f",
+      "stderr": "f5deda9596f649a75c9f2ca8ed27a2f13f4e940a47623f708472d30f2059a4fd",
+      "failed": []
+    },
+    "36976cd8ba811c5040fb7ffb2f3a768a880b9e94d49c514cb70f103b7da3d535": {
+      "exit": 0,
+      "source": "36976cd8ba811c5040fb7ffb2f3a768a880b9e94d49c514cb70f103b7da3d535",
+      "stdout": "27f866e094a97aead7b7cb08def2f1ed3f57bbf15747c5ac1863c6bd18c1366c",
+      "stderr": "45c2307d4fc360dcda23445da2a8b27751abbd2f405c71dad543f812c544c8dd",
+      "failed": []
+    },
+    "8f40182dccd618b1fad6988ff457480c9b2e8f5d3a3a48180e0212568e1ec86d": {
+      "exit": 0,
+      "source": "8f40182dccd618b1fad6988ff457480c9b2e8f5d3a3a48180e0212568e1ec86d",
+      "stdout": "2da8ebf3384e42f9029969c58708948a07677db759a0a7c28dbfd19f9da7f94f",
+      "stderr": "bf6e672d0345cdf88a32ecd470a13b822fd5f69aa25a0de098b487e6dbc5d4eb",
+      "failed": []
+    },
+    "142e69305d11c9d07ae56c04691d3250e0651b27f88a3e585e6edfc04e96536f": {
+      "exit": 0,
+      "source": "142e69305d11c9d07ae56c04691d3250e0651b27f88a3e585e6edfc04e96536f",
+      "stdout": "27f866e094a97aead7b7cb08def2f1ed3f57bbf15747c5ac1863c6bd18c1366c",
+      "stderr": "be2e44d14f05dcb16e17024b38c1f189ee599846f58236eff5a279bf9101e118",
+      "failed": []
+    },
+    "752f48964780d2a090f588deaca7b5ec6a7286da1b188638064f2ec3412b9a62": {
+      "exit": 0,
+      "source": "752f48964780d2a090f588deaca7b5ec6a7286da1b188638064f2ec3412b9a62",
+      "stdout": "2da8ebf3384e42f9029969c58708948a07677db759a0a7c28dbfd19f9da7f94f",
+      "stderr": "e39f033e931321ada7c55c8eaf09b09dafc614ca6f02629c9f1f75615a2415d8",
+      "failed": []
+    },
+    "be5f9ff9c8d6a350593a86c03746d54525fe810d2317a3ac4e4d838342e08d76": {
+      "exit": 0,
+      "source": "be5f9ff9c8d6a350593a86c03746d54525fe810d2317a3ac4e4d838342e08d76",
+      "stdout": "2da8ebf3384e42f9029969c58708948a07677db759a0a7c28dbfd19f9da7f94f",
+      "stderr": "209ed51a61cd559163486c26ea970ae8a91a4adaa9256a774c5d6b3818a57957",
+      "failed": []
+    },
+    "b35d719953ca2be67e6ee0b7bd8abc39f57ee8f083a1dd2e22d8ad5a334b9d01": {
+      "exit": 0,
+      "source": "b35d719953ca2be67e6ee0b7bd8abc39f57ee8f083a1dd2e22d8ad5a334b9d01",
+      "stdout": "925f619c14de8d9c0bb0b212ca9ba60e8944697996427f1d502319ffda8b30a5",
+      "stderr": "1c118a7f19e7e78b6f8e0451feea416c0d29910d127267ef158501f6a5afa029",
+      "failed": []
+    },
+    "324bbc2520923e322798e5dcf70b73ce1cd2d8f0e742bda611ff23cf41556fcd": {
+      "exit": 0,
+      "source": "324bbc2520923e322798e5dcf70b73ce1cd2d8f0e742bda611ff23cf41556fcd",
+      "stdout": "2da8ebf3384e42f9029969c58708948a07677db759a0a7c28dbfd19f9da7f94f",
+      "stderr": "aa535806857e7709bcfc47814bb7abea16d070911d94e923a7df122e84bc6cb6",
+      "failed": []
+    },
+    "bde71f46ab5e7ec25ff28f91ca35e1e0c392bb5458c8d39932e84a04c6d476ea": {
+      "exit": 0,
+      "source": "bde71f46ab5e7ec25ff28f91ca35e1e0c392bb5458c8d39932e84a04c6d476ea",
+      "stdout": "27f866e094a97aead7b7cb08def2f1ed3f57bbf15747c5ac1863c6bd18c1366c",
+      "stderr": "fc63991e9924cfae540214f47ac0508ecb6e223df67dfb3f50b87d48bc2b0829",
+      "failed": []
+    },
+    "78f03f5bcaaf47f2a56fcf29afbf589b6ed5f6d828c75c22b587f1175f194b10": {
+      "exit": 0,
+      "source": "78f03f5bcaaf47f2a56fcf29afbf589b6ed5f6d828c75c22b587f1175f194b10",
+      "stdout": "27f866e094a97aead7b7cb08def2f1ed3f57bbf15747c5ac1863c6bd18c1366c",
+      "stderr": "7d3420ae56044b3bdb30ffc368ad63de52d92873a9a6f2e867781bce4765c638",
+      "failed": []
+    },
+    "901c993777a52f52670516b53422b3900a7d42fc3e60dea883696c5c338343fc": {
+      "exit": 0,
+      "source": "901c993777a52f52670516b53422b3900a7d42fc3e60dea883696c5c338343fc",
+      "stdout": "27f866e094a97aead7b7cb08def2f1ed3f57bbf15747c5ac1863c6bd18c1366c",
+      "stderr": "a447f8cb85d31cd499d0e33690f27d1329a30031f45910d243389eec1a7f5624",
+      "failed": []
+    }
+  },
+  "rows": [
+    {
+      "order": "fault",
+      "build": "01d411b55ddd85c91bd33a38bfec8aa719f0275226bdf4c9bff79ec6e346ae7c",
+      "core_checks": false
+    },
+    {
+      "order": "reference",
+      "build": "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        1,
+        "pi"
+      ],
+      "result": "c2a5e11eb0d06c7b57240f6f66e73b610f3ddded9db284f405c6693c3b655fbd",
+      "delta": "579fb4b6e019a119db0eabecbefb258af3f5884d81781aa89a8663487f822593",
+      "delivered": true,
+      "cli_test_inputs": {},
+      "build": "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        1,
+        "orch"
+      ],
+      "result": "079cc5d6c3f096e09e67bcfb82c89877a64e10a5c52bce9995c16798afe0721a",
+      "delta": "9493ebea35279ca0b3b6bb1e43eeab46ea609e0b5d2373637c0a3ed2aba02bd4",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 3
+      },
+      "build": "36976cd8ba811c5040fb7ffb2f3a768a880b9e94d49c514cb70f103b7da3d535",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        1,
+        "opencode"
+      ],
+      "result": "38f4354645fd88ae980e21dc64df834c158b4ae14a23f2df074aa77680753200",
+      "delta": "bc8379341a9c1e1bb7c2450024149421527701074202e17a867e25e336bf1e2a",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 2
+      },
+      "build": "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        1,
+        "baseline"
+      ],
+      "result": "9ea2ef8ebfbfc77a6c2192183b43b8f9c47dbbea6ea55a5e42e2d30d4e28134c",
+      "delta": "8608eb01bfa8c99838ac5c0dde529ecfc3eed55446dfb8402706a68c1e6c2d84",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 2
+      },
+      "build": "8f40182dccd618b1fad6988ff457480c9b2e8f5d3a3a48180e0212568e1ec86d",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        2,
+        "orch"
+      ],
+      "result": "7e80be7e505e90c61ac9501726f5ee4d997b8c84a4bba36d439de79e194a46e3",
+      "delta": "c3d084e538ea58789c6ecba25172f67c70f83f5c1e524b681c71244ee701c657",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/tui/models/tests.rs": 2
+      },
+      "build": "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        2,
+        "opencode"
+      ],
+      "result": "425b49059827d353d7884bd4064703f3ef3220ae1876adad3ef95aebc017be63",
+      "delta": "47b5bd67d3fa32a722fa9be982e40f0e4499de7262c6a773ba2a27d9d22c13de",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 2
+      },
+      "build": "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        2,
+        "baseline"
+      ],
+      "result": "fe9350b345f7ff00d51abde3fe67a858a7a4cbc2e8f747605e34d9a5562ce263",
+      "delta": "1b102853c79c50a909485f656166d0ca2dbfd23ca651467bada1d2ad1d390e41",
+      "delivered": true,
+      "cli_test_inputs": {},
+      "build": "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        2,
+        "pi"
+      ],
+      "result": "153629c3cc5b80c52b6986273eaa15e34382ff88851ae73a9e9024026a1858b2",
+      "delta": "ec0e8e376dbe09c479990e80385c2e61b697cfd9051fb4de158bc4bc6b33121d",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 2
+      },
+      "build": "142e69305d11c9d07ae56c04691d3250e0651b27f88a3e585e6edfc04e96536f",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        3,
+        "opencode"
+      ],
+      "result": "447e3730ea425dce1d2c0eb9e7578ee8c045eca3bcdfffa8ea44871ce98fc424",
+      "delta": "23b253993aa0829173dfe6fe5c11be5132e415659101f25c1802c732147907bb",
+      "delivered": true,
+      "cli_test_inputs": {},
+      "build": "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        3,
+        "baseline"
+      ],
+      "result": "1f0dfb3fcc966582e0b9904dcc58379949f497736b3888da112d169f7ce968bf",
+      "delta": "a162085b3ee8a37036461e544e5f631c70bfb1175f8508e82687619e931a7f06",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 2
+      },
+      "build": "752f48964780d2a090f588deaca7b5ec6a7286da1b188638064f2ec3412b9a62",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        3,
+        "pi"
+      ],
+      "result": "35481edc3d1e30bdfde3f983466a302138ba81f18401484c8865fb70104fd081",
+      "delta": "c76153a77198ac7342baf82e34be80e751818bef386739e6038a1e8f81eb293e",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/tui/models/tests.rs": 2
+      },
+      "build": "be5f9ff9c8d6a350593a86c03746d54525fe810d2317a3ac4e4d838342e08d76",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        3,
+        "orch"
+      ],
+      "result": "7f083f020a9ff0b9364747aa2ca33d155773c905c02261c32c777e5effc8717f",
+      "delta": "77ccadb5f92ac85a8ed56da248ebf82d2e645901d56734ddd5062bd11719bb0e",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 2
+      },
+      "build": "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        4,
+        "baseline"
+      ],
+      "result": "ad5f73823202d72ae6cb4da6ff2f36f7d66a46e344c61fced4fe3c87fa10eed1",
+      "delta": "47b5bd67d3fa32a722fa9be982e40f0e4499de7262c6a773ba2a27d9d22c13de",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 2
+      },
+      "build": "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        4,
+        "pi"
+      ],
+      "result": "ef5d87bbc0846524013a85c8db68117c66d87697c8808434482f98b2e4fbacd9",
+      "delta": "3d64e6871b754bd9d74ab1840b920976d71d97d73c51e3122555db0b18f69956",
+      "delivered": true,
+      "cli_test_inputs": {},
+      "build": "b35d719953ca2be67e6ee0b7bd8abc39f57ee8f083a1dd2e22d8ad5a334b9d01",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        4,
+        "orch"
+      ],
+      "result": "25228ef05cf40871ad1e33797ceb156affcb9f0ea4fe32ff22e78cb17d7c401d",
+      "delta": "72cee4c1da76c77c588f4730ae86f0cf0fabef462acf86dc2e204a00dc56377e",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 2
+      },
+      "build": "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        4,
+        "opencode"
+      ],
+      "result": "bf47b56f18c9905ff711eddc1d0bc45974070b7563ed2f891acb11273f45a6fc",
+      "delta": "c52870c9e2e74c45c9635b99fc1d2137c9ecfff7e977d9a1d25954bb450c3891",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 4
+      },
+      "build": "c55473bf22c7821af6bace5a4efce1df4ae60892fd3a7737f196a5b0c6b476ba",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        5,
+        "pi"
+      ],
+      "result": "f7e03e937b7a554b7520f96a163fd73a60044830c275c9e596b015de0d0dbcd3",
+      "delta": "7419513f2b71145b9c5b089a6d965621e3847d11e6bd6533f1bd514e922ac50e",
+      "delivered": true,
+      "cli_test_inputs": {},
+      "build": "324bbc2520923e322798e5dcf70b73ce1cd2d8f0e742bda611ff23cf41556fcd",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        5,
+        "orch"
+      ],
+      "result": "94e803fc0af677ae6d4c47baa16a737ee0841ff06cd977bf7bf020bd74c88e82",
+      "delta": "620808c140d4e6bac58a67d69ec1fc9e2bbc2ae5de600cfa51a7f921212e3eb9",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 3
+      },
+      "build": "bde71f46ab5e7ec25ff28f91ca35e1e0c392bb5458c8d39932e84a04c6d476ea",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        5,
+        "opencode"
+      ],
+      "result": "b800fdc7cb9d9bcbf82490873c517ae7575c53d934d026dd3729a57b76bb307c",
+      "delta": "15af2e0574cd95cd0eacb74c96d548f92b8fe2cdb291ff0d81e47ed83aad07e3",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 2
+      },
+      "build": "78f03f5bcaaf47f2a56fcf29afbf589b6ed5f6d828c75c22b587f1175f194b10",
+      "core_checks": true
+    },
+    {
+      "order": [
+        "DN1",
+        5,
+        "baseline"
+      ],
+      "result": "b615ce8a901baf3169467df4c14b2c68a5d79e0eaaed834e78d869dbcf9c173f",
+      "delta": "561b6203cd5cab3e7d081a2043661ad99104e42ca4ce8d47c6159e8fddfc7a74",
+      "delivered": true,
+      "cli_test_inputs": {
+        "apps/orchestral-cli/src/runtime/client/config.rs": 2
+      },
+      "build": "901c993777a52f52670516b53422b3900a7d42fc3e60dea883696c5c338343fc",
+      "core_checks": true
+    }
+  ]
+}
