@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 9,
+        "exec" => 10,
         "text-search" => 7,
         "file-read" => 4,
         "mutation" | "patch-with-parents" => 2,
@@ -228,7 +228,11 @@ fn test_notice(output: &Value) -> Option<&'static str> {
         return None;
     }
     let mut empty = false;
-    for line in output["stdout"].as_str()?.lines() {
+    // Shell redirection can send different suites to different streams.
+    // A conflicting summary on either stream rules out the warning.
+    let stdout = output["stdout"].as_str()?;
+    let stderr = output["stderr"].as_str()?;
+    for line in stdout.lines().chain(stderr.lines()) {
         if let Some(result) = line.trim().strip_prefix("test result: ") {
             if !result.starts_with("ok. 0 passed; 0 failed;") {
                 return None;
