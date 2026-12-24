@@ -1989,7 +1989,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         };
         let key = prepared.key();
 
-        for _ in 0..4 {
+        for read_index in 0..4 {
             let records = self
                 .effect_journal
                 .load_effect(&key)
@@ -2086,12 +2086,12 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
                         )
                         .await;
                     match appended {
-                        Ok(_) => {
+                        Ok(receipt) if !receipt.exact_duplicate => {
                             return Ok(DurableInvocationStart::Execute {
                                 lease: Box::new(lease),
                             })
                         }
-                        Err(ToolEffectError::SequenceConflict { .. }) => continue,
+                        Ok(_) | Err(ToolEffectError::SequenceConflict { .. }) => continue,
                         Err(error) => return Err(effect_journal_rejected(error)),
                     }
                 }
@@ -2118,6 +2118,15 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
                 }
                 ToolEffectPhase::Committed { outcome, .. } => {
                     return Ok(DurableInvocationStart::Replay { outcome })
+                }
+                // We saw intent or an empty journal before another dispatcher
+                // claimed the call. Leave its observation slot open and avoid
+                // caching an inconclusive result over a later commit.
+                ToolEffectPhase::Invoked { .. } if read_index > 0 => {
+                    return Err(GuardedToolResult::Outcome {
+                        outcome: unknown_effect("another dispatcher claimed this invocation and has no recorded outcome yet"),
+                        cached: false,
+                    });
                 }
                 ToolEffectPhase::Invoked { .. } => {
                     let reason = "durable invocation has no observation after runtime recovery";
