@@ -1,0 +1,44 @@
+{
+  "orch": {
+    "binary_sha256": "02f9000c5267d9526a89b0f3dbcf6ea7e7a7b1292f3e78840431cc72e75d351c",
+    "driver_sha256": "e288e74cf4331a0f85423c3abae72f1450487a12a0d5c4916a56865bfb989564",
+    "lock_sha256": "04df2dfd4f9e0be20f1d6425c16c29bd5288fd8ea0763a7d70bda6c55dd7668c",
+    "two_tests_passed": true,
+    "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+    "denied_loopback_listener": true,
+    "fresh_terminal": true,
+    "xcrun_warning": false,
+    "dependency_reused": true,
+    "local_requests": 2,
+    "workspace_events": 0,
+    "exit_code": 0
+  },
+  "pi": {
+    "binary_sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+    "driver_sha256": "e288e74cf4331a0f85423c3abae72f1450487a12a0d5c4916a56865bfb989564",
+    "lock_sha256": "04df2dfd4f9e0be20f1d6425c16c29bd5288fd8ea0763a7d70bda6c55dd7668c",
+    "two_tests_passed": true,
+    "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+    "denied_loopback_listener": true,
+    "fresh_terminal": true,
+    "xcrun_warning": false,
+    "dependency_reused": true,
+    "local_requests": 2,
+    "workspace_events": 0,
+    "exit_code": 0
+  },
+  "opencode": {
+    "binary_sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+    "driver_sha256": "e288e74cf4331a0f85423c3abae72f1450487a12a0d5c4916a56865bfb989564",
+    "lock_sha256": "04df2dfd4f9e0be20f1d6425c16c29bd5288fd8ea0763a7d70bda6c55dd7668c",
+    "two_tests_passed": true,
+    "profile_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+    "denied_loopback_listener": true,
+    "fresh_terminal": true,
+    "xcrun_warning": false,
+    "dependency_reused": true,
+    "local_requests": 2,
+    "workspace_events": 0,
+    "exit_code": 0
+  }
+}
