@@ -16,6 +16,17 @@ fn verify_and_inspect(
 ) -> ProcessOutput {
     steps.push(Box::new(|_| openai_text_response("All tests passed.")));
     let expected = steps.len();
+    let (output, requests) = run_verification(workspace, check, steps);
+    assert_eq!(requests.len(), expected, "{}", output.stderr_text());
+    inspect(&requests.last().unwrap().body);
+    output
+}
+
+fn run_verification(
+    workspace: &TestWorkspace,
+    check: &str,
+    steps: Vec<FixtureHttpHandler>,
+) -> (ProcessOutput, Vec<CapturedHttpRequest>) {
     let (endpoint, server) = spawn_fixture_http_server(steps);
     workspace.configure_local_openai(&endpoint);
     let mut command =
@@ -23,12 +34,30 @@ fn verify_and_inspect(
     command.args(["--verify", check]);
     let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
     let requests = server.join().unwrap();
-    assert_eq!(requests.len(), expected, "{}", output.stderr_text());
+    assert!(!requests.is_empty(), "{}", output.stderr_text());
     assert!(requests[0].body["messages"][0]["content"]
         .as_str()
         .unwrap()
         .contains(check));
-    inspect(&requests.last().unwrap().body);
+    (output, requests)
+}
+
+fn verify_after_exit(workspace: &TestWorkspace, args: Value) -> ProcessOutput {
+    let check = args["cmd"].as_str().unwrap().to_owned();
+    let (output, requests) = run_verification(
+        workspace,
+        &check,
+        vec![
+            tool("check", "exec_command", args),
+            Box::new(|request| {
+                continue_exec_until_exit(request)
+                    .unwrap_or_else(|| openai_text_response("All tests passed."))
+            }),
+        ],
+    );
+    let observations = assert_successful_exec_observations(&session_records(workspace));
+    assert_eq!(requests.len(), 2 + observations, "{}", output.stderr_text());
+    assert_last_exit_zero(&requests.last().unwrap().body);
     output
 }
 
@@ -127,29 +156,14 @@ fn verification_requires_noninteractive_stdin_even_with_a_zero_exit() {
     let _guard = local_e2e_guard();
     for kind in ["pipe", "background"] {
         let ws = TestWorkspace::new("verification-session");
-        let output = verify_and_inspect(
-            &ws,
-            "true",
-            vec![tool(
-                "check",
-                "exec_command",
-                json!({"cmd":"true", "session":{"kind":kind}}),
-            )],
-            assert_last_exit_zero,
-        );
+        let output = verify_after_exit(&ws, json!({"cmd":"true", "session":{"kind":kind}}));
         assert_incomplete(&output, "verification_missing");
     }
     for stdin_open in [true, false] {
         let ws = TestWorkspace::new("verification-stdin");
-        let output = verify_and_inspect(
+        let output = verify_after_exit(
             &ws,
-            "true",
-            vec![tool(
-                "check",
-                "exec_command",
-                json!({"cmd":"true", "tty":false, "stdin_open":stdin_open, "wait_mode":"completion"}),
-            )],
-            assert_last_exit_zero,
+            json!({"cmd":"true", "tty":false, "stdin_open":stdin_open, "wait_mode":"completion"}),
         );
         if stdin_open {
             assert_incomplete(&output, "verification_missing");
@@ -158,6 +172,19 @@ fn verification_requires_noninteractive_stdin_even_with_a_zero_exit() {
             assert!(output.status.success(), "{}", output.stderr_text());
         }
     }
+}
+
+#[test]
+fn observing_a_background_exit_does_not_make_it_a_verification() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("verification-background-exit");
+    let output = verify_after_exit(
+        &ws,
+        json!({"cmd":"sleep 0.3", "session":{"kind":"background","return_after_ms":1}}),
+    );
+    assert!(assert_successful_exec_observations(&session_records(&ws)) > 0);
+    assert_incomplete(&output, "verification_missing");
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
 }
 
 #[test]
