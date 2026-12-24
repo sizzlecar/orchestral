@@ -1,0 +1,2049 @@
+{
+  "scope": "Development only. Input grouped by preceding batch, including cached history. Output grouped by current batch, including reasoning. No causal or task credit.",
+  "priority": [
+    "tool_error",
+    "without_tools",
+    "poll_only",
+    "with_edit",
+    "test",
+    "read",
+    "search",
+    "other"
+  ],
+  "receipt": "8cd86d0197d354984af2e1fa34cf9c80928fad0ec6e9c070bc4c9cf91a19172d",
+  "driver": "1936ad2cad8462285684aeaacd46e1673db48714f1102f0cc5ea11121947145c",
+  "totals": {
+    "baseline": {
+      "initial": {
+        "input_requests": 25,
+        "ordinary": 75,
+        "cache": 81556,
+        "writes": 3819,
+        "ordinary_nanousd": 7500,
+        "cache_nanousd": 815560,
+        "writes_nanousd": 477375
+      },
+      "read": {
+        "output_requests": 36,
+        "output": 4114,
+        "reasoning": 1221,
+        "output_nanousd": 2057000,
+        "input_requests": 36,
+        "ordinary": 108,
+        "cache": 197470,
+        "writes": 103449,
+        "ordinary_nanousd": 10800,
+        "cache_nanousd": 1974700,
+        "writes_nanousd": 12931125
+      },
+      "with_edit": {
+        "output_requests": 28,
+        "output": 4950,
+        "reasoning": 2634,
+        "output_nanousd": 2475000,
+        "input_requests": 28,
+        "ordinary": 192,
+        "cache": 264536,
+        "writes": 6607,
+        "ordinary_nanousd": 19200,
+        "cache_nanousd": 2645360,
+        "writes_nanousd": 825875
+      },
+      "test": {
+        "output_requests": 34,
+        "output": 6186,
+        "reasoning": 2069,
+        "output_nanousd": 3093000,
+        "input_requests": 34,
+        "ordinary": 102,
+        "cache": 328679,
+        "writes": 21204,
+        "ordinary_nanousd": 10200,
+        "cache_nanousd": 3286790,
+        "writes_nanousd": 2650500
+      },
+      "poll_only": {
+        "output_requests": 30,
+        "output": 1800,
+        "reasoning": 315,
+        "output_nanousd": 900000,
+        "input_requests": 30,
+        "ordinary": 198,
+        "cache": 303161,
+        "writes": 27962,
+        "ordinary_nanousd": 19800,
+        "cache_nanousd": 3031610,
+        "writes_nanousd": 3495250
+      },
+      "other": {
+        "output_requests": 24,
+        "output": 3799,
+        "reasoning": 1167,
+        "output_nanousd": 1899500,
+        "input_requests": 24,
+        "ordinary": 72,
+        "cache": 204543,
+        "writes": 25394,
+        "ordinary_nanousd": 7200,
+        "cache_nanousd": 2045430,
+        "writes_nanousd": 3174250
+      },
+      "without_tools": {
+        "output_requests": 25,
+        "output": 5156,
+        "reasoning": 2225,
+        "output_nanousd": 2578000
+      },
+      "tool_error": {
+        "output_requests": 3,
+        "output": 380,
+        "reasoning": 142,
+        "output_nanousd": 190000,
+        "input_requests": 3,
+        "ordinary": 9,
+        "cache": 21574,
+        "writes": 561,
+        "ordinary_nanousd": 900,
+        "cache_nanousd": 215740,
+        "writes_nanousd": 70125
+      },
+      "search": {
+        "output_requests": 6,
+        "output": 831,
+        "reasoning": 173,
+        "output_nanousd": 415500,
+        "input_requests": 6,
+        "ordinary": 18,
+        "cache": 42901,
+        "writes": 13811,
+        "ordinary_nanousd": 1800,
+        "cache_nanousd": 429010,
+        "writes_nanousd": 1726375
+      }
+    },
+    "pi": {
+      "initial": {
+        "input_requests": 25,
+        "ordinary": 75,
+        "cache": 63580,
+        "writes": 3070,
+        "ordinary_nanousd": 7500,
+        "cache_nanousd": 635800,
+        "writes_nanousd": 383750
+      },
+      "other": {
+        "output_requests": 34,
+        "output": 2575,
+        "reasoning": 824,
+        "output_nanousd": 1287500,
+        "input_requests": 34,
+        "ordinary": 102,
+        "cache": 193747,
+        "writes": 17753,
+        "ordinary_nanousd": 10200,
+        "cache_nanousd": 1937470,
+        "writes_nanousd": 2219125
+      },
+      "read": {
+        "output_requests": 43,
+        "output": 3493,
+        "reasoning": 1311,
+        "output_nanousd": 1746500,
+        "input_requests": 43,
+        "ordinary": 129,
+        "cache": 185005,
+        "writes": 81360,
+        "ordinary_nanousd": 12900,
+        "cache_nanousd": 1850050,
+        "writes_nanousd": 10170000
+      },
+      "with_edit": {
+        "output_requests": 25,
+        "output": 4223,
+        "reasoning": 1970,
+        "output_nanousd": 2111500,
+        "input_requests": 25,
+        "ordinary": 75,
+        "cache": 157200,
+        "writes": 4953,
+        "ordinary_nanousd": 7500,
+        "cache_nanousd": 1572000,
+        "writes_nanousd": 619125
+      },
+      "test": {
+        "output_requests": 35,
+        "output": 3289,
+        "reasoning": 1562,
+        "output_nanousd": 1644500,
+        "input_requests": 35,
+        "ordinary": 105,
+        "cache": 252563,
+        "writes": 28825,
+        "ordinary_nanousd": 10500,
+        "cache_nanousd": 2525630,
+        "writes_nanousd": 3603125
+      },
+      "without_tools": {
+        "output_requests": 25,
+        "output": 2714,
+        "reasoning": 226,
+        "output_nanousd": 1357000
+      },
+      "tool_error": {
+        "output_requests": 2,
+        "output": 181,
+        "reasoning": 120,
+        "output_nanousd": 90500,
+        "input_requests": 2,
+        "ordinary": 6,
+        "cache": 18848,
+        "writes": 6411,
+        "ordinary_nanousd": 600,
+        "cache_nanousd": 188480,
+        "writes_nanousd": 801375
+      }
+    },
+    "orch": {
+      "initial": {
+        "input_requests": 25,
+        "ordinary": 75,
+        "cache": 82084,
+        "writes": 3841,
+        "ordinary_nanousd": 7500,
+        "cache_nanousd": 820840,
+        "writes_nanousd": 480125
+      },
+      "read": {
+        "output_requests": 32,
+        "output": 2972,
+        "reasoning": 1009,
+        "output_nanousd": 1486000,
+        "input_requests": 32,
+        "ordinary": 96,
+        "cache": 173130,
+        "writes": 78645,
+        "ordinary_nanousd": 9600,
+        "cache_nanousd": 1731300,
+        "writes_nanousd": 9830625
+      },
+      "other": {
+        "output_requests": 27,
+        "output": 4082,
+        "reasoning": 963,
+        "output_nanousd": 2041000,
+        "input_requests": 27,
+        "ordinary": 81,
+        "cache": 186674,
+        "writes": 39409,
+        "ordinary_nanousd": 8100,
+        "cache_nanousd": 1866740,
+        "writes_nanousd": 4926125
+      },
+      "with_edit": {
+        "output_requests": 27,
+        "output": 4359,
+        "reasoning": 1997,
+        "output_nanousd": 2179500,
+        "input_requests": 27,
+        "ordinary": 81,
+        "cache": 230468,
+        "writes": 5956,
+        "ordinary_nanousd": 8100,
+        "cache_nanousd": 2304680,
+        "writes_nanousd": 744500
+      },
+      "test": {
+        "output_requests": 35,
+        "output": 6140,
+        "reasoning": 2757,
+        "output_nanousd": 3070000,
+        "input_requests": 35,
+        "ordinary": 105,
+        "cache": 311691,
+        "writes": 46750,
+        "ordinary_nanousd": 10500,
+        "cache_nanousd": 3116910,
+        "writes_nanousd": 5843750
+      },
+      "without_tools": {
+        "output_requests": 25,
+        "output": 4122,
+        "reasoning": 1273,
+        "output_nanousd": 2061000
+      },
+      "tool_error": {
+        "output_requests": 5,
+        "output": 2836,
+        "reasoning": 455,
+        "output_nanousd": 1418000,
+        "input_requests": 5,
+        "ordinary": 15,
+        "cache": 33979,
+        "writes": 1174,
+        "ordinary_nanousd": 1500,
+        "cache_nanousd": 339790,
+        "writes_nanousd": 146750
+      },
+      "search": {
+        "output_requests": 3,
+        "output": 393,
+        "reasoning": 195,
+        "output_nanousd": 196500,
+        "input_requests": 3,
+        "ordinary": 9,
+        "cache": 20071,
+        "writes": 2830,
+        "ordinary_nanousd": 900,
+        "cache_nanousd": 200710,
+        "writes_nanousd": 353750
+      }
+    },
+    "opencode": {
+      "initial": {
+        "input_requests": 25,
+        "ordinary": 75,
+        "cache": 0,
+        "writes": 100143,
+        "ordinary_nanousd": 7500,
+        "cache_nanousd": 0,
+        "writes_nanousd": 12517875
+      },
+      "read": {
+        "output_requests": 50,
+        "output": 7055,
+        "reasoning": 1317,
+        "output_nanousd": 3527500,
+        "input_requests": 50,
+        "ordinary": 476,
+        "cache": 396531,
+        "writes": 185450,
+        "ordinary_nanousd": 47600,
+        "cache_nanousd": 3965310,
+        "writes_nanousd": 23181250
+      },
+      "with_edit": {
+        "output_requests": 32,
+        "output": 4047,
+        "reasoning": 841,
+        "output_nanousd": 2023500,
+        "input_requests": 32,
+        "ordinary": 96,
+        "cache": 344798,
+        "writes": 4980,
+        "ordinary_nanousd": 9600,
+        "cache_nanousd": 3447980,
+        "writes_nanousd": 622500
+      },
+      "test": {
+        "output_requests": 31,
+        "output": 3136,
+        "reasoning": 871,
+        "output_nanousd": 1568000,
+        "input_requests": 31,
+        "ordinary": 256,
+        "cache": 378483,
+        "writes": 28996,
+        "ordinary_nanousd": 25600,
+        "cache_nanousd": 3784830,
+        "writes_nanousd": 3624500
+      },
+      "without_tools": {
+        "output_requests": 25,
+        "output": 3306,
+        "reasoning": 365,
+        "output_nanousd": 1653000
+      },
+      "other": {
+        "output_requests": 92,
+        "output": 15956,
+        "reasoning": 7781,
+        "output_nanousd": 7978000,
+        "input_requests": 92,
+        "ordinary": 765,
+        "cache": 938775,
+        "writes": 27647,
+        "ordinary_nanousd": 76500,
+        "cache_nanousd": 9387750,
+        "writes_nanousd": 3455875
+      },
+      "search": {
+        "output_requests": 10,
+        "output": 1324,
+        "reasoning": 155,
+        "output_nanousd": 662000,
+        "input_requests": 10,
+        "ordinary": 30,
+        "cache": 81648,
+        "writes": 6849,
+        "ordinary_nanousd": 3000,
+        "cache_nanousd": 816480,
+        "writes_nanousd": 856125
+      }
+    }
+  },
+  "by_task": {
+    "preference-disabled-catalog": {
+      "baseline": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 13676,
+          "writes": 3419,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 136760,
+          "writes_nanousd": 427375
+        },
+        "read": {
+          "output_requests": 4,
+          "output": 404,
+          "reasoning": 62,
+          "output_nanousd": 202000,
+          "input_requests": 4,
+          "ordinary": 12,
+          "cache": 13676,
+          "writes": 6354,
+          "ordinary_nanousd": 1200,
+          "cache_nanousd": 136760,
+          "writes_nanousd": 794250
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 615,
+          "reasoning": 237,
+          "output_nanousd": 307500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 26372,
+          "writes": 910,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 263720,
+          "writes_nanousd": 113750
+        },
+        "test": {
+          "output_requests": 8,
+          "output": 1303,
+          "reasoning": 467,
+          "output_nanousd": 651500,
+          "input_requests": 8,
+          "ordinary": 24,
+          "cache": 47869,
+          "writes": 6621,
+          "ordinary_nanousd": 2400,
+          "cache_nanousd": 478690,
+          "writes_nanousd": 827625
+        },
+        "poll_only": {
+          "output_requests": 6,
+          "output": 308,
+          "reasoning": 62,
+          "output_nanousd": 154000,
+          "input_requests": 6,
+          "ordinary": 18,
+          "cache": 38926,
+          "writes": 4102,
+          "ordinary_nanousd": 1800,
+          "cache_nanousd": 389260,
+          "writes_nanousd": 512750
+        },
+        "other": {
+          "output_requests": 6,
+          "output": 1111,
+          "reasoning": 390,
+          "output_nanousd": 555500,
+          "input_requests": 6,
+          "ordinary": 18,
+          "cache": 39072,
+          "writes": 7354,
+          "ordinary_nanousd": 1800,
+          "cache_nanousd": 390720,
+          "writes_nanousd": 919250
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 975,
+          "reasoning": 382,
+          "output_nanousd": 487500
+        },
+        "tool_error": {
+          "output_requests": 1,
+          "output": 164,
+          "reasoning": 88,
+          "output_nanousd": 82000,
+          "input_requests": 1,
+          "ordinary": 3,
+          "cache": 5836,
+          "writes": 233,
+          "ordinary_nanousd": 300,
+          "cache_nanousd": 58360,
+          "writes_nanousd": 29125
+        }
+      },
+      "pi": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 10680,
+          "writes": 2670,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 106800,
+          "writes_nanousd": 333750
+        },
+        "other": {
+          "output_requests": 8,
+          "output": 568,
+          "reasoning": 187,
+          "output_nanousd": 284000,
+          "input_requests": 8,
+          "ordinary": 24,
+          "cache": 36262,
+          "writes": 2826,
+          "ordinary_nanousd": 2400,
+          "cache_nanousd": 362620,
+          "writes_nanousd": 353250
+        },
+        "read": {
+          "output_requests": 5,
+          "output": 354,
+          "reasoning": 49,
+          "output_nanousd": 177000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 15059,
+          "writes": 7569,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 150590,
+          "writes_nanousd": 946125
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 775,
+          "reasoning": 319,
+          "output_nanousd": 387500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 22628,
+          "writes": 920,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 226280,
+          "writes_nanousd": 115000
+        },
+        "test": {
+          "output_requests": 5,
+          "output": 449,
+          "reasoning": 219,
+          "output_nanousd": 224500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 23548,
+          "writes": 4704,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 235480,
+          "writes_nanousd": 588000
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 461,
+          "reasoning": 35,
+          "output_nanousd": 230500
+        }
+      },
+      "orch": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 13764,
+          "writes": 3441,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 137640,
+          "writes_nanousd": 430125
+        },
+        "read": {
+          "output_requests": 4,
+          "output": 244,
+          "reasoning": 42,
+          "output_nanousd": 122000,
+          "input_requests": 4,
+          "ordinary": 12,
+          "cache": 13764,
+          "writes": 6138,
+          "ordinary_nanousd": 1200,
+          "cache_nanousd": 137640,
+          "writes_nanousd": 767250
+        },
+        "other": {
+          "output_requests": 5,
+          "output": 804,
+          "reasoning": 263,
+          "output_nanousd": 402000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 26307,
+          "writes": 3217,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 263070,
+          "writes_nanousd": 402125
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 519,
+          "reasoning": 144,
+          "output_nanousd": 259500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 26554,
+          "writes": 813,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 265540,
+          "writes_nanousd": 101625
+        },
+        "test": {
+          "output_requests": 9,
+          "output": 1603,
+          "reasoning": 752,
+          "output_nanousd": 801500,
+          "input_requests": 9,
+          "ordinary": 27,
+          "cache": 51616,
+          "writes": 6417,
+          "ordinary_nanousd": 2700,
+          "cache_nanousd": 516160,
+          "writes_nanousd": 802125
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 871,
+          "reasoning": 219,
+          "output_nanousd": 435500
+        },
+        "tool_error": {
+          "output_requests": 3,
+          "output": 2386,
+          "reasoning": 220,
+          "output_nanousd": 1193000,
+          "input_requests": 3,
+          "ordinary": 9,
+          "cache": 15472,
+          "writes": 557,
+          "ordinary_nanousd": 900,
+          "cache_nanousd": 154720,
+          "writes_nanousd": 69625
+        },
+        "search": {
+          "output_requests": 1,
+          "output": 145,
+          "reasoning": 36,
+          "output_nanousd": 72500,
+          "input_requests": 1,
+          "ordinary": 3,
+          "cache": 4949,
+          "writes": 210,
+          "ordinary_nanousd": 300,
+          "cache_nanousd": 49490,
+          "writes_nanousd": 26250
+        }
+      },
+      "opencode": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 0,
+          "writes": 20046,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 0,
+          "writes_nanousd": 2505750
+        },
+        "read": {
+          "output_requests": 8,
+          "output": 861,
+          "reasoning": 135,
+          "output_nanousd": 430500,
+          "input_requests": 8,
+          "ordinary": 24,
+          "cache": 41385,
+          "writes": 13951,
+          "ordinary_nanousd": 2400,
+          "cache_nanousd": 413850,
+          "writes_nanousd": 1743875
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 607,
+          "reasoning": 60,
+          "output_nanousd": 303500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 32637,
+          "writes": 752,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 326370,
+          "writes_nanousd": 94000
+        },
+        "test": {
+          "output_requests": 6,
+          "output": 678,
+          "reasoning": 270,
+          "output_nanousd": 339000,
+          "input_requests": 6,
+          "ordinary": 18,
+          "cache": 48151,
+          "writes": 4875,
+          "ordinary_nanousd": 1800,
+          "cache_nanousd": 481510,
+          "writes_nanousd": 609375
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 695,
+          "reasoning": 178,
+          "output_nanousd": 347500
+        },
+        "other": {
+          "output_requests": 14,
+          "output": 2003,
+          "reasoning": 854,
+          "output_nanousd": 1001500,
+          "input_requests": 14,
+          "ordinary": 205,
+          "cache": 95666,
+          "writes": 3689,
+          "ordinary_nanousd": 20500,
+          "cache_nanousd": 956660,
+          "writes_nanousd": 461125
+        },
+        "search": {
+          "output_requests": 3,
+          "output": 376,
+          "reasoning": 50,
+          "output_nanousd": 188000,
+          "input_requests": 3,
+          "ordinary": 9,
+          "cache": 20757,
+          "writes": 1110,
+          "ordinary_nanousd": 900,
+          "cache_nanousd": 207570,
+          "writes_nanousd": 138750
+        }
+      }
+    },
+    "download-spreadsheet-type": {
+      "pi": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 13217,
+          "writes": 98,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 132170,
+          "writes_nanousd": 12250
+        },
+        "read": {
+          "output_requests": 8,
+          "output": 663,
+          "reasoning": 165,
+          "output_nanousd": 331500,
+          "input_requests": 8,
+          "ordinary": 24,
+          "cache": 31099,
+          "writes": 14019,
+          "ordinary_nanousd": 2400,
+          "cache_nanousd": 310990,
+          "writes_nanousd": 1752375
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 635,
+          "reasoning": 222,
+          "output_nanousd": 317500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 27469,
+          "writes": 785,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 274690,
+          "writes_nanousd": 98125
+        },
+        "test": {
+          "output_requests": 5,
+          "output": 286,
+          "reasoning": 119,
+          "output_nanousd": 143000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 28785,
+          "writes": 1846,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 287850,
+          "writes_nanousd": 230750
+        },
+        "other": {
+          "output_requests": 7,
+          "output": 571,
+          "reasoning": 153,
+          "output_nanousd": 285500,
+          "input_requests": 7,
+          "ordinary": 21,
+          "cache": 30775,
+          "writes": 2021,
+          "ordinary_nanousd": 2100,
+          "cache_nanousd": 307750,
+          "writes_nanousd": 252625
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 484,
+          "reasoning": 0,
+          "output_nanousd": 242000
+        }
+      },
+      "orch": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 17072,
+          "writes": 98,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 170720,
+          "writes_nanousd": 12250
+        },
+        "other": {
+          "output_requests": 8,
+          "output": 944,
+          "reasoning": 95,
+          "output_nanousd": 472000,
+          "input_requests": 8,
+          "ordinary": 24,
+          "cache": 49359,
+          "writes": 13430,
+          "ordinary_nanousd": 2400,
+          "cache_nanousd": 493590,
+          "writes_nanousd": 1678750
+        },
+        "read": {
+          "output_requests": 6,
+          "output": 519,
+          "reasoning": 174,
+          "output_nanousd": 259500,
+          "input_requests": 6,
+          "ordinary": 18,
+          "cache": 34593,
+          "writes": 15749,
+          "ordinary_nanousd": 1800,
+          "cache_nanousd": 345930,
+          "writes_nanousd": 1968625
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 658,
+          "reasoning": 227,
+          "output_nanousd": 329000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 45150,
+          "writes": 958,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 451500,
+          "writes_nanousd": 119750
+        },
+        "test": {
+          "output_requests": 5,
+          "output": 616,
+          "reasoning": 225,
+          "output_nanousd": 308000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 46108,
+          "writes": 2892,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 461080,
+          "writes_nanousd": 361500
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 502,
+          "reasoning": 0,
+          "output_nanousd": 251000
+        }
+      },
+      "opencode": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 0,
+          "writes": 20016,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 0,
+          "writes_nanousd": 2502000
+        },
+        "read": {
+          "output_requests": 10,
+          "output": 1604,
+          "reasoning": 294,
+          "output_nanousd": 802000,
+          "input_requests": 10,
+          "ordinary": 30,
+          "cache": 80918,
+          "writes": 45819,
+          "ordinary_nanousd": 3000,
+          "cache_nanousd": 809180,
+          "writes_nanousd": 5727375
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 661,
+          "reasoning": 172,
+          "output_nanousd": 330500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 59519,
+          "writes": 811,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 595190,
+          "writes_nanousd": 101375
+        },
+        "test": {
+          "output_requests": 5,
+          "output": 418,
+          "reasoning": 145,
+          "output_nanousd": 209000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 68243,
+          "writes": 1978,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 682430,
+          "writes_nanousd": 247250
+        },
+        "other": {
+          "output_requests": 14,
+          "output": 1764,
+          "reasoning": 700,
+          "output_nanousd": 882000,
+          "input_requests": 14,
+          "ordinary": 42,
+          "cache": 161960,
+          "writes": 3708,
+          "ordinary_nanousd": 4200,
+          "cache_nanousd": 1619600,
+          "writes_nanousd": 463500
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 538,
+          "reasoning": 0,
+          "output_nanousd": 269000
+        }
+      },
+      "baseline": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 16962,
+          "writes": 98,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 169620,
+          "writes_nanousd": 12250
+        },
+        "other": {
+          "output_requests": 5,
+          "output": 700,
+          "reasoning": 147,
+          "output_nanousd": 350000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 42308,
+          "writes": 4584,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 423080,
+          "writes_nanousd": 573000
+        },
+        "read": {
+          "output_requests": 10,
+          "output": 1048,
+          "reasoning": 145,
+          "output_nanousd": 524000,
+          "input_requests": 10,
+          "ordinary": 30,
+          "cache": 59115,
+          "writes": 34444,
+          "ordinary_nanousd": 3000,
+          "cache_nanousd": 591150,
+          "writes_nanousd": 4305500
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 600,
+          "reasoning": 211,
+          "output_nanousd": 300000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 55215,
+          "writes": 900,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 552150,
+          "writes_nanousd": 112500
+        },
+        "test": {
+          "output_requests": 5,
+          "output": 747,
+          "reasoning": 197,
+          "output_nanousd": 373500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 56115,
+          "writes": 1673,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 561150,
+          "writes_nanousd": 209125
+        },
+        "poll_only": {
+          "output_requests": 5,
+          "output": 353,
+          "reasoning": 46,
+          "output_nanousd": 176500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 57788,
+          "writes": 1971,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 577880,
+          "writes_nanousd": 246375
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 745,
+          "reasoning": 250,
+          "output_nanousd": 372500
+        },
+        "search": {
+          "output_requests": 2,
+          "output": 315,
+          "reasoning": 55,
+          "output_nanousd": 157500,
+          "input_requests": 2,
+          "ordinary": 6,
+          "cache": 23943,
+          "writes": 1041,
+          "ordinary_nanousd": 600,
+          "cache_nanousd": 239430,
+          "writes_nanousd": 130125
+        }
+      }
+    },
+    "duplicate-root-priority": {
+      "orch": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 17092,
+          "writes": 103,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 170920,
+          "writes_nanousd": 12875
+        },
+        "read": {
+          "output_requests": 9,
+          "output": 810,
+          "reasoning": 287,
+          "output_nanousd": 405000,
+          "input_requests": 9,
+          "ordinary": 27,
+          "cache": 48485,
+          "writes": 24008,
+          "ordinary_nanousd": 2700,
+          "cache_nanousd": 484850,
+          "writes_nanousd": 3001000
+        },
+        "other": {
+          "output_requests": 4,
+          "output": 521,
+          "reasoning": 257,
+          "output_nanousd": 260500,
+          "input_requests": 4,
+          "ordinary": 12,
+          "cache": 38902,
+          "writes": 2974,
+          "ordinary_nanousd": 1200,
+          "cache_nanousd": 389020,
+          "writes_nanousd": 371750
+        },
+        "with_edit": {
+          "output_requests": 7,
+          "output": 1474,
+          "reasoning": 605,
+          "output_nanousd": 737000,
+          "input_requests": 7,
+          "ordinary": 21,
+          "cache": 73604,
+          "writes": 1887,
+          "ordinary_nanousd": 2100,
+          "cache_nanousd": 736040,
+          "writes_nanousd": 235875
+        },
+        "test": {
+          "output_requests": 11,
+          "output": 2398,
+          "reasoning": 1286,
+          "output_nanousd": 1199000,
+          "input_requests": 11,
+          "ordinary": 33,
+          "cache": 126509,
+          "writes": 22925,
+          "ordinary_nanousd": 3300,
+          "cache_nanousd": 1265090,
+          "writes_nanousd": 2865625
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 1328,
+          "reasoning": 646,
+          "output_nanousd": 664000
+        },
+        "tool_error": {
+          "output_requests": 2,
+          "output": 450,
+          "reasoning": 235,
+          "output_nanousd": 225000,
+          "input_requests": 2,
+          "ordinary": 6,
+          "cache": 18507,
+          "writes": 617,
+          "ordinary_nanousd": 600,
+          "cache_nanousd": 185070,
+          "writes_nanousd": 77125
+        },
+        "search": {
+          "output_requests": 2,
+          "output": 248,
+          "reasoning": 159,
+          "output_nanousd": 124000,
+          "input_requests": 2,
+          "ordinary": 6,
+          "cache": 15122,
+          "writes": 2620,
+          "ordinary_nanousd": 600,
+          "cache_nanousd": 151220,
+          "writes_nanousd": 327500
+        }
+      },
+      "opencode": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 0,
+          "writes": 20041,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 0,
+          "writes_nanousd": 2505125
+        },
+        "other": {
+          "output_requests": 19,
+          "output": 4113,
+          "reasoning": 2242,
+          "output_nanousd": 2056500,
+          "input_requests": 19,
+          "ordinary": 383,
+          "cache": 221286,
+          "writes": 6500,
+          "ordinary_nanousd": 38300,
+          "cache_nanousd": 2212860,
+          "writes_nanousd": 812500
+        },
+        "read": {
+          "output_requests": 13,
+          "output": 1781,
+          "reasoning": 381,
+          "output_nanousd": 890500,
+          "input_requests": 13,
+          "ordinary": 365,
+          "cache": 134593,
+          "writes": 58961,
+          "ordinary_nanousd": 36500,
+          "cache_nanousd": 1345930,
+          "writes_nanousd": 7370125
+        },
+        "with_edit": {
+          "output_requests": 12,
+          "output": 1518,
+          "reasoning": 339,
+          "output_nanousd": 759000,
+          "input_requests": 12,
+          "ordinary": 36,
+          "cache": 144328,
+          "writes": 1866,
+          "ordinary_nanousd": 3600,
+          "cache_nanousd": 1443280,
+          "writes_nanousd": 233250
+        },
+        "test": {
+          "output_requests": 8,
+          "output": 801,
+          "reasoning": 241,
+          "output_nanousd": 400500,
+          "input_requests": 8,
+          "ordinary": 187,
+          "cache": 116226,
+          "writes": 11934,
+          "ordinary_nanousd": 18700,
+          "cache_nanousd": 1162260,
+          "writes_nanousd": 1491750
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 980,
+          "reasoning": 187,
+          "output_nanousd": 490000
+        },
+        "search": {
+          "output_requests": 3,
+          "output": 370,
+          "reasoning": 63,
+          "output_nanousd": 185000,
+          "input_requests": 3,
+          "ordinary": 9,
+          "cache": 34435,
+          "writes": 1187,
+          "ordinary_nanousd": 900,
+          "cache_nanousd": 344350,
+          "writes_nanousd": 148375
+        }
+      },
+      "baseline": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 16982,
+          "writes": 103,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 169820,
+          "writes_nanousd": 12875
+        },
+        "read": {
+          "output_requests": 9,
+          "output": 1411,
+          "reasoning": 662,
+          "output_nanousd": 705500,
+          "input_requests": 9,
+          "ordinary": 27,
+          "cache": 50336,
+          "writes": 28928,
+          "ordinary_nanousd": 2700,
+          "cache_nanousd": 503360,
+          "writes_nanousd": 3616000
+        },
+        "with_edit": {
+          "output_requests": 8,
+          "output": 1810,
+          "reasoning": 961,
+          "output_nanousd": 905000,
+          "input_requests": 8,
+          "ordinary": 132,
+          "cache": 99837,
+          "writes": 2282,
+          "ordinary_nanousd": 13200,
+          "cache_nanousd": 998370,
+          "writes_nanousd": 285250
+        },
+        "test": {
+          "output_requests": 11,
+          "output": 2246,
+          "reasoning": 852,
+          "output_nanousd": 1123000,
+          "input_requests": 11,
+          "ordinary": 33,
+          "cache": 139068,
+          "writes": 8284,
+          "ordinary_nanousd": 3300,
+          "cache_nanousd": 1390680,
+          "writes_nanousd": 1035500
+        },
+        "other": {
+          "output_requests": 5,
+          "output": 849,
+          "reasoning": 428,
+          "output_nanousd": 424500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 69094,
+          "writes": 2933,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 690940,
+          "writes_nanousd": 366625
+        },
+        "poll_only": {
+          "output_requests": 9,
+          "output": 616,
+          "reasoning": 94,
+          "output_nanousd": 308000,
+          "input_requests": 9,
+          "ordinary": 135,
+          "cache": 116194,
+          "writes": 13356,
+          "ordinary_nanousd": 13500,
+          "cache_nanousd": 1161940,
+          "writes_nanousd": 1669500
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 1452,
+          "reasoning": 654,
+          "output_nanousd": 726000
+        },
+        "search": {
+          "output_requests": 1,
+          "output": 141,
+          "reasoning": 12,
+          "output_nanousd": 70500,
+          "input_requests": 1,
+          "ordinary": 3,
+          "cache": 3417,
+          "writes": 6750,
+          "ordinary_nanousd": 300,
+          "cache_nanousd": 34170,
+          "writes_nanousd": 843750
+        },
+        "tool_error": {
+          "output_requests": 1,
+          "output": 142,
+          "reasoning": 45,
+          "output_nanousd": 71000,
+          "input_requests": 1,
+          "ordinary": 3,
+          "cache": 10301,
+          "writes": 211,
+          "ordinary_nanousd": 300,
+          "cache_nanousd": 103010,
+          "writes_nanousd": 26375
+        }
+      },
+      "pi": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 13237,
+          "writes": 103,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 132370,
+          "writes_nanousd": 12875
+        },
+        "other": {
+          "output_requests": 4,
+          "output": 410,
+          "reasoning": 250,
+          "output_nanousd": 205000,
+          "input_requests": 4,
+          "ordinary": 12,
+          "cache": 44011,
+          "writes": 1865,
+          "ordinary_nanousd": 1200,
+          "cache_nanousd": 440110,
+          "writes_nanousd": 233125
+        },
+        "read": {
+          "output_requests": 10,
+          "output": 975,
+          "reasoning": 438,
+          "output_nanousd": 487500,
+          "input_requests": 10,
+          "ordinary": 30,
+          "cache": 48369,
+          "writes": 26791,
+          "ordinary_nanousd": 3000,
+          "cache_nanousd": 483690,
+          "writes_nanousd": 3348875
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 1189,
+          "reasoning": 494,
+          "output_nanousd": 594500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 39313,
+          "writes": 1334,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 393130,
+          "writes_nanousd": 166750
+        },
+        "test": {
+          "output_requests": 10,
+          "output": 1325,
+          "reasoning": 674,
+          "output_nanousd": 662500,
+          "input_requests": 10,
+          "ordinary": 30,
+          "cache": 94089,
+          "writes": 10303,
+          "ordinary_nanousd": 3000,
+          "cache_nanousd": 940890,
+          "writes_nanousd": 1287875
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 806,
+          "reasoning": 191,
+          "output_nanousd": 403000
+        },
+        "tool_error": {
+          "output_requests": 2,
+          "output": 181,
+          "reasoning": 120,
+          "output_nanousd": 90500,
+          "input_requests": 2,
+          "ordinary": 6,
+          "cache": 18848,
+          "writes": 6411,
+          "ordinary_nanousd": 600,
+          "cache_nanousd": 188480,
+          "writes_nanousd": 801375
+        }
+      }
+    },
+    "compaction-boundary": {
+      "opencode": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 0,
+          "writes": 19998,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 0,
+          "writes_nanousd": 2499750
+        },
+        "other": {
+          "output_requests": 25,
+          "output": 4251,
+          "reasoning": 2104,
+          "output_nanousd": 2125500,
+          "input_requests": 25,
+          "ordinary": 75,
+          "cache": 245676,
+          "writes": 7590,
+          "ordinary_nanousd": 7500,
+          "cache_nanousd": 2456760,
+          "writes_nanousd": 948750
+        },
+        "search": {
+          "output_requests": 3,
+          "output": 411,
+          "reasoning": 42,
+          "output_nanousd": 205500,
+          "input_requests": 3,
+          "ordinary": 9,
+          "cache": 22187,
+          "writes": 2422,
+          "ordinary_nanousd": 900,
+          "cache_nanousd": 221870,
+          "writes_nanousd": 302750
+        },
+        "read": {
+          "output_requests": 10,
+          "output": 1457,
+          "reasoning": 267,
+          "output_nanousd": 728500,
+          "input_requests": 10,
+          "ordinary": 30,
+          "cache": 69456,
+          "writes": 28630,
+          "ordinary_nanousd": 3000,
+          "cache_nanousd": 694560,
+          "writes_nanousd": 3578750
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 415,
+          "reasoning": 39,
+          "output_nanousd": 207500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 45282,
+          "writes": 560,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 452820,
+          "writes_nanousd": 70000
+        },
+        "test": {
+          "output_requests": 6,
+          "output": 535,
+          "reasoning": 140,
+          "output_nanousd": 267500,
+          "input_requests": 6,
+          "ordinary": 18,
+          "cache": 66214,
+          "writes": 6936,
+          "ordinary_nanousd": 1800,
+          "cache_nanousd": 662140,
+          "writes_nanousd": 867000
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 593,
+          "reasoning": 0,
+          "output_nanousd": 296500
+        }
+      },
+      "baseline": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 16954,
+          "writes": 96,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 169540,
+          "writes_nanousd": 12000
+        },
+        "other": {
+          "output_requests": 5,
+          "output": 805,
+          "reasoning": 127,
+          "output_nanousd": 402500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 26133,
+          "writes": 7792,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 261330,
+          "writes_nanousd": 974000
+        },
+        "read": {
+          "output_requests": 4,
+          "output": 389,
+          "reasoning": 167,
+          "output_nanousd": 194500,
+          "input_requests": 4,
+          "ordinary": 12,
+          "cache": 18687,
+          "writes": 8343,
+          "ordinary_nanousd": 1200,
+          "cache_nanousd": 186870,
+          "writes_nanousd": 1042875
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 526,
+          "reasoning": 233,
+          "output_nanousd": 263000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 32829,
+          "writes": 821,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 328290,
+          "writes_nanousd": 102625
+        },
+        "test": {
+          "output_requests": 5,
+          "output": 981,
+          "reasoning": 310,
+          "output_nanousd": 490500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 33650,
+          "writes": 2401,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 336500,
+          "writes_nanousd": 300125
+        },
+        "poll_only": {
+          "output_requests": 5,
+          "output": 253,
+          "reasoning": 48,
+          "output_nanousd": 126500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 36051,
+          "writes": 6513,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 360510,
+          "writes_nanousd": 814125
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 951,
+          "reasoning": 420,
+          "output_nanousd": 475500
+        },
+        "search": {
+          "output_requests": 1,
+          "output": 211,
+          "reasoning": 94,
+          "output_nanousd": 105500,
+          "input_requests": 1,
+          "ordinary": 3,
+          "cache": 6570,
+          "writes": 339,
+          "ordinary_nanousd": 300,
+          "cache_nanousd": 65700,
+          "writes_nanousd": 42375
+        }
+      },
+      "pi": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 13209,
+          "writes": 96,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 132090,
+          "writes_nanousd": 12000
+        },
+        "other": {
+          "output_requests": 6,
+          "output": 411,
+          "reasoning": 94,
+          "output_nanousd": 205500,
+          "input_requests": 6,
+          "ordinary": 18,
+          "cache": 33945,
+          "writes": 1604,
+          "ordinary_nanousd": 1800,
+          "cache_nanousd": 339450,
+          "writes_nanousd": 200500
+        },
+        "read": {
+          "output_requests": 11,
+          "output": 767,
+          "reasoning": 247,
+          "output_nanousd": 383500,
+          "input_requests": 11,
+          "ordinary": 33,
+          "cache": 40335,
+          "writes": 12970,
+          "ordinary_nanousd": 3300,
+          "cache_nanousd": 403350,
+          "writes_nanousd": 1621250
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 663,
+          "reasoning": 342,
+          "output_nanousd": 331500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 26273,
+          "writes": 808,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 262730,
+          "writes_nanousd": 101000
+        },
+        "test": {
+          "output_requests": 8,
+          "output": 731,
+          "reasoning": 377,
+          "output_nanousd": 365500,
+          "input_requests": 8,
+          "ordinary": 24,
+          "cache": 44853,
+          "writes": 9373,
+          "ordinary_nanousd": 2400,
+          "cache_nanousd": 448530,
+          "writes_nanousd": 1171625
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 502,
+          "reasoning": 0,
+          "output_nanousd": 251000
+        }
+      },
+      "orch": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 17064,
+          "writes": 96,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 170640,
+          "writes_nanousd": 12000
+        },
+        "read": {
+          "output_requests": 4,
+          "output": 410,
+          "reasoning": 92,
+          "output_nanousd": 205000,
+          "input_requests": 4,
+          "ordinary": 12,
+          "cache": 16586,
+          "writes": 10689,
+          "ordinary_nanousd": 1200,
+          "cache_nanousd": 165860,
+          "writes_nanousd": 1336125
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 626,
+          "reasoning": 321,
+          "output_nanousd": 313000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 33465,
+          "writes": 921,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 334650,
+          "writes_nanousd": 115125
+        },
+        "test": {
+          "output_requests": 5,
+          "output": 883,
+          "reasoning": 284,
+          "output_nanousd": 441500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 34386,
+          "writes": 11568,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 343860,
+          "writes_nanousd": 1446000
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 743,
+          "reasoning": 214,
+          "output_nanousd": 371500
+        },
+        "other": {
+          "output_requests": 3,
+          "output": 492,
+          "reasoning": 53,
+          "output_nanousd": 246000,
+          "input_requests": 3,
+          "ordinary": 9,
+          "cache": 15787,
+          "writes": 6013,
+          "ordinary_nanousd": 900,
+          "cache_nanousd": 157870,
+          "writes_nanousd": 751625
+        }
+      }
+    },
+    "acp-page-overrun": {
+      "baseline": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 16982,
+          "writes": 103,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 169820,
+          "writes_nanousd": 12875
+        },
+        "read": {
+          "output_requests": 9,
+          "output": 862,
+          "reasoning": 185,
+          "output_nanousd": 431000,
+          "input_requests": 9,
+          "ordinary": 27,
+          "cache": 55656,
+          "writes": 25380,
+          "ordinary_nanousd": 2700,
+          "cache_nanousd": 556560,
+          "writes_nanousd": 3172500
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 1399,
+          "reasoning": 992,
+          "output_nanousd": 699500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 50283,
+          "writes": 1694,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 502830,
+          "writes_nanousd": 211750
+        },
+        "test": {
+          "output_requests": 5,
+          "output": 909,
+          "reasoning": 243,
+          "output_nanousd": 454500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 51977,
+          "writes": 2225,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 519770,
+          "writes_nanousd": 278125
+        },
+        "poll_only": {
+          "output_requests": 5,
+          "output": 270,
+          "reasoning": 65,
+          "output_nanousd": 135000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 54202,
+          "writes": 2020,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 542020,
+          "writes_nanousd": 252500
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 1033,
+          "reasoning": 519,
+          "output_nanousd": 516500
+        },
+        "other": {
+          "output_requests": 3,
+          "output": 334,
+          "reasoning": 75,
+          "output_nanousd": 167000,
+          "input_requests": 3,
+          "ordinary": 9,
+          "cache": 27936,
+          "writes": 2731,
+          "ordinary_nanousd": 900,
+          "cache_nanousd": 279360,
+          "writes_nanousd": 341375
+        },
+        "tool_error": {
+          "output_requests": 1,
+          "output": 74,
+          "reasoning": 9,
+          "output_nanousd": 37000,
+          "input_requests": 1,
+          "ordinary": 3,
+          "cache": 5437,
+          "writes": 117,
+          "ordinary_nanousd": 300,
+          "cache_nanousd": 54370,
+          "writes_nanousd": 14625
+        },
+        "search": {
+          "output_requests": 2,
+          "output": 164,
+          "reasoning": 12,
+          "output_nanousd": 82000,
+          "input_requests": 2,
+          "ordinary": 6,
+          "cache": 8971,
+          "writes": 5681,
+          "ordinary_nanousd": 600,
+          "cache_nanousd": 89710,
+          "writes_nanousd": 710125
+        }
+      },
+      "pi": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 13237,
+          "writes": 103,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 132370,
+          "writes_nanousd": 12875
+        },
+        "other": {
+          "output_requests": 9,
+          "output": 615,
+          "reasoning": 140,
+          "output_nanousd": 307500,
+          "input_requests": 9,
+          "ordinary": 27,
+          "cache": 48754,
+          "writes": 9437,
+          "ordinary_nanousd": 2700,
+          "cache_nanousd": 487540,
+          "writes_nanousd": 1179625
+        },
+        "read": {
+          "output_requests": 9,
+          "output": 734,
+          "reasoning": 412,
+          "output_nanousd": 367000,
+          "input_requests": 9,
+          "ordinary": 27,
+          "cache": 50143,
+          "writes": 20011,
+          "ordinary_nanousd": 2700,
+          "cache_nanousd": 501430,
+          "writes_nanousd": 2501375
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 961,
+          "reasoning": 593,
+          "output_nanousd": 480500,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 41517,
+          "writes": 1106,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 415170,
+          "writes_nanousd": 138250
+        },
+        "test": {
+          "output_requests": 7,
+          "output": 498,
+          "reasoning": 173,
+          "output_nanousd": 249000,
+          "input_requests": 7,
+          "ordinary": 21,
+          "cache": 61288,
+          "writes": 2599,
+          "ordinary_nanousd": 2100,
+          "cache_nanousd": 612880,
+          "writes_nanousd": 324875
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 461,
+          "reasoning": 0,
+          "output_nanousd": 230500
+        }
+      },
+      "orch": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 17092,
+          "writes": 103,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 170920,
+          "writes_nanousd": 12875
+        },
+        "other": {
+          "output_requests": 7,
+          "output": 1321,
+          "reasoning": 295,
+          "output_nanousd": 660500,
+          "input_requests": 7,
+          "ordinary": 21,
+          "cache": 56319,
+          "writes": 13775,
+          "ordinary_nanousd": 2100,
+          "cache_nanousd": 563190,
+          "writes_nanousd": 1721875
+        },
+        "read": {
+          "output_requests": 9,
+          "output": 989,
+          "reasoning": 414,
+          "output_nanousd": 494500,
+          "input_requests": 9,
+          "ordinary": 27,
+          "cache": 59702,
+          "writes": 22061,
+          "ordinary_nanousd": 2700,
+          "cache_nanousd": 597020,
+          "writes_nanousd": 2757625
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 1082,
+          "reasoning": 700,
+          "output_nanousd": 541000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 51695,
+          "writes": 1377,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 516950,
+          "writes_nanousd": 172125
+        },
+        "test": {
+          "output_requests": 5,
+          "output": 640,
+          "reasoning": 210,
+          "output_nanousd": 320000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 53072,
+          "writes": 2948,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 530720,
+          "writes_nanousd": 368500
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 678,
+          "reasoning": 194,
+          "output_nanousd": 339000
+        }
+      },
+      "opencode": {
+        "initial": {
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 0,
+          "writes": 20042,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 0,
+          "writes_nanousd": 2505250
+        },
+        "other": {
+          "output_requests": 20,
+          "output": 3825,
+          "reasoning": 1881,
+          "output_nanousd": 1912500,
+          "input_requests": 20,
+          "ordinary": 60,
+          "cache": 214187,
+          "writes": 6160,
+          "ordinary_nanousd": 6000,
+          "cache_nanousd": 2141870,
+          "writes_nanousd": 770000
+        },
+        "read": {
+          "output_requests": 9,
+          "output": 1352,
+          "reasoning": 240,
+          "output_nanousd": 676000,
+          "input_requests": 9,
+          "ordinary": 27,
+          "cache": 70179,
+          "writes": 38089,
+          "ordinary_nanousd": 2700,
+          "cache_nanousd": 701790,
+          "writes_nanousd": 4761125
+        },
+        "with_edit": {
+          "output_requests": 5,
+          "output": 846,
+          "reasoning": 231,
+          "output_nanousd": 423000,
+          "input_requests": 5,
+          "ordinary": 15,
+          "cache": 63032,
+          "writes": 991,
+          "ordinary_nanousd": 1500,
+          "cache_nanousd": 630320,
+          "writes_nanousd": 123875
+        },
+        "test": {
+          "output_requests": 6,
+          "output": 704,
+          "reasoning": 75,
+          "output_nanousd": 352000,
+          "input_requests": 6,
+          "ordinary": 18,
+          "cache": 79649,
+          "writes": 3273,
+          "ordinary_nanousd": 1800,
+          "cache_nanousd": 796490,
+          "writes_nanousd": 409125
+        },
+        "without_tools": {
+          "output_requests": 5,
+          "output": 500,
+          "reasoning": 0,
+          "output_nanousd": 250000
+        },
+        "search": {
+          "output_requests": 1,
+          "output": 167,
+          "reasoning": 0,
+          "output_nanousd": 83500,
+          "input_requests": 1,
+          "ordinary": 3,
+          "cache": 4269,
+          "writes": 2130,
+          "ordinary_nanousd": 300,
+          "cache_nanousd": 42690,
+          "writes_nanousd": 266250
+        }
+      }
+    }
+  }
+}

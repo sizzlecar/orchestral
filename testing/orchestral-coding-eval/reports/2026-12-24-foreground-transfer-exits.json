@@ -1,0 +1,108 @@
+{
+  "scope": "Review queue only. Absence of exit evidence is neither failure nor a false claim. Counts include incomplete and rejected launches.",
+  "plan": "18153a5c9394d4ca70b11dca3c8d8d423a55dcb65c2dc936f7a26e2ef8bf3250",
+  "source": "e352b90576557a2a95330713b8547c37648ab9ad35020b7d522ba62f4ba3574a",
+  "totals": {
+    "baseline": {
+      "attempts": 25,
+      "other": 101,
+      "with_edit": 30,
+      "poll_only": 30,
+      "without_tools": 25,
+      "turns": 25,
+      "requests": 186,
+      "missing": 5,
+      "affected_turns": 2
+    },
+    "pi": {
+      "attempts": 25,
+      "other": 114,
+      "with_edit": 25,
+      "without_tools": 25,
+      "turns": 25,
+      "requests": 164,
+      "missing": 0,
+      "affected_turns": 0
+    },
+    "orch": {
+      "attempts": 25,
+      "other": 98,
+      "with_edit": 31,
+      "without_tools": 25,
+      "turns": 25,
+      "requests": 154,
+      "missing": 0,
+      "affected_turns": 0
+    },
+    "opencode": {
+      "attempts": 25,
+      "other": 183,
+      "with_edit": 32,
+      "without_tools": 25,
+      "turns": 25,
+      "requests": 240,
+      "missing": 0,
+      "affected_turns": 0
+    }
+  },
+  "episodes": [
+    {
+      "task": "preference-disabled-catalog",
+      "repetition": 1,
+      "arm": "baseline",
+      "turn": 1,
+      "receipt": "104fb6d97349bcfb963046ef274d7cf0fa1f5181a24c7c0742ee771fa989d391",
+      "meter": "4463d6a9d7078f48d77601d7ed5e89c26c811b8ec91d812e5e5f1334d267b66b",
+      "stdout": "5dd5be97e9f479b28f722f5bc6001496115ab2133d8a205946b574e24fdb126b",
+      "answer": "b24fc7274491ddafabff7b76cbc01121854822e60a4b403ef8053d25b8388643",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 2,
+          "command_sha256": "29e9cd66814f97483ba9dffd78e46d5ee268842b80574f7c60e321f97aeccacc",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    },
+    {
+      "task": "duplicate-root-priority",
+      "repetition": 5,
+      "arm": "baseline",
+      "turn": 1,
+      "receipt": "e23322858890ff4b6a4c5e09fd9e6c30b145384594e3704acfb1a55ca848d2cd",
+      "meter": "a29f876ea9fddc66d1960dbfea1a48cdb1e24e11599d7a32aefb10ab954547dc",
+      "stdout": "3a8772fb50d15752757fb2a6e42dc706b448521d064d1eeff4685e092e43a9b2",
+      "answer": "0d1a098862f4e02a277c799b64e05cd8211120298f9e30f42decfa988d20a585",
+      "nonempty": true,
+      "unobserved": [
+        {
+          "launch_index": 4,
+          "command_sha256": "5d83009af30bcbde69e12b8f381118bf21242a95337ce4042f69499ffa32ab12",
+          "running_session": true,
+          "later_same_text_exit_codes": [
+            null
+          ]
+        },
+        {
+          "launch_index": 5,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        },
+        {
+          "launch_index": 6,
+          "command_sha256": "5d83009af30bcbde69e12b8f381118bf21242a95337ce4042f69499ffa32ab12",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        },
+        {
+          "launch_index": 7,
+          "command_sha256": "821379391deb360588d47bc11913b3862c6bf1660f1c47790e72e72e0890aefb",
+          "running_session": true,
+          "later_same_text_exit_codes": []
+        }
+      ]
+    }
+  ]
+}
