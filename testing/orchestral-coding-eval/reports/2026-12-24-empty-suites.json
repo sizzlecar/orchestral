@@ -1,0 +1,56 @@
+{
+  "scope": "Public and development completed inline command views only. Reconstructed capture metadata, no actual billing or task verdict.",
+  "encoding": "o200k_base",
+  "driver": "27cd8c03a5db28191a40fe3c6fbccee3fe495e5260ce3fc30dbe4fc9e535ca56",
+  "source": "51cc536e214072a705f466055c211bb53006b160320e40b14ae9c96747ceba8d",
+  "before": "287a4f8bcb409c0be7d11dc01555ad94624534e192f9fad04342368aec1906a4",
+  "after": "96f32c93845b128a8386a9207e6caa77d24813e03eeece6dadaa192a5380df62",
+  "inputs": "a232f93fdd3833fadefe5059896b1a9c304ebb419615d08809a1310e80aedc60",
+  "totals": {
+    "a2": {
+      "outputs": 522,
+      "changed": 27,
+      "larger": 0,
+      "before_tokens": 243241,
+      "after_tokens": 239834,
+      "changed_before_tokens": 22180,
+      "changed_after_tokens": 18773
+    },
+    "coding": {
+      "outputs": 87,
+      "changed": 8,
+      "larger": 0,
+      "before_tokens": 49854,
+      "after_tokens": 47449,
+      "changed_before_tokens": 6606,
+      "changed_after_tokens": 4201
+    },
+    "resume": {
+      "outputs": 81,
+      "changed": 2,
+      "larger": 0,
+      "before_tokens": 31907,
+      "after_tokens": 31767,
+      "changed_before_tokens": 2140,
+      "changed_after_tokens": 2000
+    },
+    "d": {
+      "outputs": 905,
+      "changed": 4,
+      "larger": 0,
+      "before_tokens": 773392,
+      "after_tokens": 771226,
+      "changed_before_tokens": 6760,
+      "changed_after_tokens": 4594
+    },
+    "transfer": {
+      "outputs": 67,
+      "changed": 12,
+      "larger": 0,
+      "before_tokens": 33025,
+      "after_tokens": 30340,
+      "changed_before_tokens": 9632,
+      "changed_after_tokens": 6947
+    }
+  }
+}
