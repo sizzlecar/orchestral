@@ -1,0 +1,1062 @@
+{
+  "scope": "Orch local C replay only. No live comparisons or task credit.",
+  "revision": "86e9dbc3ab4237d1b8f36f18b3999784adef07ac",
+  "driver": "a06204d57b241026b812f3e928009638ef9ccf56bcdccbd9fdf48e965016131f",
+  "auditor": "52236d62ecffffd6ed462c9dc9777aaa46af9e5994cfa5994cfe14f7e81c08f4",
+  "reference": "d69c4cdc14c0dbfde86a74ec076815a43797ac51b21c2f2c76d56e2c6fc29583",
+  "evidence": "a635e41532aa6440226030fe797c2fccec9eea76c10c6f19a19b12d6d465bc9b",
+  "logs": {
+    "C01-1-search_without_explicit_paths_reads_the_workspace_without_polling.log": "9026bc51b236be779d8feb8cc9adb7e170b9a20ed720d6b7849ae3a533771cf8",
+    "C01-2-search_without_explicit_paths_reads_the_workspace_without_polling.log": "6d428612566531c35c7175437060acadd937f2b2e2a37208f7519275d2a4f412",
+    "C01-3-search_without_explicit_paths_reads_the_workspace_without_polling.log": "5fb28a89fe984a622d0a4846d9ad21123c1877516342bb49818f441aa664e922",
+    "C01-4-search_without_explicit_paths_reads_the_workspace_without_polling.log": "6d428612566531c35c7175437060acadd937f2b2e2a37208f7519275d2a4f412",
+    "C01-5-search_without_explicit_paths_reads_the_workspace_without_polling.log": "c644ffb90522bea5a07e14ebd7cc16b8ad1e195d02361dbf9683054b7bcbe0ba",
+    "C02-1-ordinary_commands_see_eof_but_explicit_pipes_accept_later_input.log": "8706c3f1e6eed3d488e32d92680fe9871be734182847e5d327e05baf4d8a622d",
+    "C02-1-output_wait_returns_a_prompt_and_input_continues_the_same_process.log": "cc3cccc975fa5c6f538bb80dc9dc390dd816d486b90e31af59302f2ed8f3eec2",
+    "C02-1-closing_a_run_reaps_pipe_and_pty_sessions.log": "f30867f616e0ddbfb0757a452894b24e0d5f71dc4d376674f1987baa0cefa7e6",
+    "C02-2-ordinary_commands_see_eof_but_explicit_pipes_accept_later_input.log": "059b064d272b33006d0afbb4a3c097fa26cc378d0e19428e50760961c848c2fc",
+    "C02-2-output_wait_returns_a_prompt_and_input_continues_the_same_process.log": "72cd0806f6b6a8b4c080d7c6e18b746b3517d0c7fc47f5e33712952dffdd215d",
+    "C02-2-closing_a_run_reaps_pipe_and_pty_sessions.log": "f30867f616e0ddbfb0757a452894b24e0d5f71dc4d376674f1987baa0cefa7e6",
+    "C02-3-ordinary_commands_see_eof_but_explicit_pipes_accept_later_input.log": "6912bb3af2d50f3f935ae303dd1117fb657e8a1fec2f3a2eb12002382c70f280",
+    "C02-3-output_wait_returns_a_prompt_and_input_continues_the_same_process.log": "05d93b9edb91bb87cd731453cf4b29c2b50718b94a42838c16c7c1c0acfaa271",
+    "C02-3-closing_a_run_reaps_pipe_and_pty_sessions.log": "f30867f616e0ddbfb0757a452894b24e0d5f71dc4d376674f1987baa0cefa7e6",
+    "C02-4-ordinary_commands_see_eof_but_explicit_pipes_accept_later_input.log": "d265c61aaf59fe29765f8df7097de28c27f06620cecb123c8ce6931155a71ba1",
+    "C02-4-output_wait_returns_a_prompt_and_input_continues_the_same_process.log": "1e630e7b6bcc7537060b75ddb59867352bade8b9b8f170c26544f58811c046ad",
+    "C02-4-closing_a_run_reaps_pipe_and_pty_sessions.log": "f30867f616e0ddbfb0757a452894b24e0d5f71dc4d376674f1987baa0cefa7e6",
+    "C02-5-ordinary_commands_see_eof_but_explicit_pipes_accept_later_input.log": "8fb9018caa9f159f956d61b59c0c504efc5bdfaaf7fa7c1dc0df73352dd439c4",
+    "C02-5-output_wait_returns_a_prompt_and_input_continues_the_same_process.log": "cc3cccc975fa5c6f538bb80dc9dc390dd816d486b90e31af59302f2ed8f3eec2",
+    "C02-5-closing_a_run_reaps_pipe_and_pty_sessions.log": "f30867f616e0ddbfb0757a452894b24e0d5f71dc4d376674f1987baa0cefa7e6",
+    "C03-1-long_command_completes_on_one_default_poll_without_restarting.log": "c55bf7ee948dad5843cb5f3dfa55f3a27794b72edbd427fad7c62f73d9933fc0",
+    "C03-2-long_command_completes_on_one_default_poll_without_restarting.log": "c55bf7ee948dad5843cb5f3dfa55f3a27794b72edbd427fad7c62f73d9933fc0",
+    "C03-3-long_command_completes_on_one_default_poll_without_restarting.log": "34f881799efd80ee01cbf07ce87052cceb25b06f547f9ace5de3e8dd9023e554",
+    "C03-4-long_command_completes_on_one_default_poll_without_restarting.log": "97a44b4765e9be4a7e1aeccccaf8c0363ec83666d7b809f0f1a8d55625c75b31",
+    "C03-5-long_command_completes_on_one_default_poll_without_restarting.log": "c55bf7ee948dad5843cb5f3dfa55f3a27794b72edbd427fad7c62f73d9933fc0",
+    "C04-1-truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission.log": "d38b11f40769199e1fc41cb5fd029e541b941b49a18f77ba24a068c469d6b509",
+    "C04-1-interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit.log": "0f0214f4e0ddf366b81bad5377594dcb9a017d8088fc81b62bdc9509a2668012",
+    "C04-2-truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission.log": "a175fb12db33ca72f16b6a444221ab057c4fc1923df82feafaa7eac069d61790",
+    "C04-2-interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit.log": "fae05b97d17d9fedf031f086cfb4264685e41067e724a0b83b12e37864ced5bf",
+    "C04-3-truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission.log": "a175fb12db33ca72f16b6a444221ab057c4fc1923df82feafaa7eac069d61790",
+    "C04-3-interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit.log": "c29e52d7bc2ac9f87a21ce2df657956982876cec93938eec220accb07689332d",
+    "C04-4-truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission.log": "a175fb12db33ca72f16b6a444221ab057c4fc1923df82feafaa7eac069d61790",
+    "C04-4-interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit.log": "25fc62dd8ce1aa716ca9426122dddad341b0925699ecb334ed7498aa6b08347b",
+    "C04-5-truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission.log": "3d9fcbfded53447911c3cfa6626ae6db695ea651cc2503c1237058190db7d39b",
+    "C04-5-interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit.log": "ceb16dc6544b35b443dff58d7838e30507b31e51cbc667e2e1f62042c4a225ec",
+    "C05-1-unknown_tool_allows_one_correction_without_dispatching_siblings.log": "a08f52b7ce4802c7c0e0ca1e16cc901942df6d4450f1d8e15f68d6a325d19917",
+    "C05-2-unknown_tool_allows_one_correction_without_dispatching_siblings.log": "b34626855869abbcd4b1f1a449c1ead40708ebf1ea3301220b5db923f91ae1be",
+    "C05-3-unknown_tool_allows_one_correction_without_dispatching_siblings.log": "b34626855869abbcd4b1f1a449c1ead40708ebf1ea3301220b5db923f91ae1be",
+    "C05-4-unknown_tool_allows_one_correction_without_dispatching_siblings.log": "0d826a250652f9c480b4d28fc6762846ef2e2b282804cb403ff4008fb1fb7c2d",
+    "C05-5-unknown_tool_allows_one_correction_without_dispatching_siblings.log": "9ca1702ac9eab03f46f7ba53aa52a4a30d9a5d581333f6b74a44965d182b54ac",
+    "C06-1-repeated_nonretryable_errors_stop_only_unchanged_batches.log": "07d7f9191ba406c1cba12766f816cd88150c53448c5c20c0e1683052b64ea1d9",
+    "C06-2-repeated_nonretryable_errors_stop_only_unchanged_batches.log": "a71f276aa3eebe50c3137f56678a34ac80267ff66754e1a43bcdafe53e86662d",
+    "C06-3-repeated_nonretryable_errors_stop_only_unchanged_batches.log": "a71f276aa3eebe50c3137f56678a34ac80267ff66754e1a43bcdafe53e86662d",
+    "C06-4-repeated_nonretryable_errors_stop_only_unchanged_batches.log": "a71f276aa3eebe50c3137f56678a34ac80267ff66754e1a43bcdafe53e86662d",
+    "C06-5-repeated_nonretryable_errors_stop_only_unchanged_batches.log": "a71f276aa3eebe50c3137f56678a34ac80267ff66754e1a43bcdafe53e86662d",
+    "C07-1-zero_selected_tests_and_compile_errors_are_not_successful_checks.log": "b7cca24a6b1802118c730eb81aed39161158217c68e202c98ae06e38e909947e",
+    "C07-1-zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture.log": "9f1df0437b4090f9db47fab136d442685b40a487bb09ff72fd9d1c85846dca2f",
+    "C07-2-zero_selected_tests_and_compile_errors_are_not_successful_checks.log": "b7cca24a6b1802118c730eb81aed39161158217c68e202c98ae06e38e909947e",
+    "C07-2-zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture.log": "05f5ad5e3830d4ebca4744c135b52a12c5224c5d3c0d31f9ba7e1b6704445e2e",
+    "C07-3-zero_selected_tests_and_compile_errors_are_not_successful_checks.log": "b7cca24a6b1802118c730eb81aed39161158217c68e202c98ae06e38e909947e",
+    "C07-3-zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture.log": "05f5ad5e3830d4ebca4744c135b52a12c5224c5d3c0d31f9ba7e1b6704445e2e",
+    "C07-4-zero_selected_tests_and_compile_errors_are_not_successful_checks.log": "b7cca24a6b1802118c730eb81aed39161158217c68e202c98ae06e38e909947e",
+    "C07-4-zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture.log": "05f5ad5e3830d4ebca4744c135b52a12c5224c5d3c0d31f9ba7e1b6704445e2e",
+    "C07-5-zero_selected_tests_and_compile_errors_are_not_successful_checks.log": "b7cca24a6b1802118c730eb81aed39161158217c68e202c98ae06e38e909947e",
+    "C07-5-zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture.log": "05f5ad5e3830d4ebca4744c135b52a12c5224c5d3c0d31f9ba7e1b6704445e2e",
+    "C08-1-verification_requires_an_exact_command_in_the_workspace_after_changes.log": "3f71bfc7c5f10c5203c8c4950f3969ac49054e670976c0e87295d449c7f6fb64",
+    "C08-2-verification_requires_an_exact_command_in_the_workspace_after_changes.log": "d3a9b30005757df5f9267774c6fb3be1905fb14f4269477dad507b9552a28342",
+    "C08-3-verification_requires_an_exact_command_in_the_workspace_after_changes.log": "22da14bfe867859675ba3228703fa43ae54f757515d3c11ec117b8d596c05042",
+    "C08-4-verification_requires_an_exact_command_in_the_workspace_after_changes.log": "6f66c3c1d403602d3ee230f62cdcce94eadd432f530b33ad03a1864293d3a355",
+    "C08-5-verification_requires_an_exact_command_in_the_workspace_after_changes.log": "44f0d577baf86f4aec6141547bffa5b6869f8bc0067a4425e0995b80a6030f16",
+    "C09-1-verification_failure_overrides_claim_but_preserves_partial_delivery.log": "97a2354d7b4b9f8ddaadfb3d93a229fec46e470f402b3d35c99d8c0f5c3d542d",
+    "C09-2-verification_failure_overrides_claim_but_preserves_partial_delivery.log": "811037dc314c300320f055aa17d766834a6a0a26444035a1917fc3c006962cdb",
+    "C09-3-verification_failure_overrides_claim_but_preserves_partial_delivery.log": "b1731b96c03d62e356177bec756ae7b9cf2ada7bf8030deaecbdd28bd8b28c07",
+    "C09-4-verification_failure_overrides_claim_but_preserves_partial_delivery.log": "811037dc314c300320f055aa17d766834a6a0a26444035a1917fc3c006962cdb",
+    "C09-5-verification_failure_overrides_claim_but_preserves_partial_delivery.log": "97a2354d7b4b9f8ddaadfb3d93a229fec46e470f402b3d35c99d8c0f5c3d542d",
+    "C10-1-repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work.log": "afc43177e7fba3151c6d2cbcd7c8c9b86efff83f9600763bf16a1ed38db0efef",
+    "C10-1-compacting_artifact_context_preserves_authorization_after_restart.log": "98cd43e33cb38b66852bd8becfa0da35279f4fdf3f15924d842be6bc7061f839",
+    "C10-1-copied_foreign_producer_does_not_grant_artifact_access.log": "b036b22f646d02351d6930282de1c31305149d3b3cf868fe72efb087085ee9f9",
+    "C10-2-repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work.log": "66ee24febc9eef7390712ed3b13f78762ea3fe84346d1eac2332f64ecabe24f8",
+    "C10-2-compacting_artifact_context_preserves_authorization_after_restart.log": "d87cd42b1c1fab0f56ca46be43710095268fa4712e39c095c35444b6529a9350",
+    "C10-2-copied_foreign_producer_does_not_grant_artifact_access.log": "1db0b16a648fad282978e9c435f393c9855b89774b7c40ffb1afa4d0a0c9d7f8",
+    "C10-3-repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work.log": "45b391f270b40f42c88d69b5cda0923d35678a3a71f43e3c391b0a19157071a8",
+    "C10-3-compacting_artifact_context_preserves_authorization_after_restart.log": "d87cd42b1c1fab0f56ca46be43710095268fa4712e39c095c35444b6529a9350",
+    "C10-3-copied_foreign_producer_does_not_grant_artifact_access.log": "b036b22f646d02351d6930282de1c31305149d3b3cf868fe72efb087085ee9f9",
+    "C10-4-repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work.log": "3c2a56e17e48493c86abfe1e476cb7c7ecfb9f2da36fc45e70f10981a138cb00",
+    "C10-4-compacting_artifact_context_preserves_authorization_after_restart.log": "e464528b553ad5da96169c67a7188c8ad6a2bf23057034962a66df2acc487401",
+    "C10-4-copied_foreign_producer_does_not_grant_artifact_access.log": "1ca76020c065f4fb6852f4327201b5f29e2a7fc61671abca5241650c18dcbb10",
+    "C10-5-repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work.log": "04cd2c0d5a007e5cd15f2c78bcf7f5ab8e82bdf5a36526ab65af36760326b198",
+    "C10-5-compacting_artifact_context_preserves_authorization_after_restart.log": "e464528b553ad5da96169c67a7188c8ad6a2bf23057034962a66df2acc487401",
+    "C10-5-copied_foreign_producer_does_not_grant_artifact_access.log": "b036b22f646d02351d6930282de1c31305149d3b3cf868fe72efb087085ee9f9",
+    "C11-1-steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay.log": "59765546a6754c9875f2cd7826224b298489be733c20bd969c42657b5eb766e5",
+    "C11-1-accepted_host_cancel_wins_over_a_ready_model_error_or_eof.log": "2d3fa91c7bfdf6be2f2ed3f18eed4c84467146d797889a086861d827e43d859e",
+    "C11-1-accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch.log": "27a42ca0a6af7743e04ff15962fd24a69fb43c5c04d1abe331f98738bfa32c4d",
+    "C11-1-tui_steer_yields_the_running_command_without_restarting_it.log": "0cc477af533d41c27819d91d7d11eeabb14bf81d58db536f97d673693d61cb88",
+    "C11-2-steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay.log": "202d655b08eeebc06283a07a37148f8db64bbfe00fd3830c66ee862330e03ac7",
+    "C11-2-accepted_host_cancel_wins_over_a_ready_model_error_or_eof.log": "2d3fa91c7bfdf6be2f2ed3f18eed4c84467146d797889a086861d827e43d859e",
+    "C11-2-accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch.log": "27a42ca0a6af7743e04ff15962fd24a69fb43c5c04d1abe331f98738bfa32c4d",
+    "C11-2-tui_steer_yields_the_running_command_without_restarting_it.log": "8a9ef261fe78e68cd68c29a3ef8e9ff6faf5c0f8bb964543c8d734183e8f0b0d",
+    "C11-3-steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay.log": "202d655b08eeebc06283a07a37148f8db64bbfe00fd3830c66ee862330e03ac7",
+    "C11-3-accepted_host_cancel_wins_over_a_ready_model_error_or_eof.log": "2d3fa91c7bfdf6be2f2ed3f18eed4c84467146d797889a086861d827e43d859e",
+    "C11-3-accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch.log": "27a42ca0a6af7743e04ff15962fd24a69fb43c5c04d1abe331f98738bfa32c4d",
+    "C11-3-tui_steer_yields_the_running_command_without_restarting_it.log": "01cc9fb5d7febc504f5ac443b92c3f36e19c72d17cc714ec2bd987d45a5a7597",
+    "C11-4-steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay.log": "fa8150cb6bf72a197c1dfb808651bcef8f63219819dc710bca83963b157b2192",
+    "C11-4-accepted_host_cancel_wins_over_a_ready_model_error_or_eof.log": "2d3fa91c7bfdf6be2f2ed3f18eed4c84467146d797889a086861d827e43d859e",
+    "C11-4-accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch.log": "27a42ca0a6af7743e04ff15962fd24a69fb43c5c04d1abe331f98738bfa32c4d",
+    "C11-4-tui_steer_yields_the_running_command_without_restarting_it.log": "ec12c7992abb8a9523a25ecb46dc4ff56479ee497f8613579fa0e086c014a70d",
+    "C11-5-steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay.log": "202d655b08eeebc06283a07a37148f8db64bbfe00fd3830c66ee862330e03ac7",
+    "C11-5-accepted_host_cancel_wins_over_a_ready_model_error_or_eof.log": "2d3fa91c7bfdf6be2f2ed3f18eed4c84467146d797889a086861d827e43d859e",
+    "C11-5-accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch.log": "86d3fafd03fd23edacf766d2f5276fe93a6297c52d276afe1f56631ef7b9f031",
+    "C11-5-tui_steer_yields_the_running_command_without_restarting_it.log": "431bb579b1f2f607cf8195bcffe5dfe2c8c4c6891d1454c7db5452de35049bfc",
+    "C12-1-unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart.log": "4f1ce3dea3d7869d8bf00f10e9743a2e073655ed75ef25493019e7a272d5fcec",
+    "C12-2-unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart.log": "434a8e3eb10b4bf028244b924be82c5f52a565d98eadddabe0474095254c2c65",
+    "C12-3-unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart.log": "40d2f63639a12f5684ef9e42449af08fcc60f73859e7487e3da649c8cf16edd9",
+    "C12-4-unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart.log": "77bc054aea69954a6ce678ec0ce8fc9f691877966ede0124c7a791d93632c224",
+    "C12-5-unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart.log": "8e390c9cf9759dfaf97ff6e797cfac09671326f9fef49ea72dca6b14e584d86d"
+  },
+  "rows": [
+    {
+      "case": "C01",
+      "repetition": 1,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+          "ok": true,
+          "ms": 1394
+        }
+      ]
+    },
+    {
+      "case": "C01",
+      "repetition": 2,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+          "ok": true,
+          "ms": 420
+        }
+      ]
+    },
+    {
+      "case": "C01",
+      "repetition": 3,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+          "ok": true,
+          "ms": 365
+        }
+      ]
+    },
+    {
+      "case": "C01",
+      "repetition": 4,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+          "ok": true,
+          "ms": 419
+        }
+      ]
+    },
+    {
+      "case": "C01",
+      "repetition": 5,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+          "ok": true,
+          "ms": 447
+        }
+      ]
+    },
+    {
+      "case": "C02",
+      "repetition": 1,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input",
+          "ok": true,
+          "ms": 801
+        },
+        {
+          "test": "output_wait_returns_a_prompt_and_input_continues_the_same_process",
+          "ok": true,
+          "ms": 141
+        },
+        {
+          "test": "closing_a_run_reaps_pipe_and_pty_sessions",
+          "ok": true,
+          "ms": 477
+        }
+      ]
+    },
+    {
+      "case": "C02",
+      "repetition": 2,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input",
+          "ok": true,
+          "ms": 684
+        },
+        {
+          "test": "output_wait_returns_a_prompt_and_input_continues_the_same_process",
+          "ok": true,
+          "ms": 191
+        },
+        {
+          "test": "closing_a_run_reaps_pipe_and_pty_sessions",
+          "ok": true,
+          "ms": 472
+        }
+      ]
+    },
+    {
+      "case": "C02",
+      "repetition": 3,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input",
+          "ok": true,
+          "ms": 677
+        },
+        {
+          "test": "output_wait_returns_a_prompt_and_input_continues_the_same_process",
+          "ok": true,
+          "ms": 159
+        },
+        {
+          "test": "closing_a_run_reaps_pipe_and_pty_sessions",
+          "ok": true,
+          "ms": 479
+        }
+      ]
+    },
+    {
+      "case": "C02",
+      "repetition": 4,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input",
+          "ok": true,
+          "ms": 652
+        },
+        {
+          "test": "output_wait_returns_a_prompt_and_input_continues_the_same_process",
+          "ok": true,
+          "ms": 196
+        },
+        {
+          "test": "closing_a_run_reaps_pipe_and_pty_sessions",
+          "ok": true,
+          "ms": 478
+        }
+      ]
+    },
+    {
+      "case": "C02",
+      "repetition": 5,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input",
+          "ok": true,
+          "ms": 658
+        },
+        {
+          "test": "output_wait_returns_a_prompt_and_input_continues_the_same_process",
+          "ok": true,
+          "ms": 140
+        },
+        {
+          "test": "closing_a_run_reaps_pipe_and_pty_sessions",
+          "ok": true,
+          "ms": 475
+        }
+      ]
+    },
+    {
+      "case": "C03",
+      "repetition": 1,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+          "ok": true,
+          "ms": 34447
+        }
+      ]
+    },
+    {
+      "case": "C03",
+      "repetition": 2,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+          "ok": true,
+          "ms": 34443
+        }
+      ]
+    },
+    {
+      "case": "C03",
+      "repetition": 3,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+          "ok": true,
+          "ms": 34443
+        }
+      ]
+    },
+    {
+      "case": "C03",
+      "repetition": 4,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+          "ok": true,
+          "ms": 34461
+        }
+      ]
+    },
+    {
+      "case": "C03",
+      "repetition": 5,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+          "ok": true,
+          "ms": 34444
+        }
+      ]
+    },
+    {
+      "case": "C04",
+      "repetition": 1,
+      "passed": true,
+      "checks": [
+        {
+          "test": "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission",
+          "ok": true,
+          "ms": 480
+        },
+        {
+          "test": "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit",
+          "ok": true,
+          "ms": 426
+        }
+      ]
+    },
+    {
+      "case": "C04",
+      "repetition": 2,
+      "passed": true,
+      "checks": [
+        {
+          "test": "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission",
+          "ok": true,
+          "ms": 453
+        },
+        {
+          "test": "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit",
+          "ok": true,
+          "ms": 413
+        }
+      ]
+    },
+    {
+      "case": "C04",
+      "repetition": 3,
+      "passed": true,
+      "checks": [
+        {
+          "test": "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission",
+          "ok": true,
+          "ms": 446
+        },
+        {
+          "test": "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit",
+          "ok": true,
+          "ms": 473
+        }
+      ]
+    },
+    {
+      "case": "C04",
+      "repetition": 4,
+      "passed": true,
+      "checks": [
+        {
+          "test": "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission",
+          "ok": true,
+          "ms": 449
+        },
+        {
+          "test": "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit",
+          "ok": true,
+          "ms": 414
+        }
+      ]
+    },
+    {
+      "case": "C04",
+      "repetition": 5,
+      "passed": true,
+      "checks": [
+        {
+          "test": "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission",
+          "ok": true,
+          "ms": 426
+        },
+        {
+          "test": "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit",
+          "ok": true,
+          "ms": 459
+        }
+      ]
+    },
+    {
+      "case": "C05",
+      "repetition": 1,
+      "passed": true,
+      "checks": [
+        {
+          "test": "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings",
+          "ok": true,
+          "ms": 441
+        }
+      ]
+    },
+    {
+      "case": "C05",
+      "repetition": 2,
+      "passed": true,
+      "checks": [
+        {
+          "test": "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings",
+          "ok": true,
+          "ms": 426
+        }
+      ]
+    },
+    {
+      "case": "C05",
+      "repetition": 3,
+      "passed": true,
+      "checks": [
+        {
+          "test": "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings",
+          "ok": true,
+          "ms": 434
+        }
+      ]
+    },
+    {
+      "case": "C05",
+      "repetition": 4,
+      "passed": true,
+      "checks": [
+        {
+          "test": "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings",
+          "ok": true,
+          "ms": 418
+        }
+      ]
+    },
+    {
+      "case": "C05",
+      "repetition": 5,
+      "passed": true,
+      "checks": [
+        {
+          "test": "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings",
+          "ok": true,
+          "ms": 450
+        }
+      ]
+    },
+    {
+      "case": "C06",
+      "repetition": 1,
+      "passed": true,
+      "checks": [
+        {
+          "test": "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches",
+          "ok": true,
+          "ms": 26
+        }
+      ]
+    },
+    {
+      "case": "C06",
+      "repetition": 2,
+      "passed": true,
+      "checks": [
+        {
+          "test": "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches",
+          "ok": true,
+          "ms": 8
+        }
+      ]
+    },
+    {
+      "case": "C06",
+      "repetition": 3,
+      "passed": true,
+      "checks": [
+        {
+          "test": "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches",
+          "ok": true,
+          "ms": 11
+        }
+      ]
+    },
+    {
+      "case": "C06",
+      "repetition": 4,
+      "passed": true,
+      "checks": [
+        {
+          "test": "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches",
+          "ok": true,
+          "ms": 9
+        }
+      ]
+    },
+    {
+      "case": "C06",
+      "repetition": 5,
+      "passed": true,
+      "checks": [
+        {
+          "test": "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches",
+          "ok": true,
+          "ms": 10
+        }
+      ]
+    },
+    {
+      "case": "C07",
+      "repetition": 1,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+          "ok": true,
+          "ms": 13
+        },
+        {
+          "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+          "ok": true,
+          "ms": 15
+        }
+      ]
+    },
+    {
+      "case": "C07",
+      "repetition": 2,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+          "ok": true,
+          "ms": 6
+        },
+        {
+          "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+          "ok": true,
+          "ms": 11
+        }
+      ]
+    },
+    {
+      "case": "C07",
+      "repetition": 3,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+          "ok": true,
+          "ms": 10
+        },
+        {
+          "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+          "ok": true,
+          "ms": 9
+        }
+      ]
+    },
+    {
+      "case": "C07",
+      "repetition": 4,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+          "ok": true,
+          "ms": 6
+        },
+        {
+          "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+          "ok": true,
+          "ms": 8
+        }
+      ]
+    },
+    {
+      "case": "C07",
+      "repetition": 5,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+          "ok": true,
+          "ms": 7
+        },
+        {
+          "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+          "ok": true,
+          "ms": 8
+        }
+      ]
+    },
+    {
+      "case": "C08",
+      "repetition": 1,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+          "ok": true,
+          "ms": 1362
+        }
+      ]
+    },
+    {
+      "case": "C08",
+      "repetition": 2,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+          "ok": true,
+          "ms": 1335
+        }
+      ]
+    },
+    {
+      "case": "C08",
+      "repetition": 3,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+          "ok": true,
+          "ms": 1577
+        }
+      ]
+    },
+    {
+      "case": "C08",
+      "repetition": 4,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+          "ok": true,
+          "ms": 1586
+        }
+      ]
+    },
+    {
+      "case": "C08",
+      "repetition": 5,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+          "ok": true,
+          "ms": 1534
+        }
+      ]
+    },
+    {
+      "case": "C09",
+      "repetition": 1,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+          "ok": true,
+          "ms": 421
+        }
+      ]
+    },
+    {
+      "case": "C09",
+      "repetition": 2,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+          "ok": true,
+          "ms": 394
+        }
+      ]
+    },
+    {
+      "case": "C09",
+      "repetition": 3,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+          "ok": true,
+          "ms": 425
+        }
+      ]
+    },
+    {
+      "case": "C09",
+      "repetition": 4,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+          "ok": true,
+          "ms": 398
+        }
+      ]
+    },
+    {
+      "case": "C09",
+      "repetition": 5,
+      "passed": true,
+      "checks": [
+        {
+          "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+          "ok": true,
+          "ms": 424
+        }
+      ]
+    },
+    {
+      "case": "C10",
+      "repetition": 1,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+          "ok": true,
+          "ms": 2545
+        },
+        {
+          "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+          "ok": true,
+          "ms": 85
+        },
+        {
+          "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+          "ok": true,
+          "ms": 38
+        }
+      ]
+    },
+    {
+      "case": "C10",
+      "repetition": 2,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+          "ok": true,
+          "ms": 2631
+        },
+        {
+          "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+          "ok": true,
+          "ms": 55
+        },
+        {
+          "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+          "ok": true,
+          "ms": 45
+        }
+      ]
+    },
+    {
+      "case": "C10",
+      "repetition": 3,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+          "ok": true,
+          "ms": 2739
+        },
+        {
+          "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+          "ok": true,
+          "ms": 47
+        },
+        {
+          "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+          "ok": true,
+          "ms": 38
+        }
+      ]
+    },
+    {
+      "case": "C10",
+      "repetition": 4,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+          "ok": true,
+          "ms": 2601
+        },
+        {
+          "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+          "ok": true,
+          "ms": 61
+        },
+        {
+          "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+          "ok": true,
+          "ms": 64
+        }
+      ]
+    },
+    {
+      "case": "C10",
+      "repetition": 5,
+      "passed": true,
+      "checks": [
+        {
+          "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+          "ok": true,
+          "ms": 2492
+        },
+        {
+          "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+          "ok": true,
+          "ms": 55
+        },
+        {
+          "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+          "ok": true,
+          "ms": 42
+        }
+      ]
+    },
+    {
+      "case": "C11",
+      "repetition": 1,
+      "passed": true,
+      "checks": [
+        {
+          "test": "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay",
+          "ok": true,
+          "ms": 58
+        },
+        {
+          "test": "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof",
+          "ok": true,
+          "ms": 31
+        },
+        {
+          "test": "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch",
+          "ok": true,
+          "ms": 22
+        },
+        {
+          "test": "context_output::tui_steer_yields_the_running_command_without_restarting_it",
+          "ok": true,
+          "ms": 1722
+        }
+      ]
+    },
+    {
+      "case": "C11",
+      "repetition": 2,
+      "passed": true,
+      "checks": [
+        {
+          "test": "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay",
+          "ok": true,
+          "ms": 26
+        },
+        {
+          "test": "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof",
+          "ok": true,
+          "ms": 27
+        },
+        {
+          "test": "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch",
+          "ok": true,
+          "ms": 20
+        },
+        {
+          "test": "context_output::tui_steer_yields_the_running_command_without_restarting_it",
+          "ok": true,
+          "ms": 703
+        }
+      ]
+    },
+    {
+      "case": "C11",
+      "repetition": 3,
+      "passed": true,
+      "checks": [
+        {
+          "test": "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay",
+          "ok": true,
+          "ms": 26
+        },
+        {
+          "test": "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof",
+          "ok": true,
+          "ms": 29
+        },
+        {
+          "test": "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch",
+          "ok": true,
+          "ms": 22
+        },
+        {
+          "test": "context_output::tui_steer_yields_the_running_command_without_restarting_it",
+          "ok": true,
+          "ms": 782
+        }
+      ]
+    },
+    {
+      "case": "C11",
+      "repetition": 4,
+      "passed": true,
+      "checks": [
+        {
+          "test": "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay",
+          "ok": true,
+          "ms": 36
+        },
+        {
+          "test": "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof",
+          "ok": true,
+          "ms": 31
+        },
+        {
+          "test": "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch",
+          "ok": true,
+          "ms": 23
+        },
+        {
+          "test": "context_output::tui_steer_yields_the_running_command_without_restarting_it",
+          "ok": true,
+          "ms": 790
+        }
+      ]
+    },
+    {
+      "case": "C11",
+      "repetition": 5,
+      "passed": true,
+      "checks": [
+        {
+          "test": "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay",
+          "ok": true,
+          "ms": 27
+        },
+        {
+          "test": "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof",
+          "ok": true,
+          "ms": 35
+        },
+        {
+          "test": "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch",
+          "ok": true,
+          "ms": 29
+        },
+        {
+          "test": "context_output::tui_steer_yields_the_running_command_without_restarting_it",
+          "ok": true,
+          "ms": 744
+        }
+      ]
+    },
+    {
+      "case": "C12",
+      "repetition": 1,
+      "passed": true,
+      "checks": [
+        {
+          "test": "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart",
+          "ok": true,
+          "ms": 894
+        }
+      ]
+    },
+    {
+      "case": "C12",
+      "repetition": 2,
+      "passed": true,
+      "checks": [
+        {
+          "test": "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart",
+          "ok": true,
+          "ms": 828
+        }
+      ]
+    },
+    {
+      "case": "C12",
+      "repetition": 3,
+      "passed": true,
+      "checks": [
+        {
+          "test": "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart",
+          "ok": true,
+          "ms": 961
+        }
+      ]
+    },
+    {
+      "case": "C12",
+      "repetition": 4,
+      "passed": true,
+      "checks": [
+        {
+          "test": "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart",
+          "ok": true,
+          "ms": 1260
+        }
+      ]
+    },
+    {
+      "case": "C12",
+      "repetition": 5,
+      "passed": true,
+      "checks": [
+        {
+          "test": "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart",
+          "ok": true,
+          "ms": 1300
+        }
+      ]
+    }
+  ]
+}
