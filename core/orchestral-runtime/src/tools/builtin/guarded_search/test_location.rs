@@ -8,6 +8,8 @@ use serde::Serialize;
 pub(super) struct Location {
     pub(super) line_number: usize,
     name: String,
+    #[serde(skip)]
+    pub(super) extended: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -70,7 +72,10 @@ impl Language {
 
     fn find(self, prefix: &str, line_number: usize, line: &str) -> Option<Location> {
         let mut indentation = line.len() - line.trim_start().len();
-        let mut lines = prefix.lines().rev().take(32).enumerate();
+        // Longer tests can put the final assertion beyond the usual
+        // window. Never read beyond the original 4 KiB matcher buffer.
+        const PRIMARY: usize = 32;
+        let mut lines = prefix.lines().rev().take(2 * PRIMARY).enumerate();
         while let Some((distance, before)) = lines.next() {
             let body = before.trim_start();
             let depth = before.len() - body.len();
@@ -84,9 +89,13 @@ impl Language {
             }
             indentation = depth;
             let declaration = body.strip_prefix("async ").unwrap_or(body);
+            let mut extended = distance >= PRIMARY;
             let name = match self {
                 Self::Rust if declaration.starts_with("fn ") => {
-                    if !rust_test_attribute(lines.by_ref().map(|(_, line)| line)) {
+                    if !rust_test_attribute(lines.by_ref().map(|(offset, line)| {
+                        extended |= offset >= PRIMARY;
+                        line
+                    })) {
                         return None;
                     }
                     declaration.strip_prefix("fn ")?.split_once('(')?.0
@@ -110,6 +119,7 @@ impl Language {
             return Some(Location {
                 line_number: line_number.checked_sub(distance + 1)?,
                 name: name.to_owned(),
+                extended,
             });
         }
         None
@@ -168,6 +178,29 @@ mod tests {
             )
             .is_none());
         let long = "def test_long():\n".to_owned() + &"    x = 0\n".repeat(32);
-        assert!(Python.find(&long, 34, "    call()").is_none());
+        assert!(Python.find(&long, 34, "    call()").unwrap().extended);
+        let far = long + &"    x = 0\n".repeat(32);
+        assert!(Python.find(&far, 66, "    call()").is_none());
+    }
+
+    #[test]
+    fn long_tests_keep_attribute_and_helper_boundaries() {
+        for lines in [30, 31, 45, 62, 63] {
+            let prefix = format!(
+                "#[test]\nfn checks_body() {{\n{}",
+                "    prepare();\n".repeat(lines)
+            );
+            let found = Rust.find(&prefix, lines + 3, "    assert!(ok);");
+            if lines == 63 {
+                assert!(found.is_none());
+            } else {
+                let found = found.unwrap();
+                assert_eq!(found.extended, lines >= 31);
+                assert_eq!(found.line_number, 2);
+                assert_eq!(found.name, "checks_body");
+            }
+            let helper = format!("{prefix}}}\nfn helper() {{\n");
+            assert!(Rust.find(&helper, lines + 5, "    run();").is_none());
+        }
     }
 }

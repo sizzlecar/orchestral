@@ -844,8 +844,14 @@ fn scan_text(
 // Optional locations must never displace a match or its requested context.
 fn text_page_fits(page: &mut SearchPage<Value>, max_bytes: usize) -> bool {
     let mut remaining = MAX_TEST_LOCATIONS;
-    for hit in &mut page.matches {
-        if hit.get("nearby_test").is_some() {
+    let mut supplemental = Vec::new();
+    for (index, hit) in page.matches.iter_mut().enumerate() {
+        if let Some(location) = hit.as_object_mut().unwrap().remove("extended_test") {
+            if supplemental.len() < MAX_TEST_LOCATIONS / 2 {
+                hit["nearby_test"] = location;
+                supplemental.push(index);
+            }
+        } else if hit.get("nearby_test").is_some() {
             if remaining == 0 {
                 hit.as_object_mut().unwrap().remove("nearby_test");
             } else {
@@ -855,6 +861,18 @@ fn text_page_fits(page: &mut SearchPage<Value>, max_bytes: usize) -> bool {
     }
     if page_bytes(page) <= max_bytes {
         return true;
+    }
+    // Supplemental hints never take the place of short-range hints.
+    if !supplemental.is_empty() {
+        for index in supplemental {
+            page.matches[index]
+                .as_object_mut()
+                .unwrap()
+                .remove("nearby_test");
+        }
+        if page_bytes(page) <= max_bytes {
+            return true;
+        }
     }
     if remaining == MAX_TEST_LOCATIONS {
         return false;
@@ -928,7 +946,14 @@ impl<'a> TextMatchSink<'a> {
                 if let Some(test) = found.nearby_test {
                     if last_declaration != Some(test.line_number) {
                         last_declaration = Some(test.line_number);
-                        hit["nearby_test"] = json!(test);
+                        // The page builder admits supplemental locations only
+                        // after budgeting the original matches and hints.
+                        let key = if test.extended {
+                            "extended_test"
+                        } else {
+                            "nearby_test"
+                        };
+                        hit[key] = json!(test);
                     }
                 }
                 hit
@@ -1402,6 +1427,42 @@ mod tests {
         assert_eq!(page.matches, ["b/\"file\"", "c/file"]);
         assert_eq!(page.reasons, BTreeSet::from(["output_limit"]));
         assert!(page_bytes(&page) <= 512);
+    }
+
+    #[test]
+    fn extended_locations_never_displace_existing_hints_or_context() {
+        let location = json!({"name":"handles_empty_input","line_number":1});
+        let mut page = SearchPage {
+            matches: vec![json!({"preview":"x","nearby_test":location}); MAX_TEST_LOCATIONS],
+            reasons: BTreeSet::new(),
+            warnings: vec![],
+            stats: SearchStats::default(),
+        };
+        for _ in 0..MAX_TEST_LOCATIONS {
+            page.matches
+                .insert(0, json!({"preview":"y","context_after":["z"]}));
+        }
+        let expected = page.matches.clone();
+        let budget = page_bytes(&page);
+        for limit in [budget, usize::MAX] {
+            page.matches.clone_from(&expected);
+            for hit in &mut page.matches[..MAX_TEST_LOCATIONS] {
+                hit["extended_test"] = location.clone();
+            }
+            assert!(text_page_fits(&mut page, limit));
+            let added = if limit == budget {
+                0
+            } else {
+                MAX_TEST_LOCATIONS / 2
+            };
+            for hit in &mut page.matches[..added] {
+                assert_eq!(
+                    hit.as_object_mut().unwrap().remove("nearby_test"),
+                    Some(location.clone())
+                );
+            }
+            assert_eq!(page.matches, expected);
+        }
     }
 
     #[test]
