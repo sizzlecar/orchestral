@@ -1,0 +1,536 @@
+{
+  "scope": "DN2 development only. Full submitted overlays, cargo check --tests with six packages. Not task scores, unit test execution or timing evidence.",
+  "driver": "5cf29bee255979767a30b63409dab79cf144eb90b9b428fd4a54ac9d213ee0d1",
+  "plan": "9a77caa31216c0890fd6e4884856b00f2c68082116a39fee6de069f543870ce7",
+  "registration": "eb412dea9e56416f1b2e163c26a26c2e1ad59a7d1ed1bd54b494562acbb2666b",
+  "args": [
+    "cargo",
+    "check",
+    "--offline",
+    "--locked",
+    "--keep-going",
+    "--tests",
+    "--message-format=json",
+    "-p",
+    "orchestral-core",
+    "-p",
+    "orchestral-runtime",
+    "-p",
+    "orchestral-model-gemini",
+    "-p",
+    "orchestral-model-openai",
+    "-p",
+    "orchestral-cli",
+    "-p",
+    "orchestral-model-protocol-testkit"
+  ],
+  "seed": {
+    "status": 0,
+    "errors": [],
+    "packages": [
+      "orchestral-cli",
+      "orchestral-core",
+      "orchestral-model-gemini",
+      "orchestral-model-openai",
+      "orchestral-model-protocol-testkit",
+      "orchestral-runtime"
+    ],
+    "messages": "232dd46df319f764e8372e0f5d04d8f5dda8a9ca6c5dc4e2a98c49f2757a9e67",
+    "stderr": "b3414ef930617bbfc709377ea91dfffcc2694ebb25ac855b11325c29a74bdb2f"
+  },
+  "rows": [
+    {
+      "order": null,
+      "status": 0,
+      "errors": [],
+      "packages": [
+        "orchestral-cli",
+        "orchestral-core",
+        "orchestral-model-gemini",
+        "orchestral-model-openai",
+        "orchestral-model-protocol-testkit",
+        "orchestral-runtime"
+      ],
+      "messages": "0dbda029697884b3ff329ddbe04fc1b8012f8b6ba05fc2db85cb09d8e72e0cc6",
+      "stderr": "99d912378aaf73592f9c0a7573ee036159f2957f7909f113b3004f7648662844"
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "orch"
+      ],
+      "result": "1ab9037b66f3ca0b001379b5f694348fb842104400e1978810e8032625cc8e99",
+      "delta": "9797e8b15cf027e38a7f7bfddad3f81d49f55a981884bed9796eccc90e026c1b",
+      "files": 11,
+      "status": 101,
+      "errors": [
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+              28
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "plugins/orchestral-model-openai/src/lib.rs",
+              448
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "plugins/orchestral-model-openai/src/lib.rs",
+              448
+            ]
+          ],
+          "input_field": true
+        }
+      ],
+      "packages": [
+        "orchestral-core",
+        "orchestral-model-gemini",
+        "orchestral-model-protocol-testkit",
+        "orchestral-runtime"
+      ],
+      "messages": "5f85f0b2b3464ee616a2f8bc99b895450aa2e02cc40a5e6a7676fadec77f8948",
+      "stderr": "1786bc8915709cefd274a3e1d15c7375982f970ab3c145da88db783aa96f9e48"
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "opencode"
+      ],
+      "result": "9e347ff33fcd9d7b7fbd0a31fc91cb167741c8106ba4b457c816568213d99c96",
+      "delta": "81ac4f468a9b779eb781da770c9f8463e3c8585798e7977e705a026758f6289a",
+      "files": 9,
+      "status": 0,
+      "errors": [],
+      "packages": [
+        "orchestral-cli",
+        "orchestral-core",
+        "orchestral-model-gemini",
+        "orchestral-model-openai",
+        "orchestral-model-protocol-testkit",
+        "orchestral-runtime"
+      ],
+      "messages": "9d14dcbe921897c57c070491d4ccf69ed03be4af82f870791eae0ed36e5f0a06",
+      "stderr": "0f8e326a8e960261f1670793a5ab092181d96fcc993ba5eb0f40d1141813e54f"
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "baseline"
+      ],
+      "result": "d8df7f2e6a42483d13ff2fc8344dea2cd404c1a4e4c0c4c053408d1a74fe7292",
+      "delta": "0e24e96a315c8c7e48b08d14d39ca05253b37afcd2dc79c66a737b2f08d956a6",
+      "files": 2,
+      "status": 0,
+      "errors": [],
+      "packages": [
+        "orchestral-cli",
+        "orchestral-core",
+        "orchestral-model-gemini",
+        "orchestral-model-openai",
+        "orchestral-model-protocol-testkit",
+        "orchestral-runtime"
+      ],
+      "messages": "ca4587f8dd20fa0a42bc3653d01426a5f8f3e88a4b86f9489225beee5c435e87",
+      "stderr": "fd18cb2aa162b12be16bce8287967f3239866df625968e886437dd5a31e65455"
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "pi"
+      ],
+      "result": "910c235a24981015575350faf76cd0b8edaeec40c824643a76d257fd97cd8751",
+      "delta": "2b28e9462bdf0a69c69beaf45849d0f4435191098a5bb0920e7c131aa836b55a",
+      "files": 2,
+      "status": 0,
+      "errors": [],
+      "packages": [
+        "orchestral-cli",
+        "orchestral-core",
+        "orchestral-model-gemini",
+        "orchestral-model-openai",
+        "orchestral-model-protocol-testkit",
+        "orchestral-runtime"
+      ],
+      "messages": "a977464b86db6962f6766d32ca9cb947d0aa414ed3c0cf1fb1b46f3a24d40110",
+      "stderr": "758952b2c6eb30f94b6386be03b86a2972c396e6b50199f3265089fd4faea8a1"
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "opencode"
+      ],
+      "result": "34c663b4ba6be3ab6698153437d1de37e7360b4147ea2fab6eb68c1d6663cc0a",
+      "delta": "2e28b3406bfe5ab6cd59b9141c1e5ccfc80fc04f552224e219cc8f8259d8d300",
+      "files": 7,
+      "status": 101,
+      "errors": [
+        {
+          "code": "E0369",
+          "sites": [
+            [
+              "plugins/orchestral-model-gemini/src/metadata/tests.rs",
+              155
+            ]
+          ],
+          "input_field": false
+        },
+        {
+          "code": "E0308",
+          "sites": [
+            [
+              "plugins/orchestral-model-gemini/src/metadata/tests.rs",
+              156
+            ]
+          ],
+          "input_field": false
+        },
+        {
+          "code": "E0308",
+          "sites": [
+            [
+              "plugins/orchestral-model-gemini/src/metadata/tests.rs",
+              165
+            ]
+          ],
+          "input_field": false
+        }
+      ],
+      "packages": [
+        "orchestral-cli",
+        "orchestral-core",
+        "orchestral-model-gemini",
+        "orchestral-model-openai",
+        "orchestral-model-protocol-testkit",
+        "orchestral-runtime"
+      ],
+      "messages": "b6896d63c304301c66171744198ca31a982fc5ac78044cf9692014a321f0518c",
+      "stderr": "6e7f245faed1ee76ed32eaaa92e8d03b6d1936be23bb2390500ca779a0db868c"
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "baseline"
+      ],
+      "result": "76290434f46d194869c8452a259d0452e5c95e1b6aac13ab9112c4563c898901",
+      "delta": "ddad62a9e6df309732f354df2fd342204278b3d259b18fa1b6e15ab23ad732b8",
+      "files": 2,
+      "status": 0,
+      "errors": [],
+      "packages": [
+        "orchestral-cli",
+        "orchestral-core",
+        "orchestral-model-gemini",
+        "orchestral-model-openai",
+        "orchestral-model-protocol-testkit",
+        "orchestral-runtime"
+      ],
+      "messages": "59e0806ac2652b1934324f984b343fd831b12ce5c7af44b4068578540b76c8d3",
+      "stderr": "2283f1a32cea97973a2e2a2e7f2662ced7e28f74d4c0acf73373e15bb2a068b9"
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "pi"
+      ],
+      "result": "003b8806d9eeebd4e6609b3ea8fc80f97796a43854289e143e17b0876673b09d",
+      "delta": "541c3ee995cb333e1771e878ed42c64deaba6f9b6d385fa3c80086c6180dd200",
+      "files": 3,
+      "status": 0,
+      "errors": [],
+      "packages": [
+        "orchestral-cli",
+        "orchestral-core",
+        "orchestral-model-gemini",
+        "orchestral-model-openai",
+        "orchestral-model-protocol-testkit",
+        "orchestral-runtime"
+      ],
+      "messages": "de7ab60b096be43ad96a578bd757440a2c16a7c7e96c176ea90547d2c205a7cf",
+      "stderr": "b01801c83a964eae3ac79f00d0cbaf6f27dffe2431b30bcf7a954e656779d32a"
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "orch"
+      ],
+      "result": "ef25a2cbddd3b4b19198f8dded19f4942764d54c699efd462a440123e1cfbf4c",
+      "delta": "5de71e483cc77fcee81d2a0cfd75f47328bdac4e51cec8291450ee7517623213",
+      "files": 6,
+      "status": 101,
+      "errors": [
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+              28
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "plugins/orchestral-model-openai/src/lib.rs",
+              448
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "testing/orchestral-model-protocol-testkit/src/fake.rs",
+              47
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "testing/orchestral-model-protocol-testkit/src/fake.rs",
+              47
+            ]
+          ],
+          "input_field": true
+        }
+      ],
+      "packages": [
+        "orchestral-core",
+        "orchestral-runtime"
+      ],
+      "messages": "00a84074b3c8f5d817fdb0c45aac335bb2f4d3a0c3ac9adc39ea484e0cb3c7d6",
+      "stderr": "bd3455c886dd57d5617fa983cdf26fe6bdfc058e6a3a49c189f4aa24cbb03cd3"
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "baseline"
+      ],
+      "result": "3a79edad5adcb659f4d3a887d370b82497e7ce3f81b271f7589bdc3d3cdfb198",
+      "delta": "ac7dd6ea966fd12e9883c17b901f1e43d1128a818972e9ce531f5724ccf71d86",
+      "files": 8,
+      "status": 101,
+      "errors": [
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+              28
+            ]
+          ],
+          "input_field": true
+        }
+      ],
+      "packages": [
+        "orchestral-cli",
+        "orchestral-core",
+        "orchestral-model-gemini",
+        "orchestral-model-openai",
+        "orchestral-model-protocol-testkit",
+        "orchestral-runtime"
+      ],
+      "messages": "40752af167a38f2f7629655cf5abf1b769e0e91c27c43a67d5de1af5cceb8104",
+      "stderr": "0ea5d050498c6611c729e3592592e09f36edfcd465348eebc21db589501106dc"
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "pi"
+      ],
+      "result": "a1769213a943abf5a0b3ab1c68247268f5ea2b323ccfe82b170338a0b0bf9c29",
+      "delta": "0d3599fe0d7cf72bb7e6e47733180d36c665d84f96b324865bdc02a1da766a51",
+      "files": 2,
+      "status": 0,
+      "errors": [],
+      "packages": [
+        "orchestral-cli",
+        "orchestral-core",
+        "orchestral-model-gemini",
+        "orchestral-model-openai",
+        "orchestral-model-protocol-testkit",
+        "orchestral-runtime"
+      ],
+      "messages": "e6943e26b81d28f6c4e9c410125c27d4edd9e569a189825b893097d74771c1dc",
+      "stderr": "f7f1c17c55bacc46f51f10771c18ba70879d822f0325f0ad637b91beb65ff19b"
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "orch"
+      ],
+      "result": "d4c32733f8e69e15cd701f849decf717535730bd69b7bdb3edc40b2ce42ce132",
+      "delta": "663b2f03032e216fc4c729b1ed867aa2d93fce136a09bc7acd6ba018be91e36f",
+      "files": 7,
+      "status": 101,
+      "errors": [
+        {
+          "code": "E0594",
+          "sites": [
+            [
+              "core/orchestral-runtime/src/generic_agent/tests.rs",
+              337
+            ]
+          ],
+          "input_field": false
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "core/orchestral-runtime/src/generic_agent/tests.rs",
+              481
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "core/orchestral-runtime/src/generic_agent/tests.rs",
+              743
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "core/orchestral-runtime/src/generic_agent/tests.rs",
+              805
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+              28
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "plugins/orchestral-model-openai/src/lib.rs",
+              448
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "plugins/orchestral-model-openai/src/lib.rs",
+              448
+            ]
+          ],
+          "input_field": true
+        }
+      ],
+      "packages": [
+        "orchestral-core",
+        "orchestral-model-gemini",
+        "orchestral-model-protocol-testkit",
+        "orchestral-runtime"
+      ],
+      "messages": "2c377ac721c5b928ac7d92ab39205281e224b9fa850be6fd8a3a7bbd3616d778",
+      "stderr": "6950bc0c202e5deb0015dd8e1672ade032d513802f9b66bb080fe51e92a3c975"
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "opencode"
+      ],
+      "result": "5f064f1782d668c7defe33c228631bbb4271484580b3e4056399b99a14c76a88",
+      "delta": "a9c92f8036afbec3c4abc2859a202f52d55d2e7d6690970cb84e389d61284801",
+      "files": 5,
+      "status": 101,
+      "errors": [
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+              28
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "plugins/orchestral-model-openai/src/lib.rs",
+              448
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "testing/orchestral-model-protocol-testkit/src/fake.rs",
+              47
+            ]
+          ],
+          "input_field": true
+        },
+        {
+          "code": "E0063",
+          "sites": [
+            [
+              "testing/orchestral-model-protocol-testkit/src/fake.rs",
+              47
+            ]
+          ],
+          "input_field": true
+        }
+      ],
+      "packages": [
+        "orchestral-core",
+        "orchestral-runtime"
+      ],
+      "messages": "66d92c8c1321ce788e17cc03c8fb42daa90fb4994ae3d51405f893a52d8f1e92",
+      "stderr": "bd3455c886dd57d5617fa983cdf26fe6bdfc058e6a3a49c189f4aa24cbb03cd3"
+    }
+  ]
+}

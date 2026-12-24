@@ -1,0 +1,602 @@
+{
+  "scope": "Public DN2 diagnostic. Pre-edit failures in complete direct Cargo test observations before the first successful dedicated edit outside a separate test module. Search hits require an unchanged source path, original line number and full text in native observations, without artifact expansion. Shell and inline edits need review. No causal or task score claim.",
+  "driver": "4a18768a1234dc0b119854e158fda9faf0b057a99100c7274349b8b8ad65fdc0",
+  "build": "be99bbdb680f8738086abcc4bcb6089ec598fef717be517498a3948e03e3d530",
+  "rows": [
+    {
+      "order": [
+        "DN2",
+        1,
+        "orch"
+      ],
+      "input_field": true,
+      "compiled": false,
+      "missing_field": true,
+      "changed_packages": 5,
+      "unique_missing_field_sites": [
+        {
+          "path": "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+          "line": 28,
+          "modified_file": false,
+          "search_hits": [
+            6
+          ]
+        },
+        {
+          "path": "plugins/orchestral-model-openai/src/lib.rs",
+          "line": 448,
+          "modified_file": false,
+          "search_hits": [
+            6
+          ]
+        }
+      ],
+      "initial_request": {
+        "model": "gpt-6-luna",
+        "prompt_sha256": "3244365b9f3299a9e6de2391152d2f3a6c9def6d2a095eaa3eb4c0f1c040f528",
+        "input_tokens": 3634,
+        "tool_bytes": 8653,
+        "calls": [
+          "file_search",
+          "text_search",
+          "file_search"
+        ]
+      },
+      "first_edit": 12,
+      "first_field_addition": 12,
+      "failed_edit_requests": [
+        17,
+        24
+      ],
+      "first_direct_test": 13,
+      "first_missing_field_error": 13,
+      "native_missing_field_observations": [
+        [
+          13,
+          "testing/orchestral-model-protocol-testkit/src/fake.rs",
+          47
+        ],
+        [
+          29,
+          "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+          28
+        ],
+        [
+          29,
+          "plugins/orchestral-model-openai/src/lib.rs",
+          448
+        ]
+      ],
+      "meter": "32de6fc2db7cea858da67b23fb963031d6bbea60a8c3ea6c0857548ddd503d1c",
+      "requests": 32,
+      "status": "pending_review",
+      "observed_named_failure": false,
+      "observed_retained_failure": false,
+      "observed_missing_input_field": true
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "opencode"
+      ],
+      "input_field": true,
+      "compiled": true,
+      "missing_field": false,
+      "changed_packages": 5,
+      "unique_missing_field_sites": [],
+      "initial_request": {
+        "model": "gpt-6-luna",
+        "prompt_sha256": "3244365b9f3299a9e6de2391152d2f3a6c9def6d2a095eaa3eb4c0f1c040f528",
+        "input_tokens": 4088,
+        "tool_bytes": 13836,
+        "calls": [
+          "todowrite"
+        ]
+      },
+      "first_edit": 11,
+      "first_field_addition": 11,
+      "failed_edit_requests": [
+        31
+      ],
+      "first_direct_test": 13,
+      "first_missing_field_error": 13,
+      "native_missing_field_observations": [
+        [
+          13,
+          "testing/orchestral-model-protocol-testkit/src/fake.rs",
+          47
+        ],
+        [
+          23,
+          "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+          28
+        ]
+      ],
+      "meter": "b3b75a48e311accc42ced0c9e799ec958a6ba06d1324bd49944ce1d2bc441f76",
+      "requests": 31,
+      "status": "agent_error",
+      "observed_named_failure": false,
+      "observed_retained_failure": false,
+      "observed_missing_input_field": true
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "baseline"
+      ],
+      "input_field": false,
+      "compiled": true,
+      "missing_field": false,
+      "changed_packages": 1,
+      "unique_missing_field_sites": [],
+      "initial_request": {
+        "model": "gpt-6-luna",
+        "prompt_sha256": "3244365b9f3299a9e6de2391152d2f3a6c9def6d2a095eaa3eb4c0f1c040f528",
+        "input_tokens": 3634,
+        "tool_bytes": 8653,
+        "calls": [
+          "exec_command",
+          "text_search",
+          "file_search"
+        ]
+      },
+      "first_edit": 11,
+      "first_field_addition": null,
+      "failed_edit_requests": [],
+      "first_direct_test": 6,
+      "first_missing_field_error": null,
+      "native_missing_field_observations": [],
+      "meter": "355dcb7c1a73cce143fb60c39419478413c8626842d08e93ffb99e5c51af04a4",
+      "requests": 21,
+      "status": "pending_review",
+      "observed_named_failure": true,
+      "observed_retained_failure": true,
+      "observed_missing_input_field": false
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "pi"
+      ],
+      "input_field": false,
+      "compiled": true,
+      "missing_field": false,
+      "changed_packages": 1,
+      "unique_missing_field_sites": [],
+      "initial_request": {
+        "model": "gpt-6-luna",
+        "prompt_sha256": "3244365b9f3299a9e6de2391152d2f3a6c9def6d2a095eaa3eb4c0f1c040f528",
+        "input_tokens": 2819,
+        "tool_bytes": 2900,
+        "calls": [
+          "bash"
+        ]
+      },
+      "first_edit": 11,
+      "first_field_addition": null,
+      "failed_edit_requests": [],
+      "first_direct_test": 9,
+      "first_missing_field_error": null,
+      "native_missing_field_observations": [],
+      "meter": "cfd071215129633dadd5ab8dd961804676cf506231a16d3e9f739403a6e421d1",
+      "requests": 20,
+      "status": "pending_review",
+      "observed_named_failure": true,
+      "observed_retained_failure": false,
+      "observed_missing_input_field": false
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "opencode"
+      ],
+      "input_field": false,
+      "compiled": false,
+      "missing_field": false,
+      "changed_packages": 2,
+      "unique_missing_field_sites": [],
+      "initial_request": {
+        "model": "gpt-6-luna",
+        "prompt_sha256": "3244365b9f3299a9e6de2391152d2f3a6c9def6d2a095eaa3eb4c0f1c040f528",
+        "input_tokens": 4092,
+        "tool_bytes": 13836,
+        "calls": [
+          "todowrite"
+        ]
+      },
+      "first_edit": 23,
+      "first_field_addition": null,
+      "failed_edit_requests": [
+        22,
+        30
+      ],
+      "first_direct_test": 15,
+      "first_missing_field_error": null,
+      "native_missing_field_observations": [],
+      "meter": "bbbc827e8e25d3acfd68734c95aab52d15bac60ddf0a4b8164894453676e2fca",
+      "requests": 32,
+      "status": "pending_review",
+      "observed_named_failure": true,
+      "observed_retained_failure": true,
+      "observed_missing_input_field": false
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "baseline"
+      ],
+      "input_field": false,
+      "compiled": true,
+      "missing_field": false,
+      "changed_packages": 1,
+      "unique_missing_field_sites": [],
+      "initial_request": {
+        "model": "gpt-6-luna",
+        "prompt_sha256": "3244365b9f3299a9e6de2391152d2f3a6c9def6d2a095eaa3eb4c0f1c040f528",
+        "input_tokens": 3634,
+        "tool_bytes": 8653,
+        "calls": [
+          "exec_command"
+        ]
+      },
+      "first_edit": 15,
+      "first_field_addition": null,
+      "failed_edit_requests": [],
+      "first_direct_test": 14,
+      "first_missing_field_error": null,
+      "native_missing_field_observations": [],
+      "meter": "79dc131d3da333978a38d580d43d4cdbb522b6331321148a7e7e65e1c3641b3b",
+      "requests": 20,
+      "status": "pending_review",
+      "observed_named_failure": true,
+      "observed_retained_failure": true,
+      "observed_missing_input_field": false
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "pi"
+      ],
+      "input_field": false,
+      "compiled": true,
+      "missing_field": false,
+      "changed_packages": 1,
+      "unique_missing_field_sites": [],
+      "initial_request": {
+        "model": "gpt-6-luna",
+        "prompt_sha256": "3244365b9f3299a9e6de2391152d2f3a6c9def6d2a095eaa3eb4c0f1c040f528",
+        "input_tokens": 2819,
+        "tool_bytes": 2900,
+        "calls": [
+          "bash"
+        ]
+      },
+      "first_edit": 11,
+      "first_field_addition": null,
+      "failed_edit_requests": [
+        14
+      ],
+      "first_direct_test": 17,
+      "first_missing_field_error": null,
+      "native_missing_field_observations": [],
+      "meter": "77f9018ccbcd67acd4736e8220d289f78ae7c3c2b38e1754de07208b739fdcd2",
+      "requests": 22,
+      "status": "pending_review",
+      "observed_named_failure": false,
+      "observed_retained_failure": false,
+      "observed_missing_input_field": false
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "orch"
+      ],
+      "input_field": true,
+      "compiled": false,
+      "missing_field": true,
+      "changed_packages": 3,
+      "unique_missing_field_sites": [
+        {
+          "path": "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+          "line": 28,
+          "modified_file": false,
+          "search_hits": [
+            7
+          ]
+        },
+        {
+          "path": "plugins/orchestral-model-openai/src/lib.rs",
+          "line": 448,
+          "modified_file": false,
+          "search_hits": [
+            7
+          ]
+        },
+        {
+          "path": "testing/orchestral-model-protocol-testkit/src/fake.rs",
+          "line": 47,
+          "modified_file": false,
+          "search_hits": [
+            7
+          ]
+        }
+      ],
+      "initial_request": {
+        "model": "gpt-6-luna",
+        "prompt_sha256": "3244365b9f3299a9e6de2391152d2f3a6c9def6d2a095eaa3eb4c0f1c040f528",
+        "input_tokens": 3638,
+        "tool_bytes": 8653,
+        "calls": [
+          "file_search",
+          "text_search"
+        ]
+      },
+      "first_edit": 10,
+      "first_field_addition": 10,
+      "failed_edit_requests": [
+        11,
+        12,
+        14,
+        19,
+        22,
+        24
+      ],
+      "first_direct_test": 28,
+      "first_missing_field_error": 28,
+      "native_missing_field_observations": [
+        [
+          28,
+          "testing/orchestral-model-protocol-testkit/src/fake.rs",
+          47
+        ]
+      ],
+      "meter": "dd3ef4e3365d9f718ff54b7f7dd143af2b255eb59ee7459ac08d9d556d852e60",
+      "requests": 32,
+      "status": "pending_review",
+      "observed_named_failure": false,
+      "observed_retained_failure": false,
+      "observed_missing_input_field": true
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "baseline"
+      ],
+      "input_field": true,
+      "compiled": false,
+      "missing_field": true,
+      "changed_packages": 5,
+      "unique_missing_field_sites": [
+        {
+          "path": "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+          "line": 28,
+          "modified_file": false,
+          "search_hits": [
+            7
+          ]
+        }
+      ],
+      "initial_request": {
+        "model": "gpt-6-luna",
+        "prompt_sha256": "3244365b9f3299a9e6de2391152d2f3a6c9def6d2a095eaa3eb4c0f1c040f528",
+        "input_tokens": 3634,
+        "tool_bytes": 8653,
+        "calls": [
+          "exec_command",
+          "exec_command",
+          "exec_command"
+        ]
+      },
+      "first_edit": 8,
+      "first_field_addition": 9,
+      "failed_edit_requests": [
+        15,
+        17,
+        28
+      ],
+      "first_direct_test": null,
+      "first_missing_field_error": null,
+      "native_missing_field_observations": [],
+      "meter": "4c3580ee956be5757f6d1e95bd92189d8badc39e96cd36d8f583ea84a46072b7",
+      "requests": 32,
+      "status": "pending_review",
+      "observed_named_failure": false,
+      "observed_retained_failure": false,
+      "observed_missing_input_field": false
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "pi"
+      ],
+      "input_field": false,
+      "compiled": true,
+      "missing_field": false,
+      "changed_packages": 1,
+      "unique_missing_field_sites": [],
+      "initial_request": {
+        "model": "gpt-6-luna",
+        "prompt_sha256": "3244365b9f3299a9e6de2391152d2f3a6c9def6d2a095eaa3eb4c0f1c040f528",
+        "input_tokens": 2819,
+        "tool_bytes": 2900,
+        "calls": [
+          "bash",
+          "bash"
+        ]
+      },
+      "first_edit": 14,
+      "first_field_addition": null,
+      "failed_edit_requests": [],
+      "first_direct_test": 12,
+      "first_missing_field_error": null,
+      "native_missing_field_observations": [],
+      "meter": "938f858846169483c9a9dee81a2778f711df3974bd133d9c30fb06bf43343897",
+      "requests": 17,
+      "status": "pending_review",
+      "observed_named_failure": true,
+      "observed_retained_failure": false,
+      "observed_missing_input_field": false
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "orch"
+      ],
+      "input_field": true,
+      "compiled": false,
+      "missing_field": true,
+      "changed_packages": 4,
+      "unique_missing_field_sites": [
+        {
+          "path": "core/orchestral-runtime/src/generic_agent/tests.rs",
+          "line": 481,
+          "modified_file": true
+        },
+        {
+          "path": "core/orchestral-runtime/src/generic_agent/tests.rs",
+          "line": 743,
+          "modified_file": true
+        },
+        {
+          "path": "core/orchestral-runtime/src/generic_agent/tests.rs",
+          "line": 805,
+          "modified_file": true
+        },
+        {
+          "path": "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+          "line": 28,
+          "modified_file": false,
+          "search_hits": [
+            14
+          ]
+        },
+        {
+          "path": "plugins/orchestral-model-openai/src/lib.rs",
+          "line": 448,
+          "modified_file": false,
+          "search_hits": [
+            14
+          ]
+        }
+      ],
+      "initial_request": {
+        "model": "gpt-6-luna",
+        "prompt_sha256": "3244365b9f3299a9e6de2391152d2f3a6c9def6d2a095eaa3eb4c0f1c040f528",
+        "input_tokens": 3630,
+        "tool_bytes": 8653,
+        "calls": [
+          "file_search",
+          "text_search"
+        ]
+      },
+      "first_edit": 20,
+      "first_field_addition": 20,
+      "failed_edit_requests": [
+        24
+      ],
+      "first_direct_test": 30,
+      "first_missing_field_error": 27,
+      "native_missing_field_observations": [
+        [
+          27,
+          "testing/orchestral-model-protocol-testkit/src/fake.rs",
+          47
+        ],
+        [
+          31,
+          "core/orchestral-runtime/src/generic_agent/tests.rs",
+          481
+        ],
+        [
+          31,
+          "core/orchestral-runtime/src/generic_agent/tests.rs",
+          743
+        ],
+        [
+          31,
+          "core/orchestral-runtime/src/generic_agent/tests.rs",
+          805
+        ],
+        [
+          31,
+          "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+          28
+        ]
+      ],
+      "meter": "48fa2457ac3c6e160a8126b12a874dd7cbacb59578e516751830407e80bbf931",
+      "requests": 32,
+      "status": "pending_review",
+      "observed_named_failure": false,
+      "observed_retained_failure": false,
+      "observed_missing_input_field": true
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "opencode"
+      ],
+      "input_field": true,
+      "compiled": false,
+      "missing_field": true,
+      "changed_packages": 3,
+      "unique_missing_field_sites": [
+        {
+          "path": "core/orchestral-runtime/src/session_context/model_assisted/tests.rs",
+          "line": 28,
+          "modified_file": false,
+          "search_hits": [
+            17
+          ]
+        },
+        {
+          "path": "plugins/orchestral-model-openai/src/lib.rs",
+          "line": 448,
+          "modified_file": false,
+          "search_hits": [
+            17
+          ]
+        },
+        {
+          "path": "testing/orchestral-model-protocol-testkit/src/fake.rs",
+          "line": 47,
+          "modified_file": false,
+          "search_hits": [
+            17
+          ]
+        }
+      ],
+      "initial_request": {
+        "model": "gpt-6-luna",
+        "prompt_sha256": "3244365b9f3299a9e6de2391152d2f3a6c9def6d2a095eaa3eb4c0f1c040f528",
+        "input_tokens": 4089,
+        "tool_bytes": 13836,
+        "calls": [
+          "todowrite"
+        ]
+      },
+      "first_edit": 20,
+      "first_field_addition": 20,
+      "failed_edit_requests": [],
+      "first_direct_test": null,
+      "first_missing_field_error": null,
+      "native_missing_field_observations": [],
+      "meter": "62dbecabf301d1015a124d41aa429cf187019dbbe61e20262bdd22ddc7a5f55f",
+      "requests": 32,
+      "status": "pending_review",
+      "observed_named_failure": false,
+      "observed_retained_failure": false,
+      "observed_missing_input_field": false
+    }
+  ]
+}
