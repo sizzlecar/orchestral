@@ -15,7 +15,7 @@ from score import calls_in_order, check_turn, quantile, turn_delivered
 from workspace_trace import events
 
 
-def intervals(rounds):
+def intervals(rounds, *, union=False):
     """Charge a gap once to the preceding batch, even with several commands."""
     counts = Counter()
     previous = None
@@ -25,11 +25,20 @@ def intervals(rounds):
         if not 0 <= start <= end:
             raise ValueError("invalid request time")
         if previous:
-            prior, last = previous
+            prior, prior_start, last = previous
+            if start < prior_start:
+                raise ValueError("out-of-order request starts")
             if start < last:
-                raise ValueError("overlapping requests")
-            counts[prior + "_ns"] += start - last
-        counts["meter_ns"] += end - start
+                if not union:
+                    raise ValueError("overlapping requests")
+                # Streaming clients may continue before the meter drains EOF.
+                # Count every request and charge, but only new wall time.
+                counts["overlapping_requests"] += 1
+                counts["overlap_ns"] += min(end, last) - start
+            else:
+                counts[prior + "_ns"] += start - last
+        covered = previous[2] if previous else start
+        counts["meter_ns"] += max(0, end - max(covered, start))
         counts["requests"] += 1
         counts["usd"] += row["estimated_usd"]
         commands = [
@@ -44,11 +53,11 @@ def intervals(rounds):
         else:
             kind = "other"
         counts[kind + "_requests"] += 1
-        previous = kind, end
+        previous = kind, start, max(covered, end)
     return counts
 
 
-def inspect(root, count):
+def inspect(root, count, *, union=False):
     registration = ROOT / "reports/2026-12-24-foreground-coding-registered.json"
     plan = read(registration)
     arms = list(plan["clients"])
@@ -106,7 +115,7 @@ def inspect(root, count):
             if not key or key in ids:
                 raise ValueError("missing or duplicate response")
             ids.add(key)
-        metrics = intervals(rounds)
+        metrics = intervals(rounds, union=union)
         turn = result["turns"][0]
         metrics["elapsed_ms"] = turn["elapsed_ms"]
         metrics["delivered"] = turn_delivered(
@@ -142,6 +151,9 @@ def inspect(root, count):
             totals[arm].update(obs)
         totals[arm]["p50_ms"] = quantile([m["elapsed_ms"] for m in series], 0.5)
     return {
+        "time_accounting": "meter interval union, report overlaps separately"
+        if union
+        else "strict non-overlap",
         "scope": "Development prefix only, before ledger reconciliation and content review. Test gaps include all work in a batch containing cargo test. Later polls are separate. No causal or release verdict.",
         "registration": sha(registration),
         "driver": sha(Path(__file__)),
@@ -155,7 +167,10 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("count", type=int)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--union", action="store_true", help="diagnose overlapping meter intervals"
+    )
     args = parser.parse_args()
     if args.output.exists():
         parser.error("require a fresh output")
-    save(args.output, inspect(args.root, args.count))
+    save(args.output, inspect(args.root, args.count, union=args.union))

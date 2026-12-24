@@ -41,3 +41,22 @@ class ForegroundIntervalsTest(unittest.TestCase):
         for rows in ([batch(2, 1)], [batch(1, 5), batch(4, 8)]):
             with self.assertRaises(ValueError):
                 intervals(rows)
+
+    def test_union_diagnostic_preserves_charges_and_reports_all_overlap(self):
+        rows = [
+            batch(1, 10),
+            batch(3, 5),
+            batch(6, 13, "cargo test -p one"),
+            batch(15, 19),
+        ]
+        result = intervals(rows, union=True)
+        self.assertEqual(result["meter_ns"], 16)
+        self.assertEqual(result["overlap_ns"], 6)
+        self.assertEqual(result["overlapping_requests"], 2)
+        self.assertEqual(result["test_ns"], 2)
+        self.assertEqual(result["other_ns"], 0)
+        self.assertEqual(result["requests"], 4)
+        self.assertEqual(result["usd"], 0.5)
+        for invalid in ([batch(2, 1)], [batch(3, 5), batch(2, 4)]):
+            with self.assertRaises(ValueError):
+                intervals(invalid, union=True)
