@@ -148,11 +148,16 @@ def review(root, ledger, registration, output, *, nested_supplement=None):
     if nested_supplement is None:
         report = collect(root, ledger)
     else:
-        from nested_disconnect import reconcile
+        if plan["panel"] == "reproduction":
+            from reproduction_disconnect import reconcile
+        elif plan["panel"] == "nested":
+            from nested_disconnect import reconcile
+        else:
+            raise ValueError("no registered incident for this panel")
 
         report, _ = reconcile(root, ledger)
         if report != read(nested_supplement):
-            raise ValueError("changed nested incident evidence")
+            raise ValueError("changed incident evidence")
     if report["missing"] or report["recorded"] != 80:
         raise ValueError("incomplete study")
     output.mkdir()
@@ -221,8 +226,9 @@ if __name__ == "__main__":
         cli.add_argument(key, type=Path)
     cli.add_argument(
         "--nested-supplement",
+        "--supplement",
         type=Path,
-        help="Verify the pinned #73 incident for development behavior checks only.",
+        help="Verify the pinned incident for development behavior checks only.",
     )
     args = cli.parse_args()
     review(**vars(args))

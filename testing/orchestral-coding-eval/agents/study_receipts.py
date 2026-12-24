@@ -79,7 +79,7 @@ def design(root):
     return meta
 
 
-def collect(root, ledger_path):
+def observations(root, *, allow_transport_gaps=False):
     meta = design(root)
     model = meta["model"]
     cases = study.PANELS[meta["panel"]]
@@ -150,7 +150,14 @@ def collect(root, ledger_path):
         sessions.add(native)
         usage = tally(meter, len(turns), model, seen)
         versions.update(usage["versions"])
-        if usage != result["usage"] or usage["issues"] or len(versions) != 1:
+        disconnected = allow_transport_gaps and usage["issues"] == [
+            "missing request identity"
+        ]
+        if (
+            usage != result["usage"]
+            or (usage["issues"] and not disconnected)
+            or len(versions) != 1
+        ):
             raise ValueError("unreconciled model evidence")
         ok = delivered(path, task, result)
         if ok != result["delivered"]:
@@ -160,7 +167,9 @@ def collect(root, ledger_path):
             log = read_lines(meter / f"turn-{i}.jsonl")
             forwarded = [r for r in log if "reserved_usd" in r]
             if len(forwarded) > 32 or any(
-                r["usage"]["output_tokens"] > 4096 or r["requested_model"] != model
+                r["requested_model"] != model
+                or (not disconnected or "usage" in r)
+                and r["usage"]["output_tokens"] > 4096
                 for r in forwarded
             ):
                 raise ValueError("request outside the registered budget")
@@ -208,6 +217,13 @@ def collect(root, ledger_path):
                 "result_digest": sha(result_file),
             }
         )
+    return meta, rows, requests, missing, seen, versions
+
+
+def collect(root, ledger_path):
+    meta, rows, requests, missing, _, _ = observations(root)
+    model = meta["model"]
+    cases = study.PANELS[meta["panel"]]
     spent = ledger_check(
         read_lines(ledger_path), requests, meta["usd_cap"], bool(missing)
     )
@@ -225,7 +241,7 @@ def collect(root, ledger_path):
             "wall_seconds": meta["wall_seconds"],
         },
         "panel": meta["panel"],
-        "planned": len(order),
+        "planned": len(meta["order"]),
         "missing": missing,
         "recorded": len(rows),
         "requests_recorded": len(requests),

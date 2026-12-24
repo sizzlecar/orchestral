@@ -119,6 +119,10 @@ def compare(root, registration, receipts, reviews, pairs):
         or invoice["recorded"] != 80
         or review["registration"] != sha(registration)
         or review["plan"] != invoice["plan_digest"]
+        or (
+            invoice.get("total_estimated_usd", 0) is None
+            and review.get("incomplete_metering") != sha(receipts)
+        )
     ):
         raise ValueError("different study")
     index = {tuple(r["order"]): r for r in review["rows"]}
@@ -226,13 +230,28 @@ def compare(root, registration, receipts, reviews, pairs):
                 totals[name][arm].update(flags)
                 if detected is None:
                     flags["detected"] = flags["all_three"] = None
+                if plan["panel"] == "reproduction" and row["usage"]["issues"]:
+                    if (
+                        row["usage"]["issues"] != ["missing request identity"]
+                        or review.get("incomplete_metering") != sha(receipts)
+                        or invoice["total_estimated_usd"] is not None
+                    ):
+                        raise ValueError("unverified request gap")
+                    # A lost response cannot establish pre-edit observations.
+                    # Keep the independent tests, but leave attribution open.
+                    evidence = {
+                        "reproduction": None,
+                        "reproduction_pending": "incomplete request trace",
+                    }
+                else:
+                    evidence = reproduction_evidence(plan, task, f, arm, pair, detected)
                 results.append(
                     {
                         "order": list(entry),
                         **flags,
                         "behavior_receipt": index[entry]["receipt"],
                         "sensitivity_receipt": sha(pair),
-                        **reproduction_evidence(plan, task, f, arm, pair, detected),
+                        **evidence,
                     }
                 )
     return {

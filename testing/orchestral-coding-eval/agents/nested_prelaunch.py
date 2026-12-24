@@ -85,7 +85,7 @@ def resume(root, old, new, registration, incident):
     run_remaining(root, old, new, meta, done, seen, versions)
 
 
-def run_remaining(root, old, new, meta, done, seen, versions):
+def run_remaining(root, old, new, meta, done, seen, versions, *, on_disconnect=None):
     for name, rep, arm in meta["order"][done:]:
         if (
             time.time() + 1280 > meta["started"] + meta["wall_seconds"]
@@ -113,11 +113,11 @@ def run_remaining(root, old, new, meta, done, seen, versions):
         result.update(arm=arm, usage=usage, delivered=delivered(folder, task, result))
         save(folder / "result.json", result)
         print(name, rep, arm, result["status"], usage["issues"], flush=True)
-        if (
-            usage["issues"]
-            or len(versions) != 1
-            or result["status"] == "constraint_failed"
-        ):
+        if len(versions) != 1 or result["status"] == "constraint_failed":
+            raise SystemExit("inspect evidence before continuing")
+        if usage["issues"] == ["missing request identity"] and on_disconnect:
+            on_disconnect(folder)
+        elif usage["issues"]:
             raise SystemExit("inspect evidence before continuing")
 
 
