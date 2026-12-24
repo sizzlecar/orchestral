@@ -22,6 +22,29 @@ PROMPT = "Read the notes and report the result."
 ANSWER = "END_OF_LOCAL_SEQUENCE"
 
 
+def tool_window(history):
+    signals = {
+        2: "at most two more responses that can request tools",
+        1: "last opportunity to request tools",
+        0: "No further tools can run",
+    }
+    matches = [
+        (i, remaining)
+        for i, item in enumerate(history)
+        for remaining, marker in signals.items()
+        if marker in json.dumps(item.get("content"))
+    ]
+    if not matches:
+        return None
+    if (
+        len(matches) != 1
+        or matches[0][0] != len(history) - 1
+        or history[-1].get("role") != "system"
+    ):
+        raise ValueError("misplaced or stale tool window notice")
+    return matches[0][1]
+
+
 def observation(body, index, peer):
     tool = "file_read" if peer == "orch" else "read"
     history = body["input"]
@@ -38,6 +61,7 @@ def observation(body, index, peer):
         raise ValueError("missing read tool or changed earlier observation")
     return {
         "disabled": body.get("tool_choice") == "none",
+        "tool_window": tool_window(history) if peer == "orch" else None,
         "native_reminder": last.get("role") == "assistant"
         and "MAXIMUM STEPS REACHED" in json.dumps(last["content"]),
     }
@@ -158,6 +182,16 @@ def trial(peer, tools, folder, config, limit, aligned):
         "native_reminder"
     ] != ([limit] if aligned and peer == "opencode" else []):
         raise ValueError(f"unexpected native boundary in {peer}: {flags}")
+    if peer == "orch":
+        cap = cfg["agent"]["max_model_steps"]
+        windows = [row["tool_window"] for row in seen]
+        if windows != [
+            cap - step if cap - step <= 2 else None for step in range(1, limit + 1)
+        ]:
+            raise ValueError("wrong tool window on the outgoing request")
+        flags["tool_window"] = [
+            [i, value] for i, value in enumerate(windows, 1) if value is not None
+        ]
     return {**flags, "reads": limit - 1, "delivered": True, "next_rejected": True}
 
 
@@ -190,25 +224,34 @@ def main():
         },
         "trials": [],
     }
-    for limit in (2, 12):
-        for peer in CLIENTS:
-            for aligned in (True,) if peer == "pi" else (False, True):
-                for n in range(1, 6):
-                    key = f"{limit}-{peer}-{int(aligned)}-{n}"
-                    evidence = trial(
-                        peer, tools, args.folder / key, args.config, limit, aligned
-                    )
-                    report["trials"].append(
-                        {
-                            "limit": limit,
-                            "client": peer,
-                            "aligned": aligned,
-                            "repetition": n,
-                            **evidence,
-                        }
-                    )
-                    save(args.folder / "evidence.json", report)
-                    print(key, flush=True)
+    cases = [
+        (limit, peer, aligned)
+        for limit in (2, 12)
+        for peer in CLIENTS
+        for aligned in ((True,) if peer == "pi" else (False, True))
+    ]
+    cases.append((32, "orch", True))
+    for limit, peer, aligned in cases:
+        for n in range(1, 6):
+            key = f"{limit}-{peer}-{int(aligned)}-{n}"
+            if sha(tools[peer]) != binaries[peer]:
+                raise ValueError(f"changed executable before {key}")
+            evidence = trial(
+                peer, tools, args.folder / key, args.config, limit, aligned
+            )
+            if sha(tools[peer]) != binaries[peer]:
+                raise ValueError(f"changed executable during {key}")
+            report["trials"].append(
+                {
+                    "limit": limit,
+                    "client": peer,
+                    "aligned": aligned,
+                    "repetition": n,
+                    **evidence,
+                }
+            )
+            save(args.folder / "evidence.json", report)
+            print(key, flush=True)
 
 
 if __name__ == "__main__":

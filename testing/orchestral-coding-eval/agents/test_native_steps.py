@@ -7,9 +7,23 @@ from unittest.mock import patch
 
 from native import CLIENTS, checked_steps, client, native_steps
 from score import comparison_identity
+from turn_budget_replay import tool_window
 
 
 class NativeStepsTest(unittest.TestCase):
+    def test_budget_notice_must_be_a_single_trailing_system_message(self):
+        user = {"role": "user", "content": "Read the notes"}
+        notice = {"role": "system", "content": "last opportunity to request tools"}
+        self.assertIsNone(tool_window([user]))
+        self.assertEqual(tool_window([user, notice]), 1)
+        for invalid in (
+            [notice, user],
+            [user, notice, notice],
+            [user, dict(notice, role="assistant")],
+        ):
+            with self.assertRaises(ValueError):
+                tool_window(invalid)
+
     def test_compare_registered_hints_without_ignoring_actual_limits(self):
         settings = {"requests_per_turn": 12}
         common = {"limits": [12, 2048], "model": "example"}
