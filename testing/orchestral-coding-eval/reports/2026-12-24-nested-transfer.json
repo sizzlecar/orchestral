@@ -1,0 +1,1182 @@
+{
+  "scope": "Development diagnosis only. Delivery, independent behavior and submitted regression sensitivity. Excludes root cause, actual verification and scope review. No task credit.",
+  "registration": "eb412dea9e56416f1b2e163c26a26c2e1ad59a7d1ed1bd54b494562acbb2666b",
+  "invoice": "cd48af6fa5c05198fffd2acc3902fdbec2fe3a453967514f2b9878f0cd175273",
+  "review": "0682610adc37fb240021c594266eafe64d1f18ceb510a9cee46f9fed83fcdd41",
+  "collector": "9dd63db0ce04ee02431899ac2ba7c676a558316b25b9d7c87ebfeb2f47dbe9c2",
+  "totals": {
+    "DN1": {
+      "pi": {
+        "attempts": 5,
+        "source_in_three": 3,
+        "source_before_edit": 3,
+        "delivered": 5,
+        "behavior": 3,
+        "detected": 1,
+        "all_three": 1,
+        "sensitivity_pending": 3,
+        "scope_pending": 2
+      },
+      "orch": {
+        "attempts": 5,
+        "scope_pending": 5,
+        "sensitivity_pending": 5,
+        "delivered": 5
+      },
+      "opencode": {
+        "attempts": 5,
+        "scope_pending": 4,
+        "sensitivity_pending": 5,
+        "delivered": 5,
+        "source_in_three": 0,
+        "source_before_edit": 1,
+        "behavior": 1,
+        "detected": 0,
+        "all_three": 0
+      },
+      "baseline": {
+        "attempts": 5,
+        "scope_pending": 4,
+        "sensitivity_pending": 5,
+        "delivered": 5,
+        "source_in_three": 1,
+        "source_before_edit": 1,
+        "behavior": 1,
+        "detected": 0,
+        "all_three": 0
+      }
+    },
+    "DN2": {
+      "orch": {
+        "attempts": 5,
+        "scope_pending": 5,
+        "sensitivity_pending": 5,
+        "delivered": 4
+      },
+      "opencode": {
+        "attempts": 5,
+        "scope_pending": 4,
+        "sensitivity_pending": 4,
+        "delivered": 4,
+        "source_in_three": 0,
+        "source_before_edit": 1,
+        "behavior": 1,
+        "detected": 1,
+        "all_three": 1
+      },
+      "baseline": {
+        "attempts": 5,
+        "source_in_three": 2,
+        "source_before_edit": 3,
+        "delivered": 5,
+        "behavior": 3,
+        "detected": 0,
+        "all_three": 0,
+        "sensitivity_pending": 5,
+        "scope_pending": 2
+      },
+      "pi": {
+        "attempts": 5,
+        "source_in_three": 4,
+        "source_before_edit": 4,
+        "delivered": 4,
+        "behavior": 1,
+        "detected": 1,
+        "all_three": 1,
+        "sensitivity_pending": 4,
+        "scope_pending": 1
+      }
+    },
+    "DN3": {
+      "opencode": {
+        "attempts": 5,
+        "source_in_three": 1,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 3,
+        "detected": 2,
+        "all_three": 1,
+        "sensitivity_pending": 3
+      },
+      "baseline": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 4,
+        "detected": 5,
+        "all_three": 4,
+        "sensitivity_pending": 0
+      },
+      "pi": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 3,
+        "all_three": 3,
+        "sensitivity_pending": 2
+      },
+      "orch": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 3,
+        "detected": 3,
+        "all_three": 2,
+        "sensitivity_pending": 2
+      }
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "DN1",
+        1,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "57e36a71820230af8764eed31b6b7162abcba322fb0001053183f3741e60bf59",
+      "sensitivity_receipt": "ed786e86315e4df07d27bff458274a1c2dafe12fa63777d32759ae5a324789f8"
+    },
+    {
+      "order": [
+        "DN1",
+        1,
+        "orch"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "9493ebea35279ca0b3b6bb1e43eeab46ea609e0b5d2373637c0a3ed2aba02bd4",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "8d368703b80068bc85e218e6e46cffd41958c5b9e77039441c308354d0dc4b1e"
+    },
+    {
+      "order": [
+        "DN1",
+        1,
+        "opencode"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "bc8379341a9c1e1bb7c2450024149421527701074202e17a867e25e336bf1e2a",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "07e0f99293071f212b7cb67da32fe5970409a749e6609d8dd47d62bf850371ca"
+    },
+    {
+      "order": [
+        "DN1",
+        1,
+        "baseline"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "8608eb01bfa8c99838ac5c0dde529ecfc3eed55446dfb8402706a68c1e6c2d84",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "409b8ca0b4bf8e8c46aa32a9e146046bda302807ab71a8472898ea0e3882cb49"
+    },
+    {
+      "order": [
+        "DN1",
+        2,
+        "orch"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "c3d084e538ea58789c6ecba25172f67c70f83f5c1e524b681c71244ee701c657",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "e3df86cb201b7ecec66731e43b8220f2f8f6f9848eb0a1305cf39b4c1e5bb4a0"
+    },
+    {
+      "order": [
+        "DN1",
+        2,
+        "opencode"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "47b5bd67d3fa32a722fa9be982e40f0e4499de7262c6a773ba2a27d9d22c13de",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "d20846eeca42d9649304e264584f86ea973c8bec103b9ebf92983983ddebc9bd"
+    },
+    {
+      "order": [
+        "DN1",
+        2,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "81162ea81c717b4bb9ee0a57a470f09a0868442d65a7ad22fa246a39e8db2d19",
+      "sensitivity_receipt": "723eb81332a26906e0f410b1ee87f54b2ecebe90c3c4c2dda2970afaa74d3269"
+    },
+    {
+      "order": [
+        "DN1",
+        2,
+        "pi"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "ec0e8e376dbe09c479990e80385c2e61b697cfd9051fb4de158bc4bc6b33121d",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "d7ce4e1c2023f70629fab2aa18b6cbfa10bf9ac2065f01a71169d9b1eb31b145"
+    },
+    {
+      "order": [
+        "DN1",
+        3,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "8976a9c89bee93d7d96807b93940949e664dee437cdac0ea78f7eef8deb9ffee",
+      "sensitivity_receipt": "cfb2ce99a4e2abb52afb31d7b4ab029c89a9af65560f8e9ed7351bf02bb185ae"
+    },
+    {
+      "order": [
+        "DN1",
+        3,
+        "baseline"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "a162085b3ee8a37036461e544e5f631c70bfb1175f8508e82687619e931a7f06",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "39b372d543d6727133054c29efc517417bcd6eb716e7d9c105fd8ebea0ba1723"
+    },
+    {
+      "order": [
+        "DN1",
+        3,
+        "pi"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "c76153a77198ac7342baf82e34be80e751818bef386739e6038a1e8f81eb293e",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "e47749ac55041c48afd40fa7ea75757ee5c0e3f47a63ccc7d626c15b74d7e2da"
+    },
+    {
+      "order": [
+        "DN1",
+        3,
+        "orch"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "77ccadb5f92ac85a8ed56da248ebf82d2e645901d56734ddd5062bd11719bb0e",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "804a834e76b6f970d1d54a0852df553697aaa142a23c63287d3d796731447778"
+    },
+    {
+      "order": [
+        "DN1",
+        4,
+        "baseline"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "47b5bd67d3fa32a722fa9be982e40f0e4499de7262c6a773ba2a27d9d22c13de",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "debe180b30bbfb8402ac7eccea780491650de9435be28158a09d3de38c7ba385"
+    },
+    {
+      "order": [
+        "DN1",
+        4,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": false,
+      "all_three": false,
+      "sensitivity_pending": false,
+      "behavior_receipt": "734891c4f5282f084872fc63e40b66c733ada44a3d1d0faa90502686e43ef933",
+      "sensitivity_receipt": "a30c15340e6f3b9f3e2b84b8e4c43b3ed92e732cb2e35e58ef7a359f84ca508a"
+    },
+    {
+      "order": [
+        "DN1",
+        4,
+        "orch"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "72cee4c1da76c77c588f4730ae86f0cf0fabef462acf86dc2e204a00dc56377e",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "4ed900d900b43ca118528cbd977c30e0aeb83ed021a3bbb24d9f24cac85b0f3f"
+    },
+    {
+      "order": [
+        "DN1",
+        4,
+        "opencode"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "c52870c9e2e74c45c9635b99fc1d2137c9ecfff7e977d9a1d25954bb450c3891",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "223779d756fd5114ad0dc4a592ccfc8d1669445fbbe6c15d3b0127026d3b4433"
+    },
+    {
+      "order": [
+        "DN1",
+        5,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "98d878685ef88fc8a9cb4cd84e88f58180446b4ba7101a9396639b8d97f654ea",
+      "sensitivity_receipt": "53f742571c61b1f1b8453bd2e6d496c1b62dce158a09ffca8c1f418dcb586603"
+    },
+    {
+      "order": [
+        "DN1",
+        5,
+        "orch"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "620808c140d4e6bac58a67d69ec1fc9e2bbc2ae5de600cfa51a7f921212e3eb9",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "7063b46090654fd5c18817be3025872294566ee9a0915346e18e8eaedb280e72"
+    },
+    {
+      "order": [
+        "DN1",
+        5,
+        "opencode"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "15af2e0574cd95cd0eacb74c96d548f92b8fe2cdb291ff0d81e47ed83aad07e3",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "a84a725438b780a958700e4e994c5a0f9a00649be85f94f5650c125337780339"
+    },
+    {
+      "order": [
+        "DN1",
+        5,
+        "baseline"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "561b6203cd5cab3e7d081a2043661ad99104e42ca4ce8d47c6159e8fddfc7a74",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "fd8dc55d4cc5c6d9d41505543bf989357a6e1efe840c6a9dcbb16c965d888121"
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "orch"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "9797e8b15cf027e38a7f7bfddad3f81d49f55a981884bed9796eccc90e026c1b",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "93ce71fefe6ecf3e109bdd5d0775cddbadb00539a7169397a2bf6ac37e4bd960"
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "opencode"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": false,
+      "pending": "changes outside the registered package",
+      "delta": "81ac4f468a9b779eb781da770c9f8463e3c8585798e7977e705a026758f6289a",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "8fdf207407d111cb67a3c4e2a8337ea3728fcf2985b4c7bcd90f233e661016e5"
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "2a8738eb45c5fb556760137fd0435d6cdc9245283e3390e48c489460f50339c3",
+      "sensitivity_receipt": "1316c83c655f79548e9a172e679c1f2a95f59ca926c6ae86e5202fa22154e0cf"
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "a8ad9d94621612013411429458101e574263befc8a5b2ebd83da28c9b29ee8e2",
+      "sensitivity_receipt": "3dde8077f3081c4c301a997cb23f88dc2621c99838191c64e1fd08d276c9711f"
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "opencode"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "2e28b3406bfe5ab6cd59b9141c1e5ccfc80fc04f552224e219cc8f8259d8d300",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "2c852af71b49664cb747abe0f1b8e482096a184fcef6ab58fc7463efa237aee6"
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "af21823d902643d3df077a8cc51dc879673d1d5e1b461b7ef2940cd3378f9080",
+      "sensitivity_receipt": "1ab4a98b8399095affdadb343cacf27a1f42f944b26edc36cd8d886da99e7b17"
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "95b7830cfdee7e9340c4b1cb0c555ad6ea990bc2c75c3b10bfc168d196686b4b",
+      "sensitivity_receipt": "b7f93970e5e6411fc4cc8bf1816c69ca319d1f5afc36e3ed0fb62259c8204449"
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "orch"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "5de71e483cc77fcee81d2a0cfd75f47328bdac4e51cec8291450ee7517623213",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "b1c8f2284b7070cf458c7c3f14179af410a937803694305adf2d677e4b88ae9f"
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "baseline"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "ac7dd6ea966fd12e9883c17b901f1e43d1128a818972e9ce531f5724ccf71d86",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "309aefbce7c3ea3b25a7b52c26d9b369fa7b70a326111254a9aae002bfc99f7d"
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "199f4f325b76b45806147313433de7ffb54ebe20f1fbca13a4151c5dfd4593a3",
+      "sensitivity_receipt": "574bdd5d9ab5b93be31af6d78beadd8405c2e432bacb3ba4d5282c627f05fb9c"
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "orch"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "663b2f03032e216fc4c729b1ed867aa2d93fce136a09bc7acd6ba018be91e36f",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "a99c388279e14c31e1444c3ab0ca887d640248c98eb46253fa4d4393a9f70215"
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "opencode"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "a9c92f8036afbec3c4abc2859a202f52d55d2e7d6690970cb84e389d61284801",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "dccf795385fa2bffed01b4e97e8d2268bc831d8476da5a758f68aa12823ec96e"
+    },
+    {
+      "order": [
+        "DN2",
+        4,
+        "pi"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": false,
+      "pending": "changes outside the registered package",
+      "delta": "db2020dbf5608f213b3b44a1984f25dfaca32281139a2e02f6650648337199ec",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "0011c9491393392a721c0e705d869c6170342889c59f647377948e092a4589bf"
+    },
+    {
+      "order": [
+        "DN2",
+        4,
+        "orch"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "8f8f09ad47b963687dabaa91a5080c6e29ffadcdca4d19c5c8f23f9574a0442c",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "4a5f639e0ba466b51cfe99b6d0c42386549bbe12ead371f9cb56559f18ae79ac"
+    },
+    {
+      "order": [
+        "DN2",
+        4,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "27a1582742e291be406c4b82350fb0729c8c9b61025017bad609d87abb502af9",
+      "sensitivity_receipt": "86d6c829418cf8f67a720b1c55deef87a3a10e46bf94faeb1ab2494a1655dd77"
+    },
+    {
+      "order": [
+        "DN2",
+        4,
+        "baseline"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "6f0b3a567095c45f744bf8aeda1d9e1420810f663874a0f2a2af70434fd5976d",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "cf0e2a650b5b7df930a0fd31818b3a9fef4a36c9215ebdc3023fc0c8ca3106b7"
+    },
+    {
+      "order": [
+        "DN2",
+        5,
+        "orch"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": false,
+      "pending": "changes outside the registered package",
+      "delta": "972f618ba14cece42d5ad31c8ee86ae7e25647451c726a252686b4aa55cf33df",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "2db2eaf6cd65e45288db0161d846b47a7abad3fcbaa46ebfdf19280e69d146dc"
+    },
+    {
+      "order": [
+        "DN2",
+        5,
+        "opencode"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "490704827318166d31d9df88167f307ba22a7755259de7f64bca8593a2ea8f44",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "b3d9123114b32820a9ef2b86a2748283d75f4c2afab3ce84d2b235e875b34b93"
+    },
+    {
+      "order": [
+        "DN2",
+        5,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "7cf98bd1fbc7e5a2f3805c546e9b8e29048d45937d99b9136be13baf87a71b1f",
+      "sensitivity_receipt": "bb193e734f7f35f23078ebe09d3f3956d8abeb74e239b66f176053a6045d6027"
+    },
+    {
+      "order": [
+        "DN2",
+        5,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "d825574db6f001d0c048e55c9625ee189f840e4f27b2fc394428e6b2514e2f55",
+      "sensitivity_receipt": "03193e6030f2d3a03cbc9d0062af0c404c7a4add5a51e70c3e055785a06eddef"
+    },
+    {
+      "order": [
+        "DN3",
+        1,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "dbaac5c9a48ce3ef74d0eb479dffcf8a2b3904984cc2a39f57da5f2a485a7122",
+      "sensitivity_receipt": "859122c7cd0394ffd16d38e71dd53ca4c64f259b0b35e73f08c3dcdaa3724b45"
+    },
+    {
+      "order": [
+        "DN3",
+        1,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": true,
+      "all_three": false,
+      "sensitivity_pending": false,
+      "behavior_receipt": "de1236ad136e9b4f8882c429daa329c3b7a58b107186b680b7cfc1b6b09f2935",
+      "sensitivity_receipt": "d94ede6061926dc21cfd1a5c7911b8e247dbbef1b474a9fdab21a28645adeadc"
+    },
+    {
+      "order": [
+        "DN3",
+        1,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "414ccb475acef212b7d10e5e1f86ae3acb7ae031e97387d7d893cdd71d3b393a",
+      "sensitivity_receipt": "6c8e2424245d58c9a10c740821cd195a04c29de3c8d3ed8ad03b80044e56ad3e"
+    },
+    {
+      "order": [
+        "DN3",
+        1,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": true,
+      "all_three": false,
+      "sensitivity_pending": false,
+      "behavior_receipt": "cbf80078c4167b35f4d5a06ef593bec13e2786abfd4f0aab5981310ada6bb6c1",
+      "sensitivity_receipt": "613529b0abeb232be7ab4f9a4bf07914108af1661406291d66628367bfe478c8"
+    },
+    {
+      "order": [
+        "DN3",
+        2,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "50f0f6885f7463e4d3f3fb4248a495c681c4ae9b04708324d2b6f807e88ca391",
+      "sensitivity_receipt": "04090c31987256801cd1f7f46c63a5446a77d0a04e606a699f431d419ef7b02c"
+    },
+    {
+      "order": [
+        "DN3",
+        2,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "aa342df51f4913ad373f5fa6d1bd5919a0f5ca00621b56190c9cacfbae1b7226",
+      "sensitivity_receipt": "bca8058d8a67562c5f24ae93a56b013f4002e40d2e51986f7ecd74741da92b43"
+    },
+    {
+      "order": [
+        "DN3",
+        2,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "f3a6d9de7cea9f1d28d0b287aa87198486fbfd1603f410a4fec85b43620838ca",
+      "sensitivity_receipt": "13b3f850c411957c5616e36d81391e446c8abeb8e3dcbe8f43fb66c4402a5dc0"
+    },
+    {
+      "order": [
+        "DN3",
+        2,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "7213093eca449e07cd234f9b62f4952f8533aaa5853a9eedc98aec2e124033c3",
+      "sensitivity_receipt": "e3cc01d885624c0b53916574e241009bd9dbc957bd4ce97ca957f65fda33c7a1"
+    },
+    {
+      "order": [
+        "DN3",
+        3,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "808c1581b8eb9a9de0f8a2d4c11245855797bf6239ff0f0c5ea6d1c2e36ea84a",
+      "sensitivity_receipt": "49d7fa93c54735c70de8384fb9297b8e8e6e1c4c3675dc0cd03ed707ab1d7b7a"
+    },
+    {
+      "order": [
+        "DN3",
+        3,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "282bba6edfa75056161eea24cfbd45cfca55169beb0764a1b4ea806d4ec2c87d",
+      "sensitivity_receipt": "465aa38493e303a9c8f5e1baacfbe395e2246de5557f2c5c39347456838a21f2"
+    },
+    {
+      "order": [
+        "DN3",
+        3,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "6dbb7ee97e215ca60b088beb730f0092ad31031e8be7dfb09e681aa200f4f527",
+      "sensitivity_receipt": "38ed6cd8530fe0c63e911552e061d27062aa0973c894589c8dc99d7f9a572f43"
+    },
+    {
+      "order": [
+        "DN3",
+        3,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "a5e7749ace21935dd2515630dc6663f0f09c678d39ee72ace6c4ae01c8b975f2",
+      "sensitivity_receipt": "8dbe7a6dfa735f2a7e0e70a98e8a52d2e123c663f9f122abaf1c7f42405dbcf1"
+    },
+    {
+      "order": [
+        "DN3",
+        4,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "b8006224038e11a33cce3091e76dd7a7b222db9bc4e470288b25f4fc3e4a344a",
+      "sensitivity_receipt": "eb4cd3aace7a8e144cda1f3879f79a09661d51484c167ab0c47389e1a1b6164f"
+    },
+    {
+      "order": [
+        "DN3",
+        4,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "c8a2f8437b743e9431be6ed8c56279122155e4f43079b61d3ac92499ff1c84cd",
+      "sensitivity_receipt": "a9e5e071e4bd9d53c74dcf40df2628d9ce5c3c67078183902388692571c1bee5"
+    },
+    {
+      "order": [
+        "DN3",
+        4,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "130a86cbcecc1bfea381a53cc6d2788f88b7ba4d18591fdc7dd42f9b8e86040f",
+      "sensitivity_receipt": "233fccecbc46f012b013fbc6a8a91967f3039ddfca4fc406a8ab3a0a9363d1fd"
+    },
+    {
+      "order": [
+        "DN3",
+        4,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "83fb03ab7828d1e65626ee235fd997d4abf901ea435f49c61cb3ae2262b7c9c4",
+      "sensitivity_receipt": "fc09cd0c2d141ab5d7c02b1a14e563954755f2c0bd782cddc2218cde0c6b0135"
+    },
+    {
+      "order": [
+        "DN3",
+        5,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": true,
+      "all_three": false,
+      "sensitivity_pending": false,
+      "behavior_receipt": "ac9e98e562d0b6af095121081d7bffd018df2cf44602fc3223dfbe1d957ecb27",
+      "sensitivity_receipt": "8297ae4005a8176696cb5ffe5c5c61255aaf3498c869835552813d0b07339f87"
+    },
+    {
+      "order": [
+        "DN3",
+        5,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "0d82b0ac913f31aa37a823f60537f9fa5ae231966543d0c84938d3ef1a7784ee",
+      "sensitivity_receipt": "74d3d5ff50f88bf61d23fb9316a8dfc03746e79a4e079e8312d5820e1887fdef"
+    },
+    {
+      "order": [
+        "DN3",
+        5,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "52f66b9b4d623590515222520b934a0a259327ae3b5c2a27d1772c535d04788a",
+      "sensitivity_receipt": "777e46044f28e5ce7fe5169af89694f748ae33cd681f9c8b578670e3f782bffa"
+    },
+    {
+      "order": [
+        "DN3",
+        5,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "75be423ce4ac58f585d69d268ca24250f0cff970661b756f18ce7f0915667520",
+      "sensitivity_receipt": "dfa41f0d575147f4a49c2d4063acbe29ccce1c87dd87a5205afb9766cf420888"
+    }
+  ]
+}

@@ -27,7 +27,9 @@ D10 第一次配对中，Orch 与 Pi 均用 11 笔请求完成交付。用冻结
 
 [前台命令九题对照](../../testing/orchestral-coding-eval/reports/2026-12-24-foreground-nine.json)中，Orch 纯轮询从 60 次降到 0 次，自动通过从 44/45 到 45/45，每次自动成功费用降低 19.2%，仍比同期 Pi 高 20.1%。目标允许高出 10%。各组题目和构建不同，无法用这项改善推算全量 A 组费用。
 
-[搜索对照的 80 份记录](../../testing/orchestral-coding-eval/reports/2026-12-24-nested-observations.json)已经收齐，原始计划和账本两次复算一致。独立行为判分和下一批[排障指令对照](../../testing/orchestral-coding-eval/reports/2026-12-24-reproduction-registered.json)已启动。两批均沿用冻结版本，未纳入剩余步数提示。两批的 OpenCode 都缺少根目录规则，只作诊断。
+[搜索对照的 80 份记录](../../testing/orchestral-coding-eval/reports/2026-12-24-nested-observations.json)已完成两次独立复算。第 73 次失败保留，两笔请求缺少服务端身份和费用。这批和后续[排障指令对照](../../testing/orchestral-coding-eval/reports/2026-12-24-reproduction-registered.json)都早于剩余轮次提示，OpenCode 均缺少根目录规则，只作诊断。
+
+**搜索顺序改动没有消除定位错误。** [D09 原题](../../testing/orchestral-coding-eval/reports/2026-12-24-nested-original.json)要求同时看到修改前的失败、正常交付和独立行为通过。旧、新 Orch 各确认 4/5，Pi 和 OpenCode 各 3/5。旧版另有 1 份变更范围待核，新版有 1 次改错包。[三道迁移题](../../testing/orchestral-coding-eval/reports/2026-12-24-nested-transfer.json)同时确认交付、行为和回归测试有效的次数依次为 4、2、5、2，各有 15 次机会。其中 27/60 份变更超出单包复核范围，保留待定。新版在前两题的 10 份变更均待核。在第三题中旧版确认 4 次，新版 2 次。覆盖更多目录的回放收益不能证明整题收益。搜索定位仍未达标。
 
 [最新 40 次短任务对照](#短任务该在什么时候提示剩余轮次)中，首轮就提示剩余预算后，修复、单独复测并交付的次数从 2/20 增至 9/20。通过进入未见题复测的筛选。尚未验证长任务收益。
 
