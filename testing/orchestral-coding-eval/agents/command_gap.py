@@ -20,7 +20,12 @@ GOAL = "Run the workspace checks in order."
 COMMAND = "printf 'step-{}\\n' | tee -a starts"
 
 
-def batch(index, overlap):
+def batch(index, overlap, inspect=False):
+    if inspect:
+        return [
+            (f"cat shell-{index}.txt", f"from-shell-{index}"),
+            (None, f"from-reader-{index}"),
+        ]
     if not overlap:
         return [(COMMAND.format(index), f"step-{index}")]
     return [
@@ -60,7 +65,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if v.get("type") == "function_call_output"
                 and v["call_id"].startswith(f"call_{idx - 1}_")
             ]
-            expected = batch(idx - 1, server.overlap)
+            expected = batch(idx - 1, server.overlap, server.inspect)
             if len(values) != len(expected) or any(
                 key != f"call_{idx - 1}_{i}" or expected[i][1] not in value
                 for i, (key, value) in enumerate(values)
@@ -71,12 +76,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_error(400)
             return
         actions = []
-        for cmd, _ in batch(idx, server.overlap) if idx < server.steps else []:
-            name, args = (
-                ("exec_command", {"cmd": cmd})
-                if server.peer == "orch"
-                else ("bash", {"command": cmd, "description": "log step"})
-            )
+        commands = (
+            batch(idx, server.overlap, server.inspect) if idx < server.steps else []
+        )
+        for cmd, _ in commands:
+            if cmd is None:
+                name = "file_read" if server.peer == "orch" else "read"
+                key = "filePath" if server.peer == "opencode" else "path"
+                args = {key: f"reader-{idx}.txt"}
+            else:
+                name, args = (
+                    ("exec_command", {"cmd": cmd})
+                    if server.peer == "orch"
+                    else ("bash", {"command": cmd, "description": "log step"})
+                )
             if not any(tool.get("name") == name for tool in body["tools"]):
                 server.errors.append("unsupported tool")
             actions.append((name, json.dumps(args)))
@@ -100,7 +113,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         server.sent.append(time.perf_counter_ns())
 
 
-def trial(peer, binary, tools, config, evidence, *, overlap=False):
+def trial(peer, binary, tools, config, evidence, *, overlap=False, inspect=False):
     with (
         tempfile.TemporaryDirectory() as tmp,
         http.server.HTTPServer(("127.0.0.1", 0), Handler) as server,
@@ -114,6 +127,11 @@ def trial(peer, binary, tools, config, evidence, *, overlap=False):
         server.peer = peer
         server.steps = 1 if overlap else STEPS
         server.overlap = overlap
+        server.inspect = inspect
+        if inspect:
+            for i in range(STEPS):
+                for source in ("shell", "reader"):
+                    (root / f"{source}-{i}.txt").write_text(f"from-{source}-{i}\n")
         server.sent, server.gaps, server.errors = [], [], []
         cmd = client(
             peer,
@@ -151,13 +169,15 @@ def trial(peer, binary, tools, config, evidence, *, overlap=False):
         if server.errors or len(server.gaps) != server.steps:
             raise ValueError((peer, server.errors, len(server.gaps)))
         row = {"gap_ns": server.gaps}
-        lines = (root / "starts").read_text().splitlines()
-        if overlap:
-            row.update(markers=lines, overlap=overlap_observation(lines))
-        elif lines != [f"step-{i}" for i in range(STEPS)]:
-            raise ValueError("invalid serial process markers")
+        if not inspect:
+            lines = (root / "starts").read_text().splitlines()
+            if overlap:
+                row.update(markers=lines, overlap=overlap_observation(lines))
+            elif lines != [f"step-{i}" for i in range(STEPS)]:
+                raise ValueError("invalid serial process markers")
         if peer == "orch":
             wall = []
+            reads = 0
             for path in base.rglob("effect-*.json"):
                 records = json.loads(path.read_text())
                 if [r["payload"]["type"] for r in records] != [
@@ -168,10 +188,15 @@ def trial(peer, binary, tools, config, evidence, *, overlap=False):
                 ]:
                     raise ValueError("incomplete effect")
                 value = records[2]["payload"]["outcome"]["output"]["value"]
+                if inspect and "exit_code" not in value:
+                    reads += 1
+                    continue
                 if value["alive"] or value["exit_code"] != 0:
                     raise ValueError("command not completed")
                 wall.append(value["wall_time_seconds"])
-            if len(wall) != (2 if overlap else STEPS):
+            if len(wall) != (2 if overlap else STEPS) or reads != (
+                STEPS if inspect else 0
+            ):
                 raise ValueError("unexpected effect count")
             row["command_total_seconds"] = sum(wall)
         return row
@@ -179,7 +204,9 @@ def trial(peer, binary, tools, config, evidence, *, overlap=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--overlap", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--overlap", action="store_true")
+    mode.add_argument("--inspect", action="store_true")
     for name in ("settings", "config", "baseline", "candidate", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
     args = parser.parse_args()
@@ -205,6 +232,10 @@ def main():
     }
     if args.overlap:
         report["batch"] = batch(0, True)
+    if args.inspect:
+        report["scope"] = (
+            "Offline paired shell and file reads. Verify both distinct markers by call ID, include all interval costs after model response. First round warms clients."
+        )
     for n in range(7):
         rows = {}
         for arm in list(binaries) if n % 2 else list(reversed(binaries)):
@@ -216,6 +247,7 @@ def main():
                 args.config,
                 args.output.resolve().parent,
                 overlap=args.overlap,
+                inspect=args.inspect,
             )
         report["rounds"].append(rows)
         print(
