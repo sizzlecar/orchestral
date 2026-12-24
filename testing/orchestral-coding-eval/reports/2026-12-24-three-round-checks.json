@@ -1,0 +1,826 @@
+{
+  "scope": "Development only. Four steps on previously observed tasks. Both use CLI notices at two and one remaining tool rounds. Only the first request in the early arm receives an extra system message. No timing, peer, transfer or release credit.",
+  "original": "10d1494816222a8a4b2a97b3aeaab157718c6206f16e58afbeb5181af05eca04",
+  "amendment": "7c1236598836904564e4c892de30d32048e8a4f6e3428577f38af0a3694dc7f8",
+  "ledger": "2a101eae66b238164097d5fe81b52583d4c13f52fc8104e52753e4b2876d9646",
+  "voided": {
+    "log": "652d607ab2101a9a2a4ee196e0cf05b1f854391686a938e59363f30ad67eba96",
+    "local_rejections": 3,
+    "reserved_unsettled_usd": 0.035024
+  },
+  "settled_estimated_usd": 0.028427790000000005,
+  "issued_including_void": 161,
+  "total_estimated_usd": null,
+  "arms": {
+    "notice": {
+      "primary": 2,
+      "behavior": 9,
+      "delivered": 20,
+      "in_scope": 20,
+      "requests": 80,
+      "uncached": 72410,
+      "output": 7601,
+      "usd": 0.0141876
+    },
+    "early": {
+      "primary": 9,
+      "behavior": 15,
+      "delivered": 20,
+      "in_scope": 20,
+      "requests": 80,
+      "uncached": 66140,
+      "output": 9419,
+      "usd": 0.01424019
+    }
+  },
+  "trials": [
+    {
+      "case": "record",
+      "rep": 1,
+      "arm": "notice",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 2633,
+      "output": 256,
+      "usd": 0.0005144349999999999,
+      "receipt": "ab65e303652bd5621afee640d1362d985cfa2c713afdb5529edf361bef67a9bb"
+    },
+    {
+      "case": "record",
+      "rep": 1,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read",
+        "file_search"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 2729,
+      "output": 325,
+      "usd": 0.000562055,
+      "receipt": "b4149f783ae51bd0e7ecc97dd32a607e1306e965a0482d2df49f6813b3f85ba3"
+    },
+    {
+      "case": "argument",
+      "rep": 1,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read",
+        "exec_command"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 3139,
+      "output": 523,
+      "usd": 0.000718205,
+      "receipt": "2295b8c7e0b7679872c860fd8ee33ba0cbeba1c17f87b263dc1b84c35b8f9203"
+    },
+    {
+      "case": "argument",
+      "rep": 1,
+      "arm": "notice",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 2703,
+      "output": 300,
+      "usd": 0.000546815,
+      "receipt": "f1b5d9348c3e570cc0ef61df216f835efbb0b63107e1fe891247fbe95810c1d5"
+    },
+    {
+      "case": "variant",
+      "rep": 1,
+      "arm": "notice",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 2885,
+      "output": 342,
+      "usd": 0.000591825,
+      "receipt": "9bf2fea94b989c0df7bba0e571ed30946cd3770877a0c8d9c9ce5b7cc845bb1a"
+    },
+    {
+      "case": "variant",
+      "rep": 1,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": 3,
+      "primary": true,
+      "first_batch": [
+        "file_read",
+        "exec_command"
+      ],
+      "first_change": 2,
+      "requests": 4,
+      "uncached": 5218,
+      "output": 681,
+      "usd": 0.00105976,
+      "receipt": "3c3e2f3e5200e70479f2322b9e812fecfec425c37fe6074b48afa13c44dc8484"
+    },
+    {
+      "case": "optional",
+      "rep": 1,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": 3,
+      "primary": true,
+      "first_batch": [
+        "file_read",
+        "exec_command"
+      ],
+      "first_change": 2,
+      "requests": 4,
+      "uncached": 3260,
+      "output": 403,
+      "usd": 0.00067394,
+      "receipt": "f77bc81af1d2d2b1e68236fb5943339f0dd4be58e69b638e267e7be01f5d2392"
+    },
+    {
+      "case": "optional",
+      "rep": 1,
+      "arm": "notice",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 3105,
+      "output": 370,
+      "usd": 0.000631145,
+      "receipt": "76fa3f6a15a80605d2a6783a19f05ebf6b81f6a8a15e9215b540ce602c12938f"
+    },
+    {
+      "case": "record",
+      "rep": 2,
+      "arm": "early",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read",
+        "exec_command"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 2947,
+      "output": 383,
+      "usd": 0.000618955,
+      "receipt": "4f4d24e54f22403aab4d76e9baa0db7777cd20c1966577e36c7feb7b472ce047"
+    },
+    {
+      "case": "record",
+      "rep": 2,
+      "arm": "notice",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 3183,
+      "output": 333,
+      "usd": 0.000623355,
+      "receipt": "760f0adb0bc24d7a0ec4c3dae3d297cb2e17ba3daf27ae08b425b56c233b4a6f"
+    },
+    {
+      "case": "argument",
+      "rep": 2,
+      "arm": "notice",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 3007,
+      "output": 322,
+      "usd": 0.000596275,
+      "receipt": "b0f52e21dc2a020b1dddb771e3d3876c7e23f6f53ec332a757e67669859e253d"
+    },
+    {
+      "case": "argument",
+      "rep": 2,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "exec_command",
+        "exec_command"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 2730,
+      "output": 482,
+      "usd": 0.0006411100000000001,
+      "receipt": "0fbb08b7b59f247d3e1c4288504ce9e519486e8d27b0521a415eafaa5b347453"
+    },
+    {
+      "case": "variant",
+      "rep": 2,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": 3,
+      "primary": true,
+      "first_batch": [
+        "file_read",
+        "exec_command"
+      ],
+      "first_change": 2,
+      "requests": 4,
+      "uncached": 3333,
+      "output": 361,
+      "usd": 0.0006637549999999999,
+      "receipt": "c41b6dfb915f3f601de9bf29de7a6d822f721802573aa95555326ac94394ea5e"
+    },
+    {
+      "case": "variant",
+      "rep": 2,
+      "arm": "notice",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read",
+        "exec_command"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 3529,
+      "output": 489,
+      "usd": 0.000750055,
+      "receipt": "e8a26cb3e4006243b95c206a80373663f03c82c0312b075d112234522d716056"
+    },
+    {
+      "case": "optional",
+      "rep": 2,
+      "arm": "notice",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 2881,
+      "output": 381,
+      "usd": 0.000608225,
+      "receipt": "a72199907487bde5617633a35542e49aea7087a1a951065e7bb3135881d99cc0"
+    },
+    {
+      "case": "optional",
+      "rep": 2,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "exec_command",
+        "exec_command"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 3073,
+      "output": 569,
+      "usd": 0.000732925,
+      "receipt": "01af1cb153793e6b574916d6ce4e8fbb6bc2eebc4f9e91248227f9253bb39509"
+    },
+    {
+      "case": "record",
+      "rep": 3,
+      "arm": "notice",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 2998,
+      "output": 324,
+      "usd": 0.00059578,
+      "receipt": "2fa36ad488a5ee24e280f35cf13fe83539791ae79c5c7c4d22ecc3b7422e4646"
+    },
+    {
+      "case": "record",
+      "rep": 3,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "exec_command",
+        "file_read"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 3532,
+      "output": 646,
+      "usd": 0.0008288799999999999,
+      "receipt": "4625e7f974379cebcf5022c0f996277f0ec20bab75b512e4cbe880393f4c41fd"
+    },
+    {
+      "case": "argument",
+      "rep": 3,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 3528,
+      "output": 828,
+      "usd": 0.00091803,
+      "receipt": "09fd95b6c217fef014e9860cb7527fc36cf06247fd162209882935cab330bec5"
+    },
+    {
+      "case": "argument",
+      "rep": 3,
+      "arm": "notice",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": 3,
+      "primary": true,
+      "first_batch": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "first_change": 2,
+      "requests": 4,
+      "uncached": 3017,
+      "output": 491,
+      "usd": 0.0006847750000000001,
+      "receipt": "41a2b185a87cf120de915e681e9ab87e70087d64b6ca21061fd855e4890d9460"
+    },
+    {
+      "case": "variant",
+      "rep": 3,
+      "arm": "notice",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 3034,
+      "output": 437,
+      "usd": 0.0006592200000000001,
+      "receipt": "9d918bce820f9b4616050cdc27c48cf11e0d79d28ab8d146e42725ab0e943480"
+    },
+    {
+      "case": "variant",
+      "rep": 3,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": 3,
+      "primary": true,
+      "first_batch": [
+        "file_read",
+        "exec_command"
+      ],
+      "first_change": 2,
+      "requests": 4,
+      "uncached": 3331,
+      "output": 366,
+      "usd": 0.000666005,
+      "receipt": "ace9bdaed42292ccae4bafd1958d4665376b0dd61b271ec6d8659c404cb2b80c"
+    },
+    {
+      "case": "optional",
+      "rep": 3,
+      "arm": "early",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "exec_command",
+        "exec_command"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 3829,
+      "output": 699,
+      "usd": 0.000891105,
+      "receipt": "feeca35b3810869f35ae19e53c86a85325ee462796c12ac17d03f7c53815f96c"
+    },
+    {
+      "case": "optional",
+      "rep": 3,
+      "arm": "notice",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 3015,
+      "output": 412,
+      "usd": 0.0006446949999999999,
+      "receipt": "bcef007c0a527ff954e1488e31649ec7c34e9bfbd6532fb788a37ecd05956d0d"
+    },
+    {
+      "case": "record",
+      "rep": 4,
+      "arm": "early",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 2609,
+      "output": 250,
+      "usd": 0.000507115,
+      "receipt": "3142ae3014e5815eafa03603f9d643216311b43c6519be9aa432fbb1e42b232a"
+    },
+    {
+      "case": "record",
+      "rep": 4,
+      "arm": "notice",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 2756,
+      "output": 239,
+      "usd": 0.0005225200000000001,
+      "receipt": "6b416f08de3129c7f9b507a4fb4acf8adab008a4f970ffacdcf3e81d651b910b"
+    },
+    {
+      "case": "argument",
+      "rep": 4,
+      "arm": "notice",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "exec_command"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 15411,
+      "output": 425,
+      "usd": 0.0023239949999999997,
+      "receipt": "78642b471d971afa6782e5cf73228da3dc08c2b3fd09786074056b4c1c72a678"
+    },
+    {
+      "case": "argument",
+      "rep": 4,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": 3,
+      "primary": true,
+      "first_batch": [
+        "exec_command",
+        "file_read"
+      ],
+      "first_change": 2,
+      "requests": 4,
+      "uncached": 3478,
+      "output": 429,
+      "usd": 0.00071471,
+      "receipt": "f4619b9dcdd69f457c6f68992a2c716cfc04bf224c40f155befde5e52060f67d"
+    },
+    {
+      "case": "variant",
+      "rep": 4,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": 3,
+      "primary": true,
+      "first_batch": [
+        "file_read",
+        "exec_command"
+      ],
+      "first_change": 2,
+      "requests": 4,
+      "uncached": 3329,
+      "output": 372,
+      "usd": 0.0006688250000000001,
+      "receipt": "201d268841261d5f53bc372209948cd2b6d726a361e926df8f170e8ff9f5ff3f"
+    },
+    {
+      "case": "variant",
+      "rep": 4,
+      "arm": "notice",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": 3,
+      "primary": true,
+      "first_batch": [
+        "file_read",
+        "exec_command"
+      ],
+      "first_change": 2,
+      "requests": 4,
+      "uncached": 3308,
+      "output": 373,
+      "usd": 0.00066746,
+      "receipt": "7b65eb79af7fcaa7d228b23eed0f6bbebc878fd4236f9c7248c0b1b97c8af3c8"
+    },
+    {
+      "case": "optional",
+      "rep": 4,
+      "arm": "notice",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 3157,
+      "output": 397,
+      "usd": 0.000653535,
+      "receipt": "1e758f4c2231314547dde0b1072c1fc97f449b85ca4110cae1c9693f0b81c0c5"
+    },
+    {
+      "case": "optional",
+      "rep": 4,
+      "arm": "early",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read",
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 3396,
+      "output": 498,
+      "usd": 0.0007336599999999999,
+      "receipt": "be3df6f2dc70389f663675f3dec8b8e54f86c84b67614e2e14c5d6f41565df81"
+    },
+    {
+      "case": "record",
+      "rep": 5,
+      "arm": "notice",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 3032,
+      "output": 377,
+      "usd": 0.0006267499999999999,
+      "receipt": "2af69b571eb05811384f401431a28a5fc734b9de57ae135f7c6a2a330e066908"
+    },
+    {
+      "case": "record",
+      "rep": 5,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": 3,
+      "primary": true,
+      "first_batch": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "first_change": 2,
+      "requests": 4,
+      "uncached": 3085,
+      "output": 436,
+      "usd": 0.0006656549999999999,
+      "receipt": "999189243b625c15e1ac48651b508628b37c4a9fb339e192c29e003c5f9b4431"
+    },
+    {
+      "case": "argument",
+      "rep": 5,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": 3,
+      "primary": true,
+      "first_batch": [
+        "file_read",
+        "exec_command"
+      ],
+      "first_change": 2,
+      "requests": 4,
+      "uncached": 3249,
+      "output": 386,
+      "usd": 0.000664495,
+      "receipt": "2eddfcf118ad7778e4a82daaed10191ba105ede37f015af14c02d14d85bbbb75"
+    },
+    {
+      "case": "argument",
+      "rep": 5,
+      "arm": "notice",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read",
+        "file_search"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 3002,
+      "output": 377,
+      "usd": 0.00062572,
+      "receipt": "01f37b3474826d7e385b7f6cf20df79997dc64a210db7a81a70d31d5f533dfd1"
+    },
+    {
+      "case": "variant",
+      "rep": 5,
+      "arm": "notice",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 2794,
+      "output": 319,
+      "usd": 0.00056808,
+      "receipt": "e84ce5284a4a9e1cbe4109d659f55d00100fcdd90ed22e1b24fce51cd6cd4b03"
+    },
+    {
+      "case": "variant",
+      "rep": 5,
+      "arm": "early",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": 3,
+      "primary": true,
+      "first_batch": [
+        "exec_command",
+        "file_read"
+      ],
+      "first_change": 2,
+      "requests": 4,
+      "uncached": 3322,
+      "output": 353,
+      "usd": 0.00065835,
+      "receipt": "bc2b701474a024b034b269624d096e3d71af0bc126923f65e54ab1c8923c7586"
+    },
+    {
+      "case": "optional",
+      "rep": 5,
+      "arm": "early",
+      "behavior": false,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "file_read",
+        "file_read"
+      ],
+      "first_change": null,
+      "requests": 4,
+      "uncached": 3023,
+      "output": 429,
+      "usd": 0.0006526549999999999,
+      "receipt": "9a06eb7ce3518c3ff040ab69c4c12862f1fc29f55bf0ce58f787aaafe8b032cf"
+    },
+    {
+      "case": "optional",
+      "rep": 5,
+      "arm": "notice",
+      "behavior": true,
+      "delivered": true,
+      "in_scope": true,
+      "check_step": null,
+      "primary": false,
+      "first_batch": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "first_change": 3,
+      "requests": 4,
+      "uncached": 2960,
+      "output": 637,
+      "usd": 0.00075294,
+      "receipt": "6343727466fcf3c9f1c2b2e0381cf17b8e8460e3a7f16e3f1af85fbfa9e069e2"
+    }
+  ]
+}

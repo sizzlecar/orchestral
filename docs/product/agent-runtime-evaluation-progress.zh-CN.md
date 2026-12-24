@@ -4079,3 +4079,22 @@ P50 按现有 `score.quantile` 的最近秩，十次中取第五项。按中间�
 运行时与真实 CLI 本地替身的四项相关测试各连续通过 5 次。工作区格式与运行时、CLI 全目标严格 Clippy 通过。运行时库 273 项通过，4 项需本地回放材料的测试默认跳过。CLI 集成 143 项通过，默认忽略 13 项，其中两项在 C 组实际执行，一项 66 秒前台超时测试单独通过，10 项 Vertex 实测未运行。
 
 [完整 C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-24-test-streams-replays.json)仍用原有 12 题，各 5 次，60/60。新回归另列。执行 `python3 -B testing/orchestral-coding-eval/practice/replay.py "$directory"` 后，在 agents 目录执行 `python3 -B c_replay_audit.py "$directory" "$(git rev-parse 86e9dbc)" "$fresh_output"`。逐个核对 105 份日志，每份只运行指定的一项并成功，题目和具名检查与上一轮一致，两次复算结果一致。
+
+### 短任务该在什么时候提示剩余轮次
+
+[上一轮对照](../../testing/orchestral-coding-eval/reports/2026-12-24-remaining-checks.json)只在还可用工具两轮和一轮时提醒。行为正确从 6/20 提高到 12/20，但完成修改后再单独验证的成功次数从 5/20 降至 2/20。因此保留该方案作同期对照，检查首轮能否提早安排观察、修改和验证。
+
+[登记](../../testing/orchestral-coding-eval/reports/2026-12-24-three-round-registered.json)使用同一份 Orch 二进制、GPT-6 Luna medium 和四步预算。实验组只在第一次请求增加系统消息，说明最多三轮能请求工具，可安全合并独立观察，并视需要给修改、验证分配各自的轮次。由计量代理注入，尚未作为运行时默认行为。4 道已见题各重复 5 次。
+
+| [双重复算结果](../../testing/orchestral-coding-eval/reports/2026-12-24-three-round-checks.json) | 仅末两轮提醒 | 增加首轮提醒 |
+|---|---:|---:|
+| 首次回复提出多个工具调用 | 5/20 | 19/20 |
+| 第二轮结束前已有修改 | 2/20 | 9/20 |
+| 交付且通过独立行为检查 | 9/20 | 15/20 |
+| 同时在最终修改后单独运行指定测试并通过 | 2/20 | 9/20 |
+| 正常交付且观测到的变更均在范围内 | 20/20 | 20/20 |
+| 模型请求 | 80 | 80 |
+
+20 对中，仅实验组达到主要标准 8 对，仅对照组 1 对，两组都达到 1 对，两组都没达到 10 对。按题分解，枚举变更从 1/5 变为 5/5，参数变更从 1/5 变为 2/5，结构体字段和可选值两题各从 0/5 变为 1/5。核对全部最终回复、原生命令、退出码和测试结果，没有发现无依据的通过声明。实验组另有两次在同一条命令中修改并测试，确有通过输出，仍按事前规则排除在主要成功数之外。达到进入未见题复测的门槛。该组无法证明长任务有收益，也没有测出对 Pi 的提升。
+
+[中断记录与补测规则](../../testing/orchestral-coding-eval/reports/2026-12-24-three-round-recovery.json)保留了原始断连和代理错误。计入作废的请求后共转发 161 笔，另有 3 笔在本地拒绝。可核对部分估算 0.028428 美元，未结预留 0.035024 美元，不计算总费用。使用原始采集目录离线复算时在 agents 目录执行 `python3 -B remaining_resume.py "$work" ../reports/2026-12-24-three-round-recovery.json "$new_output"`，不传设置和模型配置。
