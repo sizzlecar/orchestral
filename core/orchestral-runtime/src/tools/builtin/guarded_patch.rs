@@ -31,7 +31,7 @@ use super::patch_parser::{
     apply_update_hunks, parse_patch, parse_path, ParsedPatch, PatchOperation, PatchPath,
     MAX_PATCH_BYTES,
 };
-use super::support::canonical_roots;
+use super::support::{canonical_roots, display_relative_path};
 
 const MAX_RESULTING_FILE_BYTES: usize = 8 * 1024 * 1024;
 
@@ -716,7 +716,12 @@ impl GuardedToolExecutor for GuardedApplyPatchExecutor {
             "changes": output,
         });
         if !directories.is_empty() {
-            result["created_directories"] = json!(directories.keys().collect::<Vec<_>>());
+            // Keep native paths for authorization and I/O. Report parents in
+            // the same workspace-relative form as the patch's file changes.
+            result["created_directories"] = directories
+                .keys()
+                .map(|path| Value::String(display_relative_path(path)))
+                .collect();
         }
         ToolOutcome::Completed {
             output: result.into(),
