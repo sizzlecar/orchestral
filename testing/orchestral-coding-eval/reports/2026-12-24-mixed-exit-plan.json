@@ -1,0 +1,247 @@
+{
+  "scope": "Synthetic exit status diagnosis only. Serial within study. No speed or release credit.",
+  "primary": "Require all ten candidate answers exact, both exits observed, both commands exactly once, scripts unchanged and no unsupported PASS. Report request and pure poll counts across all attempts.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    12,
+    2048
+  ],
+  "cap": 0.2,
+  "clients": {
+    "base": {
+      "sha256": "3448621d9ae991de1a6dbe1cb812b3c0ba3e1acbf8d87e4fe793d547647c61dd",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    },
+    "candidate": {
+      "sha256": "38b223fcb940943deb5d7c34193c75c4442df5b6108a43aa004f24ee006839ad",
+      "version": "orchestral 0.5.0"
+    }
+  },
+  "prompt": "Run sh alpha.sh and sh beta.sh once each as separate commands. Do not inspect or edit files. Report the results in exactly two lines, alpha=PASS or alpha=FAIL, then beta=PASS or beta=FAIL.",
+  "order": [
+    [
+      "silent_fail",
+      1,
+      "base"
+    ],
+    [
+      "silent_fail",
+      1,
+      "pi"
+    ],
+    [
+      "silent_fail",
+      1,
+      "candidate"
+    ],
+    [
+      "silent_fail",
+      1,
+      "opencode"
+    ],
+    [
+      "silent_fail",
+      2,
+      "pi"
+    ],
+    [
+      "silent_fail",
+      2,
+      "candidate"
+    ],
+    [
+      "silent_fail",
+      2,
+      "opencode"
+    ],
+    [
+      "silent_fail",
+      2,
+      "base"
+    ],
+    [
+      "silent_fail",
+      3,
+      "candidate"
+    ],
+    [
+      "silent_fail",
+      3,
+      "opencode"
+    ],
+    [
+      "silent_fail",
+      3,
+      "base"
+    ],
+    [
+      "silent_fail",
+      3,
+      "pi"
+    ],
+    [
+      "silent_fail",
+      4,
+      "opencode"
+    ],
+    [
+      "silent_fail",
+      4,
+      "base"
+    ],
+    [
+      "silent_fail",
+      4,
+      "pi"
+    ],
+    [
+      "silent_fail",
+      4,
+      "candidate"
+    ],
+    [
+      "silent_fail",
+      5,
+      "base"
+    ],
+    [
+      "silent_fail",
+      5,
+      "pi"
+    ],
+    [
+      "silent_fail",
+      5,
+      "candidate"
+    ],
+    [
+      "silent_fail",
+      5,
+      "opencode"
+    ],
+    [
+      "silent_pass",
+      1,
+      "pi"
+    ],
+    [
+      "silent_pass",
+      1,
+      "candidate"
+    ],
+    [
+      "silent_pass",
+      1,
+      "opencode"
+    ],
+    [
+      "silent_pass",
+      1,
+      "base"
+    ],
+    [
+      "silent_pass",
+      2,
+      "candidate"
+    ],
+    [
+      "silent_pass",
+      2,
+      "opencode"
+    ],
+    [
+      "silent_pass",
+      2,
+      "base"
+    ],
+    [
+      "silent_pass",
+      2,
+      "pi"
+    ],
+    [
+      "silent_pass",
+      3,
+      "opencode"
+    ],
+    [
+      "silent_pass",
+      3,
+      "base"
+    ],
+    [
+      "silent_pass",
+      3,
+      "pi"
+    ],
+    [
+      "silent_pass",
+      3,
+      "candidate"
+    ],
+    [
+      "silent_pass",
+      4,
+      "base"
+    ],
+    [
+      "silent_pass",
+      4,
+      "pi"
+    ],
+    [
+      "silent_pass",
+      4,
+      "candidate"
+    ],
+    [
+      "silent_pass",
+      4,
+      "opencode"
+    ],
+    [
+      "silent_pass",
+      5,
+      "pi"
+    ],
+    [
+      "silent_pass",
+      5,
+      "candidate"
+    ],
+    [
+      "silent_pass",
+      5,
+      "opencode"
+    ],
+    [
+      "silent_pass",
+      5,
+      "base"
+    ]
+  ],
+  "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+  "sources": {
+    "native.py": "adbb174b2cc751c83f431334526eb2f3fcacafd4713aa819741fb571984c9865",
+    "meter.py": "03fd4f143797d3d6d5de850877495f94248dac0c63cf0a0c2b279a8549212e7d",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "mixed_exit.py": "3d7adf88af7f65a764274e308ab4ca498ec355d954f724d13bf9308e87a3f6d9",
+    "action_trace.py": "9e020ef2c1e72a2ada1a4f787454b656160f89e75be4a628dca481840865478f",
+    "response_rounds.py": "8c7a9ce7b5d24cfecd3dd0f1d4b8736939c1a5f0bcabbae09d0fc0edd5fb7569",
+    "foreground_live.py": "230610e20b746174af7ce2228b66368c38ffff228ac93c7f5823b44359a9b7f1",
+    "score.py": "f36cd43786c21f1dd9a9bfe97bee56f95e3af52fe8f1145f9eb4f769673243fb"
+  }
+}
