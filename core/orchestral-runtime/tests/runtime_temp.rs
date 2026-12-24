@@ -111,17 +111,6 @@ impl Host {
         }
     }
 
-    async fn exec(
-        &self,
-        run: &str,
-        call: &str,
-        command: &str,
-        cancellation: CancellationToken,
-    ) -> GuardedToolResult {
-        self.exec_with_wait(run, call, command, cancellation, 100)
-            .await
-    }
-
     async fn exec_with_wait(
         &self,
         run: &str,
@@ -130,13 +119,29 @@ impl Host {
         cancellation: CancellationToken,
         wait_ms: u64,
     ) -> GuardedToolResult {
+        self.exec(
+            run,
+            call,
+            json!({"cmd": command, "yield_time_ms": wait_ms}),
+            cancellation,
+        )
+        .await
+    }
+
+    async fn exec(
+        &self,
+        run: &str,
+        call: &str,
+        arguments: Value,
+        cancellation: CancellationToken,
+    ) -> GuardedToolResult {
         self.runtime
             .invoke(
                 ToolInvocation {
                     run_id: RunId::new(run),
                     call_id: ToolCallId::new(call),
                     tool_id: ToolId::new("orchestral/exec_command/v2"),
-                    arguments: json!({"cmd": command, "yield_time_ms": wait_ms}),
+                    arguments,
                 },
                 RunToolGrant {
                     bounds: self.bounds.clone(),
@@ -342,7 +347,7 @@ async fn temporary_storage_requires_an_explicit_host_grant_before_dispatch() {
         .exec(
             "denied",
             "create",
-            "printf no > \"$TMPDIR/probe\"",
+            json!({"cmd":"printf no > \"$TMPDIR/probe\"", "yield_time_ms":100}),
             CancellationToken::new(),
         )
         .await;
@@ -373,14 +378,23 @@ async fn cancellation_reaps_a_running_command_and_releases_its_temporary_files()
         host.exec(
             "cancelled",
             "start",
-            "printf '%s' \"$TMPDIR\"; sleep 30",
+            // A fixed short launch window can expire before the shell starts.
+            // Wait for its readiness line while the command is still running.
+            json!({"cmd":r#"printf '%s\n' "$TMPDIR"; sleep 30"#,
+                   "wait_mode":"output", "yield_time_ms":3000}),
             cancellation.clone(),
         )
         .await,
     );
-    assert_eq!(result["alive"], true);
-    let path = PathBuf::from(result["stdout"].as_str().unwrap());
-    assert!(path.is_dir());
+    assert_eq!(result["alive"], true, "{result}");
+    let path = PathBuf::from(
+        result["stdout"]
+            .as_str()
+            .unwrap()
+            .strip_suffix('\n')
+            .unwrap_or_else(|| panic!("no complete readiness line: {result}")),
+    );
+    assert!(path.is_dir(), "{result}");
     cancellation.cancel();
     removed(&path).await;
     assert!(host
