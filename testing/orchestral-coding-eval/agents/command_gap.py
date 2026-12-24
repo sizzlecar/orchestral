@@ -22,8 +22,13 @@ COMMAND = "printf 'step-{}\\n' | tee -a starts"
 
 def batch(index, overlap, inspect=False):
     if inspect:
+        shell = (
+            (f"git status --short -- shell-{index}.txt", f"?? shell-{index}.txt")
+            if inspect == "git"
+            else (f"cat shell-{index}.txt", f"from-shell-{index}")
+        )
         return [
-            (f"cat shell-{index}.txt", f"from-shell-{index}"),
+            shell,
             (None, f"from-reader-{index}"),
         ]
     if not overlap:
@@ -129,6 +134,14 @@ def trial(peer, binary, tools, config, evidence, *, overlap=False, inspect=False
         server.overlap = overlap
         server.inspect = inspect
         if inspect:
+            if inspect == "git":
+                subprocess.run(
+                    ["git", "init", "--quiet"],
+                    cwd=root,
+                    env=env,
+                    check=True,
+                    timeout=10,
+                )
             for i in range(STEPS):
                 for source in ("shell", "reader"):
                     (root / f"{source}-{i}.txt").write_text(f"from-{source}-{i}\n")
@@ -206,7 +219,10 @@ def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--overlap", action="store_true")
-    mode.add_argument("--inspect", action="store_true")
+    mode.add_argument("--inspect", action="store_const", const="cat")
+    mode.add_argument(
+        "--inspect-git", action="store_const", dest="inspect", const="git"
+    )
     for name in ("settings", "config", "baseline", "candidate", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
     args = parser.parse_args()
@@ -233,6 +249,7 @@ def main():
     if args.overlap:
         report["batch"] = batch(0, True)
     if args.inspect:
+        report["shell"] = args.inspect
         report["scope"] = (
             "Offline paired shell and file reads. Verify both distinct markers by call ID, include all interval costs after model response. First round warms clients."
         )
