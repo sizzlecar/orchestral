@@ -302,6 +302,14 @@ impl GuardedToolExecutor for GuardedTextSearchExecutor {
         let case_sensitive = bool_argument(&execution, "case_sensitive", true);
         let matcher = match compile_text_matcher(pattern, literal, case_sensitive) {
             Ok(matcher) => matcher,
+            Err(error) if matches!(error.kind(), grep_regex::ErrorKind::NotAllowed(_)) => {
+                return rejected(
+                    "text_search_pattern_invalid",
+                    format!(
+                        "{error}\nSearch one line at a time. Use context for up to {MAX_CONTEXT_LINES} adjacent lines on each side or file_read for a larger range."
+                    ),
+                );
+            }
             Err(message)
                 if !literal && compile_text_matcher(pattern, true, case_sensitive).is_ok() =>
             {
@@ -312,7 +320,7 @@ impl GuardedToolExecutor for GuardedTextSearchExecutor {
                     ),
                 );
             }
-            Err(message) => return rejected("text_search_pattern_invalid", message),
+            Err(error) => return rejected("text_search_pattern_invalid", error.to_string()),
         };
         let include = string_argument(&execution, "include");
         let include_matcher = match include.map(|pattern| compile_glob(pattern, true)) {
@@ -386,7 +394,7 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
         tool_id: ToolId::new("orchestral/text_search/v1"),
         model_schema: ModelToolSchema {
             name: "text_search".to_owned(),
-            description: "Search UTF-8 files by Rust regex or literal. Respects .gitignore. Partial results sample files. Narrow the path for more hits."
+            description: "Search UTF-8 files one line at a time by Rust regex or literal. Respects .gitignore. Partial results sample files. Narrow the path for more hits."
                 .to_owned(),
             input_schema: json!({
                 "type": "object",
@@ -1142,13 +1150,12 @@ fn compile_text_matcher(
     pattern: &str,
     literal: bool,
     case_sensitive: bool,
-) -> Result<RegexMatcher, String> {
+) -> Result<RegexMatcher, grep_regex::Error> {
     RegexMatcherBuilder::new()
         .case_insensitive(!case_sensitive)
         .fixed_strings(literal)
         .line_terminator(Some(b'\n'))
         .build(pattern)
-        .map_err(|error| error.to_string())
 }
 
 fn preview_match(line: &str, match_start: usize, match_end: usize) -> (String, bool) {
