@@ -12,10 +12,8 @@ from native_evidence import ledger_check
 from score import read_lines
 
 
-def audit(root, *, registration=None, grade=gates, verify=None):
-    plan = read(
-        registration or HERE.parent / "reports/2026-12-24-expectation-choice-plan.json"
-    )
+def check_study(root, registration, grade, verify):
+    plan = read(registration)
     study = read(root / "report.json")
     trials = study.pop("trials")
     paid = study.pop("estimated_usd")
@@ -25,7 +23,6 @@ def audit(root, *, registration=None, grade=gates, verify=None):
     if result != read(root / "gates.json"):
         raise ValueError("gate discrepancy")
     records = []
-    counts = {}
     for t in trials:
         folder = root / "{case}-{repetition}-{arm}".format(**t)
         (r,) = read_lines(folder / "meter.jsonl")
@@ -42,6 +39,24 @@ def audit(root, *, registration=None, grade=gates, verify=None):
             or read_lines(folder / "meter.starts") != [{"index": 1, "id": r["id"]}]
         ):
             raise ValueError("usage discrepancy")
+        verify(folder, t, r)
+        records.append(r)
+    if (
+        any(
+            len({r[key] for r in records if r[key]}) != len(plan["order"])
+            for key in ("response_id", "provider_request_id", "id")
+        )
+        or ledger_check(read_lines(root / "ledger.jsonl"), records, plan["usd_cap"])
+        != paid
+    ):
+        raise ValueError("missing settlement")
+    return result
+
+
+def audit(root, *, registration=None, grade=gates, verify=None):
+    counts = {}
+
+    def validate(folder, t, r):
         if verify is not None:
             verify(folder, t, r)
         observed = t["observed"]
@@ -66,16 +81,13 @@ def audit(root, *, registration=None, grade=gates, verify=None):
         counts[t["arm"]].update(
             input=t["input"], output=t["output"], cached=t["cached"], usd=t["usd"]
         )
-        records.append(r)
-    if (
-        any(
-            len({r[key] for r in records if r[key]}) != 80
-            for key in ("response_id", "provider_request_id", "id")
-        )
-        or ledger_check(read_lines(root / "ledger.jsonl"), records, plan["usd_cap"])
-        != paid
-    ):
-        raise ValueError("missing settlement")
+
+    result = check_study(
+        root,
+        registration or HERE.parent / "reports/2026-12-24-expectation-choice-plan.json",
+        grade,
+        validate,
+    )
     return {
         "scope": "Recorded field flags and request accounting. Raw model arguments were not retained. No proposals were executed.",
         "source": sha(root / "report.json"),
