@@ -680,6 +680,7 @@ mod context_planning_tests {
         }];
         let regular = RoundTools::new(&provider.inner, &request, &tools, 1, 0, None);
         assert_eq!(regular.definitions.as_ref(), tools);
+        assert!(regular.step_notice.is_none());
         let mode = RoundTools::new(
             &provider.inner,
             &request,
@@ -863,6 +864,7 @@ mod context_planning_tests {
         for (host, run) in [(2, 5), (5, 2)] {
             let mut config = GenericAgentConfig::new("test/provider", "test/agent");
             config.continuation.max_tool_calls = Some(host);
+            config.continuation.max_model_steps = Some(4);
             let provider = InternalGenericAgentProvider::new_with_session_journal(
                 Arc::new(TailBackend::default()),
                 config,
@@ -888,6 +890,18 @@ mod context_planning_tests {
                 skill_read_definition(),
             ];
             let view = |count| RoundTools::new(&provider.inner, &req, &defs, 3, count, None);
+            assert!(view(1).step_notice.is_some());
+            assert!(view(2).step_notice.is_none());
+            let resume = RoundTools::new(
+                &provider.inner,
+                &req,
+                &defs,
+                3,
+                1,
+                Some(OutputRecovery::Resume),
+            );
+            assert!(resume.step_notice.is_none());
+            assert!(resume.final_instruction.unwrap().contains("output limit"));
             assert_eq!(view(0).definitions.as_ref(), defs);
             assert_eq!(
                 view(1).definitions.as_ref(),
@@ -895,6 +909,7 @@ mod context_planning_tests {
             );
             assert_eq!(view(2).definitions.as_ref(), &defs[2..]);
             let none = RoundTools::new(&provider.inner, &req, &defs[..2], 3, 2, None);
+            assert!(none.step_notice.is_none());
             assert!(none.definitions.is_empty());
             assert!(none.final_instruction.unwrap().contains("unverified"));
             let last = RoundTools::new(
@@ -911,6 +926,7 @@ mod context_planning_tests {
                 &[ModelMessage::text(ModelRole::User, "question")],
                 None,
             );
+            assert!(last.step_notice.is_none());
             assert!(retry.tool_calls_suppressed());
             retry.validate().unwrap();
             assert!(last.final_instruction.unwrap().contains("output space"));
@@ -919,7 +935,15 @@ mod context_planning_tests {
 
     #[tokio::test]
     async fn final_model_step_replays_host_and_run_caps_with_the_original_tool_policy() {
-        for (host, run, capped) in [(1, 3, false), (3, 1, false), (1, 1, true)] {
+        for (host, run, capped, notice) in [
+            (1, 3, false, Some("unverified")),
+            (3, 1, false, Some("unverified")),
+            (1, 1, true, Some("unverified")),
+            (4, 2, false, Some("last opportunity to request tools")),
+            (3, 4, false, Some("at most two more responses")),
+            (4, 4, false, None),
+            (2, 2, true, None),
+        ] {
             let mut config = GenericAgentConfig::new("test/provider", "test/agent");
             config.max_context_tokens = 8192;
             config.reserved_output_tokens = 2048;
@@ -958,13 +982,22 @@ mod context_planning_tests {
             .unwrap();
             let sent = backend.0.lock().unwrap().clone();
             assert_eq!(sent.len(), 1);
-            assert_eq!(sent[0].tool_calls_suppressed(), !capped);
-            assert_eq!(sent[0].tools.is_empty(), capped);
+            let final_step = host.min(run) == 1;
+            assert_eq!(sent[0].tool_calls_suppressed(), final_step && !capped);
+            if final_step && capped {
+                assert!(sent[0].tools.is_empty());
+            } else {
+                assert_eq!(sent[0].tools, defs);
+            }
             let last = sent[0].messages.last().unwrap();
-            assert_eq!(last.role, ModelRole::System);
-            assert!(
-                matches!(&last.content[..], [ModelContent::Text { text }] if text.contains("unverified"))
-            );
+            if let Some(needle) = notice {
+                assert_eq!(last.role, ModelRole::System);
+                assert!(
+                    matches!(&last.content[..], [ModelContent::Text { text }] if text.contains(needle))
+                );
+            } else {
+                assert_eq!(last.role, ModelRole::User);
+            }
             let replayed = replay_started_context(&provider.inner, &req, &defs, None, 1)
                 .await
                 .unwrap();

@@ -53,6 +53,7 @@ fn affordable_tools(
 pub(super) struct RoundTools<'a> {
     pub(super) definitions: Cow<'a, [ModelToolDefinition]>,
     pub(super) final_instruction: Option<String>,
+    pub(super) step_notice: Option<&'static str>,
     suppressed: bool,
 }
 
@@ -68,16 +69,16 @@ impl<'a> RoundTools<'a> {
         let limits = &request.run.spec.limits;
         // continuation_limit rejects a batch before dispatch on the last
         // model step. Don't offer actions the Host can no longer perform.
-        let last_step = inner
+        let steps_after_this = inner
             .config
             .continuation
             .effective_model_steps(limits.max_model_steps)
-            == Some(round);
+            .and_then(|cap| cap.checked_sub(round));
         let final_instruction = if let Some(OutputRecovery::Redraft { target_chars }) = recovery {
             Some(format!(
                 "The previous answer ran out of output space. Answer directly from the evidence already gathered. This is the last request. Give a concise standalone answer aiming for at most {target_chars} characters. Prioritize the requested deliverables and disclose any gaps. Omit preamble, repeated investigation and process narration. No tools."
             ))
-        } else if last_step && !tools.is_empty() {
+        } else if steps_after_this == Some(0) && !tools.is_empty() {
             Some("This is the last model step. No further tools can run. Answer from the available evidence. Explicitly identify unfinished work, failed checks and anything unverified.".to_owned())
         } else {
             None
@@ -96,8 +97,24 @@ impl<'a> RoundTools<'a> {
             } else {
                 None
             };
+            // The last step is answer-only. Describe opportunities to request
+            // tools, not the number of calls or a guarantee of dispatch.
+            let step_notice = match steps_after_this {
+                Some(2) => Some("You have at most two more responses that can request tools, including this one. Leave room to verify changes."),
+                Some(1) => Some("This is your last opportunity to request tools. Prioritize any required checks. Only a final answer can follow."),
+                _ => None,
+            }
+            .filter(|_| {
+                final_instruction.is_none()
+                    && !definitions.is_empty()
+                    && remaining != Some(0)
+                    && limits.max_input_tokens.is_none()
+                    && limits.max_cost.is_none()
+                    && inner.backend.descriptor().supports_tool_suppression()
+            });
             return Self {
                 final_instruction,
+                step_notice,
                 definitions,
                 suppressed: false,
             };
@@ -109,6 +126,7 @@ impl<'a> RoundTools<'a> {
         Self {
             definitions: Cow::Borrowed(if suppressed { tools } else { &[] }),
             final_instruction,
+            step_notice: None,
             suppressed,
         }
     }
@@ -137,6 +155,7 @@ impl<'a> RoundTools<'a> {
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct ModelContextBudget<'a> {
     pub(super) final_instruction: Option<&'a str>,
+    pub(super) step_notice: Option<&'static str>,
     pub(super) remaining_input_tokens: Option<u64>,
     /// A smaller per-request capacity after a backend rejection, distinct
     /// from cumulative Run token/cost limits.
@@ -415,6 +434,14 @@ pub(super) async fn project_model_context(
                     }
                 }
                 if policy == crate::session_context::ContextTokenPolicy::Planning {
+                    if let Some(notice) = budget.step_notice {
+                        context_engine.try_append_notice(
+                            &mut projection,
+                            model_definitions,
+                            high_watermark,
+                            notice,
+                        );
+                    }
                     projection.planning = inner.context_engine.planning_trace(
                         &projection.messages,
                         model_definitions,
@@ -565,6 +592,7 @@ pub(super) async fn project_model_messages(
         through_session_seq,
         ModelContextBudget {
             final_instruction: None,
+            step_notice: None,
             remaining_input_tokens,
             input_capacity_tokens: recovery
                 .as_ref()
