@@ -154,6 +154,17 @@ pub struct GuardedToolExecution {
 /// Explicit opt-in SPI for implementations that enforce Host Tool policy.
 #[async_trait]
 pub trait GuardedToolExecutor: Send + Sync {
+    /// Whether this executor enforces workspace read-only isolation for this
+    /// specific foreground process. At most one such process can accompany
+    /// independent reads. This is not authority to bypass a concurrency gate.
+    fn isolated_workspace_inspection(
+        &self,
+        _invocation: &ToolInvocation,
+        _plan: &ToolOperationPlan,
+    ) -> bool {
+        false
+    }
+
     /// Optional input aliases accepted for direct calls and replay but omitted
     /// from the model's tool list. The original descriptor validates every call.
     fn hidden_model_arguments(&self) -> &'static [&'static str] {
@@ -312,6 +323,13 @@ pub enum ToolPermissionDecision {
 pub trait ToolPermissionPolicy: Send + Sync {
     fn contract_digest(&self) -> Digest;
 
+    /// Whether a read may be checked before its siblings, then checked again
+    /// if the batch must fall back to serial dispatch. Keep stateful decisions
+    /// (e.g. one-shot grants or counters) on the serial path.
+    fn allows_read_preflight(&self) -> bool {
+        false
+    }
+
     /// Whether this Host policy explicitly authorizes leaving the default OS
     /// sandbox without an interactive user prompt (for example Full Access).
     fn allows_unapproved_host_execution(&self) -> bool {
@@ -332,6 +350,10 @@ pub trait ToolPermissionPolicy: Send + Sync {
 pub struct DescriptorPermissionPolicy;
 
 impl ToolPermissionPolicy for DescriptorPermissionPolicy {
+    fn allows_read_preflight(&self) -> bool {
+        true
+    }
+
     fn contract_digest(&self) -> Digest {
         Digest::sha256("orchestral.permission-policy/descriptor/v1")
     }
@@ -389,6 +411,10 @@ impl WorkspacePermissionPolicy {
 pub struct ReadOnlyPermissionPolicy;
 
 impl ToolPermissionPolicy for ReadOnlyPermissionPolicy {
+    fn allows_read_preflight(&self) -> bool {
+        true
+    }
+
     fn contract_digest(&self) -> Digest {
         Digest::sha256("orchestral.permission-policy/read-only/v1")
     }
@@ -442,6 +468,10 @@ impl ToolPermissionPolicy for ReadOnlyPermissionPolicy {
 pub struct FullAccessPermissionPolicy;
 
 impl ToolPermissionPolicy for FullAccessPermissionPolicy {
+    fn allows_read_preflight(&self) -> bool {
+        true
+    }
+
     fn contract_digest(&self) -> Digest {
         Digest::sha256("orchestral.permission-policy/full-access/v1")
     }
@@ -472,6 +502,10 @@ impl ToolPermissionPolicy for FullAccessPermissionPolicy {
 }
 
 impl ToolPermissionPolicy for WorkspacePermissionPolicy {
+    fn allows_read_preflight(&self) -> bool {
+        true
+    }
+
     fn contract_digest(&self) -> Digest {
         Digest::sha256("orchestral.permission-policy/workspace/v2")
     }
@@ -613,6 +647,19 @@ pub struct ProcessObservation {
 /// reference-monitor state stay behind this Host-owned boundary.
 #[async_trait]
 pub trait AgentToolRuntime: Send + Sync {
+    /// Plan an independent read without dispatching it. Dropping an unpolled
+    /// future must have no effect. Only automatically authorized reads qualify.
+    /// Implementations that cannot guarantee this stay serial.
+    async fn prepare_parallel_read<'a>(
+        &'a self,
+        _invocation: ToolInvocation,
+        _grant: &RunToolGrant,
+        _cancellation: CancellationToken,
+        _yield_requested: CancellationToken,
+    ) -> Option<futures_util::future::BoxFuture<'a, GuardedToolResult>> {
+        None
+    }
+
     /// True only for Host-attested observation tools that cannot launch a
     /// process, access a network or credentials, or mutate external state.
     /// After an approval denial, unknown implementations fail closed.
@@ -1146,6 +1193,14 @@ enum DurableInvocationStart {
     Replay { outcome: ToolOutcome },
 }
 
+struct DispatchPlan {
+    registered: Arc<RegisteredTool>,
+    invocation: ToolInvocation,
+    resolved_invocation: ToolInvocation,
+    identity: InvocationIdentity,
+    planned: PlannedInvocation,
+}
+
 struct PlannedInvocation {
     operation: ToolOperationPlan,
     effective_policy: EffectiveToolPolicy,
@@ -1636,34 +1691,51 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         yield_requested: CancellationToken,
         observations: &FrozenToolObservations,
     ) -> GuardedToolResult {
+        let plan = match self
+            .plan_dispatch(invocation, &run_grant, observations)
+            .await
+        {
+            Ok(plan) => plan,
+            Err(result) => return result,
+        };
+        self.dispatch(plan, approval, run_cancellation, yield_requested)
+            .await
+    }
+
+    async fn plan_dispatch(
+        &self,
+        invocation: ToolInvocation,
+        run_grant: &RunToolGrant,
+        observations: &FrozenToolObservations,
+    ) -> Result<DispatchPlan, GuardedToolResult> {
         if let Err(error) = invocation.validate() {
-            return rejected("invalid_invocation", error.message);
+            return Err(rejected("invalid_invocation", error.message));
         }
         let registered = match self.registered_tool(&invocation.tool_id) {
             Ok(Some(registered)) => registered,
             Ok(None) => {
-                return rejected(
+                return Err(rejected(
                     "tool_not_found",
                     format!("tool is not registered: {}", invocation.tool_id),
-                )
+                ))
             }
-            Err(error) => return rejected("runtime_unavailable", error.to_string()),
+            Err(error) => return Err(rejected("runtime_unavailable", error.to_string())),
         };
         if let Err(error) = registered
             .descriptor
             .model_schema
             .validate_arguments(&invocation.arguments)
         {
-            return rejected("input_schema_violation", error.message);
+            return Err(rejected("input_schema_violation", error.message));
         }
 
         let effective_policy = match EffectiveToolPolicy::resolve(
             &self.host_ceiling,
-            &run_grant,
+            run_grant,
             &registered.descriptor.restriction,
         ) {
             Ok(policy) => policy,
-            Err(error) => return rejected("invalid_effective_policy", error.message),
+            Err(error) => return Err(rejected("invalid_effective_policy", error.message)),
         };
         let argument_resolution = match self
             .resolve_invocation_arguments(&invocation, &registered, observations)
@@ -1671,10 +1743,10 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         {
             Ok(resolution) => resolution,
             Err(outcome) => {
-                return GuardedToolResult::Outcome {
+                return Err(GuardedToolResult::Outcome {
                     outcome,
                     cached: false,
-                }
+                })
             }
         };
         let resolved_invocation = execution_invocation(&invocation, argument_resolution.as_ref());
@@ -1685,20 +1757,20 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
         ) {
             Ok(operation) => operation,
             Err(outcome) => {
-                return GuardedToolResult::Outcome {
+                return Err(GuardedToolResult::Outcome {
                     outcome,
                     cached: false,
-                }
+                })
             }
         };
         if let Err(error) = operation.validate_envelope(&registered.descriptor.effect_scopes) {
-            return rejected("invalid_operation_plan", error.message);
+            return Err(rejected("invalid_operation_plan", error.message));
         }
         if !effective_policy.authorizes_request(&operation.required_capabilities) {
-            return rejected(
+            return Err(rejected(
                 "policy_denied",
                 "tool effects are outside the effective Host policy",
-            );
+            ));
         }
         let permission = constrain_permission_decision(
             self.permission_policy.as_ref(),
@@ -1708,12 +1780,12 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
                 .decide(&registered.descriptor, &operation, &effective_policy),
         );
         if let ToolPermissionDecision::Deny { code, message } = &permission {
-            return rejected(code.clone(), message.clone());
+            return Err(rejected(code.clone(), message.clone()));
         }
         let permission_digest =
             match tool_permission_decision_digest(self.permission_policy.as_ref(), &permission) {
                 Ok(digest) => digest,
-                Err(error) => return rejected("invalid_permission_decision", error.message),
+                Err(error) => return Err(rejected("invalid_permission_decision", error.message)),
             };
         let approval_binding = match ApprovalBinding::for_operation(
             &resolved_invocation,
@@ -1722,7 +1794,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             permission_digest.clone(),
         ) {
             Ok(binding) => binding,
-            Err(error) => return rejected("policy_denied", error.message),
+            Err(error) => return Err(rejected("policy_denied", error.message)),
         };
         let identity = match invocation_identity(
             &invocation,
@@ -1733,7 +1805,7 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             argument_resolution.as_ref(),
         ) {
             Ok(identity) => identity,
-            Err(error) => return rejected("invalid_invocation", error.message),
+            Err(error) => return Err(rejected("invalid_invocation", error.message)),
         };
         let planned = PlannedInvocation {
             operation,
@@ -1743,6 +1815,29 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             approval_binding,
             argument_resolution,
         };
+        Ok(DispatchPlan {
+            registered,
+            invocation,
+            resolved_invocation,
+            identity,
+            planned,
+        })
+    }
+
+    async fn dispatch(
+        &self,
+        plan: DispatchPlan,
+        approval: Option<ApprovalCapability>,
+        run_cancellation: CancellationToken,
+        yield_requested: CancellationToken,
+    ) -> GuardedToolResult {
+        let DispatchPlan {
+            registered,
+            invocation,
+            resolved_invocation,
+            identity,
+            planned,
+        } = plan;
         let effect_key = ToolEffectKey::new(invocation.run_id.clone(), invocation.call_id.clone());
         let entry = match self.invocation_entry(&invocation, identity) {
             Ok(entry) => entry,
@@ -2392,6 +2487,46 @@ where
         output: &serde_json::Value,
     ) -> Result<serde_json::Value, ToolRuntimeError> {
         GuardedToolRuntime::project_model_output(self, invocation, output)
+    }
+
+    async fn prepare_parallel_read<'a>(
+        &'a self,
+        invocation: ToolInvocation,
+        grant: &RunToolGrant,
+        cancellation: CancellationToken,
+        yield_requested: CancellationToken,
+    ) -> Option<futures_util::future::BoxFuture<'a, GuardedToolResult>> {
+        if !self.permission_policy.allows_read_preflight() {
+            return None;
+        }
+        let tool = self.registered_tool(&invocation.tool_id).ok()??;
+        let descriptor = &tool.descriptor;
+        let read = descriptor.concurrency == ToolConcurrency::ParallelSafe
+            && self.observation_only(&descriptor.model_schema.name);
+        if (!read && !descriptor.effect_scopes.contains(&EffectScope::Process))
+            || tool.executor.requires_observed_arguments(&invocation)
+        {
+            return None;
+        }
+        let dispatch = self
+            .plan_dispatch(invocation, grant, &FrozenToolObservations::default())
+            .await
+            .ok()?;
+        let plan = &dispatch.planned;
+        if plan.permission != ToolPermissionDecision::Allow
+            || plan.operation.risk != ToolOperationRisk::Routine
+            || plan.argument_resolution.is_some()
+            || (!read
+                && !tool
+                    .executor
+                    .isolated_workspace_inspection(&dispatch.resolved_invocation, &plan.operation))
+        {
+            return None;
+        }
+        Some(
+            self.dispatch(dispatch, None, cancellation, yield_requested)
+                .boxed(),
+        )
     }
 
     fn observation_only(&self, model_name: &str) -> bool {
