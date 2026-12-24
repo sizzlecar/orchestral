@@ -107,11 +107,14 @@ tests, or scoring rules between agents.
   `stdout.txt`, `stderr.txt`, `journal/`, and `artifacts/` retain native evidence.
   A nonzero CLI exit remains an execution error, independent of verifier reward.
   Harbor also preserves logs when the agent times out.
-- Token totals count each committed model request once, even when it emits
-  several tool calls. Gemini input includes server-side tool input and output
-  includes thinking tokens; cached prompt tokens are not counted twice. Missing
-  usage and unknown cost remain unknown. Interrupted, uncommitted provider
-  requests are not included in those totals.
+- Usage accounting reads files directly under `journal/` and
+  `journal/sessions/<shard>/`. It skips symlinks and deeper directories.
+  The adapter counts committed requests and recorded retry attempts once across
+  both layouts, even if one request emits several tool calls. Gemini input
+  includes server-side tool input and output includes thinking tokens. Cached
+  prompt tokens count once. Missing usage and unknown cost remain unknown.
+  An interrupted request without a commit or a recorded retry is absent from
+  these totals.
 
 Small subsets validate integration; they are not full Terminal-Bench scores.
 Separate reference failures, agent execution errors, incorrect solutions, and
