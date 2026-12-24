@@ -49,6 +49,7 @@ def batch(peer, i):
 
 class Offline:
     status = 200
+    length = None
 
     def __init__(self, peer, i):
         self.peer, self.i = peer, i
@@ -71,6 +72,11 @@ class Offline:
 
     def read(self):
         return json.dumps(self.response).encode()
+
+    def peek(self, size):
+        # The meter samples the first body byte before consuming SSE or JSON.
+        first = next(iter(self), b"") if self.streaming else self.read()
+        return first[:size]
 
     def __iter__(self):
         for event in self.events:

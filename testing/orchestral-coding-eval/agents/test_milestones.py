@@ -8,6 +8,7 @@ from action_trace import Action
 from exercises import snapshot
 from long_progress import assess, export
 from meter import digest, observed
+from milestone_replay import Offline
 from workspace_trace import Milestones
 
 
@@ -18,6 +19,25 @@ def body(*ids):
             for i in ids
         ]
     }
+
+
+class ReplayTransportTests(unittest.TestCase):
+    def test_first_byte_probe_preserves_both_response_formats(self):
+        for stream in (False, True):
+            upstream = Offline("orch", 0)
+            upstream.request(
+                "POST", "/", json.dumps({"model": "local", "stream": stream}), {}
+            )
+            response = upstream.getresponse()
+            self.assertNotEqual(response.length, 0)
+            first = response.peek(1)
+            self.assertEqual(first, b"e" if stream else b"{")
+            self.assertEqual(first, response.peek(1))
+            if stream:
+                self.assertTrue(next(iter(response)).startswith(b"event: "))
+                self.assertTrue(b"".join(response).endswith(b"data: [DONE]\n\n"))
+            else:
+                self.assertEqual(json.loads(response.read()), upstream.response)
 
 
 class ProgressTests(unittest.TestCase):
