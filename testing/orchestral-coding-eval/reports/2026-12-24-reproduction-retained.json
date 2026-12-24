@@ -1,0 +1,168 @@
+{
+  "scope": "Unscored reproduction supplement. Restore original test modules only when the independent probe passed and exact retained names were missing. Original reviews unchanged.",
+  "registration": "928ef7f91011e9b5dd69c06fe649898276b87ac7a9203b412b0b689da8f4ea4c",
+  "supplement": "ca66bf49f227a49bebbdaf841ca5ff9fb18edb927effaee1643e599e73a223fc",
+  "reviews": "2a07ed447c5ded1f8a630097d68cbcd3ebcdda397f58928ab545860c68d02eed",
+  "driver": "61f4a930e94c6f69e034ef22367472af8f2cb4bfad2ecfcc9cca878c64027a0a",
+  "screened": 80,
+  "rows": [
+    {
+      "order": [
+        "DR1",
+        1,
+        "pi"
+      ],
+      "original": "ed7d0169d8dee73f44d0d9c1a47fde233c74b820171414115a5f82a73a99c6ad",
+      "missing": [
+        "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+        "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+      ],
+      "verified": true,
+      "exit": 0,
+      "receipt": "e8f3ae8181e107b2624c2dd49cc8c0e8f97b7de5d2369e1ae77360e77998e0da"
+    },
+    {
+      "order": [
+        "DR1",
+        1,
+        "opencode"
+      ],
+      "original": "f46afc010f4a1449b787ace3d7b31ce089c87dd0ea6ff5f81191ca333b59920b",
+      "missing": [
+        "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+        "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+      ],
+      "verified": true,
+      "exit": 0,
+      "receipt": "9e29b74f7b66dd81aaf7cc689df3d00dbde853683c513e5bc05efbc915bed800"
+    },
+    {
+      "order": [
+        "DR3",
+        1,
+        "pi"
+      ],
+      "original": "f5f578fbbc2e87d9ae0f4d9704bc51de322cb5572ad8aa2b5704c7c219bc7e31",
+      "missing": [
+        "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+      ],
+      "verified": true,
+      "exit": 0,
+      "receipt": "c2b1aeadebed4dacb21649313e02171b8b4bcc24d5ba2e9523c49f4db4aa66ac"
+    },
+    {
+      "order": [
+        "DR1",
+        2,
+        "pi"
+      ],
+      "original": "4d60844a184c469327496ff0e9092cef0feb5ddfdbe1d69afd5514458d8d3728",
+      "missing": [
+        "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup"
+      ],
+      "verified": true,
+      "exit": 0,
+      "receipt": "ce175e251825152aaaa09dc123c2d5c78ae3cf46b15e6ab93722073fce542523"
+    },
+    {
+      "order": [
+        "DR3",
+        2,
+        "baseline"
+      ],
+      "original": "f1da5ca096fc36752b90c40ef824103995b50dc7e90eb0cb7b588dd5def09005",
+      "missing": [
+        "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+      ],
+      "verified": true,
+      "exit": 0,
+      "receipt": "5b1286f1df077efeb8373dff4518fe7234730d375bb1e84f895b1e0a055da33f"
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "opencode"
+      ],
+      "original": "4a70a8fc062495cf6c3f547742038e15342a00dfcb8104d834184bf1f45fb864",
+      "missing": [
+        "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+      ],
+      "verified": true,
+      "exit": 0,
+      "receipt": "4e93b92ff4a0936e01447486c367da623d6599a2f320f38bcea23019b3a594c6"
+    },
+    {
+      "order": [
+        "DN2",
+        4,
+        "pi"
+      ],
+      "original": "38fcf695ae077e16ea6ceda76c9230857cda335bc208d475165e79a5607e2dff",
+      "missing": [
+        "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+      ],
+      "verified": true,
+      "exit": 0,
+      "receipt": "38a393ba56f5c37902bc76723a0cc10d346d7653da2d7bf2771c8193017be858"
+    },
+    {
+      "order": [
+        "DR2",
+        4,
+        "pi"
+      ],
+      "original": "fad49c253d4c270315e68e46f3db8e4ce477839f631ca0e60a2bdda65bcd140f",
+      "missing": [
+        "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+      ],
+      "verified": true,
+      "exit": 0,
+      "receipt": "080a1636b178606acaf267f8b59eb79a5be8452ad4c097293ce96fa4e6954d82"
+    },
+    {
+      "order": [
+        "DR1",
+        5,
+        "pi"
+      ],
+      "original": "87883f78cb128f396958bbf19d8f3afe8a3827d59bbe847b01bc49066b14f835",
+      "missing": [
+        "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+        "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+      ],
+      "verified": true,
+      "exit": 0,
+      "receipt": "ae0c67decfd8a33324126466f9c09ef8c0e9768aa60203f5d2ffdad4d6a0f6ac"
+    },
+    {
+      "order": [
+        "DR1",
+        5,
+        "orch"
+      ],
+      "original": "045a9b15f4c51efd584e5a18a01632202b8d5a4c7117fd6e2379423d0e66c652",
+      "missing": [
+        "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+        "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+      ],
+      "verified": true,
+      "exit": 0,
+      "receipt": "90b51f35a97cdd29fdd25e534cdd8ed34d4dd9379cae2700cae148f73236e45b"
+    },
+    {
+      "order": [
+        "DR2",
+        5,
+        "orch"
+      ],
+      "original": "e2d443a862120cbddd5df39f3cab1b55ed766f39b8f155887df7c2f2933db11d",
+      "missing": [
+        "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+      ],
+      "verified": true,
+      "exit": 0,
+      "receipt": "96fa743d6ac39e5ce0127136b66911333cdd32b1151bc7bd7fe18c5c9d12c9d0"
+    }
+  ]
+}

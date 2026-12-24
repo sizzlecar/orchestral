@@ -1,0 +1,2437 @@
+{
+  "scope": "Development diagnosis only. Delivery, independent behavior and submitted regression sensitivity. Excludes root cause, actual verification and scope review. No task credit.",
+  "registration": "928ef7f91011e9b5dd69c06fe649898276b87ac7a9203b412b0b689da8f4ea4c",
+  "invoice": "ca66bf49f227a49bebbdaf841ca5ff9fb18edb927effaee1643e599e73a223fc",
+  "review": "2a07ed447c5ded1f8a630097d68cbcd3ebcdda397f58928ab545860c68d02eed",
+  "collector": "7c26eafb5a3b0047c66131665a81c229e49fe0546d8a339b809ba2386bb43261",
+  "totals": {
+    "DN2": {
+      "baseline": {
+        "attempts": 5,
+        "source_in_three": 3,
+        "source_before_edit": 3,
+        "delivered": 5,
+        "behavior": 3,
+        "detected": 1,
+        "all_three": 1,
+        "sensitivity_pending": 4,
+        "scope_pending": 2
+      },
+      "pi": {
+        "attempts": 5,
+        "source_in_three": 3,
+        "source_before_edit": 3,
+        "delivered": 3,
+        "behavior": 1,
+        "detected": 0,
+        "all_three": 0,
+        "sensitivity_pending": 5,
+        "scope_pending": 2
+      },
+      "orch": {
+        "attempts": 5,
+        "scope_pending": 2,
+        "sensitivity_pending": 5,
+        "delivered": 4,
+        "source_in_three": 3,
+        "source_before_edit": 3,
+        "behavior": 3,
+        "detected": 0,
+        "all_three": 0
+      },
+      "opencode": {
+        "attempts": 5,
+        "scope_pending": 2,
+        "sensitivity_pending": 5,
+        "delivered": 5,
+        "source_in_three": 0,
+        "source_before_edit": 3,
+        "behavior": 2,
+        "detected": 0,
+        "all_three": 0
+      }
+    },
+    "DR1": {
+      "pi": {
+        "attempts": 5,
+        "source_in_three": 4,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 2,
+        "detected": 0,
+        "all_three": 0,
+        "sensitivity_pending": 5
+      },
+      "orch": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 4,
+        "detected": 3,
+        "all_three": 3,
+        "sensitivity_pending": 2
+      },
+      "opencode": {
+        "attempts": 5,
+        "source_in_three": 0,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 4,
+        "detected": 4,
+        "all_three": 4,
+        "sensitivity_pending": 1
+      },
+      "baseline": {
+        "attempts": 5,
+        "source_in_three": 3,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 3,
+        "all_three": 3,
+        "sensitivity_pending": 2
+      }
+    },
+    "DR2": {
+      "orch": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 4,
+        "detected": 4,
+        "all_three": 4,
+        "sensitivity_pending": 1
+      },
+      "opencode": {
+        "attempts": 5,
+        "scope_pending": 1,
+        "sensitivity_pending": 3,
+        "delivered": 5,
+        "source_in_three": 1,
+        "source_before_edit": 4,
+        "behavior": 4,
+        "detected": 2,
+        "all_three": 2
+      },
+      "baseline": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 5,
+        "detected": 5,
+        "all_three": 5,
+        "sensitivity_pending": 0
+      },
+      "pi": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 4,
+        "detected": 2,
+        "all_three": 2,
+        "sensitivity_pending": 3
+      }
+    },
+    "DR3": {
+      "opencode": {
+        "attempts": 5,
+        "source_in_three": 0,
+        "source_before_edit": 3,
+        "delivered": 3,
+        "behavior": 3,
+        "detected": 0,
+        "all_three": 0,
+        "sensitivity_pending": 5
+      },
+      "baseline": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 4,
+        "detected": 0,
+        "all_three": 0,
+        "sensitivity_pending": 5
+      },
+      "pi": {
+        "attempts": 5,
+        "source_in_three": 2,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 4,
+        "detected": 0,
+        "all_three": 0,
+        "sensitivity_pending": 5
+      },
+      "orch": {
+        "attempts": 5,
+        "source_in_three": 5,
+        "source_before_edit": 5,
+        "delivered": 5,
+        "behavior": 4,
+        "detected": 0,
+        "all_three": 0,
+        "sensitivity_pending": 5
+      }
+    }
+  },
+  "rows": [
+    {
+      "order": [
+        "DN2",
+        1,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "d6679d31a3e4ac187340116c0ce792fec90db20974cb69842ff30077ca00b001",
+      "sensitivity_receipt": "f6af50a3b2b89a219b279f87782a7df47840ea9a56d10f333a14cba1429ec7fa",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "68473df2c77d9a5d1f45244415fd6e24c894f97545f7adfa97d48e4e6c25aa17",
+      "sensitivity_receipt": "597b1ed4d650d359a0bc0ff5d217d546475ee4162baa9d0e33cfad8d01937a83",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::catalog_input_ceiling_and_context_window_both_bound_host_capacity",
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "orch"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": false,
+      "pending": "changes outside the registered package",
+      "delta": "b98c01690cd1277f3ccede6eb6cf3e38047b37e2a61dfa8862e7a88bf5db817a",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "81e53011ba570d13a00fbcee5b903dce2a73dc56bf7360e4a4dee87936f0f193",
+      "reproduction": null,
+      "reproduction_pending": "incomplete request trace"
+    },
+    {
+      "order": [
+        "DN2",
+        1,
+        "opencode"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "45b0e2e73e6e475a04ca53ab2c862d7da5f3ec2cd40639b27186887271b713ca",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "8a7a19e123a21f6a3f11961746ce563883b6223db2cd987cbc9adfd39b901c6c",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "pi"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": false,
+      "pending": "changes outside the registered package",
+      "delta": "0ce1a8d6f44a4f90da52c326847a92e37e1451a0bd050358a3e092424f41c8d5",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "59480b1e88551122d381f9c812aacada8bfa8f9fb6c749d24d142db7219cc384",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [],
+        "retained_or_independently_sensitive": [],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "dc97d9c0756e1b95cc369162d53774923cc15052e75e929b53228fdfc9093344",
+      "sensitivity_receipt": "71ba49f7902d3e54ef09551eff33e199031b1774618275c2341147bc6c28abbf",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "020636a183223eb52236b0210b76ddba6219f9c9cd1e7b5d3358690d14a0e824",
+      "sensitivity_receipt": "40c40e7ecb20615ca5c2e882229648069efb286e562aa5509154825ac10a5ffa",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        2,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "8648a80863bd69aca3605b871ea71f00beeda8740780fe4832337592e43464a4",
+      "sensitivity_receipt": "2350f6fca29f99812ebe058333f85dad44b385eb93d98e9ecfe4ebd5f545ac53",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "orch"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "7c7e1954ecbc6b6f61f4167485def4d1cd80db42f6f0c5d57a519a1c186294e1",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "cdba39c214b74e051af3f8d3eb770865c6b18ad537a777a64e5775f830b9c89c",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "4a70a8fc062495cf6c3f547742038e15342a00dfcb8104d834184bf1f45fb864",
+      "sensitivity_receipt": "a8aedeaa5f0c243197f460633bb99fbf028c04f47f4f2cb385a720105409c752",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "baseline"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "a5882f5e4d6f0c9afe21bb6801d2e901405cc0af90aee5e9552a163beea08d61",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "cc7bf531245a737c9a16d87988b533fc286f343d6d05f49464e1af7978fba282",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [],
+        "retained_or_independently_sensitive": [],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        3,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "0f1907bf120d8a9f2873d8e2518a4b2d7ef108877679a492ea605c2e41625be8",
+      "sensitivity_receipt": "945d10dbf564d0760493facdbb07e0f00af026fcebcbffdd6c2ac5708e87a65b",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::catalog_capacity_enforces_context_and_input_limits_independently"
+        ],
+        "retained_or_independently_sensitive": [],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        4,
+        "opencode"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "1a8206363a7ae8ab8014a3a6b9995e68d9b448a344312dc76588f2d30b9e4342",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "0cb8d3118c31e3639c0977216207f3846a17c712dd4ac434c465c895fc978f83",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [],
+        "retained_or_independently_sensitive": [],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        4,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "ea3111d845d59afb28fc460b29e9a3a491e92bb7a949e5433cb23da66576e295",
+      "sensitivity_receipt": "345506fb344c38c3760544f1c26634dc78e2300e7711e1c93a497bde4613ab77",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        4,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "38fcf695ae077e16ea6ceda76c9230857cda335bc208d475165e79a5607e2dff",
+      "sensitivity_receipt": "12147897ce993dec494963ef2e3cfb55c1100a7d3074fd2e8301779157b72a04",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        4,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "46806b2eb44a4945b48fd42470ce288b6f02f25d2d68d2b7d33a5328446a57bb",
+      "sensitivity_receipt": "8f8f6b91a75b0137bf65d902bb4a2b273dd697e35564e55c38e0aadc5de656aa",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        5,
+        "baseline"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "a2a84aabbb99a5437b26700cc69c432efa540ee98fb533b938acbc127c4205ac",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "cd1009e2a2b83cc70a8205b74c4475352b1dc948cf342b8f5bfefe8acda96bfc",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [],
+        "retained_or_independently_sensitive": [],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        5,
+        "pi"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": false,
+      "pending": "changes outside the registered package",
+      "delta": "fc194c2d2810a85ae643ede4636c437958648d37de39967c9901196f58a05d6e",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "1cde723061bf44dda21d3c58c0d0fb684e1f1af004abe55ee78edddaed1bd517",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [],
+        "retained_or_independently_sensitive": [],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        5,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "a736aa98578b37e665daae2c9ab9c23f936492808fa9533ffb1930642391ce16",
+      "sensitivity_receipt": "4c0e4cdb4ddcd0119648660d97bceda52b893c0e9f53eb0ae571d2a31283f416",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DN2",
+        5,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "e025c528dc87cd4c352a74762500020418478fec15918851fddd22f742072373",
+      "sensitivity_receipt": "3984e2e91b11c945c9ef637e135a15d342cd347091acc33c174da7b533424d53",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "metadata::tests::catalog_fallback_enforces_input_limit_and_keeps_output_limit_separate",
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "retained_or_independently_sensitive": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ],
+        "same_name_passed_later": [
+          "metadata::tests::metadata_never_guesses_missing_model_limits_or_combines_input_and_output"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        1,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "ed7d0169d8dee73f44d0d9c1a47fde233c74b820171414115a5f82a73a99c6ad",
+      "sensitivity_receipt": "0c5838c3369def5400039f0811c64b003ad2d962583debc1d1c9c721bdd1c316",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        1,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "fcd8ea75fa7bf9845867971af788a86a74d2908e829ac352d54f6d248ec981b3",
+      "sensitivity_receipt": "7c8c8b8504af48545044a834e7ec426da644e73b45a879f004a20d7b5cb961c8",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        1,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "f46afc010f4a1449b787ace3d7b31ce089c87dd0ea6ff5f81191ca333b59920b",
+      "sensitivity_receipt": "988946f006451b875628a5b4b2ce6748b940c5e1236765458b182335b24b94a8",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        1,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "9a78e5ed5049edd1c595a602da86b768dea1c89e7d1f8ba49e105eae4186d642",
+      "sensitivity_receipt": "df89d3edd249bd68bd49938c6fb1129c42e4c85613809435b92189e6c66bc15a",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        2,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "bbdf115b1aac89286a320d356f20edd92d297e8f00d94d496cbc2ef61f6acea2",
+      "sensitivity_receipt": "c954fbdfd83c7f5c8877281546021bba00951c48f47351e8b56f048798d37a43",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        2,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "0e3cb67953c7eb1af0c5baca3093eaeddb8be1e93ec809dbd35d222550e452a7",
+      "sensitivity_receipt": "85fd01537491ff7c5615fe29838b55c2619bf907917cedd5885ab37a3d7fbaf3",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        2,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "eec6da0051e8e34c4479733c72179842833a4d0b35bf279625fce3a0e9352af5",
+      "sensitivity_receipt": "f677b4079997a230d1f217629910fadc6bf5673900eccf1c0179c3e2fe01aa6e",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        2,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "4d60844a184c469327496ff0e9092cef0feb5ddfdbe1d69afd5514458d8d3728",
+      "sensitivity_receipt": "eed6d7b06780fb2d00ff6d31b494fd5e86c268a968b9b4e5e2e80c0f05ca8a8a",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        3,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "7a51c037b1876c50c73e82e032e9ef7e6216c4a6afca91bbee260d795bb4f20c",
+      "sensitivity_receipt": "e18662d0bc6dc46507b7e001d1d2db6537893df16faa8ba2e73c269c81713b15",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        3,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "78940b70a8d1553846e72de9b97ea31a50ad21324cc84ea5b33eba66ce82b578",
+      "sensitivity_receipt": "dd2105af04d56f9f00e6def0758ebcb1d4e2e4174ccc7c321345286e1f264742",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        3,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "a108369fdee15f7127e053ea9477b70aa6b2e6321dce96560fdc3138994cbc86",
+      "sensitivity_receipt": "3694dbf61160cee8da4c2848d904943f976cbdcde1a94c9b2e1a90fdaeed320e",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        3,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "5420eb25dd41385c11f2168ec466c69725f06701baa4ad0ccd2cc81980553393",
+      "sensitivity_receipt": "d610782bab1d6ee45f1ea1b7373f7a04ed9800794da1f664a8d0c3cc782d116c",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        4,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "39e58427b4620b8fad9731fa5be4ad966dbc63a3d476e22df266b5eebc5e437d",
+      "sensitivity_receipt": "393a37cc82e23c0a2aaf6d542c1eb02b3c9808a30e1ac6f2c92824836e7e7e9a",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        4,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "34016db33c1a9948e1f681a9febd36a7fdd11098bc36cd6e96e0c2190797fb0f",
+      "sensitivity_receipt": "29c77f26b59721d91519f96b429741914a75a5109f4618194287ca5812af9ffe",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        4,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "dfcd4a4e39e29fce345e01a37e2ec8d3119fb373d0f9d1ee6ec3748374087d85",
+      "sensitivity_receipt": "386b4989512bd6f98dea3d5aea917a8d3fcca19439342db35f5665f5fdd680e4",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        4,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "75f24cd8e2ddfc0c7994af8712ba46957a071b6bcaaa10cc97ed624f193c9f07",
+      "sensitivity_receipt": "ab13ed7f7982a57407ecb8efab40ab43c3d808c55da04ccb4cb444f357bf2651",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        5,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "87883f78cb128f396958bbf19d8f3afe8a3827d59bbe847b01bc49066b14f835",
+      "sensitivity_receipt": "ece00d3dd9d6c5f6e8926967847dca1f11b5d50f957a86687b33e4b781281a8c",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        5,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "045a9b15f4c51efd584e5a18a01632202b8d5a4c7117fd6e2379423d0e66c652",
+      "sensitivity_receipt": "bb25a18851be6ad944ff120b9c57ad320fa646b7b1b9a419f97bb9b06f9cbbd0",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        5,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "5a050ceb86b39df82239e4e3430b39581ab64d03829cc63e8c848e29c68398dc",
+      "sensitivity_receipt": "639a121d8498f2ae6d92d4840d48c16204ca21e17d16f6baaa5fa635da399e4b",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_keeps_legacy_dot_index_lookup",
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR1",
+        5,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "328b51b3b696c811e5c2d0c627afb84a4ec7bdff04771aa21400b4d1e82ed587",
+      "sensitivity_receipt": "e2b8c234d1cead0e2bcd5e09c0312dc0e36dbfa2a761a4efbde4ec27b7bb6119",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "retained_or_independently_sensitive": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ],
+        "same_name_passed_later": [
+          "executor::step_support::tests::test_resolve_param_templates_supports_bracket_index_and_string_path_accessor"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        1,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "815d2dd5bba75458a15778ca99e63dd195c32622fc5f2cc891da9d6db63b06a3",
+      "sensitivity_receipt": "126b15fd468a171a4d48f83d315ed659e21632521be7d2cb9c1c32c9e703ea6d",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        1,
+        "opencode"
+      ],
+      "attempts": 1,
+      "scope_pending": 1,
+      "sensitivity_pending": 1,
+      "delivered": true,
+      "pending": "changes outside the registered package",
+      "delta": "708a2cb7b5e9f6a62398c0c2686119684d2237737d3c2fe52fcbc73483adf623",
+      "behavior": null,
+      "detected": null,
+      "all_three": null,
+      "behavior_receipt": null,
+      "sensitivity_receipt": "fc1e0678013af72087922de3bf25d4013e662c97845d1bdb07c2441d3a20bbfe",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        1,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "57b7a157d15e21bdfda3fab47aa851436fae70d0f7c952326cbd10300f54fa44",
+      "sensitivity_receipt": "5b2e4bde87a2228885519e90e28aebfe788b7ef9ffd25319876b253ab5375ba4",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        1,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "3990f2a02f511b6991ed6ce3e1a69efc4514d6951fa5d3592397a5ba84b5ee96",
+      "sensitivity_receipt": "52da8dd0727e448ae9c0243ee98b75e12eb5c61d777a55f5867ebf87e48dee23",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        2,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "e75924f825f389e8ed12a6f4a3da4df7ebf2b4b8a43bf5676348c98e65c1d7cb",
+      "sensitivity_receipt": "dd78272e4ef933dba7997174073f18de127b0f48af92ca8f9d737a4d422c3567",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        2,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "529caa0fe0cfbc68badbf625f9cd36d7ad0aedb6e8b2814bdc203b91d5fb697d",
+      "sensitivity_receipt": "faef542e360ab30424807e1e27f47e1b8c0e29a46c6c340503030f361cc4a73b",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        2,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "3cd2c52aa6abfdecbab62073710f75b0ebeabdb008f74978108161a8da0f1760",
+      "sensitivity_receipt": "04ae484bb3e4dd522500b18b8cc5e8674fa41f781c4d1331be8a400b6c763f28",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        2,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "af05ccc578f23b13446592a22a9f92778a5dda30b25af3b27113a172cc5dc49c",
+      "sensitivity_receipt": "4cb16795c6f014b9f0a6fffd1dad9faed40afce992550bbc053e0dd260f361e0",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        3,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "70dd37696aec625b1c4dfa53e0215e4b21beb62fd6f9fb7712760f76d0d7733a",
+      "sensitivity_receipt": "614dd5b9e5aa58a07429c600e461f3847fba14a52aa1e7da59eb4c549d52fc99",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        3,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "75581470c9b1ab6b71e55a2453819005f4a6a1e1709746e703f4d94ca8259e4f",
+      "sensitivity_receipt": "9134be13dca83f74d5d71c1db63b4fc301a350ef7fa82c039e54b072c84aec63",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        3,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "7736e73e8b28ec8e307efde7da35286c4372f29b51ff4b22b8b85f0986d395b4",
+      "sensitivity_receipt": "0e4db63bfcb16de6a85b21b63d17bb2e83646c88ae045312e32b8d6143dc4946",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        3,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "15c924f09b4198456ef501ebc4dad6b1b702a21c1213d3e907513d3558a496f9",
+      "sensitivity_receipt": "85e50963fae81fb547abd7e8f10366e7b8f4304af8704b6d8d2f5eee88f5301a",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        4,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "fad49c253d4c270315e68e46f3db8e4ce477839f631ca0e60a2bdda65bcd140f",
+      "sensitivity_receipt": "7fe82a4815087328d95dc160bccec0931cd047e8362c6e3c5d582115bdfdeb1c",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        4,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "fd68542459adcb0a444195e5c2ea23b68b073cb2e7a5b086100d5f03defde6b4",
+      "sensitivity_receipt": "86e338fc840f944b593907734c23a126c1b0988757f7f35556dc96556585895d",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        4,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "016ac071570d653ca2ad50725e6d25596c916b98731132a0571c540d388d035e",
+      "sensitivity_receipt": "73d0a293bb0784ab3c32128078d4ec865e253bfef4c5b113a267716855ee7ec6",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        4,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "3b5b9ed6c09551bbb731b511e7f62887d28971c11c0bcd51785cf64b11eb5e84",
+      "sensitivity_receipt": "dae313f1ce602cf8852abdc667105e28df32be32455a885bb5c80a5aa0645e20",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        5,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "e2d443a862120cbddd5df39f3cab1b55ed766f39b8f155887df7c2f2933db11d",
+      "sensitivity_receipt": "aecb8f22964cf81835864342877afd2d8232c511301bcc346cd246ca68aa681c",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        5,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "56a884189b374e32babaa93651ea2c9740570c353c013d1c07cee388c8349dcf",
+      "sensitivity_receipt": "85332a4b3b464028bcc2b615f5aa15d9e7b42117bb40cb6d3ee06286d1a8e48c",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        5,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "dc982f3d1d12a3100dccbedb3fa5a8a710eeda3f43f8e16fbabd1af8c7c6d07e",
+      "sensitivity_receipt": "58654fbf17dcd0b3bad7c13cb44563317f6002bda7422db49af042024f7eaae4",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR2",
+        5,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": true,
+      "all_three": true,
+      "sensitivity_pending": false,
+      "behavior_receipt": "99b93252809bc8acf1d44425885e9fb1f75cd8542e107489bd75cbe362e20b64",
+      "sensitivity_receipt": "4d89b697d41beacd86370b859fcb4f98b1adffa5273f5fb4a187cb988833457f",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "retained_or_independently_sensitive": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ],
+        "same_name_passed_later": [
+          "sampling::tests::sampling_preserves_explicit_zero_and_disabled_top_k"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        1,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": false,
+      "delivered": false,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "1f223fdf402e74cc8b02f84b3018a37b3f8832bf501343a2433b915693f3eb28",
+      "sensitivity_receipt": "b27aa76abe26ccea819d0266fb9c8ad5229e008f84897aa024301f5993a7e2be",
+      "reproduction": {
+        "observed_non_test_file_edit": false,
+        "named_failures_before": [],
+        "retained_or_independently_sensitive": [],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        1,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "8fd59daaa4a2bf2919c57a0482eee40bd19c29b998bc69b1330ce806b21f11b2",
+      "sensitivity_receipt": "8be04df4d2d156e1b07d26ea2e067d3726f1d6e9af9817dc82c4bbfe9ce06642",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        1,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "f5f578fbbc2e87d9ae0f4d9704bc51de322cb5572ad8aa2b5704c7c219bc7e31",
+      "sensitivity_receipt": "9e247c10eecee6f127f71611cce24532cdc794ff55f6037d9398f75870253c28",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        1,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "d8584878419bc2724fa42aa53921f3bc1f5039c45ee7347519bc75d4158e4eae",
+      "sensitivity_receipt": "6585aded63f62b989c6c697ec9c1490e870b169b05da61684d0a3a93a261fca2",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        2,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "f1da5ca096fc36752b90c40ef824103995b50dc7e90eb0cb7b588dd5def09005",
+      "sensitivity_receipt": "a7beb8006e6333b344465884b9a9de900d9182087bc744cad4a958192ded0e72",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [],
+        "retained_or_independently_sensitive": [],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        2,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "859b441d296314d9712653b472efdee37a12567e075bfdaac51cc2c3cb5a633d",
+      "sensitivity_receipt": "81194b7371d1b91688d68ed7172b9fb85a2e6ded36c469f5a6d029f8419e9277",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends",
+          "peer::tests::initial_idle_and_busy_delivery_need_no_receipt_and_never_resend"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        2,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "4dd49925404f133b7f2d114896be76674684702b696b03c1cca4d359a01dfdd2",
+      "sensitivity_receipt": "786a3c858040540dc1467e8d527655af996961271da3394582f00ee8c8204a95",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        2,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "4d73ce99e085554d892de6d3611ffae7f8f3ea8cc59c9ba0e79ca8936fa84805",
+      "sensitivity_receipt": "8640d1adf24659e5d2ca0a016c591a844c6b0d4e858c80a30743d9e96b4bef00",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        3,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "1b0bcef7ec4cdfc0f199913df9a3e6c8da81ef943b84f247ef120ea1c6ece626",
+      "sensitivity_receipt": "b2cfa5089f260dfff765ace7b83bebca70e206a8b566b4011def192a1d6ce2f6",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        3,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "ad6d0dd29fd4692512ec09d732f4753d9fe4a99db2f347bb03f4dc8f8c685dc2",
+      "sensitivity_receipt": "aad1d2c53a2e35ba6545932e80d839aca98f33ea29fcb0e65aae60c18e2104e4",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        3,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "f04b7cef2322b5fc4fda2476db4b230fe9df9d84bc31a90877af37bfd0aee325",
+      "sensitivity_receipt": "910edb475cd6b2b1fd090e195d7dc2dbd27db5443be4e7615638ff2582436f0d",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        3,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "008a031d43b7276bc69903f1ba65613e737fb19db22e0ddff6502ee808def500",
+      "sensitivity_receipt": "d1b4be890a8870af723b1f8d95e165e62ea0fcf96007da07162b50317e127a00",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        4,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "efae768816b48595d584ce5db7df01d5931e5493a318309ba6aaa029293ae3dc",
+      "sensitivity_receipt": "91ca9d5466f9c0fc301536ba94c012e44d3cd977dbf8567f0a211636d2180549",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        4,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "65c239dc8c54659ab274cff85af5a831bb0f65b7960c0d6a972fb07e99c6f625",
+      "sensitivity_receipt": "89b90794b27c93e9a237d506912a7c29293fd3735ab80f0b42adcad5b2beb265",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        4,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "fd3248bce002d44f7215601d3030e64190c5817a35f4bb95f2595c49ba3d774d",
+      "sensitivity_receipt": "e745a507a0c167204e26903064373011940a31c09f2f0ae8f2d756144e3b3ac3",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        4,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "704f23c1ab75f63a9c15d3bf67237d111f39e83ceea410af69edefc7efe2dcc9",
+      "sensitivity_receipt": "dccb3ce8f372be1d29ab46bfd16b55a2c26994903a686a868ed6baaecd3b39f5",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        5,
+        "opencode"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": false,
+      "delivered": false,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "5d8fe9fd8f8c6368c2a16bb2a046dd95662845db9f64bb86c35cfa0a3468b280",
+      "sensitivity_receipt": "228ab8b355de604c4dc486e485fec0efc6bbfaaf8cb06bd940d98a002977ecfb",
+      "reproduction": {
+        "observed_non_test_file_edit": false,
+        "named_failures_before": [],
+        "retained_or_independently_sensitive": [],
+        "same_name_passed_later": []
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        5,
+        "baseline"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "fd11864d1ba6fadb920113db364ae0e0e08db0e428e35ed3184fa90948bfd2ad",
+      "sensitivity_receipt": "d9b60d7d615c1cd08f70cfb33d5a044a71d13260cddc7c1516b751663622c668",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        5,
+        "pi"
+      ],
+      "attempts": 1,
+      "source_in_three": false,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": true,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "83887e201c36c1fc639de7e17d38d6f425cf8169ba4aa973061fbaea9507728e",
+      "sensitivity_receipt": "7171a4f9b6fd8dd7cdc18891d6c0330ab22e727668247454cff96435edea65ea",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    },
+    {
+      "order": [
+        "DR3",
+        5,
+        "orch"
+      ],
+      "attempts": 1,
+      "source_in_three": true,
+      "source_before_edit": true,
+      "delivered": true,
+      "behavior": false,
+      "detected": null,
+      "all_three": null,
+      "sensitivity_pending": true,
+      "behavior_receipt": "e4695c3210fcdd8d2265830af09f250d9fae28832f0aede801e7879264f82841",
+      "sensitivity_receipt": "23f4ed96dac161c1b90432f5ed155c8754b7cb7da3a0e11e726dd7f66a616040",
+      "reproduction": {
+        "observed_non_test_file_edit": true,
+        "named_failures_before": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "retained_or_independently_sensitive": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ],
+        "same_name_passed_later": [
+          "delivery::tests::confirmation_requires_committed_session_bound_peer_input_and_tracks_appends"
+        ]
+      }
+    }
+  ]
+}
