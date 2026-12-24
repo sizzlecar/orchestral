@@ -825,7 +825,7 @@ fn scan_text(
 }
 
 // Optional locations must never displace a match or its requested context.
-fn enforce_text_budget(page: &mut SearchPage<Value>, max_bytes: usize) {
+fn text_page_fits(page: &mut SearchPage<Value>, max_bytes: usize) -> bool {
     let mut remaining = MAX_TEST_LOCATIONS;
     for hit in &mut page.matches {
         if hit.get("nearby_test").is_some() {
@@ -837,14 +837,15 @@ fn enforce_text_budget(page: &mut SearchPage<Value>, max_bytes: usize) {
         }
     }
     if page_bytes(page) <= max_bytes {
-        return;
+        return true;
     }
-    if remaining < MAX_TEST_LOCATIONS {
-        for hit in &mut page.matches {
-            hit.as_object_mut().unwrap().remove("nearby_test");
-        }
+    if remaining == MAX_TEST_LOCATIONS {
+        return false;
     }
-    enforce_output_budget(page, max_bytes);
+    for hit in &mut page.matches {
+        hit.as_object_mut().unwrap().remove("nearby_test");
+    }
+    page_bytes(page) <= max_bytes
 }
 
 #[derive(Debug)]
@@ -1181,13 +1182,6 @@ fn page_bytes<T: serde::Serialize>(page: &SearchPage<T>) -> usize {
     .unwrap_or(usize::MAX)
 }
 
-fn enforce_output_budget<T: serde::Serialize>(page: &mut SearchPage<T>, max_bytes: usize) {
-    while !page.matches.is_empty() && page_bytes(page) > max_bytes {
-        page.matches.pop();
-        page.reasons.insert("output_limit");
-    }
-}
-
 fn search_page_output<T: serde::Serialize>(
     workspace: String,
     root: String,
@@ -1407,7 +1401,7 @@ mod tests {
         for hit in &mut page.matches {
             hit["nearby_test"] = json!({"name":"rejects_missing_value","line_number":2});
         }
-        enforce_text_budget(&mut page, usize::MAX);
+        assert!(text_page_fits(&mut page, usize::MAX));
         assert_eq!(
             page.matches
                 .iter()
@@ -1415,10 +1409,12 @@ mod tests {
                 .count(),
             MAX_TEST_LOCATIONS
         );
-        enforce_text_budget(&mut page, size);
+        assert!(text_page_fits(&mut page, size));
         assert_eq!(page.matches, original);
         assert!(page.reasons.is_empty());
-        enforce_text_budget(&mut page, size - 1);
+        let mut selected = text_page::Selection::new(original.len());
+        selected.add(0, 0, std::mem::take(&mut page.matches));
+        selected.finish(&mut page, size - 1);
         assert_eq!(page.matches.len(), original.len() - 1);
         assert!(page.reasons.contains("output_limit"));
     }
