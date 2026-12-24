@@ -7,6 +7,7 @@ if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires the evaluation virtualenv")
 
 import nested_cases
+import reproduction_cases
 from action_trace import Action
 from diagnosis_cases import cases, contract
 from diagnosis_checks import CHECKS, verify
@@ -135,7 +136,10 @@ class DiagnosisTests(unittest.TestCase):
         self.assertEqual(set(contract()["checks"]), set(tasks))
         self.assertEqual(set(contract()["transfer"]), {"DS1", "DS2", "DS3"})
         self.assertEqual(
-            set(contract()["transfer"]) | set(nested_cases.CHECKS), set(CHECKS)
+            set(contract()["transfer"])
+            | set(nested_cases.CHECKS)
+            | set(reproduction_cases.CHECKS),
+            set(CHECKS),
         )
         self.assertEqual(len(set(schedule(tasks))), 80)
         for index, case in tasks.items():
@@ -165,6 +169,19 @@ class DiagnosisTests(unittest.TestCase):
             self.assertEqual(len(trial["turns"]), 1)
             self.assertNotIn(trial["edits"][0][0], trial["turns"][0])
             self.assertEqual(policy["retained_tests"][key], list(CHECKS[key]))
+
+    def test_reproduction_schedule_uses_new_sources_for_transfer(self):
+        panel = PANELS["reproduction"]
+        self.assertEqual(set(panel) & set(PANELS["nested"]), {"DN2"})
+        self.assertEqual(panel["DN2"], PANELS["nested"]["DN2"])
+        self.assertEqual(len(set(schedule(panel))), 80)
+        paths = {
+            task["edits"][0][0]
+            for name in ("diagnosis", "nested", "reproduction")
+            for task in PANELS[name].values()
+        }
+        self.assertEqual(len(paths), 10)
+        self.assertEqual(set(panel), set(reproduction_cases.CHECKS))
 
     def test_only_complete_independent_and_retained_results_pass(self):
         for task, (_, _, probe, original) in CHECKS.items():

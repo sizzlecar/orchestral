@@ -19,6 +19,7 @@ import diagnosis_cases
 import greenfield_cases
 import nested_cases
 import preservation_cases
+import reproduction_cases
 from exercise_receipts import delivered, read
 from exercises import HERE, attempt, practice, save, sha
 from followup_cases import followup
@@ -74,6 +75,7 @@ ENGINEERING = {
     "greenfield": greenfield_cases,
     "diagnosis": diagnosis_cases,
     "nested": nested_cases,
+    "reproduction": reproduction_cases,
     "preservation": preservation_cases,
 }
 

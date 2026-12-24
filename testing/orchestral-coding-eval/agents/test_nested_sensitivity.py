@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import nested_cases
+import reproduction_cases
 from diagnosis_sensitivity import NeedsReview, isolate
 from exercises import save, sha
 
@@ -128,19 +129,28 @@ class NestedSensitivity(unittest.TestCase):
         "Requires a fresh directory and offline Rust dependencies on macOS",
     )
     def test_pristine_implementations_rebuild_and_distinguish_new_tests(self):
+        self.check_rebuilds(nested_cases, "ORCH_NESTED_CONTROL_DIR")
 
+    @unittest.skipUnless(
+        os.environ.get("ORCH_REPRODUCTION_CONTROL_DIR"),
+        "Requires a fresh directory and offline Rust dependencies on macOS",
+    )
+    def test_reproduction_rebuilds_omit_the_submitted_fix(self):
+        self.check_rebuilds(reproduction_cases, "ORCH_REPRODUCTION_CONTROL_DIR")
+
+    def check_rebuilds(self, panel, variable):
         from diagnosis_cases import DEVELOPMENT
         from diagnosis_sensitivity import clean_root, prepare, replay
         from exercises import snapshot
 
-        output = Path(os.environ["ORCH_NESTED_CONTROL_DIR"])
+        output = Path(os.environ[variable])
         output.mkdir()
-        for key in nested_cases.SPECS:
+        for key in panel.CHECKS:
             with tempfile.TemporaryDirectory() as tmp:
                 base = Path(tmp).resolve()
                 template = base / "template"
                 attempt = base / "attempt"
-                task = nested_cases.cases()[key]
+                task = panel.cases()[key]
                 with clean_root(template) as work:
                     prepare(task, work)
                     work.rename(template)
@@ -183,6 +193,6 @@ class NestedSensitivity(unittest.TestCase):
                 self.assertEqual(ref["names"], bad["names"])
                 self.assertEqual(len(ref["names"]), 2)
                 self.assertEqual(ref["failed"], [])
-                prefix, probe = nested_cases.CHECKS[key][2].rsplit("::", 1)
+                prefix, probe = panel.CHECKS[key][2].rsplit("::", 1)
                 self.assertEqual(bad["failed"], [f"{prefix}::tests::{probe}"])
                 save(dest / "receipt.json", {"reference": ref, "fault": bad})

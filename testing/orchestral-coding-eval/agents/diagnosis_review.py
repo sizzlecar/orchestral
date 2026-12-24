@@ -141,9 +141,9 @@ def confirm_hold(task, attempt, entry, recorded, invoice):
 
 def review(root, ledger, registration, output):
     plan = design(root)
-    if plan["panel"] not in {"diagnosis", "nested"} or read(registration) != {
-        k: v for k, v in plan.items() if k not in ("config", "started")
-    }:
+    if plan["panel"] not in {"diagnosis", "nested", "reproduction"} or read(
+        registration
+    ) != {k: v for k, v in plan.items() if k not in ("config", "started")}:
         raise ValueError("expected registered diagnosis panel")
     report = collect(root, ledger)
     if report["missing"] or report["recorded"] != 80:
@@ -159,7 +159,7 @@ def review(root, ledger, registration, output):
         dest = output / key
         task = plan["cases"][name]
         attempt = root / key
-        if plan["panel"] == "nested":
+        if plan["panel"] in {"nested", "reproduction"}:
             hold = scope_hold(task, attempt, [name, rep, arm])
             if hold is not None:
                 rows.append(hold)

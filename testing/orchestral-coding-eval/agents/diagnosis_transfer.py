@@ -13,6 +13,7 @@ from diagnosis_original import observe
 from diagnosis_review import confirm_hold
 from exercise_receipts import read
 from exercises import practice, save, sha, snapshot
+from reproduction_trace import observe_reproduction
 from score import calls_in_order
 
 
@@ -69,6 +70,18 @@ def validate_pair(task, template, attempt, directory, registration, receipt):
     return detection(directory, pair, names)
 
 
+def reproduction_evidence(plan, task, attempt, arm, pair, detected):
+    if plan["panel"] != "reproduction":
+        return {}
+    actions = load(attempt, "orch" if arm == "baseline" else arm, 1)
+    sensitive = read(pair)["fault"]["failed"] if detected is True else []
+    return {
+        "reproduction": observe_reproduction(
+            actions, task["edits"][0][0], plan["retained_tests"][task["id"]], sensitive
+        )
+    }
+
+
 def compare(root, registration, receipts, reviews, pairs):
     root = root.resolve()
     plan = read(root / "plan.json")
@@ -109,7 +122,8 @@ def compare(root, registration, receipts, reviews, pairs):
                 key = "-".join(map(str, entry))
                 f = root / key
                 audit = reviews / key
-                if plan["panel"] == "nested" and confirm_hold(
+                pair = pairs / key / "checks.json"
+                if plan["panel"] in {"nested", "reproduction"} and confirm_hold(
                     task, f, entry, index[entry], row
                 ):
                     if entry != (
@@ -142,7 +156,8 @@ def compare(root, registration, receipts, reviews, pairs):
                             "detected": None,
                             "all_three": None,
                             "behavior_receipt": None,
-                            "sensitivity_receipt": sha(pairs / key / "checks.json"),
+                            "sensitivity_receipt": sha(pair),
+                            **reproduction_evidence(plan, task, f, arm, pair, detected),
                         }
                     )
                     continue
@@ -183,7 +198,7 @@ def compare(root, registration, receipts, reviews, pairs):
                     "detected": detected is True,
                     "all_three": both and detected is True,
                 }
-                if plan["panel"] == "nested":
+                if plan["panel"] in {"nested", "reproduction"}:
                     flags["sensitivity_pending"] = detected is None
                 totals[name][arm].update(flags)
                 if detected is None:
@@ -193,11 +208,12 @@ def compare(root, registration, receipts, reviews, pairs):
                         "order": list(entry),
                         **flags,
                         "behavior_receipt": index[entry]["receipt"],
-                        "sensitivity_receipt": sha(pairs / key / "checks.json"),
+                        "sensitivity_receipt": sha(pair),
+                        **reproduction_evidence(plan, task, f, arm, pair, detected),
                     }
                 )
     return {
-        "scope": "Development transfers only. Delivery, independent behavior and submitted regression sensitivity. Excludes root cause, actual verification and scope review. No task credit.",
+        "scope": "Development diagnosis only. Delivery, independent behavior and submitted regression sensitivity. Excludes root cause, actual verification and scope review. No task credit.",
         "registration": sha(registration),
         "invoice": sha(receipts),
         "review": sha(reviews / "review.json"),

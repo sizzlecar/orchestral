@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import nested_cases
+import reproduction_cases
 from diagnosis_cases import cases
 from exercise_receipts import read
 from exercises import practice, save, sha, snapshot
@@ -32,6 +33,18 @@ class NeedsReview(ValueError):
 
 
 def transfer_tasks(plan):
+    # Reproduction uses a library case as its original. Run the same independent
+    # behavioral and red/green checks on it, separately labelled in the plan.
+    if plan["panel"] == "reproduction":
+        contract = reproduction_cases.contract()
+        tasks = reproduction_cases.cases()
+        if (
+            any(plan.get(k) != v for k, v in contract.items())
+            or plan["cases"] != tasks
+            or list(tasks) != [*plan["original"], *plan["transfer"]]
+        ):
+            raise ValueError("changed reproduction checks")
+        return tasks
     if plan["panel"] == "nested":
         contract = nested_cases.contract()
         tasks = nested_cases.cases()
@@ -89,7 +102,9 @@ def isolate_nested(task, template, root, turn, implementation):
     added = set(names) - set(TEST.findall(before))
     if not added or len(set(names)) != len(names):
         raise NeedsReview("no unambiguous new named tests")
-    prefix = nested_cases.CHECKS[task["id"]][2].rsplit("::", 1)[0]
+    prefix = (nested_cases.CHECKS | reproduction_cases.CHECKS)[task["id"]][2].rsplit(
+        "::", 1
+    )[0]
     return (
         ["--lib"],
         sorted(f"{prefix}::tests::{n}" for n in added),
@@ -105,7 +120,7 @@ def isolate(task, template, root, turn, healthy):
     if original.count(defect) != 1:
         raise ValueError("ambiguous source change")
     implementation = original.replace(defect, fixed) if healthy else original
-    if name in nested_cases.CHECKS:
+    if name in (nested_cases.CHECKS | reproduction_cases.CHECKS):
         return isolate_nested(task, template, root, turn, implementation)
     package = Path(*Path(file).parts[:2])
     delta = read(turn / "delta.json")

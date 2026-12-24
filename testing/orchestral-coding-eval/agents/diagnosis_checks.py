@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 import nested_cases
+import reproduction_cases
 from diagnosis_cases import DEVELOPMENT, cases
 from exercises import practice, save, sha, snapshot
 from holdout_checks import overlay
@@ -16,6 +17,7 @@ from rust_checks import Sandbox
 # Appended source file, test target, independent name and retained test names.
 CHECKS = {
     **nested_cases.CHECKS,
+    **reproduction_cases.CHECKS,
     "DS1": (
         "src/agent_protocol/context_usage.rs",
         ["--lib"],
@@ -125,12 +127,14 @@ def assess(
 
 
 def controls(target, name):
-    task = (nested_cases.cases() if name in nested_cases.CHECKS else cases())[name]
+    task = {**cases(), **nested_cases.cases(), **reproduction_cases.cases()}[name]
     for kind in ("start", "reference"):
         out = target / f"{name}-{kind}"
         result = assess(task, out, reference=kind == "reference")
         print(kind, result, flush=True)
-        if kind == "start" and name in nested_cases.CHECKS:
+        if kind == "start" and name in (
+            nested_cases.CHECKS | reproduction_cases.CHECKS
+        ):
             original = CHECKS[name][3]
             log = (out / "cargo.log").read_text().splitlines()
             if not any(log.count(f"test {test} ... FAILED") == 1 for test in original):
