@@ -4,16 +4,18 @@ import argparse
 import os
 import tempfile
 from collections import Counter, defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 import diagnosis_sensitivity as sensitivity
 from action_trace import load
-from diagnosis_checks import verify
+from diagnosis_checks import CHECKS, verify
 from diagnosis_original import observe
 from diagnosis_review import confirm_hold
 from exercise_receipts import read
 from exercises import practice, save, sha, snapshot
 from reproduction_trace import observe_reproduction
+from response_rounds import matched
 from score import calls_in_order
 
 
@@ -73,11 +75,32 @@ def validate_pair(task, template, attempt, directory, registration, receipt):
 def reproduction_evidence(plan, task, attempt, arm, pair, detected):
     if plan["panel"] != "reproduction":
         return {}
+    # The frozen value describes the source, Cargo target, independent
+    # assertion and original tests. Only the last field identifies retained
+    # checks available to the agent.
+    name = task["id"]
+    record = plan["retained_tests"][name]
+    if record != list(CHECKS[name]):
+        raise ValueError("different retained test contract")
+    retained = record[3]
     actions = load(attempt, "orch" if arm == "baseline" else arm, 1)
+    calls = calls_in_order(attempt / "meter/turn-1.jsonl")
+    try:
+        # Tool completion order within one model response says nothing about
+        # what the model observed when it proposed another action in it.
+        ordered = [
+            replace(action, start=i, end=i)
+            for i, (_, _, batch) in enumerate(matched(calls, actions), 1)
+            for action in batch
+        ]
+    except ValueError as error:
+        # E.g. an unexecuted proposal on the last step. Never infer an edit
+        # boundary from a partial trace or discard the independent verdict.
+        return {"reproduction": None, "reproduction_pending": str(error)}
     sensitive = read(pair)["fault"]["failed"] if detected is True else []
     return {
         "reproduction": observe_reproduction(
-            actions, task["edits"][0][0], plan["retained_tests"][task["id"]], sensitive
+            ordered, task["edits"][0][0], retained, sensitive
         )
     }
 
