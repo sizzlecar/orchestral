@@ -1,9 +1,11 @@
+import tempfile
 import unittest
+from pathlib import Path
 
 from action_trace import Action
 from test_suite_visibility import EARLY, LATE
 from test_verification_rounds import command, step
-from verification_coverage import evidence
+from verification_coverage import HERE, evidence, study
 
 CHECKS = [
     {
@@ -17,6 +19,21 @@ GUARD = EARLY.replace("module::first", "module::guard")
 
 
 class CoverageTest(unittest.TestCase):
+    def test_registered_catalog_cannot_be_swapped_between_rotations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for paired, filename, attempts in [
+                (True, "2026-12-24-verify-repair-plan.json", 80),
+                (False, "2026-12-24-a-9fbdcf6-registered.json", 300),
+            ]:
+                registered = HERE.parent / "reports" / filename
+                (root / "plan.json").write_bytes(registered.read_bytes())
+                plan, source, _, _ = study(root, paired)
+                self.assertEqual(source, registered)
+                self.assertEqual(len(plan["order"]), attempts)
+                with self.assertRaisesRegex(ValueError, "different registered"):
+                    study(root, not paired)
+
     def test_failed_package_never_earns_a_pass(self):
         output = EARLY + GUARD + LATE + "bind local HTTP fixture: PermissionDenied\n"
         result = evidence(

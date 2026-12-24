@@ -1,4 +1,4 @@
-"""Diagnose direct target and guard evidence in the public A rotation. No scoring."""
+"""Diagnose direct target and guard evidence in a registered repair rotation. No scoring."""
 
 import argparse
 from collections import Counter
@@ -82,11 +82,24 @@ def evidence(actions, calls, checks):
     return counts
 
 
-def report(root):
-    plan = read(HERE.parent / "reports/2026-12-24-a-9fbdcf6-registered.json")
-    catalog = HERE.parent / "tasks.json"
+def study(root, verify_repair):
+    suite = HERE.parent
+    if verify_repair:
+        registered = suite / "reports/2026-12-24-verify-repair-plan.json"
+        catalog = suite / "development/verify-repair.json"
+        label = "Cross-module development repairs"
+    else:
+        registered = suite / "reports/2026-12-24-a-9fbdcf6-registered.json"
+        catalog = suite / "tasks.json"
+        label = "Last user turn of public A2"
+    plan = read(registered)
     if read(root / "plan.json") != plan or sha(catalog) != plan["catalog"]:
-        raise ValueError("use the registered second public A rotation")
+        raise ValueError("different registered repair rotation")
+    return plan, registered, catalog, label
+
+
+def report(root, verify_repair=False):
+    plan, registered, catalog, label = study(root, verify_repair)
     tasks = {t["id"]: t for t in read(catalog)["tasks"]}
     remaining = {
         (t, n, a) for t in plan["tasks"] for n in range(1, 6) for a in plan["clients"]
@@ -104,13 +117,14 @@ def report(root):
         ) != i:
             raise ValueError("mismatched attempt")
         file = d / f"meter/turn-{i}.jsonl"
-        counts = evidence(load(d, arm, i), calls_in_order(file), task["checks"])
+        client = "orch" if arm == "baseline" else arm
+        counts = evidence(load(d, client, i), calls_in_order(file), task["checks"])
         totals[arm].update(counts)
         rows.append([name, n, arm, sha(d / "result.json"), sha(file), counts])
     if remaining:
         raise ValueError("missing attempts")
     return {
-        "scope": "Last user turn of public A2. Named evidence in complete successful direct commands strictly after the last dedicated edit. Earlier passing suites in a failed command are diagnostic only. No answer or release credit.",
+        "scope": f"{label}. Named evidence in complete successful direct commands strictly after the last dedicated edit. Earlier passing suites in a failed command are diagnostic only. No answer or release credit.",
         "sources": {
             f.name: sha(f)
             for f in (
@@ -119,7 +133,7 @@ def report(root):
                 HERE / "suite_visibility.py",
                 HERE / "verification_rounds.py",
                 catalog,
-                HERE.parent / "reports/2026-12-24-a-9fbdcf6-registered.json",
+                registered,
             )
         },
         "totals": totals,
@@ -132,7 +146,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--verify-repair", action="store_true")
     args = parser.parse_args()
     if args.output.exists():
         parser.error("use a new output")
-    save(args.output, report(args.root))
+    save(args.output, report(args.root, args.verify_repair))
