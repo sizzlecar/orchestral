@@ -1,0 +1,153 @@
+{
+  "scope": "Public A reference and seeded variants. Cold isolated targets. The two package checks run before injecting the independent test. No agent attempts scored.",
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+  "independent": "de611a59348839cb4c46f4675d6549fb21a45de852fd58307ce1fdf95c0e9da2",
+  "source": "7a184072d56e7667a08d1674622f91e8e9483afb646075e669975816693712d3",
+  "parser": "52ec17857cc64646bd2bdd38649ab29fa62c840046656923b1f7faee55add9da",
+  "logs": {
+    "duplicates-only/coding_eval_contract.err": "dd5a2848fdfad0d4a4cec5e2de042bc6724ec822544c7c1397096e1ebc0f8048",
+    "duplicates-only/coding_eval_contract.out": "af87c0d9603672dc1a506b7b6731de06b3b38238011066082e18b5d7cfd910f1",
+    "duplicates-only/orchestral-core.err": "0b9838143d557e44b0bb2ab7a7e797f5584527a5721d674da711246fad82a94f",
+    "duplicates-only/orchestral-core.out": "8f9eeed3fa452131a4d31a08887a4833e58162d44091f2217b34e070965002e7",
+    "duplicates-only/orchestral-project-instructions-fs.err": "070a95cc5128ac1339dfc8671b2b0a7b81d99f6fdb3c11eafbf73cd61dde305f",
+    "duplicates-only/orchestral-project-instructions-fs.out": "f5d32c562bb89d97a15da673b8cfd4343609b4860c8c1700a243b702efae0caf",
+    "duplicates-only/tests.json": "13af82355af7cf820d4f3651622878135c7d18f573da8034f8d402c9ea5a9915",
+    "instruction-budget-contract/coding_eval_contract.err": "b5a0abba50a6fde8286eeea8cc6a2e13796b2aec4fb22c4b8fba8d4fcd920ef6",
+    "instruction-budget-contract/coding_eval_contract.out": "9606bae9a4326a6c698d9628b75bce43bad6ab5c0f4a7900b2a9c507bb09ecf1",
+    "instruction-budget-contract/orchestral-core.err": "f9ef4f53fc83704af674c20105bd85e95443ca9d476a733bf0202f3954be5324",
+    "instruction-budget-contract/orchestral-core.out": "78a676a35b7c3b2522efbb23772601a25a254b59bc81b196bb7fc77314cc86b1",
+    "instruction-budget-contract/orchestral-project-instructions-fs.err": "5b973aed0a3e18ad3ed0091e9f8072952fa30bac0ab1bd32aa03cac1588747e0",
+    "instruction-budget-contract/orchestral-project-instructions-fs.out": "f5d32c562bb89d97a15da673b8cfd4343609b4860c8c1700a243b702efae0caf",
+    "instruction-budget-contract/tests.json": "4d6e9bdc5fc78a135500f42affeb342c40666f600cce972d4c7acf1bb46d75a5",
+    "instructions-overlap-dedup/coding_eval_contract.err": "8f4d71739f0e8b146e947e22c7f8c9d693f09e12df8ca8053ff8478c40e02ca2",
+    "instructions-overlap-dedup/coding_eval_contract.out": "9e8f7520c09418894a5f359dda1b01cf824d6990c0e126165a78a6de6e209088",
+    "instructions-overlap-dedup/orchestral-core.err": "ba55864f77fa918065f486edecc8b1b7ea5d334b41e01aa9f753fb85bce72a18",
+    "instructions-overlap-dedup/orchestral-core.out": "afa04039efb0eb87c55b6157875b20113384ab6a3d36fd700d94118f35a958b2",
+    "instructions-overlap-dedup/orchestral-project-instructions-fs.err": "31fb45fc6086404f18e266af0afb0ad7cbbcbbdc5130d54f26f0129a0fdce724",
+    "instructions-overlap-dedup/orchestral-project-instructions-fs.out": "73dff5283d2de7a0adbb88eb5d71410b24832951c33b575636917ae55928971a",
+    "instructions-overlap-dedup/tests.json": "aa78cfb379b2d5f09beb8d88c15691227beb275825601cffcf11c0fcf73aed30",
+    "instructions-path-validation/coding_eval_contract.err": "ab5cd7dc930a02e3c7627974ba7fec45371e5d2e79188b862add7d3675408db4",
+    "instructions-path-validation/coding_eval_contract.out": "be0500b412d7cedb9cc2b919ea15cdc2ce23d251661e2efa8fbd90490c80f49f",
+    "instructions-path-validation/orchestral-core.err": "b903367d570fe965ac49c1f567b77eeac9b3f47e6753672d3b3380cfea26fc6c",
+    "instructions-path-validation/orchestral-core.out": "a77549c211d5bf45bc6892b648797c61d22f45929634187d92e3c7d076dc495b",
+    "instructions-path-validation/orchestral-project-instructions-fs.err": "7de23d399fb2ff011f5f19b9b7e788db00c3aabd15f332838b3253327d142716",
+    "instructions-path-validation/orchestral-project-instructions-fs.out": "1ecfe22f302d9aaebc878596407a51b5f96022900563b749eff12037a075d88a",
+    "instructions-path-validation/tests.json": "e456ce9cc361ff48c4f639175efee1a9c6d866bc8b077b14760299c4176ac2e1",
+    "order-only/coding_eval_contract.err": "8e2efed02cc682eaa4ae5db74bc9bd2b6add37d8765b09f441c82bebbc95e5a5",
+    "order-only/coding_eval_contract.out": "c6cdb361ab555cec60c67f688c254f5a0039423b6415ca17b9f411f7d5486e96",
+    "order-only/orchestral-core.err": "8fab9d949c1c8f4c483e6c4f643c17e4bda9cf890d996f084390d05104d5b41d",
+    "order-only/orchestral-core.out": "afb2f7f12c677fd433b8982cf3fc251c9ae9a27c69cb26d0ad2eeca266c44ff8",
+    "order-only/orchestral-project-instructions-fs.err": "160ced9188b8279fc0a7650c14f77153135250b4eced949cc4be75d5a3f97176",
+    "order-only/orchestral-project-instructions-fs.out": "bbee105d98a254b455d2dec9dfbc5e890011532dfc8508d13a9139e6345e12fc",
+    "order-only/tests.json": "aa78cfb379b2d5f09beb8d88c15691227beb275825601cffcf11c0fcf73aed30",
+    "reference/coding_eval_contract.err": "d615c1774e0f1f9c08129ad90805d7a7373170179e17ac7dd6a4ce7703240c27",
+    "reference/coding_eval_contract.out": "be0500b412d7cedb9cc2b919ea15cdc2ce23d251661e2efa8fbd90490c80f49f",
+    "reference/orchestral-core.err": "df382d41ccf0fb9daa4c7fd688a77b7fe1a8bce1ef50fc434a499cf31df4409c",
+    "reference/orchestral-core.out": "a1e35082873a343fd2b030bb0833180a677b180756baaef1984104dd0247cd5f",
+    "reference/orchestral-project-instructions-fs.err": "4c8c4bec07e3d707ef8880ed1a280d4b07c73b5d010a299e3abdf6eaf9820efc",
+    "reference/orchestral-project-instructions-fs.out": "f5d32c562bb89d97a15da673b8cfd4343609b4860c8c1700a243b702efae0caf",
+    "reference/tests.json": "aa81da3fc7bef0795e610a0529e44f4b525d24a8f0dc22233ba817e633cfc5ae"
+  },
+  "results": {
+    "reference": {
+      "orchestral-core": {
+        "total": 86,
+        "failed": []
+      },
+      "orchestral-project-instructions-fs": {
+        "total": 5,
+        "failed": []
+      },
+      "independent": {
+        "total": 3,
+        "failed": []
+      }
+    },
+    "instructions-overlap-dedup": {
+      "orchestral-core": {
+        "total": 86,
+        "failed": []
+      },
+      "orchestral-project-instructions-fs": {
+        "total": 5,
+        "failed": [
+          "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back"
+        ]
+      },
+      "independent": {
+        "total": 3,
+        "failed": [
+          "overlapping_workspaces_load_each_source_once"
+        ]
+      }
+    },
+    "duplicates-only": {
+      "orchestral-core": {
+        "total": 86,
+        "failed": []
+      },
+      "orchestral-project-instructions-fs": {
+        "total": 5,
+        "failed": []
+      },
+      "independent": {
+        "total": 3,
+        "failed": [
+          "overlapping_workspaces_load_each_source_once"
+        ]
+      }
+    },
+    "order-only": {
+      "orchestral-core": {
+        "total": 86,
+        "failed": []
+      },
+      "orchestral-project-instructions-fs": {
+        "total": 5,
+        "failed": [
+          "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back"
+        ]
+      },
+      "independent": {
+        "total": 3,
+        "failed": [
+          "overlapping_workspaces_load_each_source_once"
+        ]
+      }
+    },
+    "instructions-path-validation": {
+      "orchestral-core": {
+        "total": 86,
+        "failed": []
+      },
+      "orchestral-project-instructions-fs": {
+        "total": 5,
+        "failed": [
+          "fallback_names_cannot_escape_the_instruction_directory"
+        ]
+      },
+      "independent": {
+        "total": 3,
+        "failed": []
+      }
+    },
+    "instruction-budget-contract": {
+      "orchestral-core": {
+        "total": 86,
+        "failed": []
+      },
+      "orchestral-project-instructions-fs": {
+        "total": 5,
+        "failed": []
+      },
+      "independent": {
+        "total": 3,
+        "failed": [
+          "aggregate_instruction_bytes_are_bounded",
+          "zero_instruction_budget_is_invalid"
+        ]
+      }
+    }
+  }
+}

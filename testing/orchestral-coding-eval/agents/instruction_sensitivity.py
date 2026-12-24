@@ -6,6 +6,7 @@ import os
 import subprocess
 import tarfile
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from exercises import HERE, save, sha
@@ -22,6 +23,15 @@ TASKS = (
     "instructions-overlap-dedup",
     "instruction-budget-contract",
 )
+OVERLAP = "instructions-overlap-dedup"
+SPLITS = {
+    "duplicates-only": "directories.sort();",
+    "order-only": (
+        "let mut seen = std::collections::BTreeSet::new();\n"
+        "        directories.retain(|dir| seen.insert(dir.clone()));"
+    ),
+}
+ORDER_CASE = "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back"
 
 
 def suites(text):
@@ -105,9 +115,23 @@ def replay(archive, folder, task):
             (spec,) = task["checks"]
             expected = set(spec["fail_to_pass"])
             hidden = spec["target"] == "test:coding_eval_contract"
+        if folder.name in SPLITS:
+            # Separately restore ancestor ordering or uniqueness without
+            # changing the registered fault or either set of assertions.
+            source = tree / f"plugins/{PLUGIN}/src/lib.rs"
+            marker = "let mut documents = Vec::new();"
+            text = source.read_text()
+            if text.count(marker) != 1:
+                raise ValueError("ambiguous directory iteration")
+            source.write_text(
+                text.replace(marker, SPLITS[folder.name] + "\n        " + marker)
+            )
+        visible = set() if hidden else expected
+        if folder.name in (OVERLAP, "order-only"):
+            visible = {ORDER_CASE}
         results = {
             CORE: check(tree, folder, CORE, set()),
-            PLUGIN: check(tree, folder, PLUGIN, set() if hidden else expected),
+            PLUGIN: check(tree, folder, PLUGIN, visible),
         }
         injected.write_bytes(CHECKS.read_bytes())
         results["independent"] = check(
@@ -130,13 +154,16 @@ def main():
     archive = subprocess.check_output(
         ["git", "archive", "--format=tar", revision], cwd=HERE.parents[2]
     )
-    raw = {}
-    for name in ("reference", *TASKS):
+
+    def one(name):
         print(name, flush=True)
-        raw[name] = replay(
-            archive, output / name, None if name == "reference" else tasks[name]
-        )
-        save(output / name / "tests.json", raw[name])
+        task = tasks[OVERLAP] if name in SPLITS else tasks.get(name)
+        results = replay(archive, output / name, task)
+        save(output / name / "tests.json", results)
+        return name, results
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        raw = dict(pool.map(one, ("reference", OVERLAP, *SPLITS, TASKS[0], TASKS[2])))
     ref = raw["reference"]
     if any(v != "ok" for tests in ref.values() for v in tests.values()):
         raise ValueError("reference not green")
