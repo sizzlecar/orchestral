@@ -1,0 +1,157 @@
+{
+  "scope": "Five foreground transfer cases checked three times. Prior registration is separate. No model calls.",
+  "registration": "18153a5c9394d4ca70b11dca3c8d8d423a55dcb65c2dc936f7a26e2ef8bf3250",
+  "checker": "65bd2ba0c2816ed860e3c36295ac0acb6762e54331e111344881aff9e634eb80",
+  "checks": [
+    {
+      "report": "03f88f64423ad88c2c0782421bb2c9da69ae79c1d886f92c7fd48825f5d90d03",
+      "validations": [
+        {
+          "task": "preference-disabled-catalog",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "0467983cd9a6a022f5c82e612b866ea04bd34103d6ea6a52d0caa679350ddc73",
+            "abd11be71187b807c9c7626f049ca52f7a66a6c626169b8863c3cc82daff0c6f"
+          ]
+        },
+        {
+          "task": "download-spreadsheet-type",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "3b1fa52d966b5f591814f522e0b83fa5ecf1e5f988814540b49cdbcf40422c29",
+            "5a2dbd89fd47d984c1e841a15dfd6752c2b19d3f0171ecf644ef5443ee63ebb3"
+          ]
+        },
+        {
+          "task": "duplicate-root-priority",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "a1d33f3c164b5316bb7ae3fc0c4578fb4eb10ec80f1c91813a39a8b9fca4b0ae",
+            "ab664901b285000f540e0f6fb10a7c50aca90abda7a1d856f21b1737be448161"
+          ]
+        },
+        {
+          "task": "compaction-boundary",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "8b9366d5554457468c260196318b1c86a825e314b9a2bace7b2c04dc479af986",
+            "71797e0bbd3209e1781e5f6acd314b7499bbe2117799f4d1c2c54e6bbf73104d"
+          ]
+        },
+        {
+          "task": "acp-page-overrun",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "5316ed598ca94de77ffcb9df0e44a3f944c37b41ed2b2aa7abfeb353f439c5bb",
+            "6803eddb0c999856c969fd40c8ff82a0d255861b1f75529a2c9103735910116b"
+          ]
+        }
+      ]
+    },
+    {
+      "report": "f9278b589ed7bdcf813421d4bb5a3bb46a91f63120de52c1eeec36107cb50675",
+      "validations": [
+        {
+          "task": "preference-disabled-catalog",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "0467983cd9a6a022f5c82e612b866ea04bd34103d6ea6a52d0caa679350ddc73",
+            "c4d2fc4650d2ceb8f068b7036319f07eaee2b98a5fda7e18cd09ca9785a74a1c"
+          ]
+        },
+        {
+          "task": "download-spreadsheet-type",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "3b1fa52d966b5f591814f522e0b83fa5ecf1e5f988814540b49cdbcf40422c29",
+            "0511c3fe76f10bb8c55793105b74517737c0208651bf1ed32d10e2aa82f790cb"
+          ]
+        },
+        {
+          "task": "duplicate-root-priority",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "c7b9ea4fde509da156696397c731da4cc4f657f6505e2432822f8a5ef9fd0ee7",
+            "50c3ad0686fc0a9abfc7a86cfe797925c8bfc091ef97e689f155b35e0de2604e"
+          ]
+        },
+        {
+          "task": "compaction-boundary",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "8b9366d5554457468c260196318b1c86a825e314b9a2bace7b2c04dc479af986",
+            "cc494b35fcd9f24d97b5ca0bd3e7a89c8cb4b7016527ee18d221dcb9bd62fcca"
+          ]
+        },
+        {
+          "task": "acp-page-overrun",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "5316ed598ca94de77ffcb9df0e44a3f944c37b41ed2b2aa7abfeb353f439c5bb",
+            "750a2f2aab1702e45033e4958a1caba5a9b155006a0c9d64f013b6ddfa8717fe"
+          ]
+        }
+      ]
+    },
+    {
+      "report": "f7b7b0dbfe8a299dd1dfe07e4e8689d7046858004d2635a51cc79d8791b57f00",
+      "validations": [
+        {
+          "task": "preference-disabled-catalog",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "0467983cd9a6a022f5c82e612b866ea04bd34103d6ea6a52d0caa679350ddc73",
+            "fc2b3a6080e3eded5d5855d5cc86511eb1183669bd6beddeeab1edfebe2efca9"
+          ]
+        },
+        {
+          "task": "download-spreadsheet-type",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "81c33ecba5f7db468fcbaf9577a3fac376e3ce7573c3954ef52b410a1e3a8452",
+            "3e7902a023984f031dd289c6635d2d2613e2dcf04f77163596a388f133aea944"
+          ]
+        },
+        {
+          "task": "duplicate-root-priority",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "c7b9ea4fde509da156696397c731da4cc4f657f6505e2432822f8a5ef9fd0ee7",
+            "59bd6d6450567995263de97f390113a6c0cf98dc186245a54bd3295aafbbbe1b"
+          ]
+        },
+        {
+          "task": "compaction-boundary",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "8b9366d5554457468c260196318b1c86a825e314b9a2bace7b2c04dc479af986",
+            "51d779e3cc0c272d564908ee72ed74ebbf650801aad1bc9acef15c387f0feb79"
+          ]
+        },
+        {
+          "task": "acp-page-overrun",
+          "fail_to_pass": 1,
+          "pass_to_pass": 1,
+          "stdout": [
+            "5316ed598ca94de77ffcb9df0e44a3f944c37b41ed2b2aa7abfeb353f439c5bb",
+            "15331c35652ab2d6161502e1725f0d6042eec5f480a1df1b2aa7be449c40047b"
+          ]
+        }
+      ]
+    }
+  ]
+}
