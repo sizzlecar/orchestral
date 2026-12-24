@@ -65,13 +65,13 @@ impl GuardedToolExecutor for GuardedArtifactReadExecutor {
     fn planning_contract(&self) -> Value {
         if self.session_scope.is_none() {
             return json!({
-                "contract": "orchestral.artifact-read/page-envelope/v2",
+                "contract": "orchestral.artifact-read/page-envelope/v4",
                 "inline_output_limit": self.artifacts.inline_output_limit(),
                 "read_observation": "complete-json-pages/v1",
             });
         }
         json!({
-            "contract": "orchestral.artifact-read/page-envelope/v3",
+            "contract": "orchestral.artifact-read/page-envelope/v4",
             "inline_output_limit": self.artifacts.inline_output_limit(),
             "read_observation": "complete-json-pages/v2",
             "metadata_source": "registered-session-committed-effects/v1",
@@ -271,14 +271,13 @@ fn read_page(
     let requested_end = start
         .saturating_add(usize::try_from(max_bytes).unwrap_or(usize::MAX))
         .min(content.len());
-    let mut end = requested_end;
-    while end > start && !content.is_char_boundary(end) {
-        end -= 1;
-    }
+    let end = content.floor_char_boundary(requested_end);
     if end == start && start < content.len() {
-        end = (start + 1..=content.len())
-            .find(|candidate| content.is_char_boundary(*candidate))
-            .unwrap_or(content.len());
+        let required = content.ceil_char_boundary(start + 1) - start;
+        return Err(rejected(
+            "artifact_byte_limit_too_small",
+            format!("max_bytes must allow at least {required} bytes for the first UTF-8 character at offset {start}"),
+        ));
     }
     let found = find.map(|_| start < content.len());
     bounded_page(artifact, content, start, end, inline_limit, found)
@@ -313,35 +312,31 @@ fn bounded_page(
     let fits = |value: &Value| {
         serde_jcs::to_vec(value).is_ok_and(|bytes| bytes.len() as u64 <= inline_limit)
     };
+    // JSON escaping never shrinks the content. Avoid copying an oversized
+    // request or allocating a table of every character boundary.
+    let limit = usize::try_from(inline_limit).unwrap_or(usize::MAX);
+    let end = content.floor_char_boundary(end.min(start.saturating_add(limit)));
     let requested = page(end);
-    if fits(&requested) {
+    if fits(&requested) && (end > start || start == content.len()) {
         return Ok(requested);
     }
-    let boundaries = std::iter::once(start)
-        .chain(
-            content[start..end]
-                .char_indices()
-                .map(|(offset, ch)| start + offset + ch.len_utf8()),
-        )
-        .collect::<Vec<_>>();
-    let mut low = 0;
-    let mut high = boundaries.len() - 1;
+    let mut low = start;
+    let mut high = end;
     while low < high {
-        let middle = low + (high - low).div_ceil(2);
-        if fits(&page(boundaries[middle])) {
+        let middle = content.ceil_char_boundary(low + (high - low).div_ceil(2));
+        if fits(&page(middle)) {
             low = middle;
         } else {
-            high = middle - 1;
+            high = content.floor_char_boundary(middle - 1);
         }
     }
-    let selected = page(boundaries[low]);
-    if !fits(&selected) || (boundaries[low] == start && start < content.len()) {
+    if low == start {
         return Err(rejected(
             "artifact_inline_limit_too_small",
             "Host inline output budget cannot fit the Artifact page metadata and one UTF-8 character",
         ));
     }
-    Ok(selected)
+    Ok(page(low))
 }
 
 pub fn guarded_artifact_read_descriptor(restriction: ToolRestriction) -> ToolDescriptor {
@@ -497,10 +492,8 @@ mod page_tests {
         serde_json::to_writer(std::io::BufWriter::new(file), &pages).unwrap();
     }
 
-    #[test]
-    fn insufficient_envelope_budget_fails_instead_of_a_nonprogressing_page() {
-        let content = "\"你好🦀\"";
-        let artifact = ToolArtifact {
+    fn artifact_for(content: &str) -> ToolArtifact {
+        ToolArtifact {
             artifact: ArtifactRefWithDigest {
                 artifact_ref: ArtifactRef::new("stored-output"),
                 digest: Digest::sha256(content.as_bytes()),
@@ -508,7 +501,62 @@ mod page_tests {
             media_type: "application/json".to_owned(),
             byte_size: content.len() as u64,
             summary: String::new(),
-        };
+        }
+    }
+
+    #[test]
+    fn strict_page_limits_never_skip_or_split_a_scalar() {
+        let content = "\"aΩ你🦀\"";
+        let artifact = artifact_for(content);
+        for (start, ch) in content.char_indices() {
+            for size in 1..=content.len() {
+                let result = read_page(&artifact, content, start, size as u64, 1024, None);
+                if size < ch.len_utf8() {
+                    assert!(
+                        matches!(result, Err(ToolOutcome::Rejected { code, .. }) if code == "artifact_byte_limit_too_small")
+                    );
+                } else {
+                    let page = result.unwrap();
+                    let end = content.floor_char_boundary((start + size).min(content.len()));
+                    assert_eq!(page["content"], &content[start..end]);
+                    assert_eq!(page["next_offset"], end);
+                    assert_eq!(page["bytes_read"], end - start);
+                    assert_eq!(page["complete"], end == content.len());
+                }
+            }
+        }
+        let miss = read_page(&artifact, content, 0, 1, 1024, Some("absent")).unwrap();
+        assert_eq!(miss["match_found"], false);
+        assert_eq!(miss["bytes_read"], 0);
+    }
+
+    #[test]
+    fn bounded_page_matches_exhaustive_prefixes_with_escaping_and_multibyte_text() {
+        let content = r#""abc\\\"你🦀ß1234567890""#;
+        let artifact = artifact_for(content);
+        for start in [0, 4] {
+            let prefixes: Vec<_> = content[start..]
+                .char_indices()
+                .map(|(i, ch)| {
+                    let end = start + i + ch.len_utf8();
+                    let value =
+                        bounded_page(&artifact, content, start, end, 1024, Some(true)).unwrap();
+                    (serde_jcs::to_vec(&value).unwrap().len() as u64, value)
+                })
+                .collect();
+            for limit in prefixes[0].0 - 1..=prefixes.last().unwrap().0 {
+                let result =
+                    bounded_page(&artifact, content, start, content.len(), limit, Some(true));
+                let expected = prefixes.iter().rev().find(|(len, _)| *len <= limit);
+                assert_eq!(result.ok().as_ref(), expected.map(|(_, page)| page));
+            }
+        }
+    }
+
+    #[test]
+    fn insufficient_envelope_budget_fails_instead_of_a_nonprogressing_page() {
+        let content = "\"你好🦀\"";
+        let artifact = artifact_for(content);
         assert!(matches!(
             bounded_page(&artifact, content, 0, content.len(), 1, None),
             Err(ToolOutcome::Rejected { .. })
