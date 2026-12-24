@@ -129,7 +129,8 @@ def decode(client, rows, turn):
     return sorted(actions.values(), key=lambda a: a.start)
 
 
-def load(folder, client, turn):
+def load(folder, client, turn, *, expand_artifacts=True):
+    """Keep artifact references for context audits. Always verify retained blobs."""
     folder = folder.resolve()
     logs = folder / f"turn-{turn}"
     if client == "orch":
@@ -151,7 +152,7 @@ def load(folder, client, turn):
         if "journal_sha256" in proof:
             if hashlib.sha256(raw).hexdigest() != proof["journal_sha256"]:
                 raise ValueError("journal differs from the archived session")
-            resolve_outputs(rows, meter, proof["artifacts"])
+            resolve_outputs(rows, meter, proof["artifacts"], expand=expand_artifacts)
     else:
         rows = [
             json.loads(s)
@@ -161,16 +162,16 @@ def load(folder, client, turn):
     return decode(client, rows, turn)
 
 
-def resolve_outputs(rows, meter, artifacts):
+def resolve_outputs(rows, meter, artifacts, *, expand=True):
     observed = {}
     for row in rows:
         for part, (key, size) in retained_outputs(row["payload"]):
             if artifacts.get(key) != size:
                 raise ValueError("unverified output reference")
             observed[key] = size
-            part["result"] = json.loads(
-                checked_blob(meter / "artifacts" / key, key, size)
-            )
+            body = json.loads(checked_blob(meter / "artifacts" / key, key, size))
+            if expand:
+                part["result"] = body
     if observed != artifacts:
         raise ValueError("unexpected archived output")
 

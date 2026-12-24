@@ -91,6 +91,11 @@ def inspect(root, settings):
     return {
         "scope": "Intact blocks only. Input and cache counts cover the first resumed request only. Prices cover both turns. Replays compare the same journal locally, with no external model calls. No task credit or primary verdict.",
         "driver": sha(Path(__file__)),
+        "read_evidence": "Dedicated file_read inline bodies only. Archived payloads are verified but not expanded.",
+        "sources": {
+            script: sha(Path(__file__).with_name(script))
+            for script in ("resume_panel.py", "resume_history.py", "action_trace.py")
+        },
         "registration": sha(REGISTERED),
         "stop": sha(stop),
         "totals": totals,

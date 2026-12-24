@@ -40,8 +40,8 @@ def exposure(folder, config, settings, instructions, observed, arm):
     ]
     if shots[int(arm == "orch")]["bytes"] != observed:
         raise ValueError("local projection request length differs from observed")
-    earlier = load(folder, "orch", 1)
-    current = load(folder, "orch", 2)
+    earlier = load(folder, "orch", 1, expand_artifacts=False)
+    current = load(folder, "orch", 2, expand_artifacts=False)
     return compare(shots, earlier, current)
 
 

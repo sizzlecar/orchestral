@@ -188,7 +188,7 @@ def lines(actions, skip=()):
 
 
 def analyze(folder, settings, config, instructions):
-    earlier, current = [load(folder, "orch", t) for t in (1, 2)]
+    earlier, current = [load(folder, "orch", t, expand_artifacts=False) for t in (1, 2)]
     workspace = observed_workspace(earlier)
     if not workspace:
         raise ValueError("missing workspace")

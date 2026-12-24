@@ -1,0 +1,586 @@
+{
+  "scope": "Read-only turn, dedicated file reads only. Same path, line and text in an earlier model batch. Excludes search, shell and stored bodies. Native outputs before context compaction.",
+  "driver": "d285f924252d8f7e661e8d0946c4629b01ea005650813d52fe910e980bcbf495",
+  "trace": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+  "intact": "cd1ec6603728b07dfd94e3b4915eb39dc463d6503de36f78f4fc52c5e6f6792c",
+  "totals": {
+    "pi": {
+      "calls": 38,
+      "requested_1000_or_more": 6,
+      "inline": 14560,
+      "repeated": 57,
+      "adjacent": 0,
+      "short_range": 22,
+      "previously_read_file": 22,
+      "fully_repeated": 0,
+      "batches": 27,
+      "mixed": 7,
+      "additional_reads_in_batch": 11
+    },
+    "orch": {
+      "calls": 52,
+      "inline": 11925,
+      "repeated": 23,
+      "adjacent": 2,
+      "short_range": 24,
+      "previously_read_file": 29,
+      "fully_repeated": 0,
+      "batches": 33,
+      "mixed": 14,
+      "additional_reads_in_batch": 19,
+      "requested_1000_or_more": 2,
+      "archives": 1,
+      "default_limit": 7
+    }
+  },
+  "records": [
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 1,
+        "requested_1000_or_more": 1,
+        "inline": 1583,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 0,
+        "previously_read_file": 0,
+        "fully_repeated": 0,
+        "batches": 1,
+        "mixed": 0,
+        "additional_reads_in_batch": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        1,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 3,
+        "inline": 1626,
+        "repeated": 0,
+        "adjacent": 2,
+        "short_range": 0,
+        "previously_read_file": 2,
+        "fully_repeated": 0,
+        "batches": 3,
+        "mixed": 2,
+        "additional_reads_in_batch": 0,
+        "requested_1000_or_more": 1
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 5,
+        "inline": 985,
+        "repeated": 36,
+        "adjacent": 0,
+        "short_range": 3,
+        "previously_read_file": 4,
+        "fully_repeated": 0,
+        "batches": 3,
+        "mixed": 2,
+        "additional_reads_in_batch": 2
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        2,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 5,
+        "requested_1000_or_more": 1,
+        "archives": 1,
+        "batches": 4,
+        "mixed": 2,
+        "additional_reads_in_batch": 1,
+        "inline": 1222,
+        "repeated": 1,
+        "adjacent": 0,
+        "short_range": 0,
+        "previously_read_file": 2,
+        "fully_repeated": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 6,
+        "default_limit": 1,
+        "inline": 1447,
+        "repeated": 1,
+        "adjacent": 0,
+        "short_range": 2,
+        "previously_read_file": 3,
+        "fully_repeated": 0,
+        "batches": 4,
+        "mixed": 1,
+        "additional_reads_in_batch": 2
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        3,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 4,
+        "inline": 710,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 2,
+        "previously_read_file": 1,
+        "fully_repeated": 0,
+        "batches": 2,
+        "mixed": 0,
+        "additional_reads_in_batch": 2
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 1,
+        "requested_1000_or_more": 1,
+        "inline": 1583,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 0,
+        "previously_read_file": 0,
+        "fully_repeated": 0,
+        "batches": 1,
+        "mixed": 0,
+        "additional_reads_in_batch": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        4,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 5,
+        "default_limit": 1,
+        "inline": 1235,
+        "repeated": 21,
+        "adjacent": 0,
+        "short_range": 2,
+        "previously_read_file": 3,
+        "fully_repeated": 0,
+        "batches": 4,
+        "mixed": 2,
+        "additional_reads_in_batch": 1
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 1,
+        "requested_1000_or_more": 1,
+        "inline": 1583,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 0,
+        "previously_read_file": 0,
+        "fully_repeated": 0,
+        "batches": 1,
+        "mixed": 1,
+        "additional_reads_in_batch": 0
+      }
+    },
+    {
+      "order": [
+        "restored-draft-extra-enter",
+        5,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 4,
+        "inline": 660,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 3,
+        "previously_read_file": 0,
+        "fully_repeated": 0,
+        "batches": 1,
+        "mixed": 0,
+        "additional_reads_in_batch": 3
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        1,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 1,
+        "requested_1000_or_more": 1,
+        "inline": 1502,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 0,
+        "previously_read_file": 0,
+        "fully_repeated": 0,
+        "batches": 1,
+        "mixed": 1,
+        "additional_reads_in_batch": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        1,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 1,
+        "inline": 145,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 1,
+        "previously_read_file": 0,
+        "fully_repeated": 0,
+        "batches": 1,
+        "mixed": 0,
+        "additional_reads_in_batch": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        2,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 2,
+        "inline": 740,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 0,
+        "previously_read_file": 1,
+        "fully_repeated": 0,
+        "batches": 2,
+        "mixed": 0,
+        "additional_reads_in_batch": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        2,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 1,
+        "requested_1000_or_more": 1,
+        "inline": 1502,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 0,
+        "previously_read_file": 0,
+        "fully_repeated": 0,
+        "batches": 1,
+        "mixed": 0,
+        "additional_reads_in_batch": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        3,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 1,
+        "requested_1000_or_more": 1,
+        "inline": 1502,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 0,
+        "previously_read_file": 0,
+        "fully_repeated": 0,
+        "batches": 1,
+        "mixed": 0,
+        "additional_reads_in_batch": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        3,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 3,
+        "default_limit": 1,
+        "inline": 950,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 1,
+        "previously_read_file": 2,
+        "fully_repeated": 0,
+        "batches": 2,
+        "mixed": 2,
+        "additional_reads_in_batch": 1
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        4,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 3,
+        "inline": 580,
+        "repeated": 20,
+        "adjacent": 0,
+        "short_range": 2,
+        "previously_read_file": 2,
+        "fully_repeated": 0,
+        "batches": 3,
+        "mixed": 0,
+        "additional_reads_in_batch": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        4,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 3,
+        "default_limit": 1,
+        "inline": 850,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 1,
+        "previously_read_file": 2,
+        "fully_repeated": 0,
+        "batches": 2,
+        "mixed": 1,
+        "additional_reads_in_batch": 1
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        5,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 2,
+        "inline": 570,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 0,
+        "previously_read_file": 1,
+        "fully_repeated": 0,
+        "batches": 2,
+        "mixed": 0,
+        "additional_reads_in_batch": 0
+      }
+    },
+    {
+      "order": [
+        "optional-resource-capacity",
+        5,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 3,
+        "default_limit": 1,
+        "inline": 840,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 0,
+        "previously_read_file": 2,
+        "fully_repeated": 0,
+        "batches": 2,
+        "mixed": 1,
+        "additional_reads_in_batch": 1
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        1,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 4,
+        "default_limit": 1,
+        "inline": 565,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 3,
+        "previously_read_file": 3,
+        "fully_repeated": 0,
+        "batches": 2,
+        "mixed": 0,
+        "additional_reads_in_batch": 2
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        1,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 4,
+        "inline": 310,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 4,
+        "previously_read_file": 3,
+        "fully_repeated": 0,
+        "batches": 4,
+        "mixed": 0,
+        "additional_reads_in_batch": 0
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        2,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 4,
+        "inline": 655,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 3,
+        "previously_read_file": 3,
+        "fully_repeated": 0,
+        "batches": 2,
+        "mixed": 1,
+        "additional_reads_in_batch": 2
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        2,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 5,
+        "inline": 365,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 5,
+        "previously_read_file": 3,
+        "fully_repeated": 0,
+        "batches": 2,
+        "mixed": 1,
+        "additional_reads_in_batch": 3
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        3,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 6,
+        "inline": 720,
+        "repeated": 1,
+        "adjacent": 0,
+        "short_range": 5,
+        "previously_read_file": 5,
+        "fully_repeated": 0,
+        "batches": 3,
+        "mixed": 1,
+        "additional_reads_in_batch": 3
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        3,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 4,
+        "default_limit": 1,
+        "inline": 675,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 3,
+        "previously_read_file": 3,
+        "fully_repeated": 0,
+        "batches": 2,
+        "mixed": 1,
+        "additional_reads_in_batch": 2
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        4,
+        "pi"
+      ],
+      "metrics": {
+        "calls": 4,
+        "inline": 775,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 3,
+        "previously_read_file": 3,
+        "fully_repeated": 0,
+        "batches": 2,
+        "mixed": 1,
+        "additional_reads_in_batch": 2
+      }
+    },
+    {
+      "order": [
+        "session-profile-delta",
+        4,
+        "orch"
+      ],
+      "metrics": {
+        "calls": 4,
+        "inline": 605,
+        "repeated": 0,
+        "adjacent": 0,
+        "short_range": 3,
+        "previously_read_file": 3,
+        "fully_repeated": 0,
+        "batches": 2,
+        "mixed": 1,
+        "additional_reads_in_batch": 2
+      }
+    }
+  ]
+}
