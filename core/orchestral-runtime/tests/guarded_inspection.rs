@@ -674,7 +674,10 @@ async fn replay_file_search_projection() {
 
 async fn replay_search_projection(tool_id: &str) {
     let workspace = fs::canonicalize(std::env::var_os("ORCH_SEARCH_SNAPSHOT").unwrap()).unwrap();
-    let policy = bounds(&workspace, 512 * 1024);
+    let max_bytes = std::env::var("ORCH_SEARCH_REPLAY_MAX_BYTES")
+        .map(|value| value.parse::<u64>().unwrap())
+        .unwrap_or(512 * 1024);
+    let policy = bounds(&workspace, max_bytes);
     let runtime = new_runtime(policy.clone());
     runtime
         .register(
@@ -718,6 +721,63 @@ async fn replay_search_projection(tool_id: &str) {
         println!("scan {} {}", started.elapsed().as_micros(), output["stats"]);
         println!("projection {view}");
     }
+}
+
+#[tokio::test]
+async fn byte_limited_search_keeps_other_files_and_skips_unaffordable_hits() {
+    let workspace = temp_workspace("search-byte-budget");
+    fs::write(workspace.join("a.rs"), "needle\n".repeat(30)).unwrap();
+    fs::write(workspace.join("b.rs"), "needle second\n").unwrap();
+    fs::write(workspace.join("c.rs"), "needle third\n").unwrap();
+    let policy = bounds(&workspace, 6 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_text_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    for (id, limit) in [("bytes", 50), ("long", 50), ("both", 10)] {
+        if id == "long" {
+            fs::write(
+                workspace.join("a.rs"),
+                format!("needle {}\n{}", "文".repeat(1400), "needle\n".repeat(25)),
+            )
+            .unwrap();
+        }
+        let page = completed(
+            invoke(
+                &runtime,
+                policy.clone(),
+                id,
+                "orchestral/text_search/v1",
+                json!({"pattern":"needle","limit":limit}),
+            )
+            .await,
+        );
+        let hits = page["matches"].as_array().unwrap();
+        assert_eq!(page["completeness"], "partial");
+        assert_eq!(
+            page["partial_reasons"],
+            if id == "both" {
+                json!(["output_limit", "result_limit"])
+            } else {
+                json!(["output_limit"])
+            }
+        );
+        assert!(serde_json::to_vec(&page).unwrap().len() <= 6 * 1024);
+        let paths = hits
+            .iter()
+            .map(|h| h["path"].as_str().unwrap())
+            .collect::<BTreeSet<_>>();
+        assert_eq!(paths, BTreeSet::from(["a.rs", "b.rs", "c.rs"]), "{id}");
+        assert_eq!(hits[0]["line_number"], if id == "bytes" { 1 } else { 2 });
+        assert!(hits.windows(2).all(|p| p[0]["path"] != p[1]["path"]
+            || p[0]["line_number"].as_u64() < p[1]["line_number"].as_u64()));
+    }
+    fs::remove_dir_all(workspace).unwrap();
 }
 
 #[tokio::test]

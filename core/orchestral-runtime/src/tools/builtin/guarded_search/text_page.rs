@@ -1,7 +1,7 @@
 //! Bound the influence of a single large file or an early directory on a
 //! partial result. Complete results retain path and line order.
 
-use super::{enforce_text_budget, SearchPage, MAX_TEXT_SCAN_BYTES};
+use super::{page_bytes, text_page_fits, SearchPage, MAX_TEXT_SCAN_BYTES};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -85,19 +85,40 @@ impl Selection {
         if self.overflow.is_some() {
             page.reasons.insert("result_limit");
         }
+        let mut ranked: Vec<_> = self.hits.into_iter().collect();
         if page.reasons.is_empty() {
-            // Restore the canonical order before allocating optional test hints.
-            page.matches = self.hits.into_values().collect();
-            page.matches
-                .sort_by(|a, b| a["path"].as_str().cmp(&b["path"].as_str()));
-            enforce_text_budget(page, budget);
+            // Complete pages assign optional test hints in path order. Keep
+            // the sampling ranks until we know whether the byte limit binds.
+            ranked.sort_by(|(_, a), (_, b)| a["path"].as_str().cmp(&b["path"].as_str()));
+        }
+        let (order, hits): (Vec<_>, Vec<_>) = ranked.into_iter().unzip();
+        page.matches = hits;
+        let fits = text_page_fits(page, budget);
+        if fits && page.reasons.is_empty() {
             return;
         }
-        let (order, hits): (Vec<_>, Vec<_>) = self.hits.into_iter().unzip();
-        page.matches = hits;
-        // Drop the least representative hits first if the byte limit binds.
-        enforce_text_budget(page, budget);
         let mut retained: Vec<_> = order.into_iter().zip(page.matches.drain(..)).collect();
+        if !fits {
+            page.reasons.insert("output_limit");
+            // Prefer one hit per file before repeat hits. Charge the envelope
+            // once and skip oversized rows without dropping later results.
+            retained.sort_unstable_by_key(|(rank, _)| *rank);
+            let mut remaining = budget.saturating_sub(page_bytes(page));
+            let mut comma = 0;
+            let mut encoded = Vec::new();
+            retained.retain(|(_, hit)| {
+                encoded.clear();
+                serde_json::to_writer(&mut encoded, hit).expect("JSON search hit");
+                let cost = encoded.len() + comma;
+                if cost > remaining {
+                    return false;
+                }
+                remaining -= cost;
+                comma = 1;
+                true
+            });
+        }
+        // Within each file, the stable sort retains increasing line order.
         retained.sort_by_key(|((_, index), _)| *index);
         page.matches
             .extend(retained.into_iter().map(|(_, hit)| hit));
@@ -107,7 +128,7 @@ impl Selection {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tools::builtin::guarded_search::{page_bytes, MAX_TEST_LOCATIONS};
+    use crate::tools::builtin::guarded_search::MAX_TEST_LOCATIONS;
     use serde_json::json;
 
     fn page() -> SearchPage<Value> {
@@ -147,6 +168,56 @@ mod tests {
         assert_eq!(zero.file_limit(), 1);
         zero.add(0, 1, vec![json!({})]);
         assert_eq!(zero.remaining_bytes(1, 1), None);
+    }
+
+    #[test]
+    fn byte_accounting_agrees_with_serializing_each_candidate_page() {
+        let hits = [
+            json!({"path":"a", "preview":"\"\\\n".repeat(20)}),
+            json!({"path":"a", "preview":"second"}),
+            json!({"path":"z", "preview":"\t读"}),
+            json!({"path":"b", "preview":"\u{1}"}),
+        ];
+        for overflow in [false, true] {
+            let mut full = page();
+            full.matches = hits.to_vec();
+            if overflow {
+                full.reasons.insert("result_limit");
+            } else {
+                full.matches.swap(2, 3);
+            }
+            for budget in 0..=page_bytes(&full) + 1 {
+                let mut selected = Selection::new(4);
+                selected.add(0, 1, hits[..2].to_vec());
+                selected.add(1, 2, vec![hits[2].clone()]);
+                let mut last = vec![hits[3].clone()];
+                if overflow {
+                    last.push(json!({}));
+                }
+                selected.add(2, 3, last);
+                let mut out = page();
+                selected.finish(&mut out, budget);
+                if page_bytes(&full) <= budget {
+                    assert_eq!(out.matches, full.matches);
+                    assert_eq!(out.reasons, full.reasons);
+                    continue;
+                }
+                let mut expected = page();
+                expected.reasons.clone_from(&full.reasons);
+                expected.reasons.insert("output_limit");
+                for index in [0, 2, 3, 1] {
+                    expected.matches.push(hits[index].clone());
+                    if page_bytes(&expected) > budget {
+                        expected.matches.pop();
+                    }
+                }
+                expected
+                    .matches
+                    .sort_by_key(|v| hits.iter().position(|h| h == v));
+                assert_eq!(out.matches, expected.matches, "budget {budget}");
+                assert_eq!(out.reasons, expected.reasons);
+            }
+        }
     }
 
     #[test]
