@@ -2976,3 +2976,27 @@ cargo test --offline --locked -p orchestral-cli --test agent_live_e2e \
 [仓库搜索回放](../../testing/orchestral-coding-eval/reports/2026-12-24-configured-locations.json)使用 `cc383e7` 的 core、apps 和 plugins 下 Rust 文件，找行首空白后紧跟 `#[tokio::test(` 的单行属性，共 49 处。从 Git 取原文到临时目录。每个函数取声明之后第一行非空正文，跳过单独的右括号和左花括号行。按原文件路径、整行转义正则、`context=0`、`limit=100`，通过 `search_coverage.replay` 调用 `guarded_inspection` 测试二进制中的 `replay_text_search_projection`，逐个核对名字和声明行号。初版在 48 个无忽略标记的样本中命中 47 个，补齐换行声明后两次均为 48/48。另一个测试在属性和声明之间有忽略标记，两次都未返回测试位置。这只证明工具能返回源位置，未证明模型会执行该测试或修正答复。
 
 运行时库 270 项、受控检查 36 项通过，工作区格式检查、运行时全目标全特性严格 Clippy 通过。默认忽略的六项中单独执行文本搜索回放，剩余五项需要额外的输入或日志，本次未运行。
+
+### 参照 Pi 排查命令完成到下一次请求的开销
+
+先复查前台命令实跑中 20 次候选记录。用第二次请求发往上游的时刻，减去第一次上游响应结束时刻，再减去工具原始结果中的 `wall_time_seconds`，剩余约 115–166 ms。这段时间还包含本地请求转发和上下文构建。单看两次请求的间隔会把脚本启动和脚本自身休眠误计入框架差距。
+
+Pi 1.11.0 的 `dist/core/tools/bash.js` 等待子进程退出并收集输出。`core/agent-session.js` 通过 `appendMessage` 保存工具结果，`core/session-manager.js` 的 `_persist` 在首次写出之后用 `appendFileSync` 追加一行。Orch 还要维护工具副作用记录、检查点和会话快照。macOS 本地采样显示文件同步占用明显，检查代码也发现每次追加对同一段历史做了三次回放。
+
+- `2d6b4b6` 让正常追加在发布前一次回放整个前缀和新记录。遇到重复、冲突或读取时仍校验原记录。
+- `c41f86a` 让文件存储把已知结果的 `Observed` 和 `Committed` 两条记录一起发布，减少一次文件同步、原子替换和目录同步。保留执行前的授权和 `Invoked` 持久化。未知副作用仍走单独路径。其他存储默认继续分两次写。
+
+[本地回放程序](../../testing/orchestral-coding-eval/agents/command_gap.py)用回环服务发送相同的十条串行命令，检查十个独立标记、执行顺序和每次模型请求中的工具结果。Orch 另查四条副作用记录及退出码。[原始计时](../../testing/orchestral-coding-eval/reports/2026-12-24-command-gap.json)从写完一份模型响应到开始处理下一次请求，含执行器启动和工具执行，不含首次启动和上游推理。预热一轮，正反顺序各三轮，每轮每客户端取十条命令均值，再取六轮中位数。
+
+| 客户端 | 每条命令往返 |
+|---|---:|
+| Orch `92d0118` | 169.05 ms |
+| Orch `c41f86a` | 140.82 ms |
+| Pi 1.11.0 | 14.18 ms |
+| OpenCode 1.19.6 | 38.69 ms |
+
+Orch 六轮都缩短，汇总降低 16.7%。工具内部的时间从 31.65 ms 到 31.31 ms，差距主要在工具执行区间之外。两版均为相同 dev 构建设置，测量时本机有其他负载。三方使用各自的隔离与持久化机制。这个差距尚未消除，也不能从固定命令推算正式任务的成功率、费用、发布版性能或墙钟收益。
+
+复现时用 `CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 cargo build --locked --offline -p orchestral-cli --bin orchestral` 构建两版，分别保存二进制。在 macOS 使用同一份已配置的本地三方工具清单和具有至少 11 个模型步骤的评测配置运行 `python3 testing/orchestral-coding-eval/agents/command_gap.py --settings "$SETTINGS" --config "$CONFIG" --baseline "$BEFORE" --candidate "$AFTER" --output "$RESULT"`。不需要模型密钥。
+
+验证运行了 core、runtime、文件日志库的单元测试以及 restart、generic_agent、tool_runtime 集成测试，共 510 通过，4 个依赖私有材料的离线回放未运行。另复跑默认存储的两项测试。覆盖损坏前缀、错误重试、并发结果竞争、提交标识冲突、重启和未知副作用。
