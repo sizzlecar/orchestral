@@ -6,8 +6,12 @@ import unittest
 if not importlib.util.find_spec("yaml"):
     raise unittest.SkipTest("requires the evaluation virtualenv")
 
+from candidate_diagnosis_audit import detection
+from candidate_diagnosis_screen import EXTRA, control
 from diagnosis_mutation import DELEGATE, HEADER, failed_assertions, mutate
 from diagnosis_submitted import DEFECT, GOOD, MARK, TARGETS, variants
+from exercises import practice
+from rust_checks import EXPECTED
 
 ORIGINAL = TARGETS["D10"].split("::")[-1]
 OLD = f"\n#[test]\nfn {ORIGINAL}() {{}}\n"
@@ -15,6 +19,57 @@ ADDED = "\n#[test]\nfn distinguishes_outcomes() {}\n"
 
 
 class SubmittedTests(unittest.TestCase):
+    def test_independent_controls_must_fail_on_seed_and_pass_on_reference(self):
+        for name, failure in TARGETS.items():
+            original = {"failed": [failure]}
+            extended = {"failed": sorted([failure, EXTRA[name]])}
+            passed = {"failed": []}
+            seeded = {"original": original, "extended": extended}
+            healthy = {"original": passed, "extended": passed}
+            control(name, "seeded", seeded)
+            control(name, "healthy", healthy)
+            with self.assertRaises(ValueError):
+                control(name, "healthy", seeded)
+            with self.assertRaises(ValueError):
+                control(name, "seeded", healthy)
+            with self.assertRaises(ValueError):
+                control(name, "seeded", {"original": original, "extended": original})
+
+    def test_archive_suite_requires_both_original_tests_and_uses_its_own_module(self):
+        case = practice.TASKS["D09"]
+        _, good, defect = case["edits"][0]
+        names = sorted(
+            n.split("::")[-1] for n in EXPECTED if n.startswith("report::tests::")
+        )
+        self.assertEqual(len(names), 2)
+        original = "".join(f"\n#[test]\nfn {name}() {{}}\n" for name in names)
+        faulty = defect + MARK + original + "}"
+        submitted = good + MARK + original + ADDED + "}"
+        modules, added = variants(faulty, submitted, task=case)
+        self.assertEqual(modules["healthy"], submitted)
+        self.assertEqual(modules["faulty"], defect + MARK + original + ADDED + "}")
+        self.assertEqual(added, ["report::tests::distinguishes_outcomes"])
+        for name in names:
+            with self.assertRaisesRegex(ValueError, "missing"):
+                variants(faulty, submitted.replace(name, "replaced"), task=case)
+
+    def test_only_new_assertions_on_faulty_implementation_count(self):
+        def measure(submitted, good, defective):
+            return detection(
+                {
+                    "submitted": {"failed": submitted},
+                    "healthy": {"failed": good},
+                    "faulty": {"failed": defective},
+                },
+                ["new"],
+            )
+
+        self.assertEqual(measure([], [], ["old"]), [])
+        self.assertEqual(measure([], [], ["old", "new"]), ["new"])
+        self.assertIsNone(measure([], [], None))
+        self.assertIsNone(measure([], ["new"], ["new"]))
+        self.assertIsNone(measure(["new"], [], ["new"]))
+
     def test_identical_tests_across_three_implementations(self):
         faulty = DEFECT + MARK + OLD + "}"
         body = ADDED + OLD + "}"

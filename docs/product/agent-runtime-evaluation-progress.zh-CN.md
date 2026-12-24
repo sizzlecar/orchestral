@@ -12,7 +12,18 @@
 
 **优先判断候选版能否通过排障底线。** [D10、D09 同题重测登记](../../testing/orchestral-coding-eval/reports/2026-12-24-candidate-diagnosis.json)限定三家各 10 次、总计 960 笔请求以内、估算费用上限 1.20 美元、采集上限 4 小时。旧版首轮通过上限只有 3/10。候选版如果不足 5/10，直接退回修复，不消耗整轮题库。达到 5/10 仍需核查说明、变更范围、测试充分性和其他组门槛。并发任务期间不作耗时比较。
 
-D10 第一次配对中，Orch 与 Pi 均用 11 笔请求完成交付。用冻结的 `diagnosis_production.run_once` 恢复原测例并追加独立测试，两者通过，再用 `diagnosis_production_audit.reconcile` 核对具名日志。Orch 首次修改前真实执行目标测试，得到退出码 101，最后修改后运行包测试，退出码 0。该次 Orch 未缓存输入 25,215，Pi 为 19,089。仅第二次请求就相差 3,886。首个配对不足以决定可靠性、费用达标或归因。
+**D10 共 15 次已复核。** 正常交付且通过保留测试和独立行为测试的份数为 Orch 2/5、Pi 3/5、OpenCode 1/5。Orch 旧版该项为 0/5，候选版第 2、4、5 次仍改变了被忽略用例在缺失列表中的归类，独立检查均失败。三端请求数分别为 55、60、69，未缓存输入分别为 143,256、98,413、145,442。请求更少没有抵消费用差距。
+
+对通过初筛的六份提交，[固定每份测试代码并替换实现](../../testing/orchestral-coding-eval/reports/2026-12-24-candidate-d10-submitted.json)，分别在提交版、参考版和故障版运行全部包测试。六份在前两版都通过。只计算新增测试捕获原故障的份数，Orch 2/2、Pi 2/3、OpenCode 1/1。原有断言失败不作新增测试有效的证据。Orch 第 1、3 次均在修改前复现失败。第 1 次最后用 `cargo fmt --all && cargo test -p orchestral-coding-eval` 验证，日志有具名通过记录和退出码 0。自动识别器只认直接命令和少数固定组合，未识别该次验证，保留原判和人工核对结果。
+
+离线复核时，在 `testing/orchestral-coding-eval/agents` 目录设置 `ROOT` 指向含 `live/` 的私有归档，使用评测虚拟环境的 Python。判分程序核验运行版本、题序、用量、控制样本及各次测试日志，未完成的整轮不能复算为通过。
+
+```sh
+REG=../reports/2026-12-24-candidate-diagnosis.json
+python -B candidate_diagnosis_screen.py "$ROOT" "$REG" "$ROOT/review"
+python -B candidate_diagnosis_audit.py "$ROOT" "$REG" "$ROOT/recheck-D10" D10
+python -B candidate_diagnosis_audit.py "$ROOT" "$REG" "$ROOT/recheck-D10" D10 --audit
+```
 
 ### 首轮及分组复测
 

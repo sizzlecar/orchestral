@@ -23,28 +23,31 @@ SOURCE, GOOD, DEFECT = TASK["edits"][0]
 PACKAGE = "orchestral-coding-eval"
 
 
-def variants(faulty, submitted):
+def variants(faulty, submitted, *, task=TASK):
     # Verify both module boundaries, then keep the entire submitted test body
     # identical in all three runs. A failing pre-existing test earns no credit.
     production(faulty, submitted)
     head, _ = faulty.split(MARK)
     _, tests = submitted.split(MARK)
-    if head.count(DEFECT) != 1:
+    ((_, good, defect),) = task["edits"]
+    if head.count(defect) != 1:
         raise ValueError("ambiguous mutation")
-    names = ["verify::tests::" + n for n in TEST.findall(tests)]
-    if TARGETS["D10"] not in names or len(set(names)) != len(names):
+    prefix = TARGETS[task["id"]].rsplit("::", 1)[0] + "::"
+    names = [prefix + n for n in TEST.findall(tests)]
+    required = {n for n in EXPECTED if n.startswith(prefix)}
+    if not required or not required.issubset(names) or len(set(names)) != len(names):
         raise ValueError("missing or duplicate original test")
     return {
         "submitted": submitted,
-        "healthy": head.replace(DEFECT, GOOD) + MARK + tests,
+        "healthy": head.replace(defect, good) + MARK + tests,
         "faulty": head + MARK + tests,
     }, sorted(set(names) - EXPECTED)
 
 
-def compile_trial(template, source, dest, phase, added):
+def compile_trial(template, source, dest, phase, added, *, task=TASK):
     with clean_root(template) as root:
         subprocess.run(["/bin/cp", "-pcR", template, root], check=True)
-        path = root / SOURCE
+        path = root / task["edits"][0][0]
         path.write_text(source)
         before = snapshot(root)[0]
         code, out, err = Sandbox(root).run(
