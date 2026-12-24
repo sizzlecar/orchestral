@@ -82,7 +82,16 @@ class NoticeHandler(Handler):
         if not 0 < size <= 4 * 1024 * 1024 or row["index"] > LIMITS[0]:
             return super().relay(row)
         body = json.loads(self.rfile.read(size))
-        row["window"] = intervention(body, row["index"], self.server.arm)
+        # A failed upstream connection did not advance the CLI's model step.
+        # Keep the physical index intact for the meter and all spending limits.
+        retries = sum(
+            prior.get("rejected")
+            in ("RemoteDisconnected", "TimeoutError", "ConnectionResetError")
+            and "reserved_usd" in prior
+            and "response_id" not in prior
+            for prior in self.server.rows[: row["index"] - 1]
+        )
+        row["window"] = intervention(body, row["index"] - retries, self.server.arm)
         row["workspace"] = snapshot(self.server.root)[0]
         data = json.dumps(body, ensure_ascii=False).encode()
         self.headers.replace_header("Content-Length", str(len(data)))

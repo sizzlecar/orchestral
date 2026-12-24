@@ -1,0 +1,9 @@
+{
+  "scope": "Goal v1.1 infrastructure replacement only. A lost upstream reply on the first request exposed a reproducible proxy error. The proxy confused transport retries with logical model steps and rejected the next three before forwarding. Void the variant repetition 1 pair and run it once from scratch, then finish all remaining pairs. Retain the preceding two complete pairs. Conditions, gate and independent tests unchanged.",
+  "window": "4 physical attempts per client including retries. 160 requests in the intended panel plus the voided 1 upstream request and 3 local rejects. No additional replacement in this pair. Original wall deadline and USD cap unchanged. Outstanding charge stays reserved. No timing or total cost comparison.",
+  "original": "10d1494816222a8a4b2a97b3aeaab157718c6206f16e58afbeb5181af05eca04",
+  "prefix": "9a89aefacade62fddc783c7d932453e7425b11db3d93acf4bfd8c1771160c16a",
+  "voided": "652d607ab2101a9a2a4ee196e0cf05b1f854391686a938e59363f30ad67eba96",
+  "proxy": "308dfde43a754cbefc223b44564401201cd1ce86971d1a509cd8ff9da327f722",
+  "driver": "8f639eb6296eceb997f99c0fbafda60db03f14170f2937ff2c416b9ebe43662e"
+}
