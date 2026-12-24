@@ -890,6 +890,11 @@ mod context_planning_tests {
                 skill_read_definition(),
             ];
             let view = |count| RoundTools::new(&provider.inner, &req, &defs, 3, count, None);
+            // Grouping independent observations would consume this entire
+            // call budget before the suggested edit and check rounds.
+            assert!(RoundTools::new(&provider.inner, &req, &defs, 1, 0, None)
+                .step_notice
+                .is_none());
             assert!(view(1).step_notice.is_some());
             assert!(view(2).step_notice.is_none());
             let resume = RoundTools::new(
@@ -941,7 +946,10 @@ mod context_planning_tests {
             (1, 1, true, Some("unverified")),
             (4, 2, false, Some("last opportunity to request tools")),
             (3, 4, false, Some("at most two more responses")),
-            (4, 4, false, None),
+            (4, 8, false, Some("At most three more responses")),
+            (8, 4, false, Some("Group independent observations")),
+            (4, 4, true, None),
+            (5, 5, false, None),
             (2, 2, true, None),
         ] {
             let mut config = GenericAgentConfig::new("test/provider", "test/agent");
