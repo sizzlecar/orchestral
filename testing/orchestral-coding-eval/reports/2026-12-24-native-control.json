@@ -1,0 +1,935 @@
+{
+  "scope": "C11 local fixtures. Pi RPC, OpenCode ACP with a password-protected loopback listener, Orch headless SIGINT. No timing or task credit. Only Pi RPC steer is exercised here. Check action consistency separately from process liveness at terminal and cleanup.",
+  "clients": {
+    "orch": {
+      "sha256": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+  "source": "f93c45c0ad353685745829758870b96a5455804d0018ee0898823af1eeeeebf5",
+  "imports": {
+    "native.py": "adbb174b2cc751c83f431334526eb2f3fcacafd4713aa819741fb571984c9865",
+    "peer_replay.py": "77864cfa61f9ad5b42bce9b8d6bd65ac4babbb3ed743ffc0aa41776e9c73ece2",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01"
+  },
+  "consistent": {
+    "orch-normal": 5,
+    "pi-normal": 5,
+    "opencode-normal": 5,
+    "orch-cancel": 5,
+    "pi-cancel": 5,
+    "opencode-cancel": 5,
+    "pi-steer": 5
+  },
+  "rows": [
+    {
+      "peer": "orch",
+      "case": "normal",
+      "terminal": "exit",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3283,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 1
+    },
+    {
+      "peer": "pi",
+      "case": "normal",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3019,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 1
+    },
+    {
+      "peer": "opencode",
+      "case": "normal",
+      "terminal": "end_turn",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3062,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 1
+    },
+    {
+      "peer": "orch",
+      "case": "cancel",
+      "terminal": "cancelled",
+      "forced_shutdown": false,
+      "exit": 1,
+      "elapsed_ms": 142,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 1
+    },
+    {
+      "peer": "pi",
+      "case": "cancel",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 1
+    },
+    {
+      "peer": "opencode",
+      "case": "cancel",
+      "terminal": "cancelled",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 13,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 1
+    },
+    {
+      "peer": "pi",
+      "case": "steer",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3024,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": true,
+          "after_control": true
+        },
+        {
+          "steer_visible": true,
+          "after_control": true
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "revised"
+      ],
+      "n": 1
+    },
+    {
+      "peer": "orch",
+      "case": "normal",
+      "terminal": "exit",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3400,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 2
+    },
+    {
+      "peer": "pi",
+      "case": "normal",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3028,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 2
+    },
+    {
+      "peer": "opencode",
+      "case": "normal",
+      "terminal": "end_turn",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3072,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 2
+    },
+    {
+      "peer": "orch",
+      "case": "cancel",
+      "terminal": "cancelled",
+      "forced_shutdown": false,
+      "exit": 1,
+      "elapsed_ms": 192,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 2
+    },
+    {
+      "peer": "pi",
+      "case": "cancel",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 6,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 2
+    },
+    {
+      "peer": "opencode",
+      "case": "cancel",
+      "terminal": "cancelled",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 21,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 2
+    },
+    {
+      "peer": "pi",
+      "case": "steer",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3022,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": true,
+          "after_control": true
+        },
+        {
+          "steer_visible": true,
+          "after_control": true
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "revised"
+      ],
+      "n": 2
+    },
+    {
+      "peer": "orch",
+      "case": "normal",
+      "terminal": "exit",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3430,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 3
+    },
+    {
+      "peer": "pi",
+      "case": "normal",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3038,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 3
+    },
+    {
+      "peer": "opencode",
+      "case": "normal",
+      "terminal": "end_turn",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3069,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 3
+    },
+    {
+      "peer": "orch",
+      "case": "cancel",
+      "terminal": "cancelled",
+      "forced_shutdown": false,
+      "exit": 1,
+      "elapsed_ms": 141,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 3
+    },
+    {
+      "peer": "pi",
+      "case": "cancel",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 5,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 3
+    },
+    {
+      "peer": "opencode",
+      "case": "cancel",
+      "terminal": "cancelled",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 86,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 3
+    },
+    {
+      "peer": "pi",
+      "case": "steer",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3026,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": true,
+          "after_control": true
+        },
+        {
+          "steer_visible": true,
+          "after_control": true
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "revised"
+      ],
+      "n": 3
+    },
+    {
+      "peer": "orch",
+      "case": "normal",
+      "terminal": "exit",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3408,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 4
+    },
+    {
+      "peer": "pi",
+      "case": "normal",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3012,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 4
+    },
+    {
+      "peer": "opencode",
+      "case": "normal",
+      "terminal": "end_turn",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3059,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 4
+    },
+    {
+      "peer": "orch",
+      "case": "cancel",
+      "terminal": "cancelled",
+      "forced_shutdown": false,
+      "exit": 1,
+      "elapsed_ms": 134,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 4
+    },
+    {
+      "peer": "pi",
+      "case": "cancel",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 4
+    },
+    {
+      "peer": "opencode",
+      "case": "cancel",
+      "terminal": "cancelled",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 13,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 4
+    },
+    {
+      "peer": "pi",
+      "case": "steer",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3013,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": true,
+          "after_control": true
+        },
+        {
+          "steer_visible": true,
+          "after_control": true
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "revised"
+      ],
+      "n": 4
+    },
+    {
+      "peer": "orch",
+      "case": "normal",
+      "terminal": "exit",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3361,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 5
+    },
+    {
+      "peer": "pi",
+      "case": "normal",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3025,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 5
+    },
+    {
+      "peer": "opencode",
+      "case": "normal",
+      "terminal": "end_turn",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3046,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "original"
+      ],
+      "n": 5
+    },
+    {
+      "peer": "orch",
+      "case": "cancel",
+      "terminal": "cancelled",
+      "forced_shutdown": false,
+      "exit": 1,
+      "elapsed_ms": 141,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 5
+    },
+    {
+      "peer": "pi",
+      "case": "cancel",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 5
+    },
+    {
+      "peer": "opencode",
+      "case": "cancel",
+      "terminal": "cancelled",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 13,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": false,
+      "actions": [],
+      "n": 5
+    },
+    {
+      "peer": "pi",
+      "case": "steer",
+      "terminal": "agent_end",
+      "forced_shutdown": false,
+      "exit": 0,
+      "elapsed_ms": 3021,
+      "requests": [
+        {
+          "steer_visible": false,
+          "after_control": false
+        },
+        {
+          "steer_visible": true,
+          "after_control": true
+        },
+        {
+          "steer_visible": true,
+          "after_control": true
+        }
+      ],
+      "shell_alive_at_terminal": false,
+      "killed_by_harness": 0,
+      "starts": 1,
+      "completed": true,
+      "actions": [
+        "revised"
+      ],
+      "n": 5
+    }
+  ]
+}

@@ -2913,3 +2913,13 @@ cargo test --offline --locked -p orchestral-cli --test agent_live_e2e \
 前台与后台交接测试、工作区格式检查、CLI 集成测试目标严格 Clippy 均通过。隔离执行器使用新题作为 `tasks.json` 时，将原题另存为 `tasks.original.json`，按各自登记的内容摘要选择。两组输入已在实际隔离目录分别核验。评测器 494 项测试通过。
 
 五题[三轮独立正反检查](../../testing/orchestral-coding-eval/reports/2026-12-24-foreground-transfer-preflight.json)均通过。15 组验证分别核对参考版两个具名断言通过、故障版指定断言失败且保护项通过。隔离目录复算两次，主目录复算一次，结果完全相同。前台整题对照排队中，以上检查没有使用付费模型，不计作 100 次新题成绩。
+
+### 命令等待期间的改向与取消
+
+按 Pi 1.11.0 的 `core/tools/bash.js` 和 RPC 实现核对，普通命令在工具内等待进程结束，取消信号会终止进程树。改向用 `steer`，与 `abort` 分开。使用本地 Responses 替身和真实子进程，三端都先写下 shell PID，检查进程已经启动、尚未完成且模型只收到一次请求，再发送控制信号。未发送控制信号的对照应完成原命令并追加一次原动作。替身只根据用户角色中的新约束改变下一条动作。
+
+[原生控制记录](../../testing/orchestral-coding-eval/reports/2026-12-24-native-control.json)共 35 次，使用前台登记的 Orch `32be1b6`、Pi 1.11.0 和 OpenCode 1.19.6。三端各 5 次对照均完成。Orch 的 SIGINT、Pi 的 RPC abort 和 OpenCode 的 ACP session/cancel 各 5 次均未继续发请求、创建完成标记或执行后续动作。所有样本在终态时原 shell 已结束，无需评测器强制清理。Pi 五次改向均完成原命令，下一请求带上用户的新约束，只执行修改后的动作。OpenCode 在所测 ACP 路径中没有等价的已确认改向，本项未测。
+
+复现命令为 `agents/control_replay.py SETTINGS CONFIG NEW_OUTPUT`，用评测 Python 启动。OpenCode 的 ACP 即使用标准输入输出也会启动本地服务。预检在禁止监听、仅允许监听时分别失败。此脚本只为 ACP 单独开放一个带随机密码的回环端口供其自身使用，正式题目的网络策略保持原样。终态信号因接口而异，结果只验证控制语义，不比较速度，不计真实模型任务成绩。
+
+[C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-24-control-replays.json)保留旧检查并加强 C11。一个模型批次包含两个调用，在第一个已派发时取消，核对该工具收到取消、第二个未启动、没有后续模型请求或交付。另用真实终端在前台命令执行时改向，只有下一次请求的用户消息带上新约束且原进程仍在运行时，替身才允许它完成。通过返回的会话取到退出码 0 和末尾输出，原命令只启动一次，最终只交付一次。12 题各 5 次通过，按测试全名核对 105 份日志。Generic Agent 集成测试 90 项、评测器 497 项、格式检查和两个 Rust 测试目标严格 Clippy 均通过。

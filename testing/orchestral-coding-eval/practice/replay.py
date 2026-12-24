@@ -66,6 +66,11 @@ CASES = {
             "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay",
         ),
         (AGENT, "accepted_host_cancel_wins_over_a_ready_model_error_or_eof"),
+        (
+            AGENT,
+            "accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch",
+        ),
+        (CLI, "tui_steer_yields_the_running_command_without_restarting_it"),
     ],
     "C12": [
         (CLI, "unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart")
