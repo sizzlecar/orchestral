@@ -149,3 +149,34 @@ async fn deferred_transport_does_not_subsidize_unrelated_earlier_text() {
     assert_eq!(projection.deferred_ranges[0].first_session_seq, 1);
     assert_eq!(projection.deferred_ranges[1].first_session_seq, 3);
 }
+
+#[tokio::test]
+async fn historical_transport_savings_cannot_displace_an_admitted_request() {
+    let earlier = "x".repeat(19_500);
+    let before = project(None, 27_000, ContextTokenPolicy::Planning, Some(&earlier)).await;
+    assert_eq!(before.deferred_ranges.len(), 1);
+    assert_eq!(before.deferred_ranges[0].first_session_seq, 3);
+    let after = project(
+        Some(2048),
+        27_000,
+        ContextTokenPolicy::Planning,
+        Some(&earlier),
+    )
+    .await;
+    assert_eq!(after.deferred_ranges, before.deferred_ranges);
+    assert_eq!(after.messages, before.messages);
+}
+
+#[tokio::test]
+async fn historical_transport_savings_can_fill_unused_share() {
+    let earlier = "x".repeat(1_500);
+    let result = project(
+        Some(2048),
+        27_000,
+        ContextTokenPolicy::Planning,
+        Some(&earlier),
+    )
+    .await;
+    assert!(result.deferred_ranges.is_empty());
+    assert_eq!(result.messages.len(), 4);
+}

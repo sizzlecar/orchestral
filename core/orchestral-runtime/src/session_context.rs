@@ -14,7 +14,7 @@ mod summary_continuation;
 
 pub use self::model_assisted::ModelAssistedSessionSummarizer;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -276,7 +276,11 @@ impl AgentSessionContextEngine {
 
         let mut summary_budget_exhausted = false;
         let mut outputs = Vec::new();
-        for group in groups
+        // First reserve what fits without the historical transport correction.
+        // Then remeasure only groups that could fit with it. A large recent
+        // exchange must not displace a previously affordable request or result.
+        let mut supplemental = VecDeque::new();
+        let mut ordinary = groups
             .values()
             .rev()
             .filter(|group| !group.pinned && Some(group.key) != retained_anchor)
@@ -284,13 +288,17 @@ impl AgentSessionContextEngine {
                 request
                     .history_limit
                     .saturating_sub(usize::from(retained_anchor.is_some())),
-            )
+            );
+        while let Some((group, retry)) = ordinary
+            .next()
+            .map(|g| (g, false))
+            .or_else(|| supplemental.pop_front().map(|g| (g, true)))
         {
             let is_summary = group
                 .messages
                 .first()
                 .is_some_and(placement::is_summary_context);
-            if is_summary && summary_budget_exhausted {
+            if is_summary && summary_budget_exhausted && !retry {
                 continue;
             }
             selected.insert(group.key);
@@ -308,16 +316,21 @@ impl AgentSessionContextEngine {
                     .map_err(|e| SessionContextError::InvalidRequest(e.to_string()))?;
                 // Only the historical share uses the correction. Full capacity
                 // and pressure planning still see the entire request.
-                estimate.tokens <= historical_budget
-                    || (estimate.tokens <= input_budget
-                        && estimate.accounting == ModelTokenAccounting::Estimated
-                        && !outputs.is_empty()
-                        && estimate.tokens - historical_budget
-                            <= self.token_meter.historical_transport_overhead(
-                                &candidate,
-                                &request.tools,
-                                &outputs,
-                            ))
+                let ordinary_fit = estimate.tokens <= historical_budget;
+                let transport_fit = !ordinary_fit
+                    && estimate.tokens <= input_budget
+                    && estimate.accounting == ModelTokenAccounting::Estimated
+                    && !outputs.is_empty()
+                    && estimate.tokens - historical_budget
+                        <= self.token_meter.historical_transport_overhead(
+                            &candidate,
+                            &request.tools,
+                            &outputs,
+                        );
+                if transport_fit && !retry {
+                    supplemental.push_back(group);
+                }
+                ordinary_fit || (retry && transport_fit)
             };
             if fits {
                 messages = candidate;
