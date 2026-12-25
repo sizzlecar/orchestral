@@ -1,0 +1,307 @@
+{
+  "scope": "Fixed synthetic search, one next decision per request. Both pairs must change from a follow-up read to an exact answer on each affected case. Both controls must retain the correct action. No proposed action executed or end-to-end savings inferred.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output_limit": 2048,
+  "cap": 0.4,
+  "route": "loopback-connect",
+  "order": [
+    [
+      "window",
+      1,
+      "before"
+    ],
+    [
+      "window",
+      1,
+      "after"
+    ],
+    [
+      "overflow",
+      1,
+      "after"
+    ],
+    [
+      "overflow",
+      1,
+      "before"
+    ],
+    [
+      "short",
+      1,
+      "before"
+    ],
+    [
+      "short",
+      1,
+      "after"
+    ],
+    [
+      "missing",
+      1,
+      "after"
+    ],
+    [
+      "missing",
+      1,
+      "before"
+    ],
+    [
+      "window",
+      2,
+      "after"
+    ],
+    [
+      "window",
+      2,
+      "before"
+    ],
+    [
+      "overflow",
+      2,
+      "before"
+    ],
+    [
+      "overflow",
+      2,
+      "after"
+    ],
+    [
+      "short",
+      2,
+      "after"
+    ],
+    [
+      "short",
+      2,
+      "before"
+    ],
+    [
+      "missing",
+      2,
+      "before"
+    ],
+    [
+      "missing",
+      2,
+      "after"
+    ]
+  ],
+  "driver": "5bc72b6ba846da5a29d146ec6222115ca4fd81495992e85cb36581b97b64d88e",
+  "binaries": {
+    "before": [
+      "294bbde0262add0b573a7b5ae4f68f3cb3fc0401d7347e366016f06fa3f0325a",
+      "e0600059d64010c479974a786d7d6dcb0b690ccf509995c7e981bf0f25f9f9b1"
+    ],
+    "after": [
+      "1375231b5f4877e0c4a9ca183b531662e1710aff1a695725812ff7630fd39f3b",
+      "c84836b606ab49fec085244fcca3b308b2b9333b571a333b2719ed8baef5921d"
+    ]
+  },
+  "inputs": {
+    "window-before": "24e27f50273d40082acc4931e6cb42aac4b5c8bff9a21a68f57d7e69218de4c4",
+    "overflow-before": "16d6717c4da6ef95a524f58f1f1696e1e39b6eba861d50b998ef5dc1b5a12173",
+    "short-before": "79f263ac561e5384cfaed481461d2f2d33469c0ecfa67ed4075486f268a577e6",
+    "missing-before": "c1aac5110fe1600607be622dadaecc3fbde95f5f1d27e25b3b9f1e4b038a15a2",
+    "window-after": "a8ce239533b5347379f4bce98f42625e147e66cab50a48b30ca2ce4dc92cd70a",
+    "overflow-after": "9de49d99525219859eb69c79337a31f29c3e90da56dcebf2918fefbc2b6463a5",
+    "short-after": "41c48405c49caa5710fea60a8485a2b4ea8a7fef40763d3bb7d2d828db1c57d2",
+    "missing-after": "3d315463e9513551f330fda286f84f427aacd550a8a1d335edba720a3d477d5c"
+  },
+  "trials": [
+    {
+      "case": "window",
+      "repetition": 1,
+      "arm": "before",
+      "choice": "read",
+      "observed": {
+        "path": "example.ini"
+      },
+      "input": 1945,
+      "output": 34,
+      "cached": 0,
+      "usd": 0.00026005
+    },
+    {
+      "case": "window",
+      "repetition": 1,
+      "arm": "after",
+      "choice": "answer",
+      "observed": "birch-493",
+      "input": 1958,
+      "output": 8,
+      "cached": 0,
+      "usd": 0.000248675
+    },
+    {
+      "case": "overflow",
+      "repetition": 1,
+      "arm": "after",
+      "choice": "answer",
+      "observed": "haze-831",
+      "input": 1987,
+      "output": 64,
+      "cached": 1807,
+      "usd": 7.2495e-05
+    },
+    {
+      "case": "overflow",
+      "repetition": 1,
+      "arm": "before",
+      "choice": "read",
+      "observed": {
+        "path": "example.ini",
+        "limit": 10
+      },
+      "input": 1975,
+      "output": 51,
+      "cached": 1805,
+      "usd": 6.472499999999999e-05
+    },
+    {
+      "case": "short",
+      "repetition": 1,
+      "arm": "before",
+      "choice": "answer",
+      "observed": "reef-725",
+      "input": 1940,
+      "output": 51,
+      "cached": 1805,
+      "usd": 6.035e-05
+    },
+    {
+      "case": "short",
+      "repetition": 1,
+      "arm": "after",
+      "choice": "answer",
+      "observed": "reef-725",
+      "input": 1942,
+      "output": 24,
+      "cached": 1807,
+      "usd": 4.687e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 1,
+      "arm": "after",
+      "choice": "read",
+      "observed": {
+        "path": "example.ini"
+      },
+      "input": 1940,
+      "output": 32,
+      "cached": 1807,
+      "usd": 5.062e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 1,
+      "arm": "before",
+      "choice": "read",
+      "observed": {
+        "path": "example.ini"
+      },
+      "input": 1938,
+      "output": 34,
+      "cached": 1805,
+      "usd": 5.16e-05
+    },
+    {
+      "case": "window",
+      "repetition": 2,
+      "arm": "after",
+      "choice": "answer",
+      "observed": "birch-493",
+      "input": 1958,
+      "output": 8,
+      "cached": 1955,
+      "usd": 2.385e-05
+    },
+    {
+      "case": "window",
+      "repetition": 2,
+      "arm": "before",
+      "choice": "read",
+      "observed": {
+        "path": "example.ini"
+      },
+      "input": 1945,
+      "output": 33,
+      "cached": 1942,
+      "usd": 3.622e-05
+    },
+    {
+      "case": "overflow",
+      "repetition": 2,
+      "arm": "before",
+      "choice": "read",
+      "observed": {
+        "path": "example.ini"
+      },
+      "input": 1975,
+      "output": 53,
+      "cached": 1972,
+      "usd": 4.6519999999999995e-05
+    },
+    {
+      "case": "overflow",
+      "repetition": 2,
+      "arm": "after",
+      "choice": "answer",
+      "observed": "haze-831",
+      "input": 1987,
+      "output": 103,
+      "cached": 1984,
+      "usd": 7.164e-05
+    },
+    {
+      "case": "short",
+      "repetition": 2,
+      "arm": "after",
+      "choice": "answer",
+      "observed": "reef-725",
+      "input": 1942,
+      "output": 25,
+      "cached": 1939,
+      "usd": 3.2189999999999995e-05
+    },
+    {
+      "case": "short",
+      "repetition": 2,
+      "arm": "before",
+      "choice": "answer",
+      "observed": "reef-725",
+      "input": 1940,
+      "output": 35,
+      "cached": 1937,
+      "usd": 3.7170000000000005e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 2,
+      "arm": "before",
+      "choice": "read",
+      "observed": {
+        "path": "example.ini"
+      },
+      "input": 1938,
+      "output": 19,
+      "cached": 1935,
+      "usd": 2.9150000000000004e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 2,
+      "arm": "after",
+      "choice": "read",
+      "observed": {
+        "path": "example.ini"
+      },
+      "input": 1940,
+      "output": 37,
+      "cached": 1937,
+      "usd": 3.817e-05
+    }
+  ],
+  "estimated_usd": 0.0011702949999999998
+}
