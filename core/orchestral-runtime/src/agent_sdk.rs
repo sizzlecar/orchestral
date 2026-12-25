@@ -13,7 +13,8 @@ use orchestral_core::agent_protocol::{
     wire::{
         AgentCommand, AgentCommandEnvelope, AgentExecutionRef, AgentJournalRecord,
         AgentRunEnvelope, AgentRunView, AgentSessionId, CommandAck, CommandId, Content,
-        ContentBody, Extensions, RequestId, RequestResolution, ResourceBinding, RunId,
+        ContentBody, ContextUsageReport, Extensions, RequestId, RequestResolution, ResourceBinding,
+        RunId,
     },
     AGENT_PROTOCOL_V1,
 };
@@ -227,6 +228,12 @@ impl AgentRunHandle {
         after_run_seq: u64,
     ) -> Result<Vec<AgentJournalRecord>, AgentSdkError> {
         Ok(self.controller.events(&self.run_id, after_run_seq).await?)
+    }
+
+    /// Last model input observation received by this controller for this Run.
+    /// Best effort, not cumulative usage. Not restored from durable history.
+    pub async fn latest_context_usage(&self) -> Option<ContextUsageReport> {
+        self.controller.latest_context_usage(&self.run_id).await
     }
 
     pub async fn subscribe(&self) -> Result<broadcast::Receiver<AgentControlEvent>, AgentSdkError> {
