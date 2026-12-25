@@ -1,8 +1,14 @@
 # Generic Agent 评测进度
 
-2026-12-24 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
+2026-12-25 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。开发版仍需在统一的终端权限和项目规则下重跑完整矩阵。0.6.0 只做过[发布演练](#候选版本与发布准备)。
+
+## 12 月 25 日 · 默认工作区与等待记录复核
+
+`8f18c21` 包含七种工具的默认工作区约束和补丁目录修复，未包含跨模块修复提示实验。[C 组回放](../../testing/orchestral-coding-eval/reports/2026-12-25-c-workspace-replay.json)连续跑完 12 个场景各 5 次。60/60 通过，105 份进程输出均确认只执行了一个指定测试。运行时库另有 287 项通过，5 项默认跳过。使用 `practice/replay.py` 生成新目录，再对该目录运行 `agents/c_replay_audit.py`，完整回执的 SHA-256 对应报告中的 `full_receipt`。两次复算相同。C 组使用本地固定响应，不计作线上模型成绩。
+
+此前统计程序只读取旧版顶层 `yield_time_ms`。新版接口使用 `session.return_after_ms`，导致可以数出等待次数，却漏计等待前的短启动。回归测试先复现 4 处误判。现在按实际接口和未显式指定时的默认值解析启动请求，将仍保持输入开放的管道和终端从关闭输入的样本中排除。启动参数只描述请求等待时间，不能证明进程实际耗时。评测脚本通过 720 项，默认跳过 2 项。
 
 ## 12 月 24 日 23 时 22 分 · 四题排障复测启动
 

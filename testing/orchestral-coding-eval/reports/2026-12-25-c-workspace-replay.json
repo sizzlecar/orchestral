@@ -1,0 +1,58 @@
+{
+  "scope": "Orch local C replay only. No live comparisons or task credit.",
+  "revision": "8f18c2110bfe68071decdad8d30a826997b61520",
+  "driver": "a06204d57b241026b812f3e928009638ef9ccf56bcdccbd9fdf48e965016131f",
+  "auditor": "52236d62ecffffd6ed462c9dc9777aaa46af9e5994cfa5994cfe14f7e81c08f4",
+  "reference": "d69c4cdc14c0dbfde86a74ec076815a43797ac51b21c2f2c76d56e2c6fc29583",
+  "evidence": "926fedecbc8ef0a30e2fd37420a8e802bde187ee7a6a74c27e59a7346a54fab7",
+  "full_receipt": "6003f54e6fe99b65590fcba03977d7c4a46040ba79f4dc7fdf943f0679be6351",
+  "checks": 105,
+  "cases_passed": 60,
+  "cases": {
+    "C01": [
+      "context_output::search_without_explicit_paths_reads_the_workspace_without_polling"
+    ],
+    "C02": [
+      "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input",
+      "output_wait_returns_a_prompt_and_input_continues_the_same_process",
+      "closing_a_run_reaps_pipe_and_pty_sessions"
+    ],
+    "C03": [
+      "context_output::long_command_completes_on_one_default_poll_without_restarting"
+    ],
+    "C04": [
+      "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission",
+      "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit"
+    ],
+    "C05": [
+      "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings"
+    ],
+    "C06": [
+      "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches"
+    ],
+    "C07": [
+      "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+      "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture"
+    ],
+    "C08": [
+      "verification::verification_requires_an_exact_command_in_the_workspace_after_changes"
+    ],
+    "C09": [
+      "verification::verification_failure_overrides_claim_but_preserves_partial_delivery"
+    ],
+    "C10": [
+      "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+      "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+      "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access"
+    ],
+    "C11": [
+      "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay",
+      "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof",
+      "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch",
+      "context_output::tui_steer_yields_the_running_command_without_restarting_it"
+    ],
+    "C12": [
+      "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart"
+    ]
+  }
+}
