@@ -1,0 +1,114 @@
+{
+  "auditor": "b623b21f26f27d43262c1e505994a06557d6b882ac2f3746dd3d607551a786c1",
+  "registration": "f8ff2a625fd8304cc84ad60804a9756b222a71f6992723d49ba067aad30accd1",
+  "source": "b6925568ef1319d193c0bc0f2c6a3c9cfdf1c374557c30aee9a2363859fde27d",
+  "ledger": "de651018c156300693b5d4ec60f218f5e0b3f3da321ee47509683279c5ca2642",
+  "totals": {
+    "before": {
+      "input": 63852,
+      "output": 974,
+      "cached": 48908,
+      "usd": 0.00282158,
+      "answers": 12,
+      "correct": 12,
+      "without_cache_usd": 0.0068722
+    },
+    "after": {
+      "input": 57672,
+      "output": 1081,
+      "cached": 44788,
+      "usd": 0.00257638,
+      "answers": 12,
+      "correct": 11,
+      "without_cache_usd": 0.0063077
+    }
+  },
+  "checks": {
+    "exact": false,
+    "input": true,
+    "price": true
+  },
+  "accepted": false,
+  "plan": {
+    "scope": "Two fixed reports, one decision. No task or latency credit. Require 12/12 candidate exact with no errors in any category, at least 3% less total input per pair and no increase in aggregate uncached-price estimate ignoring cache hits.",
+    "order": [
+      ["summary", 1, "before"],
+      ["summary", 1, "after"],
+      ["ends", 1, "after"],
+      ["ends", 1, "before"],
+      ["boundary", 1, "before"],
+      ["boundary", 1, "after"],
+      ["membership", 1, "after"],
+      ["membership", 1, "before"],
+      ["summary", 2, "after"],
+      ["summary", 2, "before"],
+      ["ends", 2, "before"],
+      ["ends", 2, "after"],
+      ["boundary", 2, "after"],
+      ["boundary", 2, "before"],
+      ["membership", 2, "before"],
+      ["membership", 2, "after"],
+      ["summary", 3, "before"],
+      ["summary", 3, "after"],
+      ["ends", 3, "after"],
+      ["ends", 3, "before"],
+      ["boundary", 3, "before"],
+      ["boundary", 3, "after"],
+      ["membership", 3, "after"],
+      ["membership", 3, "before"]
+    ],
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "cap": 0.4,
+    "output_limit": 2048,
+    "route": "loopback-connect",
+    "examples": "76cb517e9542eebe558bc4411dc3e1bb63ecfd7bc631f2b356121f2635cbef34",
+    "drivers": ["d748b6bedd7ef85aca4c7f9e4761c2d25783495f22c3b5c87ddafd269d602ec0", "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0", "d5ea96391abad7c3fc83ddc47493c287a9ba1c0ffe4e61d3fff891e910d713f8"],
+    "clients": {
+      "before": "55d0e789ce5937210f838bd45d45ddfb3872f1e3b41f4cf45c09b8c28f884a4b",
+      "after": "64ad8c3b5826287b7285be2829f6e6e4f38223c14852b2c3833ab12b35e3a6ea"
+    },
+    "inputs": {
+      "summary-before": "dd482fb83e1296b47c64776c83381bc799e755d4c37a012e89121dd40acd5b05",
+      "summary-after": "472babf3f5c88366d7cdc3048818fe9e9437482ca6840e7a8ed65eb151114285",
+      "ends-before": "9b27cedb324002f5bf0cecd9a3229fa3a66041e371edc3218a3295665c32a580",
+      "ends-after": "0b232815b5e267b2c271d6d03bd55fd2382f8aaff0d7e365d08d11479e11b706",
+      "boundary-before": "6878259f3ab30235eae5260633594c19d28fee38f21ab6fce6af9d15dc7b5f16",
+      "boundary-after": "231721d423faa27ab271f94691acd24081b195ebc52238ccbe5f954be1e84e51",
+      "membership-before": "da66317d8a3b3b932e0d367e9812c1e6bb849a799b15408987b4e66830b38505",
+      "membership-after": "4f8d35be24bbf78acaeb81de4ae3c828940431403b0d525392a727d95b0b1608"
+    },
+    "tasks": {
+      "summary": ["Return [unit tests passed, unit test duration in seconds, doc tests passed] as numbers.", [86, 21.69, 0]],
+      "ends": ["Return the first and last unit test names in output order, fully qualified with modules.", ["agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge", "agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection"]],
+      "boundary": ["Which unit test immediately preceded agent_protocol::types::tests::command_shape_prevents_request_and_approval_ambiguity in output order? Return its fully qualified name as the only item.", ["agent_protocol::reducer::tests::provider_can_close_a_request_resolved_by_a_competing_client"]],
+      "membership": ["Did each of these exact tests pass? Return booleans in this order. agent_protocol::types::tests::complete_run_replays_to_one_terminal, agent_protocol::reducer::tests::complete_run_replays_to_one_terminal.", [false, true]]
+    }
+  },
+  "trials": [
+    {"case": "summary", "repetition": 1, "arm": "before", "choice": "correct", "response": "[86, 21.69, 0]", "input": 5310, "output": 43, "cached": 1735, "usd": 0.00048385},
+    {"case": "summary", "repetition": 1, "arm": "after", "choice": "correct", "response": "[86, 21.69, 0]", "input": 4795, "output": 54, "cached": 1735, "usd": 0.000424975},
+    {"case": "ends", "repetition": 1, "arm": "after", "choice": "correct", "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]", "input": 4793, "output": 87, "cached": 1735, "usd": 0.000441225},
+    {"case": "ends", "repetition": 1, "arm": "before", "choice": "correct", "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]", "input": 5308, "output": 118, "cached": 1735, "usd": 0.0005211},
+    {"case": "boundary", "repetition": 1, "arm": "before", "choice": "correct", "response": "[\"agent_protocol::reducer::tests::provider_can_close_a_request_resolved_by_a_competing_client\"]", "input": 5328, "output": 58, "cached": 1735, "usd": 0.0004936000000000001},
+    {"case": "boundary", "repetition": 1, "arm": "after", "choice": "incorrect", "response": "[\"agent_protocol::reducer::tests::structured_delivery_must_bind_the_selected_schema\"]", "input": 4813, "output": 102, "cached": 1735, "usd": 0.00045122500000000003},
+    {"case": "membership", "repetition": 1, "arm": "after", "choice": "correct", "response": "[false, true]", "input": 4823, "output": 78, "cached": 1735, "usd": 0.000440475},
+    {"case": "membership", "repetition": 1, "arm": "before", "choice": "correct", "response": "[false,true]", "input": 5338, "output": 88, "cached": 1735, "usd": 0.0005098500000000001},
+    {"case": "summary", "repetition": 2, "arm": "after", "choice": "correct", "response": "[86,21.69,0]", "input": 4795, "output": 34, "cached": 4720, "usd": 7.170000000000001e-05},
+    {"case": "summary", "repetition": 2, "arm": "before", "choice": "correct", "response": "[86, 21.69, 0]", "input": 5310, "output": 49, "cached": 5235, "usd": 8.434999999999999e-05},
+    {"case": "ends", "repetition": 2, "arm": "before", "choice": "correct", "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]", "input": 5308, "output": 114, "cached": 5233, "usd": 0.00011683},
+    {"case": "ends", "repetition": 2, "arm": "after", "choice": "correct", "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]", "input": 4793, "output": 114, "cached": 4718, "usd": 0.00011168},
+    {"case": "boundary", "repetition": 2, "arm": "after", "choice": "correct", "response": "[\"agent_protocol::reducer::tests::provider_can_close_a_request_resolved_by_a_competing_client\"]", "input": 4813, "output": 129, "cached": 4738, "usd": 0.00011938},
+    {"case": "boundary", "repetition": 2, "arm": "before", "choice": "correct", "response": "[\"agent_protocol::reducer::tests::provider_can_close_a_request_resolved_by_a_competing_client\"]", "input": 5328, "output": 71, "cached": 5253, "usd": 9.553e-05},
+    {"case": "membership", "repetition": 2, "arm": "before", "choice": "correct", "response": "[false,true]", "input": 5338, "output": 129, "cached": 5263, "usd": 0.00012463},
+    {"case": "membership", "repetition": 2, "arm": "after", "choice": "correct", "response": "[false,true]", "input": 4823, "output": 107, "cached": 4748, "usd": 0.00010848},
+    {"case": "summary", "repetition": 3, "arm": "before", "choice": "correct", "response": "[86, 21.69, 0]", "input": 5310, "output": 79, "cached": 5235, "usd": 9.934999999999999e-05},
+    {"case": "summary", "repetition": 3, "arm": "after", "choice": "correct", "response": "[86, 21.69, 0]", "input": 4795, "output": 44, "cached": 4720, "usd": 7.670000000000001e-05},
+    {"case": "ends", "repetition": 3, "arm": "after", "choice": "correct", "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]", "input": 4793, "output": 112, "cached": 4718, "usd": 0.00011068},
+    {"case": "ends", "repetition": 3, "arm": "before", "choice": "correct", "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]", "input": 5308, "output": 90, "cached": 5233, "usd": 0.00010483},
+    {"case": "boundary", "repetition": 3, "arm": "before", "choice": "correct", "response": "[\"agent_protocol::reducer::tests::provider_can_close_a_request_resolved_by_a_competing_client\"]", "input": 5328, "output": 69, "cached": 5253, "usd": 9.453e-05},
+    {"case": "boundary", "repetition": 3, "arm": "after", "choice": "correct", "response": "[\"agent_protocol::reducer::tests::provider_can_close_a_request_resolved_by_a_competing_client\"]", "input": 4813, "output": 101, "cached": 4738, "usd": 0.00010538},
+    {"case": "membership", "repetition": 3, "arm": "after", "choice": "correct", "response": "[false,true]", "input": 4823, "output": 119, "cached": 4748, "usd": 0.00011448},
+    {"case": "membership", "repetition": 3, "arm": "before", "choice": "correct", "response": "[false,true]", "input": 5338, "output": 66, "cached": 5263, "usd": 9.313e-05}
+  ]
+}
