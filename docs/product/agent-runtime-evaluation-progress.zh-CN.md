@@ -2,7 +2,19 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**当前候选为 [0.6.0 · 59a94d2](https://github.com/sizzlecar/orchestral/commit/59a94d243bde036e5a6077062da8d257b540e2f6)。** 本地 Apple Silicon 包已构建，[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51847093935) 的五项检查通过。macOS 首次排队因托管机器不足被取消，已单独重试。尚未打标签或对外发布。开发版在此前漏修的两道代表题通过 10/10，候选包的原题与新题各通过一次。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+**当前候选为 [0.6.0 · 59a94d2](https://github.com/sizzlecar/orchestral/commit/59a94d243bde036e5a6077062da8d257b540e2f6)。** 本地 Apple Silicon 包已构建，[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51847093935) 6/6 通过。macOS 首次排队未分配到托管机器，单独重试后成功。尚未打标签或对外发布。开发版在此前漏修的两道代表题通过 10/10，候选包的原题与新题各通过一次。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+
+## 12 月 26 日 · 交付结论
+
+[CI 与交付文件核验记录](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-ci.json)对应候选提交 `59a94d2`。Linux、Windows、macOS 的 Rust 检查、Web、Harbor 和 crates.io 试打包全部完成。候选分支包含远端主线 `3036b67` 的全部提交。未推送版本标签，未替换正在使用的服务。
+
+| 目标项 | 本版本有何证据 | 能否按 v1.1 全面验收 |
+|---|---|---|
+| A 回归、B 未见题、D 工程任务 | 补测了公开入口修复和命令等待。原题与新题、旧版和对手均分开记录 | 证据不足。未把旧版本成绩转给新包，未将开发题计入正式成绩 |
+| C 恢复与运行时约束 | 四题各 5/5、六项补充检查、两种压缩和会话隔离回放各 15/15 | 已验证所列情形。本包未复测其余八题 |
+| 稳定性和零容忍项 | 补测场景中未观察到候选包重复写入或错误报告命令成功。旧版中断运行有升级限制 | 未覆盖全题型，也没有本包跨进程 50 次判分结果 |
+| 速度及成本 | 传感器题与 Pi 共同通过。命令实测中成功与失败各一次，均无纯查询 | 配对覆盖不足。传感器单次费用和未缓存输入高于 Pi 的 1.10 倍 |
+| 交付 | Apple Silicon 包、源代码、摘要、回放日志和升级说明已就绪 | 可供候选试用。不能据此声称全面达标或追平 |
 
 ## 从 0.5.0 升级至 0.6.0 候选版
 

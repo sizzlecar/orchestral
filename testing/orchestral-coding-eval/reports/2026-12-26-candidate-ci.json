@@ -1,0 +1,562 @@
+{
+  "scope": "CI and delivery artifact bindings. No full stage or model comparison credit from CI.",
+  "run": {
+    "conclusion": "success",
+    "head_branch": "candidate/v0.6.0",
+    "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+    "html_url": "https://github.com/sizzlecar/orchestral/actions/runs/51847093935",
+    "id": 51847093935,
+    "run_attempt": 2,
+    "status": "completed"
+  },
+  "jobs": [
+    {
+      "completed_at": "2026-12-25T21:33:43Z",
+      "conclusion": "success",
+      "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+      "id": 160297419515,
+      "name": "Rust (macos-15)",
+      "started_at": "2026-12-25T21:25:35Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job"
+        },
+        {
+          "conclusion": "success",
+          "name": "Checkout"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install Rust toolchain"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Install Linux sandbox backend"
+        },
+        {
+          "conclusion": "success",
+          "name": "Cache cargo"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check core production dependency boundaries"
+        },
+        {
+          "conclusion": "success",
+          "name": "Agent surface hard-cut gate"
+        },
+        {
+          "conclusion": "success",
+          "name": "Format check"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check workspace targets"
+        },
+        {
+          "conclusion": "success",
+          "name": "Clippy"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Diagnose native Windows execution"
+        },
+        {
+          "conclusion": "success",
+          "name": "Test"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Capture macOS sandbox denials after a test failure"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check SDK documentation examples"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-node@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Test first connection without paid model calls"
+        },
+        {
+          "conclusion": "success",
+          "name": "Test installation and replacement"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/setup-node@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Cache cargo"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Checkout"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-25T21:04:33Z",
+      "conclusion": "success",
+      "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+      "id": 160297421113,
+      "name": "web-checks",
+      "started_at": "2026-12-25T20:58:46Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install repository Rust toolchain and WASM target"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run Swatinem/rust-cache@v2"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check browser target"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install pinned Dioxus CLI"
+        },
+        {
+          "conclusion": "success",
+          "name": "Build embedded PWA"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-node@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install browser test dependencies"
+        },
+        {
+          "conclusion": "success",
+          "name": "Build and test public website"
+        },
+        {
+          "conclusion": "success",
+          "name": "Test PWA and image input"
+        },
+        {
+          "conclusion": "success",
+          "name": "Save tested PWA for release packaging"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/setup-node@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run Swatinem/rust-cache@v2"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-25T21:06:56Z",
+      "conclusion": "success",
+      "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+      "id": 160297421535,
+      "name": "Verify crates.io packages",
+      "started_at": "2026-12-25T21:04:39Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run rustup show active-toolchain"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run Swatinem/rust-cache@v2"
+        },
+        {
+          "conclusion": "success",
+          "name": "Replace workspace PWA with this run's tested bundle"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/download-artifact@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Prepare self-contained package inputs"
+        },
+        {
+          "conclusion": "success",
+          "name": "Build the actual crates.io packages without publishing"
+        },
+        {
+          "conclusion": "success",
+          "name": "Retain verified crate bytes and their tested PWA"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run Swatinem/rust-cache@v2"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-25T21:10:58Z",
+      "conclusion": "success",
+      "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+      "id": 160297421628,
+      "name": "Rust (windows-2022)",
+      "started_at": "2026-12-25T20:58:46Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job"
+        },
+        {
+          "conclusion": "success",
+          "name": "Checkout"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install Rust toolchain"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Install Linux sandbox backend"
+        },
+        {
+          "conclusion": "success",
+          "name": "Cache cargo"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check core production dependency boundaries"
+        },
+        {
+          "conclusion": "success",
+          "name": "Agent surface hard-cut gate"
+        },
+        {
+          "conclusion": "success",
+          "name": "Format check"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check workspace targets"
+        },
+        {
+          "conclusion": "success",
+          "name": "Clippy"
+        },
+        {
+          "conclusion": "success",
+          "name": "Diagnose native Windows execution"
+        },
+        {
+          "conclusion": "success",
+          "name": "Test"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Capture macOS sandbox denials after a test failure"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check SDK documentation examples"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-node@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Test first connection without paid model calls"
+        },
+        {
+          "conclusion": "success",
+          "name": "Test installation and replacement"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/setup-node@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Cache cargo"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Checkout"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-25T21:06:26Z",
+      "conclusion": "success",
+      "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+      "id": 160297461546,
+      "name": "Rust (ubuntu-22.04)",
+      "started_at": "2026-12-25T20:58:50Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job"
+        },
+        {
+          "conclusion": "success",
+          "name": "Checkout"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install Rust toolchain"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install Linux sandbox backend"
+        },
+        {
+          "conclusion": "success",
+          "name": "Cache cargo"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check core production dependency boundaries"
+        },
+        {
+          "conclusion": "success",
+          "name": "Agent surface hard-cut gate"
+        },
+        {
+          "conclusion": "success",
+          "name": "Format check"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check workspace targets"
+        },
+        {
+          "conclusion": "success",
+          "name": "Clippy"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Diagnose native Windows execution"
+        },
+        {
+          "conclusion": "success",
+          "name": "Test"
+        },
+        {
+          "conclusion": "skipped",
+          "name": "Capture macOS sandbox denials after a test failure"
+        },
+        {
+          "conclusion": "success",
+          "name": "Check SDK documentation examples"
+        },
+        {
+          "conclusion": "success",
+          "name": "Run actions/setup-node@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Test first connection without paid model calls"
+        },
+        {
+          "conclusion": "success",
+          "name": "Test installation and replacement"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Run actions/setup-node@v4"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Cache cargo"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Checkout"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job"
+        }
+      ]
+    },
+    {
+      "completed_at": "2026-12-25T20:59:12Z",
+      "conclusion": "success",
+      "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+      "id": 160297482356,
+      "name": "harbor-adapter-checks",
+      "started_at": "2026-12-25T20:58:50Z",
+      "status": "completed",
+      "steps": [
+        {
+          "conclusion": "success",
+          "name": "Set up job"
+        },
+        {
+          "conclusion": "success",
+          "name": "Checkout"
+        },
+        {
+          "conclusion": "success",
+          "name": "Install uv"
+        },
+        {
+          "conclusion": "success",
+          "name": "Test Harbor adapter without model calls"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Install uv"
+        },
+        {
+          "conclusion": "success",
+          "name": "Post Checkout"
+        },
+        {
+          "conclusion": "success",
+          "name": "Complete job"
+        }
+      ]
+    }
+  ],
+  "initial_jobs": [
+    {
+      "completed_at": "2026-12-25T20:59:12Z",
+      "conclusion": "success",
+      "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+      "id": 160291074980,
+      "name": "harbor-adapter-checks",
+      "started_at": "2026-12-25T20:58:50Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T21:06:26Z",
+      "conclusion": "success",
+      "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+      "id": 160291075234,
+      "name": "Rust (ubuntu-22.04)",
+      "started_at": "2026-12-25T20:58:50Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T21:10:58Z",
+      "conclusion": "success",
+      "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+      "id": 160291075249,
+      "name": "Rust (windows-2022)",
+      "started_at": "2026-12-25T20:58:46Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T21:13:45Z",
+      "conclusion": "cancelled",
+      "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+      "id": 160291075291,
+      "name": "Rust (macos-15)",
+      "started_at": "2026-12-25T20:58:43Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T21:04:33Z",
+      "conclusion": "success",
+      "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+      "id": 160291075315,
+      "name": "web-checks",
+      "started_at": "2026-12-25T20:58:46Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T21:06:56Z",
+      "conclusion": "success",
+      "head_sha": "59a94d243bde036e5a6077062da8d257b540e2f6",
+      "id": 160293266179,
+      "name": "Verify crates.io packages",
+      "started_at": "2026-12-25T21:04:39Z",
+      "status": "completed"
+    }
+  ],
+  "initial_macos_annotations": [
+    {
+      "annotation_level": "failure",
+      "message": "The job was not acquired by Runner of type hosted even after multiple attempts"
+    },
+    {
+      "annotation_level": "notice",
+      "message": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    }
+  ],
+  "package": {
+    "revision": "59a94d243bde036e5a6077062da8d257b540e2f6",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "04eb0df9ab0b4b0035b0699298d205bdbe2adaef91586cc991f5c7eaff100a9c",
+    "executable_sha256": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+    "embedded_files": 17,
+    "documents": 6
+  },
+  "manifest": "8e44bcc73615f35fa04844d0ba2d37fca2a4ae0552bd1c0114a1873a2e91ba43",
+  "inventory": 68,
+  "evidence": {
+    "2026-12-26-candidate-discovery.json": "fabc71bf173e6c0c3ff644d87b964ac1ecb5a196f67568c5a1571591cbfaa72e",
+    "2026-12-26-contract-package.json": "9ab7fefad9761f24c625df7c980a5657bf5e34d63eabc0985be3ee5fd89caf88",
+    "2026-12-26-contract-package-edits.json": "aa22c530d91a871a9be3ddb3216bcb4e4d6943be2ed3dd54a52e66396d64a938",
+    "2026-12-26-contract-package-ledger.jsonl": "b4454785814dc90c76cd37c12cfb8b62512ac70bc33e661410ed2794d7a4c1e9",
+    "2026-12-26-stable-upgrade.json": "64d5b6cd16be0213d03e01d55c17d6ff3a42971945eea0c5da18400bdbe1fe57",
+    "2026-12-26-packaged-wait.json": "6afe2b0def4b7fe756313da2d864b283248f9195d55257a07706f6d32ae740eb",
+    "2026-12-26-packaged-handoff.json": "ea1c2da96feb1d398afe804d09190e821bc69c33a9a72bdfe3363352710417b8",
+    "2026-12-26-packaged-handoff-unavailable.json": "51ad58b1f4875868d14e7fa175ef2c3ad0cb5b630497eff0fad143d2dcd533e4"
+  }
+}
