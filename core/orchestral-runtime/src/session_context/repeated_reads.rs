@@ -211,6 +211,7 @@ pub(super) fn compact(groups: &mut BTreeMap<u64, MessageGroup>) {
     {
         if let [assistant, tool] = group.messages.as_mut_slice() {
             visible.observe(assistant, tool);
+            super::test_output::project(assistant, tool);
         }
     }
 }
@@ -239,6 +240,7 @@ pub(crate) fn ends_with_exchange(
     }
     let mut projected = tool.clone();
     visible.observe(assistant, &mut projected);
+    super::test_output::project(assistant, &mut projected);
     actual_tool == &projected
 }
 
