@@ -1,5 +1,6 @@
 """Check one diagnostic A rotation. No staging credit or automatic content grade."""
 
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -12,14 +13,59 @@ from action_trace import load
 from edit_navigation import navigation
 from exercise_stage import reconcile
 from exercises import sha
+from meter import PRICES
 from response_rounds import matched
-from score import calls_in_order, collect, tally
+from score import calls_in_order, collect, comparison_identity, tally
 from verification_coverage import evidence
 
 REGISTRATION = "cc26b09787aaaa34646e755c62d48b1dab44b5302f0bdd901e309bd134d4351c"
-
-
 NAVIGATION = "cbb957d36b2e3d031652841eacd4be5db7f38df49e1cfa3657c5e549ed7d1eb5"
+SUPPLEMENT = "4cd5286fdf876f730264edaf1872046813715232343e57662bf0de4c0a6143ae"
+
+
+def check_prefix(ledger, digest):
+    state = hashlib.sha256()
+    for line in ledger.read_bytes().splitlines(keepends=True):
+        state.update(line)
+        if state.hexdigest() == digest:
+            return
+    raise ValueError("missing original ledger prefix")
+
+
+def navigation_segments(root, ledger, plan):
+    second = root.parent / "suffix"
+    extra = read(second / "plan.json")
+    if (
+        sha(second / "plan.json") != SUPPLEMENT
+        or any(extra[k] != v for k, v in plan.items())
+        or extra["predecessor"] != NAVIGATION
+        or extra["completed_prefixes"] != [4, 0]
+        or extra["suffix_order"] != plan["order"][4:]
+        or read(root / "jobs/stopped.json") != extra["stopped"]
+        or extra["stopped"]["completed_attempts"] != 4
+        or (second / "jobs/stopped.json").exists()
+        or read(second / "exit.json") != {"runner_exit": 0}
+    ):
+        raise ValueError("unregistered or incomplete continuation")
+    check_prefix(ledger, extra["prior_ledger_sha256"])
+    return [(root, plan, plan["tasks"][:1]), (second, extra, plan["tasks"][1:])]
+
+
+def cache_breakdown(model, first, usage):
+    """Reprice only cache hits on request one as writes, keeping the trace fixed."""
+    counts = usage["observed"]
+    detail = first["usage"]["input_tokens_details"]
+    reads = detail["cached_tokens"]
+    _, read_rate, write_rate, _ = PRICES[model]
+    return {
+        "first_cached": reads,
+        "first_writes": detail.get("cache_write_tokens", 0),
+        "later_uncached": counts["later_uncached"],
+        "cached": counts["cached"],
+        "cache_writes": counts["cache_write"],
+        "usd_if_first_hits_written": usage["usd"]
+        + reads * (write_rate - read_rate) / 1_000_000,
+    }
 
 
 def audit(root, ledger, *, edit_navigation=False):
@@ -45,32 +91,54 @@ def audit(root, ledger, *, edit_navigation=False):
         or plan["worker_tasks"] != [plan["tasks"]]
         or plan["suite"] != SUITE
         or plan["catalog"] != sha(CATALOG)
-        or (jobs / "stopped.json").exists()
+        or (not edit_navigation and (jobs / "stopped.json").exists())
     ):
         raise ValueError("missing or changed diagnostic")
     tasks = {t["id"]: t for t in read(CATALOG)["tasks"]}
-    attempts = validated_reports(jobs, plan, tasks, 1)
-    if any(
-        set(reports) != {(t, 1) for t in plan["tasks"]} for reports in attempts.values()
-    ):
-        raise ValueError("incomplete or extra attempts")
+    segments = (
+        navigation_segments(root, ledger, plan)
+        if edit_navigation
+        else [(root, plan, plan["tasks"])]
+    )
+    sources = {}
+    for directory, manifest, subset in segments:
+        jobs = directory / "jobs"
+        attempts = validated_reports(jobs, manifest, tasks, 1)
+        for i, arm in enumerate(arms):
+            checks = read(jobs / f"client-{i}/report.json")["validations"]
+            if set(attempts[arm]) != {(t, 1) for t in subset} or not set(subset) <= {
+                row["task"] for row in checks
+            }:
+                raise ValueError("incomplete or extra attempts or missing controls")
+        for task in subset:
+            sources[task] = directory, attempts
     review = ObservationReview(plan, tasks)
     trials = []
     totals = {arm: Counter() for arm in arms}
     paid = []
     seen = set()
+    identities = set()
+    versions = set()
     for entry in plan["order"]:
         task, rep, arm = entry
         peer = "orch" if arm == "baseline" else arm
-        folder = attempt_dir(root, plan, entry)
+        directory, attempts = sources[task]
+        folder = attempt_dir(directory, plan, entry)
         result = attempts[arm][task, rep]
-        obs = review.inspect(jobs, entry, result, paid)
+        obs = review.inspect(directory / "jobs", entry, result, paid)
         turns = len(result["turns"])
         if turns != 1 + int(tasks[task]["inspect_first"]):
             raise ValueError("unexpected interaction")
         usage = tally(folder / "meter", turns, plan["model"], seen)
         if usage["issues"]:
             raise ValueError("unreconciled usage")
+        identity = read(folder / "meter/manifest.json")
+        identity.pop("session")
+        common = comparison_identity(
+            arm, identity, {"requests_per_turn": plan["limits"][1]}
+        )
+        identities.add(json.dumps(common, sort_keys=True))
+        versions.update(usage["versions"])
         rounds = []
         tools = Counter()
         receipts = []
@@ -103,6 +171,8 @@ def audit(root, ledger, *, edit_navigation=False):
             "poll_only": sum(kind == "poll_only" for kind, _, _ in rounds),
             "usd": usage["usd"],
         }
+        if edit_navigation:
+            metrics.update(cache_breakdown(plan["model"], rounds[0][1], usage))
         totals[arm].update(metrics)
         trials.append(
             {
@@ -121,13 +191,19 @@ def audit(root, ledger, *, edit_navigation=False):
         )
     cost = reconcile(ledger, paid, plan["usd_cap"])
     if (
-        len(paid) > plan["max_requests"]
+        len(versions) != 1
+        or len(identities) != 1
+        or len(paid) > plan["max_requests"]
         or abs(sum(x["usd"] for x in totals.values()) - cost) > 1e-8
-        or not collect(jobs, catalog=CATALOG)["measurement_complete"]
+        or (
+            not edit_navigation
+            and not collect(jobs, catalog=CATALOG)["measurement_complete"]
+        )
     ):
         raise ValueError("missing evidence or billing mismatch")
     return {
         "registration": registration,
+        **({"supplement": SUPPLEMENT} if edit_navigation else {}),
         "scope": plan["scope"]
         if edit_navigation
         else "Separate two-task development diagnostic. Eligibility requires manual review of scope, commands and final claims. Both prompts identify eligible files.",

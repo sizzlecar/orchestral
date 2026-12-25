@@ -1,7 +1,11 @@
+import hashlib
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from action_trace import Action
 from edit_navigation import navigation
+from search_handoff import cache_breakdown, check_prefix
 
 
 def edit(name="file_edit"):
@@ -57,3 +61,35 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(result["same_path_text_search"], 0)
         self.assertEqual(result["starts_git"], 1)
         self.assertEqual(result["starts_cargo"], 0)
+
+
+class InputCostTests(unittest.TestCase):
+    def test_only_first_request_hits_change_price(self):
+        first = {
+            "usage": {
+                "input_tokens_details": {"cached_tokens": 100, "cache_write_tokens": 40}
+            }
+        }
+        usage = {
+            "observed": {"cached": 700, "cache_write": 240, "later_uncached": 505},
+            "usd": 0.004,
+        }
+        stats = cache_breakdown("gpt-6-luna", first, usage)
+        self.assertAlmostEqual(stats["usd_if_first_hits_written"], 0.0040115)
+        self.assertEqual(stats["cache_writes"], 240)
+        self.assertEqual(stats["later_uncached"], 505)
+        self.assertEqual(usage["usd"], 0.004)
+        first["usage"]["input_tokens_details"]["cached_tokens"] = 0
+        self.assertEqual(
+            cache_breakdown("gpt-6-luna", first, usage)["usd_if_first_hits_written"],
+            0.004,
+        )
+
+    def test_supplement_must_continue_exact_ledger_at_record_boundary(self):
+        with TemporaryDirectory() as directory:
+            ledger = Path(directory) / "charges"
+            ledger.write_bytes(b"original\nsecond\n")
+            check_prefix(ledger, hashlib.sha256(b"original\n").hexdigest())
+            for invalid in [b"original", b"second\n", b"other\n"]:
+                with self.assertRaises(ValueError):
+                    check_prefix(ledger, hashlib.sha256(invalid).hexdigest())
