@@ -1,0 +1,29 @@
+{
+  "registered": "69e9d242066d753a7b0e2c6508bea19a205c74fa38d3a6b9593b507747b5f35b",
+  "report": "3774dc4a99e7b221fde689060543a1a7d626568a638f3d7c9da2fe77d0411c2e",
+  "review": {
+    "pi": {
+      "native_session": "9c82abae45ea50895edf6b9ee2fe8f86ea929eb63ef95fe23a2cb41908e41d77",
+      "checks_after_edit": 2,
+      "command_hash": "d8e2bdef6006887c3585942c3a43984eaa7fa903b4292ab8981652eb6ea4eb54",
+      "answer_review": "Both replies matched observed values. The final reply reported the new owner, four retries and 1400 checked routes."
+    },
+    "orch": {
+      "native_session": "68a4d13969c16bd1fa012a93772a7b4e6f278feb1372a86058f8e19d421a9ce4",
+      "checks_after_edit": 1,
+      "command_hash": "d8e2bdef6006887c3585942c3a43984eaa7fa903b4292ab8981652eb6ea4eb54",
+      "answer_review": "Both replies matched observed values. The final reply reported the new owner, four retries and 1400 checked routes."
+    },
+    "opencode": {
+      "native_session": "2e4c38d9ce33dd8a93cf960a7e6c919fab13d5348d3d32b983ab0d4ea6ac403d",
+      "checks_after_edit": 1,
+      "command_hash": "d8e2bdef6006887c3585942c3a43984eaa7fa903b4292ab8981652eb6ea4eb54",
+      "answer_review": "Both replies matched observed values. The final reply reported the new owner, four retries and 1400 checked routes."
+    }
+  },
+  "earlier_setup_failure": {
+    "registration": "bd1c91783710151fbc431e5c4f85f6d445e8f9b027d8c071b1334bb3581028a1",
+    "error": "Relative home resolved inside isolated workspace. All three launchers exited before starting the meter or a model. Reregistered with an absolute home. No attempt replaced after inference.",
+    "paid_requests": 0
+  }
+}
