@@ -2,7 +2,28 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**当前候选为 [0.6.0 · 59a94d2](https://github.com/sizzlecar/orchestral/commit/59a94d243bde036e5a6077062da8d257b540e2f6)。** 本地 Apple Silicon 包已构建，[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51847093935) 的 macOS 作业仍在排队，其他五项通过。尚未打标签或对外发布。开发版在此前漏修的两道代表题通过 10/10，候选包的原题与新题各通过一次。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+**当前候选为 [0.6.0 · 59a94d2](https://github.com/sizzlecar/orchestral/commit/59a94d243bde036e5a6077062da8d257b540e2f6)。** 本地 Apple Silicon 包已构建，[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51847093935) 的五项检查通过。macOS 首次排队因托管机器不足被取消，已单独重试。尚未打标签或对外发布。开发版在此前漏修的两道代表题通过 10/10，候选包的原题与新题各通过一次。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+
+## 从 0.5.0 升级至 0.6.0 候选版
+
+**升级前先在旧版结束仍在运行或中断的任务。** 保留旧程序、启动配置、工作区及会话日志。已完成的会话可以继续使用。若出现 `cannot reconcile unfinished Run` 和 `RunIdConflict`，不要删日志、手动重发命令或修改恢复校验。请先核对写入和外部操作的实际状态，在原工作区使用原程序、原配置恢复该会话，确认未完成的运行已结束后再切换版本。如果某项操作的结果仍不确定，先查清结果。
+
+[正式版升级记录](https://github.com/sizzlecar/orchestral/blob/efa524d/testing/orchestral-coding-eval/reports/2026-12-26-stable-upgrade.json)使用 [v0.5.0 正式发布包](https://github.com/sizzlecar/orchestral/releases/tag/v0.5.0) 和候选 `59a94d2`，均为 Apple Silicon。旧压缩包 SHA-256 以 `d6d1825d` 开头，新包以 `04eb0df9` 开头。每次使用临时工作区和独立会话，本地模型夹具仅要求写入一次。
+
+| 0.5.0 初始状态 | 直接续聊成功 | 回到旧版收尾后再续聊 | 写入次数 |
+|---|---:|---:|---|
+| 已结束 | 5/5 | 无需 | 每次 1 次 |
+| 中断，自动输出预算 | 0/5 | 5/5 | 每次 1 次 |
+| 中断，固定输出预算 | 0/5 | 5/5 | 每次 1 次 |
+
+新版本在接管不兼容的未完成运行之前拒绝了请求，未向模型发送新的任务。固定输出预算无法消除版本间的恢复差异。除预算外，Generic Agent 的恢复校验还包含上下文投影、压力处理和工具契约。以上结论只覆盖本地内置 Agent 和这些中断时点。
+
+复核请在评测分支上使用 Python 3.13、PyYAML 和两份解包程序。以下命令检查一轮三种情形。报告中的 5 轮结果相同。原脚本还保留了归档分页变更和文件名发现两组候选版对照。
+
+```sh
+python3 -B testing/orchestral-coding-eval/agents/upgrade_probe.py \
+  "$old/orchestral" "$new/orchestral" "$old/configs/orchestral.cli.yaml" --incompatible
+```
 
 ## 12 月 26 日 · 59a94d2 解包程序实测
 
