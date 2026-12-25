@@ -192,6 +192,25 @@ def check(folder, pages, arm, model, seen):
             or last["message"]["content"][0]["text"].strip() != text.strip()
         ):
             raise ValueError("stdout differs from committed answer")
+        content = last["message"]["content"]
+        messages = [
+            item
+            for part in content
+            if part.get("namespace") == "openai-compatible/responses-output/v1"
+            for item in part["value"]
+            if item.get("type") == "message"
+        ]
+        if (
+            len(messages) != 1
+            or messages[0]["status"] != "completed"
+            or [
+                item["text"]
+                for item in messages[0]["content"]
+                if item["type"] == "output_text"
+            ]
+            != [content[0]["text"]]
+        ):
+            raise ValueError("native answer differs from committed text")
     found = any(map(correct, actions))
     wire = "\n".join(expected) + "\n"
     outputs = [
@@ -204,6 +223,15 @@ def check(folder, pages, arm, model, seen):
         raise ValueError("final request missing source")
     return {
         **charges,
+        "native_answer_verified": bool(text),
+        "previous_and_current": cursor
+        and any(summary in item.get("content", "") for item in requests[-1])
+        and any(
+            f'"start_line":{offset},' in output
+            and f'"end_line":{offset + 7},' in output
+            and wire in output
+            for output in outputs
+        ),
         "wire_visible": visible,
         "wire_fenced": any("```text\n" + wire + "```" in output for output in outputs),
         "cursor": cursor,
