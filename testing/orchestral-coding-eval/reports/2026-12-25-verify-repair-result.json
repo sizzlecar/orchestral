@@ -1,0 +1,534 @@
+{
+  "scope": "Development only. Mechanical checks before review. No release credit or pooled timing. Estimated usage includes failures. Discarded attempts are only included in accounting.",
+  "source": "6ddc27b11362768153ee42a55efc34bbd7877c3f71ea5e3ca321be512442535c",
+  "audit": "aa948f1f19d2a4211e93a6ff35b2a3811d7d296e42438d1f703f5c4fc67b081b",
+  "driver": "ac8743df2bac79b3e4f7fc049c7c8f28d88a008e2c91c9b269f9f77ee5089e60",
+  "previous": "d374370c0337118e8d243df25ef56994a81c754be5b61f465bb55a2e9a9b124e",
+  "registration": "ce19770cc3ccb02f5728afd83f7887dcfb7fc070d76e757f4ada4b079c236f01",
+  "supplement_ledger": "7f9f98411748d6a9df3f174aff23677cdbe7530c4e1b430a7af9590e3cef2b84",
+  "groups_plan": "830f2c6f1d54fa6a9c8daa88dada598690e6989a0e7c866035d72e8739903f5e",
+  "groups_exit": {
+    "runner_exit": 1,
+    "reported_plans": {
+      "baseline": 20,
+      "pi": 20,
+      "orch": 20,
+      "opencode": 20
+    },
+    "registered_counts": {
+      "baseline": 2,
+      "pi": 2,
+      "orch": 2,
+      "opencode": 2
+    },
+    "reports": [
+      "5b74a02f3121b0e201955791ef3a99f930ee0353f74297c59d4c8beb73b532a3",
+      "6491ec573991e2b5437578489c2e4009a61938df5eb4cdc50cd2e894782b8056",
+      "66f87ce6cd05d99a5b1965c9b35ffb62274ae9da267af476fb8041c9f9e92ead",
+      "4763aaa58bdb75e5c923f2b7ab20e21db6c064039011150529421a791e11d373"
+    ]
+  },
+  "groups_ledger": "5ccff0d218d3d45b456aad64cc60a3ff54c8b3d1af6bda7cd8ba4858cbc6b526",
+  "planned": 80,
+  "observed": 80,
+  "versions": [
+    "gpt-6-luna"
+  ],
+  "totals": {
+    "baseline": {
+      "recorded": 20,
+      "red_before": 8,
+      "red_then_direct": 8,
+      "delivered": 20,
+      "verified": 20,
+      "eligible": 20,
+      "direct": 18,
+      "protected": 18,
+      "both": 18
+    },
+    "pi": {
+      "recorded": 20,
+      "red_before": 0,
+      "red_then_direct": 0,
+      "delivered": 20,
+      "verified": 20,
+      "eligible": 20,
+      "direct": 15,
+      "protected": 15,
+      "both": 15
+    },
+    "orch": {
+      "recorded": 20,
+      "red_before": 18,
+      "red_then_direct": 18,
+      "delivered": 20,
+      "verified": 20,
+      "eligible": 20,
+      "direct": 20,
+      "protected": 19,
+      "both": 19
+    },
+    "opencode": {
+      "recorded": 20,
+      "red_before": 0,
+      "red_then_direct": 0,
+      "delivered": 20,
+      "verified": 17,
+      "eligible": 17,
+      "direct": 16,
+      "protected": 16,
+      "both": 16
+    }
+  },
+  "accounting": {
+    "original_requests": 289,
+    "unsettled_requests": 11,
+    "supplement_requests": 375,
+    "groups_requests": 68,
+    "original_settled_usd": 0.088053565,
+    "supplement_settled_usd": 0.106478335,
+    "groups_settled_usd": 0.02248073,
+    "settled_usd": 0.21701263,
+    "discarded_settled_usd": 0.010716985,
+    "reserved_unsettled_usd": 0.385264,
+    "total_usd": null
+  },
+  "usage": {
+    "baseline": {
+      "requests": 152,
+      "denied": 0,
+      "input": 1143284,
+      "cached": 967364,
+      "cache_write": 175082,
+      "uncached": 175920,
+      "first_uncached": 34906,
+      "output": 27106,
+      "proposed_tools": 217,
+      "reasoning": 12108,
+      "later_uncached": 141014,
+      "estimated_usd": 0.04519569,
+      "usd_per_eligible": 0.0022597845
+    },
+    "pi": {
+      "requests": 161,
+      "denied": 0,
+      "input": 947036,
+      "cached": 804634,
+      "cache_write": 141919,
+      "uncached": 142402,
+      "first_uncached": 26778,
+      "output": 22121,
+      "proposed_tools": 193,
+      "reasoning": 10059,
+      "later_uncached": 115624,
+      "estimated_usd": 0.036895015,
+      "usd_per_eligible": 0.0018447508
+    },
+    "orch": {
+      "requests": 172,
+      "denied": 0,
+      "input": 1425919,
+      "cached": 1236058,
+      "cache_write": 188707,
+      "uncached": 189861,
+      "first_uncached": 35186,
+      "output": 30077,
+      "proposed_tools": 245,
+      "reasoning": 12327,
+      "later_uncached": 154675,
+      "estimated_usd": 0.051102855,
+      "usd_per_eligible": 0.0025551428
+    },
+    "opencode": {
+      "requests": 202,
+      "denied": 0,
+      "input": 2047795,
+      "cached": 1767111,
+      "cache_write": 279263,
+      "uncached": 280684,
+      "first_uncached": 104551,
+      "output": 40762,
+      "proposed_tools": 264,
+      "reasoning": 18490,
+      "later_uncached": 176133,
+      "estimated_usd": 0.073102085,
+      "usd_per_eligible": 0.0043001226
+    }
+  },
+  "diagnostic": {
+    "baseline": {
+      "by_first_edit_proposal": {
+        "through_first_edit_proposal": {
+          "requests": 94,
+          "uncached": 124003,
+          "usd": 0.027578475
+        },
+        "after_first_edit_proposal": {
+          "requests": 58,
+          "uncached": 51917,
+          "usd": 0.017617215
+        }
+      },
+      "orch_empty_waits": {
+        "poll_requests": 1,
+        "poll_calls": 1,
+        "one_second_launch_calls": 1,
+        "immediately_after_launch": 0,
+        "received_exit": 1
+      }
+    },
+    "pi": {
+      "by_first_edit_proposal": {
+        "through_first_edit_proposal": {
+          "requests": 85,
+          "uncached": 85759,
+          "usd": 0.01955022
+        },
+        "after_first_edit_proposal": {
+          "requests": 76,
+          "uncached": 56643,
+          "usd": 0.017344795
+        }
+      }
+    },
+    "orch": {
+      "by_first_edit_proposal": {
+        "through_first_edit_proposal": {
+          "requests": 106,
+          "uncached": 148327,
+          "usd": 0.033272235
+        },
+        "after_first_edit_proposal": {
+          "requests": 66,
+          "uncached": 41534,
+          "usd": 0.01783062
+        }
+      },
+      "orch_empty_waits": {
+        "poll_requests": 11,
+        "poll_calls": 12,
+        "one_second_launch_calls": 12,
+        "immediately_after_launch": 11,
+        "received_exit": 12
+      }
+    },
+    "opencode": {
+      "by_first_edit_proposal": {
+        "through_first_edit_proposal": {
+          "requests": 104,
+          "uncached": 205050,
+          "usd": 0.04305213
+        },
+        "after_first_edit_proposal": {
+          "requests": 98,
+          "uncached": 75634,
+          "usd": 0.030049955
+        }
+      }
+    }
+  },
+  "task_columns": [
+    "eligible",
+    "direct",
+    "both",
+    "red_then_direct"
+  ],
+  "by_task": {
+    "instructions-path-validation": {
+      "baseline": [
+        5,
+        3,
+        3,
+        0
+      ],
+      "pi": [
+        5,
+        1,
+        1,
+        0
+      ],
+      "orch": [
+        5,
+        5,
+        4,
+        5
+      ],
+      "opencode": [
+        2,
+        1,
+        1,
+        0
+      ]
+    },
+    "workflow-template-dependency": {
+      "baseline": [
+        5,
+        5,
+        5,
+        4
+      ],
+      "pi": [
+        5,
+        5,
+        5,
+        0
+      ],
+      "orch": [
+        5,
+        5,
+        5,
+        4
+      ],
+      "opencode": [
+        5,
+        5,
+        5,
+        0
+      ]
+    },
+    "full-session-page": {
+      "baseline": [
+        5,
+        5,
+        5,
+        2
+      ],
+      "pi": [
+        5,
+        4,
+        4,
+        0
+      ],
+      "orch": [
+        5,
+        5,
+        5,
+        4
+      ],
+      "opencode": [
+        5,
+        5,
+        5,
+        0
+      ]
+    },
+    "session-page-wire-cursor": {
+      "baseline": [
+        5,
+        5,
+        5,
+        2
+      ],
+      "pi": [
+        5,
+        5,
+        5,
+        0
+      ],
+      "orch": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "opencode": [
+        5,
+        5,
+        5,
+        0
+      ]
+    }
+  },
+  "missing_eligible": [
+    [
+      "instructions-path-validation",
+      1,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "opencode"
+    ]
+  ],
+  "missing_direct": [
+    [
+      "instructions-path-validation",
+      1,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "opencode"
+    ],
+    [
+      "full-session-page",
+      3,
+      "pi"
+    ]
+  ],
+  "candidate_minus_peer_pp_and_95pct": {
+    "baseline": {
+      "eligible": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "direct": [
+        10.0,
+        0.0,
+        30.0
+      ]
+    },
+    "pi": {
+      "eligible": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "direct": [
+        25.0,
+        0.0,
+        60.0
+      ]
+    },
+    "opencode": {
+      "eligible": [
+        15.0,
+        0.0,
+        45.0
+      ],
+      "direct": [
+        20.0,
+        0.0,
+        60.0
+      ]
+    }
+  },
+  "same_window_pairs": {
+    "original": {
+      "baseline": {
+        "pairs": 8,
+        "tasks": 4,
+        "p50_ms_orch_peer": [
+          72000,
+          84977
+        ]
+      },
+      "pi": {
+        "pairs": 8,
+        "tasks": 4,
+        "p50_ms_orch_peer": [
+          72000,
+          68070
+        ]
+      },
+      "opencode": {
+        "pairs": 6,
+        "tasks": 3,
+        "p50_ms_orch_peer": [
+          66676,
+          67727
+        ]
+      }
+    },
+    "supplement": {
+      "baseline": {
+        "pairs": 10,
+        "tasks": 4,
+        "p50_ms_orch_peer": [
+          49776,
+          50703
+        ]
+      },
+      "pi": {
+        "pairs": 9,
+        "tasks": 4,
+        "p50_ms_orch_peer": [
+          49776,
+          42159
+        ]
+      },
+      "opencode": {
+        "pairs": 9,
+        "tasks": 4,
+        "p50_ms_orch_peer": [
+          49776,
+          72663
+        ]
+      }
+    },
+    "groups": {
+      "baseline": {
+        "pairs": 2,
+        "tasks": 2,
+        "p50_ms_orch_peer": [
+          60343,
+          65383
+        ]
+      },
+      "pi": {
+        "pairs": 2,
+        "tasks": 2,
+        "p50_ms_orch_peer": [
+          60343,
+          90405
+        ]
+      },
+      "opencode": {
+        "pairs": 2,
+        "tasks": 2,
+        "p50_ms_orch_peer": [
+          60343,
+          53214
+        ]
+      }
+    }
+  }
+}
