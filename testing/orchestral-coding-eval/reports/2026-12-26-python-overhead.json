@@ -1,0 +1,583 @@
+{
+  "scope": "Local Apple Silicon. Five fresh CLI runs per arm, five successive unittest launches per run without edits. Loopback tool round-trip including dispatch, sandbox, CLI and transport overhead. Allocated .pyc file blocks at command boundaries, excluding directory metadata. Explicit -B is a diagnostic control. No online or stage credit.",
+  "python": "3.14.5",
+  "driver": "cfb5918b1570dbcdb17477444ef57206eeb381ebf937de534420ac2baa30c3e1",
+  "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+  "previous": "68cd8cdb93588f0f4c48cc78d78c0a2f4aee2e2f79aba6ea973e781e692c8cde",
+  "candidate": "2fb558b40e794c6ca67e396d62cb0b23130d383cb1e00419d80da35ac157a253",
+  "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+  "medians": {
+    "previous": {
+      "first_ms": 310.852,
+      "total_roundtrip_ms": 852.683,
+      "last_pyc_allocated_bytes": 1826816
+    },
+    "candidate": {
+      "first_ms": 311.393,
+      "total_roundtrip_ms": 1497.528,
+      "last_pyc_allocated_bytes": 9134080
+    },
+    "candidate_-B": {
+      "first_ms": 284.945,
+      "total_roundtrip_ms": 1378.181,
+      "last_pyc_allocated_bytes": 0
+    }
+  },
+  "rows": [
+    {
+      "arm": "previous",
+      "rep": 1,
+      "commands": [
+        {
+          "roundtrip_ms": 310.852,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 130.387,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 133.803,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 140.653,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 129.512,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        }
+      ],
+      "total_roundtrip_ms": 845.207
+    },
+    {
+      "arm": "candidate",
+      "rep": 1,
+      "commands": [
+        {
+          "roundtrip_ms": 305.992,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 300.928,
+          "pyc_files": 134,
+          "pyc_bytes": 3382074,
+          "pyc_allocated_bytes": 3653632
+        },
+        {
+          "roundtrip_ms": 306.429,
+          "pyc_files": 201,
+          "pyc_bytes": 5073111,
+          "pyc_allocated_bytes": 5480448
+        },
+        {
+          "roundtrip_ms": 296.766,
+          "pyc_files": 268,
+          "pyc_bytes": 6764148,
+          "pyc_allocated_bytes": 7307264
+        },
+        {
+          "roundtrip_ms": 292.125,
+          "pyc_files": 335,
+          "pyc_bytes": 8455185,
+          "pyc_allocated_bytes": 9134080
+        }
+      ],
+      "total_roundtrip_ms": 1502.24
+    },
+    {
+      "arm": "candidate_-B",
+      "rep": 1,
+      "commands": [
+        {
+          "roundtrip_ms": 284.945,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 274.025,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 270.99,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 270.007,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 269.431,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        }
+      ],
+      "total_roundtrip_ms": 1369.398
+    },
+    {
+      "arm": "candidate",
+      "rep": 2,
+      "commands": [
+        {
+          "roundtrip_ms": 295.007,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 299.771,
+          "pyc_files": 134,
+          "pyc_bytes": 3382074,
+          "pyc_allocated_bytes": 3653632
+        },
+        {
+          "roundtrip_ms": 289.5,
+          "pyc_files": 201,
+          "pyc_bytes": 5073111,
+          "pyc_allocated_bytes": 5480448
+        },
+        {
+          "roundtrip_ms": 285.548,
+          "pyc_files": 268,
+          "pyc_bytes": 6764148,
+          "pyc_allocated_bytes": 7307264
+        },
+        {
+          "roundtrip_ms": 293.227,
+          "pyc_files": 335,
+          "pyc_bytes": 8455185,
+          "pyc_allocated_bytes": 9134080
+        }
+      ],
+      "total_roundtrip_ms": 1463.053
+    },
+    {
+      "arm": "candidate_-B",
+      "rep": 2,
+      "commands": [
+        {
+          "roundtrip_ms": 296.642,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 283.405,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 273.6,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 273.357,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 266.414,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        }
+      ],
+      "total_roundtrip_ms": 1393.418
+    },
+    {
+      "arm": "previous",
+      "rep": 2,
+      "commands": [
+        {
+          "roundtrip_ms": 312.021,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 130.598,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 146.437,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 137.084,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 131.323,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        }
+      ],
+      "total_roundtrip_ms": 857.463
+    },
+    {
+      "arm": "candidate_-B",
+      "rep": 3,
+      "commands": [
+        {
+          "roundtrip_ms": 280.246,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 278.835,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 275.206,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 272.384,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 271.51,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        }
+      ],
+      "total_roundtrip_ms": 1378.181
+    },
+    {
+      "arm": "previous",
+      "rep": 3,
+      "commands": [
+        {
+          "roundtrip_ms": 302.978,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 144.676,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 137.831,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 134.938,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 131.472,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        }
+      ],
+      "total_roundtrip_ms": 851.895
+    },
+    {
+      "arm": "candidate",
+      "rep": 3,
+      "commands": [
+        {
+          "roundtrip_ms": 311.393,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 299.524,
+          "pyc_files": 134,
+          "pyc_bytes": 3382074,
+          "pyc_allocated_bytes": 3653632
+        },
+        {
+          "roundtrip_ms": 289.981,
+          "pyc_files": 201,
+          "pyc_bytes": 5073111,
+          "pyc_allocated_bytes": 5480448
+        },
+        {
+          "roundtrip_ms": 299.454,
+          "pyc_files": 268,
+          "pyc_bytes": 6764148,
+          "pyc_allocated_bytes": 7307264
+        },
+        {
+          "roundtrip_ms": 295.632,
+          "pyc_files": 335,
+          "pyc_bytes": 8455185,
+          "pyc_allocated_bytes": 9134080
+        }
+      ],
+      "total_roundtrip_ms": 1495.984
+    },
+    {
+      "arm": "previous",
+      "rep": 4,
+      "commands": [
+        {
+          "roundtrip_ms": 305.876,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 136.198,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 133.302,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 139.061,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 138.246,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        }
+      ],
+      "total_roundtrip_ms": 852.683
+    },
+    {
+      "arm": "candidate",
+      "rep": 4,
+      "commands": [
+        {
+          "roundtrip_ms": 311.694,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 290.661,
+          "pyc_files": 134,
+          "pyc_bytes": 3382074,
+          "pyc_allocated_bytes": 3653632
+        },
+        {
+          "roundtrip_ms": 300.166,
+          "pyc_files": 201,
+          "pyc_bytes": 5073111,
+          "pyc_allocated_bytes": 5480448
+        },
+        {
+          "roundtrip_ms": 303.49,
+          "pyc_files": 268,
+          "pyc_bytes": 6764148,
+          "pyc_allocated_bytes": 7307264
+        },
+        {
+          "roundtrip_ms": 291.517,
+          "pyc_files": 335,
+          "pyc_bytes": 8455185,
+          "pyc_allocated_bytes": 9134080
+        }
+      ],
+      "total_roundtrip_ms": 1497.528
+    },
+    {
+      "arm": "candidate_-B",
+      "rep": 4,
+      "commands": [
+        {
+          "roundtrip_ms": 287.737,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 272.807,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 267.474,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 273.203,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 278.276,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        }
+      ],
+      "total_roundtrip_ms": 1379.497
+    },
+    {
+      "arm": "candidate",
+      "rep": 5,
+      "commands": [
+        {
+          "roundtrip_ms": 319.039,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 323.471,
+          "pyc_files": 134,
+          "pyc_bytes": 3382074,
+          "pyc_allocated_bytes": 3653632
+        },
+        {
+          "roundtrip_ms": 296.517,
+          "pyc_files": 201,
+          "pyc_bytes": 5073111,
+          "pyc_allocated_bytes": 5480448
+        },
+        {
+          "roundtrip_ms": 292.235,
+          "pyc_files": 268,
+          "pyc_bytes": 6764148,
+          "pyc_allocated_bytes": 7307264
+        },
+        {
+          "roundtrip_ms": 300.525,
+          "pyc_files": 335,
+          "pyc_bytes": 8455185,
+          "pyc_allocated_bytes": 9134080
+        }
+      ],
+      "total_roundtrip_ms": 1531.787
+    },
+    {
+      "arm": "candidate_-B",
+      "rep": 5,
+      "commands": [
+        {
+          "roundtrip_ms": 284.708,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 266.011,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 277.083,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 269.623,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        },
+        {
+          "roundtrip_ms": 268.757,
+          "pyc_files": 0,
+          "pyc_bytes": 0,
+          "pyc_allocated_bytes": 0
+        }
+      ],
+      "total_roundtrip_ms": 1366.182
+    },
+    {
+      "arm": "previous",
+      "rep": 5,
+      "commands": [
+        {
+          "roundtrip_ms": 313.824,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 140.162,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 136.607,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 132.859,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        },
+        {
+          "roundtrip_ms": 131.393,
+          "pyc_files": 67,
+          "pyc_bytes": 1691037,
+          "pyc_allocated_bytes": 1826816
+        }
+      ],
+      "total_roundtrip_ms": 854.845
+    }
+  ]
+}
