@@ -300,37 +300,12 @@ def collect_triplet(root, registered, ledger):
     return _collect(root, registered, ledger, 1)
 
 
-def _collect(root, registered, ledger, repetitions, *, catalog=None):
-    # Only an explicitly pinned development catalog may replace the embedded
-    # suite, for joining separately registered rotations in one analysis.
-    if catalog is None:
-        catalog, suite = HERE.parent / "tasks.json", SUITE
-    else:
-        suite = SUITES.get(sha(catalog))
-        if not suite:
-            raise ValueError("unknown development catalog")
-    plan = read(registered)
-    jobs = root / "jobs"
+def validated_reports(jobs, plan, tasks, repetitions):
+    """Verify runner metadata and both controls before reading candidate results."""
     arms = list(plan["clients"])
-    limit = plan["limits"][1]
-    # Frozen v1 rotations recorded only the outer meter. They cannot be mixed
-    # with observations from runners that also set native step limits.
-    aligned = "native_step_limits" in plan
-    hints = {k: native_steps("orch" if k == "baseline" else k, limit) for k in arms}
-    if (
-        plan != read(root / "plan.json")
-        or (aligned and plan["native_step_limits"] != hints)
-        or plan["suite"] != suite
-        or plan["order"]
-        != [row for row in rotation(plan["tasks"], arms) if row[1] <= repetitions]
-        or plan["catalog"] != sha(catalog)
-        or plan["limits"] != [165, 12, 2048]
-    ):
-        raise ValueError("unexpected registered repair plan")
-    assignment = worker_assignment(plan)
     workers = plan.get("task_workers", 1)
-    tasks = {t["id"]: t for t in read(catalog)["tasks"]}
-    score = mechanical(jobs, catalog=catalog)
+    aligned = "native_step_limits" in plan
+    limit = plan["limits"][1]
     reports = {}
     for i, arm in enumerate(arms):
         report = read(jobs / f"client-{i}" / "report.json")
@@ -346,6 +321,12 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
             "orchestral_config_digest": sha(jobs / "agent-config.yaml"),
             "cargo_config_digest": plan["native"]["cargo-config.toml"],
         }
+        if plan.get("completed_prefixes") is not None:
+            expected["completed_prefixes"] = plan["completed_prefixes"]
+            if report["mode"] != "supplement":
+                raise ValueError("not a supplement")
+        elif "completed_prefixes" in execution or report.get("mode") == "supplement":
+            raise ValueError("unregistered supplement")
         if (
             type(execution.get("task_workers", 1)) is not int
             or execution.get("task_workers", 1) != workers
@@ -374,15 +355,28 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
             ):
                 raise ValueError("reference or negative control failed")
         reports[arm] = {(r["task"], r["repetition"]): r for r in report["attempts"]}
-    seen = set()
-    native_sessions = set()
-    paid = [[] for _ in range(workers)]
-    observations = []
-    prompts = {}
-    for task, rep, arm in plan["order"]:
-        if (task, rep) not in reports[arm]:
-            break
-        attempt = reports[arm][task, rep]
+        if len(reports[arm]) != len(report["attempts"]):
+            raise ValueError("duplicate attempt")
+    return reports
+
+
+class ObservationReview:
+    """Keep prompt and session identity checks across independent output directories."""
+
+    def __init__(self, plan, tasks):
+        self.plan = plan
+        self.tasks = tasks
+        self.seen = set()
+        self.native_sessions = set()
+        self.prompts = {}
+
+    def inspect(self, jobs, entry, attempt, paid):
+        task, rep, arm = entry
+        plan, tasks = self.plan, self.tasks
+        arms = list(plan["clients"])
+        aligned = "native_step_limits" in plan
+        hints = plan.get("native_step_limits", {})
+        seen, native_sessions, prompts = self.seen, self.native_sessions, self.prompts
         folder = jobs / f"client-{arms.index(arm)}" / task / f"attempt-{rep}"
         if (
             attempt != read(folder / "result.json")
@@ -441,7 +435,7 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
             ):
                 raise ValueError("continued after inspection write")
             hit_cap |= any(r.get("rejected") == "request cap" for r in calls)
-            paid[assignment[task]].extend(paid_turn)
+            paid.extend(paid_turn)
             complete &= turn_delivered(client, turn, calls, log, 165)
         patch = attempt["verification"]
         verified = bool(
@@ -452,22 +446,64 @@ def _collect(root, registered, ledger, repetitions, *, catalog=None):
             logs = list((folder / "session-journals").rglob("session-*.json"))
             if len(logs) == 1:
                 waits = wait_trace(read(logs[0]))
+        return {
+            "task": task,
+            "repetition": rep,
+            "arm": arm,
+            "delivered": complete,
+            "request_cap_denial": hit_cap,
+            "orch_waits": waits,
+            "verified": verified,
+            "eligible_for_review": bool(
+                complete
+                and verified
+                and not attempt["violations"]
+                and attempt["status"] == "passed"
+            ),
+        }
+
+
+def _collect(root, registered, ledger, repetitions, *, catalog=None):
+    # Only an explicitly pinned development catalog may replace the embedded
+    # suite, for joining separately registered rotations in one analysis.
+    if catalog is None:
+        catalog, suite = HERE.parent / "tasks.json", SUITE
+    else:
+        suite = SUITES.get(sha(catalog))
+        if not suite:
+            raise ValueError("unknown development catalog")
+    plan = read(registered)
+    jobs = root / "jobs"
+    arms = list(plan["clients"])
+    limit = plan["limits"][1]
+    # Frozen v1 rotations recorded only the outer meter. They cannot be mixed
+    # with observations from runners that also set native step limits.
+    aligned = "native_step_limits" in plan
+    hints = {k: native_steps("orch" if k == "baseline" else k, limit) for k in arms}
+    if (
+        plan != read(root / "plan.json")
+        or (aligned and plan["native_step_limits"] != hints)
+        or plan["suite"] != suite
+        or plan["order"]
+        != [row for row in rotation(plan["tasks"], arms) if row[1] <= repetitions]
+        or plan["catalog"] != sha(catalog)
+        or plan["limits"] != [165, 12, 2048]
+    ):
+        raise ValueError("unexpected registered repair plan")
+    assignment = worker_assignment(plan)
+    workers = plan.get("task_workers", 1)
+    tasks = {t["id"]: t for t in read(catalog)["tasks"]}
+    score = mechanical(jobs, catalog=catalog)
+    reports = validated_reports(jobs, plan, tasks, repetitions)
+    review = ObservationReview(plan, tasks)
+    paid = [[] for _ in range(workers)]
+    observations = []
+    for entry in plan["order"]:
+        task, rep, arm = entry
+        if (task, rep) not in reports[arm]:
+            break
         observations.append(
-            {
-                "task": task,
-                "repetition": rep,
-                "arm": arm,
-                "delivered": complete,
-                "request_cap_denial": hit_cap,
-                "orch_waits": waits,
-                "verified": verified,
-                "eligible_for_review": bool(
-                    complete
-                    and verified
-                    and not attempt["violations"]
-                    and attempt["status"] == "passed"
-                ),
-            }
+            review.inspect(jobs, entry, reports[arm][task, rep], paid[assignment[task]])
         )
     if (
         len(observations) != sum(len(a) for a in reports.values())
