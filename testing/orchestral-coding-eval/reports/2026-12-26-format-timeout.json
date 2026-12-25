@@ -1,0 +1,21 @@
+{
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "patch": "f02eea74c83830bf6361befc30de1a4dccb67d95ad451d722258a803c2410f2e",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "orchestral-project-instructions-fs",
+    "--test",
+    "discovery"
+  ],
+  "exit": 101,
+  "failed": "fallback_names_cannot_escape_the_instruction_directory",
+  "passed": "non_git_workspace_does_not_inherit_unrelated_parent_instructions",
+  "stdout": "19c2f1c963eb4384620f596e666f419baf012159c8799e2ba93c8947eeefacbd",
+  "stderr": "40653fbbe34a0c710632c3140245b2a8d1d2a528848572961451068c817a273b",
+  "scope": "Supplemental offline replay of the incomplete patch only. No score or completion credit.",
+  "patch_text": "diff --git a/core/orchestral-core/src/project_instructions.rs b/core/orchestral-core/src/project_instructions.rs\nindex 035940a..dd8e843 100644\n--- a/core/orchestral-core/src/project_instructions.rs\n+++ b/core/orchestral-core/src/project_instructions.rs\n@@ -47,10 +47,7 @@ impl ProjectInstructionsConfig {\n             ));\n         }\n         for name in &self.fallback_filenames {\n-            if name.trim().is_empty()\n-                || matches!(name.as_str(), \".\" | \"..\")\n-                || name.contains(['/', '\\\\', '\\0'])\n-            {\n+            if !is_fallback_filename(name) {\n                 return Err(ProjectInstructionError::Invalid(format!(\n                     \"project instruction fallback must be a filename: {name:?}\"\n                 )));\n@@ -60,6 +57,12 @@ impl ProjectInstructionsConfig {\n     }\n }\n \n+fn is_fallback_filename(name: &str) -> bool {\n+    // A colon is allowed, so drive-prefixed names such as `C:private` remain\n+    // valid filenames. Separators, NUL, and dot-directory names are not.\n+    !name.trim().is_empty() && !matches!(name, \".\" | \"..\") && !name.contains(['/', '\\\\', '\\0'])\n+}\n+\n #[derive(Debug, Error)]\n pub enum ProjectInstructionError {\n     #[error(\"invalid project instructions: {0}\")]\n"
+}
