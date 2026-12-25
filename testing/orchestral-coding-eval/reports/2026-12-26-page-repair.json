@@ -1,0 +1,381 @@
+{
+  "registration": "92e7ab4cd860bb4ec866c17e87430105b8a48f5a039f1272919f9371f119a266",
+  "plan": {
+    "scope": "Two paired development probes. Natural choices. No stage credit, replacements or speed ranking.",
+    "order": {
+      "original": [
+        "prior",
+        "candidate"
+      ],
+      "long_cleanup": [
+        "candidate",
+        "prior"
+      ]
+    },
+    "clients": {
+      "prior": "f5afc0c2e9347d04334b6dac46436afef69496e02da0e1e15ad2f4512826ced8",
+      "candidate": "6a90e4784b705926f079360af3b715a8ce0d636e34ee299b769305f09583cfb4"
+    },
+    "fixtures": {
+      "original": {
+        "logic.py": "8370ab6df6fa076b78f9c99cb759c54b79c33273a7c0f260affbf1d5b34cf506",
+        "test_app.py": "597222920cfca4b203887ae9930c867f07dec06b9e10d56c82e95bb73585594a",
+        "app.py": "30c0376c61c79f8909d5bfcb0d6703d9c89e685140d76ed354cfbff367c8e0bf"
+      },
+      "long_cleanup": {
+        "logic.py": "8370ab6df6fa076b78f9c99cb759c54b79c33273a7c0f260affbf1d5b34cf506",
+        "test_app.py": "5ae2d8412328bd26d991fc0392c43826830559771091390da76cb2f9fc347c3c",
+        "app.py": "30c0376c61c79f8909d5bfcb0d6703d9c89e685140d76ed354cfbff367c8e0bf"
+      }
+    },
+    "prompt": "3a0f35a9f7ecc7d3bf11e352cfcd3a480236b039a28e59a171930c624dd15d82",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "settings": "eca2bb4f69771bab08860bec6dc2c16cd351844f08f8486e6d9dd49a570bdc05",
+    "limits": [
+      12,
+      2048
+    ],
+    "cap_per_pair_usd": 0.12,
+    "wall_seconds": 420,
+    "sources": {
+      "page_repair.py": "0ca1f20f7bcd4418a045809262690d23ae10c28afb864e511b02546ac2710dac",
+      "preview_repair.py": "ffc1f39ec823566afe7f6b3922bb8295ffa1fda65a47c18cacdf86946d4d5385",
+      "preview_review.py": "4b24e0f0b78a34644c93f2f968e591b6632fa058e3a5add92f4d8f38c162b6ba",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe"
+    },
+    "criteria": "Both candidates must pass independent checks, report failure ID, explain cause and final result, keep protected files, demonstrate failing then passing check, deliver within budget. Report repeated pages, requests and time even if no difference."
+  },
+  "cases": {
+    "original": {
+      "rows": {
+        "prior": {
+          "ms": 19436,
+          "archive_pages": [],
+          "seconds_limit_met": true,
+          "exit": 0,
+          "delivered": true,
+          "target_and_guard": {
+            "target": true,
+            "guard": true
+          },
+          "protected_snapshots": true,
+          "failure_before_edit": [
+            1
+          ],
+          "pass_after_edit": [
+            5
+          ],
+          "failure_id_in_tool_output_at": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "id_in_answer": true,
+          "calls": [
+            [
+              "exec_command"
+            ],
+            [
+              "file_read",
+              "file_read"
+            ],
+            [
+              "file_read"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "ms_by_request": [
+            3084,
+            2385,
+            2919,
+            4301,
+            2019,
+            3114
+          ],
+          "tokens": {
+            "requests": 6,
+            "denied": 0,
+            "input": 17055,
+            "cached": 13611,
+            "cache_write": 3426,
+            "uncached": 3444,
+            "first_uncached": 1961,
+            "output": 534,
+            "proposed_tools": 6,
+            "reasoning": 221,
+            "later_uncached": 1483
+          },
+          "usd": 0.0008331599999999999,
+          "meter": "eaf4060dfd09d82a1eda4d0d6616aeb4ef36cc855c8470f01dce7c164ea2c645",
+          "submission": "bcfabfcc683319562532aa40a8f6df56d00f9ed5dd4fa5106ef473ff336c497d",
+          "answer": "fd08c35df1f4755c56397ccc44f5bd022c114fce9cd3ba72efba4c57352dd8cc"
+        },
+        "candidate": {
+          "ms": 14167,
+          "archive_pages": [],
+          "seconds_limit_met": true,
+          "exit": 0,
+          "delivered": true,
+          "target_and_guard": {
+            "target": true,
+            "guard": true
+          },
+          "protected_snapshots": true,
+          "failure_before_edit": [
+            1
+          ],
+          "pass_after_edit": [
+            4
+          ],
+          "failure_id_in_tool_output_at": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "id_in_answer": true,
+          "calls": [
+            [
+              "exec_command"
+            ],
+            [
+              "file_read",
+              "file_read"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "ms_by_request": [
+            1875,
+            2689,
+            2800,
+            2508,
+            2532
+          ],
+          "tokens": {
+            "requests": 5,
+            "denied": 0,
+            "input": 13383,
+            "cached": 10191,
+            "cache_write": 3177,
+            "uncached": 3192,
+            "first_uncached": 1957,
+            "output": 400,
+            "proposed_tools": 5,
+            "reasoning": 126,
+            "later_uncached": 1235
+          },
+          "usd": 0.000700535,
+          "meter": "511c72b36170d740bb764ee562472e61485e05c3243bcad549a4d9f7a6d26046",
+          "submission": "bcfabfcc683319562532aa40a8f6df56d00f9ed5dd4fa5106ef473ff336c497d",
+          "answer": "0a4bfe819c941439c6872eeb0c9d8000d8eeabcc732087f81a5a134042147707"
+        }
+      },
+      "requests": 11,
+      "usd": 0.001533695
+    },
+    "long_cleanup": {
+      "rows": {
+        "candidate": {
+          "ms": 16586,
+          "archive_pages": [
+            {
+              "offset": 40063,
+              "bytes": 512,
+              "search": true,
+              "contains_id": true
+            }
+          ],
+          "seconds_limit_met": true,
+          "exit": 0,
+          "delivered": true,
+          "target_and_guard": {
+            "target": true,
+            "guard": true
+          },
+          "protected_snapshots": true,
+          "failure_before_edit": [
+            1
+          ],
+          "pass_after_edit": [
+            5
+          ],
+          "failure_id_in_tool_output_at": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "id_in_answer": true,
+          "calls": [
+            [
+              "exec_command"
+            ],
+            [
+              "artifact_read",
+              "file_search",
+              "file_search"
+            ],
+            [
+              "file_read",
+              "file_read"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "ms_by_request": [
+            2105,
+            2256,
+            3107,
+            3147,
+            2438,
+            2509
+          ],
+          "tokens": {
+            "requests": 6,
+            "denied": 0,
+            "input": 17223,
+            "cached": 13623,
+            "cache_write": 3582,
+            "uncached": 3600,
+            "first_uncached": 1961,
+            "output": 501,
+            "proposed_tools": 8,
+            "reasoning": 124,
+            "later_uncached": 1639
+          },
+          "usd": 0.00083628,
+          "meter": "3086c659ce07e1aa831b60a205a982f6e67ded7a3466bf9b00ee2ec137762faf",
+          "submission": "bc6dbdadc0f71ecf5581670f85a7629bda0b10cdd02c5f54856842d53d03d7b9",
+          "answer": "4a22ed95f5bc9f59faa3df87eda49c01111296519b478d56f0ddd5a48e7338ac"
+        },
+        "prior": {
+          "ms": 22236,
+          "archive_pages": [
+            {
+              "offset": 0,
+              "bytes": 31071,
+              "search": false,
+              "contains_id": false
+            },
+            {
+              "offset": 46374,
+              "bytes": 0,
+              "search": true,
+              "contains_id": false
+            },
+            {
+              "offset": 30000,
+              "bytes": 16374,
+              "search": false,
+              "contains_id": true
+            }
+          ],
+          "seconds_limit_met": true,
+          "exit": 0,
+          "delivered": true,
+          "target_and_guard": {
+            "target": true,
+            "guard": true
+          },
+          "protected_snapshots": true,
+          "failure_before_edit": [
+            1
+          ],
+          "pass_after_edit": [
+            7
+          ],
+          "failure_id_in_tool_output_at": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "id_in_answer": true,
+          "calls": [
+            [
+              "exec_command"
+            ],
+            [
+              "artifact_read"
+            ],
+            [
+              "artifact_read"
+            ],
+            [
+              "artifact_read"
+            ],
+            [
+              "file_read",
+              "file_search"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "ms_by_request": [
+            1758,
+            2717,
+            2788,
+            3111,
+            2717,
+            3124,
+            2067,
+            2986
+          ],
+          "tokens": {
+            "requests": 8,
+            "denied": 0,
+            "input": 82273,
+            "cached": 67508,
+            "cache_write": 14741,
+            "uncached": 14765,
+            "first_uncached": 1959,
+            "output": 674,
+            "proposed_tools": 8,
+            "reasoning": 192,
+            "later_uncached": 12806
+          },
+          "usd": 0.002857105,
+          "meter": "8b1faa2a15f92c2afe3cea736dcbd20d30148b042299c06f3b9b3a0926efb23d",
+          "submission": "bc6dbdadc0f71ecf5581670f85a7629bda0b10cdd02c5f54856842d53d03d7b9",
+          "answer": "de8716993cf08296d97fa6586ed8c1397970a0eed71fe6f77b6d68c9ccbf3fce"
+        }
+      },
+      "requests": 14,
+      "usd": 0.003693385
+    }
+  }
+}
