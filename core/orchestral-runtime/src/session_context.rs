@@ -139,6 +139,27 @@ pub enum ContextTokenPolicy {
     Planning,
 }
 
+// Keep a measurement only for the exact candidate that produced it. A soft
+// estimate can guide history selection but cannot supply the dispatch bound.
+struct MeasuredCandidate {
+    messages: Vec<ModelMessage>,
+    cost: SelectionCost,
+}
+
+enum SelectionCost {
+    Bound(u64),
+    Plan(ModelContextEstimate),
+}
+
+impl SelectionCost {
+    fn tokens(&self) -> u64 {
+        match self {
+            Self::Bound(tokens) => *tokens,
+            Self::Plan(estimate) => estimate.tokens,
+        }
+    }
+}
+
 pub struct AgentSessionContextEngine {
     journal: Arc<dyn AgentSessionJournalStore>,
     token_meter: Arc<dyn ModelTokenMeter>,
@@ -217,8 +238,13 @@ impl AgentSessionContextEngine {
             .filter(|group| group.pinned)
             .map(|group| group.key)
             .collect::<BTreeSet<_>>();
-        let mut messages = self.assemble(&request, &groups, &selected);
-        let pinned_tokens = self.context_input_tokens(&messages, &request.tools, policy)?;
+        let candidate = |groups: &BTreeMap<u64, MessageGroup>, selected: &BTreeSet<u64>| {
+            let messages = self.assemble(&request, groups, selected);
+            let cost = self.selection_cost(&messages, &request.tools, policy)?;
+            Ok::<_, SessionContextError>(MeasuredCandidate { messages, cost })
+        };
+        let mut accepted = candidate(&groups, &selected)?;
+        let pinned_tokens = accepted.cost.tokens();
         if pinned_tokens > input_budget {
             return Err(SessionContextError::ContextOverflow {
                 used: pinned_tokens,
@@ -263,10 +289,10 @@ impl AgentSessionContextEngine {
                 active_compactable: false,
             });
             selected.insert(key);
-            let candidate = self.assemble(&request, &groups, &selected);
-            if self.context_input_tokens(&candidate, &request.tools, policy)? <= historical_budget {
+            let next = candidate(&groups, &selected)?;
+            if next.cost.tokens() <= historical_budget {
                 retained_anchor = Some(key);
-                messages = candidate;
+                accepted = next;
             } else {
                 selected.remove(&key);
                 if restored {
@@ -303,38 +329,30 @@ impl AgentSessionContextEngine {
                 continue;
             }
             selected.insert(group.key);
-            let candidate = self.assemble(&request, &groups, &selected);
+            let next = candidate(&groups, &selected)?;
             let previous_len = outputs.len();
-            if policy == ContextTokenPolicy::Planning {
+            let mut fits = next.cost.tokens() <= historical_budget;
+            if let SelectionCost::Plan(estimate) = &next.cost {
                 outputs.extend(group.observed_output(records));
-            }
-            let fits = if policy == ContextTokenPolicy::UpperBound {
-                self.count_request_input(&candidate, &request.tools)? <= historical_budget
-            } else {
-                let estimate = self
-                    .token_meter
-                    .estimate_context_input(&candidate, &request.tools)
-                    .map_err(|e| SessionContextError::InvalidRequest(e.to_string()))?;
                 // Only the historical share uses the correction. Full capacity
                 // and pressure planning still see the entire request.
-                let ordinary_fit = estimate.tokens <= historical_budget;
-                let transport_fit = !ordinary_fit
+                let transport_fit = !fits
                     && estimate.tokens <= input_budget
                     && estimate.accounting == ModelTokenAccounting::Estimated
                     && !outputs.is_empty()
                     && estimate.tokens - historical_budget
                         <= self.token_meter.historical_transport_overhead(
-                            &candidate,
+                            &next.messages,
                             &request.tools,
                             &outputs,
                         );
                 if transport_fit && !retry {
                     supplemental.push_back(group);
                 }
-                ordinary_fit || (retry && transport_fit)
-            };
+                fits |= retry && transport_fit;
+            }
             if fits {
-                messages = candidate;
+                accepted = next;
             } else {
                 outputs.truncate(previous_len);
                 selected.remove(&group.key);
@@ -342,8 +360,9 @@ impl AgentSessionContextEngine {
                 summary_budget_exhausted |= is_summary;
             }
         }
+        let MeasuredCandidate { messages, cost } = accepted;
         let (used_input_tokens, context_estimate) =
-            self.measure_selected(&messages, &request.tools, policy, input_budget)?;
+            self.finalize_cost(&messages, &request.tools, cost, input_budget)?;
         let mut included_ranges = Vec::new();
         let mut deferred_ranges = Vec::new();
         for group in groups.values() {
@@ -396,29 +415,38 @@ impl AgentSessionContextEngine {
         policy: ContextTokenPolicy,
         input_budget: u64,
     ) -> Result<(u64, Option<ModelContextEstimate>), SessionContextError> {
-        let used_input_tokens = self.count_request_input(messages, tools)?;
-        let context_estimate = if policy == ContextTokenPolicy::Planning {
-            let estimate = self
-                .token_meter
-                .estimate_context_input(messages, tools)
-                .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))?;
-            if estimate.tokens > input_budget
-                || estimate.tokens > used_input_tokens
-                || (estimate.accounting != ModelTokenAccounting::Estimated
-                    && estimate.tokens != used_input_tokens)
-            {
-                return Err(SessionContextError::InvalidRequest(
-                    "context estimate is inconsistent with the input bound or selected budget"
-                        .to_owned(),
-                ));
+        let cost = self.selection_cost(messages, tools, policy)?;
+        self.finalize_cost(messages, tools, cost, input_budget)
+    }
+
+    fn finalize_cost(
+        &self,
+        messages: &[ModelMessage],
+        tools: &[ModelToolDefinition],
+        cost: SelectionCost,
+        input_budget: u64,
+    ) -> Result<(u64, Option<ModelContextEstimate>), SessionContextError> {
+        match cost {
+            SelectionCost::Bound(tokens) => Ok((tokens, None)),
+            SelectionCost::Plan(estimate) => {
+                let used_input_tokens = self.count_request_input(messages, tools)?;
+                if estimate.tokens > input_budget
+                    || estimate.tokens > used_input_tokens
+                    || (estimate.accounting != ModelTokenAccounting::Estimated
+                        && estimate.tokens != used_input_tokens)
+                {
+                    return Err(SessionContextError::InvalidRequest(
+                        "context estimate is inconsistent with the input bound or selected budget"
+                            .to_owned(),
+                    ));
+                }
+                // Preserve the durable trace of adapters that retain certified
+                // accounting, including checkpoints written before estimates existed.
+                let context_estimate =
+                    (estimate.accounting == ModelTokenAccounting::Estimated).then_some(estimate);
+                Ok((used_input_tokens, context_estimate))
             }
-            // Preserve the durable trace of adapters that retain certified
-            // accounting, including checkpoints written before estimates existed.
-            (estimate.accounting == ModelTokenAccounting::Estimated).then_some(estimate)
-        } else {
-            None
-        };
-        Ok((used_input_tokens, context_estimate))
+        }
     }
 
     /// Optional guidance must never evict history or trigger compaction. Try
@@ -469,12 +497,23 @@ impl AgentSessionContextEngine {
         tools: &[ModelToolDefinition],
         policy: ContextTokenPolicy,
     ) -> Result<u64, SessionContextError> {
+        Ok(self.selection_cost(messages, tools, policy)?.tokens())
+    }
+
+    fn selection_cost(
+        &self,
+        messages: &[ModelMessage],
+        tools: &[ModelToolDefinition],
+        policy: ContextTokenPolicy,
+    ) -> Result<SelectionCost, SessionContextError> {
         if policy == ContextTokenPolicy::UpperBound {
-            return self.count_request_input(messages, tools);
+            return self
+                .count_request_input(messages, tools)
+                .map(SelectionCost::Bound);
         }
         self.token_meter
             .estimate_context_input(messages, tools)
-            .map(|estimate| estimate.tokens)
+            .map(SelectionCost::Plan)
             .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))
     }
 
