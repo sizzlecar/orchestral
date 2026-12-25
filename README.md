@@ -228,3 +228,18 @@ the supported control boundaries.
 
 Connect models, MCP tools, and skills through the [configuration](configs/orchestral.cli.yaml).
 For Rust integration, use the [SDK](core/orchestral). Run `orchestral --help` for commands.
+
+### Supply project references
+
+When a fix depends on project conventions, list the relevant files in a configuration dedicated to that project. The list defaults to empty.
+
+```yaml
+agent:
+  project_references:
+    - docs/api.md
+    - docs/units.txt
+```
+
+The Host reads these paths relative to the primary workspace at startup. Files must contain nonempty UTF-8 text and fit within 16 KiB in total. Missing files, symbolic links and oversized inputs stop loading. Restart the Host to refresh the snapshot. Recovering an unfinished run requires the original snapshot.
+
+Each Generic Agent request sends the reference text to the model as user data and counts it against the input budget. Project instructions and tool permissions remain separate. Exclude secrets and material you cannot share. Keep repository-specific paths out of shared configurations.

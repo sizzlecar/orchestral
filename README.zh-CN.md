@@ -216,3 +216,18 @@ Host 加上 `--claude-approvals` 后，可在 PWA 处理工具审批。发给已
 
 模型、MCP 工具和 skills 见[配置示例](configs/orchestral.cli.yaml)。
 Rust 集成见 [SDK](core/orchestral)，完整命令见 `orchestral --help`。
+
+### 为项目提供参考资料
+
+如果修复依赖项目特有的约定，可在该项目专用的配置文件中指定资料。默认列表为空。
+
+```yaml
+agent:
+  project_references:
+    - docs/api.md
+    - docs/units.txt
+```
+
+启动时从主工作区读取这些相对路径，合计最多 16 KiB。文件须为非空 UTF-8 文本。文件缺失、路径包含符号链接或总量超限都会中止加载。修改后需重启 Host，恢复未完成的运行需要原来的快照。
+
+资料会随每次 Generic Agent 请求发给模型并占用输入预算。它们作为用户侧参考数据提供，项目指令和工具权限保持独立。请勿放入密钥或无权分享的内容。不要在跨项目复用的配置中指定仅适用于某个仓库的路径。
