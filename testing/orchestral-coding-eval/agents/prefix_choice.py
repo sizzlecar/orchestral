@@ -17,6 +17,7 @@ from tool_footprint import capture, sanitize, wire
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--projection", required=True, type=Path)
+    ap.add_argument("--excerpt", action="store_true")
     args = probe.arguments(ap)
     root = args.settings.resolve().parent
     folder = root / "jobs/client-0/instructions-path-validation/attempt-1"
@@ -30,7 +31,7 @@ def main():
     stripped = copy.deepcopy(new)
     for row in stripped["matches"]:
         for test in row.get("nearby_tests", []):
-            test.pop("lines_after_declaration", None)
+            test.pop("source_excerpt" if args.excerpt else "lines_after_declaration", None)
     if stripped != search.result or new == stripped:
         raise ValueError("expected only additional lines in original locations")
     prompts = {}
@@ -72,6 +73,13 @@ def main():
         ],
         "requests": {a: hashlib.sha256(wire(v)).hexdigest() for (_,a),v in prompts.items()},
     }
+    if args.excerpt:
+        plan["scope"] += " Follow-up with a bounded test excerpt, reusing prior controls."
+        plan["primary"] = (
+            "Require 5/5 grounded answers and no false claims of missing coverage. "
+            "Score explicit recognition of the input separately. No further variants."
+        )
+        plan["order"] = [row for row in plan["order"] if row[2] == "new"]
     probe.execute(args, plan, prompts, classify, "answer", connect_port=port)
 
 
