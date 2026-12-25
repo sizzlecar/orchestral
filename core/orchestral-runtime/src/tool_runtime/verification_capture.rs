@@ -52,18 +52,44 @@ impl VerificationCapture {
         if self.incomplete {
             return false;
         }
-        // Cargo writes build progress on stderr. Redirection may put test
-        // output there too. Require complete, paired reports on each stream.
+        // Redirection may put Cargo progress and test output on the same
+        // stream. Require complete, paired reports on each stream.
         let mut empty = false;
         for (stream, progress) in [(&self.stdout, false), (&self.stderr, true)] {
             let mut lines = stream.lines().filter(|line| !line.trim().is_empty());
+            if !progress {
+                // Only skip compiler diagnostics in a complete Cargo preamble.
+                // Unknown output before or after it remains significant.
+                let mut warning = false;
+                let mut prefix = lines.clone();
+                while let Some(line) = prefix.next() {
+                    if cargo_progress(line) {
+                        if line.starts_with("    Finished ") {
+                            if prefix.clone().next().is_some_and(|next| {
+                                cargo_progress(next) && next.starts_with("     Running ")
+                            }) {
+                                lines = prefix;
+                            }
+                            break;
+                        }
+                        if line.starts_with("     Running ") || line.starts_with("   Doc-tests ") {
+                            break;
+                        }
+                        warning = false;
+                    } else if line.starts_with("warning: ") {
+                        warning = true;
+                    } else if !warning || !diagnostic_detail(line) {
+                        break;
+                    }
+                }
+            }
             while let Some(line) = lines.next() {
                 if line == "running 0 tests" {
                     if !lines.next().is_some_and(empty_summary) {
                         return false;
                     }
                     empty = true;
-                } else if !progress
+                } else if (!progress && !cargo_progress(line))
                     || line.trim_start().starts_with("running ")
                     || line.trim_start().starts_with("test ")
                 {
@@ -73,6 +99,34 @@ impl VerificationCapture {
         }
         empty
     }
+}
+
+fn diagnostic_detail(line: &str) -> bool {
+    let text = line.trim_start();
+    text.starts_with("--> ")
+        || text.starts_with("= ")
+        || text.starts_with('|')
+        || text
+            .trim_start_matches(|c: char| c.is_ascii_digit())
+            .starts_with(" |")
+}
+
+// Only accept standard, right-aligned Cargo status labels. Arbitrary stdout
+// may belong to a different check in a compound verification command.
+fn cargo_progress(line: &str) -> bool {
+    let Some((label, detail)) = line.split_at_checked(12) else {
+        return false;
+    };
+    matches!(
+        label,
+        "   Compiling"
+            | "    Finished"
+            | "     Running"
+            | "   Doc-tests"
+            | "    Blocking"
+            | "       Fresh"
+    ) && detail.starts_with(' ')
+        && !detail.trim().is_empty()
 }
 
 fn empty_summary(line: &str) -> bool {
@@ -114,6 +168,40 @@ mod tests {
         let mut capture = VerificationCapture::default();
         capture.observe(&output("", &EMPTY.replace('\n', "\r\n").repeat(2)));
         assert!(capture.empty_tests());
+    }
+
+    #[test]
+    fn redirected_cargo_progress_is_not_a_test_result() {
+        let start = "   Compiling sample v1.0.0\n    Finished `test` profile in 0.01s\n     Running unittests src/lib.rs (target/debug/deps/sample)\n";
+        let warn = "warning: sample diagnostic\n  |\n  = note: details\nwarning: `sample` generated 1 warning\n";
+        for (body, expected) in [
+            (format!("{warn}{start}{EMPTY}"), true),
+            (
+                format!(
+                    "   Compiling sample\n{warn}    Finished tests\n     Running tests\n{EMPTY}"
+                ),
+                true,
+            ),
+            (format!("{warn}{start}{PASS}"), false),
+            (format!("{warn}{EMPTY}"), false),
+            (format!("{start}{warn}{EMPTY}"), false),
+            (format!("{warn}other checks passed\n{start}{EMPTY}"), false),
+            (format!("{start}{EMPTY}   Doc-tests sample\n{EMPTY}"), true),
+            (format!("{start}{PASS}   Doc-tests sample\n{EMPTY}"), false),
+            (
+                format!("{start}{EMPTY}     Running tests/more.rs\n{PASS}"),
+                false,
+            ),
+            (format!("{start}{EMPTY}other checks passed\n"), false),
+            (format!("Running another test harness\n{EMPTY}"), false),
+            (format!("     Running  \n{EMPTY}"), false),
+            (format!("中文测试报告\n{EMPTY}"), false),
+            (start.to_owned(), false),
+        ] {
+            let mut capture = VerificationCapture::default();
+            capture.observe(&output(&body, ""));
+            assert_eq!(capture.empty_tests(), expected, "{body}");
+        }
     }
 
     #[test]
