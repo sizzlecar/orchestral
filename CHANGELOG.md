@@ -4,6 +4,9 @@
 
 ### Generic Agent
 
+- Set `agent.project_references` in a project-specific configuration to include
+  selected workspace documents as reference data on each request. This is
+  off by default. The Host takes a bounded snapshot at startup.
 - Require a specific verification command with `--verify`. A check must finish
   successfully in the primary workspace after the last potentially mutating
   action. Missing, stale and failed checks leave a partial answer and a nonzero
