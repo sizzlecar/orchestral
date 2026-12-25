@@ -5,12 +5,14 @@
 
 mod artifact_observation;
 mod read_precondition;
+mod verification_capture;
 pub(crate) use artifact_observation::artifact_model_output;
 pub use artifact_observation::ArtifactReadObservation;
 use read_precondition::execution_invocation;
 pub use read_precondition::{
     CompleteFileRead, FrozenToolObservations, ModelToolObservations, ObservedFileRead,
 };
+pub use verification_capture::VerificationCapture;
 
 use std::collections::BTreeMap;
 use std::panic::AssertUnwindSafe;
@@ -674,6 +676,17 @@ pub trait AgentToolRuntime: Send + Sync {
         _artifact: &ToolArtifact,
     ) -> Option<ProcessObservation> {
         None
+    }
+
+    /// Observe the required command from its committed artifact. A custom
+    /// runtime providing only status cannot attest to a complete test report.
+    async fn inspect_verification_artifact(
+        &self,
+        artifact: &ToolArtifact,
+        capture: &mut VerificationCapture,
+    ) -> Option<ProcessObservation> {
+        capture.unavailable();
+        self.inspect_process_artifact(artifact).await
     }
 
     fn project_model_output(
@@ -2647,6 +2660,17 @@ where
     ) -> Option<ProcessObservation> {
         let bytes = self.artifact_store.as_ref()?.resolve(artifact).await.ok()?;
         serde_json::from_slice(&bytes).ok()
+    }
+
+    async fn inspect_verification_artifact(
+        &self,
+        artifact: &ToolArtifact,
+        capture: &mut VerificationCapture,
+    ) -> Option<ProcessObservation> {
+        let bytes = self.artifact_store.as_ref()?.resolve(artifact).await.ok()?;
+        let status = serde_json::from_slice(&bytes).ok()?;
+        capture.observe_artifact(&bytes);
+        Some(status)
     }
 
     async fn inspect_effect(
