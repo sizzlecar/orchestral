@@ -1,0 +1,153 @@
+{
+  "scope": "Offline 512-character exec summary replay. Includes inline results and potentially repeated observations. No live behavior or timing inference.",
+  "base": "0abb72b",
+  "before_source": "aac518c96da71c1ef415b80f136a309ca82e612d107620d5f1435757aa2346c1",
+  "after_source": "225f59fa4870171b8ab28c742b81f071acef3b5fb2fbcaead069f4b5c50cde0a",
+  "inputs": [
+    {
+      "name": "suite-observations",
+      "sha256": "53faaf88d3c8c541237b6751e6d9b7fd2fa94bc1c5379d91209c58b26a0d4de7",
+      "count": 151
+    },
+    {
+      "name": "command-tail-analysis",
+      "sha256": "4a87d66d26141e2d25e8106e15e31b5890c4d7a7a7f504dac708d7c3b8a318fe",
+      "count": 63
+    }
+  ],
+  "old": "0fa22d8467dbe360c1255db9fa7472f138ab181fd4f70b08464e694d19e9fb80",
+  "new": "307f79893467e4fb1550a6f32fb8704e8ab820506b37a264f54fea7b0a215288",
+  "unchanged": 198,
+  "extended": 16,
+  "old_summary_preserved": 214,
+  "changed": [
+    {
+      "position": 22,
+      "stream": "stdout",
+      "old_chars": 366,
+      "new_chars": 449,
+      "capture_truncated": true,
+      "lines": 1
+    },
+    {
+      "position": 24,
+      "stream": "stdout",
+      "old_chars": 366,
+      "new_chars": 449,
+      "capture_truncated": true,
+      "lines": 1
+    },
+    {
+      "position": 37,
+      "stream": "stdout",
+      "old_chars": 386,
+      "new_chars": 507,
+      "capture_truncated": false,
+      "lines": 1
+    },
+    {
+      "position": 45,
+      "stream": "stdout",
+      "old_chars": 376,
+      "new_chars": 501,
+      "capture_truncated": false,
+      "lines": 1
+    },
+    {
+      "position": 68,
+      "stream": "stdout",
+      "old_chars": 371,
+      "new_chars": 505,
+      "capture_truncated": false,
+      "lines": 3
+    },
+    {
+      "position": 70,
+      "stream": "stdout",
+      "old_chars": 354,
+      "new_chars": 475,
+      "capture_truncated": true,
+      "lines": 1
+    },
+    {
+      "position": 73,
+      "stream": "stdout",
+      "old_chars": 354,
+      "new_chars": 475,
+      "capture_truncated": true,
+      "lines": 1
+    },
+    {
+      "position": 78,
+      "stream": "stdout",
+      "old_chars": 354,
+      "new_chars": 475,
+      "capture_truncated": true,
+      "lines": 1
+    },
+    {
+      "position": 83,
+      "stream": "stdout",
+      "old_chars": 361,
+      "new_chars": 491,
+      "capture_truncated": true,
+      "lines": 1
+    },
+    {
+      "position": 105,
+      "stream": "stdout",
+      "old_chars": 357,
+      "new_chars": 488,
+      "capture_truncated": false,
+      "lines": 5
+    },
+    {
+      "position": 113,
+      "stream": "stdout",
+      "old_chars": 340,
+      "new_chars": 437,
+      "capture_truncated": false,
+      "lines": 1
+    },
+    {
+      "position": 114,
+      "stream": "stdout",
+      "old_chars": 390,
+      "new_chars": 471,
+      "capture_truncated": false,
+      "lines": 2
+    },
+    {
+      "position": 116,
+      "stream": "stdout",
+      "old_chars": 351,
+      "new_chars": 502,
+      "capture_truncated": false,
+      "lines": 5
+    },
+    {
+      "position": 129,
+      "stream": "stdout",
+      "old_chars": 350,
+      "new_chars": 449,
+      "capture_truncated": true,
+      "lines": 1
+    },
+    {
+      "position": 168,
+      "stream": "stdout",
+      "old_chars": 432,
+      "new_chars": 500,
+      "capture_truncated": false,
+      "lines": 1
+    },
+    {
+      "position": 175,
+      "stream": "stdout",
+      "old_chars": 432,
+      "new_chars": 500,
+      "capture_truncated": false,
+      "lines": 1
+    }
+  ]
+}
