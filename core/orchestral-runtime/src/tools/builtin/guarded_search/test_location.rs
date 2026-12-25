@@ -4,10 +4,15 @@
 use super::SinkMatch;
 use serde::Serialize;
 
+const MAX_EXCERPT_LINES: usize = 24;
+pub(super) const MAX_EXCERPT_BYTES: usize = 640;
+
 #[derive(Debug, Serialize)]
 pub(super) struct Location {
     pub(super) line_number: usize,
     name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source_excerpt: Option<String>,
     #[serde(skip)]
     pub(super) extended: bool,
 }
@@ -59,6 +64,7 @@ impl Language {
         hit: &SinkMatch<'_>,
         line_number: usize,
         line: &str,
+        context: usize,
     ) -> Option<Location> {
         let start = hit.bytes_range_in_buffer().start;
         let from = start.saturating_sub(4096);
@@ -67,7 +73,61 @@ impl Language {
             // The beginning of the window could be a partial line.
             prefix = &prefix[prefix.iter().position(|b| *b == b'\n')? + 1..];
         }
-        self.find(std::str::from_utf8(prefix).ok()?, line_number, line)
+        let prefix = std::str::from_utf8(prefix).ok()?;
+        let mut location = self.find(prefix, line_number, line)?;
+        let distance = line_number - location.line_number;
+        if context > 0 && distance > context && distance < MAX_EXCERPT_LINES {
+            // Work strictly inside the same bounded reader buffer. If the
+            // end of the test is unclear, return the location alone.
+            let before: usize = prefix
+                .split_inclusive('\n')
+                .rev()
+                .take(distance)
+                .map(str::len)
+                .sum();
+            location.source_excerpt = self.excerpt(&hit.buffer()[start - before..], distance);
+        }
+        Some(location)
+    }
+
+    // Best-effort indentation boundary, not a language parser. Stop at
+    // the first dedent so we never append the next declaration.
+    fn excerpt(self, bytes: &[u8], distance: usize) -> Option<String> {
+        let bytes = &bytes[..bytes.len().min(MAX_EXCERPT_BYTES)];
+        let mut depth = 0;
+        let mut offset = 0;
+        for (index, raw) in bytes
+            .split_inclusive(|b| *b == b'\n')
+            .take(MAX_EXCERPT_LINES)
+            .enumerate()
+        {
+            if !raw.ends_with(b"\n") || raw.contains(&0) {
+                return None;
+            }
+            let line = std::str::from_utf8(raw).ok()?;
+            let body = line.trim_start();
+            let indent = line.len() - body.len();
+            if index == 0 {
+                depth = indent;
+            } else if !body.is_empty() && indent <= depth {
+                if index <= distance {
+                    return None;
+                }
+                let end = match self {
+                    Self::Rust if indent == depth && body.trim_end() == "}" => offset + raw.len(),
+                    Self::Python => offset,
+                    _ => return None,
+                };
+                return Some(
+                    std::str::from_utf8(&bytes[..end])
+                        .ok()?
+                        .trim_end_matches(['\r', '\n'])
+                        .to_owned(),
+                );
+            }
+            offset += raw.len();
+        }
+        None
     }
 
     fn find(self, prefix: &str, line_number: usize, line: &str) -> Option<Location> {
@@ -119,6 +179,7 @@ impl Language {
             return Some(Location {
                 line_number: line_number.checked_sub(distance + 1)?,
                 name: name.to_owned(),
+                source_excerpt: None,
                 extended,
             });
         }
@@ -129,6 +190,25 @@ impl Language {
 #[cfg(test)]
 mod tests {
     use super::Language::*;
+
+    #[test]
+    fn excerpts_require_complete_text_and_a_boundary_after_the_match() {
+        let start = "fn test() {\n    run();\n";
+        for tail in ["}", "    \0\n}\n", "fn other() {\n}\n", "    }\n"] {
+            assert!(Rust
+                .excerpt(format!("{start}{tail}").as_bytes(), 1)
+                .is_none());
+        }
+        assert!(Rust.excerpt(b"fn test() {\n    \xff\n}\n", 1).is_none());
+        assert!(Rust.excerpt(b"fn test() {\n}\n    other();\n", 2).is_none());
+        let long = format!("{start}{}}}\n", "\n".repeat(super::MAX_EXCERPT_LINES));
+        assert!(Rust.excerpt(long.as_bytes(), 1).is_none());
+        assert_eq!(
+            Rust.excerpt(b"fn test() {\n    run();\n}\nfn other() {}\n", 1)
+                .as_deref(),
+            Some("fn test() {\n    run();\n}")
+        );
+    }
 
     #[test]
     fn configured_tests_keep_the_declaration_line_and_stop_at_unrelated_attributes() {
