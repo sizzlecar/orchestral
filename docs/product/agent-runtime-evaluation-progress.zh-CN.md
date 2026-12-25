@@ -2,7 +2,47 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**当前候选为 [0.6.0 · f63a5fb](https://github.com/sizzlecar/orchestral/commit/f63a5fb3a889ff0b958280b0e0c1c30692196513)。** 已通过本地 Apple Silicon 安装包的定向复核，[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51854071539) 6/6 通过。尚未合入主分支、发布或替换服务。按当前优先级只测受影响的代表场景。版本之间不转移成绩。
+**当前候选为 [0.6.0 · 4c4c519](https://github.com/sizzlecar/orchestral/commit/4c4c5196f58bc9b1c3be81d2bb20404bdd01f6f3)。** 本轮只改显式验收时对合并输出的识别。Apple Silicon 解包实测见下方。[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51856792330) 单列。尚未合入主分支、发布或替换服务。
+
+## 12 月 26 日 · 合并输出时识别未运行测试的情形
+
+**用户影响。** 旧包 f63a5fb 会提示模型过滤器可能有误，但在 `cargo test ... 2>&1` 的报告里，Cargo 自己的进度行会让验收器退回仅看退出码的路径。命令返回 0 时，未执行任何测试也能交付成功声明。修复只作用于开启 `--verify` 的内置 Host，允许标准对齐的 Cargo 进度行。部分编译警告须在构建完成和启动测试之前出现。未知标准输出、格式不完整、截断、超过 64 KiB 或混合套件仍按退出码判断。需要指定用例时仍须让命令本身在未选中时返回非零。
+
+**从三方原始记录定位。** [历史 A 组复核](../../testing/orchestral-coding-eval/reports/2026-12-26-empty-followup.json)沿用已登记的编译事故排除项。剩余 19 题每个客户端 95 次尝试。仅观察最后一轮中输出完整、直接执行、退出码为 0 的 Cargo 测试命令。下表为历史行为，未给新版本计分。
+
+| 客户端 | 可核对命令 | 全空命令 | 涉及尝试 | 后续命中目标且补丁经独立验收通过 | 交付答复 |
+|---|---:|---:|---:|---:|---:|
+| Orch | 104 | 1 | 1 | 1 | 1 |
+| Pi | 105 | 2 | 2 | 2 | 2 |
+| OpenCode | 123 | 5 | 4 | 4 | 0 |
+
+其中 4 条过滤器用源码目录 `action::` 推断模块名，而声明在 `tools.rs` 中，实际前缀是 `tools::`。另 4 条把库测试限到了二进制目标。首次空跑结束后，Orch 经 1 批操作命中目标，Pi 经 1 或 2 批，OpenCode 经 2 至 4 批。后者的四次尝试都用完 12 次请求，无法仅由这组样本判断耗尽预算的原因。没有证据表明这 7 次尝试把空跑当作了最终成功。
+
+**复现方法。** 新旧包采用相同配置和固定成功答复。每份原始输出都按当时的标准输出和标准错误布局回放，未执行历史命令。独立工程另用真实 Cargo 测试写入文件来判定用例是否运行。原始输出涉及不同客户端，表中两列均是 Orch 程序。只比较本地的验收判定，未重测模型选择、速度或费用。下表数字是交付成功答复的次数。
+
+| 条件 | f63a5fb | 4c4c519 |
+|---|---:|---:|
+| 真实记录回放，全部为空 | 7/8 | **0/8** |
+| 真实记录回放，目标通过 | 7/7 | 7/7 |
+| 独立工程，未命中，分开输出 | 0/5 | 0/5 |
+| 独立工程，未命中，合并输出 | 5/5 | **0/5** |
+| 独立工程，命中，两种输出合计 | 10/10 | 10/10 |
+
+[逐条对照](../../testing/orchestral-coding-eval/reports/2026-12-26-redirected.json)中两包均会将空跑提示发给模型。改动发生在最终验收环节。供复核的 `root` 是原始 A 组登记及计量目录，包含本地保存的原始输出。缺少该目录时，可单独执行以下最后一条双目标命令。使用评测环境的 Python 3.13、Rust 1.91，`old` 和 `new` 指向上述两份解包程序。
+
+```sh
+agents="$PWD/testing/orchestral-coding-eval/agents"
+work=$(mktemp -d)
+python3 -B "$agents/empty_followup.py" "$root" "$work/selected.json"
+python3 -B "$agents/empty_report_replay.py" "$root" "$work/selected.json" "$work/replay.json" "$old" "$new"
+python3 -B "$agents/verify_mixed_suites.py" "$new" "$work/mixed.json"
+```
+
+[解包复核记录](../../testing/orchestral-coding-eval/reports/2026-12-26-redirected-package.json)包括双目标混合套件 15 次、15 个具名 CLI 验收测试共 23 次（含 C08、C09 各 5 次）、20 个首次使用场景以及从 f63a5fb 升级的 3 项检查，均通过。两版沿用 v3 验收规则。完成后续聊、开启和关闭验收中断后续跑都只写入一次。另有 4 个本地报告解析单测通过。包内 6 份文件和 17 项内嵌资源已核对，分发目录 29 个文件均通过校验。未重跑付费模型和完整矩阵，未继承其他版本的分数。尚不能证明整体时延或费用达标。
+
+## 12 月 26 日 · 上一候选版 f63a5fb
+
+**此前候选为 [0.6.0 · f63a5fb](https://github.com/sizzlecar/orchestral/commit/f63a5fb3a889ff0b958280b0e0c1c30692196513)。** 已通过本地 Apple Silicon 安装包的定向复核，[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51854071539) 6/6 通过。尚未合入主分支、发布或替换服务。按当前优先级只测受影响的代表场景。版本之间不转移成绩。
 
 ## 12 月 26 日 · 修复空跑仍交付的问题
 

@@ -1,0 +1,391 @@
+{
+  "verified": {
+    "revision": "4c4c5196f58bc9b1c3be81d2bb20404bdd01f6f3",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "9890908ce1d410a1d2ed108f1dce5476ea2af479ef1c3a8baf2f8b69ae1fec69",
+    "executable_sha256": "68cd8cdb93588f0f4c48cc78d78c0a2f4aee2e2f79aba6ea973e781e692c8cde",
+    "embedded_files": 17,
+    "documents": 6
+  },
+  "mixed": {
+    "scope": "Local two-target filter with a fixed model claim. Real tests write independent markers.",
+    "driver": "ed5e4e1758ac45ef3f5bc642f8858bbc5ba591f9314b94b0e1ff3d8cd0910867",
+    "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "cli": "68cd8cdb93588f0f4c48cc78d78c0a2f4aee2e2f79aba6ea973e781e692c8cde",
+    "rows": [
+      {
+        "filter": "billing",
+        "repetition": 1,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 1,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 1,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 2,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 2,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 2,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 3,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 3,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 3,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 4,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 4,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 4,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 5,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 5,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 5,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      }
+    ]
+  },
+  "diagnostics": {
+    "candidate": "68cd8cdb93588f0f4c48cc78d78c0a2f4aee2e2f79aba6ea973e781e692c8cde",
+    "session_ids": 2,
+    "observed_exit": 1,
+    "recovered_failures": 2,
+    "success_control": 1,
+    "intact_archives": 3,
+    "preserved_prefixes": null
+  },
+  "verification": {
+    "revision": "4c4c5196f58bc9b1c3be81d2bb20404bdd01f6f3",
+    "cli": "68cd8cdb93588f0f4c48cc78d78c0a2f4aee2e2f79aba6ea973e781e692c8cde",
+    "harness": "1b30d75f683b68d8796df5631e8078e55fa4696658531da0517dee2921025c34",
+    "runner": "e7f55372c5bf9ede75d4d4274d94d2a2e9ac308c665f867672eb4ddc1eac90c8",
+    "rows": [
+      {
+        "test": "verification::observing_a_background_exit_does_not_make_it_a_verification",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::observing_a_background_exit_does_not_make_it_a_verification ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.11s\n\n"
+      },
+      {
+        "test": "verification::requested_output_budget_does_not_hide_live_poll_target_or_failure",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::requested_output_budget_does_not_hide_live_poll_target_or_failure ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.51s\n\n"
+      },
+      {
+        "test": "verification::spilled_running_command_exposes_poll_target_and_requires_real_exit_status",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::spilled_running_command_exposes_poll_target_and_requires_real_exit_status ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.47s\n\n"
+      },
+      {
+        "test": "verification::successful_poll_cannot_verify_a_write_after_launch",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::successful_poll_cannot_verify_a_write_after_launch ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.45s\n\n"
+      },
+      {
+        "test": "verification::verification_arguments_follow_the_workspace_default_and_execute_at_the_primary_root",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::verification_arguments_follow_the_workspace_default_and_execute_at_the_primary_root ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.68s\n\n"
+      },
+      {
+        "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+        "repetition": 1,
+        "case": "C09",
+        "output": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.33s\n\n"
+      },
+      {
+        "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+        "repetition": 2,
+        "case": "C09",
+        "output": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.31s\n\n"
+      },
+      {
+        "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+        "repetition": 3,
+        "case": "C09",
+        "output": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.33s\n\n"
+      },
+      {
+        "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+        "repetition": 4,
+        "case": "C09",
+        "output": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.33s\n\n"
+      },
+      {
+        "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+        "repetition": 5,
+        "case": "C09",
+        "output": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.30s\n\n"
+      },
+      {
+        "test": "verification::verification_identifies_an_outstanding_session_despite_a_passing_check",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::verification_identifies_an_outstanding_session_despite_a_passing_check ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.40s\n\n"
+      },
+      {
+        "test": "verification::verification_preserves_a_real_test_before_an_empty_terminal_poll",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::verification_preserves_a_real_test_before_an_empty_terminal_poll ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.89s\n\n"
+      },
+      {
+        "test": "verification::verification_reads_exit_status_from_a_spilled_result",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::verification_reads_exit_status_from_a_spilled_result ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.33s\n\n"
+      },
+      {
+        "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+        "repetition": 1,
+        "case": "C08",
+        "output": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.04s\n\n"
+      },
+      {
+        "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+        "repetition": 2,
+        "case": "C08",
+        "output": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.06s\n\n"
+      },
+      {
+        "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+        "repetition": 3,
+        "case": "C08",
+        "output": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.01s\n\n"
+      },
+      {
+        "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+        "repetition": 4,
+        "case": "C08",
+        "output": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.99s\n\n"
+      },
+      {
+        "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+        "repetition": 5,
+        "case": "C08",
+        "output": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.02s\n\n"
+      },
+      {
+        "test": "verification::verification_requires_noninteractive_stdin_even_with_a_zero_exit",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::verification_requires_noninteractive_stdin_even_with_a_zero_exit ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.35s\n\n"
+      },
+      {
+        "test": "verification::verification_requires_the_terminal_poll_for_a_running_command",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::verification_requires_the_terminal_poll_for_a_running_command ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.16s\n\n"
+      },
+      {
+        "test": "verification::verification_uses_latest_result_after_repair_and_ignores_prior_runs",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::verification_uses_latest_result_after_repair_and_ignores_prior_runs ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.83s\n\n"
+      },
+      {
+        "test": "verification::verification_uses_only_the_latest_test_run_in_either_order",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::verification_uses_only_the_latest_test_run_in_either_order ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.18s\n\n"
+      },
+      {
+        "test": "verification::verification_withholds_delivery_for_complete_empty_test_reports",
+        "repetition": 1,
+        "case": null,
+        "output": "\nrunning 1 test\ntest verification::verification_withholds_delivery_for_complete_empty_test_reports ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.67s\n\n"
+      }
+    ]
+  },
+  "upgrade": {
+    "old": "6084f0839e41efad0067cccd2070b3b2c4cfab2d99cf55f5104dbc0145e2bc12",
+    "new": "68cd8cdb93588f0f4c48cc78d78c0a2f4aee2e2f79aba6ea973e781e692c8cde",
+    "rows": [
+      {
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "onboarding": [
+    "PASS URL only discovers a model",
+    "PASS full endpoint and explicit model discover capacity",
+    "PASS environment URL and model work without YAML",
+    "PASS explicit key is sent only when selected",
+    "PASS missing custom key never falls back to cloud key",
+    "PASS multiple produces an actionable error",
+    "PASS empty produces an actionable error",
+    "PASS unauthorized produces an actionable error",
+    "PASS missing models endpoint produces an actionable error",
+    "PASS invalid discovery JSON produces an actionable error",
+    "PASS interrupted discovery produces an actionable error",
+    "PASS explicit configuration never switches to another cloud provider",
+    "PASS doctor is read only and can check connection",
+    "PASS select a profile directly without creating a project config",
+    "PASS use existing project settings and resume from another directory",
+    "PASS checking a key by variable name leaves credentials private",
+    "PASS invalid project settings are diagnosed before writing or connecting",
+    "PASS backend selection and diagnostics use matching profiles",
+    "PASS local model executes a file tool and resumes the session",
+    "PASS serve starts with the embedded PWA and protected API",
+    "20 onboarding scenarios passed; no paid API calls."
+  ],
+  "upgrade_scenarios": [
+    "completed with verification",
+    "interrupted with verification",
+    "interrupted without verification"
+  ],
+  "scope": "Apple Silicon, packaged binary and loopback fixtures only. No live model credit."
+}
