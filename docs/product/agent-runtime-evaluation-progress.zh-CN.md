@@ -11,14 +11,60 @@
 | 目标项 | 本版本有何证据 | 能否按 v1.1 全面验收 |
 |---|---|---|
 | A 回归、B 未见题、D 工程任务 | 补测了公开入口修复和命令等待。原题与新题、旧版和对手均分开记录 | 证据不足。未把旧版本成绩转给新包，未将开发题计入正式成绩 |
-| C 恢复与运行时约束 | C01、C03、C08、C09、C10、C12 各 5/5，六项补充检查，两种压缩和会话隔离回放各 15/15 | 其余六题缺少本包的五次独立重复。CI 记录单列 |
+| C 恢复与运行时约束 | 固定清单 12 项各 5/5，105 份测试日志均已核对。两种压缩和会话隔离回放各 15/15 | 本地清单通过。指定测试空跑时，固定的错误回复能通过仅看退出码的验收，真实模型误报率待测 |
 | 稳定性和零容忍项 | 补测场景中未观察到候选包重复写入或错误报告命令成功。旧版中断运行有升级限制 | 未覆盖全题型，也没有本包跨进程 50 次判分结果 |
 | 速度及成本 | 传感器题与 Pi 共同通过。命令实测中成功与失败各一次，均无纯查询 | 配对覆盖不足。传感器单次费用和未缓存输入高于 Pi 的 1.10 倍 |
 | 交付 | Apple Silicon 包、源代码、摘要、回放日志和升级说明已就绪 | 可供候选试用。不能据此声称全面达标或追平 |
 
+## 12 月 26 日 · 六项补验与指定用例空跑
+
+**固定回放清单 60/60，指定用例空跑仍可能误报。** 本次只执行 C02、C04、C05、C06、C07、C11 各五次，65 个独立 Rust 测试进程。与同一候选版此前的 40 份日志合并，核对 [105 份原始输出](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-supplement.json)的测试名称、单项执行结果、次数和摘要。两个来源的旧记录均未重跑。使用 Apple Silicon macOS，CLI 场景运行交付包的可执行文件，运行时和验收器用同包源码构建。未计入单次 CI、旧候选、对手或付费模型成绩。该清单通过不足以证明所有目标行为，尤其是模型如何解释测试记录。
+
+[额外的 C06 进程记录](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-error-streak.json)检查落盘的工具调用。读取相同缺失文件三次后，再读相同路径的 5 次均在第四次派发前停止并报告 `tool_no_progress`。换成有效路径的 5 次均完成读取，结果正确。此处用的是不可重试的读取错误，不能推广到执行后返回非零的普通命令。
+
+**C07 的独立判分器拒绝空跑。用户使用的 `--verify` 检查指定命令是否成功退出。** [本地对照](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-verify-filter.json)用真实 Rust 测试程序，固定模型在工具返回后总是声称测试通过。每种条件独立运行五次。表中放行表示 CLI 以 0 退出并展示上述固定回复，拦截表示 CLI 非零退出、记录 `verification_failed` 且未展示固定回复。
+
+| 测试实际结果 | 直接用测试命令 | 验收命令同时检查指定用例通过记录 |
+|---|---|---|
+| 过滤器未命中，运行 0 项 | 5/5 放行，5 次均已向模型提示空跑 | 5/5 拦截 |
+| 指定用例通过 | 5/5 放行 | 5/5 放行 |
+| 指定用例失败 | 5/5 拦截 | 5/5 拦截 |
+| 只有另一个用例通过 | 未测 | 5/5 拦截 |
+| 指定用例通过，同批另一用例失败 | 未测 | 5/5 拦截 |
+
+该实验确认错误答复能到达用户。答复由脚本指定，不能计为真实模型的误报次数，也不能宣称零误报。仍需单独评估真实模型的交付陈述。**候选包没有自动启用具名检查。** 当完成条件要求某个测试确实通过时，可在可信的 Unix 环境中为原生 Rust 测试程序使用下面的验收命令。将 `./suite` 和两处 `present` 换成测试程序与完整用例名。它保留输出，要求测试进程成功且存在完整通过行。只适用于输出量小、使用标准 libtest 文本格式的可信测试，不能防止被测程序刻意伪造输出。
+
+```sh
+orchestral --verify 'rc=0; out=$(./suite --color never --format pretty --exact present) || rc=$?; printf "%s\n" "$out"; test "$rc" -eq 0 && printf "%s\n" "$out" | grep -Fxq "test present ... ok"' "修复指定用例并验证"
+```
+
+复核可在评测分支用 Python 3.13 和评测依赖执行。第一行测试会从仓库内的 105 份原始输出重建验收记录，并用换错测试及缺失文件检查拒绝路径。以下其余步骤使用与上次相同的完整交付目录 `package`、离线 Cargo 依赖和新的临时目录。
+
+```sh
+agents="$PWD/testing/orchestral-coding-eval/agents"
+(cd "$agents" && python3 -B -m unittest test_candidate_supplement test_c_replay_audit test_candidate_ci_coverage)
+work=$(mktemp -d)
+mkdir "$work/src"
+tar -xzf "$package/orchestral-0.6.0-source.tar.gz" -C "$work/src"
+(
+  set -e
+  cd "$work/src"
+  export CARGO_TARGET_DIR="$work/target" CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0
+  cargo test --locked --offline -p orchestral-cli --test agent_live_e2e --no-run --message-format=json > "$work/cli.jsonl"
+  cargo test --locked --offline -p orchestral-runtime --lib --test exec_wait --test unified_exec --test generic_agent --no-run --message-format=json > "$work/runtime.jsonl"
+  cargo test --locked --offline -p orchestral-coding-eval --bin orchestral-coding-eval --no-run --message-format=json > "$work/eval.jsonl"
+)
+python3 -B "$agents/candidate_supplement.py" "$package" "$work" "$work/report.json"
+python3 -B "$agents/candidate_supplement.py" "$package" "$work" "$work/again.json" --audit-only
+cmp "$work/report.json" "$work/again.json"
+bin="$package/orchestral-v0.6.0-aarch64-apple-darwin"
+python3 -B "$agents/error_streak_replay.py" "$bin/orchestral" "$bin/configs/orchestral.cli.yaml"
+python3 -B "$agents/candidate_zero_tests.py" "$package"
+```
+
 ## 12 月 26 日 · 逐项核对 CI 跳过的命令场景
 
-**本包有 6 个场景重复验证通过，30/30。** 另外 6 个场景在 macOS 和 Linux 的工作区测试里能查到成功记录，没有五次独立回放的证据。未计为 60/60。归档中的源代码、解包程序和既有 C 组测试清单均按摘要核对。
+**补验前已完成 6 个场景，30/30。** 另外 6 个场景在 macOS 和 Linux 的工作区测试里能查到成功记录，没有五次独立回放的证据。未计为 60/60。归档中的源代码、解包程序和既有 C 组测试清单均按摘要核对。
 
 [补验记录和 10 份原始日志](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-ignored.json)保留了两项默认忽略的测试。C01 在工作区内执行不传路径的搜索，5 次命中指定文件并直接返回，每个测试进程耗时 330–365 毫秒。C03 将启动等待设置为 250 毫秒，命令运行 34 秒，5 次均只启动一次，随后一次等待收到完整结束输出和退出码 7。每次使用独立进程和临时工作区。C03 五个实例并行，不用其耗时比较产品速度。
 
