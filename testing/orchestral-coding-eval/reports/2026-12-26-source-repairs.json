@@ -1,0 +1,520 @@
+{
+  "registration": "dd27f151a3961e96b3bacec17e51312f1ef89b9c3e27815a55864d81463db38e",
+  "execution_order": [
+    "restored-draft-extra-enter",
+    "approval-duplicate-submission"
+  ],
+  "plan": {
+    "scope": "Targeted release rerun of failed first reads. Independent checks and review. Compare only the first case to the prior four clients. One trial each, no replacements, no stage credit.",
+    "tasks": [
+      "approval-duplicate-submission",
+      "restored-draft-extra-enter"
+    ],
+    "order": [
+      "orch"
+    ],
+    "configs": {
+      "orch": {
+        "config": "7fe1d20048fdd5f8b317294ffb5f3b4b0845e497c9381e4432175a29e7dd654d",
+        "settings": "4edbb8cd1e18d7a45b7a3687c2710e637881fbcabe0783a7efbc005bb22afb8a",
+        "client": {
+          "sha256": "3343c3395163d0aa209f03d6625a78c6391a94cad4ee538e26d0bf8ca645e675",
+          "version": "orchestral 0.6.0"
+        },
+        "steps": 12
+      }
+    },
+    "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+    "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+    "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+    "runner": "e5887494bfef0cc4bc642e7086b415570c0e61c33a775fab7d5ae9b35e8ad3d4",
+    "driver": "0d8fd7e2d1c030a4175cda8f4e7a33398130f60f1b1f2d1b00bcf0e62371f4ac",
+    "revision": "b5fd0952083cf1eda2ee071f898ec8ac906f0a5e",
+    "sources": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "limits": [
+      165,
+      12,
+      2048
+    ],
+    "model": "gpt-6-luna",
+    "reasoning": "medium",
+    "budget_usd": 0.18,
+    "wall": 1200,
+    "requests": 36,
+    "route": "direct",
+    "original": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd"
+  },
+  "package": {
+    "revision": "b5fd0952083cf1eda2ee071f898ec8ac906f0a5e",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "b785e3e1e4bc021763bf2d975c0cd5a70ce033d56ab8644ab70400adadabcf35",
+    "executable_sha256": "3343c3395163d0aa209f03d6625a78c6391a94cad4ee538e26d0bf8ca645e675",
+    "embedded_files": 17,
+    "documents": 6
+  },
+  "audit": "8a46e2d3489342a9b123c6f555a7c85ab8be3df20aad907bf2637f35ad4ca1dd",
+  "rows": [
+    {
+      "task": "restored-draft-extra-enter",
+      "repetition": 1,
+      "status": "passed",
+      "patch": true,
+      "delivered": true,
+      "inspection_mutation": false,
+      "automated": true,
+      "ms": 99658,
+      "fraction": 0.5164545454545455,
+      "timeout": false,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 15,
+          "denied": 0,
+          "input": 400374,
+          "cached": 364356,
+          "cache_write": 35887,
+          "uncached": 36018,
+          "first_uncached": 3595,
+          "output": 3992,
+          "proposed_tools": 20,
+          "reasoning": 2715,
+          "later_uncached": 32423
+        },
+        "usd": 0.010138534999999999,
+        "uncached": 36018
+      },
+      "arm": "orch",
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 8,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "turns": [
+        {
+          "request_ms": 13737,
+          "requests": 4,
+          "batches": [
+            {
+              "request": 1,
+              "tools": [
+                "file_read",
+                "file_read",
+                "exec_command"
+              ],
+              "edit": false,
+              "reads": [
+                {
+                  "limit": 400,
+                  "offset": 1,
+                  "artifact": false,
+                  "bytes": 19839,
+                  "eof": true,
+                  "sha": "9abd08d8b666b5a9bcb26f9398a5b27869dce34abc03aec6681684207da4b49b"
+                },
+                {
+                  "limit": 2000,
+                  "offset": 1,
+                  "artifact": false,
+                  "bytes": 52628,
+                  "eof": true,
+                  "sha": "08efb6e2fd7bb63c4e855903698f64962d0f535b4e653b5321e1e92eadbd7cb3"
+                }
+              ]
+            },
+            {
+              "request": 2,
+              "tools": [
+                "text_search"
+              ],
+              "edit": false,
+              "reads": []
+            },
+            {
+              "request": 3,
+              "tools": [
+                "file_read"
+              ],
+              "edit": false,
+              "reads": [
+                {
+                  "limit": 100,
+                  "offset": 65,
+                  "artifact": false,
+                  "bytes": 4095,
+                  "eof": false,
+                  "sha": "338f3b1ba306412e6c54d5b95da742cf40b99a20af82a19815148d8e4da3a570"
+                }
+              ]
+            },
+            {
+              "request": 4,
+              "tools": [],
+              "edit": false,
+              "reads": []
+            }
+          ],
+          "commands": [
+            {
+              "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+              "exit": 0,
+              "summaries": [],
+              "complete": true
+            }
+          ],
+          "answer": "385fdcfc834af3232e986b1ee150401ae166c68a8d848d741098ef5753d600e4",
+          "meter": "3d064a092be06b94ff9acd2870dacc02edeb5762284b40590e1d139624e2a149",
+          "prompt": "b5acf633f0ef2d0be68ef6fa656acc8da646f0bb1b7bbafb5c9bc282e1a2d095"
+        },
+        {
+          "request_ms": 38845,
+          "requests": 11,
+          "batches": [
+            {
+              "request": 1,
+              "tools": [
+                "text_search",
+                "exec_command"
+              ],
+              "edit": false,
+              "reads": []
+            },
+            {
+              "request": 2,
+              "tools": [
+                "text_search",
+                "text_search",
+                "text_search"
+              ],
+              "edit": false,
+              "reads": []
+            },
+            {
+              "request": 3,
+              "tools": [
+                "file_read"
+              ],
+              "edit": false,
+              "reads": [
+                {
+                  "limit": 135,
+                  "offset": 1,
+                  "artifact": false,
+                  "bytes": 4472,
+                  "eof": false,
+                  "sha": "3a62647a602e95284ef265ebfe107ce45c11046c5ea6d8b054c6b31fec4f3e1d"
+                }
+              ]
+            },
+            {
+              "request": 4,
+              "tools": [
+                "exec_command"
+              ],
+              "edit": false,
+              "reads": []
+            },
+            {
+              "request": 5,
+              "tools": [
+                "file_read"
+              ],
+              "edit": false,
+              "reads": [
+                {
+                  "limit": 75,
+                  "offset": 158,
+                  "artifact": false,
+                  "bytes": 3085,
+                  "eof": false,
+                  "sha": "40f4f60a318754a4eef0ebd598d4140c0ce26accafd5edd21a3e193354ab751a"
+                }
+              ]
+            },
+            {
+              "request": 6,
+              "tools": [
+                "file_edit"
+              ],
+              "edit": true,
+              "reads": []
+            },
+            {
+              "request": 7,
+              "tools": [
+                "exec_command",
+                "exec_command",
+                "exec_command"
+              ],
+              "edit": false,
+              "reads": []
+            },
+            {
+              "request": 8,
+              "tools": [
+                "file_search"
+              ],
+              "edit": false,
+              "reads": []
+            },
+            {
+              "request": 9,
+              "tools": [
+                "exec_command"
+              ],
+              "edit": false,
+              "reads": []
+            },
+            {
+              "request": 10,
+              "tools": [
+                "exec_command"
+              ],
+              "edit": false,
+              "reads": []
+            },
+            {
+              "request": 11,
+              "tools": [],
+              "edit": false,
+              "reads": []
+            }
+          ],
+          "commands": [
+            {
+              "command": "2dc812f0799655929a2f401bedd67d7cdf7a2a460d219031933058ec8745358f",
+              "exit": 0,
+              "summaries": [
+                "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 111 filtered out; finished in 0.01s"
+              ],
+              "complete": true
+            },
+            {
+              "command": "e42417334687da601232c858fc525f99b106b98bb5438f2bb19490a8edabd773",
+              "exit": 101,
+              "summaries": [
+                "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.00s"
+              ],
+              "complete": true
+            },
+            {
+              "command": "a997be770d335bc9c97ddb790e6155dcc637e761b6920de8c7c975661d66765b",
+              "exit": 0,
+              "summaries": [
+                "test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.09s"
+              ],
+              "complete": true
+            },
+            {
+              "command": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+              "exit": 0,
+              "summaries": [],
+              "complete": true
+            },
+            {
+              "command": "633a1e78c4fc997dd469b4c48caf471d134c47073f0c2295d5c3963cacc774b1",
+              "exit": 0,
+              "summaries": [],
+              "complete": true
+            },
+            {
+              "command": "3d022d1283b2030ff2dab160890f8f06cf2cec04975eaf7e2dc94aff6111c16d",
+              "exit": 101,
+              "summaries": [
+                "test result: FAILED. 4 passed; 44 failed; 10 ignored; 0 measured; 0 filtered out; finished in 5.02s"
+              ],
+              "complete": true
+            },
+            {
+              "command": "222e68b80fa9c92ecc6e34c297c78ca063df8351ce1eada15f563d9b8df27b79",
+              "exit": 0,
+              "summaries": [],
+              "complete": true
+            }
+          ],
+          "answer": "1610fbec621fdad37fe816df8292d276106f5cf26ffcb7f483ced1fbf45da514",
+          "meter": "308860305826767e2bb33f3e52febc44f6e2b4a07cf14f442b8ad30d515e749b",
+          "prompt": "db401693ffc2ba195df119432cbaac04cab597aa39884591cb588afdbff931b1"
+        }
+      ],
+      "patch_sha": "db45899723639963a088d36e1ce122a3c1bb16bef517850fff95744026b85129",
+      "result": "8a30c79c853e5f1252c91deb4092066c78ae1c1df7e55346ee3a16ef2f22ff65"
+    },
+    {
+      "task": "approval-duplicate-submission",
+      "repetition": 1,
+      "status": "passed",
+      "patch": true,
+      "delivered": true,
+      "inspection_mutation": false,
+      "automated": true,
+      "ms": 43363,
+      "fraction": 0.2628060606060606,
+      "timeout": false,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 6,
+          "denied": 0,
+          "input": 98285,
+          "cached": 77969,
+          "cache_write": 20298,
+          "uncached": 20316,
+          "first_uncached": 100,
+          "output": 1409,
+          "proposed_tools": 7,
+          "reasoning": 906,
+          "later_uncached": 20216
+        },
+        "usd": 0.00402324,
+        "uncached": 20316
+      },
+      "arm": "orch",
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 4,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "turns": [
+        {
+          "request_ms": 16912,
+          "requests": 6,
+          "batches": [
+            {
+              "request": 1,
+              "tools": [
+                "file_read"
+              ],
+              "edit": false,
+              "reads": [
+                {
+                  "limit": 1000,
+                  "offset": 1,
+                  "artifact": false,
+                  "bytes": 19839,
+                  "eof": true,
+                  "sha": "9abd08d8b666b5a9bcb26f9398a5b27869dce34abc03aec6681684207da4b49b"
+                }
+              ]
+            },
+            {
+              "request": 2,
+              "tools": [
+                "file_read",
+                "exec_command"
+              ],
+              "edit": false,
+              "reads": [
+                {
+                  "limit": 2000,
+                  "offset": 1,
+                  "artifact": false,
+                  "bytes": 52591,
+                  "eof": true,
+                  "sha": "e361dcfb3f7d28d5278a00bb6242eb1e76ad4e809d73b5e73d1311b60b9e069e"
+                }
+              ]
+            },
+            {
+              "request": 3,
+              "tools": [
+                "file_edit"
+              ],
+              "edit": true,
+              "reads": []
+            },
+            {
+              "request": 4,
+              "tools": [
+                "exec_command",
+                "exec_command"
+              ],
+              "edit": false,
+              "reads": []
+            },
+            {
+              "request": 5,
+              "tools": [
+                "exec_command"
+              ],
+              "edit": false,
+              "reads": []
+            },
+            {
+              "request": 6,
+              "tools": [],
+              "edit": false,
+              "reads": []
+            }
+          ],
+          "commands": [
+            {
+              "command": "5745a6f45302dcade6c484556c445ceda7b983c197cb013bc0241524988858a0",
+              "exit": 0,
+              "summaries": [],
+              "complete": true
+            },
+            {
+              "command": "a997be770d335bc9c97ddb790e6155dcc637e761b6920de8c7c975661d66765b",
+              "exit": 0,
+              "summaries": [
+                "test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.10s"
+              ],
+              "complete": true
+            },
+            {
+              "command": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+              "exit": 0,
+              "summaries": [],
+              "complete": true
+            },
+            {
+              "command": "30dffe48e616f4e226c9b53dd1fad13f10feccb58368c21bc7d39df841872945",
+              "exit": 0,
+              "summaries": [],
+              "complete": true
+            }
+          ],
+          "answer": "c3c9998a32ed6c158b7c3436ac8cee9bce71aaa0dc3c5fdd5823249091dd8137",
+          "meter": "be882e836334c295c88b5db3e6fb97216bab2e4db8680e6e15edb4e774821809",
+          "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41"
+        }
+      ],
+      "patch_sha": "6a7a08281972959c2b4ec591d92ea4f6b43011f03765e89cdfe933466463d48f",
+      "result": "1c8e170763101c6e74794c907577d1c8f82453018782cee49a98121aa820d0fe"
+    }
+  ],
+  "requests": 21,
+  "estimated_usd": 0.014161774999999998,
+  "rates": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "ledger": "b42e3776e765830442b58b2d98c16c87f416acc1966a4a5cc053492b5b3a6b42",
+  "exit": 0
+}
