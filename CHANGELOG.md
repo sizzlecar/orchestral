@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- Surface conventional documentation names from the primary workspace so the
+  Agent can inspect relevant contracts before changing behavior. This check
+  reads file metadata only. Disable automatic instruction discovery or select
+  explicit project references to skip it.
+
 - Read larger explicitly requested artifact pages on large model windows.
   Ordinary command output, implicit page sizes and configured limits retain
   their existing budgets. This changes the recovery contract for affected
