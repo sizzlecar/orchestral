@@ -1,0 +1,82 @@
+{
+  "receipt": "5ef3055b53291ea8c784ebc7041bcfcae32833bbfa972347fb3205030274decc",
+  "scope": "Offline development estimate only. Initial fault snapshot before observed edit tools. 32-line windows may cross test boundaries. Name matches (including later passing in-line test names) are retrospective only. Assertion lines measure extra text, not behavioral verification or model tokens.",
+  "tasks": {
+    "acp-page-overrun": {
+      "bytes": 2569,
+      "searches": 1
+    },
+    "compaction-boundary": {},
+    "download-spreadsheet-type": {},
+    "duplicate-root-priority": {
+      "additional_assert_lines": 5,
+      "bytes": 8578,
+      "later_pass_names": 1,
+      "later_target_names": 1,
+      "lines": 96,
+      "located": 1,
+      "pages": 1,
+      "repeated": 50,
+      "searches": 3,
+      "target_names": 1,
+      "window_bytes": 4400,
+      "windows": 3
+    },
+    "editor-grapheme-forward": {
+      "additional_assert_lines": 8,
+      "bytes": 4019,
+      "later_pass_names": 2,
+      "later_target_names": 1,
+      "lines": 58,
+      "located": 1,
+      "pages": 1,
+      "repeated": 23,
+      "searches": 1,
+      "target_names": 1,
+      "window_bytes": 2831,
+      "windows": 2
+    },
+    "instruction-budget-contract": {
+      "additional_assert_lines": 59,
+      "bytes": 69326,
+      "lines": 740,
+      "located": 9,
+      "pages": 9,
+      "repeated": 92,
+      "searches": 13,
+      "target_names": 0,
+      "window_bytes": 32526,
+      "windows": 25
+    },
+    "patch-final-newline": {},
+    "preference-disabled-catalog": {},
+    "retry-error-classification": {
+      "additional_assert_lines": 27,
+      "bytes": 25112,
+      "later_pass_names": 10,
+      "later_target_names": 5,
+      "lines": 504,
+      "located": 5,
+      "pages": 5,
+      "repeated": 89,
+      "searches": 11,
+      "target_names": 5,
+      "window_bytes": 22118,
+      "windows": 17
+    }
+  },
+  "totals": {
+    "additional_assert_lines": 99,
+    "bytes": 109604,
+    "later_pass_names": 13,
+    "later_target_names": 7,
+    "lines": 1398,
+    "located": 16,
+    "pages": 16,
+    "repeated": 254,
+    "searches": 29,
+    "target_names": 7,
+    "window_bytes": 61875,
+    "windows": 47
+  }
+}
