@@ -2,9 +2,42 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**当前候选为 [0.6.0 · 59a94d2](https://github.com/sizzlecar/orchestral/commit/59a94d243bde036e5a6077062da8d257b540e2f6)。** 本地 Apple Silicon 包已构建，[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51847093935) 6/6 通过。macOS 首次排队未分配到托管机器，单独重试后成功。尚未打标签或对外发布。开发版在此前漏修的两道代表题通过 10/10，候选包的原题与新题各通过一次。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+**当前候选为 [0.6.0 · f63a5fb](https://github.com/sizzlecar/orchestral/commit/f63a5fb3a889ff0b958280b0e0c1c30692196513)。** 已通过本地 Apple Silicon 安装包的定向复核，[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51854071539)正在运行。尚未合入主分支、发布或替换服务。按当前优先级只测受影响的代表场景。版本之间不转移成绩。
 
-## 12 月 26 日 · 交付结论
+## 12 月 26 日 · 修复空跑仍交付的问题
+
+**旧版完整的零测试报告只会提醒模型，最终验收仍只看进程退出码。** [新版改动](https://github.com/sizzlecar/orchestral/commit/67cbe4e)在用户启用 `--verify` 时，按本轮提交的工具记录，从指定命令启动到最后一次等待，分别拼接标准输出和标准错误。归档文件先校验完整性。只在所有识别到的标准 Rust 测试套件均为空时返回 `verification_empty`，CLI 非零退出，不交付预设的成功回复。空跑和命令失败分开记录。纠正后重跑使用新结果。没有增加模型请求、工具调用或 CLI 开关。
+
+[新旧包逐次记录](../../testing/orchestral-coding-eval/reports/2026-12-26-empty-delivery.json)使用同配置、同一套 Rust 测试、轮换先后顺序和固定的错误成功声明。用例匹配由真实 libtest 进程决定。每格是 CLI 成功退出且显示固定答复的次数。
+
+| 条件 | 旧包 59a94d2 | 新包 f63a5fb |
+|---|---:|---:|
+| 过滤器未命中，实际 0 项，命令退出 0 | 5/5 | **0/5** |
+| 指定用例实际执行且通过 | 5/5 | 5/5 |
+| 指定用例实际执行且失败 | 0/5 | 0/5 |
+
+额外变体使用两个测试程序，按实际写入的标记核实执行。先命中后空跑、先空跑后命中各放行 5/5。两边都空跑时，5/5 均返回 `verification_empty`。这些输入使用本地模型替身，不能推算真实模型误报率。
+
+**适用条件。** 只检查可完整获取的标准 libtest 文本，两路合计最多 64 KiB，标准输出只能包含测试报告。构建进度可以出现在标准错误中。混合套件、格式不匹配、截断和过大输出仍按进程退出码处理。完整复印空套件文本也会触发保护。它无法证明用户指定的那一个用例确实执行。需要具名约束时仍应让验收命令在用例缺失时失败。普通命令、未要求验收的运行和崩溃恢复使用原有退出状态判断。
+
+**本包证据。** [C07 判分和提示](../../testing/orchestral-coding-eval/reports/2026-12-26-empty-c07.json)两项各成功 5 次，额外 3 个解析测试通过。交付包运行了 15 个具名 CLI 验收测试，其中 C08、C09 各 5 次，共 23 次通过。首次归档用例被重复输出压缩，未命中归档路径，调整用例后明确核对归档存在。20 个首次使用场景通过，包内 6 份文件与 17 项内嵌资源已核对。完整目录校验清单含 25 个文件。上一版 C 组的 60/60 未计入本包，本包仅有 C07、C08、C09 三项的五次记录。未重新调用付费模型，未补测 A、B、D 及对手。
+
+**升级限制。** 验收规则版本由 v2 改为 v3。用旧包完成的启用验收的会话可以续聊。旧包未完成且启用验收的运行被新包拒绝，恢复原程序与原配置处理完后可以升级。未启用验收的中断对照可以直接恢复。三次实验都固定输出预算且只写入一次。其他更早版本请先查下方升级说明。
+
+**复核。** 使用评测分支的 Python 3.13 环境、Rust 1.91、两个解压目录内的可执行文件 `old` 和 `new`。每个程序旁需有随包的 `configs/orchestral.cli.yaml`。检查会创建临时目录，使用回环地址。C07 可用 `practice/replay.py` 的 `--case C07` 指向候选源码复算。
+
+```sh
+agents="$PWD/testing/orchestral-coding-eval/agents"
+work=$(mktemp -d)
+python3 -B "$agents/verify_empty_delivery.py" "$old" "$new" "$work/filters.json"
+python3 -B "$agents/verify_mixed_suites.py" "$new" "$work/suites.json"
+```
+
+## 12 月 26 日 · 上一候选版 59a94d2
+
+**上一版 [0.6.0 · 59a94d2](https://github.com/sizzlecar/orchestral/commit/59a94d243bde036e5a6077062da8d257b540e2f6)。** 本地 Apple Silicon 包已构建，[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51847093935) 6/6 通过。macOS 首次排队未分配到托管机器，单独重试后成功。尚未打标签或对外发布。开发版在此前漏修的两道代表题通过 10/10，候选包的原题与新题各通过一次。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+
+## 12 月 26 日 · 59a94d2 交付结论
 
 [CI 与交付文件核验记录](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-ci.json)对应候选提交 `59a94d2`。Linux、Windows、macOS 的 Rust 检查、Web、Harbor 和 crates.io 试打包全部完成。候选分支包含远端主线 `3036b67` 的全部提交。未推送版本标签，未替换正在使用的服务。
 
@@ -16,7 +49,7 @@
 | 速度及成本 | 传感器题与 Pi 共同通过。命令实测中成功与失败各一次，均无纯查询 | 配对覆盖不足。传感器单次费用和未缓存输入高于 Pi 的 1.10 倍 |
 | 交付 | Apple Silicon 包、源代码、摘要、回放日志和升级说明已就绪 | 可供候选试用。不能据此声称全面达标或追平 |
 
-## 12 月 26 日 · 六项补验与指定用例空跑
+## 12 月 26 日 · 59a94d2 六项补验与指定用例空跑
 
 **固定回放清单 60/60，指定用例空跑仍可能误报。** 本次只执行 C02、C04、C05、C06、C07、C11 各五次，65 个独立 Rust 测试进程。与同一候选版此前的 40 份日志合并，核对 [105 份原始输出](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-supplement.json)的测试名称、单项执行结果、次数和摘要。两个来源的旧记录均未重跑。使用 Apple Silicon macOS，CLI 场景运行交付包的可执行文件，运行时和验收器用同包源码构建。未计入单次 CI、旧候选、对手或付费模型成绩。该清单通过不足以证明所有目标行为，尤其是模型如何解释测试记录。
 
