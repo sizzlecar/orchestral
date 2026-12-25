@@ -15,13 +15,12 @@ from meter import Handler, Meter, check_upstream, digest
 from milestone_replay import run_client
 from native import native_steps, provider_key
 from remaining_cases import ALL_CASES, TARGET, assess, fixture, populate, prompt
-from session import record_session, regular_file
-from short_repair_audit import pending_request
-from tool_footprint import capture
-
 from repair_evidence_cases import CASES as FIXTURES
 from repair_evidence_cases import ORIGINS
 from repair_evidence_cases import register as register_cases
+from session import record_session, regular_file
+from short_repair_audit import pending_request
+from tool_footprint import capture
 
 register_cases(ALL_CASES)
 CASES = tuple(FIXTURES)
