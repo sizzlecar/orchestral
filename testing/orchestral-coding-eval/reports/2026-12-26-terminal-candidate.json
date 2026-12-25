@@ -1,0 +1,201 @@
+{
+  "scope": "Local Apple Silicon 0.6.0 candidate, selected fixed-response checks. No paid model requests, peer scores, full-stage results, release or notarization.",
+  "revision": "411735438f44b47aba99a3d203b5c1dfb06f7af4",
+  "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+  "sha256": "dc0230c315284afd1b5e53591c7cc43d96c369e33dac4a4285d76969f42be212",
+  "executable_sha256": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4",
+  "embedded_files": 17,
+  "documents": 6,
+  "source_archive_sha256": "a8d7871301e8eec89947d7dd17eb65551f26abf827e8bee3724574ba91ab074b",
+  "branch": "candidate/v0.6.0",
+  "ci_url": "https://github.com/sizzlecar/orchestral/actions/runs/51819103751",
+  "tui": {
+    "test": "tui_experience::tui_welcome_and_editable_queue_follow_real_runtime_consumption",
+    "passed": 10,
+    "attempts": 10,
+    "logs": {
+      "tui-1.log": "718eaf08ccd1311394e99d652df977f02dd1242e4d8c283f2b82eedfa2919e5b",
+      "tui-10.log": "aac3a84a753dac03421e18836e8648b360a26000043175d19af413adf5e34109",
+      "tui-2.log": "137a1f4075b91361b5d91ced2cf48de2cd290ab67b92cf7ee062fad560ea1dfd",
+      "tui-3.log": "0ab5626d2036a291c0588c6eb2a6b989d37055d0d0f214ffbc660fab6b2251b9",
+      "tui-4.log": "c54077084534128b8edbc2bdd7ca384c87b610be506fabdb4505c44163043db7",
+      "tui-5.log": "137a1f4075b91361b5d91ced2cf48de2cd290ab67b92cf7ee062fad560ea1dfd",
+      "tui-6.log": "aac3a84a753dac03421e18836e8648b360a26000043175d19af413adf5e34109",
+      "tui-7.log": "137a1f4075b91361b5d91ced2cf48de2cd290ab67b92cf7ee062fad560ea1dfd",
+      "tui-8.log": "c54077084534128b8edbc2bdd7ca384c87b610be506fabdb4505c44163043db7",
+      "tui-9.log": "137a1f4075b91361b5d91ced2cf48de2cd290ab67b92cf7ee062fad560ea1dfd"
+    }
+  },
+  "replays": {
+    "checks_sha256": "833144c1a76ba5def0211a998417d88a20a6fffe47e3f091435b4a0794bebc53",
+    "cases": [
+      "C01",
+      "C03",
+      "C04",
+      "C05",
+      "C08",
+      "C09",
+      "C12"
+    ],
+    "attempts": 35,
+    "single_test_processes": 40,
+    "driver_sha256": "a06204d57b241026b812f3e928009638ef9ccf56bcdccbd9fdf48e965016131f",
+    "harness_sha256": "3c83348bbefd1bdfa0899dc1feb8c8536a098e3526064ee1bab5482961e32e8d",
+    "repetitions_per_case": 5,
+    "failed": 0,
+    "process_ms": {
+      "C01": [
+        [
+          357
+        ],
+        [
+          344
+        ],
+        [
+          335
+        ],
+        [
+          315
+        ],
+        [
+          310
+        ]
+      ],
+      "C03": [
+        [
+          34349
+        ],
+        [
+          34323
+        ],
+        [
+          34358
+        ],
+        [
+          34363
+        ],
+        [
+          34369
+        ]
+      ],
+      "C04": [
+        [
+          345,
+          340
+        ],
+        [
+          373,
+          360
+        ],
+        [
+          358,
+          394
+        ],
+        [
+          416,
+          334
+        ],
+        [
+          369,
+          337
+        ]
+      ],
+      "C05": [
+        [
+          378
+        ],
+        [
+          367
+        ],
+        [
+          358
+        ],
+        [
+          345
+        ],
+        [
+          379
+        ]
+      ],
+      "C08": [
+        [
+          1091
+        ],
+        [
+          1015
+        ],
+        [
+          1085
+        ],
+        [
+          1045
+        ],
+        [
+          1069
+        ]
+      ],
+      "C09": [
+        [
+          313
+        ],
+        [
+          314
+        ],
+        [
+          323
+        ],
+        [
+          339
+        ],
+        [
+          311
+        ]
+      ],
+      "C12": [
+        [
+          567
+        ],
+        [
+          569
+        ],
+        [
+          616
+        ],
+        [
+          584
+        ],
+        [
+          563
+        ]
+      ]
+    }
+  },
+  "local_checks": {
+    "onboarding.log": "cd4f6013e13abbee602b5d4b7e61acd140df50c20b0d58304ac9a13797e3d10c",
+    "verify.log": "ac0abed5e7ab24df879b05f8b207436091c8f8f13276936e482b28e467fad4ef",
+    "replay.log": "b102e32c071e7538948823e70644e7570d684751ae6fb621f00e24d70e893129",
+    "search.log": "5cb58a7db02ba3e4e932eef78eb1a7e715c392dc87141e48d5cf87a41be4ecb7",
+    "round-1.log": "c903e89409b34805c6c73ffb1694d6028dd89b0c41a6ea48a46f796b6e677195",
+    "round-2.log": "c903e89409b34805c6c73ffb1694d6028dd89b0c41a6ea48a46f796b6e677195",
+    "round-3.log": "c903e89409b34805c6c73ffb1694d6028dd89b0c41a6ea48a46f796b6e677195",
+    "round-4.log": "c903e89409b34805c6c73ffb1694d6028dd89b0c41a6ea48a46f796b6e677195",
+    "round-5.log": "c903e89409b34805c6c73ffb1694d6028dd89b0c41a6ea48a46f796b6e677195"
+  },
+  "unchanged_web_assets": {
+    "tested_at": "45ef9c1a3931f2f450c79a4f6ce5a686467ffce0",
+    "webkit": {
+      "mobileLayout": true,
+      "engine": "webkit",
+      "width": 390,
+      "readingRatio": 0.6793785310734464,
+      "singleComposer": true,
+      "keyboardUpperAndLower": true,
+      "targetRouting": true,
+      "retainedDraftsAndStreams": true,
+      "rotate": true,
+      "paidModelRequests": 0
+    },
+    "chrome_checks": 22,
+    "physical_iphone": false
+  }
+}

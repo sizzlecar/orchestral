@@ -2,7 +2,19 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**0.6.0 本地候选包已通过代表题的独立检查，产品提交 5b14288 的 [6 项 CI](https://github.com/sizzlecar/orchestral/actions/runs/51814614731) 全部通过。v1.1 全面验收尚未完成。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
+**当前候选为 [0.6.0 · 4117354](https://github.com/sizzlecar/orchestral/commit/411735438f44b47aba99a3d203b5c1dfb06f7af4)。本地固定响应回放 35/35，终端回归 10/10。v1.1 全面验收尚未完成。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
+
+## 12 月 26 日 · 终端在退出前核对最后一轮用量
+
+[macOS](https://github.com/sizzlecar/orchestral/actions/runs/51816304811/job/160192729502) 和 [Linux](https://github.com/sizzlecar/orchestral/actions/runs/51814614783/job/160187292163) 都出现过同一失败。编辑后的排队输入和回复顺序正确，但测试模型最后报告 123 个输入 token，终端仍显示估算值。终端可能先读到持久化的完成状态并关闭订阅，此时用量事件还在队列里。现在每次运行在内存保留最新一份用量，终端在两条结束路径上都再读一次。没有实测值时仍显示估算。
+
+[候选包复核记录](../../testing/orchestral-coding-eval/reports/2026-12-26-terminal-candidate.json)对应 `candidate/v0.6.0` 的 [CI](https://github.com/sizzlecar/orchestral/actions/runs/51819103751)。该包替换了下文基于 `5b14288` 的本地包。只用新包解压出的 Apple Silicon 可执行文件做以下检查。
+
+- 原终端场景连续通过 10 次。20 项入门、6 项命令验证、修复和搜索回放通过，工具报告连续 5 次一致。
+- C01、C03、C04、C05、C08、C09、C12 各 5 次，全部通过。C04 每次检查两个独立测试，合计 40 个测试进程。长命令每次约 34 秒，单次等待拿到退出码和输出，进程只启动一次。
+- 17 个内嵌网页资源与版本提交逐字节一致。移动端 WebKit 测试以及 Chrome 的 22 项窄屏和离线检查使用上一提交 `45ef9c1` 的相同页面，未做 iPhone 真机复测。
+
+本次只验证机制。未重跑其余五道 C 题或三方原生评测。下文的模型成绩仍归各自的受测版本。最后修改后缺少重测证据和跨模块任务耗时波动仍待验证。
 
 ## 12 月 26 日 · 0.6.0 候选包 5b14288 原题复测
 
