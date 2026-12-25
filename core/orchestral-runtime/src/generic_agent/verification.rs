@@ -8,7 +8,7 @@ use orchestral_core::tool_protocol::EffectScope;
 use serde_json::Value;
 
 /// Host-selected command required for delivery in each Run on this provider.
-/// The command and directory are disclosed to the model. Do not embed secrets.
+/// The model sees the command and, when required, its directory. Do not embed secrets.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct CommandVerification {
     /// Exact command string passed to exec_command.
@@ -42,9 +42,10 @@ impl CommandVerification {
     }
 
     pub(super) fn instruction(&self) -> String {
-        let args = serde_json::json!({
-            "cmd": self.command, "workdir": self.workdir,
-        });
+        let mut args = serde_json::json!({ "cmd": self.command });
+        if !self.allow_default_workdir {
+            args["workdir"] = serde_json::json!(self.workdir);
+        }
         format!(
             "Host verification required for this Run. After your last change or other command, \
              run exec_command non-interactively with these exact arguments: {args}. \

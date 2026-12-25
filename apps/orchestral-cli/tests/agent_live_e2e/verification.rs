@@ -77,6 +77,48 @@ fn assert_incomplete(output: &ProcessOutput, code: &str) {
 }
 
 #[test]
+fn verification_arguments_follow_the_workspace_default_and_execute_at_the_primary_root() {
+    let _guard = local_e2e_guard();
+    for additional in [false, true] {
+        let workspace = TestWorkspace::new("verify-primary");
+        let other = TestWorkspace::new("verify-secondary");
+        fs::write(workspace.path("marker"), "primary").unwrap();
+        let check = "test -f marker";
+        let mut args = json!({"cmd": check});
+        if additional {
+            args["workdir"] = json!(fs::canonicalize(&workspace.root).unwrap());
+        }
+        let expected = args.to_string();
+        let (endpoint, server) = spawn_fixture_http_server(vec![
+            tool("check", "exec_command", args),
+            Box::new(|_| openai_text_response("Checked.")),
+        ]);
+        workspace.configure_local_openai(&endpoint);
+        let mut command = local_default_agent_command(
+            &workspace,
+            "verify-dir",
+            "Check the workspace",
+            true,
+            true,
+        );
+        command.args(["--verify", check]);
+        if additional {
+            command.arg("--add-dir").arg(&other.root);
+        }
+        let output = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+        let requests = server.join().unwrap();
+        assert!(output.status.success(), "{}", output.stderr_text());
+        assert_eq!(requests.len(), 2);
+        assert_last_exit_zero(&requests[1].body);
+        let system = requests[0].body["messages"][0]["content"].as_str().unwrap();
+        assert!(
+            system.contains(&expected),
+            "expected {expected} in {system}"
+        );
+    }
+}
+
+#[test]
 fn verification_failure_overrides_claim_but_preserves_partial_delivery() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("failed-verification");
