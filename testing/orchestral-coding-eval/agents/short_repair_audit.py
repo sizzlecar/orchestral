@@ -59,6 +59,53 @@ def repro(commands, case):
     )
 
 
+def pending_request(row):
+    """A disconnected request consumes a slot but has no response or known charge."""
+    if row.get("rejected") != "RemoteDisconnected":
+        return False
+    if (
+        row.get("delivered")
+        or not row.get("id")
+        or any(
+            k in row
+            for k in (
+                "usage",
+                "provider_request_id",
+                "response_id",
+                "estimated_usd",
+                "calls",
+                "http_status",
+            )
+        )
+    ):
+        raise ValueError("conflicting disconnected response")
+    return True
+
+
+def reconcile(ledger, issued, cap):
+    pending = {r["id"]: r["reserved_usd"] for r in issued if pending_request(r)}
+    if [x["id"] for x in ledger if x["phase"] == "reserve"] != [
+        r["id"] for r in issued
+    ]:
+        raise ValueError("reservation order changed")
+    unresolved = [x for x in ledger if x["id"] in pending]
+    if (
+        sum(pending.values()) > cap
+        or len(unresolved) != len(pending)
+        or any(
+            x["phase"] != "reserve" or not 0 < x["usd"] == pending[x["id"]]
+            for x in unresolved
+        )
+    ):
+        raise ValueError("unresolved charge mismatch")
+    # Conservatively count open reservations against the entire ledger's cap.
+    ledger_check(
+        [x for x in ledger if x["id"] not in pending],
+        [r for r in issued if r["id"] not in pending],
+        cap - sum(pending.values()),
+    )
+
+
 def inspect(d, case, arm, seen):
     r = read(d / "result.json")
     n = "orch" if arm in ("prior", "candidate") else arm
@@ -72,7 +119,18 @@ def inspect(d, case, arm, seen):
     raw = calls_in_order(d / "meter/turn-1.jsonl")
     issued = [row for row in raw if "reserved_usd" in row]
     u = tally(d / "meter", 1, MODEL, seen)
-    if u["issues"] or u["versions"] != [MODEL] or not 1 <= len(issued) <= LIMITS[0]:
+    pending = [row for row in issued if pending_request(row)]
+    for row in pending:
+        key = ("local", row["id"])
+        if key in seen:
+            raise ValueError("duplicate disconnected request")
+        seen.add(key)
+    expected_issues = ["missing request identity"] if pending else []
+    if (
+        u["issues"] != expected_issues
+        or u["versions"] != [MODEL]
+        or not 1 <= len(issued) <= LIMITS[0]
+    ):
         raise ValueError("meter issue")
     if [r["index"] for r in issued] != list(range(1, len(issued) + 1)):
         raise ValueError("unexpected requests")
@@ -82,6 +140,7 @@ def inspect(d, case, arm, seen):
         or row.get("disconnected")
         or row.get("rejected")
         for row in issued
+        if not pending_request(row)
     ):
         raise ValueError("invalid request")
     initial, final = [read(d / f"{key}.json") for key in ("initial", "final")]
@@ -125,7 +184,9 @@ def inspect(d, case, arm, seen):
     actions = load(d, n, 1)
     steps = [
         replace(a, start=row["index"], end=row["index"])
-        for _, row, batch in matched(raw, actions)
+        for _, row, batch in matched(
+            [row for row in raw if not pending_request(row)], actions
+        )
         for a in batch
     ]
     check = verification(steps, h, final)
@@ -138,6 +199,8 @@ def inspect(d, case, arm, seen):
         for c in commands
     )
     ob = u["observed"]
+    first = issued[0].get("usage")
+    known = [r for r in issued if not pending_request(r)]
     return {
         "case": case,
         "arm": arm,
@@ -152,17 +215,21 @@ def inspect(d, case, arm, seen):
         "short_circuit": skipped,
         "early_change": changed_by_second(h, final),
         "first_repro": repro(commands, case),
-        "first_batch": len(raw[0]["calls"]),
-        "first_input": issued[0]["usage"]["input_tokens"],
-        "first_cached": issued[0]["usage"]["input_tokens_details"]["cached_tokens"],
-        "first_usd": issued[0]["estimated_usd"],
+        "unsettled": len(pending),
+        "known_usd": sum(row["estimated_usd"] for row in known),
+        "first_batch": len(raw[0]["calls"]) if first else None,
+        "first_input": first["input_tokens"] if first else None,
+        "first_cached": first["input_tokens_details"]["cached_tokens"]
+        if first
+        else None,
+        "first_usd": issued[0].get("estimated_usd"),
         "tools": len(steps),
         "requests": ob["requests"],
-        "denied": ob.get("denied", 0),
+        "denied": sum(row.get("rejected") == "request cap" for row in raw),
         "ms": r["ms"],
-        "input": ob["input"],
-        "output": ob["output"],
-        "cached": ob.get("cached", 0),
+        "input": None if pending else ob["input"],
+        "output": None if pending else ob["output"],
+        "cached": None if pending else ob.get("cached", 0),
         "usd": u["usd"],
     }, issued
 
@@ -177,7 +244,9 @@ def summarize(rows):
                 r["primary"] and r["case"] != "argument" for r in group
             ),
             **{
-                key: sum(r[key] for r in group)
+                key: None
+                if any(r[key] is None for r in group)
+                else sum(r[key] for r in group)
                 for key in (
                     "primary",
                     "behavior",
@@ -192,6 +261,8 @@ def summarize(rows):
                     "first_cached",
                     "first_usd",
                     "requests",
+                    "unsettled",
+                    "known_usd",
                     "denied",
                     "tools",
                     "ms",
@@ -247,9 +318,7 @@ def audit(base, registration, seen):
             trial, issued = inspect(folder / label, case, label.split("-")[1], seen)
             requests.extend(issued)
             rows.append(trial)
-        ledger_check(
-            read_lines(folder / "ledger.jsonl"), requests, plan["cap_per_case"]
-        )
+        reconcile(read_lines(folder / "ledger.jsonl"), requests, plan["cap_per_case"])
     return {
         "plan": plan,
         "registration": registration,

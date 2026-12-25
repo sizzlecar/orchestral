@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 
 from remaining_cases import ALL_CASES
-from short_repair_audit import changed_by_second, paired, repro
+from short_repair_audit import changed_by_second, paired, reconcile, repro
 from short_repair_cases import EXTRA, register
 
 
@@ -55,3 +55,35 @@ class ShortRepairAudit(unittest.TestCase):
         for invalid in (rows[1:], rows + [rows[0]]):
             with self.assertRaises(ValueError):
                 paired(invalid)
+
+    def test_a_lost_response_stays_reserved_across_retry(self):
+        lost = {
+            "id": "one",
+            "reserved_usd": 0.25,
+            "rejected": "RemoteDisconnected",
+            "delivered": False,
+        }
+        retry = {
+            "id": "two",
+            "reserved_usd": 0.25,
+            "estimated_usd": 0.10,
+            "provider_request_id": "receipt",
+        }
+        ledger = [
+            {"id": "one", "phase": "reserve", "usd": 0.25},
+            {"id": "two", "phase": "reserve", "usd": 0.25},
+            {"id": "two", "phase": "settle", "usd": 0.10},
+        ]
+        reconcile(ledger, [lost, retry], 0.5)
+        with self.assertRaises(ValueError):
+            reconcile(ledger, [lost, retry], 0.49)
+        with self.assertRaises(ValueError):
+            reconcile(ledger[1:], [lost, retry], 0.5)
+        with self.assertRaises(ValueError):
+            reconcile(ledger, [dict(lost, estimated_usd=0), retry], 0.5)
+        with self.assertRaises(ValueError):
+            reconcile(
+                ledger + [{"id": "one", "phase": "settle", "usd": 0}],
+                [lost, retry],
+                0.5,
+            )
