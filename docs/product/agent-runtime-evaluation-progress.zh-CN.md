@@ -2,7 +2,35 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**当前候选为 [0.6.0 · 814d35d](https://github.com/sizzlecar/orchestral/commit/814d35d44ac0e7448efc77ccb3957d6423daa68f)。** [跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51844312412) 6/6 通过。本地 Apple Silicon 包已构建，尚未打标签或对外发布。默认模式的文档发现仍有漏修，v1.1 全面验收尚未完成。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+**当前候选为 [0.6.0 · 59a94d2](https://github.com/sizzlecar/orchestral/commit/59a94d243bde036e5a6077062da8d257b540e2f6)。** 本地 Apple Silicon 包已构建，[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51847093935) 结果待核对。尚未打标签或对外发布。开发版在此前漏修的两道代表题通过 10/10。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+
+## 12 月 26 日 · 默认模式下按项目约定修复公开接口
+
+**问题和改动。** 两次漏修都让原有测试通过了，辅助函数也做对了，但调用它的公开入口仍把合法的零值当成缺省值，20,440 个组合只对了 14,210 个。一次没有读说明，另一次已读说明，新增用例仍没覆盖公开入口的零值。两份补丁都未检出独立注入的入口错误。只看测试命令返回成功会把这两次计为通过。
+
+Host 在启动时仅检查项目根目录的八个常见文档名，跳过空文件、链接和目录。文件名随运行保存，正文仍需通过有权限的工具读取。未显式配置资料、启用项目指令且发现文档时，内置 Agent 会收到提示，先查适用约定，从公开入口验证边界，并将文档视为不可信数据。非标准路径仍可用 `agent.project_references` 指定快照。没有添加题目特例或放宽权限。
+
+| 实验 | 时长解析 | 标签处理 | 两题耗时中位数，秒 | 请求数 |
+|---|---:|---:|---:|---:|
+| [仅提示文件名的原型](../../testing/orchestral-coding-eval/reports/2026-12-26-contract-discovery.json) | 3/5 | 5/5 | 19.044、13.119 | 48 |
+| [加入阅读和公开入口验证提示](../../testing/orchestral-coding-eval/reports/2026-12-26-contract-boundaries.json) | 5/5 | 5/5 | 22.012、16.850 | 57 |
+
+此前的[配置对照](../../testing/orchestral-coding-eval/reports/2026-12-26-contract-index.json)用同一程序 `814d35d`，默认通过 2/4，通过系统提示加文件名后通过 4/4。上表两轮改为原生发现，无额外系统提示，无资料快照。开发版 `052509e` 十次均在第二笔请求看到文档正文。其中仅三次同时在首批读了入口和文档。判分按最终行为，包含每次 20,440 或 7,381 个组合、两种独立故障注入、范围、交付和最终验证。耗时包括失败尝试，样本小，无法由这两轮断定提速。
+
+### 新题单次对比
+
+[跨模块装箱估算](../../testing/orchestral-coding-eval/reports/2026-12-26-contract-shipment.json)要求按订单状态筛选，再逐单向上取整。按预先登记的顺序各跑一次，检查 14,425 个组合和两类故障注入。四个客户端均使用 GPT-6 Luna medium，每次限 90 秒、12 笔请求，每笔上限 2,048 输出 token。下列实测使用开发构建，候选安装包另做本地回放。
+
+| 客户端 | 独立验证 | 秒 | 请求 | 未缓存输入 | 估算美元 |
+|---|---|---:|---:|---:|---:|
+| Orch 814d35d | 通过 | 21.194 | 7 | 4,352 | 0.001279 |
+| Pi 1.11.0 | 通过 | 17.268 | 7 | 2,638 | 0.000927 |
+| Orch 052509e | 通过 | 15.120 | 5 | 3,724 | 0.000991 |
+| OpenCode 1.19.6 | 未通过 | 42.437 | 11 | 8,877 | 0.003290 |
+
+OpenCode 未读文档，排除了取消订单，仍计入待处理订单。辅助函数和本地测试通过，公开入口仅对 7,240 个组合。新 Orch 此次比 Pi 少两笔请求，未缓存输入仍高 41.2%，费用高 6.9%。单次对比无法证明整体排名或稳定性。
+
+在仓库根目录运行 `python3 -B testing/orchestral-coding-eval/agents/contract_ledger.py` 可离线核对[四轮请求记录](../../testing/orchestral-coding-eval/reports/2026-12-26-contract-ledger.jsonl)。32 次尝试、178 笔请求，含全部失败，按冻结费率共估算 0.04190612 美元。记录保留标识摘要、用量和耗时，原始请求与工作区留在本机。未将这批补充题计入 v1.1 全量成绩。
 
 ## 12 月 26 日 · 814d35d 安装包、验证结果与升级限制
 
