@@ -39,7 +39,7 @@ const MAX_FILE_SEARCH_LIMIT: usize = 500;
 const MAX_EXTRA_GLOB_ENTRIES: usize = 2048;
 const DEFAULT_TEXT_SEARCH_LIMIT: usize = 50;
 const MAX_TEXT_SEARCH_LIMIT: usize = 200;
-const MAX_CONTEXT_LINES: usize = 3;
+const MAX_CONTEXT_LINES: usize = 8;
 const MAX_TEST_LOCATIONS: usize = 8;
 const MAX_PATTERN_BYTES: usize = 2 * 1024;
 const MAX_SCANNED_ENTRIES: usize = 100_000;
@@ -368,7 +368,10 @@ impl GuardedToolExecutor for GuardedTextSearchExecutor {
             DEFAULT_TEXT_SEARCH_LIMIT,
             MAX_TEXT_SEARCH_LIMIT,
         );
-        let context = usize_argument(&execution, "context", 0, MAX_CONTEXT_LINES);
+        let requested_context = execution.invocation.arguments["context"]
+            .as_u64()
+            .unwrap_or(0);
+        let context = requested_context.min(MAX_CONTEXT_LINES as u64) as usize;
         let limits = match SearchLimits::from_execution(&execution) {
             Ok(limits) => limits,
             Err(outcome) => return outcome,
@@ -394,9 +397,16 @@ impl GuardedToolExecutor for GuardedTextSearchExecutor {
             result = task => result,
         };
         match result {
-            Ok(BlockingSearch::Completed(page)) => ToolOutcome::Completed {
-                output: search_page_output(workspace_selector, root_display, page).into(),
-            },
+            Ok(BlockingSearch::Completed(mut page)) => {
+                // Providers may omit numeric schema bounds. Keep useful hits
+                // and tell the reader when the requested window was capped.
+                if requested_context > MAX_CONTEXT_LINES as u64 && !page.matches.is_empty() {
+                    page.reasons.insert("context_limit");
+                }
+                ToolOutcome::Completed {
+                    output: search_page_output(workspace_selector, root_display, page).into(),
+                }
+            }
             Ok(BlockingSearch::Cancelled) => ToolOutcome::Cancelled,
             Err(error) => failed("text_search_worker_failed", error.to_string(), true),
         }
@@ -442,7 +452,7 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
                         "type": "integer",
                         "minimum": 0,
                         "maximum": MAX_CONTEXT_LINES,
-                        "description": "Context lines before/after each match (default 0)."
+                        "description": format!("Context lines on each side (default 0, max {MAX_CONTEXT_LINES}).")
                     },
                     "limit": {
                         "type": "integer",
@@ -809,7 +819,8 @@ fn scan_text(
         };
         let deadline = started + spec.limits.deadline;
         let mut reader = BoundedSearchReader::new(file, cancellation, deadline, remaining_bytes);
-        let mut sink = TextMatchSink::new(&spec.matcher, selected.file_limit(), display);
+        let mut sink =
+            TextMatchSink::new(&spec.matcher, selected.file_limit(), spec.context, display);
         let mut searcher = SearcherBuilder::new()
             .line_number(true)
             .before_context(spec.context)
@@ -845,11 +856,7 @@ fn scan_text(
             continue;
         }
         page.stats.searched_files = page.stats.searched_files.saturating_add(1);
-        selected.add(
-            index,
-            page.stats.scanned_bytes,
-            sink.into_matches(display, spec.context),
-        );
+        selected.add(index, page.stats.scanned_bytes, sink.into_matches(display));
     }
     selected.finish(&mut page, spec.limits.output_bytes);
     BlockingSearch::Completed(page)
@@ -910,6 +917,7 @@ struct TextMatchSink<'a> {
     language: Option<test_location::Language>,
     matcher: &'a RegexMatcher,
     max_matches: usize,
+    context: usize,
     matches: Vec<RawTextMatch>,
     lines: BTreeMap<usize, String>,
     binary: bool,
@@ -917,11 +925,12 @@ struct TextMatchSink<'a> {
 }
 
 impl<'a> TextMatchSink<'a> {
-    fn new(matcher: &'a RegexMatcher, max_matches: usize, path: &str) -> Self {
+    fn new(matcher: &'a RegexMatcher, max_matches: usize, context: usize, path: &str) -> Self {
         Self {
             language: test_location::Language::for_path(path),
             matcher,
             max_matches,
+            context,
             matches: Vec::new(),
             lines: BTreeMap::new(),
             binary: false,
@@ -929,8 +938,13 @@ impl<'a> TextMatchSink<'a> {
         }
     }
 
-    fn into_matches(self, path: &str, context: usize) -> Vec<Value> {
-        let Self { matches, lines, .. } = self;
+    fn into_matches(self, path: &str) -> Vec<Value> {
+        let Self {
+            matches,
+            lines,
+            context,
+            ..
+        } = self;
         let mut last_declaration = None;
         matches
             .into_iter()
@@ -975,7 +989,19 @@ impl<'a> TextMatchSink<'a> {
             .collect()
     }
 
-    fn remember_line(&mut self, line_number: Option<u64>, bytes: &[u8]) -> io::Result<()> {
+    // The final slot only proves overflow. If it falls inside the previous
+    // hit's window, finish that window without starting another one.
+    fn keep_scanning(&self, line: usize) -> bool {
+        self.matches.len() < self.max_matches
+            || self
+                .matches
+                .iter()
+                .rev()
+                .nth(1)
+                .is_some_and(|hit| line < hit.line_number.saturating_add(self.context))
+    }
+
+    fn remember_line(&mut self, line_number: Option<u64>, bytes: &[u8]) -> io::Result<usize> {
         let Some(line_number) = line_number.and_then(|line| usize::try_from(line).ok()) else {
             return Err(io::Error::other(
                 "ripgrep searcher did not provide a representable line number",
@@ -984,10 +1010,10 @@ impl<'a> TextMatchSink<'a> {
         let bytes = strip_line_terminator(bytes);
         let Ok(line) = std::str::from_utf8(bytes) else {
             self.invalid_utf8 = true;
-            return Ok(());
+            return Ok(line_number);
         };
         self.lines.insert(line_number, line.to_owned());
-        Ok(())
+        Ok(line_number)
     }
 }
 
@@ -999,14 +1025,13 @@ impl Sink for TextMatchSink<'_> {
         _searcher: &Searcher,
         matched: &SinkMatch<'_>,
     ) -> Result<bool, Self::Error> {
-        self.remember_line(matched.line_number(), matched.bytes())?;
+        let line_number = self.remember_line(matched.line_number(), matched.bytes())?;
         if self.invalid_utf8 {
             return Ok(false);
         }
-        let line_number = matched
-            .line_number()
-            .and_then(|line| usize::try_from(line).ok())
-            .ok_or_else(|| io::Error::other("matching line number is unavailable"))?;
+        if self.matches.len() == self.max_matches {
+            return Ok(self.keep_scanning(line_number));
+        }
         let line = self
             .lines
             .get(&line_number)
@@ -1025,7 +1050,7 @@ impl Sink for TextMatchSink<'_> {
                 .language
                 .and_then(|kind| kind.nearby(matched, line_number, line)),
         });
-        Ok(self.matches.len() < self.max_matches)
+        Ok(self.keep_scanning(line_number))
     }
 
     fn context(
@@ -1033,8 +1058,8 @@ impl Sink for TextMatchSink<'_> {
         _searcher: &Searcher,
         context: &SinkContext<'_>,
     ) -> Result<bool, Self::Error> {
-        self.remember_line(context.line_number(), context.bytes())?;
-        Ok(!self.invalid_utf8)
+        let line_number = self.remember_line(context.line_number(), context.bytes())?;
+        Ok(!self.invalid_utf8 && self.keep_scanning(line_number))
     }
 
     fn binary_data(
@@ -1244,6 +1269,18 @@ fn search_page_output<T: serde::Serialize>(
 ) -> Value {
     let complete = page.reasons.is_empty();
     let count = page.matches.len();
+    let mut refinement = String::new();
+    if page.reasons.iter().any(|reason| *reason != "context_limit") {
+        refinement.push_str("Results are incomplete; narrow path/include/pattern and search again before concluding that no other match exists.");
+    }
+    if page.reasons.contains("context_limit") {
+        if !refinement.is_empty() {
+            refinement.push(' ');
+        }
+        refinement.push_str(&format!(
+            "Context capped at {MAX_CONTEXT_LINES} lines per side. Use file_read for a larger range."
+        ));
+    }
     json!({
         "workspace": workspace,
         "root": root,
@@ -1251,11 +1288,7 @@ fn search_page_output<T: serde::Serialize>(
         "count": count,
         "completeness": if complete { "complete" } else { "partial" },
         "partial_reasons": page.reasons,
-        "refinement": if complete {
-            ""
-        } else {
-            "Results are incomplete; narrow path/include/pattern and search again before concluding that no other match exists."
-        },
+        "refinement": refinement,
         "warnings": page.warnings,
         "stats": {
             "scanned_entries": page.stats.scanned_entries,

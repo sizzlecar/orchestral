@@ -1208,6 +1208,83 @@ async fn file_and_text_search_preserve_glob_whitespace() {
 }
 
 #[tokio::test]
+async fn text_search_preserves_requested_context_and_reports_the_cap() {
+    let workspace = temp_workspace("search-context-cap");
+    let lines = (0..21).map(|i| format!("line {i}")).collect::<Vec<_>>();
+    fs::write(workspace.join("example"), lines.join("\n")).unwrap();
+    let policy = bounds(&workspace, 64 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_text_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    for (context, returned) in [(0, 0), (5, 5), (8, 8), (25, 8)] {
+        let result = completed(
+            invoke(
+                &runtime,
+                policy.clone(),
+                &format!("context-{context}"),
+                "orchestral/text_search/v1",
+                json!({"pattern": "^line 10$", "context": context}),
+            )
+            .await,
+        );
+        let hit = &result["matches"][0];
+        assert_eq!(hit["context_before"], json!(&lines[10 - returned..10]));
+        assert_eq!(hit["context_after"], json!(&lines[11..11 + returned]));
+        if context == returned {
+            assert_eq!(result["completeness"], "complete");
+        } else {
+            assert_eq!(result["completeness"], "partial");
+            assert_eq!(result["partial_reasons"], json!(["context_limit"]));
+            assert!(result["refinement"].as_str().unwrap().contains("file_read"));
+        }
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
+async fn text_search_retains_trailing_context_when_another_match_overflows_the_page() {
+    let workspace = temp_workspace("search-context-overflow");
+    fs::write(
+        workspace.join("example"),
+        "hit one\nhit two\n三\nhit four\nlast\n",
+    )
+    .unwrap();
+    let policy = bounds(&workspace, 64 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_text_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    let result = completed(
+        invoke(
+            &runtime,
+            policy,
+            "limited",
+            "orchestral/text_search/v1",
+            json!({"pattern": "hit", "limit": 1, "context": 3}),
+        )
+        .await,
+    );
+    assert_eq!(result["count"], 1);
+    assert_eq!(result["partial_reasons"], json!(["result_limit"]));
+    assert_eq!(
+        result["matches"][0]["context_after"],
+        json!(["hit two", "三", "hit four"])
+    );
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn text_search_supports_regex_literal_filters_context_and_binary_accounting() {
     let workspace = temp_workspace("text-search");
     fs::create_dir_all(workspace.join("src")).unwrap();
