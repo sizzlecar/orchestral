@@ -2,7 +2,38 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**[0.6.0 候选版 91e2a68](https://github.com/sizzlecar/orchestral/commit/91e2a681572a31aa1e3c6ecf018c44f0054b44a5) 已完成 Apple Silicon 打包与定向复测。** [跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51859987708) 进行中。尚未合入主分支、发布或替换服务。本次只复测受影响的场景，不沿用上一版的成绩，也不据此宣布 v1.1 全面达标。
+**[0.6.0 候选版 e8ead27](https://github.com/sizzlecar/orchestral/commit/e8ead27af7b5c3930c186a7a712a8ade0f968639) 已完成 Apple Silicon 打包和定向验证。** [跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51861506868) 尚未结束。主分支、安装程序和线上服务均未替换。新版只取得下述局部证据，未重跑三方全量评测，旧版分数不计入新版验收。
+
+## 12 月 26 日 · 同一构建脚本内修改后重验
+
+**撤回上一候选版的原因。** `--verify 'sh test.sh'` 在一条命令内启动多个 Python 进程。第一次导入读到 7，脚本重新生成等长源码并保留时间戳，独立复查已变成 9，第二次导入却仍读到 7。上一版工具退出 0，用户收到通过答复。仅保留每条命令独立的缓存路径无法解决这个问题。回归测试在修复前实际返回两次 7。新版默认禁止自动写入字节码，保留每条命令独立的缓存路径以隔离显式编译，复测读到 9 并返回失败。
+
+[安装包及逐次结果](../../testing/orchestral-coding-eval/reports/2026-12-26-python-compound.json)采用实际 CLI、固定成功声明和独立解释器复查。每种组合在新目录运行 5 次，轮换新旧版顺序。计数要求进程结果和最终交付均与实际生成内容相符。
+
+| 同一脚本内的变化 | 91e2a68 | e8ead27 |
+|---|---:|---:|
+| 从正确变为错误，必须阻止交付 | 0/5 | 5/5 |
+| 从错误变为正确，必须允许交付 | 0/5 | 5/5 |
+| 内容不变且正确 | 5/5 | 5/5 |
+
+分开执行的四种场景两版均为 20/20。新包另通过混合 Rust 测试结果检查 15 项、上手检查 20 项。上一版真实切换题按固定命令回放 5 次，工具输出与干净解释器一致，生成目录中的两个文件逐字节符合预期。未重新调用真实模型或评价新版本的回答。运行时集成测试 7 项含 3 项真实 Python 测试，另有 1 项配置单测、定向 Clippy、格式检查和 18 项评测侧测试通过。
+
+**效率代价。** 每次启动 CLI 后连续执行 5 条单元测试命令，含本地请求、调度和沙箱，按 5 次启动的累计耗时取中位数。91e2a68 用时 1,505.891 毫秒，e8ead27 用时 1,373.273 毫秒，减少 8.8%。第 5 条命令结束时自动生成的字节码文件所占磁盘块从 8.71 MiB 降到 0。只统计 `.pyc` 文件。更早的 [4c4c519 共享缓存对照](../../testing/orchestral-coding-eval/reports/2026-12-26-python-overhead.json)同类测量为 852.683 毫秒，但可能读到过期代码。保留正确性修复，不宣称达到 10% 效率目标或弥补与 Pi 的整体差距。
+
+**限制与升级。** 显式编译后在同一命令内修改同一模块仍可能读到旧字节码，请另起命令验证。显式覆盖环境配置、忽略环境变量的解释器和批准的宿主机执行不在默认保护范围。命令规划版本从 13 升到 14，先用旧程序及原配置完成未结束的运行。开启和关闭验收各测一次已完成会话与一次中断运行，四次均仅写入一次。中断运行由新包拒绝，恢复原版本后可继续。
+
+在评测分支的 Python 环境中，`prior` 和 `updated` 分别指向前后两版解压的可执行文件，配置文件随包保留。以下命令只调用本地夹具。
+
+```sh
+cd testing/orchestral-coding-eval/agents
+python3 -B cache_delivery.py "$prior" "$updated" cache.json
+python3 -B cache_compound.py "$prior" "$updated" compound.json
+python3 -B cache_rollout_replay.py "$updated" rollout.json
+```
+
+## 12 月 26 日 · 上一候选版 91e2a68
+
+[上一版 CI](https://github.com/sizzlecar/orchestral/actions/runs/51859987708) 有 4 个作业通过。新提交触发后 macOS、Windows 作业取消，不计通过。Linux 的 7 项相关测试中 5 项通过，2 项依配置跳过。
 
 ## 12 月 26 日 · 让 Python 复测读到修改后的代码
 
