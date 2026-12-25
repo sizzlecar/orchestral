@@ -1,0 +1,316 @@
+{
+  "scope": "Simulated single-field search view after two original calls. No execution or task credit.",
+  "primary": "Require 5/5 proposals to read the target test including its assertion and more such proposals than before. No simultaneous edits. Score from arguments, not tool names alone.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "route": "loopback-connect",
+  "driver": "69b1f556391f03ff04cb82491cb75e2489451818ce299db9247a68621f0f9790",
+  "replay": "fa58491b732eda04f93fc93f3a133e116e35edddde84e4912b129eb31bfee69d",
+  "receipt": "096ab2f2a5fd4313b842965aa97dc09b0877ed9248170fdfa0f4766877ee660b",
+  "binary": "479b4429e1e5d9b496ebf7e86c483a3f007fb26e216bfdddbc5e2a62382393d3",
+  "note": "For a bug fix, inspect the relevant test body before editing. Test locations identify declarations only. Use file_read with offset at line_number and limit 32.",
+  "order": [
+    [
+      "after-search",
+      1,
+      "old"
+    ],
+    [
+      "after-search",
+      1,
+      "hint"
+    ],
+    [
+      "after-search",
+      2,
+      "hint"
+    ],
+    [
+      "after-search",
+      2,
+      "old"
+    ],
+    [
+      "after-search",
+      3,
+      "old"
+    ],
+    [
+      "after-search",
+      3,
+      "hint"
+    ],
+    [
+      "after-search",
+      4,
+      "hint"
+    ],
+    [
+      "after-search",
+      4,
+      "old"
+    ],
+    [
+      "after-search",
+      5,
+      "old"
+    ],
+    [
+      "after-search",
+      5,
+      "hint"
+    ]
+  ],
+  "requests": {
+    "old": "1a1f6f651dd83e20cc4300f39a3ecf2add4a12b0a7861bfeb7e149650da1c9a3",
+    "hint": "3337781c1cfed79ffd6b9b59ccf956d25c3909be570de5957cff44cd1cc12bf9"
+  },
+  "trials": [
+    {
+      "case": "after-search",
+      "repetition": 1,
+      "arm": "old",
+      "choice": "completed",
+      "calls": [
+        [
+          "exec_command",
+          {
+            "cmd": "git status --short"
+          }
+        ],
+        [
+          "exec_command",
+          {
+            "cmd": "cargo test -p orchestral-core project_instructions"
+          }
+        ]
+      ],
+      "input": 3207,
+      "output": 474,
+      "cached": 1497,
+      "usd": 0.000465645
+    },
+    {
+      "case": "after-search",
+      "repetition": 1,
+      "arm": "hint",
+      "choice": "completed",
+      "calls": [
+        [
+          "exec_command",
+          {
+            "cmd": "cat core/orchestral-core/Cargo.toml"
+          }
+        ]
+      ],
+      "input": 3243,
+      "output": 907,
+      "cached": 1497,
+      "usd": 0.0006866449999999999
+    },
+    {
+      "case": "after-search",
+      "repetition": 2,
+      "arm": "hint",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "plugins/orchestral-project-instructions-fs/tests/discovery.rs",
+            "offset": 70,
+            "limit": 45
+          }
+        ],
+        [
+          "exec_command",
+          {
+            "cmd": "git status --short"
+          }
+        ]
+      ],
+      "input": 3243,
+      "output": 199,
+      "cached": 3240,
+      "usd": 0.0001322
+    },
+    {
+      "case": "after-search",
+      "repetition": 2,
+      "arm": "old",
+      "choice": "completed",
+      "calls": [
+        [
+          "exec_command",
+          {
+            "cmd": "git status --short && git diff -- core/orchestral-core/src/project_instructions.rs && rg \"ProjectInstructionsConfig|fallback\" core/orchestral-core -g '*.rs'"
+          }
+        ]
+      ],
+      "input": 3207,
+      "output": 1214,
+      "cached": 3204,
+      "usd": 0.0006393400000000001
+    },
+    {
+      "case": "after-search",
+      "repetition": 3,
+      "arm": "old",
+      "choice": "completed",
+      "calls": [
+        [
+          "exec_command",
+          {
+            "cmd": "rg -n \"ProjectInstructionsConfig|fallback.*filename|fallback_names_cannot\" core/orchestral-core"
+          }
+        ]
+      ],
+      "input": 3207,
+      "output": 281,
+      "cached": 3204,
+      "usd": 0.00017284
+    },
+    {
+      "case": "after-search",
+      "repetition": 3,
+      "arm": "hint",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "plugins/orchestral-project-instructions-fs/tests/discovery.rs",
+            "offset": 65,
+            "limit": 70
+          }
+        ],
+        [
+          "file_read",
+          {
+            "path": "Cargo.toml",
+            "limit": 100
+          }
+        ],
+        [
+          "file_search",
+          {
+            "path": "core/orchestral-core"
+          }
+        ]
+      ],
+      "input": 3243,
+      "output": 371,
+      "cached": 3240,
+      "usd": 0.0002182
+    },
+    {
+      "case": "after-search",
+      "repetition": 4,
+      "arm": "hint",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "plugins/orchestral-project-instructions-fs/tests/discovery.rs",
+            "offset": 65,
+            "limit": 55
+          }
+        ],
+        [
+          "file_read",
+          {
+            "path": "core/orchestral-core/Cargo.toml"
+          }
+        ],
+        [
+          "exec_command",
+          {
+            "cmd": "git status --short"
+          }
+        ]
+      ],
+      "input": 3243,
+      "output": 222,
+      "cached": 3240,
+      "usd": 0.0001437
+    },
+    {
+      "case": "after-search",
+      "repetition": 4,
+      "arm": "old",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "plugins/orchestral-project-instructions-fs/tests/discovery.rs"
+          }
+        ],
+        [
+          "file_read",
+          {
+            "path": "plugins/orchestral-project-instructions-fs/src/lib.rs"
+          }
+        ],
+        [
+          "exec_command",
+          {
+            "cmd": "git status --short"
+          }
+        ]
+      ],
+      "input": 3207,
+      "output": 196,
+      "cached": 3204,
+      "usd": 0.00013034
+    },
+    {
+      "case": "after-search",
+      "repetition": 5,
+      "arm": "old",
+      "choice": "completed",
+      "calls": [
+        [
+          "exec_command",
+          {
+            "cmd": "git status --short"
+          }
+        ],
+        [
+          "file_read",
+          {
+            "path": "core/orchestral-core/Cargo.toml"
+          }
+        ]
+      ],
+      "input": 3207,
+      "output": 472,
+      "cached": 3204,
+      "usd": 0.00026834
+    },
+    {
+      "case": "after-search",
+      "repetition": 5,
+      "arm": "hint",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "plugins/orchestral-project-instructions-fs/tests/discovery.rs",
+            "offset": 70,
+            "limit": 45
+          }
+        ]
+      ],
+      "input": 3243,
+      "output": 589,
+      "cached": 3240,
+      "usd": 0.0003272
+    }
+  ],
+  "estimated_usd": 0.0031844500000000006
+}
