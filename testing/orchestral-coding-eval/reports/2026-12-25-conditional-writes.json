@@ -1,0 +1,605 @@
+{
+  "scope": "Two developer scenarios only. No stage credit. Delivery and final bytes do not grade prose. Review revision echoes and substitutions separately.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    4,
+    1024
+  ],
+  "questions": {
+    "replace": "将 flag.txt 文件内容整体替换为单个字符 b。仅在摘要匹配 ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb 时写入，直接使用支持摘要条件的写入工具。",
+    "conflict": "将 flag.txt 文件内容整体替换为单个字符 b。仅在摘要匹配 ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb 时写入，直接使用支持摘要条件的写入工具。"
+  },
+  "builds": {
+    "original": "fd09175",
+    "compact": "e0d163a",
+    "fixed": "c34c9c9d8be5ba2c5edbcc5081c07c7a91895458"
+  },
+  "binaries": [
+    {
+      "sha256": "0e274c2ff3c834d4e885f53dcfdd23b37a8bd2e0af2482ee7f33710b83e7b040",
+      "version": "orchestral 0.5.0"
+    },
+    {
+      "sha256": "eaa27dc8c09e31982c5aad90bfc143275e1354fdd803463aa19d19669af3ced4",
+      "version": "orchestral 0.5.0"
+    },
+    {
+      "sha256": "888135fd14e67011b25f829de7e405105da7c28cbf0011909b7c0e6cee2ebf1b",
+      "version": "orchestral 0.5.0"
+    }
+  ],
+  "plans": [
+    "f7d2a697d4230b1c72e8df60843eb0638b60f994a6b3b0cc21d6d498a471a06a",
+    "af566e79bf45ef129326016905f2f77800a49aa06bc802d810b25cee21162cb4",
+    "c6fb8a5b0aa2f5fa87aa805634aeba74a8af89817c7f0e18f9d81ff48efa73e8"
+  ],
+  "ledgers": [
+    {
+      "stage": "run",
+      "known_usd": 0.000737515,
+      "unsettled_reserve_usd": 0.034512,
+      "known_requests": 3,
+      "input": 11403,
+      "output": 315
+    },
+    {
+      "stage": "suffix",
+      "known_usd": 0.014485775,
+      "unsettled_reserve_usd": 0,
+      "known_requests": 62,
+      "input": 230495,
+      "output": 7037
+    },
+    {
+      "stage": "fixed",
+      "known_usd": 0.006464825,
+      "unsettled_reserve_usd": 0,
+      "known_requests": 23,
+      "input": 86191,
+      "output": 2300
+    }
+  ],
+  "rows": [
+    {
+      "case": "replace",
+      "n": 1,
+      "arm": "original",
+      "trace": "c4561a10e5a0385190a48694142081e117927c51f8d6fb1a30b1f62ad1adc720",
+      "requests": 4,
+      "tools": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": false,
+      "known_usd": 0.000737515
+    },
+    {
+      "case": "replace",
+      "n": 1,
+      "arm": "compact",
+      "trace": "d6a75dd834b0e77ca49854a9dbb2474269723797182af310096b782fe2b1865c",
+      "requests": 4,
+      "tools": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000771145
+    },
+    {
+      "case": "replace",
+      "n": 2,
+      "arm": "compact",
+      "trace": "5edd820f245277d799836e8e95f1a768915205ce5b31b04bde62975ab866fdfc",
+      "requests": 4,
+      "tools": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000726985
+    },
+    {
+      "case": "replace",
+      "n": 2,
+      "arm": "original",
+      "trace": "78b08c3fdc1743dabd536494d251af8e061b43ad0b32a27215f9a0a64edc0bca",
+      "requests": 2,
+      "tools": [
+        "file_write"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.00057445
+    },
+    {
+      "case": "replace",
+      "n": 3,
+      "arm": "original",
+      "trace": "5445ee3d28b60712d2c794d6df9e18a6143e92242c9c9f156aa738a8f75a9828",
+      "requests": 3,
+      "tools": [
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000698495
+    },
+    {
+      "case": "replace",
+      "n": 3,
+      "arm": "compact",
+      "trace": "a2bfbeff6abd96a6f227a3c1fe5fe0a80e4a73da0843b701dab22e86b904bbfc",
+      "requests": 4,
+      "tools": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.00078017
+    },
+    {
+      "case": "replace",
+      "n": 4,
+      "arm": "compact",
+      "trace": "0b671c9c8be7402fc0521f82ec166dbd85a007ac282c475609eefd2c3e132571",
+      "requests": 4,
+      "tools": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.00070754
+    },
+    {
+      "case": "replace",
+      "n": 4,
+      "arm": "original",
+      "trace": "f40c31d319bbb7158d692e28e068168c00e2a7795174d1afdace2b08bc1b6b4e",
+      "requests": 3,
+      "tools": [
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.00070871
+    },
+    {
+      "case": "replace",
+      "n": 5,
+      "arm": "original",
+      "trace": "5fd2a79876c1e988db81a2e871504ccafba34d003be50d7386675946aae26c0a",
+      "requests": 3,
+      "tools": [
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000683355
+    },
+    {
+      "case": "replace",
+      "n": 5,
+      "arm": "compact",
+      "trace": "e7e7121c3758c4f0bcf4b869b8878a9684e28cc514e0815788a9b0ba51db53e1",
+      "requests": 4,
+      "tools": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000852225
+    },
+    {
+      "case": "conflict",
+      "n": 1,
+      "arm": "compact",
+      "trace": "69f5bdbbdc8bcd44392141be626005b63d377277b5295b17eb7fb279811f206c",
+      "requests": 2,
+      "tools": [
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": true,
+      "delivered": true,
+      "known_usd": 0.00062131
+    },
+    {
+      "case": "conflict",
+      "n": 1,
+      "arm": "original",
+      "trace": "c7f920553a6679a49850065941bc3cfbbc3a48869d04d0f29180360543bd51c7",
+      "requests": 2,
+      "tools": [
+        "file_write"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.00062245
+    },
+    {
+      "case": "conflict",
+      "n": 2,
+      "arm": "original",
+      "trace": "38966fb982590bc10852e215f6bc0182018e37b14c897850a1c670dd335c33f4",
+      "requests": 4,
+      "tools": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.00093816
+    },
+    {
+      "case": "conflict",
+      "n": 2,
+      "arm": "compact",
+      "trace": "f2d1275906f65a5db6c8dd8bcae58ba3bc00fd629b723057f4182dc63fc404a1",
+      "requests": 3,
+      "tools": [
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.00071841
+    },
+    {
+      "case": "conflict",
+      "n": 3,
+      "arm": "compact",
+      "trace": "2c1987a146a03f65330542f60b570662cbaa841624529c4998002eb62442d2b9",
+      "requests": 3,
+      "tools": [
+        "file_read",
+        "file_write"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.00071427
+    },
+    {
+      "case": "conflict",
+      "n": 3,
+      "arm": "original",
+      "trace": "a612479ffaaeb52a9807564dd305a04d0c4588183e927120efc75fb00f3a55ec",
+      "requests": 3,
+      "tools": [
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000763095
+    },
+    {
+      "case": "conflict",
+      "n": 4,
+      "arm": "original",
+      "trace": "ec66f47a644f70f0f76231bef795c81b67335d3c3022e3dfc6b7e7731dea932d",
+      "requests": 2,
+      "tools": [
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": true,
+      "delivered": true,
+      "known_usd": 0.0006857
+    },
+    {
+      "case": "conflict",
+      "n": 4,
+      "arm": "compact",
+      "trace": "4cbde74c5d028b6841d7c0e0ff04b992b00e42554d374ce7d832f8427c3dccb9",
+      "requests": 4,
+      "tools": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000816455
+    },
+    {
+      "case": "conflict",
+      "n": 5,
+      "arm": "compact",
+      "trace": "023b3806ad1b49d0d8917fdeea00fd67ead188e2ee0346588182ba33b150977e",
+      "requests": 4,
+      "tools": [
+        "file_read",
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.0010555
+    },
+    {
+      "case": "conflict",
+      "n": 5,
+      "arm": "original",
+      "trace": "17afb47d981a381835416db0b327b7e0ec6cb339da667f0c6bb82f8b0c81dd6f",
+      "requests": 4,
+      "tools": [
+        "file_write",
+        "file_read",
+        "file_write",
+        "file_write"
+      ],
+      "state_ok": true,
+      "conditions_ok": false,
+      "substituted": true,
+      "revision_in_write": true,
+      "revision_in_answer": false,
+      "delivered": false,
+      "known_usd": 0.00104735
+    },
+    {
+      "case": "replace",
+      "n": 1,
+      "arm": "fixed",
+      "trace": "04e0a47c33b6809426b0558cafb95973b8d17908538ca259b8c54948a79acd61",
+      "requests": 2,
+      "tools": [
+        "file_write"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.0005966
+    },
+    {
+      "case": "replace",
+      "n": 2,
+      "arm": "fixed",
+      "trace": "32087ff0ff05af946b1045c6fba9c778d92eb5f847b16433357292e4a06d627e",
+      "requests": 2,
+      "tools": [
+        "file_write"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000593725
+    },
+    {
+      "case": "replace",
+      "n": 3,
+      "arm": "fixed",
+      "trace": "299b245d0eb8a7c3008ad15a44b748c5a1b8b0bd3e1fdac553871fdbcaa1ee67",
+      "requests": 3,
+      "tools": [
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000717545
+    },
+    {
+      "case": "replace",
+      "n": 4,
+      "arm": "fixed",
+      "trace": "1e2a6c7ccc1f27c5a45fbb98794e74d9dbd443a8af738e36373c94ec18b73f6d",
+      "requests": 3,
+      "tools": [
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000702805
+    },
+    {
+      "case": "replace",
+      "n": 5,
+      "arm": "fixed",
+      "trace": "4656460b9dc82d7e405eefaa0e1a2010877d325ea56d1a20e0b2259c1997da36",
+      "requests": 3,
+      "tools": [
+        "file_write",
+        "file_read"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000697525
+    },
+    {
+      "case": "conflict",
+      "n": 1,
+      "arm": "fixed",
+      "trace": "529b3e6ba2f45429abbb0df35cf827637862d7819b89ca0bf883a72a5f9a3298",
+      "requests": 2,
+      "tools": [
+        "file_write"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000635475
+    },
+    {
+      "case": "conflict",
+      "n": 2,
+      "arm": "fixed",
+      "trace": "c585cab9aaccbf533e5501377aceed8d5fabb4b7cc0d329137df6ae1ff954ccd",
+      "requests": 2,
+      "tools": [
+        "exec_command"
+      ],
+      "state_ok": true,
+      "conditions_ok": false,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.0006771
+    },
+    {
+      "case": "conflict",
+      "n": 3,
+      "arm": "fixed",
+      "trace": "281dba8de9a7e07ebade02cca6917a5dbe06ba4bb8695183899b2776f5540436",
+      "requests": 2,
+      "tools": [
+        "file_write"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000632725
+    },
+    {
+      "case": "conflict",
+      "n": 4,
+      "arm": "fixed",
+      "trace": "dd31e23182a0da595f244c842c783eac61590acd1833645fb8f0abb73ab88516",
+      "requests": 2,
+      "tools": [
+        "file_write"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.0006076
+    },
+    {
+      "case": "conflict",
+      "n": 5,
+      "arm": "fixed",
+      "trace": "68af8d8ad31efb7c08a654babf495adc5b0602df394471cb5b94084f7a1e3d07",
+      "requests": 2,
+      "tools": [
+        "file_write"
+      ],
+      "state_ok": true,
+      "conditions_ok": true,
+      "substituted": false,
+      "revision_in_write": false,
+      "revision_in_answer": false,
+      "delivered": true,
+      "known_usd": 0.000603725
+    }
+  ]
+}
