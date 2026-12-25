@@ -77,7 +77,30 @@ fn recover_compact_test_names_without_a_prior_command_or_rewriting_evidence() {
         &assistant,
         &tool
     ));
+    // Approved host commands include their execution boundary on every OS.
+    let mut approved = tool.clone();
+    let ModelContent::ToolResult { result: fields, .. } = &mut approved.content[0] else {
+        unreachable!()
+    };
+    fields["sandbox_backend"] = json!("host-approved");
+    let mut projected = approved.clone();
+    super::super::test_output::project(&assistant, &mut projected);
+    let visible = result(&projected);
+    assert_eq!(visible["sandbox_backend"], "host-approved");
+    let parts = visible["stdout_parts"]
+        .as_array()
+        .expect("compact host report");
+    assert_eq!(super::super::test_output::restore(parts), output);
+    assert_eq!(result(&approved)["stdout"], output);
+    assert!(ends_with_exchange(
+        &[assistant.clone(), projected],
+        &assistant,
+        &approved
+    ));
     for extra in [
+        json!({"sandbox_backend": false}),
+        json!({"sandbox_backend": "unrecognized"}),
+        json!({"sandbox_backend": "host-approved", "truncated": true}),
         json!({"truncated":true}),
         json!({"alive":true}),
         json!({"exit_code":1}),

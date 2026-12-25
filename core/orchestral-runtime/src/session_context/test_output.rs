@@ -15,7 +15,11 @@ pub(super) fn project(assistant: &ModelMessage, tool: &mut ModelMessage) {
         };
         // Only the inline, complete foreground shape. Preserve errors, extra
         // notices, partial streams, archived outputs and unknown schemas.
-        if result.as_object().is_none_or(|fields| fields.len() != 3)
+        // Approved commands retain the execution boundary in the model view.
+        let expected_fields = 3 + usize::from(result["sandbox_backend"] == "host-approved");
+        if result
+            .as_object()
+            .is_none_or(|fields| fields.len() != expected_fields)
             || result["exit_code"] != 0
             || !result["stderr"].is_string()
             || !assistant.content.iter().any(|c| {
