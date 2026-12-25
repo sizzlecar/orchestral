@@ -1,7 +1,7 @@
 //! Share process status checks between delivery verification and crash recovery.
 //! Model-visible previews and stdout are never evidence of process state.
 use super::*;
-use crate::tool_runtime::ProcessObservation;
+use crate::tool_runtime::{ProcessObservation, VerificationCapture};
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum ProcessStatus {
@@ -14,9 +14,29 @@ impl ProcessStatus {
         runtime: &dyn AgentToolRuntime,
         output: &ToolOutput,
     ) -> Option<Self> {
+        Self::observe(runtime, output, None).await
+    }
+
+    pub(super) async fn observe(
+        runtime: &dyn AgentToolRuntime,
+        output: &ToolOutput,
+        capture: Option<&mut VerificationCapture>,
+    ) -> Option<Self> {
         let result = match output {
-            ToolOutput::Inline(value) => ProcessObservation::deserialize(value).ok()?,
-            ToolOutput::Artifact(artifact) => runtime.inspect_process_artifact(artifact).await?,
+            ToolOutput::Inline(value) => {
+                if let Some(capture) = capture {
+                    capture.observe(value);
+                }
+                ProcessObservation::deserialize(value).ok()?
+            }
+            ToolOutput::Artifact(artifact) => match capture {
+                Some(capture) => {
+                    runtime
+                        .inspect_verification_artifact(artifact, capture)
+                        .await?
+                }
+                None => runtime.inspect_process_artifact(artifact).await?,
+            },
             _ => return None,
         };
         match (result.alive, result.exit_code, result.session_id) {

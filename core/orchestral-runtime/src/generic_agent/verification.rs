@@ -2,6 +2,7 @@
 //! can satisfy it. Never dispatch a command or parse model-visible output here.
 use super::process_status::ProcessStatus;
 use super::*;
+use crate::tool_runtime::VerificationCapture;
 use crate::tools::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
 use orchestral_core::tool_effect::{ToolEffectKey, ToolEffectPhase};
 use orchestral_core::tool_protocol::EffectScope;
@@ -49,7 +50,7 @@ impl CommandVerification {
         format!(
             "Host verification required for this Run. After your last change or other command, \
              run exec_command non-interactively with these exact arguments: {args}. \
-             Wait for exit code 0. If still running, poll its session with write_stdin and empty chars. \
+             Wait for exit code 0. Empty test suites alone do not verify a change. If still running, poll its session with write_stdin and empty chars. \
              Investigate failures, fix and rerun within budget. If blocked, explain the blocker. \
              All Host permissions and approvals still apply."
         )
@@ -74,6 +75,7 @@ enum Evidence {
     Pending(u64),
     Passed,
     Failed(i64),
+    EmptyTests,
     Stale,
     Unavailable,
 }
@@ -91,6 +93,9 @@ impl Evidence {
             Self::Missing => {
                 "verification_missing: run the exact verification command in the primary workspace in the foreground without a session"
                     .into()
+            }
+            Self::EmptyTests => {
+                "verification_empty: command exited 0 but test reports show zero tests run. Check the test filter and target".into()
             }
             Self::Failed(code) => {
                 format!("verification_failed: verification command exited with code {code}")
@@ -125,6 +130,7 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
     // Session exchanges give dispatch order across batches and recovery. Each
     // exchange already validates the pairing of call IDs and tool results.
     let mut evidence = Evidence::Missing;
+    let mut capture = VerificationCapture::default();
     let mut seen = BTreeSet::new();
     let mut live = BTreeSet::new();
     for record in records.iter().filter(|r| r.run_id == spec.run_id) {
@@ -216,7 +222,16 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
                 }
                 continue;
             };
-            let observed = match ProcessStatus::inspect(tools.runtime.as_ref(), &output).await {
+            if verification && !poll {
+                capture = VerificationCapture::default();
+            }
+            let observed = match ProcessStatus::observe(
+                tools.runtime.as_ref(),
+                &output,
+                verification.then_some(&mut capture),
+            )
+            .await
+            {
                 Some(ProcessStatus::Running(session)) => {
                     if poll && arguments["session_id"] != session {
                         return Evidence::Unavailable.issue();
@@ -230,10 +245,10 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
                             live.remove(&session);
                         }
                     }
-                    if code == 0 {
-                        Evidence::Passed
-                    } else {
-                        Evidence::Failed(code)
+                    match code {
+                        0 if verification && capture.empty_tests() => Evidence::EmptyTests,
+                        0 => Evidence::Passed,
+                        code => Evidence::Failed(code),
                     }
                 }
                 None => return Evidence::Unavailable.issue(),

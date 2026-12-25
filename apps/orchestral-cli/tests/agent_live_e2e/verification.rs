@@ -425,3 +425,106 @@ fn verification_identifies_an_outstanding_session_despite_a_passing_check() {
     );
     assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
 }
+
+#[test]
+fn verification_withholds_delivery_for_complete_empty_test_reports() {
+    let _guard = local_e2e_guard();
+    for spill in [false, true] {
+        let ws = TestWorkspace::new("verification-empty");
+        ws.rewrite_config(|config| {
+            config["tools"]["max_inline_output_bytes"] = serde_yaml::to_value(2048).unwrap();
+        });
+        let empty = "\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s\n\n";
+        fs::write(ws.path("output"), empty.repeat(if spill { 32 } else { 1 })).unwrap();
+        let check = "cat output";
+        let output = verify(
+            &ws,
+            check,
+            vec![tool("check", "exec_command", json!({"cmd":check}))],
+        );
+        assert_incomplete(&output, "verification_empty");
+        assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
+        assert_eq!(run_payload_count(&ws, "run_incomplete"), 1);
+        assert_eq!(
+            session_records(&ws)
+                .iter()
+                .any(|r| r.to_string().contains("application/json")),
+            spill
+        );
+    }
+}
+
+#[test]
+fn verification_preserves_a_real_test_before_an_empty_terminal_poll() {
+    let _guard = local_e2e_guard();
+    for prior in [false, true] {
+        let ws = TestWorkspace::new("verification-split-suites");
+        let release = ws.path("release");
+        let prefix = if prior {
+            "running 1 test\ntest named ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n"
+        } else {
+            "running 0 te"
+        };
+        fs::write(ws.path("prefix"), prefix).unwrap();
+        fs::write(ws.path("tail"), format!("{}sts\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s\n\n", if prior {"running 0 te"} else {""})).unwrap();
+        let check = "cat prefix; while [ ! -f release ]; do sleep 0.05; done; cat tail";
+        let output = verify(
+            &ws,
+            check,
+            vec![
+                tool(
+                    "check",
+                    "exec_command",
+                    json!({"cmd":check,"wait_mode":"output","yield_time_ms":5000}),
+                ),
+                Box::new(move |request| {
+                    fs::write(&release, "").unwrap();
+                    let results = model_tool_result_envelopes(&request.body);
+                    let id = results[0]["result"]["session_id"].as_u64().unwrap();
+                    openai_tool_response(
+                        "poll",
+                        "write_stdin",
+                        json!({"session_id":id,"chars":"","wait_mode":"completion","yield_time_ms":5000}),
+                    )
+                }),
+            ],
+        );
+        if prior {
+            assert!(output.status.success(), "{}", output.stderr_text());
+        } else {
+            assert_incomplete(&output, "verification_empty");
+        }
+    }
+}
+
+#[test]
+fn verification_uses_only_the_latest_test_run_in_either_order() {
+    let _guard = local_e2e_guard();
+    let empty = "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s\n";
+    let passed = "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
+    for (first, latest) in [(empty, passed), (passed, empty)] {
+        let ws = TestWorkspace::new("verify-recheck");
+        fs::write(ws.path("report"), first).unwrap();
+        let check = "cat report";
+        let result = verify(
+            &ws,
+            check,
+            vec![
+                tool("check", "exec_command", json!({"cmd":check})),
+                tool("read", "file_read", json!({"path":"report"})),
+                tool(
+                    "change",
+                    "file_edit",
+                    json!({"path":"report","old_text":first,"new_text":latest}),
+                ),
+                tool("recheck", "exec_command", json!({"cmd":check})),
+            ],
+        );
+        assert_eq!(fs::read_to_string(ws.path("report")).unwrap(), latest);
+        if latest == empty {
+            assert_incomplete(&result, "verification_empty");
+        } else {
+            assert!(result.status.success(), "{}", result.stderr_text());
+        }
+    }
+}
