@@ -1117,6 +1117,7 @@ async fn reconcile_active(
         terminal |= project_durable(state, &record);
     }
     if terminal {
+        refresh_final_context(run, state).await;
         return Ok(true);
     }
 
@@ -1135,6 +1136,7 @@ async fn reconcile_active(
             return Ok(true);
         }
         AgentRunState::Terminal { terminal } => {
+            refresh_final_context(run, state).await;
             project_terminal_view(
                 state,
                 terminal,
@@ -1418,12 +1420,27 @@ fn project_terminal_view(
     };
 }
 
+// Reconciliation can see delivery before the observer forwards the final
+// usage. Reconcile that observation before dropping the Run and its receiver.
+async fn refresh_final_context(run: &ActiveRun, state: &mut UiState) {
+    if let Some(context) = run.handle.latest_context_usage().await {
+        project_context(state, context);
+    }
+}
+
+fn project_context(
+    state: &mut UiState,
+    context: orchestral_core::agent_protocol::wire::ContextUsageReport,
+) {
+    state.context_input_tokens = Some((context.input_tokens, context.input_tokens_estimated));
+    state.context_budget = context.max_context_tokens;
+}
+
 fn project_telemetry(run: &mut ActiveRun, state: &mut UiState, telemetry: AgentTelemetryEnvelope) {
     if let Some(context) = orchestral_core::agent_protocol::wire::ContextUsageReport::from_telemetry(
         &telemetry.payload,
     ) {
-        state.context_input_tokens = Some((context.input_tokens, context.input_tokens_estimated));
-        state.context_budget = context.max_context_tokens;
+        project_context(state, context);
         state.working_detail = None;
         return;
     }
