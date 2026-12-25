@@ -1,0 +1,252 @@
+{
+  "package": {
+    "revision": "02ef72419130c954a3b5ae278b8f25a4db7a6d19",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "878948678567b86e17415d46614c24b67edee18d447efea091403bce2ff8f89d",
+    "executable_sha256": "f5afc0c2e9347d04334b6dac46436afef69496e02da0e1e15ad2f4512826ced8",
+    "embedded_files": 17,
+    "documents": 6
+  },
+  "source": "9720e47556bd377439cbbf48e3aa9c88d3d797f439107edde3a938395112768f",
+  "manifest": "d922c8b0b658aac8a94a4c4d09c6cf952710fadd82906d8b6fac36e7326a8840",
+  "checks": {
+    "archive_continuity.py": "f0cb320d039d5c53d1c54733fbd4b72ad5407648ba541b58d4133843c702d252",
+    "candidate_diagnostics.cjs": "43c951e2506ceed12daa78c60688b235f234df9096d2a8cd272f20b49eed832a",
+    "onboarding_smoke.cjs": "a259480bc166c8a72e5060f2c6bf9210a0d76239ba6a1567abe1a40ca221626c",
+    "project_refs.py": "b3e3af8ea2aa4eef96e4f9a025c35a7c0d10191b8b248d604d73749c6bbc6b94"
+  },
+  "local": {
+    "rc-cli": 7,
+    "rc-discovery": 8,
+    "rc-runtime": 33
+  },
+  "fixture_requests": {
+    "sha256": "f5afc0c2e9347d04334b6dac46436afef69496e02da0e1e15ad2f4512826ced8",
+    "local_requests": 5,
+    "clean_start": true,
+    "one_snapshot": true,
+    "refreshed": true,
+    "removed": true,
+    "invalid_paths_and_size_rejected": 4
+  },
+  "diagnostics": {
+    "candidate": "f5afc0c2e9347d04334b6dac46436afef69496e02da0e1e15ad2f4512826ced8",
+    "session_ids": 2,
+    "observed_exit": 1,
+    "recovered_failures": 2,
+    "success_control": 1,
+    "intact_archives": 3,
+    "preserved_prefixes": null
+  },
+  "onboarding": 20,
+  "continuity": {
+    "scope": "Offline supplemental C10. Fixed replies with unknown, limited and sufficient summary capacity. No peer or live-model credit.",
+    "binary": "f5afc0c2e9347d04334b6dac46436afef69496e02da0e1e15ad2f4512826ced8",
+    "config": "7ca00cd1bb49784486284b958d70bed70cd514f9f39f523cd8e9abc63d1218fc",
+    "driver": "f0cb320d039d5c53d1c54733fbd4b72ad5407648ba541b58d4133843c702d252",
+    "rows": [
+      {
+        "repetition": 1,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 1,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 1,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      }
+    ]
+  },
+  "ci": "https://github.com/sizzlecar/orchestral/actions/runs/51841149441",
+  "scope": "Apple Silicon candidate. Local fixed responses only. No ranking or paid model credit."
+}
