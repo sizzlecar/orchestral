@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Instant;
 
-use anyhow::{Context, Result};
+use anyhow::{ensure, Context, Result};
 use serde_json::json;
 
 use crate::process::Budget;
@@ -29,6 +29,43 @@ pub(super) struct Campaign<'a> {
     pub started: Instant,
     pub verification: Budget,
     pub repetitions: u32,
+}
+
+pub(super) fn check_prefixes(
+    options: &Options,
+    tasks: usize,
+    clients: usize,
+    repetitions: u32,
+) -> Result<()> {
+    let prefixes = &options.completed_prefixes;
+    if !prefixes.is_empty() {
+        let total = clients
+            .checked_mul(repetitions as usize)
+            .context("rotation size overflow")?;
+        ensure!(
+            options.metered_stage_seconds.is_some()
+                && prefixes.len() == tasks
+                && prefixes.iter().all(|n| *n <= total)
+                && prefixes.iter().any(|n| *n > 0)
+                && prefixes.iter().any(|n| *n < total),
+            "expected one bounded completed prefix per task and a nonempty metered supplement"
+        );
+    }
+    Ok(())
+}
+
+fn remaining_clients(
+    clients: usize,
+    task: usize,
+    repetition: u32,
+    prefix: usize,
+) -> impl Iterator<Item = (usize, usize)> {
+    // Rotate using the original repetition and retain the original position
+    // for the admission check even when resuming within a client group.
+    let completed = prefix.saturating_sub((repetition as usize - 1) * clients);
+    client_order(clients, task, repetition)
+        .enumerate()
+        .skip(completed)
 }
 
 impl Campaign<'_> {
@@ -107,9 +144,15 @@ impl Campaign<'_> {
                     continue;
                 }
             }
+            let prefix = self
+                .options
+                .completed_prefixes
+                .get(task_index)
+                .copied()
+                .unwrap_or(0);
             for repetition in 1..=self.repetitions {
                 for (position, index) in
-                    client_order(self.agents.len(), task_index, repetition).enumerate()
+                    remaining_clients(self.agents.len(), task_index, repetition, prefix)
                 {
                     // Only admission and checkpointing are serialized. In-flight
                     // attempts finish normally after a stop and keep all charges.
@@ -200,5 +243,34 @@ impl Campaign<'_> {
         eprintln!("{} attempt {}: {}", task.id, repetition, attempt.status);
         write_json(&directory.join("result.json"), &attempt)?;
         Ok(attempt)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_supplement_is_the_exact_suffix_of_the_original_rotation() {
+        for clients in 1..=4 {
+            for task in 0..5 {
+                let original = (1..=5)
+                    .flat_map(|r| {
+                        client_order(clients, task, r)
+                            .enumerate()
+                            .map(move |(position, index)| (r, position, index))
+                    })
+                    .collect::<Vec<_>>();
+                for prefix in 0..=original.len() {
+                    let remaining = (1..=5)
+                        .flat_map(|r| {
+                            remaining_clients(clients, task, r, prefix)
+                                .map(move |(position, index)| (r, position, index))
+                        })
+                        .collect::<Vec<_>>();
+                    assert_eq!(remaining, original[prefix..]);
+                }
+            }
+        }
     }
 }

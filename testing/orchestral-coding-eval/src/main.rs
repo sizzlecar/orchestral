@@ -73,6 +73,10 @@ struct Options {
     /// Run independent tasks in isolated workspaces. One task's clients always run serially.
     #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u8).range(1..=4))]
     task_workers: u8,
+    /// For a metered supplement only, omit this many already recorded positions
+    /// per task in catalog order. Omitted positions never earn credit here.
+    #[arg(long, value_delimiter = ',')]
+    completed_prefixes: Vec<usize>,
     /// Require native meter receipts and stop admitting paid work at this wall budget.
     #[arg(long, value_parser = clap::value_parser!(u64).range(1..))]
     metered_stage_seconds: Option<u64>,
@@ -184,6 +188,7 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
     );
     let requests = shared_request_limit(agents, options.metered_stage_seconds.is_some())?;
     let tasks = suite.select(&options.task)?;
+    campaign::check_prefixes(&options, tasks.len(), agents.len(), repetitions)?;
     let workers = usize::from(options.task_workers);
     ensure!(workers <= tasks.len(), "more workers than selected tasks");
     if tasks.iter().any(|task| task.inspect_first) {
@@ -297,6 +302,10 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
             attempts: Vec::new(),
             validations: Vec::new(),
         };
+        if !options.completed_prefixes.is_empty() {
+            report.execution["completed_prefixes"] = json!(options.completed_prefixes);
+            report.mode = "supplement".into();
+        }
         if workers > 1 {
             report.execution["task_workers"] = json!(workers);
         }
@@ -652,6 +661,7 @@ mod tests {
             keep_workspaces: false,
             warm_dependencies: false,
             task_workers: 1,
+            completed_prefixes: vec![],
             metered_stage_seconds: None,
             deadline: None,
         };
