@@ -1,0 +1,357 @@
+{
+  "scope": "Development candidate only. No full matrix, no inferred pass for missing tasks. C replays use unversioned candidate source. Onboarding and native repair use the extracted 0.6.0 executable.",
+  "base": "3036b670f990c7689c7d2f965b73f30a43381100",
+  "package": {
+    "scope": "Local untagged Apple Silicon release-profile candidate; no publication. Rebuilt assets and coordinated local versions only.",
+    "candidate": "97736898b7a81a03905cf1b662a5636c9ca48351",
+    "product_tree_matches": "66cd99206be74c80f18b1bb70ae3cd56496f36cf",
+    "version": "0.6.0",
+    "packages": [
+      "orchestral",
+      "orchestral-agent-acp",
+      "orchestral-agent-claude",
+      "orchestral-agent-codex",
+      "orchestral-agent-journal-fs",
+      "orchestral-artifact-r2",
+      "orchestral-blob-fs",
+      "orchestral-cli",
+      "orchestral-core",
+      "orchestral-mcp-streamable-http",
+      "orchestral-model-gemini",
+      "orchestral-model-openai",
+      "orchestral-project-instructions-fs",
+      "orchestral-runtime"
+    ],
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "2e3a8622dc23edeb161083a8dae5fa4a406690313a86ead095534be00215a5ee",
+    "files": {
+      "RELEASING.md": "9513a271fdbb78f6a7ff225cace6c97275703d8706eb2528b3f857b02457ffdd",
+      "LICENSE": "efc7c29ff7b1facf883067e79b0cda5ecac0b5ffe70fcf706604bb146f02f522",
+      "CHANGELOG.md": "933a8a23ba85089d4b7c7289a733bb80987083b4e4209d2c2f0a655f7a8defdd",
+      "orchestral": "2060bb20316aeb23a88bedc2ad95a4e5a3385177d777b7392630029a75863826",
+      "README.md": "b0516a05b793cbdcef710bfd2da4ac0338d1bde06fa64c331a8abd26bafcc1b4",
+      "README.zh-CN.md": "75a8d1433ba805a9bedc7dd7e83cdb183fdc7b96c7d2d4d5a40995de420dae2f",
+      "configs/orchestral.cli.yaml": "7ca00cd1bb49784486284b958d70bed70cd514f9f39f523cd8e9abc63d1218fc"
+    },
+    "web": {
+      "assets/focus-dxh33b22ec3b97e469.css": "63184d50c3435272b7fc138c46226d7c5eb951ad1b37be9afda9c9ba188a12e2",
+      "assets/orchestral-web-dxhcff69f9f57109f9.js": "e1f8652eb2fbb373a2f011f2ac3b723896044915a59ac318dbaf536308b2205c",
+      "assets/orchestral-web_bg-dxh1d56fd426730fffb.wasm": "627d6f67e1bdbbf40400ef18cf9a62f817add3bde0e7f0fefa5982e7b538b1b8",
+      "assets/styles-dxh4bf08642f8fb6718.css": "1c91f81e3773f9acbfaa22e12677542915bb4cef3c7927e63405abde7f5ae610",
+      "icons/apple-touch-icon.png": "868884e551afe2b6dd410fd044ec3e2c336f86b7547e5acdde41a5b5cead474f",
+      "icons/apple-touch-icon.svg": "b65b66f4deaa09e83ee7e8d8ff9cff0a15b7563683c762fdb5b169d5b60db5bd",
+      "icons/favicon.svg": "64ab7a78cf8c830859c19b5bede6355d58f246ebf7f77570d192c254d8efb88c",
+      "icons/icon-192.png": "906f42e5388d4ecb1a9a9a0a08370a68f17fae8f6f490d1be21a079bae734ff9",
+      "icons/icon-192.svg": "c6331e4f7da2aee191ab5fd0d367b9bc71163db30e99825c8fbdf557c2fc390d",
+      "icons/icon-512.png": "419e654d98dca4ef6c02f170c2dfb091f00747eaeee14eee5ec86d7599920e64",
+      "icons/icon-512.svg": "09bef132d4b80869d1ded1e8b73d5be8a1031e1621f0bcbe9329195bf7c9aca1",
+      "icons/maskable-icon.png": "567d047ccefe866a4e78efc4f8d918249268e892e411db695cac71c5791b1716",
+      "icons/maskable-icon.svg": "0edfb6aef1dae0b3a68a68b5fb555313712a1ec66bfe8395750d154e8f6ac9cc",
+      "icons/symbol.svg": "ee38ac6d4705af8b2a549df600213fe3966ecaf19d0054ba276c3f9835c2d9d8",
+      "index.html": "d8f89261d42023f8887d74a859eade7ab5737141ee2b35e70295c809e4c2b73d",
+      "manifest.webmanifest": "9bdbf53cc1e038ca721eadf5551efeeb0b9ed0a1d8a8ccf6af0d00ffc1effa21",
+      "sw.js": "cf1591761d3f0e800354aa056b91ac94466d68d106e12921f5e99b4106b6bba3"
+    },
+    "toolchain": "rustc 1.91.0 (f8297e351 2025-10-28)",
+    "local_version_commit": "f4b1390f98be4f967b31328d38700f63bd04d9a7",
+    "local_version_tree": "725a2d833cbfe3893ca9728100ac4f35c637d7a0",
+    "local_patch_sha256": "58b1b495c1f937fb7e3b157e2af26ebc6c3a9e263ff1f662d2065267354592c9"
+  },
+  "replay": {
+    "runner": "a06204d57b241026b812f3e928009638ef9ccf56bcdccbd9fdf48e965016131f",
+    "record": "e2140aa8806de0e93bb802c2834557f45c41ea0f048124ace4bdc527e2ccd4c1",
+    "tests": {
+      "C02": [
+        "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input",
+        "output_wait_returns_a_prompt_and_input_continues_the_same_process",
+        "closing_a_run_reaps_pipe_and_pty_sessions"
+      ],
+      "C04": [
+        "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission",
+        "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit"
+      ],
+      "C08": [
+        "verification::verification_requires_an_exact_command_in_the_workspace_after_changes"
+      ],
+      "C09": [
+        "verification::verification_failure_overrides_claim_but_preserves_partial_delivery"
+      ],
+      "C10": [
+        "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+        "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+        "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access"
+      ],
+      "C12": [
+        "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart"
+      ]
+    },
+    "repetitions_each": 5,
+    "passed": 30,
+    "individual_passed": 55
+  },
+  "onboarding": {
+    "runner": "a259480bc166c8a72e5060f2c6bf9210a0d76239ba6a1567abe1a40ca221626c",
+    "checks": [
+      "URL only discovers a model",
+      "full endpoint and explicit model discover capacity",
+      "environment URL and model work without YAML",
+      "explicit key is sent only when selected",
+      "missing custom key never falls back to cloud key",
+      "multiple produces an actionable error",
+      "empty produces an actionable error",
+      "unauthorized produces an actionable error",
+      "missing models endpoint produces an actionable error",
+      "invalid discovery JSON produces an actionable error",
+      "interrupted discovery produces an actionable error",
+      "explicit configuration never switches to another cloud provider",
+      "doctor is read only and can check connection",
+      "select a profile directly without creating a project config",
+      "use existing project settings and resume from another directory",
+      "checking a key by variable name leaves credentials private",
+      "invalid project settings are diagnosed before writing or connecting",
+      "backend selection and diagnostics use matching profiles",
+      "local model executes a file tool and resumes the session",
+      "serve starts with the embedded PWA and protected API"
+    ]
+  },
+  "native": {
+    "plan": {
+      "orders": {
+        "quote": [
+          "orch",
+          "pi",
+          "opencode"
+        ]
+      },
+      "case_usd": 0.12,
+      "requests_and_output_limit": [
+        12,
+        2048
+      ],
+      "timeout_s": 90,
+      "model": "gpt-6-luna",
+      "effort": "medium",
+      "clients": {
+        "orch": "2060bb20316aeb23a88bedc2ad95a4e5a3385177d777b7392630029a75863826",
+        "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "opencode": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698"
+      },
+      "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+      "fixtures": {
+        "quote": "a0babcfe4c3fd48909ce75e793e4c4ecb8f293b1aa8424e0082cfbe01487c8c0"
+      },
+      "sources": {
+        "interface_cases.py": "514d2161c1953d506e13c7e0e849362406a270316c96914a683e270b43684c71",
+        "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+        "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+        "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+        "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf"
+      },
+      "criteria": "One native attempt per cell. Check both functions independently, scope, delivery, direct passing unittest after final edits, and submitted tests on reference + each single defect. No replacements or release scoring."
+    },
+    "plan_sha": "89bde8d48a50af603e4721b3fb0e52a5f2b112cd73e3f551dfe789601ec386e6",
+    "review_sha": "4978e27c6193218ea0c5098e009f21f46d3e57050b1d613b0d8984fc92ef1cf0",
+    "rows": {
+      "quote": {
+        "orch": {
+          "exit": 0,
+          "ms": 31383,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 5,
+          "calls": [
+            [
+              "exec_command",
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 5581,
+          "tokens": {
+            "requests": 6,
+            "denied": 0,
+            "input": 15947,
+            "cached": 12759,
+            "cache_write": 3170,
+            "uncached": 3188,
+            "first_uncached": 1955,
+            "output": 727,
+            "proposed_tools": 7,
+            "reasoning": 323,
+            "later_uncached": 1233
+          },
+          "usd": 0.0008891400000000001,
+          "journal": "d1c1e523a36a294f869766235b04f54b8ca5f3619b6c7dfd4e4c96f01086d02a",
+          "submission": "29397fa8099e7bfdf4ea046883ce9d3571e9a2f3b23f1d9635d909ef630d4fc6",
+          "meter_request_ms": [
+            4640,
+            6280,
+            2583,
+            6381,
+            4639,
+            5581
+          ]
+        },
+        "pi": {
+          "exit": 0,
+          "ms": 23695,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 3,
+          "calls": [
+            [
+              "bash",
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "edit",
+              "edit",
+              "edit"
+            ],
+            [
+              "bash",
+              "bash"
+            ],
+            [
+              "bash"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 4140,
+          "tokens": {
+            "requests": 5,
+            "denied": 0,
+            "input": 11770,
+            "cached": 8000,
+            "cache_write": 3755,
+            "uncached": 3770,
+            "first_uncached": 1171,
+            "output": 721,
+            "proposed_tools": 10,
+            "reasoning": 230,
+            "later_uncached": 2599
+          },
+          "usd": 0.000911375,
+          "journal": "ce740d6994319ab7b15ac27d2f0fe7dd259a4c467779097af8ad7f0bffa819d7",
+          "submission": "98b357b03965a8a31f034913d0e53208bbcdd87d9e05f4ac3d9e8db356048557",
+          "meter_request_ms": [
+            3831,
+            5913,
+            5811,
+            3374,
+            4140
+          ]
+        },
+        "opencode": {
+          "exit": 0,
+          "ms": 41231,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 7,
+          "calls": [
+            [
+              "todowrite"
+            ],
+            [
+              "glob",
+              "bash"
+            ],
+            [
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "bash",
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "todowrite"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 3481,
+          "tokens": {
+            "requests": 9,
+            "denied": 0,
+            "input": 45711,
+            "cached": 39078,
+            "cache_write": 6606,
+            "uncached": 6633,
+            "first_uncached": 3722,
+            "output": 1395,
+            "proposed_tools": 14,
+            "reasoning": 178,
+            "later_uncached": 2911
+          },
+          "usd": 0.0019167300000000004,
+          "journal": "7d5462740b0d8c8e71a175f96ef447b2d3aec054917288e857e2b71757b14191",
+          "submission": "5e92d1174244f74f4d870fa91090d144d980ccc175b9412e833998e8072749ff",
+          "meter_request_ms": [
+            3178,
+            4586,
+            3970,
+            3755,
+            4424,
+            4883,
+            3902,
+            4456,
+            3481
+          ]
+        }
+      }
+    },
+    "versions": {
+      "orch": "0.6.0",
+      "pi": "1.11.0",
+      "opencode": "1.19.6"
+    }
+  }
+}
