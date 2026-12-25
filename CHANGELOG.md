@@ -11,7 +11,10 @@
 - Close standard input for ordinary commands. Explicit input pipes and
   interactive terminals remain available. Running commands now return guidance
   for waiting until exit. Failed commands surface recurring diagnostics alongside
-  the output tails.
+  the output tails. If a running command's earlier output is stored, search
+  that snapshot with `artifact_read`. Polling returns only new output.
+- Reuse a directory result as a search root. Keep line context for matches at
+  page boundaries and distinguish file metadata revisions from content digests.
 - Reject a batch containing a truncated edit before applying its other changes.
   After a denied approval, limit the rest of that Run to dedicated read-only
   tools. Keep an unconfirmed MCP write pending for reconciliation if its reply
@@ -36,14 +39,14 @@
   drafts separate. Improve history pagination and scroll position during
   streaming. Wide screens retain the split view.
 
-### SDK and evaluation
+### SDK and recovery
 
 - Update Rust struct literals for `GenericAgentConfig` with `verification`
   and for `SessionOrigin` with `backend`, `model_profile`, `reasoning` and
   `permissions`. Set optional fields to `None` when unused.
-- Add native CLI comparisons with per-request accounting, independent repair
-  tests, offline runtime replays and private review packets. Reports distinguish
-  an answer delivered within budget from a verified solution.
+- Finish pending Runs with their original build before upgrading. Changes to
+  tool schemas and context projection can prevent resuming unfinished work.
+  Preserve the session journal when reconciling an uncertain action.
 
 ## [0.5.0]
 
