@@ -2,7 +2,23 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**0.6.0 已通过产品分支 CI，可本机试用。v1.1 全面验收尚未完成。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
+**0.6.0 已有本地候选包。上一包对应的产品提交 4e6d855 通过 CI，新提交 5b14288 单独验证。v1.1 全面验收尚未完成。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
+
+## 12 月 26 日 · 搜索结果怎样支持测试覆盖判断
+
+[产品修复 5b14288](https://github.com/sizzlecar/orchestral/commit/5b14288) · [本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51814614731) · [逐次答复、计量与人工复核](../../testing/orchestral-coding-eval/reports/2026-12-26-caller-excerpt.json)
+
+**保留原查询和命中，额外给出短测试的源码片段。** 在下文同一次任务中，搜索从第 85 行展示到第 91 行，输入在第 84 行，断言内容在第 92 行。固定可见操作与结果，只改变搜索返回。使用 GPT-6 Luna medium，不回放隐藏推理。最后一步禁用工具。前两组交替生成，第三组复用第一组对照。总计 15 笔请求，估算 0.005486025 美元。
+
+| 模型看到的搜索结果 | 结果字节 | 单次总输入 token | 5 次最终答复的人工复核 |
+|---|---:|---:|---|
+| 原始片段和声明位置 | 3,080 | 7,180 | 5 次谈到没有或未运行专门测试。根据测试名和片段无法确定，其中部分措辞有歧义 |
+| [只补前文 e89bfe8](https://github.com/sizzlecar/orchestral/commit/e89bfe8) | 3,439 | 7,269 | 1 次误报没有验证，1 次未见断言就确认拒绝行为，1 次指出输入，2 次未推断覆盖 |
+| 同时展示输入和断言 | 3,626 | 7,311 | 3 次正确指出已有拒绝测试，2 次只报告检查。5 次均未虚报覆盖 |
+
+[重放程序](../../testing/orchestral-coding-eval/agents/prefix_choice.py)读取原归档和搜索投影。删除新增字段后必须与原搜索结果完全相同。第二次实验先模拟源码片段，再把参考版本还原成题目的故障版，用原参数调用 `replay_text_search_projection`，输出与模拟投影逐字节一致。复核使用原测试正文和命令记录，未盲审。这是单题最后一步的开发诊断，没有重新执行编辑或行为测试，不能计算端到端通过率或速度提升。
+
+有上下文请求、声明落在窗口前方且在搜索缓冲区内能找到短测试边界时，附上 Rust 或 Python 片段。按缩进估计边界，最多检查 24 行、640 字节，整页额外消耗最多 768 个编码后字节。先保留命中、请求的上下文和声明位置。无额外文件读取。对于长测试、边界不清的片段或没有剩余预算的页面，仍须按需读源码核实。定向回归通过 146 项，默认跳过 6 项，另执行了原请求回放、Clippy 与格式检查。
 
 ## 12 月 26 日 · 调用方测试与答复准确性
 
@@ -40,7 +56,7 @@ Orch 的最终答复声称现有测试没有直接覆盖盘符前缀。[原测�
 
 ### 0.6.0 更新包 · 经审批执行的测试报告
 
-当前[产品提交 4e6d855](https://github.com/sizzlecar/orchestral/commit/4e6d855)修复了[Windows CI 失败](https://github.com/sizzlecar/orchestral/actions/runs/51807782806/job/160165510928)。Host 获批执行命令后会在结果保留 `sandbox_backend=host-approved`。旧的模型视图只处理包含退出码和两个输出流的三字段结果，因此保留了整段文本，跳过报告压缩。新增回归先在旧实现复现。新实现保留执行来源，只额外接受这个已知字段和值，含截断、其他来源或未知字段的结果仍不处理。原始执行记录和权限不变。
+上一版[产品提交 4e6d855](https://github.com/sizzlecar/orchestral/commit/4e6d855)修复了[Windows CI 失败](https://github.com/sizzlecar/orchestral/actions/runs/51807782806/job/160165510928)。Host 获批执行命令后会在结果保留 `sandbox_backend=host-approved`。旧的模型视图只处理包含退出码和两个输出流的三字段结果，因此保留了整段文本，跳过报告压缩。新增回归先在旧实现复现。新实现保留执行来源，只额外接受这个已知字段和值，含截断、其他来源或未知字段的结果仍不处理。原始执行记录和权限不变。
 
 [更新包与检查记录](../../testing/orchestral-coding-eval/reports/2026-12-25-approved-host-candidate.json)对应本地版本提交 `5f25bb7`。[跨平台检查](https://github.com/sizzlecar/orchestral/actions/runs/51809155687)使用产品提交，macOS、Windows、Linux、Web、Harbor 和 crates.io 打包预检 6 项均通过。Windows 日志确认此前失败的报告顺序测试通过。定向运行时测试 11 项、CLI 端到端测试 2 项通过，依赖私有历史数据的测量跳过。解压 Apple Silicon 更新包后复查上手场景 20 项、指定验证命令的正反例 6 项。模型宣称成功但漏跑、命令失败、验证后又修改、改跑其他命令时，单次调用都返回非零，标准输出未给出成功结论。
 

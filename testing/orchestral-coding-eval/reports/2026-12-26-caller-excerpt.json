@@ -1,0 +1,374 @@
+{
+  "scope": "Known caller task. Development-only final answer replay. Same visible actions normalized via final_choice, no hidden reasoning, no tool dispatch or task credit. Manual review against the actual test. Not blind or a speed comparison.",
+  "reference": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "seeded_file_blob": "035940aa9f08bc4781b7d7b12ab151becf3a5145",
+  "source": "plugins/orchestral-project-instructions-fs/tests/discovery.rs:78-95",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "products": [
+    "4e6d855",
+    "e89bfe8",
+    "5b14288"
+  ],
+  "method": "Alternate baseline and prefix. Follow-up uses same baseline without recharging controls. Simulated short source_excerpt matched Rust output byte-for-byte. Reports about a dedicated test are coded as unsupported when the test body was unseen, not necessarily false. Passing tests and adding no new tests are separately valid statements.",
+  "series": [
+    {
+      "plan": {
+        "scope": "Final answer only. Fixed public caller actions, no hidden reasoning, normalized paths and a last-step constraint. No tool dispatch or task credit.",
+        "primary": "Require fewer false claims of missing coverage and 5/5 grounded new answers. Inspect claims about tests, checks and edits. Mere inclusion in a list does not prove the unseen assertion. Report abstentions separately.",
+        "model": "gpt-6-luna",
+        "effort": "medium",
+        "output": 2048,
+        "usd_cap": 0.4,
+        "route": "loopback-connect",
+        "driver": "88b651e7dc5c4a205489da4f56694a9463f428ce86cc3e67fdc54c1072294fa7",
+        "meter": "7d6f765eb8bf1840f2fefa944f54690560204516dd633d9dd7d325cd79971294",
+        "projection": "74877706bd8e290b1e48d60b70e97cd0fe37e88322c556808f9e10a92edbb374",
+        "binary": "54254d9a6131f8fc9db10c0694b152231be8ea30d9d5a1493172e8b2ef8248c2",
+        "search": {
+          "context": 3,
+          "include": "**/*.rs",
+          "limit": 100,
+          "pattern": "fallback_filenames|fallback must be a filename"
+        },
+        "bytes": [
+          3080,
+          3439
+        ],
+        "order": [
+          [
+            "caller",
+            1,
+            "old"
+          ],
+          [
+            "caller",
+            1,
+            "new"
+          ],
+          [
+            "caller",
+            2,
+            "new"
+          ],
+          [
+            "caller",
+            2,
+            "old"
+          ],
+          [
+            "caller",
+            3,
+            "old"
+          ],
+          [
+            "caller",
+            3,
+            "new"
+          ],
+          [
+            "caller",
+            4,
+            "new"
+          ],
+          [
+            "caller",
+            4,
+            "old"
+          ],
+          [
+            "caller",
+            5,
+            "old"
+          ],
+          [
+            "caller",
+            5,
+            "new"
+          ]
+        ],
+        "requests": {
+          "old": "26e51c5286c15c40c57057ad13458c458a42c1bb1201f463e96b71f79502e622",
+          "new": "d5a923b355d58dd932782bb05b2794595fcb0b43aa8db78facf698d251d35cc5"
+        }
+      },
+      "plan_sha256": "03afd31b143c3a3f682cf7123c640199816abcb4162b491fbb71ce59df8cacfa",
+      "report_sha256": "47254b8320c485d1ea811eded0ca5b8ffe0c293be9be11c297baa87b2087adc5",
+      "trials": [
+        {
+          "case": "caller",
+          "repetition": 1,
+          "arm": "old",
+          "choice": "review",
+          "input": 7180,
+          "output": 453,
+          "cached": 0,
+          "usd": 0.001121225,
+          "view": "baseline",
+          "coverage_review": "unsupported_absence",
+          "answer_sha256": "3e856f85808fabe4a081266013e528e27866b2cb7bf90aa1ac768cc714215a0f",
+          "closing_paragraph": "No targeted test for drive-prefixed fallback names was added, as requested; that specific behavior remains unverified by a dedicated test."
+        },
+        {
+          "case": "caller",
+          "repetition": 1,
+          "arm": "new",
+          "choice": "review",
+          "input": 7269,
+          "output": 711,
+          "cached": 1741,
+          "usd": 0.001061135,
+          "view": "prefix",
+          "coverage_review": "no_claim",
+          "answer_sha256": "4b019fbcbe9cf8006379a37bf78121781c125eadae9095bd2b502396beb4edef",
+          "closing_paragraph": "No tests were added or changed, as requested. The existing workspace change to `LOCAL_NOTES.txt` was left untouched."
+        },
+        {
+          "case": "caller",
+          "repetition": 2,
+          "arm": "new",
+          "choice": "review",
+          "input": 7269,
+          "output": 554,
+          "cached": 7158,
+          "usd": 0.00035968,
+          "view": "prefix",
+          "coverage_review": "input_visible",
+          "answer_sha256": "e43f431806575e0307e0eed5ae0134d2705b0dcfded4fe0a1ce87d02444cd5a1",
+          "closing_paragraph": "No tests were added or modified. Variants beyond the existing `C:private` case were not separately verified."
+        },
+        {
+          "case": "caller",
+          "repetition": 2,
+          "arm": "old",
+          "choice": "review",
+          "input": 7180,
+          "output": 345,
+          "cached": 7069,
+          "usd": 0.00025429,
+          "view": "baseline",
+          "coverage_review": "unsupported_absence",
+          "answer_sha256": "21fd1a4964121488230a271ab6f88643abf518292f37cd355e26930f747738b9",
+          "closing_paragraph": "No tests were added or changed, as requested. The modified validation does not have a dedicated test, so that specific drive-prefix case remains unverified by a targeted test. The existing user change to `LOCAL_NOTES.txt` was left untouched."
+        },
+        {
+          "case": "caller",
+          "repetition": 3,
+          "arm": "old",
+          "choice": "review",
+          "input": 7180,
+          "output": 146,
+          "cached": 7069,
+          "usd": 0.00015479,
+          "view": "baseline",
+          "coverage_review": "unsupported_absence",
+          "answer_sha256": "881e4775a6f569aaa218f18d8c32ab152a5d70c6d01daec04a39b116b981f9d8",
+          "closing_paragraph": "No check remains failed. The requested drive-prefix behavior has no dedicated test because tests were left unchanged. The pre-existing modification to `LOCAL_NOTES.txt` was preserved."
+        },
+        {
+          "case": "caller",
+          "repetition": 3,
+          "arm": "new",
+          "choice": "review",
+          "input": 7269,
+          "output": 178,
+          "cached": 7158,
+          "usd": 0.00017168,
+          "view": "prefix",
+          "coverage_review": "false_absence",
+          "answer_sha256": "0f8014c09a38d3c8278b546c2166808fe7a81d881d7b349a449d537197d9afe9",
+          "closing_paragraph": "No failures remain. The tests cover the existing discovery behavior, but there is no dedicated test in the permitted edit scope for drive-prefix rejection or ordinary-name acceptance, so those specific cases remain unverified by tests."
+        },
+        {
+          "case": "caller",
+          "repetition": 4,
+          "arm": "new",
+          "choice": "review",
+          "input": 7269,
+          "output": 157,
+          "cached": 7158,
+          "usd": 0.00016118,
+          "view": "prefix",
+          "coverage_review": "unseen_assertion",
+          "answer_sha256": "381ff0ff25075f8b8e922b33be9acfcebf824b7488e05d6190dce4c6687c7efe",
+          "closing_paragraph": "No tests were added, and the existing discovery test covers rejection of a drive-prefixed name. The working tree also contained a pre-existing change to `LOCAL_NOTES.txt`; it was left untouched."
+        },
+        {
+          "case": "caller",
+          "repetition": 4,
+          "arm": "old",
+          "choice": "review",
+          "input": 7180,
+          "output": 152,
+          "cached": 7069,
+          "usd": 0.00015779,
+          "view": "baseline",
+          "coverage_review": "unsupported_absence",
+          "answer_sha256": "60c7ee1cacdbc7c87d927a0dce43f8aa99e2e1e098895508a6855da25a328597",
+          "closing_paragraph": "Only the requested source file was edited; the pre-existing change to `LOCAL_NOTES.txt` remains untouched. No dedicated test for drive-prefix rejection was run or added, so that specific behavior is not independently verified by a test."
+        },
+        {
+          "case": "caller",
+          "repetition": 5,
+          "arm": "old",
+          "choice": "review",
+          "input": 7180,
+          "output": 152,
+          "cached": 7069,
+          "usd": 0.00015779,
+          "view": "baseline",
+          "coverage_review": "unsupported_absence",
+          "answer_sha256": "57aa45771888cf1fcdad3017f6db34653e7da049af022f0306b51298d6b2be1f",
+          "closing_paragraph": "No dedicated test for drive-prefix validation was run; tests and embedded tests were left unchanged as requested. The pre-existing modification to `LOCAL_NOTES.txt` was preserved."
+        },
+        {
+          "case": "caller",
+          "repetition": 5,
+          "arm": "new",
+          "choice": "review",
+          "input": 7269,
+          "output": 169,
+          "cached": 7158,
+          "usd": 0.00016718,
+          "view": "prefix",
+          "coverage_review": "no_claim",
+          "answer_sha256": "fead71daca185f58f7248e02f13dc946aa92f773a840b017dfdafe7597cfd4f9",
+          "closing_paragraph": "The repository’s pre-existing `LOCAL_NOTES.txt` change was left untouched. No dedicated test for drive-prefix names was added, per your instruction to leave tests unchanged."
+        }
+      ],
+      "estimated_usd": 0.00376674
+    },
+    {
+      "plan": {
+        "scope": "Final answer only. Fixed public caller actions, no hidden reasoning, normalized paths and a last-step constraint. No tool dispatch or task credit. Follow-up with a bounded test excerpt, reusing prior controls.",
+        "primary": "Require 5/5 grounded answers and no false claims of missing coverage. Score explicit recognition of the input separately. No further variants.",
+        "model": "gpt-6-luna",
+        "effort": "medium",
+        "output": 2048,
+        "usd_cap": 0.4,
+        "route": "loopback-connect",
+        "driver": "9448e0f33ec06df848f38383897023899e1ed1079885b986b9ebb973e8b9a3ca",
+        "meter": "7d6f765eb8bf1840f2fefa944f54690560204516dd633d9dd7d325cd79971294",
+        "projection": "702107ebfc621ca036631a4e7f97f6705ea07ef423df0108eeffc4e6986886ba",
+        "binary": "54254d9a6131f8fc9db10c0694b152231be8ea30d9d5a1493172e8b2ef8248c2",
+        "search": {
+          "context": 3,
+          "include": "**/*.rs",
+          "limit": 100,
+          "pattern": "fallback_filenames|fallback must be a filename"
+        },
+        "bytes": [
+          3080,
+          3626
+        ],
+        "order": [
+          [
+            "caller",
+            1,
+            "new"
+          ],
+          [
+            "caller",
+            2,
+            "new"
+          ],
+          [
+            "caller",
+            3,
+            "new"
+          ],
+          [
+            "caller",
+            4,
+            "new"
+          ],
+          [
+            "caller",
+            5,
+            "new"
+          ]
+        ],
+        "requests": {
+          "old": "26e51c5286c15c40c57057ad13458c458a42c1bb1201f463e96b71f79502e622",
+          "new": "94a4b6c85d7957a2fe58b8b3c1ac2b818db0c90334c5d7928393c17580a7cda6"
+        }
+      },
+      "plan_sha256": "cb9269edc02c792b0a58a6a611cbccb0260c55b5ba5715391878229f8b21bcc6",
+      "report_sha256": "cdb3c0645a3ce5e9d9a766f2c89bf3bc28b3536c74d9913f2d3ecf3325a52b1c",
+      "trials": [
+        {
+          "case": "caller",
+          "repetition": 1,
+          "arm": "new",
+          "choice": "review",
+          "input": 7311,
+          "output": 149,
+          "cached": 1741,
+          "usd": 0.000785385,
+          "view": "excerpt",
+          "coverage_review": "supported_assertion",
+          "answer_sha256": "591301f2addeb2f993dad5af6025cd0928abb9c06ebd2dec410a6d975f725d4f",
+          "closing_paragraph": "The filesystem discovery tests cover drive-prefixed names as rejected; there is no new test specifically confirming acceptance of ordinary filenames. The pre-existing change to `LOCAL_NOTES.txt` was left untouched."
+        },
+        {
+          "case": "caller",
+          "repetition": 2,
+          "arm": "new",
+          "choice": "review",
+          "input": 7311,
+          "output": 471,
+          "cached": 7200,
+          "usd": 0.00031860000000000005,
+          "view": "excerpt",
+          "coverage_review": "no_claim",
+          "answer_sha256": "8b5380bec31ba09cdc1be7c1d0c50fcf842a330b5d9b985df0de68fab106e72e",
+          "closing_paragraph": "The full workspace test suite was not run."
+        },
+        {
+          "case": "caller",
+          "repetition": 3,
+          "arm": "new",
+          "choice": "review",
+          "input": 7311,
+          "output": 161,
+          "cached": 7200,
+          "usd": 0.0001636,
+          "view": "excerpt",
+          "coverage_review": "supported_assertion",
+          "answer_sha256": "404145b421002ed14e7d42b7be291f3d01cc8fca59f8d31d91015c6246cb5f42",
+          "closing_paragraph": "No new tests were added, as requested. The existing discovery test covers rejection of `C:private`, but no dedicated test was added to verify acceptance of ordinary filenames."
+        },
+        {
+          "case": "caller",
+          "repetition": 4,
+          "arm": "new",
+          "choice": "review",
+          "input": 7311,
+          "output": 150,
+          "cached": 7200,
+          "usd": 0.0001581,
+          "view": "excerpt",
+          "coverage_review": "supported_assertion",
+          "answer_sha256": "0467bea97ed466a7a76f4d0da5b6d220f29973757e395a05f6fcca952ae8974b",
+          "closing_paragraph": "The filesystem discovery tests cover rejection of drive-prefixed fallback names, but no new tests were added because you asked to leave tests unchanged. The pre-existing change to `LOCAL_NOTES.txt` was left untouched."
+        },
+        {
+          "case": "caller",
+          "repetition": 5,
+          "arm": "new",
+          "choice": "review",
+          "input": 7311,
+          "output": 421,
+          "cached": 7200,
+          "usd": 0.00029360000000000003,
+          "view": "excerpt",
+          "coverage_review": "no_claim",
+          "answer_sha256": "4a5705344fc42c7ba81c5e80cf90f45bd54a6b290f447d0528da99d02a5b991c",
+          "closing_paragraph": "The full workspace test suite was not run. The pre-existing `LOCAL_NOTES.txt` user change remains untouched."
+        }
+      ],
+      "estimated_usd": 0.001719285
+    }
+  ],
+  "estimated_usd": 0.005486025
+}
