@@ -489,6 +489,7 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
                         "type": "array",
                         "items": { "type": "string" }
                     },
+                    "all_file_lines": { "type": "boolean" },
                     "nearby_test": {
                         "type": "object",
                         "required": ["line_number", "name"],
@@ -862,7 +863,11 @@ fn scan_text(
             continue;
         }
         page.stats.searched_files = page.stats.searched_files.saturating_add(1);
-        selected.add(index, page.stats.scanned_bytes, sink.into_matches(display));
+        selected.add(
+            index,
+            page.stats.scanned_bytes,
+            sink.into_matches(display, &reader),
+        );
     }
     selected.finish(&mut page, spec.limits.output_bytes);
     BlockingSearch::Completed(page)
@@ -887,6 +892,18 @@ fn text_page_fits(page: &mut SearchPage<Value>, max_bytes: usize) -> bool {
         }
     }
     if page_bytes(page) <= max_bytes {
+        return true;
+    }
+    // A source window hint must not evict a location or an actual hit.
+    let mut had_coverage = false;
+    for hit in &mut page.matches {
+        had_coverage |= hit
+            .as_object_mut()
+            .unwrap()
+            .remove("all_file_lines")
+            .is_some();
+    }
+    if had_coverage && page_bytes(page) <= max_bytes {
         return true;
     }
     // Supplemental hints never take the place of short-range hints.
@@ -926,6 +943,7 @@ struct TextMatchSink<'a> {
     context: usize,
     matches: Vec<RawTextMatch>,
     lines: BTreeMap<usize, String>,
+    observed_bytes: u64,
     binary: bool,
     invalid_utf8: bool,
 }
@@ -939,12 +957,24 @@ impl<'a> TextMatchSink<'a> {
             context,
             matches: Vec::new(),
             lines: BTreeMap::new(),
+            observed_bytes: 0,
             binary: false,
             invalid_utf8: false,
         }
     }
 
-    fn into_matches(self, path: &str) -> Vec<Value> {
+    fn into_matches(self, path: &str, reader: &BoundedSearchReader<'_>) -> Vec<Value> {
+        // A complete query can still show only a fragment of each file.
+        // Require EOF and account for every source byte (including CRLF)
+        // before describing an individual, unclipped window as all lines.
+        // Line terminators are stripped, so this is not file_read evidence.
+        let all_lines = reader.eof
+            && self.observed_bytes == reader.bytes_read
+            && self.lines.len() <= self.context * 2 + 1
+            && self
+                .lines
+                .values()
+                .all(|line| line.chars().nth(MAX_PREVIEW_CHARS).is_none());
         let Self {
             matches,
             lines,
@@ -964,6 +994,8 @@ impl<'a> TextMatchSink<'a> {
                     .filter_map(|line| lines.get(&line))
                     .map(|line| truncate_chars(line, MAX_PREVIEW_CHARS))
                     .collect::<Vec<_>>();
+                let full_window =
+                    all_lines && context_before.len() + 1 + context_after.len() == lines.len();
                 let (preview, preview_truncated) =
                     preview_match(&found.line, found.match_start_byte, found.match_end_byte);
                 let mut hit = json!({
@@ -977,6 +1009,9 @@ impl<'a> TextMatchSink<'a> {
                     "context_before": context_before,
                     "context_after": context_after,
                 });
+                if full_window {
+                    hit["all_file_lines"] = Value::Bool(true);
+                }
                 if let Some(test) = found.nearby_test {
                     if last_declaration != Some(test.line_number) {
                         last_declaration = Some(test.line_number);
@@ -1013,12 +1048,15 @@ impl<'a> TextMatchSink<'a> {
                 "ripgrep searcher did not provide a representable line number",
             ));
         };
+        let raw_len = bytes.len() as u64;
         let bytes = strip_line_terminator(bytes);
         let Ok(line) = std::str::from_utf8(bytes) else {
             self.invalid_utf8 = true;
             return Ok(line_number);
         };
-        self.lines.insert(line_number, line.to_owned());
+        if self.lines.insert(line_number, line.to_owned()).is_none() {
+            self.observed_bytes += raw_len;
+        }
         Ok(line_number)
     }
 }
@@ -1096,6 +1134,7 @@ struct BoundedSearchReader<'a> {
     remaining_bytes: u64,
     bytes_read: u64,
     stop: Option<ReaderStop>,
+    eof: bool,
 }
 
 impl<'a> BoundedSearchReader<'a> {
@@ -1112,6 +1151,7 @@ impl<'a> BoundedSearchReader<'a> {
             remaining_bytes,
             bytes_read: 0,
             stop: None,
+            eof: false,
         }
     }
 
@@ -1139,6 +1179,7 @@ impl Read for BoundedSearchReader<'_> {
             let mut probe = [0_u8; 1];
             let read = self.inner.read(&mut probe)?;
             if read == 0 {
+                self.eof = true;
                 return Ok(0);
             }
             self.bytes_read = self.bytes_read.saturating_add(read as u64);
@@ -1148,11 +1189,13 @@ impl Read for BoundedSearchReader<'_> {
             .len()
             .min(usize::try_from(self.remaining_bytes).unwrap_or(usize::MAX));
         let read = self.inner.read(&mut buffer[..allowed])?;
+        self.eof = allowed != 0 && read == 0;
         self.remaining_bytes = self.remaining_bytes.saturating_sub(read as u64);
         self.bytes_read = self.bytes_read.saturating_add(read as u64);
         if read > 0 && self.remaining_bytes == 0 {
             let mut probe = [0_u8; 1];
             let overflow = self.inner.read(&mut probe)?;
+            self.eof = overflow == 0;
             if overflow > 0 {
                 self.bytes_read = self.bytes_read.saturating_add(overflow as u64);
                 self.stop = Some(ReaderStop::ByteLimit);

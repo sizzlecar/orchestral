@@ -130,6 +130,21 @@ mod tests {
     }
 
     #[test]
+    fn line_coverage_never_displaces_test_locations_or_matches() {
+        let hit = json!({"path":"source","nearby_test":{"name":"check","line_number":1}});
+        let mut expected = page();
+        expected.matches.push(hit.clone());
+        let mut full = hit.clone();
+        full["all_file_lines"] = json!(true);
+        let mut selection = Selection::new(1);
+        selection.add(0, 1, vec![full]);
+        let mut actual = page();
+        selection.finish(&mut actual, page_bytes(&expected));
+        assert_eq!(actual.matches, expected.matches);
+        assert!(actual.reasons.is_empty());
+    }
+
+    #[test]
     fn extra_scan_stops_at_first_binding_bound() {
         let mut selection = Selection::new(2);
         selection.add(1, 100, vec![json!({}); 3]);

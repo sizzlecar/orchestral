@@ -198,7 +198,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("text-search")["contract"],
-        "orchestral.builtin-text-search-model-output/v10"
+        "orchestral.builtin-text-search-model-output/v11"
     );
     assert_eq!(
         contract("file-search")["contract"],
@@ -830,6 +830,41 @@ fn adjacent_search_hits() -> Vec<Value> {
             })
         })
         .collect()
+}
+
+#[test]
+fn search_coverage_stays_with_its_file_across_projection_layouts() {
+    let mut dense = adjacent_search_hits();
+    dense[2]["all_file_lines"] = json!(true);
+    let mut view = Map::new();
+    project_text_hits(&dense, &mut view);
+    assert!(view.contains_key("line_columns"));
+    assert_eq!(view["matches"][0]["all_file_lines"], true);
+
+    let sparse = (0..8)
+        .map(|i| {
+            let mut hit = dense[0].clone();
+            hit["path"] = json!(format!("src/{i}"));
+            if i == 1 {
+                hit["all_file_lines"] = json!(true);
+            }
+            hit
+        })
+        .collect::<Vec<_>>();
+    let mut view = Map::new();
+    project_text_hits(&sparse, &mut view);
+    assert_eq!(view["matches"][1]["all_file_lines"], true);
+    assert!(view["matches"][0].get("all_file_lines").is_none());
+
+    let mut view = Map::new();
+    view.insert("completeness".into(), json!("partial"));
+    project_text_hits(&sparse, &mut view);
+    assert_eq!(
+        view["file_columns"],
+        json!(["path", "rows", "all_file_lines"])
+    );
+    assert_eq!(view["matches"][1][2], true);
+    assert!(view["matches"][0][2].is_null());
 }
 
 #[test]

@@ -28,7 +28,9 @@ fn directory_search_results_scope_a_follow_up_text_search() {
         }),
         Box::new(|request| {
             let results = model_tool_result_envelopes(&request.body);
-            let hits = results.last().unwrap()["result"]["matches"].to_string();
+            let matches = &results.last().unwrap()["result"]["matches"];
+            assert_eq!(matches[0]["all_file_lines"], true);
+            let hits = matches.to_string();
             assert!(
                 hits.contains("value=inside") && !hits.contains("value=outside"),
                 "{hits}"

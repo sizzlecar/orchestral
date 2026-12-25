@@ -1258,6 +1258,64 @@ async fn file_and_text_search_preserve_glob_whitespace() {
 }
 
 #[tokio::test]
+async fn text_search_distinguishes_full_source_windows_from_complete_queries() {
+    let workspace = temp_workspace("source-windows");
+    let policy = bounds(&workspace, 64 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_text_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    let cases = [
+        ("single", "needle".to_owned(), true),
+        ("both", "前\r\nneedle\r\n後\r\n".to_owned(), true),
+        ("leading", "one\ntwo\nneedle".to_owned(), false),
+        ("trailing", "needle\nvisible\n\n".to_owned(), false),
+        ("clipped", format!("needle\n{}", "界".repeat(2001)), false),
+        ("long-hit", format!("{}needle", "界".repeat(2001)), false),
+        ("empty", "\nneedle\n\n".to_owned(), true),
+    ];
+    for (name, contents, _) in &cases {
+        fs::write(workspace.join(name), contents).unwrap();
+    }
+    let id = "orchestral/text_search/v1";
+    let arguments = json!({"pattern":"needle","context":1});
+    let result = completed(invoke(&runtime, policy, "coverage", id, arguments.clone()).await);
+    assert_eq!(result["completeness"], "complete");
+    let view = runtime
+        .project_model_output(
+            &ToolInvocation {
+                run_id: RunId::new("inspection-run"),
+                call_id: ToolCallId::new("coverage"),
+                tool_id: ToolId::new(id),
+                arguments,
+            },
+            &result,
+        )
+        .unwrap();
+    for output in [&result, &view] {
+        for (name, _, full) in &cases {
+            let hit = output["matches"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|item| item["path"] == *name)
+                .unwrap();
+            assert_eq!(
+                hit.get("all_file_lines"),
+                full.then_some(&Value::Bool(true)),
+                "{name}: {hit}"
+            );
+        }
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn text_search_preserves_requested_context_and_reports_the_cap() {
     let workspace = temp_workspace("search-context-cap");
     let lines = (0..21).map(|i| format!("line {i}")).collect::<Vec<_>>();

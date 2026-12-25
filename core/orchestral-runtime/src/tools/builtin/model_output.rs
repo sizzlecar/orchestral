@@ -10,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 11,
-        "text-search" => 10,
+        "text-search" => 11,
         "file-read" => 5,
         "file-search" | "mutation" | "patch-with-parents" => 2,
         _ => 1,
@@ -678,6 +678,9 @@ fn numbered_context(hits: &[Value]) -> Option<Map<String, Value>> {
             .collect();
         let mut file = select(&group[0], &["path"]);
         file.insert("lines".into(), Value::Array(rows));
+        if group.iter().any(|hit| hit["all_file_lines"] == true) {
+            file.insert("all_file_lines".into(), Value::Bool(true));
+        }
         if !tests.is_empty() {
             file.insert("nearby_tests".into(), Value::Array(tests));
         }
@@ -743,11 +746,15 @@ fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
             .chunk_by(|a, b| a["path"] == b["path"])
             .nth(7)
             .is_some();
+    let with_coverage = hits.iter().any(|hit| hit["all_file_lines"] == true);
     let with_tests = hits.iter().any(|hit| hit.get("nearby_test").is_some());
     if wide {
         let mut fields = vec!["path", "rows"];
         if with_tests {
             fields.push("nearby_tests");
+        }
+        if with_coverage {
+            fields.push("all_file_lines");
         }
         view.insert("file_columns".into(), json!(fields));
     }
@@ -762,16 +769,23 @@ fn project_text_hits(hits: &[Value], view: &mut Map<String, Value>) {
             .filter_map(|hit| hit.get("nearby_test").cloned())
             .collect();
         let path = group[0]["path"].clone();
+        let full = with_coverage && group.iter().any(|hit| hit["all_file_lines"] == true);
         if wide {
             let mut file = vec![path, Value::Array(rows)];
             if with_tests {
                 file.push(Value::Array(tests));
+            }
+            if with_coverage {
+                file.push(if full { Value::Bool(true) } else { Value::Null });
             }
             groups.push(Value::Array(file));
         } else {
             let mut file = Map::new();
             file.insert("path".into(), path);
             file.insert("rows".into(), Value::Array(rows));
+            if full {
+                file.insert("all_file_lines".into(), Value::Bool(true));
+            }
             if !tests.is_empty() {
                 file.insert("nearby_tests".into(), Value::Array(tests));
             }
@@ -884,13 +898,16 @@ fn valid_search(output: &Value, text_matches: bool) -> bool {
                 ("context_before", strings),
                 ("context_after", strings),
             ],
-            &[("nearby_test", |item| {
-                shape(
-                    item,
-                    &[("line_number", unsigned), ("name", Value::is_string)],
-                    &[],
-                )
-            })],
+            &[
+                ("all_file_lines", Value::is_boolean),
+                ("nearby_test", |item| {
+                    shape(
+                        item,
+                        &[("line_number", unsigned), ("name", Value::is_string)],
+                        &[],
+                    )
+                }),
+            ],
         )
     })
 }
