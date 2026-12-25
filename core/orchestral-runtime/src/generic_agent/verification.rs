@@ -95,9 +95,9 @@ impl Evidence {
             Self::Failed(code) => {
                 format!("verification_failed: verification command exited with code {code}")
             }
-            Self::Pending(_) => {
-                "verification_pending: the command has no final exit status yet".into()
-            }
+            Self::Pending(session) => format!(
+                "verification_pending: the required command has no recorded exit status for session_id={session}"
+            ),
             Self::Stale => {
                 "verification_stale: rerun verification after the last potentially mutating tool"
                     .into()
@@ -244,8 +244,12 @@ pub(super) async fn issue(inner: &GenericInner, request: &AgentStartRequest) -> 
         }
     }
     // Other still-running commands could keep changing the workspace.
-    if evidence == Evidence::Passed && !live.is_empty() {
-        evidence = Evidence::Stale;
+    if matches!(evidence, Evidence::Passed | Evidence::Stale) {
+        if let Some(session) = live.first() {
+            return Some(format!(
+                "verification_stale: no exit recorded for session_id={session}. Wait for outstanding commands to finish before running verification"
+            ));
+        }
     }
     evidence.issue()
 }

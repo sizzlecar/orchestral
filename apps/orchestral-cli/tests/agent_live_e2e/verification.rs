@@ -300,6 +300,7 @@ fn verification_requires_the_terminal_poll_for_a_running_command() {
             assert!(output.status.success(), "{}", output.stderr_text());
         } else {
             assert_incomplete(&output, "verification_pending");
+            assert!(output.stderr_text().contains("session_id="));
         }
     }
 }
@@ -391,4 +392,36 @@ fn verification_reads_exit_status_from_a_spilled_result() {
     assert!(session_records(&ws)
         .iter()
         .any(|r| r.to_string().contains("application/json")));
+}
+
+#[test]
+fn verification_identifies_an_outstanding_session_despite_a_passing_check() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("verification-outstanding");
+    let (result, requests) = run_verification(
+        &ws,
+        "true",
+        vec![
+            tool(
+                "start",
+                "exec_command",
+                json!({"cmd":"sleep 10","session":{"kind":"background","return_after_ms":1}}),
+            ),
+            tool("check", "exec_command", json!({"cmd":"true"})),
+            Box::new(|_| openai_text_response("All tests passed.")),
+        ],
+    );
+    assert_incomplete(&result, "verification_stale");
+    assert_eq!(requests.len(), 3);
+    assert_last_exit_zero(&requests[2].body);
+    let results = model_tool_result_envelopes(&requests[2].body);
+    let session = results[0]["result"]["session_id"].as_u64().unwrap();
+    assert!(
+        result
+            .stderr_text()
+            .contains(&format!("session_id={session}")),
+        "{}",
+        result.stderr_text()
+    );
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
 }
