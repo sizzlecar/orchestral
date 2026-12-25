@@ -1,0 +1,65 @@
+{
+  "scope": "Historical sealed local repairs only. All successful two-file submissions. Compare archived native observations before the first successful dedicated edit in delivered attempts of the same task. Distinctive source lines in a tool record cannot prove model attention. Subset checks apply to this submission alone and never alter scores.",
+  "prior": "f33a6c094e45b031e0d462a96890123d16c2da3e83b2c6d214a72a089f18451e",
+  "driver": "6234f1dbebf6c66c4ae8db7fe395cfef833967655c5dcfbec1777764e60c0ce2",
+  "grader": "a58b3d57ea385cd26681b2dd1008268c4b8bc4ea0702007dcdfc2d09f512ca2f",
+  "updated_sources": {
+    "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63"
+  },
+  "delivered_behavior_pass_by_file_count": {
+    "1": 98,
+    "2": 1
+  },
+  "cohort": {
+    "attempts": 15,
+    "both_regions_before_edit": 14,
+    "positive_after": 13,
+    "positive_between": 2,
+    "nonzero_between": 2,
+    "passed": 1,
+    "passed_after_intervening_positive": 1,
+    "failed": 12,
+    "positive_after_but_failed": 12,
+    "failed_single_file_subset": 12,
+    "undelivered": 1,
+    "scope_rejected": 1
+  },
+  "original": {
+    "behavior": false,
+    "checked": 118,
+    "exit": 1,
+    "failed_or_missing": {
+      "F2P": 5,
+      "P2P": 0
+    }
+  },
+  "single_file_controls": [
+    {
+      "behavior": false,
+      "checked": 118,
+      "exit": 1,
+      "failed_or_missing": {
+        "F2P": 4,
+        "P2P": 0
+      }
+    },
+    {
+      "behavior": false,
+      "checked": 118,
+      "exit": 1,
+      "failed_or_missing": {
+        "F2P": 5,
+        "P2P": 0
+      }
+    }
+  ],
+  "full": {
+    "behavior": true,
+    "checked": 118,
+    "exit": 0,
+    "failed_or_missing": {
+      "F2P": 0,
+      "P2P": 0
+    }
+  }
+}
