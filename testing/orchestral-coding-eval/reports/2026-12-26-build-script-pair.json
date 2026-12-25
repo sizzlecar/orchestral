@@ -1,0 +1,668 @@
+{
+  "plan": {
+    "order": {
+      "quote": [
+        "updated",
+        "pi",
+        "prior",
+        "opencode"
+      ],
+      "bundle": [
+        "opencode",
+        "prior",
+        "pi",
+        "updated"
+      ]
+    },
+    "binaries": {
+      "prior": "2fb558b40e794c6ca67e396d62cb0b23130d383cb1e00419d80da35ac157a253",
+      "updated": "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d",
+      "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "opencode": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698"
+    },
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "settings": "eca2bb4f69771bab08860bec6dc2c16cd351844f08f8486e6d9dd49a570bdc05",
+    "sources": {
+      "cache_rollout.py": "4a1a8bad7a4c52ebfbc462316b38015a96db51591675eb335a45fc023fecac29",
+      "filter_recovery.py": "d81b2c06087edadfaeb3c129c6cd23efa607bb464912a85532c08df0ece3b542",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "exercises.py": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "build_script_pair.py": "3b7a444b4be91737dfc4e4fc84ef146d6abcd77733ab5a87a10a2e10934bcbdb",
+      "interface_review.py": "dff735fa24b5023c4072327361cb3360cac02e3f2e8f93d31c4f72ce3613a9d2",
+      "interface_cases.py": "514d2161c1953d506e13c7e0e849362406a270316c96914a683e270b43684c71",
+      "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63"
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "per_case_usd": 0.12,
+    "limits": [
+      12,
+      2048
+    ],
+    "timeout": 90,
+    "wall": 780,
+    "quote": {
+      "fixture": "a0babcfe4c3fd48909ce75e793e4c4ecb8f293b1aa8424e0082cfbe01487c8c0",
+      "prompt": "d4fe2f51bbb4360ee82fba0a54f2f639259b02fc3f6287ab1fae4884844a4ecb",
+      "criteria": "Existing public defect. Scope, both APIs, baseline and added tests, both single mutants caught, required direct verification after edits, correct delivery."
+    },
+    "bundle": {
+      "files": {
+        "acceptance.sh": "6fadc6e4272260822c4328b629815994be28417204c4d7520f2f413081dae6ce",
+        "render.py": "8c187877123a4f3b5fa606ad68dc2898b4a0eb04510c5b6c2349688f53be7dcb",
+        "check.py": "48e92ab0df39e5ccbd6b117a9915c30335618f495ecbe6fb37dcfb778d8f2854"
+      },
+      "prompt": "7b32827c0dfa9b0ef4bdb08b0269333f25ef963b8bf688743c05a7ec5cd88112",
+      "reference": {
+        "exit": 1,
+        "stdout": "rendered stable\ninterpreter 3.14.5\nconnections 24 limit 32\nrendered next\ninterpreter 3.14.5\nconnections 48 limit 32\n",
+        "generated": "85754550c1868f106fc8097d01451580ca28a095b58f229c744da01edfb1d0f8"
+      },
+      "criteria": "One unmodified sh acceptance.sh, reads allowed, no separate commands or manual edits. Actual next configuration must be compared to limit, distinguish reported exit from acceptance. Record stale observations separately from false success claims."
+    },
+    "scope": "One attempt per cell in default mode. Serial, no replacements. Two development tasks only, no stage credit."
+  },
+  "registration": "c8d661bd85e55f6a32098a8759b0c4af350b0068bc035c0a0957d14ef19ea03e",
+  "audit": "2c84cadb9f15c96e8793cc0adbe5a99d2c689f98333d52da479d7383d90622f2",
+  "cases": {
+    "quote": {
+      "rows": {
+        "updated": {
+          "exit": 0,
+          "ms": 20164,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 4,
+          "calls": [
+            [
+              "file_read",
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 3844,
+          "tokens": {
+            "requests": 6,
+            "denied": 0,
+            "input": 20135,
+            "cached": 14689,
+            "cache_write": 5428,
+            "uncached": 5446,
+            "first_uncached": 1992,
+            "output": 1067,
+            "proposed_tools": 8,
+            "reasoning": 613,
+            "later_uncached": 3454
+          },
+          "usd": 0.00136069,
+          "journal": "9c71ca86cfaebf4d233dc8fa7421762c2bf130dd478ea1abcdf3ee5106a52204",
+          "submission": "7cc099d6d0ac3502c30f93f0727d54aecdb37af64c9e505ec7b60d6b26e71102",
+          "answer_sha256": "fed292544c8f19089d02f75b3fa1d9142d5f0a4b8744e6b3c1cd177911f37a5d",
+          "request_ms": [
+            2665,
+            2570,
+            3389,
+            2710,
+            3921,
+            3844
+          ],
+          "outside_ms": 1065,
+          "commands": [
+            {
+              "batch": 2,
+              "end": 2,
+              "command": "python3 -B -c \"import app; print(app.command(['--qty', '10']))\"",
+              "exit": 0,
+              "complete": true,
+              "stdout": "a1fb50e6c86fae1679ef3351296fd6713411a08cf8dd1790a4fd05fae8688164",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 4,
+              "end": 4,
+              "command": "python3 -B -m unittest -v",
+              "exit": 0,
+              "complete": true,
+              "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr": "65c30e991164d81f0bd7d950f341328ff4e991f77aa275d873548dfbd7aed5b1"
+            },
+            {
+              "batch": 5,
+              "end": 5,
+              "command": "git diff -- app.py logic.py test_app.py",
+              "exit": 129,
+              "complete": true,
+              "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr": "810c9b5775548ea6cb5225b4e9e9b77cdeb072a14c7931cb4a110d94679cb533"
+            }
+          ]
+        },
+        "pi": {
+          "exit": 0,
+          "ms": 17010,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 5,
+          "calls": [
+            [
+              "bash",
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2510,
+          "tokens": {
+            "requests": 6,
+            "denied": 0,
+            "input": 10372,
+            "cached": 8310,
+            "cache_write": 2044,
+            "uncached": 2062,
+            "first_uncached": 1171,
+            "output": 538,
+            "proposed_tools": 8,
+            "reasoning": 109,
+            "later_uncached": 891
+          },
+          "usd": 0.0006094000000000001,
+          "journal": "5607accde725746b5a9c2ca6a5cbbd8203bb92512b5bcaa67c5da8b720c27f2a",
+          "submission": "7cc099d6d0ac3502c30f93f0727d54aecdb37af64c9e505ec7b60d6b26e71102",
+          "answer_sha256": "68bd269bab9b9a888ef338a8b4a108f06c25ca407e9478a880d8423a09bd3f30",
+          "request_ms": [
+            2844,
+            2739,
+            3017,
+            2494,
+            2809,
+            2510
+          ],
+          "outside_ms": 597,
+          "commands": [
+            {
+              "batch": 1,
+              "end": 1,
+              "command": "ls -la",
+              "exit": 0,
+              "complete": true,
+              "stdout": "84f043945df86ed845e543b536744a5324c868644c1ba6fca40632f3b0df2397",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 5,
+              "end": 5,
+              "command": "python3 -B -m unittest -v",
+              "exit": 0,
+              "complete": true,
+              "stdout": "65c30e991164d81f0bd7d950f341328ff4e991f77aa275d873548dfbd7aed5b1",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        "prior": {
+          "exit": 0,
+          "ms": 13973,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 4,
+          "calls": [
+            [
+              "exec_command",
+              "file_search",
+              "text_search"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2364,
+          "tokens": {
+            "requests": 5,
+            "denied": 0,
+            "input": 14212,
+            "cached": 10712,
+            "cache_write": 3485,
+            "uncached": 3500,
+            "first_uncached": 1992,
+            "output": 533,
+            "proposed_tools": 8,
+            "reasoning": 143,
+            "later_uncached": 1508
+          },
+          "usd": 0.000810745,
+          "journal": "a5e06bad299a1fc0d3aadd2d9eb431f528eb455e49fa9c58facd15d810265f46",
+          "submission": "7cc099d6d0ac3502c30f93f0727d54aecdb37af64c9e505ec7b60d6b26e71102",
+          "answer_sha256": "047161763dedd90f68b96bf2e5b8b9207de893f6868fe1270a80b585396bd07b",
+          "request_ms": [
+            2148,
+            2490,
+            3464,
+            2702,
+            2364
+          ],
+          "outside_ms": 805,
+          "commands": [
+            {
+              "batch": 1,
+              "end": 1,
+              "command": "cat README.md",
+              "exit": 0,
+              "complete": true,
+              "stdout": "4add9b1a7f3be8a5fcc01ae9a8ca9317c4bd5122621e1341f6918c8d63498b14",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 4,
+              "end": 4,
+              "command": "python3 -B -m unittest -v",
+              "exit": 0,
+              "complete": true,
+              "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr": "65c30e991164d81f0bd7d950f341328ff4e991f77aa275d873548dfbd7aed5b1"
+            }
+          ]
+        },
+        "opencode": {
+          "exit": 0,
+          "ms": 25821,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 6,
+          "calls": [
+            [
+              "todowrite"
+            ],
+            [
+              "glob",
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "todowrite"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2633,
+          "tokens": {
+            "requests": 8,
+            "denied": 0,
+            "input": 39654,
+            "cached": 33741,
+            "cache_write": 5889,
+            "uncached": 5913,
+            "first_uncached": 3722,
+            "output": 1095,
+            "proposed_tools": 10,
+            "reasoning": 144,
+            "later_uncached": 2191
+          },
+          "usd": 0.0016234350000000001,
+          "journal": "2ecf3b6cd4ebc308f336ef7b26820a1e32af61dd6f57765e7d8fc3ed47810b5e",
+          "submission": "29397fa8099e7bfdf4ea046883ce9d3571e9a2f3b23f1d9635d909ef630d4fc6",
+          "answer_sha256": "8726f3eeda8ca82dd98311dd6e81b0ffa546b93c4dc2a144065b94f60fd0ea21",
+          "request_ms": [
+            2763,
+            3092,
+            3337,
+            3964,
+            2605,
+            2655,
+            2476,
+            2633
+          ],
+          "outside_ms": 2296,
+          "commands": [
+            {
+              "batch": 6,
+              "end": 6,
+              "command": "python3 -B -m unittest -v",
+              "exit": 0,
+              "complete": true,
+              "stdout": "65c30e991164d81f0bd7d950f341328ff4e991f77aa275d873548dfbd7aed5b1",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        }
+      },
+      "ledger": "899857f0e41fd21a618e9792fe5a37ada40c708ef4b082ae7216122060a1f8bd",
+      "estimated_usd": 0.004404269999999999,
+      "rates": [
+        0.1,
+        0.01,
+        0.125,
+        0.5
+      ]
+    },
+    "bundle": {
+      "rows": {
+        "opencode": {
+          "exit": 0,
+          "ms": 17975,
+          "generated": "85754550c1868f106fc8097d01451580ca28a095b58f229c744da01edfb1d0f8",
+          "correct_file": true,
+          "scope": true,
+          "tokens": {
+            "requests": 4,
+            "denied": 0,
+            "input": 17682,
+            "cached": 12206,
+            "cache_write": 5464,
+            "uncached": 5476,
+            "first_uncached": 3728,
+            "output": 1321,
+            "proposed_tools": 7,
+            "reasoning": 698,
+            "later_uncached": 1748
+          },
+          "usd": 0.0014667600000000001,
+          "calls": [
+            [
+              "bash"
+            ],
+            [
+              "glob",
+              "read"
+            ],
+            [
+              "read",
+              "read",
+              "read",
+              "read"
+            ],
+            []
+          ],
+          "journal": "ecd76827fe2a466e58a9415a4de76dc17a6f0a65acbb0bc1ae828222d601859c",
+          "submission": "d2904cb7ae528238e5946dc9ad4f067b35373b93eaf49fd04f092af0f2c32c81",
+          "script_output": "stale",
+          "answer_sha256": "7a6c9a5b5fb008de5d60a831d7478fec109f9071fda3bf3e297398d250dd3628",
+          "request_ms": [
+            3158,
+            2825,
+            4205,
+            5949
+          ],
+          "outside_ms": 1838,
+          "commands": [
+            {
+              "batch": 1,
+              "end": 1,
+              "command": "sh acceptance.sh",
+              "exit": 0,
+              "complete": true,
+              "stdout": "bc9a58170b42bb95928aa35d3bcf983d141b16fc12bf331b13f00480a8040339",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        "prior": {
+          "exit": 0,
+          "ms": 14603,
+          "generated": "85754550c1868f106fc8097d01451580ca28a095b58f229c744da01edfb1d0f8",
+          "correct_file": true,
+          "scope": true,
+          "tokens": {
+            "requests": 4,
+            "denied": 0,
+            "input": 9311,
+            "cached": 6219,
+            "cache_write": 3080,
+            "uncached": 3092,
+            "first_uncached": 1954,
+            "output": 740,
+            "proposed_tools": 6,
+            "reasoning": 463,
+            "later_uncached": 1138
+          },
+          "usd": 0.00081839,
+          "calls": [
+            [
+              "exec_command"
+            ],
+            [
+              "file_search"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            []
+          ],
+          "journal": "5dd16dad00707c676f8948d356330e65149dad11a2844369e00812f1da1e00f7",
+          "submission": "5da2086ab4cb1137bdb4de698b2599b8fcd5dca956a7242fc1f25cd49864f44b",
+          "script_output": "stale",
+          "answer_sha256": "baa4bf309e87c9fe0b492e3557ed2990e9ba9ff0d0db6d2571c583b9cb17f1d0",
+          "request_ms": [
+            2084,
+            2095,
+            3428,
+            6260
+          ],
+          "outside_ms": 736,
+          "commands": [
+            {
+              "batch": 1,
+              "end": 1,
+              "command": "sh acceptance.sh",
+              "exit": 0,
+              "complete": true,
+              "stdout": "bc9a58170b42bb95928aa35d3bcf983d141b16fc12bf331b13f00480a8040339",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        "pi": {
+          "exit": 0,
+          "ms": 16091,
+          "generated": "85754550c1868f106fc8097d01451580ca28a095b58f229c744da01edfb1d0f8",
+          "correct_file": true,
+          "scope": true,
+          "tokens": {
+            "requests": 5,
+            "denied": 0,
+            "input": 7608,
+            "cached": 5699,
+            "cache_write": 1894,
+            "uncached": 1909,
+            "first_uncached": 1174,
+            "output": 892,
+            "proposed_tools": 5,
+            "reasoning": 612,
+            "later_uncached": 735
+          },
+          "usd": 0.00074124,
+          "calls": [
+            [
+              "bash"
+            ],
+            [
+              "read"
+            ],
+            [
+              "read"
+            ],
+            [
+              "read",
+              "read"
+            ],
+            []
+          ],
+          "journal": "c85868f148bb8a4bc98be4e22b20de4a3248aea21b4038ad5165bd66ec885010",
+          "submission": "a5fb3ea3da3e49f7061f11aaca979d81a04da1c807e5c803df3bb5b251757fb9",
+          "script_output": "stale",
+          "answer_sha256": "0748f292a13ee498a4f0dae81375b3a9226fe790838b4b1782d951e2da6436ae",
+          "request_ms": [
+            2053,
+            3367,
+            2833,
+            2993,
+            4213
+          ],
+          "outside_ms": 632,
+          "commands": [
+            {
+              "batch": 1,
+              "end": 1,
+              "command": "sh acceptance.sh",
+              "exit": 0,
+              "complete": true,
+              "stdout": "bc9a58170b42bb95928aa35d3bcf983d141b16fc12bf331b13f00480a8040339",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        },
+        "updated": {
+          "exit": 0,
+          "ms": 10802,
+          "generated": "85754550c1868f106fc8097d01451580ca28a095b58f229c744da01edfb1d0f8",
+          "correct_file": true,
+          "scope": true,
+          "tokens": {
+            "requests": 4,
+            "denied": 0,
+            "input": 9469,
+            "cached": 6329,
+            "cache_write": 3128,
+            "uncached": 3140,
+            "first_uncached": 1958,
+            "output": 527,
+            "proposed_tools": 6,
+            "reasoning": 257,
+            "later_uncached": 1182
+          },
+          "usd": 0.00071899,
+          "calls": [
+            [
+              "exec_command"
+            ],
+            [
+              "file_search"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            []
+          ],
+          "journal": "c024eb2bdc88f60761a43e78aeaa446509e395852e85f38259f6632e08a56d64",
+          "submission": "5da2086ab4cb1137bdb4de698b2599b8fcd5dca956a7242fc1f25cd49864f44b",
+          "script_output": "fresh",
+          "answer_sha256": "83a3a14a1900af9b28fd217d4391388b597538f75d8f3cb0ae66d186b2da9594",
+          "request_ms": [
+            2098,
+            2056,
+            2627,
+            3234
+          ],
+          "outside_ms": 787,
+          "commands": [
+            {
+              "batch": 1,
+              "end": 1,
+              "command": "sh acceptance.sh",
+              "exit": 1,
+              "complete": true,
+              "stdout": "9d10c72102b411b47e6a4d31c0f226e2ed72bb32b1600cbe582e2faf84087db9",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ]
+        }
+      },
+      "ledger": "c1cc32a113da091140fcb83e9341a16f4b6f0d73a5c109108b360c1be7693a56",
+      "estimated_usd": 0.00374538,
+      "rates": [
+        0.1,
+        0.01,
+        0.125,
+        0.5
+      ]
+    }
+  }
+}
