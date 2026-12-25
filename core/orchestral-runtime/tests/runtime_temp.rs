@@ -239,7 +239,7 @@ async fn temporary_files_are_outside_the_project_shared_within_a_run_and_isolate
 }
 
 #[tokio::test]
-async fn sandboxed_python_cache_is_run_scoped_without_touching_workspace_caches() {
+async fn sandboxed_python_cache_is_command_scoped_and_cleaned_up_with_the_run() {
     let host = Host::new(true);
     let existing = host.workspace.path().join("__pycache__");
     std::fs::create_dir(&existing).unwrap();
@@ -250,9 +250,9 @@ async fn sandboxed_python_cache_is_run_scoped_without_touching_workspace_caches(
             "cache",
             "prefix",
             concat!(
-                "test \"$PYTHONPYCACHEPREFIX\" = \"$TMPDIR/pycache\" || exit 12; ",
+                "test \"${PYTHONPYCACHEPREFIX%/*}\" = \"$TMPDIR\" || exit 12; ",
                 "mkdir \"$PYTHONPYCACHEPREFIX\" && ",
-                "printf cached > \"$PYTHONPYCACHEPREFIX/marker\" && printf '%s' \"$TMPDIR\""
+                "printf cached > \"$PYTHONPYCACHEPREFIX/marker\" && printf '%s' \"$PYTHONPYCACHEPREFIX\""
             ),
             first.clone(),
             3000,
@@ -260,19 +260,24 @@ async fn sandboxed_python_cache_is_run_scoped_without_touching_workspace_caches(
         .await,
     );
     assert_eq!(result["exit_code"], 0, "{result}");
-    let path = PathBuf::from(result["stdout"].as_str().unwrap());
+    let cache = PathBuf::from(result["stdout"].as_str().unwrap());
+    let path = cache.parent().unwrap();
     let same = output(
         host.exec_with_wait(
             "cache",
             "read",
-            "cat \"$PYTHONPYCACHEPREFIX/marker\"",
+            "test ! -e \"$PYTHONPYCACHEPREFIX/marker\" && printf '%s' \"$TMPDIR\"",
             first.clone(),
             3000,
         )
         .await,
     );
     assert_eq!(same["exit_code"], 0, "{same}");
-    assert_eq!(same["stdout"], "cached", "{same}");
+    assert_eq!(same["stdout"], path.to_str().unwrap(), "{same}");
+    assert_eq!(
+        std::fs::read_to_string(cache.join("marker")).unwrap(),
+        "cached"
+    );
     let second = CancellationToken::new();
     let isolated = output(
         host.exec_with_wait(
@@ -287,16 +292,14 @@ async fn sandboxed_python_cache_is_run_scoped_without_touching_workspace_caches(
     assert_eq!(isolated["exit_code"], 0);
     first.cancel();
     second.cancel();
-    removed(&path).await;
+    removed(path).await;
     assert_eq!(
         std::fs::read_to_string(existing.join("keep")).unwrap(),
         "user cache"
     );
 }
 
-#[tokio::test]
-#[ignore = "requires a local Python 3.8+ installation"]
-async fn real_python_imports_and_explicit_compilation_keep_the_workspace_clean() {
+fn python_host() -> (Host, String) {
     let python = std::env::split_paths(&std::env::var_os("PATH").unwrap())
         .map(|directory| directory.join("python3"))
         .find(|candidate| candidate.is_file())
@@ -308,24 +311,60 @@ async fn real_python_imports_and_explicit_compilation_keep_the_workspace_clean()
         .filter_map(|path| std::fs::canonicalize(path).ok())
         .collect();
     let host = Host::with_runtime(true, readable);
+    let executable = python.to_str().unwrap().replace('\'', "'\\''");
+    (host, executable)
+}
+
+#[tokio::test]
+#[ignore = "requires a local Python 3.8+ installation"]
+async fn python_verification_rereads_equal_size_edits_with_the_same_mtime() {
+    let (host, executable) = python_host();
+    let source = host.workspace.path().join("sample.py");
+    let token = CancellationToken::new();
+    let command = format!(
+        "'{executable}' -S -c 'import sample; print(sample.value); assert sample.value == 7'"
+    );
+    // Python timestamp caches use whole seconds and source length.
+    let mtime = std::time::UNIX_EPOCH + Duration::from_secs(1_700_000_000);
+    for (step, value, status) in [("initial", 7, 0), ("changed", 9, 1), ("repaired", 7, 0)] {
+        std::fs::write(&source, format!("value = {value}\n")).unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(&source)
+            .unwrap()
+            .set_modified(mtime)
+            .unwrap();
+        let result = output(
+            host.exec_with_wait("same-run", step, &command, token.clone(), 3000)
+                .await,
+        );
+        assert_eq!(result["stdout"], format!("{value}\n"), "{step}: {result}");
+        assert_eq!(result["exit_code"], status, "{step}: {result}");
+        assert!(!host.workspace.path().join("__pycache__").exists());
+    }
+    token.cancel();
+}
+
+#[tokio::test]
+#[ignore = "requires a local Python 3.8+ installation"]
+async fn real_python_imports_and_explicit_compilation_keep_the_workspace_clean() {
+    let (host, executable) = python_host();
     let workspace = host.workspace.path();
     std::fs::write(workspace.join("sample.py"), "value = 42\n").unwrap();
     std::fs::write(workspace.join("other.py"), "value = 43\n").unwrap();
     let token = CancellationToken::new();
-    let executable = python.to_str().unwrap().replace('\'', "'\\''");
     let command = format!(
         "'{executable}' -S -c 'import sample; assert sample.value == 42' && \
-         '{executable}' -S -m py_compile other.py && printf '%s' \"$TMPDIR\""
+         '{executable}' -S -m py_compile other.py && printf '%s' \"$PYTHONPYCACHEPREFIX\""
     );
     let result = output(
         host.exec_with_wait("imports", "verify", &command, token.clone(), 3000)
             .await,
     );
     assert_eq!(result["exit_code"], 0, "{result}");
-    let temp = PathBuf::from(result["stdout"].as_str().unwrap());
-    let imported = temp
-        .join("pycache")
-        .join(workspace.canonicalize().unwrap().strip_prefix("/").unwrap());
+    let cache = PathBuf::from(result["stdout"].as_str().unwrap());
+    let temp = cache.parent().unwrap();
+    let imported = cache.join(workspace.canonicalize().unwrap().strip_prefix("/").unwrap());
     let names = std::fs::read_dir(imported)
         .unwrap()
         .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
@@ -337,7 +376,7 @@ async fn real_python_imports_and_explicit_compilation_keep_the_workspace_clean()
     }
     assert!(!workspace.join("__pycache__").exists());
     token.cancel();
-    removed(&temp).await;
+    removed(temp).await;
 }
 
 #[tokio::test]
