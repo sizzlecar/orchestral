@@ -1,0 +1,252 @@
+{
+  "scope": "Four sets of non-Git development workspaces. Only listed command forms on matched receipts. Timeout prefixes kept separate. Request duration includes upstream and network, not tool execution.",
+  "driver": "4ba301f9343388876dea36194b912f4a9ff2d39fca67ce12292ec90e69c084a2",
+  "commands": [
+    "git diff -- app.py logic.py test_app.py",
+    "git diff -- app.py logic.py test_app.py && git status --short",
+    "git status --short"
+  ],
+  "reports": {
+    "2026-12-25-interface-repairs": {
+      "source": "1ba56f5f7c8f6598d9f2b946cd6444eaa242a700e5489ef949cd828a9bc3a42e",
+      "cases": {
+        "quote": {
+          "orch": {
+            "exit": 0,
+            "observed_requests": 4,
+            "hits": []
+          },
+          "pi": {
+            "exit": 0,
+            "observed_requests": 6,
+            "hits": []
+          },
+          "opencode": {
+            "exit": "timeout",
+            "observed_requests": 7,
+            "hits": []
+          }
+        },
+        "delivery": {
+          "pi": {
+            "exit": 0,
+            "observed_requests": 7,
+            "hits": []
+          },
+          "opencode": {
+            "exit": 0,
+            "observed_requests": 9,
+            "hits": [
+              {
+                "command": "git status --short",
+                "exit": 128,
+                "round": 2,
+                "request_ms": 3300,
+                "batch_size": 2,
+                "after_verified": false
+              }
+            ]
+          },
+          "orch": {
+            "exit": 0,
+            "observed_requests": 4,
+            "hits": []
+          }
+        },
+        "feed": {
+          "opencode": {
+            "exit": 0,
+            "observed_requests": 12,
+            "hits": [
+              {
+                "command": "git diff -- app.py logic.py test_app.py && git status --short",
+                "exit": 129,
+                "round": 9,
+                "request_ms": 5045,
+                "batch_size": 2,
+                "after_verified": false
+              }
+            ]
+          },
+          "orch": {
+            "exit": 0,
+            "observed_requests": 6,
+            "hits": []
+          },
+          "pi": {
+            "exit": 0,
+            "observed_requests": 8,
+            "hits": [
+              {
+                "command": "git diff -- app.py logic.py test_app.py && git status --short",
+                "exit": 129,
+                "round": 7,
+                "request_ms": 4340,
+                "batch_size": 1,
+                "after_verified": true
+              }
+            ]
+          }
+        },
+        "labels": {
+          "orch": {
+            "exit": 0,
+            "observed_requests": 5,
+            "hits": []
+          },
+          "pi": {
+            "exit": 0,
+            "observed_requests": 8,
+            "hits": [
+              {
+                "command": "git diff -- app.py logic.py test_app.py",
+                "exit": 129,
+                "round": 7,
+                "request_ms": 4785,
+                "batch_size": 1,
+                "after_verified": true
+              }
+            ]
+          },
+          "opencode": {
+            "exit": 0,
+            "observed_requests": 9,
+            "hits": []
+          }
+        }
+      }
+    },
+    "2026-12-25-runtime-candidate": {
+      "source": "8e56bc883c217d231fc28976b6b57200258a7e689f26b675a84b077f826c8d20",
+      "cases": {
+        "quote": {
+          "orch": {
+            "exit": 0,
+            "observed_requests": 6,
+            "hits": []
+          },
+          "pi": {
+            "exit": 0,
+            "observed_requests": 5,
+            "hits": [
+              {
+                "command": "git diff -- app.py logic.py test_app.py && git status --short",
+                "exit": 129,
+                "round": 3,
+                "request_ms": 5811,
+                "batch_size": 2,
+                "after_verified": false
+              },
+              {
+                "command": "git status --short",
+                "exit": 128,
+                "round": 4,
+                "request_ms": 3374,
+                "batch_size": 1,
+                "after_verified": true
+              }
+            ]
+          },
+          "opencode": {
+            "exit": 0,
+            "observed_requests": 9,
+            "hits": [
+              {
+                "command": "git status --short",
+                "exit": 128,
+                "round": 2,
+                "request_ms": 4586,
+                "batch_size": 2,
+                "after_verified": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    "2026-12-25-candidate-native-two": {
+      "source": "bbfc578879eaf7baced1ae23b6666f914450709c60cc435b6723e8c0851790e2",
+      "cases": {
+        "quote": {
+          "pi": {
+            "exit": 0,
+            "observed_requests": 6,
+            "hits": []
+          },
+          "opencode": {
+            "exit": 0,
+            "observed_requests": 9,
+            "hits": []
+          },
+          "orch": {
+            "exit": 0,
+            "observed_requests": 6,
+            "hits": []
+          }
+        },
+        "delivery": {
+          "opencode": {
+            "exit": 0,
+            "observed_requests": 10,
+            "hits": [
+              {
+                "command": "git status --short",
+                "exit": 128,
+                "round": 2,
+                "request_ms": 3376,
+                "batch_size": 4,
+                "after_verified": false
+              }
+            ]
+          },
+          "orch": {
+            "exit": 0,
+            "observed_requests": 4,
+            "hits": []
+          },
+          "pi": {
+            "exit": 0,
+            "observed_requests": 7,
+            "hits": []
+          }
+        }
+      }
+    },
+    "2026-12-26-build-script-pair": {
+      "source": "ed57e5cbadf829fe185824d9675f8085dc4a82001a896ccb5e7a6273cc9c5ee6",
+      "cases": {
+        "quote": {
+          "updated": {
+            "exit": 0,
+            "observed_requests": 6,
+            "hits": [
+              {
+                "command": "git diff -- app.py logic.py test_app.py",
+                "exit": 129,
+                "round": 5,
+                "request_ms": 3921,
+                "batch_size": 1,
+                "after_verified": true
+              }
+            ]
+          },
+          "pi": {
+            "exit": 0,
+            "observed_requests": 6,
+            "hits": []
+          },
+          "prior": {
+            "exit": 0,
+            "observed_requests": 5,
+            "hits": []
+          },
+          "opencode": {
+            "exit": 0,
+            "observed_requests": 8,
+            "hits": []
+          }
+        }
+      }
+    }
+  }
+}
