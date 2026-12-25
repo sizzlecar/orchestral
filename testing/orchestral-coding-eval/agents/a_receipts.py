@@ -334,6 +334,9 @@ def validated_reports(jobs, plan, tasks, repetitions):
     aligned = "native_step_limits" in plan
     limit = plan["limits"][1]
     reports = {}
+    scheduled = set(plan["tasks"])
+    interrupted = (jobs / "stopped.json").is_file()
+    inventory = None
     for i, arm in enumerate(arms):
         report = read(jobs / f"client-{i}" / "report.json")
         execution = report["execution"]
@@ -366,10 +369,22 @@ def validated_reports(jobs, plan, tasks, repetitions):
             or any(execution[k] != v for k, v in expected.items())
         ):
             raise ValueError("execution differs from registration")
+        # The runner records both controls for all clients before starting
+        # any attempt. A stopped campaign may not have reached every task.
+        controls = {r["task"] for r in report["validations"]}
+        if (
+            len(controls) != len(report["validations"])
+            or not controls <= scheduled
+            or (not interrupted and controls != scheduled)
+            or (inventory is not None and controls != inventory)
+            or any(r["task"] not in controls for r in report["attempts"])
+        ):
+            raise ValueError("missing, repeated or unexpected task controls")
+        inventory = controls
         for row in report["validations"]:
             name = row["task"]
             if (
-                not row["valid"]
+                row["valid"] is not True
                 or not validate_checks(
                     tasks[name], row["reference"], jobs / name / "reference"
                 )

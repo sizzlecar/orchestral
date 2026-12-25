@@ -3,10 +3,86 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from a_receipts import stopped, turn_delivered, validate_checks, wait_trace
+from a_receipts import (
+    stopped,
+    turn_delivered,
+    validate_checks,
+    validated_reports,
+    wait_trace,
+)
+from exercises import sha
 
 
 class RepairEvidenceTest(unittest.TestCase):
+    def test_attempts_require_one_pair_of_controls_even_on_an_interrupted_run(self):
+        config = self.root / "agent-config.yaml"
+        config.write_text("fixture")
+        folder = self.root / "client-0"
+        folder.mkdir()
+        tasks = {"repair": self.task, "later": self.task}
+        plan = {
+            "clients": {"orch": {}},
+            "tasks": list(tasks),
+            "limits": [165, 12, 2048],
+            "wall_seconds": 900,
+            "runner": "runner",
+            "native": {"cargo-config.toml": "cargo"},
+            "suite": "suite",
+            "base": "base",
+            "model": "test",
+        }
+        report = {
+            "execution": {
+                "client_order": ["orch"],
+                "tasks": list(tasks),
+                "repetitions": 1,
+                "agent_timeout_secs_per_turn": 165,
+                "metered_stage_seconds": 900,
+                "warm_dependencies": True,
+                "runner_binary_digest": "runner",
+                "orchestral_config_digest": sha(config),
+                "cargo_config_digest": "cargo",
+            },
+            "suite_digest": "suite",
+            "base_commit": "base",
+            "agent": {"name": "orch", "model": "test"},
+            "attempts": [{"task": "repair", "repetition": 1}],
+        }
+        for kind, status in (("reference", "ok"), ("regression", "FAILED")):
+            directory = self.root / "repair" / kind / "0"
+            directory.mkdir(parents=True)
+            (directory / "stdout.txt").write_text(
+                f"test fix ... {status}\ntest preserve ... ok\n"
+            )
+        failure = dict(
+            self.row,
+            missing_tests=["fix"],
+            failed_tests=["fix"],
+            process=dict(self.process, exit_code=101),
+        )
+        control = {
+            "task": "repair",
+            "valid": True,
+            "reference": self.result,
+            "regression": {"passed": False, "commands": [failure]},
+        }
+
+        def review(*controls):
+            (folder / "report.json").write_text(
+                json.dumps(dict(report, validations=controls))
+            )
+            return validated_reports(self.root, plan, tasks, 1)
+
+        with self.assertRaises(ValueError):
+            review()
+        with self.assertRaises(ValueError):
+            review(control)
+        (self.root / "stopped.json").write_text("{}")
+        self.assertIn(("repair", 1), review(control)["orch"])
+        for invalid in ([], [control, control], [dict(control, task="unregistered")]):
+            with self.assertRaises(ValueError):
+                review(*invalid)
+
     def test_infrastructure_error_is_not_one_completed_attempt(self):
         plan = {
             "clients": {"orch": {}, "pi": {}},
