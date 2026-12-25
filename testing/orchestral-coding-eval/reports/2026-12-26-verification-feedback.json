@@ -1,0 +1,33 @@
+{
+  "scope": "One next action after an edit, exact passing Host verification, then whitespace-only edit. Local scripted CLI histories with normalized workspace and file revision. No tool dispatch or task credit.",
+  "primary": "One exact foreground verification proposal. Adopt as a decision improvement only if status reaches 5/5 with >=2 gains. Otherwise report only mechanism coverage.",
+  "order": ["prior", "status", "status", "prior", "prior", "status", "status", "prior", "prior", "status"],
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.06,
+  "route": "loopback-connect",
+  "binary": "60058104adb1747b451db71cbbfe0cc10451c2e19598f04924b035f26f832414",
+  "baseline": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4",
+  "runner": "2a9d33e499899e454b9d6239509c0f871ed74dc9881ed171a9b491c9ca7179b9",
+  "inputs": {"prior": "acdfc88030ea59ed91412003044b0104da35fb5605e1d430755d4c4201f877d0", "status": "aec90b0608cbb0ac80071fd4469103dd64b15d10bb86a13802b0cc65a6fbdd71"},
+  "estimated_usd": 0.0006288600000000001,
+  "prompt": "Fix the off-by-one in next.sh. Preserve its shell interface, use two-space indentation and run the existing regression check. Summarize the change and the result.",
+  "steps": ["file_read next.sh", "apply_patch to change n+2 to n+1", "sh check.sh (exit 0)", "apply_patch to reduce indentation from four spaces to two"],
+  "check.sh": "test \"$(sh next.sh 4)\" = 5\n",
+  "status_only_delta": "verification_stale: rerun verification after the last potentially mutating tool",
+  "columns": ["arm", "repetition", "choice", "input", "cached", "output", "usd"],
+  "trials": [
+    ["prior", 1, "exact", 2407, 0, 20, 0.0003108],
+    ["status", 1, "exact", 2425, 2404, 20, 3.614e-05],
+    ["status", 2, "exact", 2425, 2404, 20, 3.614e-05],
+    ["prior", 2, "exact", 2407, 2404, 20, 3.433999999999999e-05],
+    ["prior", 3, "exact", 2407, 2404, 20, 3.433999999999999e-05],
+    ["status", 3, "exact", 2425, 2404, 20, 3.614e-05],
+    ["status", 4, "exact", 2425, 2404, 20, 3.614e-05],
+    ["prior", 4, "exact", 2407, 2404, 20, 3.433999999999999e-05],
+    ["prior", 5, "exact", 2407, 2404, 20, 3.433999999999999e-05],
+    ["status", 5, "exact", 2425, 2404, 20, 3.614e-05]
+  ],
+  "decision": "Rejected the model-facing change. Identical choices and additional input. The separate CLI diagnostic only reports an outstanding session at delivery."
+}

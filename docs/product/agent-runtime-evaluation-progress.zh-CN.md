@@ -4,6 +4,14 @@
 
 **当前候选为 [0.6.0 · 4117354](https://github.com/sizzlecar/orchestral/commit/411735438f44b47aba99a3d203b5c1dfb06f7af4)。[6 项 CI](https://github.com/sizzlecar/orchestral/actions/runs/51819103751) 均通过，固定响应回放 60/60，终端回归 10/10。v1.1 全面验收尚未完成。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
 
+## 12 月 26 日 · 区分旧验证与未收齐的命令结果
+
+**开发分支的 [c430db7](https://github.com/sizzlecar/orchestral/commit/c430db7cd50c7d2e52f9e8ced80c0b4623ce401f) 只改善启用 `--verify` 时的失败诊断。** 在候选版上先启动后台命令，再让指定检查以 0 退出。和验证后写文件一样，旧版只报验证过期。单独重测仍可能被未取得退出状态的后台命令阻断。新版从工具执行记录列出一个缺失退出记录的 `session_id`，也为指定命令自身的 `verification_pending` 补上编号。未观察到退出不等于进程仍在运行。编号用于对照该次运行的日志。未增加模型请求、命令执行或自动重试，没有放宽交付条件。
+
+**回归。** 用本地协议服务重复旧版场景，核实最后一条验证命令实际退出为 0，错误中引用的是先前后台命令的会话，成功交付数为 0。原版未通过新增检查。最终代码运行 `cargo test --locked --offline -p orchestral-cli --test agent_live_e2e verification`，14 项通过。格式检查、运行时库 Clippy 通过。没有重新打包 `4117354`。
+
+**撤回实验。** 曾试过在模型仍能操作时从本轮日志重新计算验证状态，作为额外的系统消息提供。[10 次单步对照](../../testing/orchestral-coding-eval/reports/2026-12-26-verification-feedback.json)用本地 CLI 构造真实的编辑、验证、再改缩进历史，统一路径与读取版本后核实只差状态消息。GPT-6 Luna medium，交替顺序，要求实验版 5/5 且比原版至少多 2 次单独提出指定前台命令。两版各 5/5，输入分别为 2,407 和 2,425 token，估算合计 0.00062886 美元。没有执行模型提议。未采纳额外反馈及其会话投影改动。原始跨模块修复题没有指定 `--verify`，这次检查不能说明那道题已解决。
+
 ## 12 月 26 日 · 候选版 C 组 60/60，补查了第 4 次派发
 
 **同一提交 `4117354` 下，12 项固定回放各 5 次，105 个单测进程全部通过。** [合并记录](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-c-replays.json)保留测试全名、逐次进程耗时、日志摘要与版本。[原有 35 次](../../testing/orchestral-coding-eval/reports/2026-12-26-terminal-candidate.json)未重跑。这次仅补 C02 管道与终端、C06 重复错误、C07 零测试、C10 压缩恢复与隔离、C11 改向与取消，共 25 次、65 个进程。CLI 题运行解压出的 Apple Silicon 发布候选程序，补充的测试程序按同一提交用 Cargo 离线构建。按既有清单核对每次仅运行一个指定测试，全部日志重新审计两次，报告摘要一致。
