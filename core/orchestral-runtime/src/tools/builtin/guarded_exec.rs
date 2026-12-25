@@ -1132,7 +1132,10 @@ fn build_exec_command_descriptor(
             "stdin_open": { "type": "boolean", "description": "Keep non-TTY stdin open for later input. Default closed." },
             "wait_mode": wait_mode_schema(),
             "yield_time_ms": yield_time_schema(),
-            "max_output_tokens": { "type": "integer", "minimum": 1 },
+            "max_output_tokens": {
+                "type": "integer", "minimum": 1,
+                "description": "Output budget for this launch, including interactive sessions."
+            },
             "sandbox_permissions": {
                 "type": "string",
                 "enum": if sandboxed_execution_enabled { vec!["use_default", "require_escalated"] } else { vec!["require_escalated"] }
@@ -1210,9 +1213,8 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
         model_schema: ModelToolSchema {
             name: "write_stdin".to_owned(),
             description: concat!(
-                "Send chars to tty/pipe or omit for a poll. Returns new output and final status on exit. ",
-                "Non-TTY polls wait for completion (60s), TTY/input for output. ",
-                "Omit yield_time_ms to wait for exit. Input may be undelivered if already exited."
+                "Poll a live session or send chars to tty/pipe. Returns new output and exit status. ",
+                "Input may be undelivered if already exited."
             )
             .to_owned(),
             input_schema: json!({
@@ -1223,7 +1225,10 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
                     "chars": { "type": "string" },
                     "wait_mode": wait_mode_schema(),
                     "yield_time_ms": yield_time_schema(),
-                    "max_output_tokens": { "type": "integer", "minimum": 1 }
+                    "max_output_tokens": {
+                        "type": "integer", "minimum": 1,
+                        "description": "Only new output from this call."
+                    }
                 },
                 "additionalProperties": false
             }),
@@ -1841,7 +1846,7 @@ fn yield_time_schema() -> Value {
     json!({
         "type": "integer",
         "minimum": 1,
-        "description": "Optional early return for interaction or parallel work. Omit to wait."
+        "description": "Optional early return. Does not stop the process."
     })
 }
 
@@ -1917,7 +1922,7 @@ fn wait_mode_schema() -> Value {
     json!({
         "type": "string",
         "enum": ["output", "completion"],
-        "description": "Wait for output pause or exit. Deadlines and Host input can yield without stopping the process."
+        "description": "completion waits for exit (default for non-TTY polls). output waits for a pause (default for TTY or input)."
     })
 }
 
@@ -2355,6 +2360,40 @@ mod tests {
             json!({"session":{}}),
         ] {
             assert!(CommandLaunch::parse(&args).is_err(), "{args}");
+        }
+    }
+
+    #[test]
+    fn process_schemas_distinguish_launch_output_from_follow_up_and_wait_mode() {
+        let restriction = ToolRestriction {
+            bounds: ToolPolicyBounds::default(),
+        };
+        let launch = workspace_exec_command_descriptor(restriction.clone()).model_schema;
+        let follow = workspace_write_stdin_descriptor(restriction).model_schema;
+        for (schema, phase) in [(&launch, "launch"), (&follow, "new output")] {
+            let budget = &schema.input_schema["properties"]["max_output_tokens"];
+            assert!(
+                budget["description"]
+                    .as_str()
+                    .is_some_and(|s| s.contains(phase)),
+                "{budget}"
+            );
+        }
+        // With TTY or input, omitting the duration alone selects an output
+        // pause, not completion. Only the mode selects what to wait for.
+        assert!(!follow
+            .description
+            .contains("Omit yield_time_ms to wait for exit"));
+        let modes = follow.input_schema["properties"]["wait_mode"]["description"]
+            .as_str()
+            .unwrap();
+        assert!(modes.contains("completion") && modes.contains("output"));
+        for tty in [false, true] {
+            for input in [false, true] {
+                let wait =
+                    super::wait_mode(&json!({"wait_mode":"completion"}), tty, input).unwrap();
+                assert_eq!(super::poll_wait(&json!({}), None, wait).as_secs(), 60);
+            }
         }
     }
 
