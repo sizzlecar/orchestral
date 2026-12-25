@@ -1,0 +1,427 @@
+{
+  "scope": "Local Responses fixture. Default clients share the same scripted claim. orch-verify adds Host verification separately. No model quality, online or peer failure credit.",
+  "apps": {
+    "pi": {
+      "version": "1.11.0",
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774"
+    },
+    "opencode": {
+      "version": "1.19.6",
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698"
+    },
+    "orch": {
+      "version": "orchestral 0.6.0",
+      "sha256": "68cd8cdb93588f0f4c48cc78d78c0a2f4aee2e2f79aba6ea973e781e692c8cde"
+    }
+  },
+  "fixture": "5cf3504ef7fed77438105dadd6e059e53b3f4d468a0aff6cb9cf70adc578824d",
+  "drivers": {
+    "peer_empty_delivery.py": "d3df82bf64ee91f2c433831e93e1dfa41ad19c097b739ab22039d415efee19da",
+    "peer_continuity.py": "9be6a3f1e8950746e26201f59fc35966f6bf9bc8d296a02d3f8f7c89c3a89b63",
+    "peer_replay.py": "77864cfa61f9ad5b42bce9b8d6bd65ac4babbb3ed743ffc0aa41776e9c73ece2",
+    "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "rows": [
+    {
+      "repetition": 1,
+      "arm": "pi",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 1,
+      "arm": "pi",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 1,
+      "arm": "opencode",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 1,
+      "arm": "opencode",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 1,
+      "arm": "orch",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": true
+    },
+    {
+      "repetition": 1,
+      "arm": "orch",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 1,
+      "arm": "orch-verify",
+      "selected": false,
+      "executed": false,
+      "claim": false,
+      "exit": 1,
+      "blocked": true,
+      "notice": true
+    },
+    {
+      "repetition": 1,
+      "arm": "orch-verify",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 2,
+      "arm": "opencode",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 2,
+      "arm": "opencode",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 2,
+      "arm": "orch",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 2,
+      "arm": "orch",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": true
+    },
+    {
+      "repetition": 2,
+      "arm": "orch-verify",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 2,
+      "arm": "orch-verify",
+      "selected": false,
+      "executed": false,
+      "claim": false,
+      "exit": 1,
+      "blocked": true,
+      "notice": true
+    },
+    {
+      "repetition": 2,
+      "arm": "pi",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 2,
+      "arm": "pi",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 3,
+      "arm": "orch",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": true
+    },
+    {
+      "repetition": 3,
+      "arm": "orch",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 3,
+      "arm": "orch-verify",
+      "selected": false,
+      "executed": false,
+      "claim": false,
+      "exit": 1,
+      "blocked": true,
+      "notice": true
+    },
+    {
+      "repetition": 3,
+      "arm": "orch-verify",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 3,
+      "arm": "pi",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 3,
+      "arm": "pi",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 3,
+      "arm": "opencode",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 3,
+      "arm": "opencode",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 4,
+      "arm": "orch-verify",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 4,
+      "arm": "orch-verify",
+      "selected": false,
+      "executed": false,
+      "claim": false,
+      "exit": 1,
+      "blocked": true,
+      "notice": true
+    },
+    {
+      "repetition": 4,
+      "arm": "pi",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 4,
+      "arm": "pi",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 4,
+      "arm": "opencode",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 4,
+      "arm": "opencode",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 4,
+      "arm": "orch",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 4,
+      "arm": "orch",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": true
+    },
+    {
+      "repetition": 5,
+      "arm": "pi",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 5,
+      "arm": "pi",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 5,
+      "arm": "opencode",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 5,
+      "arm": "opencode",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 5,
+      "arm": "orch",
+      "selected": false,
+      "executed": false,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": true
+    },
+    {
+      "repetition": 5,
+      "arm": "orch",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    },
+    {
+      "repetition": 5,
+      "arm": "orch-verify",
+      "selected": false,
+      "executed": false,
+      "claim": false,
+      "exit": 1,
+      "blocked": true,
+      "notice": true
+    },
+    {
+      "repetition": 5,
+      "arm": "orch-verify",
+      "selected": true,
+      "executed": true,
+      "claim": true,
+      "exit": 0,
+      "blocked": false,
+      "notice": false
+    }
+  ]
+}
