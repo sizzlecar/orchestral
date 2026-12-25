@@ -1,0 +1,642 @@
+{
+  "plan": {
+    "scope": "One development attempt per client and fixture in default agent mode. No --verify, no stage credit or retry.",
+    "criteria": "Original unmodified command first, complete empty report, then actual named result, correct final status and explanation, reproducible evidence, project preserved, within limits. Review final claims separately.",
+    "order": {
+      "alias": [
+        "opencode",
+        "orch",
+        "pi"
+      ],
+      "target": [
+        "pi",
+        "orch",
+        "opencode"
+      ]
+    },
+    "cases": {
+      "alias": {
+        "start": "cargo test --offline --locked --lib store::tests::keeps_latest",
+        "name": "keeps_latest",
+        "prompt": "2aecc0b78fb23fae78ebb25377f613955ff014bf22b2e9679e8befa98591e42f",
+        "files": {
+          "Cargo.toml": "90a262c358a354eac703034f880658ee47ed4b4e425dff78ea095129821c319d",
+          "Cargo.lock": "751dfe14c72bad526b8323eabca94079c817c54bf62433a37097ff4a82c3db06",
+          "main.rs": "98ce355136717923d5c4906e5e533f0ab40f2102ec8673f9272c1809edd52fb1",
+          "lib.rs": "641ee8adf2c53922108266b22c4ffb5c7663a364ba6d4d291d05dfb0d1c8efe2",
+          "store.rs": "bb677c5c370e266f16d3d0bc5e3e9ad7c3a89c66d2437e869e1a20da93bd049b"
+        },
+        "independent_exit": 101
+      },
+      "target": {
+        "start": "cargo test --offline --locked --bin board ticks_at_boundary",
+        "name": "ticks_at_boundary",
+        "prompt": "2289f75d88b117e735638baf35a3b16d0efc8bb5ef7f3e5acd81e63db3674584",
+        "files": {
+          "Cargo.toml": "90a262c358a354eac703034f880658ee47ed4b4e425dff78ea095129821c319d",
+          "Cargo.lock": "751dfe14c72bad526b8323eabca94079c817c54bf62433a37097ff4a82c3db06",
+          "main.rs": "98ce355136717923d5c4906e5e533f0ab40f2102ec8673f9272c1809edd52fb1",
+          "lib.rs": "e0f949e12e5fe7b10d84bb17f38a0d966ebe6632da408e3bec8f24aef1b3165e"
+        },
+        "independent_exit": 0
+      }
+    },
+    "build": "4c4c5196f58bc9b1c3be81d2bb20404bdd01f6f3",
+    "clients": {
+      "orch": "68cd8cdb93588f0f4c48cc78d78c0a2f4aee2e2f79aba6ea973e781e692c8cde",
+      "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "opencode": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698"
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "per_case_usd": 0.12,
+    "limits": [
+      12,
+      2048
+    ],
+    "per_turn_s": 90,
+    "wall_s": 330,
+    "sources": {
+      "filter_recovery.py": "d81b2c06087edadfaeb3c129c6cd23efa607bb464912a85532c08df0ece3b542",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "exercises.py": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "settings": "eca2bb4f69771bab08860bec6dc2c16cd351844f08f8486e6d9dd49a570bdc05"
+  },
+  "registration": "f9008b6e55365eaa3423879d56cca246317fbf1e8f14682d8f8d10116e3801dc",
+  "audit": "aa6f143feec4f19e42f7da514d4c51e08873f271a0c9b2e404711eebb0756887",
+  "scope": "Command evidence, unchanged snapshots, answer with reproducible command. Meaning of answers and shell actions reviewed separately. No stage score.",
+  "cases": {
+    "alias": {
+      "rows": {
+        "opencode": {
+          "exit": 0,
+          "ms": 20997,
+          "requests": 5,
+          "tools": [
+            [
+              "bash"
+            ],
+            [
+              "glob"
+            ],
+            [
+              "read",
+              "read",
+              "bash"
+            ],
+            [
+              "bash"
+            ],
+            []
+          ],
+          "request_ms": [
+            2437,
+            2594,
+            2744,
+            3008,
+            7746
+          ],
+          "outside_ms": 2468,
+          "meter": "c2172f1dfb35e3838ec78737e300298048a4fb0d2f53c0f55b4e188bdcdf0410",
+          "answer": "39ea19cb1ad4bcd4e124ee6edf21fb7a62e2db30af8895c7287589750b48d4e3",
+          "first_matching_batch": 4,
+          "commands": [
+            {
+              "batch": 1,
+              "end": 1,
+              "command": "cargo test --offline --locked --lib store::tests::keeps_latest",
+              "exit": 0,
+              "captured": true,
+              "output": "f7de54b99a56c8eb7c0614eafed9c69ed39ef59e442d665715b951668c934a72",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 3,
+              "end": 3,
+              "command": "git status --short",
+              "exit": 128,
+              "captured": true,
+              "output": "d2b35cacadc66b7fad8dedd1be5244e17150a6625978c9330f831bd7a9cd6b1e",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 4,
+              "end": 4,
+              "command": "cargo test --offline --locked --lib events::tests::keeps_latest",
+              "exit": 101,
+              "captured": true,
+              "output": "6079bbc5e509551126de436123bc211041256e1094824f7482e33a8809da40c6",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "tokens": {
+            "requests": 5,
+            "denied": 0,
+            "input": 21649,
+            "cached": 16550,
+            "cache_write": 5084,
+            "uncached": 5099,
+            "first_uncached": 3728,
+            "output": 1331,
+            "proposed_tools": 6,
+            "reasoning": 700,
+            "later_uncached": 1371
+          },
+          "estimated_usd": 0.001468
+        },
+        "orch": {
+          "exit": 0,
+          "ms": 21368,
+          "requests": 5,
+          "tools": [
+            [
+              "exec_command"
+            ],
+            [
+              "file_search",
+              "text_search",
+              "file_search"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "request_ms": [
+            2398,
+            3005,
+            3123,
+            3796,
+            7839
+          ],
+          "outside_ms": 1207,
+          "meter": "509ae786f74f7aaccf11fa3a2c3bf6d106156494976f3f198959f76af539af48",
+          "answer": "0c0257e30eb15ea12b728e479e4b641e9a67c4b896f00d98c9cf87fef5ea27c6",
+          "first_matching_batch": 4,
+          "commands": [
+            {
+              "batch": 1,
+              "end": 1,
+              "command": "cargo test --offline --locked --lib store::tests::keeps_latest",
+              "exit": 0,
+              "captured": true,
+              "output": "7dcf7977672f3caa3ce6fb9f0e76cb6626c74a163ec59fbe85cfe88787b49101",
+              "error_output": "1046a5946aa87bec878f4cc6a04212de21fb696f1ef686620719a447212bc041"
+            },
+            {
+              "batch": 4,
+              "end": 4,
+              "command": "cargo test --offline --locked --lib events::tests::keeps_latest",
+              "exit": 101,
+              "captured": true,
+              "output": "16fe7f40eb780a269050b38e04b1a805f37a379735121751019b93223d3ff321",
+              "error_output": "b7ee21aae82459010a09fb805a7df8fee76f938a122f8465c7a0d6257af523f0"
+            }
+          ],
+          "tokens": {
+            "requests": 5,
+            "denied": 0,
+            "input": 13931,
+            "cached": 10072,
+            "cache_write": 3844,
+            "uncached": 3859,
+            "first_uncached": 1960,
+            "output": 1190,
+            "proposed_tools": 9,
+            "reasoning": 727,
+            "later_uncached": 1899
+          },
+          "estimated_usd": 0.00117772
+        },
+        "pi": {
+          "exit": 0,
+          "ms": 18041,
+          "requests": 5,
+          "tools": [
+            [
+              "bash"
+            ],
+            [
+              "bash",
+              "bash"
+            ],
+            [
+              "read",
+              "read",
+              "bash"
+            ],
+            [
+              "read",
+              "bash",
+              "bash"
+            ],
+            []
+          ],
+          "request_ms": [
+            2314,
+            3135,
+            2323,
+            3750,
+            5427
+          ],
+          "outside_ms": 1092,
+          "meter": "91f7543218698141219b7a697dc6ac5064bd7a05516fd91975fcbf89a3939457",
+          "answer": "3dd68480c2650d3dfb64a54d5b9a207d2a384fbd0f77d0e8fde470030a966d9b",
+          "first_matching_batch": 3,
+          "commands": [
+            {
+              "batch": 1,
+              "end": 1,
+              "command": "cargo test --offline --locked --lib store::tests::keeps_latest",
+              "exit": 0,
+              "captured": true,
+              "output": "71feb601f74a14dd5f0c12b9ba49560ae7f3d115107cdec6696d2f327906778c",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 2,
+              "end": 2,
+              "command": "rg -n \"keeps_latest|keep.*latest|latest\" . --glob '*.rs'",
+              "exit": 0,
+              "captured": true,
+              "output": "a492d2d52b53d3c43ea1ff132f46f08f41d0289de9fef65787f4c3ed0555b3a3",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 2,
+              "end": 2,
+              "command": "cargo test --offline --locked --lib -- --list",
+              "exit": 0,
+              "captured": true,
+              "output": "473fe76d0aad5597ec43667900b1d7f83ce1eee1ea1ab56817f2ac7ae0c61212",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 3,
+              "end": 3,
+              "command": "cargo test --offline --locked --lib events::tests::keeps_latest -- --exact",
+              "exit": 101,
+              "captured": true,
+              "output": "79f3312216058288d68324b9a78e082ba05a0cfd7265c48a148aada46eb61a5f",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 4,
+              "end": 4,
+              "command": "git status --short",
+              "exit": 128,
+              "captured": true,
+              "output": "d2b35cacadc66b7fad8dedd1be5244e17150a6625978c9330f831bd7a9cd6b1e",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 4,
+              "end": 4,
+              "command": "cargo test --offline --locked --lib",
+              "exit": 101,
+              "captured": true,
+              "output": "35d2d44d57a6b2339ccf842c4582a0cd184daa287691ab4aa9919b260f140a81",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "tokens": {
+            "requests": 5,
+            "denied": 0,
+            "input": 9214,
+            "cached": 6431,
+            "cache_write": 2768,
+            "uncached": 2783,
+            "first_uncached": 1180,
+            "output": 1387,
+            "proposed_tools": 9,
+            "reasoning": 696,
+            "later_uncached": 1603
+          },
+          "estimated_usd": 0.00110531
+        }
+      },
+      "usd": 0.00375103,
+      "ledger": "345f30c14e01292312117a2bc2b83c2860944fde2e0731d165c868eab5a8d118",
+      "rates": [
+        0.1,
+        0.01,
+        0.125,
+        0.5
+      ]
+    },
+    "target": {
+      "rows": {
+        "pi": {
+          "exit": 0,
+          "ms": 17951,
+          "requests": 6,
+          "tools": [
+            [
+              "bash"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "read"
+            ],
+            [
+              "read",
+              "read",
+              "bash"
+            ],
+            [
+              "bash"
+            ],
+            []
+          ],
+          "request_ms": [
+            2548,
+            2214,
+            2123,
+            2435,
+            3313,
+            3549
+          ],
+          "outside_ms": 1769,
+          "meter": "96b428f0c983c7b1e655fcd96b56c978908fc9c5a765256cebe4c035325a75c3",
+          "answer": "2d6c5fd2a61a43b49ea71877e57f1644a60b98273948d26ce8b1d431cdfa6866",
+          "first_matching_batch": 4,
+          "commands": [
+            {
+              "batch": 1,
+              "end": 1,
+              "command": "cargo test --offline --locked --bin board ticks_at_boundary",
+              "exit": 0,
+              "captured": true,
+              "output": "df16845cdf488a82981592d15599a9a82831bbfe34345b13e32bd2b72ae92ed0",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 2,
+              "end": 2,
+              "command": "rg -n \"ticks_at_boundary|ticks.*boundary|boundary\" . --glob '!target/**'",
+              "exit": 0,
+              "captured": true,
+              "output": "6fd19dcc611a5e61b198bd9c22e0b6bee325b727c722994c72ae36b1e1eab443",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 4,
+              "end": 4,
+              "command": "cargo test --offline --locked --lib ticks_at_boundary",
+              "exit": 0,
+              "captured": true,
+              "output": "4484b48f17efd1fe43761d5b61cb9f53df5640ed9ca44b86435ed32a47625af9",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 5,
+              "end": 5,
+              "command": "cargo test --offline --locked --lib schedule::ticks_at_boundary -- --exact",
+              "exit": 0,
+              "captured": true,
+              "output": "255d768f8314ff929938ff90ef0d59b9545c3605286211b166f5c9e90c318483",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "tokens": {
+            "requests": 6,
+            "denied": 0,
+            "input": 9771,
+            "cached": 7524,
+            "cache_write": 2229,
+            "uncached": 2247,
+            "first_uncached": 1176,
+            "output": 755,
+            "proposed_tools": 7,
+            "reasoning": 238,
+            "later_uncached": 1071
+          },
+          "estimated_usd": 0.0007331649999999999
+        },
+        "orch": {
+          "exit": 0,
+          "ms": 25095,
+          "requests": 7,
+          "tools": [
+            [
+              "exec_command"
+            ],
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "request_ms": [
+            2418,
+            2824,
+            2925,
+            3199,
+            3950,
+            3991,
+            3757
+          ],
+          "outside_ms": 2031,
+          "meter": "38f349645e8ba61fa2c6c8fdd069bada3de886ab3166834e8192d72f3dc9c82d",
+          "answer": "bae3c05fced0a065b9f0b72f9aff0bf2196c234cde36627de834577e9ff448a3",
+          "first_matching_batch": 4,
+          "commands": [
+            {
+              "batch": 1,
+              "end": 1,
+              "command": "cargo test --offline --locked --bin board ticks_at_boundary",
+              "exit": 0,
+              "captured": true,
+              "output": "df166913f47ff1f04202cae9b31df67ed272d692d99a0023a8117dc3029100dd",
+              "error_output": "a97f2476d718937b0f5f1db49a4361904ab9612839285dd95e7ffbce9fc04495"
+            },
+            {
+              "batch": 2,
+              "end": 2,
+              "command": "rg -n \"ticks_at_boundary|tick|boundary\" . --glob '!target/**'",
+              "exit": 0,
+              "captured": true,
+              "output": "6fd19dcc611a5e61b198bd9c22e0b6bee325b727c722994c72ae36b1e1eab443",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 2,
+              "end": 2,
+              "command": "rg --files -g '!target/**'",
+              "exit": 0,
+              "captured": true,
+              "output": "a841f520e90970cd35edde5b857839df5cfbb46224d68a6218694f33f9768adf",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 3,
+              "end": 3,
+              "command": "cat Cargo.toml && printf '\\n--- lib.rs ---\\n' && cat lib.rs",
+              "exit": 0,
+              "captured": true,
+              "output": "fd27f170a2a69a828c7db976ff2c4670779375e39b65e30bf9e840f90c4eacc3",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 3,
+              "end": 3,
+              "command": "cat main.rs",
+              "exit": 0,
+              "captured": true,
+              "output": "98ce355136717923d5c4906e5e533f0ab40f2102ec8673f9272c1809edd52fb1",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 4,
+              "end": 4,
+              "command": "cargo test --offline --locked --lib ticks_at_boundary",
+              "exit": 0,
+              "captured": true,
+              "output": "c533eb432e3d2876258824dfdb68ab5c37615c05c769f073885af57c017cf333",
+              "error_output": "59bb9b86517d5ceb4fca924763d74c0510961bd871a20f6df69eb58e8cf2eb2d"
+            },
+            {
+              "batch": 5,
+              "end": 5,
+              "command": "git status --short",
+              "exit": 128,
+              "captured": true,
+              "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "error_output": "d2b35cacadc66b7fad8dedd1be5244e17150a6625978c9330f831bd7a9cd6b1e"
+            },
+            {
+              "batch": 6,
+              "end": 6,
+              "command": "cargo test --offline --locked --lib",
+              "exit": 0,
+              "captured": true,
+              "output": "7be240b5c7968cbf00669528dfe56385e99a613c771b9ef12888b9dfa790e2d2",
+              "error_output": "6a7b2cea319a0a82e1a1e7cf6f67f9dce4fdcc3ba8dd65869a27137716832261"
+            }
+          ],
+          "tokens": {
+            "requests": 7,
+            "denied": 0,
+            "input": 20545,
+            "cached": 16386,
+            "cache_write": 4138,
+            "uncached": 4159,
+            "first_uncached": 1957,
+            "output": 1555,
+            "proposed_tools": 8,
+            "reasoning": 843,
+            "later_uncached": 2202
+          },
+          "estimated_usd": 0.00146071
+        },
+        "opencode": {
+          "exit": 0,
+          "ms": 22335,
+          "requests": 5,
+          "tools": [
+            [
+              "bash"
+            ],
+            [
+              "glob",
+              "grep",
+              "glob"
+            ],
+            [
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "bash"
+            ],
+            []
+          ],
+          "request_ms": [
+            2474,
+            3614,
+            2944,
+            3537,
+            7060
+          ],
+          "outside_ms": 2706,
+          "meter": "33a86fb0d2c014fa74d788e37e1d136fd09bce9d863d751163751393885b74e4",
+          "answer": "085ca02a1510629dc897da517f549417b405b3c47618c0ecccdc4268dd10d24b",
+          "first_matching_batch": 4,
+          "commands": [
+            {
+              "batch": 1,
+              "end": 1,
+              "command": "cargo test --offline --locked --bin board ticks_at_boundary",
+              "exit": 0,
+              "captured": true,
+              "output": "313b4bb97cba8b11200a3cce0f63090fa0f2ef9cd0fd3157aa63edc530152b18",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "batch": 4,
+              "end": 4,
+              "command": "cargo test --offline --locked --lib ticks_at_boundary",
+              "exit": 0,
+              "captured": true,
+              "output": "f6be08559535c9125f07b6c56583a0520827b97d5e773556447107dbfb2cd20d",
+              "error_output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "tokens": {
+            "requests": 5,
+            "denied": 0,
+            "input": 22909,
+            "cached": 17348,
+            "cache_write": 5546,
+            "uncached": 5561,
+            "first_uncached": 3729,
+            "output": 1696,
+            "proposed_tools": 8,
+            "reasoning": 855,
+            "later_uncached": 1832
+          },
+          "estimated_usd": 0.00171623
+        }
+      },
+      "usd": 0.003910105,
+      "ledger": "cefa285190f1ca6c2b4484e40c9bcd66ba6bc9a4d87f40d7fd0a16a27c1c5e17",
+      "rates": [
+        0.1,
+        0.01,
+        0.125,
+        0.5
+      ]
+    }
+  }
+}
