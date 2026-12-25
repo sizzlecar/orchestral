@@ -190,7 +190,7 @@ fn file_snapshot_guidance_distinguishes_line_ranges_from_stored_bytes() {
 fn builtin_versions_read_exec_and_search_projections() {
     assert_eq!(
         contract("file-read")["contract"],
-        "orchestral.builtin-file-read-model-output/v5"
+        "orchestral.builtin-file-read-model-output/v6"
     );
     assert_eq!(
         contract("exec")["contract"],

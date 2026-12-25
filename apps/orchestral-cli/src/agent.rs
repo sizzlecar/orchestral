@@ -521,21 +521,7 @@ async fn build_agent_host_with_journals(
         configured_mcp_servers(&config, &options.mcp_config, &workspaces.primary)?
     };
     let context_tokens = model_backend.descriptor().capabilities.max_context_tokens;
-    let mut artifact_store = ToolArtifactStore::new(
-        build_cli_blob_store(&config)?,
-        config.artifacts.max_bytes,
-        config.artifacts.summary_max_chars,
-    )
-    .context("configure Tool Artifact store")?
-    .with_inline_output_limit(model_inline_output_limit(
-        &config,
-        context_tokens,
-        output_budget,
-    ));
-    if let Some(limit) = explicit_artifact_page_limit(&config, context_tokens, output_budget) {
-        artifact_store = artifact_store
-            .with_tool_inline_output_limit(GuardedArtifactReadExecutor::session_tool_id(), limit);
-    }
+    let artifact_store = build_cli_artifact_store(&config, context_tokens, output_budget)?;
     let artifact_reader = GuardedArtifactReadExecutor::new_session_scoped(
         artifact_store.clone(),
         run_journal.clone(),
@@ -1033,12 +1019,36 @@ fn model_output_budget(
     (output, source)
 }
 
+fn build_cli_artifact_store(
+    config: &OrchestralConfig,
+    context_tokens: Option<u64>,
+    output_budget: u64,
+) -> anyhow::Result<ToolArtifactStore> {
+    let mut artifact_store = ToolArtifactStore::new(
+        build_cli_blob_store(config)?,
+        config.artifacts.max_bytes,
+        config.artifacts.summary_max_chars,
+    )
+    .context("configure Tool Artifact store")?
+    .with_inline_output_limit(model_inline_output_limit(
+        config,
+        context_tokens,
+        output_budget,
+    ));
+    if let Some(limit) = explicit_read_page_limit(config, context_tokens, output_budget) {
+        artifact_store = artifact_store
+            .with_tool_inline_output_limit(GuardedArtifactReadExecutor::session_tool_id(), limit)
+            .with_tool_inline_output_limit(GuardedFileReadExecutor::tool_id(), limit);
+    }
+    Ok(artifact_store)
+}
+
 const DEFAULT_MAX_INLINE_TOOL_OUTPUT_BYTES: u64 = 32 * 1024;
 
-// For an explicitly sized page of already stored output, allow up to half
-// the usable window in bytes. Keep ordinary results, small windows and
-// explicit Host ceilings unchanged. The reader fits the entire JSON envelope.
-fn explicit_artifact_page_limit(
+// Large windows can accommodate explicitly requested source snapshots and
+// artifact pages. Each reader keeps its ordinary pages at the default budget.
+// The runtime checks the projected JSON size and the effective Host policy.
+fn explicit_read_page_limit(
     config: &OrchestralConfig,
     backend_context_tokens: Option<u64>,
     reserved_output_tokens: u64,

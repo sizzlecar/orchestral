@@ -171,6 +171,11 @@ pub struct GuardedFileReadExecutor {
 }
 
 impl GuardedFileReadExecutor {
+    /// Identity used by the descriptor and Host-specific output limits.
+    pub fn tool_id() -> ToolId {
+        ToolId::new("orchestral/file_read/v3")
+    }
+
     pub fn new(workspace: impl AsRef<Path>) -> io::Result<Self> {
         Self::new_with_roots(workspace, std::iter::empty::<PathBuf>())
     }
@@ -196,6 +201,21 @@ impl GuardedFileReadExecutor {
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedFileReadExecutor {
+    fn inline_output_budget(
+        &self,
+        invocation: &orchestral_core::tool_protocol::ToolInvocation,
+    ) -> Option<std::num::NonZeroU64> {
+        // Only an explicitly sized first page can request a complete snapshot.
+        // Keep the normal ceiling even when fit_file_page cannot split a line.
+        let args = &invocation.arguments;
+        if args.get("limit").is_some()
+            && args.get("offset").and_then(Value::as_u64).unwrap_or(1) == 1
+        {
+            return None;
+        }
+        self.default_page_bytes.and_then(std::num::NonZeroU64::new)
+    }
+
     fn model_output_contract(&self) -> Value {
         super::model_output::contract("file-read")
     }
@@ -470,7 +490,7 @@ fn activity_path(value: &str) -> Option<String> {
 
 pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescriptor {
     ToolDescriptor {
-        tool_id: ToolId::new("orchestral/file_read/v3"),
+        tool_id: GuardedFileReadExecutor::tool_id(),
         model_schema: ModelToolSchema {
             name: "file_read".to_owned(),
             description: "Read a UTF-8 file by 1-indexed lines. Read known paths directly. If more content is needed and eof is false, continue at next_offset. Check explicit truncation reasons."

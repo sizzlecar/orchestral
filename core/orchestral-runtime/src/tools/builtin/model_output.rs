@@ -11,7 +11,7 @@ pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 14,
         "text-search" => 10,
-        "file-read" => 5,
+        "file-read" => 6,
         "file-search" | "mutation" | "patch-with-parents" => 2,
         _ => 1,
     };
