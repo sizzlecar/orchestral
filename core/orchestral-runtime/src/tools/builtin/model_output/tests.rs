@@ -194,7 +194,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v11"
+        "orchestral.builtin-exec-model-output/v13"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -248,6 +248,12 @@ fn builtin_model_exec_keeps_streams_exit_and_polling_facts() {
     assert!(summary.starts_with("session_id=17 running."));
     assert!(summary.contains(next));
     assert!(summary.contains("write_stdin") && summary.contains("Dropped 1024 bytes"));
+    // The bytes already in the snapshot cannot be recovered by polling
+    // for more output. Both possible follow-ups must survive a short preview.
+    assert!(summary.find("artifact_read").unwrap() < summary.find("write_stdin").unwrap());
+    assert!(summary.contains("new output"));
+    assert!(!next.contains("artifact_read"));
+    assert!(!exec_summary(&output, 256).unwrap().contains("write_stdin"));
     let mut progress = running.clone();
     progress["output_wait_ms"] = json!(58);
     assert_eq!(exec(&progress)["output_wait_ms"], 58);
@@ -1144,4 +1150,37 @@ fn exit_hint_supplies_a_complete_long_wait_after_short_polls() {
         assert!(exec_summary(&output, 256).unwrap().contains(hint));
         assert!(output.get("next").is_none());
     }
+}
+
+#[test]
+fn live_snapshot_distinguishes_omitted_history_from_future_process_output() {
+    let mut output = json!({
+        "stdout": "中".repeat(1000), "stderr": "", "session_id": 7,
+        "alive": true, "wall_time_seconds": 1.0, "truncated": false,
+        "dropped_bytes": 0, "sandbox_backend": "host-approved",
+    });
+    for name in ["stdout", "stderr"] {
+        let summary = exec_summary(&output, 512).unwrap();
+        assert!(
+            summary.contains(&format!("Earlier {name} omitted here.")),
+            "{summary}"
+        );
+        assert!(summary.contains("artifact_read(artifact_ref, find=<literal>)"));
+        assert!(summary.contains("write_stdin") && summary.contains("60000"));
+        assert!(summary.contains("中") && summary.chars().count() <= 512);
+        output["stdout"] = json!("");
+        output["stderr"] = json!("中".repeat(1000));
+    }
+    // Never drop the long wait hint to fit optional advice, or suggest
+    // that bytes lost before archival can be reconstructed.
+    let short = exec_summary(&output, 220).unwrap();
+    assert!(!short.contains("omitted here") && short.contains("60000"));
+    output["truncated"] = json!(true);
+    output["dropped_bytes"] = json!(50);
+    let lost = exec_summary(&output, 512).unwrap();
+    assert!(!lost.contains("omitted here") && lost.contains("Dropped 50 bytes"));
+    output["truncated"] = json!(false);
+    output["dropped_bytes"] = json!(0);
+    output["stderr"] = json!("ready");
+    assert!(!exec_summary(&output, 512).unwrap().contains("omitted here"));
 }
