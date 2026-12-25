@@ -4,10 +4,11 @@
 
 ### Generic Agent
 
-- Isolate the default Python bytecode cache for each sandboxed command.
-  Rechecking an equal-size edit within one timestamp second could otherwise
-  run stale code. Complete pending Runs with the previous version before
-  upgrading because the command planning contract changed.
+- Disable automatic Python bytecode writes and isolate explicit compilation
+  by default in sandboxed commands. Separate imports inside one build script
+  now see equal-size source updates with unchanged timestamps.
+  Complete pending Runs with the previous version before upgrading because
+  the command planning contract changed.
 
 - Surface conventional documentation names from the primary workspace so the
   Agent can inspect relevant contracts before changing behavior. This check
