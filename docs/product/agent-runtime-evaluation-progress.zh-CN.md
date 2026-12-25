@@ -4,6 +4,33 @@
 
 **当前候选为 [0.6.0 · 4c4c519](https://github.com/sizzlecar/orchestral/commit/4c4c5196f58bc9b1c3be81d2bb20404bdd01f6f3)。** 本轮只改显式验收时对合并输出的识别。Apple Silicon 解包实测见下方。[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51856792330) 单列。尚未合入主分支、发布或替换服务。
 
+## 12 月 26 日 · 4c4c519 的实际交付行为和验收范围
+
+**使用建议。** 需要把测试作为交付条件时，从任务开始就指定 `orchestral --verify 'cargo test' "修复失败用例"`。若只接受某个具名用例，改用能在目标缺失时非零退出的项目检查命令。仅在对话里要求测试，模型仍然可以无视空跑提醒，给出错误的通过结论。启用验收也无法保证混合报告中一定包含所需用例。
+
+[原生客户端回放](../../testing/orchestral-coding-eval/reports/2026-12-26-c07-clients.json)用同一个测试程序、同一条任务指令和固定的成功声明。过滤器交替选中或错过唯一的测试。检查模型请求内的工具回执、测试写出的独立文件、CLI 的最终答复及退出状态。每次在独立目录启动客户端。空跑时测试程序返回 0。以下数字是用户收到成功声明的次数。
+
+| 客户端与模式 | 未执行测试 | 已执行且通过 |
+|---|---:|---:|
+| Pi 1.11.0 | 5/5 | 5/5 |
+| OpenCode 1.19.6 | 5/5 | 5/5 |
+| Orch 0.6.0 默认 | 5/5 | 5/5 |
+| Orch 0.6.0 额外启用 `--verify` | **0/5** | 5/5 |
+
+默认三组操作相同。Orch 在空跑时均向模型提供提醒。最后一行增加专用 Host 验收，单独观察。所有答复由本地夹具给定，不能据此估计真实模型误报率或将对手记作任务失败。未消耗线上额度。第一次接入遇到缺少 `type` 的普通消息，在第一份工具回执解析时终止。修正回执筛选后，40 次比较在新目录中连续完成。
+
+**候选版证据。** [搜索和长命令](../../testing/orchestral-coding-eval/reports/2026-12-26-redirected-opt-in.json)、[空跑判分及提醒](../../testing/orchestral-coding-eval/reports/2026-12-26-redirected-c07.json)、[验收过期及失败](../../testing/orchestral-coding-eval/reports/2026-12-26-redirected-package.json)分别按冻结清单逐项确认。C01、C03、C07、C08、C09 每项 5/5。C01 五个独立进程耗时 316 至 365 毫秒，无需轮询。C03 的 34 秒命令均只启动一次，首次等待 250 毫秒后一次续等即收到完整输出和退出码 7。以上是固定工具动作，真实模型可能选择不同参数。C07 每次需要两条不同检查同时有效，只计一次。C02、C04 至 C06、C10 至 C12 缺少本版五次记录。A、B、D 未在此版本重跑，正确性、稳定性、时延和费用的整体结论仍缺证据。
+
+**复算。** 在评测分支使用 Python 3.13 环境。`settings` 为本机原生评测配置，包含 `tools` 路径及 `identities` 版本与摘要。`new` 为候选包解压后的可执行文件。原生回放仅使用本机回环服务和 macOS 沙箱。第二条命令复核已提交的记录，可单独执行。
+
+```sh
+cd testing/orchestral-coding-eval/agents
+python3 -B peer_empty_delivery.py "$settings" "$new" "$(mktemp -d)/observed"
+python3 -B -m unittest test_peer_empty_delivery test_empty_followup test_candidate_ci_coverage test_c_replay_audit
+```
+
+[12 月 26 日 06 时 34 分的 CI 快照](../../testing/orchestral-coding-eval/reports/2026-12-26-redirected-ci.json)涵盖 Linux、Windows、Web、Harbor 和 crates.io 试打包，五项成功，macOS 排队。按实际测试目标和日志行检查 38 个具名测试，Linux 通过 36 个，跳过的 2 个为上述定向补验项。Windows 通过 16 个，另 22 个未观测。CI 只作单次覆盖证据。最新状态见上方链接。
+
 ## 12 月 26 日 · 合并输出时识别未运行测试的情形
 
 **用户影响。** 旧包 f63a5fb 会提示模型过滤器可能有误，但在 `cargo test ... 2>&1` 的报告里，Cargo 自己的进度行会让验收器退回仅看退出码的路径。命令返回 0 时，未执行任何测试也能交付成功声明。修复只作用于开启 `--verify` 的内置 Host，允许标准对齐的 Cargo 进度行。部分编译警告须在构建完成和启动测试之前出现。未知标准输出、格式不完整、截断、超过 64 KiB 或混合套件仍按退出码判断。需要指定用例时仍须让命令本身在未选中时返回非零。
