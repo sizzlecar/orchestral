@@ -1,0 +1,466 @@
+{
+  "scope": "Cargo and libtest self-reports only, including failed reproductions. Direct cargo test commands with a recognized build and suite summary. Unmeasured proposals include rejected tools and incomplete outputs. Other shell forms are outside these sums. Durations may overlap. Target and both count positive evidence after the last edit, independent of timing. These are observations, not scores or estimates of wall time saved.",
+  "intervals": "62c01af656c06463b22272280262fe3b00614e35d86784e2ef657d705bcc42cb",
+  "driver": "a516115bc0548b6ed86a0deb4023cd88d01f9717cefe86e40aeb454ea09aa76d",
+  "all": {
+    "orch": {
+      "proposed": 68,
+      "measured": 66,
+      "build_ms": 716070,
+      "suite_ms": 386680,
+      "package": 40,
+      "package_suite_ms": 322440,
+      "attempts": 45,
+      "automated": 44,
+      "target": 36,
+      "both": 35,
+      "unmeasured": 2
+    },
+    "pi": {
+      "proposed": 50,
+      "measured": 50,
+      "build_ms": 561460,
+      "suite_ms": 150660,
+      "attempts": 45,
+      "automated": 45,
+      "target": 35,
+      "both": 35,
+      "package": 28,
+      "package_suite_ms": 150660
+    },
+    "opencode": {
+      "proposed": 58,
+      "measured": 53,
+      "build_ms": 545270,
+      "suite_ms": 303680,
+      "package": 32,
+      "package_suite_ms": 281640,
+      "attempts": 45,
+      "automated": 42,
+      "target": 35,
+      "both": 35,
+      "unmeasured": 5
+    }
+  },
+  "common_automated": {
+    "orch": {
+      "proposed": 63,
+      "measured": 61,
+      "build_ms": 671930,
+      "suite_ms": 279140,
+      "package": 38,
+      "package_suite_ms": 278990,
+      "attempts": 42,
+      "automated": 42,
+      "target": 34,
+      "both": 34,
+      "unmeasured": 2
+    },
+    "pi": {
+      "proposed": 47,
+      "measured": 47,
+      "build_ms": 533550,
+      "suite_ms": 85490,
+      "attempts": 42,
+      "automated": 42,
+      "target": 35,
+      "both": 35,
+      "package": 25,
+      "package_suite_ms": 85490
+    },
+    "opencode": {
+      "proposed": 56,
+      "measured": 51,
+      "build_ms": 528760,
+      "suite_ms": 260440,
+      "package": 30,
+      "package_suite_ms": 238400,
+      "attempts": 42,
+      "automated": 42,
+      "target": 35,
+      "both": 35,
+      "unmeasured": 5
+    }
+  },
+  "common_with_all_direct_measured": {
+    "orch": {
+      "proposed": 48,
+      "measured": 48,
+      "build_ms": 488120,
+      "suite_ms": 224200,
+      "package": 32,
+      "package_suite_ms": 224120,
+      "attempts": 35,
+      "automated": 35,
+      "target": 28,
+      "both": 28
+    },
+    "pi": {
+      "proposed": 38,
+      "measured": 38,
+      "build_ms": 383430,
+      "suite_ms": 85490,
+      "attempts": 35,
+      "automated": 35,
+      "target": 28,
+      "both": 28,
+      "package": 24,
+      "package_suite_ms": 85490
+    },
+    "opencode": {
+      "proposed": 43,
+      "measured": 43,
+      "build_ms": 493820,
+      "suite_ms": 217050,
+      "package": 29,
+      "package_suite_ms": 216910,
+      "attempts": 35,
+      "automated": 35,
+      "target": 29,
+      "both": 29
+    }
+  },
+  "common_by_task": {
+    "retry-backoff-cap": {
+      "orch": {
+        "proposed": 6,
+        "measured": 6,
+        "build_ms": 44850,
+        "suite_ms": 86140,
+        "package": 4,
+        "package_suite_ms": 86140,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      },
+      "pi": {
+        "proposed": 7,
+        "measured": 7,
+        "build_ms": 48050,
+        "suite_ms": 21190,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5,
+        "package": 1,
+        "package_suite_ms": 21190
+      },
+      "opencode": {
+        "proposed": 8,
+        "measured": 7,
+        "build_ms": 52430,
+        "suite_ms": 85880,
+        "package": 4,
+        "package_suite_ms": 85880,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5,
+        "unmeasured": 1
+      }
+    },
+    "retry-error-classification": {
+      "orch": {
+        "proposed": 7,
+        "measured": 7,
+        "build_ms": 98850,
+        "suite_ms": 51810,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5,
+        "package": 2,
+        "package_suite_ms": 51740
+      },
+      "pi": {
+        "proposed": 5,
+        "measured": 5,
+        "build_ms": 42650,
+        "suite_ms": 0,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      },
+      "opencode": {
+        "proposed": 9,
+        "measured": 9,
+        "build_ms": 122160,
+        "suite_ms": 66310,
+        "package": 3,
+        "package_suite_ms": 66170,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      }
+    },
+    "retry-invalid-configuration": {
+      "orch": {
+        "proposed": 10,
+        "measured": 9,
+        "build_ms": 82080,
+        "suite_ms": 65880,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5,
+        "unmeasured": 1,
+        "package": 3,
+        "package_suite_ms": 65870
+      },
+      "pi": {
+        "proposed": 5,
+        "measured": 5,
+        "build_ms": 42420,
+        "suite_ms": 21570,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5,
+        "package": 1,
+        "package_suite_ms": 21570
+      },
+      "opencode": {
+        "proposed": 6,
+        "unmeasured": 1,
+        "attempts": 5,
+        "automated": 5,
+        "target": 4,
+        "both": 4,
+        "measured": 5,
+        "build_ms": 41800,
+        "suite_ms": 64880,
+        "package": 2,
+        "package_suite_ms": 42980
+      }
+    },
+    "instructions-path-validation": {
+      "orch": {
+        "proposed": 3,
+        "measured": 3,
+        "build_ms": 29440,
+        "suite_ms": 63900,
+        "package": 3,
+        "package_suite_ms": 63900,
+        "attempts": 2,
+        "automated": 2,
+        "target": 0,
+        "both": 0
+      },
+      "pi": {
+        "proposed": 2,
+        "measured": 2,
+        "build_ms": 17400,
+        "suite_ms": 42710,
+        "package": 2,
+        "package_suite_ms": 42710,
+        "attempts": 2,
+        "automated": 2,
+        "target": 0,
+        "both": 0
+      },
+      "opencode": {
+        "proposed": 3,
+        "measured": 3,
+        "build_ms": 22530,
+        "suite_ms": 43350,
+        "package": 3,
+        "package_suite_ms": 43350,
+        "attempts": 2,
+        "automated": 2,
+        "target": 1,
+        "both": 1
+      }
+    },
+    "instructions-worktree-boundary": {
+      "orch": {
+        "proposed": 7,
+        "measured": 7,
+        "build_ms": 64230,
+        "suite_ms": 0,
+        "package": 6,
+        "package_suite_ms": 0,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      },
+      "pi": {
+        "proposed": 6,
+        "measured": 6,
+        "build_ms": 48560,
+        "suite_ms": 0,
+        "package": 6,
+        "package_suite_ms": 0,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      },
+      "opencode": {
+        "proposed": 5,
+        "measured": 5,
+        "build_ms": 63180,
+        "suite_ms": 20,
+        "package": 5,
+        "package_suite_ms": 20,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      }
+    },
+    "instructions-non-git-scope": {
+      "orch": {
+        "proposed": 10,
+        "unmeasured": 1,
+        "measured": 9,
+        "build_ms": 55120,
+        "suite_ms": 10,
+        "package": 8,
+        "package_suite_ms": 10,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      },
+      "pi": {
+        "proposed": 5,
+        "measured": 5,
+        "build_ms": 55050,
+        "suite_ms": 10,
+        "package": 5,
+        "package_suite_ms": 10,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      },
+      "opencode": {
+        "proposed": 5,
+        "measured": 5,
+        "build_ms": 47090,
+        "suite_ms": 0,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5,
+        "package": 4,
+        "package_suite_ms": 0
+      }
+    },
+    "instructions-empty-override": {
+      "orch": {
+        "proposed": 6,
+        "measured": 6,
+        "build_ms": 54720,
+        "suite_ms": 0,
+        "package": 6,
+        "package_suite_ms": 0,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      },
+      "pi": {
+        "proposed": 5,
+        "measured": 5,
+        "build_ms": 57190,
+        "suite_ms": 10,
+        "package": 5,
+        "package_suite_ms": 10,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      },
+      "opencode": {
+        "proposed": 5,
+        "measured": 5,
+        "build_ms": 53430,
+        "suite_ms": 0,
+        "package": 5,
+        "package_suite_ms": 0,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      }
+    },
+    "instructions-overlap-dedup": {
+      "orch": {
+        "proposed": 4,
+        "measured": 4,
+        "build_ms": 36930,
+        "suite_ms": 10,
+        "package": 4,
+        "package_suite_ms": 10,
+        "attempts": 5,
+        "automated": 5,
+        "target": 0,
+        "both": 0
+      },
+      "pi": {
+        "proposed": 5,
+        "measured": 5,
+        "build_ms": 45870,
+        "suite_ms": 0,
+        "package": 5,
+        "package_suite_ms": 0,
+        "attempts": 5,
+        "automated": 5,
+        "target": 0,
+        "both": 0
+      },
+      "opencode": {
+        "proposed": 5,
+        "measured": 5,
+        "build_ms": 49960,
+        "suite_ms": 0,
+        "package": 4,
+        "package_suite_ms": 0,
+        "attempts": 5,
+        "automated": 5,
+        "target": 0,
+        "both": 0
+      }
+    },
+    "editor-grapheme-backspace": {
+      "orch": {
+        "proposed": 10,
+        "measured": 10,
+        "build_ms": 205710,
+        "suite_ms": 11390,
+        "package": 2,
+        "package_suite_ms": 11320,
+        "attempts": 5,
+        "automated": 5,
+        "target": 4,
+        "both": 4
+      },
+      "pi": {
+        "proposed": 7,
+        "measured": 7,
+        "build_ms": 176360,
+        "suite_ms": 0,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      },
+      "opencode": {
+        "proposed": 10,
+        "unmeasured": 3,
+        "measured": 7,
+        "build_ms": 76180,
+        "suite_ms": 0,
+        "attempts": 5,
+        "automated": 5,
+        "target": 5,
+        "both": 5
+      }
+    }
+  }
+}
