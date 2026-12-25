@@ -2,7 +2,7 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**当前候选为 [0.6.0 · 02ef724](https://github.com/sizzlecar/orchestral/commit/02ef72419130c954a3b5ae278b8f25a4db7a6d19)。** [跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51841149441) 单独跟踪。本地 Apple Silicon 包已构建，尚未打标签或对外发布。默认模式的文档发现仍有漏修，v1.1 全面验收尚未完成。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+**当前候选为 [0.6.0 · 02ef724](https://github.com/sizzlecar/orchestral/commit/02ef72419130c954a3b5ae278b8f25a4db7a6d19)。** [跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51841149441) 6/6 通过。本地 Apple Silicon 包已构建，尚未打标签或对外发布。默认模式的文档发现仍有漏修，v1.1 全面验收尚未完成。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
 
 ## 12 月 26 日 · 新增告警汇总开发题，安装包与两个对手都修对
 
@@ -23,7 +23,7 @@
 
 [候选包核验记录](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-references.json)对应 `02ef724`。候选分支只同步文件读取、运行时、配置和对应回归测试。与开发提交 `7a227f5` 比较，应用、核心、插件、配置和两份 README 内容相同。版本锁文件保留 0.6.0。候选分支离线验证通过 33 项运行时、8 项资料读取和 7 项 CLI 项目上下文测试。
 
-从该提交的源码归档用 `scripts/package_release.sh aarch64-apple-darwin` 构建。程序 SHA-256 以 `f5afc0c2` 开头，归档以 `87894867` 开头。检查了 17 份嵌入资源和 6 份文档及配置，首次使用 20 项通过。首次使用脚本需要在同级目录找到配置副本，补齐包内相同配置后重跑通过。解包程序在五笔本地请求中完成关闭、启用、工具往返、重启刷新和移除验证，另拒绝四种不合规输入。命令诊断及三种容量下的连续压缩、归档恢复与会话隔离 15/15 通过。复制到下载目录后重新核对清单 22 项、归档、资料快照检查。
+从该提交的源码归档用 `scripts/package_release.sh aarch64-apple-darwin` 构建。程序 SHA-256 以 `f5afc0c2` 开头，归档以 `87894867` 开头。检查了 17 份嵌入资源和 6 份文档及配置，首次使用 20 项通过。首次使用脚本需要在同级目录找到配置副本，补齐包内相同配置后重跑通过。解包程序在五笔本地请求中完成关闭、启用、工具往返、重启刷新和移除验证，另拒绝四种不合规输入。命令诊断及三种容量下的连续压缩、归档恢复与会话隔离 15/15 通过。下载目录已复核归档和资料快照。加入 6 项 CI 结果后，最终清单 23 项均通过校验。
 
 旧版 `6269c47` 的 [CI](https://github.com/sizzlecar/orchestral/actions/runs/51833125861) 6/6、C 组选测 35/35、终端队列 10/10 以及更早版本的 60/60 都没有计入新版成绩。
 

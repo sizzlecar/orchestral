@@ -8,7 +8,7 @@
     "documents": 6
   },
   "source": "9720e47556bd377439cbbf48e3aa9c88d3d797f439107edde3a938395112768f",
-  "manifest": "d922c8b0b658aac8a94a4c4d09c6cf952710fadd82906d8b6fac36e7326a8840",
+  "manifest": "b076feeb08b0ef2579f6031355715efe4f6902b10090eb072c5a03f61c46165e",
   "checks": {
     "archive_continuity.py": "f0cb320d039d5c53d1c54733fbd4b72ad5407648ba541b58d4133843c702d252",
     "candidate_diagnostics.cjs": "43c951e2506ceed12daa78c60688b235f234df9096d2a8cd272f20b49eed832a",
@@ -248,5 +248,61 @@
     ]
   },
   "ci": "https://github.com/sizzlecar/orchestral/actions/runs/51841149441",
-  "scope": "Apple Silicon candidate. Local fixed responses only. No ranking or paid model credit."
+  "scope": "Apple Silicon candidate. Local fixed responses only. No ranking or paid model credit.",
+  "ci_jobs": [
+    {
+      "completed_at": "2026-12-25T20:08:18Z",
+      "conclusion": "success",
+      "head_sha": "02ef72419130c954a3b5ae278b8f25a4db7a6d19",
+      "id": 160271976797,
+      "name": "harbor-adapter-checks",
+      "started_at": "2026-12-25T20:08:00Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T20:22:01Z",
+      "conclusion": "success",
+      "head_sha": "02ef72419130c954a3b5ae278b8f25a4db7a6d19",
+      "id": 160271977131,
+      "name": "Rust (macos-15)",
+      "started_at": "2026-12-25T20:12:56Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T20:13:41Z",
+      "conclusion": "success",
+      "head_sha": "02ef72419130c954a3b5ae278b8f25a4db7a6d19",
+      "id": 160271977181,
+      "name": "web-checks",
+      "started_at": "2026-12-25T20:07:55Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T20:20:29Z",
+      "conclusion": "success",
+      "head_sha": "02ef72419130c954a3b5ae278b8f25a4db7a6d19",
+      "id": 160271977184,
+      "name": "Rust (windows-2022)",
+      "started_at": "2026-12-25T20:07:55Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T20:13:33Z",
+      "conclusion": "success",
+      "head_sha": "02ef72419130c954a3b5ae278b8f25a4db7a6d19",
+      "id": 160271977194,
+      "name": "Rust (ubuntu-22.04)",
+      "started_at": "2026-12-25T20:07:58Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T20:16:06Z",
+      "conclusion": "success",
+      "head_sha": "02ef72419130c954a3b5ae278b8f25a4db7a6d19",
+      "id": 160274194831,
+      "name": "Verify crates.io packages",
+      "started_at": "2026-12-25T20:13:47Z",
+      "status": "completed"
+    }
+  ]
 }
