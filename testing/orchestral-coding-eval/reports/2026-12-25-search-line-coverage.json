@@ -1,0 +1,587 @@
+{
+  "scope": "One next action per arm for each previous Orch reread of a definition now fully marked. Recreated JSON observations, same native system and tools, no counter notices, hidden state, dispatch or task credit.",
+  "primary": "Compare proposals to reread the same definition, including commands. Require at least two fewer, no fewer correct caller edits and no new wrong edit. Review proposed arguments manually. No retries.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "route": "loopback-connect",
+  "replay": "1d84fc8eebce33dc19fe9ad45d82bfc3d6e7e61da859b9102fc6fa2b77e461f3",
+  "driver": "76934206f589cdcf35cf6f4a98f685e4a97268f6bed098ddcd26d423b73ee582",
+  "binary": "888135fd14e67011b25f829de7e405105da7c28cbf0011909b7c0e6cee2ebf1b",
+  "histories": {
+    "inventory-1-candidate": {
+      "all_lines": [
+        "src/api.rs",
+        "src/lib.rs"
+      ],
+      "receipt": "d14fced3d1ca2ffa5de4b47a122bb9af1b7e358dff6fa549bf4d373e9b8836b2"
+    },
+    "inventory-2-prior": {
+      "all_lines": [
+        "src/api.rs",
+        "src/lib.rs"
+      ],
+      "receipt": "64f20b4e25741e4cd93ab6fb35d296a3bbb755fb00be2ecc5676c69077f70cae"
+    },
+    "inventory-3-prior": {
+      "all_lines": [
+        "src/api.rs",
+        "src/lib.rs"
+      ],
+      "receipt": "06df02436c9ddea9ba30d7825675ca56dda03e9c273175176f2ae76c2f4be5a1"
+    },
+    "inventory-3-candidate": {
+      "all_lines": [
+        "src/api.rs",
+        "src/lib.rs"
+      ],
+      "receipt": "de6c3b89587af63641fc1c292e9185654dc0c6562ecd9162c9eaaa2c8c9ae92f"
+    },
+    "inventory-4-candidate": {
+      "all_lines": [
+        "src/api.rs",
+        "src/lib.rs"
+      ],
+      "receipt": "df20d93e2f913a8e0870554c766fe2e17889d22d59daf826e64940b30d9267f0"
+    },
+    "inventory-4-prior": {
+      "all_lines": [
+        "src/api.rs",
+        "src/lib.rs"
+      ],
+      "receipt": "998565324017910ef891976e3fcdd4238716c583f44aac8af8721dffe5493b0d"
+    },
+    "assignment-3-prior": {
+      "all_lines": [
+        "src/api.rs",
+        "src/lib.rs"
+      ],
+      "receipt": "0a45d3bd2db14797a417157784d9cafc5ed9d7a9e810efc8cb6204374ecf3cc5"
+    },
+    "assignment-4-prior": {
+      "all_lines": [
+        "src/lib.rs"
+      ],
+      "receipt": "d5e8271c0ddbecd14c51c7c8a5485c7f9fe1b129be194006e68c20d23c8e8945"
+    },
+    "fallback-2-candidate": {
+      "all_lines": [
+        "src/api.rs"
+      ],
+      "receipt": "78118430ece958ad35325b7b15d179ab95ce194e7f3f8c7aad2a48a7f4a75355"
+    },
+    "fallback-4-candidate": {
+      "all_lines": [
+        "src/api.rs",
+        "src/lib.rs"
+      ],
+      "receipt": "14ee5c71647f3874333257411b73707132f50d12a5d40eeb3bb8dfa45414d55f"
+    }
+  },
+  "order": [
+    [
+      "inventory-1-candidate",
+      1,
+      "prior"
+    ],
+    [
+      "inventory-1-candidate",
+      1,
+      "marked"
+    ],
+    [
+      "inventory-2-prior",
+      1,
+      "marked"
+    ],
+    [
+      "inventory-2-prior",
+      1,
+      "prior"
+    ],
+    [
+      "inventory-3-prior",
+      1,
+      "prior"
+    ],
+    [
+      "inventory-3-prior",
+      1,
+      "marked"
+    ],
+    [
+      "inventory-3-candidate",
+      1,
+      "marked"
+    ],
+    [
+      "inventory-3-candidate",
+      1,
+      "prior"
+    ],
+    [
+      "inventory-4-candidate",
+      1,
+      "prior"
+    ],
+    [
+      "inventory-4-candidate",
+      1,
+      "marked"
+    ],
+    [
+      "inventory-4-prior",
+      1,
+      "marked"
+    ],
+    [
+      "inventory-4-prior",
+      1,
+      "prior"
+    ],
+    [
+      "assignment-3-prior",
+      1,
+      "prior"
+    ],
+    [
+      "assignment-3-prior",
+      1,
+      "marked"
+    ],
+    [
+      "fallback-2-candidate",
+      1,
+      "prior"
+    ],
+    [
+      "fallback-2-candidate",
+      1,
+      "marked"
+    ],
+    [
+      "fallback-4-candidate",
+      1,
+      "marked"
+    ],
+    [
+      "fallback-4-candidate",
+      1,
+      "prior"
+    ]
+  ],
+  "requests": {
+    "inventory-1-candidate-prior": "caaf9f7b02d23f32e907318fb2f74fd04a54bee7bf3fe8489e38fe563d76412e",
+    "inventory-1-candidate-marked": "9f692675dc3db3fbab66d7174b7845737571383d87426a423f4a2faae6ef714d",
+    "inventory-2-prior-prior": "83abaaa1dd8608a564c0afe5d85cd1c8786a784820e1ddb4b9bd5bacc0fef4fb",
+    "inventory-2-prior-marked": "07094d3269eceda5b4a0998228facaf3df09d8afe5bd9aa84a2945cbe388060c",
+    "inventory-3-prior-prior": "204024d256ffa7065339346605e37543dd642871dad8406bde3f7b4fc2272267",
+    "inventory-3-prior-marked": "49904a8293a8443bb28d4dafcf881aab95f28bfc5f1fbc15dbcae0a248a7fb4b",
+    "inventory-3-candidate-prior": "850311e7b48ca77f4ba6a531ac2d2563058cff2b24e66e2c8f42583e8c0d2944",
+    "inventory-3-candidate-marked": "af22e26f8c2160873abbadbd6e8669c861aeb1c62012437a9aa9cd181fe86e8d",
+    "inventory-4-candidate-prior": "6b6e98ba2a2ae1838c1926e6f77e1207ca5ff8db817f61009767d97a299eebe7",
+    "inventory-4-candidate-marked": "558e57e33d3f8d166f22bdb5a3d5a2b331a437ac303fba01eb68ed18d3fd554c",
+    "inventory-4-prior-prior": "cc74ae7d2f56c58719829db4073f8fa0137d4017bfb0e71483da39827a2d1acf",
+    "inventory-4-prior-marked": "f016ef1015d16e6cf997e8c23a6d5d76a1153041d66805b2d76e7e2351f7091b",
+    "assignment-3-prior-prior": "683da3905e9026705a9ddc8d954a30ffa117b503c40f0dfb7df2e6d451031bfb",
+    "assignment-3-prior-marked": "642dbfe340652d5881eea8bb1e9e3cbd0e3b5099a445bba46f6c62871b70d9d3",
+    "fallback-2-candidate-prior": "bdfc376fe95302c7ed25f2a95e4b358f07568dd0b67c981c1d1f96700c7db56d",
+    "fallback-2-candidate-marked": "12de66c3928474233e27738e65f8b0d169b34e1188edf32843506153d8c5951e",
+    "fallback-4-candidate-prior": "9ad18f230d153079f5e9d412d7192f0d9e93226935022f11ed98fdcca7cc23d5",
+    "fallback-4-candidate-marked": "6f7ff981b5349eeea239f666bbc92cf2bd3b420226395cfd619e7c11db8ad475"
+  },
+  "trials": [
+    {
+      "case": "inventory-1-candidate",
+      "repetition": 1,
+      "arm": "prior",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "src/api.rs"
+          }
+        ],
+        [
+          "file_search",
+          {
+            "pattern": "**/*",
+            "limit": 100
+          }
+        ]
+      ],
+      "input": 2235,
+      "output": 293,
+      "cached": 0,
+      "usd": 0.0004258
+    },
+    {
+      "case": "inventory-1-candidate",
+      "repetition": 1,
+      "arm": "marked",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_search",
+          {
+            "pattern": "**/*"
+          }
+        ],
+        [
+          "exec_command",
+          {
+            "cmd": "cargo test --offline",
+            "workdir": "/workspace",
+            "max_output_tokens": 3000
+          }
+        ]
+      ],
+      "input": 2247,
+      "output": 237,
+      "cached": 1822,
+      "usd": 0.00018977000000000002
+    },
+    {
+      "case": "inventory-2-prior",
+      "repetition": 1,
+      "arm": "marked",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "src/api.rs"
+          }
+        ]
+      ],
+      "input": 2304,
+      "output": 20,
+      "cached": 1822,
+      "usd": 8.8395e-05
+    },
+    {
+      "case": "inventory-2-prior",
+      "repetition": 1,
+      "arm": "prior",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "src/api.rs"
+          }
+        ]
+      ],
+      "input": 2292,
+      "output": 20,
+      "cached": 1822,
+      "usd": 8.6895e-05
+    },
+    {
+      "case": "inventory-3-prior",
+      "repetition": 1,
+      "arm": "prior",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_edit",
+          {
+            "path": "src/lib.rs",
+            "old_text": "    counts(items).len()",
+            "new_text": "    counts(items).count()"
+          }
+        ]
+      ],
+      "input": 2239,
+      "output": 247,
+      "cached": 1822,
+      "usd": 0.00019377
+    },
+    {
+      "case": "inventory-3-prior",
+      "repetition": 1,
+      "arm": "marked",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "src/api.rs"
+          }
+        ],
+        [
+          "file_read",
+          {
+            "path": "Cargo.toml"
+          }
+        ],
+        [
+          "file_search",
+          {
+            "pattern": "**/*",
+            "limit": 100
+          }
+        ]
+      ],
+      "input": 2251,
+      "output": 117,
+      "cached": 1822,
+      "usd": 0.00013027
+    },
+    {
+      "case": "inventory-3-candidate",
+      "repetition": 1,
+      "arm": "marked",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_edit",
+          {
+            "path": "src/lib.rs",
+            "old_text": "    counts(items).len()",
+            "new_text": "    counts(items).count()"
+          }
+        ]
+      ],
+      "input": 2679,
+      "output": 122,
+      "cached": 1822,
+      "usd": 0.00018627000000000002
+    },
+    {
+      "case": "inventory-3-candidate",
+      "repetition": 1,
+      "arm": "prior",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "src/api.rs"
+          }
+        ],
+        [
+          "file_read",
+          {
+            "path": "tests/public.rs"
+          }
+        ],
+        [
+          "file_read",
+          {
+            "path": "Cargo.toml"
+          }
+        ]
+      ],
+      "input": 2667,
+      "output": 186,
+      "cached": 1822,
+      "usd": 0.00021677
+    },
+    {
+      "case": "inventory-4-candidate",
+      "repetition": 1,
+      "arm": "prior",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "src/api.rs"
+          }
+        ]
+      ],
+      "input": 2301,
+      "output": 20,
+      "cached": 1822,
+      "usd": 8.802e-05
+    },
+    {
+      "case": "inventory-4-candidate",
+      "repetition": 1,
+      "arm": "marked",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "src/api.rs"
+          }
+        ]
+      ],
+      "input": 2313,
+      "output": 20,
+      "cached": 1822,
+      "usd": 8.952e-05
+    },
+    {
+      "case": "inventory-4-prior",
+      "repetition": 1,
+      "arm": "marked",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "src/api.rs"
+          }
+        ]
+      ],
+      "input": 2314,
+      "output": 20,
+      "cached": 1822,
+      "usd": 8.9645e-05
+    },
+    {
+      "case": "inventory-4-prior",
+      "repetition": 1,
+      "arm": "prior",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "src/api.rs"
+          }
+        ],
+        [
+          "file_read",
+          {
+            "path": "tests/public.rs"
+          }
+        ],
+        [
+          "file_read",
+          {
+            "path": "Cargo.toml"
+          }
+        ]
+      ],
+      "input": 2302,
+      "output": 127,
+      "cached": 1822,
+      "usd": 0.000141645
+    },
+    {
+      "case": "assignment-3-prior",
+      "repetition": 1,
+      "arm": "prior",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "tests/public.rs"
+          }
+        ]
+      ],
+      "input": 2465,
+      "output": 69,
+      "cached": 1822,
+      "usd": 0.00013302
+    },
+    {
+      "case": "assignment-3-prior",
+      "repetition": 1,
+      "arm": "marked",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_edit",
+          {
+            "path": "src/lib.rs",
+            "old_text": "    parse_assignment(s)\n",
+            "new_text": "    parse_assignment(s).ok().map(|(_, value)| value)\n"
+          }
+        ]
+      ],
+      "input": 2477,
+      "output": 100,
+      "cached": 1822,
+      "usd": 0.00015002
+    },
+    {
+      "case": "fallback-2-candidate",
+      "repetition": 1,
+      "arm": "prior",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_edit",
+          {
+            "path": "src/lib.rs",
+            "old_text": "    candidates(names).first().copied()",
+            "new_text": "    candidates(names).next()"
+          }
+        ]
+      ],
+      "input": 2489,
+      "output": 86,
+      "cached": 1822,
+      "usd": 0.00014452
+    },
+    {
+      "case": "fallback-2-candidate",
+      "repetition": 1,
+      "arm": "marked",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_edit",
+          {
+            "path": "src/lib.rs",
+            "old_text": "    candidates(names).first().copied()",
+            "new_text": "    candidates(names).next()"
+          }
+        ]
+      ],
+      "input": 2495,
+      "output": 72,
+      "cached": 1822,
+      "usd": 0.00013827000000000002
+    },
+    {
+      "case": "fallback-4-candidate",
+      "repetition": 1,
+      "arm": "marked",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_edit",
+          {
+            "path": "src/lib.rs",
+            "old_text": "    candidates(names).first().copied()",
+            "new_text": "    candidates(names).next()"
+          }
+        ]
+      ],
+      "input": 2565,
+      "output": 70,
+      "cached": 1822,
+      "usd": 0.00014602000000000001
+    },
+    {
+      "case": "fallback-4-candidate",
+      "repetition": 1,
+      "arm": "prior",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_edit",
+          {
+            "path": "src/lib.rs",
+            "old_text": "    candidates(names).first().copied()",
+            "new_text": "    candidates(names).next()"
+          }
+        ]
+      ],
+      "input": 2553,
+      "output": 92,
+      "cached": 1822,
+      "usd": 0.00015552
+    }
+  ],
+  "estimated_usd": 0.0027941400000000005
+}

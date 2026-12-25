@@ -1,0 +1,99 @@
+{
+  "receipt": "5ef3055b53291ea8c784ebc7041bcfcae32833bbfa972347fb3205030274decc",
+  "scope": "Orch only. Observed single-workspace windows in the same turn. Include intact line-limited windows. Exclude clipped lines and same-batch search results. Also report a sensitivity check that keeps search results from batches containing commands. Details include these batches. Line equality does not establish equivalent raw bytes or read authority.",
+  "counts": {
+    "sessions": 45,
+    "identical": 0,
+    "partial": 0,
+    "disjoint": 0,
+    "same_path": 0,
+    "lines": 0,
+    "known": 0,
+    "reads": 66,
+    "queries": 29
+  },
+  "including_command_siblings": {
+    "identical": 0,
+    "partial": 5,
+    "disjoint": 1,
+    "same_path": 6,
+    "lines": 508,
+    "known": 52,
+    "reads": 66,
+    "queries": 29
+  },
+  "details": [
+    {
+      "case": "retry-error-classification",
+      "rep": 2,
+      "turn": 1,
+      "windows": [
+        {
+          "request": 3,
+          "lines": 65,
+          "overlap": 23
+        }
+      ]
+    },
+    {
+      "case": "retry-error-classification",
+      "rep": 4,
+      "turn": 1,
+      "windows": [
+        {
+          "request": 3,
+          "lines": 45,
+          "overlap": 7
+        }
+      ]
+    },
+    {
+      "case": "retry-error-classification",
+      "rep": 5,
+      "turn": 1,
+      "windows": [
+        {
+          "request": 3,
+          "lines": 45,
+          "overlap": 7
+        }
+      ]
+    },
+    {
+      "case": "instruction-budget-contract",
+      "rep": 3,
+      "turn": 1,
+      "windows": [
+        {
+          "request": 3,
+          "lines": 125,
+          "overlap": 10
+        }
+      ]
+    },
+    {
+      "case": "instruction-budget-contract",
+      "rep": 4,
+      "turn": 1,
+      "windows": [
+        {
+          "request": 3,
+          "lines": 85,
+          "overlap": 5
+        }
+      ]
+    },
+    {
+      "case": "acp-page-overrun",
+      "rep": 3,
+      "turn": 1,
+      "windows": [
+        {
+          "request": 3,
+          "lines": 143,
+          "overlap": 0
+        }
+      ]
+    }
+  ]
+}
