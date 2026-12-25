@@ -11,10 +11,49 @@
 | 目标项 | 本版本有何证据 | 能否按 v1.1 全面验收 |
 |---|---|---|
 | A 回归、B 未见题、D 工程任务 | 补测了公开入口修复和命令等待。原题与新题、旧版和对手均分开记录 | 证据不足。未把旧版本成绩转给新包，未将开发题计入正式成绩 |
-| C 恢复与运行时约束 | 四题各 5/5、六项补充检查、两种压缩和会话隔离回放各 15/15 | 已验证所列情形。本包未复测其余八题 |
+| C 恢复与运行时约束 | C01、C03、C08、C09、C10、C12 各 5/5，六项补充检查，两种压缩和会话隔离回放各 15/15 | 其余六题缺少本包的五次独立重复。CI 记录单列 |
 | 稳定性和零容忍项 | 补测场景中未观察到候选包重复写入或错误报告命令成功。旧版中断运行有升级限制 | 未覆盖全题型，也没有本包跨进程 50 次判分结果 |
 | 速度及成本 | 传感器题与 Pi 共同通过。命令实测中成功与失败各一次，均无纯查询 | 配对覆盖不足。传感器单次费用和未缓存输入高于 Pi 的 1.10 倍 |
 | 交付 | Apple Silicon 包、源代码、摘要、回放日志和升级说明已就绪 | 可供候选试用。不能据此声称全面达标或追平 |
+
+## 12 月 26 日 · 逐项核对 CI 跳过的命令场景
+
+**本包有 6 个场景重复验证通过，30/30。** 另外 6 个场景在 macOS 和 Linux 的工作区测试里能查到成功记录，没有五次独立回放的证据。未计为 60/60。归档中的源代码、解包程序和既有 C 组测试清单均按摘要核对。
+
+[补验记录和 10 份原始日志](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-ignored.json)保留了两项默认忽略的测试。C01 在工作区内执行不传路径的搜索，5 次命中指定文件并直接返回，每个测试进程耗时 330–365 毫秒。C03 将启动等待设置为 250 毫秒，命令运行 34 秒，5 次均只启动一次，随后一次等待收到完整结束输出和退出码 7。每次使用独立进程和临时工作区。C03 五个实例并行，不用其耗时比较产品速度。
+
+[三平台核对结果](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-ci-coverage.json)按原 C01–C12 清单匹配 21 个测试的二进制目标和完整名称。一个场景包含多项测试时须全部出现且通过。检查实际执行的作业，未把首次排队未拿到机器的 macOS 作业计为执行。重复核对两次结果一致。
+
+| 平台 | 通过的具名测试 | 显式忽略 | 未出现 | 全部检查都通过的场景 |
+|---|---:|---:|---:|---|
+| Linux | 19 | 2 | 0 | C02、C04–C12 |
+| macOS | 19 | 2 | 0 | C02、C04–C12 |
+| Windows | 12 | 0 | 9 | C04–C07、C10 |
+
+Windows 缺少的九项在源码中受 Unix 条件编译限制。C11 的三个运行时测试有记录，终端改向测试缺失，因此没有将该场景计为完整通过。单次 CI 不替代本地独立重复。C07 的提示和判分器测试也不能证明所有模型都能识别零测试。
+
+复核时使用本仓库评测分支、Python 3.13、评测依赖和有仓库读取权限的 GitHub CLI。第一段只读取已有日志。第二段只执行 C01 和 C03，需要 Apple Silicon macOS、ripgrep、离线 Cargo 依赖和包含源码归档的完整交付目录 `package`。测试程序会在临时构建目录内使用交付的 CLI，结束后恢复构建出的程序。
+
+```sh
+agents="$PWD/testing/orchestral-coding-eval/agents"
+work=$(mktemp -d)
+for job in 160291075234 160291075249 160297419515; do
+  gh api "repos/sizzlecar/orchestral/actions/jobs/$job/logs" > "$work/$job.log"
+done
+python3 -B "$agents/candidate_ci_coverage.py" "$work" "$work/coverage.json"
+```
+
+```sh
+mkdir "$work/src"
+tar -xzf "$package/orchestral-0.6.0-source.tar.gz" -C "$work/src"
+(
+  cd "$work/src" || exit 1
+  CARGO_TARGET_DIR="$work/target" CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0 \
+    cargo test --locked --offline -p orchestral-cli --test agent_live_e2e \
+    --no-run --message-format=json > "$work/cli.jsonl"
+)
+python3 -B "$agents/candidate_ignored.py" "$package" "$work"
+```
 
 ## 从 0.5.0 升级至 0.6.0 候选版
 
