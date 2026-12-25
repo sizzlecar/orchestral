@@ -132,6 +132,22 @@ fn omitted_command_directory_does_not_inherit_the_previous_launch() {
         };
         let (endpoint, server) = spawn_fixture_http_server(vec![
             Box::new(move |request| {
+                let system = request.body["messages"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|m| m["role"] == "system")
+                    .map(|m| m["content"].as_str().unwrap())
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                assert_eq!(
+                    system.contains("Every command starts at the project root"),
+                    !additional
+                );
+                assert_eq!(
+                    system.contains("Follow explicit command restrictions"),
+                    !additional
+                );
                 let exec = request.body["tools"]
                     .as_array()
                     .unwrap()
