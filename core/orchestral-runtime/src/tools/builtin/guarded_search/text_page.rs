@@ -1,7 +1,7 @@
 //! Bound the influence of a single large file or an early directory on a
 //! partial result. Complete results retain path and line order.
 
-use super::{page_bytes, text_page_fits, SearchPage, MAX_TEXT_SCAN_BYTES};
+use super::{remaining_bytes, text_page_fits, SearchPage, MAX_TEXT_SCAN_BYTES};
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -77,17 +77,13 @@ impl Selection {
             // Prefer one hit per file before repeat hits. Charge the envelope
             // once and skip oversized rows without dropping later results.
             retained.sort_unstable_by_key(|(rank, _)| *rank);
-            let mut remaining = budget.saturating_sub(page_bytes(page));
+            let mut remaining = remaining_bytes(page, budget).unwrap_or_default();
             let mut comma = 0;
-            let mut encoded = Vec::new();
             retained.retain(|(_, hit)| {
-                encoded.clear();
-                serde_json::to_writer(&mut encoded, hit).expect("JSON search hit");
-                let cost = encoded.len() + comma;
-                if cost > remaining {
+                let Some(left) = remaining_bytes(hit, remaining.saturating_sub(comma)) else {
                     return false;
-                }
-                remaining -= cost;
+                };
+                remaining = left;
                 comma = 1;
                 true
             });
@@ -102,7 +98,7 @@ impl Selection {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::tools::builtin::guarded_search::MAX_TEST_LOCATIONS;
+    use crate::tools::builtin::guarded_search::{page_bytes, MAX_TEST_LOCATIONS};
     use serde_json::json;
 
     fn page() -> SearchPage<Value> {

@@ -564,11 +564,15 @@ struct SearchStats {
     skipped_unreadable_files: usize,
 }
 
-#[derive(Debug)]
+// The size budget covers these three fields. The host reserves space for
+// stats, workspace metadata and refinement instructions separately.
+#[derive(Debug, serde::Serialize)]
 struct SearchPage<T> {
     matches: Vec<T>,
+    #[serde(rename = "partial_reasons")]
     reasons: BTreeSet<&'static str>,
     warnings: Vec<String>,
+    #[serde(skip)]
     stats: SearchStats,
 }
 
@@ -650,7 +654,7 @@ fn scan_file_paths(
     }
     page.matches.sort();
     page.matches.dedup();
-    if page.matches.len() > limit || page_bytes(&page) > limits.output_bytes {
+    if page.matches.len() > limit || remaining_bytes(&page, limits.output_bytes).is_none() {
         sample_file_page(
             &mut page,
             &workspace.display_path(root),
@@ -698,18 +702,17 @@ fn sample_file_page(page: &mut SearchPage<String>, root: &str, limit: usize, bud
         paths.iter().map(|path| (path, Path::new(path))),
     );
     page.matches = order.iter().take(limit).copied().cloned().collect();
-    if page_bytes(page) > budget {
+    if remaining_bytes(page, budget).is_none() {
         // Charge the envelope once, then count the escaped strings and
         // commas. A long path must not evict every shorter one after it.
         page.reasons.insert("output_limit");
         page.matches.clear();
-        let mut remaining = budget.saturating_sub(page_bytes(page));
+        let mut remaining = remaining_bytes(page, budget).unwrap_or_default();
         for path in order {
-            let bytes = serde_json::to_vec(path).expect("path string").len()
-                + usize::from(!page.matches.is_empty());
-            if bytes <= remaining {
+            let comma = usize::from(!page.matches.is_empty());
+            if let Some(left) = remaining_bytes(path, remaining.saturating_sub(comma)) {
                 page.matches.push(path.clone());
-                remaining -= bytes;
+                remaining = left;
                 if page.matches.len() == limit {
                     break;
                 }
@@ -886,7 +889,7 @@ fn text_page_fits(page: &mut SearchPage<Value>, max_bytes: usize) -> bool {
             }
         }
     }
-    if page_bytes(page) <= max_bytes {
+    if remaining_bytes(page, max_bytes).is_some() {
         return true;
     }
     // Supplemental hints never take the place of short-range hints.
@@ -897,7 +900,7 @@ fn text_page_fits(page: &mut SearchPage<Value>, max_bytes: usize) -> bool {
                 .unwrap()
                 .remove("nearby_test");
         }
-        if page_bytes(page) <= max_bytes {
+        if remaining_bytes(page, max_bytes).is_some() {
             return true;
         }
     }
@@ -907,7 +910,7 @@ fn text_page_fits(page: &mut SearchPage<Value>, max_bytes: usize) -> bool {
     for hit in &mut page.matches {
         hit.as_object_mut().unwrap().remove("nearby_test");
     }
-    page_bytes(page) <= max_bytes
+    remaining_bytes(page, max_bytes).is_some()
 }
 
 #[derive(Debug)]
@@ -1258,6 +1261,31 @@ fn truncate_chars(value: &str, max_chars: usize) -> String {
     }
 }
 
+// Count JSON escaping and separators exactly without materializing a second
+// copy of the hits. Stop at the first write that cannot fit.
+fn remaining_bytes<T: serde::Serialize>(value: &T, budget: usize) -> Option<usize> {
+    struct Budget(usize);
+
+    impl io::Write for Budget {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.0 = self
+                .0
+                .checked_sub(bytes.len())
+                .ok_or(io::ErrorKind::WriteZero)?;
+            Ok(bytes.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    let mut remaining = Budget(budget);
+    serde_json::to_writer(&mut remaining, value).ok()?;
+    Some(remaining.0)
+}
+
+#[cfg(test)]
 fn page_bytes<T: serde::Serialize>(page: &SearchPage<T>) -> usize {
     serde_json::to_vec(&json!({
         "matches": page.matches,
@@ -1433,6 +1461,47 @@ fn failed(code: &'static str, message: impl Into<String>, retryable: bool) -> To
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn measuring_a_page_stops_serializing_matches_when_the_budget_runs_out() {
+        struct Hit<'a>(&'a std::cell::Cell<usize>);
+        impl serde::Serialize for Hit<'_> {
+            fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                self.0.set(self.0.get() + 1);
+                serializer.serialize_str("a repeated search result")
+            }
+        }
+        let count = std::cell::Cell::new(0);
+        let page = SearchPage {
+            matches: (0..200).map(|_| Hit(&count)).collect(),
+            reasons: BTreeSet::new(),
+            warnings: Vec::new(),
+            stats: SearchStats::default(),
+        };
+        assert_eq!(remaining_bytes(&page, 128), None);
+        assert!(
+            (1..=5).contains(&count.get()),
+            "visited {} hits",
+            count.get()
+        );
+    }
+
+    #[test]
+    fn search_measurement_counts_escaped_utf8_and_only_the_budgeted_fields() {
+        let page = SearchPage {
+            matches: vec![json!({"path": "src/😀.rs", "preview": "é\t\"\\\n", "line_number": 9})],
+            reasons: BTreeSet::from(["result_limit", "search_error"]),
+            warnings: vec!["字\u{0}符".into()],
+            stats: SearchStats {
+                scanned_bytes: u64::MAX,
+                ..Default::default()
+            },
+        };
+        let size = page_bytes(&page);
+        assert_eq!(remaining_bytes(&page, size - 1), None);
+        assert_eq!(remaining_bytes(&page, size), Some(0));
+        assert_eq!(remaining_bytes(&page, size + 5), Some(5));
+    }
 
     #[test]
     fn sparse_glob_bounds_extra_work_by_visited_entries() {
