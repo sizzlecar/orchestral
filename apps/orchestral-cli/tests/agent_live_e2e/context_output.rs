@@ -373,16 +373,7 @@ fn stored_command_literal_lookup_returns_only_the_requested_region_without_reexe
     .unwrap();
     let (endpoint, server) = spawn_fixture_http_server(vec![
         Box::new(|request| {
-            let reader = request.body["tools"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|tool| tool["function"]["name"] == "artifact_read")
-                .unwrap();
-            assert_eq!(
-                reader["function"]["parameters"]["properties"]["find"]["type"],
-                "string"
-            );
+            assert!(!model_request_tool_names(&request.body).contains(&"artifact_read"));
             openai_tool_response(
                 "produce",
                 "exec_command",
@@ -393,6 +384,16 @@ fn stored_command_literal_lookup_returns_only_the_requested_region_without_reexe
             )
         }),
         Box::new(|request| {
+            let reader = request.body["tools"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|tool| tool["function"]["name"] == "artifact_read")
+                .unwrap();
+            assert_eq!(
+                reader["function"]["parameters"]["properties"]["find"]["type"],
+                "string"
+            );
             let results = model_tool_result_envelopes(&request.body);
             let item = &results[0]["result"];
             assert_eq!(item["kind"], "artifact");
@@ -418,6 +419,27 @@ fn stored_command_literal_lookup_returns_only_the_requested_region_without_reexe
                 .starts_with("diagnostic[2] 编码错误"));
             openai_text_response("已定位")
         }),
+        Box::new(|request| {
+            // A new CLI process in the same Session can still read the artifact.
+            assert!(model_request_tool_names(&request.body).contains(&"artifact_read"));
+            let results = model_tool_result_envelopes(&request.body);
+            openai_tool_response(
+                "read-again",
+                "artifact_read",
+                json!({
+                    "artifact_ref":results[0]["result"]["artifact"]["artifact_ref"],
+                    "find":"diagnostic[2]", "max_bytes":64
+                }),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            assert!(results.last().unwrap()["result"]["content"]
+                .as_str()
+                .unwrap()
+                .starts_with("diagnostic[2] 编码错误"));
+            openai_text_response("已复查")
+        }),
     ]);
     workspace.configure_local_openai(&endpoint);
     let result = run_to_completion(
@@ -431,7 +453,18 @@ fn stored_command_literal_lookup_returns_only_the_requested_region_without_reexe
         LOCAL_PROCESS_TIMEOUT,
     );
     assert!(result.status.success(), "{}", result.stderr_text());
-    assert_eq!(server.join().unwrap().len(), 3);
+    let follow_up = run_to_completion(
+        local_default_agent_command(
+            &workspace,
+            "stored-literal",
+            "Recheck the stored diagnostic.",
+            true,
+            true,
+        ),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(follow_up.status.success(), "{}", follow_up.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 5);
     assert_eq!(
         fs::read_to_string(workspace.path("runs.txt"))
             .unwrap()
@@ -485,18 +518,7 @@ fn check_stored_output(limited: OutputLimit) {
     let handler_observation = observation.clone();
     let (endpoint, server) = spawn_fixture_http_server(vec![
         Box::new(move |request| {
-            let schema = request.body["tools"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|tool| tool["function"]["name"] == "artifact_read")
-                .unwrap();
-            let parameters = &schema["function"]["parameters"];
-            assert_eq!(parameters["required"], json!(["artifact_ref"]));
-            assert_eq!(parameters["additionalProperties"], false);
-            for field in ["digest", "media_type", "byte_size"] {
-                assert!(parameters["properties"].get(field).is_none());
-            }
+            assert!(!model_request_tool_names(&request.body).contains(&"artifact_read"));
             let cmd = "cat output.txt; printf 'compiler diagnostic\\n' >&2; printf 'run\\n' >> runs.txt; exit 17";
             let mut args = json!({"cmd":cmd, "wait_mode":"completion", "yield_time_ms":10000});
             if limited == OutputLimit::Poll {
@@ -527,6 +549,18 @@ fn check_stored_output(limited: OutputLimit) {
                 "{result}"
             );
             if result["kind"] == "artifact" {
+                let schema = request.body["tools"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|tool| tool["function"]["name"] == "artifact_read")
+                    .unwrap();
+                let parameters = &schema["function"]["parameters"];
+                assert_eq!(parameters["required"], json!(["artifact_ref"]));
+                assert_eq!(parameters["additionalProperties"], false);
+                for field in ["digest", "media_type", "byte_size"] {
+                    assert!(parameters["properties"].get(field).is_none());
+                }
                 if limited != OutputLimit::Host {
                     assert!(result["summary"].as_str().unwrap().contains("exit_code=17"));
                 }

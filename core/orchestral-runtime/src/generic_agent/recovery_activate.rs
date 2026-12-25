@@ -97,11 +97,15 @@ pub(super) async fn activate_recovery(
         // transition has no next request to project or compact.
         Vec::new()
     } else {
-        let current_tools = available_tools(
+        let current_tools = recovery_tools(
             &inner,
+            &request,
             &model_definitions,
             approval_denied(&run.durable_events),
-        );
+            None,
+        )
+        .await
+        .map_err(session_context_recovery_error)?;
         let initial_input = restore_initial_input.then(|| user_message.clone());
         account_summary_usage(
             project_model_messages(

@@ -147,7 +147,14 @@ pub(super) async fn replay_started_context(
     let restricted = stored.records[..started].iter().any(|record| {
         matches!(&record.payload, GenericCheckpointEvent::ProviderEventsCommitted { events } if approval_denied(events))
     });
-    let available = available_tools(inner, tools, restricted);
+    let available = recovery_tools(
+        inner,
+        request,
+        tools,
+        restricted,
+        Some(trace.through_session_seq),
+    )
+    .await?;
     let recovery = pending_output_recovery(&stored, round, tool_call_count);
     let tools = RoundTools::new(inner, request, &available, round, tool_call_count, recovery);
     let projection = project_model_context(

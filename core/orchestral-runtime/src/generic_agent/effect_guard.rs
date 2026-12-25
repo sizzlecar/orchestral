@@ -19,8 +19,12 @@ impl UnresolvedEffects {
             .load_checked_session(&request.run.spec.session_id)
             .await
             .map_err(session_journal_failure)?;
+        Ok(Self::from_records(&records))
+    }
+
+    pub(super) fn from_records(records: &[AgentSessionRecord]) -> Self {
         let mut calls = Vec::new();
-        for record in &records {
+        for record in records {
             if let AgentSessionEvent::EffectUncertaintyCommitted {
                 tool_name,
                 effect_call_id,
@@ -34,12 +38,12 @@ impl UnresolvedEffects {
             }
         }
         if calls.is_empty() {
-            return Ok(Self::default());
+            return Self::default();
         }
         // A partial exchange may also contain completed non-idempotent
         // siblings. A blind retry of the entire batch would repeat them.
         let mut siblings = Vec::new();
-        for record in &records {
+        for record in records {
             let AgentSessionEvent::ToolExchangeCommitted {
                 assistant, tool, ..
             } = &record.payload
@@ -66,7 +70,7 @@ impl UnresolvedEffects {
             }
         }
         calls.extend(siblings);
-        Ok(Self { calls })
+        Self { calls }
     }
 
     pub(super) async fn check(

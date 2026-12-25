@@ -20,7 +20,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         request,
         user_message,
         mut model_messages,
-        model_tools,
+        mut model_tools,
         run_skills,
         seed,
         cancellation,
@@ -59,10 +59,30 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         return;
     }
 
-    let unresolved = match effect_guard::UnresolvedEffects::load(&inner, &request).await {
-        Ok(unresolved) => unresolved,
+    let (unresolved, mut deferred_reader) = match inner
+        .session_journal
+        .load_checked_session(&request.run.spec.session_id)
+        .await
+    {
+        Ok(records) => {
+            let deferred = inner
+                .tools
+                .as_ref()
+                .and_then(|t| session_reader_index(t, &model_tools))
+                .filter(|_| !has_session_artifacts(&records, None))
+                .map(|index| (index, model_tools.remove(index)));
+            (
+                effect_guard::UnresolvedEffects::from_records(&records),
+                deferred,
+            )
+        }
         Err(error) => {
-            emit_failure(&inner, &request, &user_message, error);
+            emit_failure(
+                &inner,
+                &request,
+                &user_message,
+                session_journal_failure(error),
+            );
             return;
         }
     };
@@ -990,6 +1010,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         role: ModelRole::Tool,
                         content: tool_results,
                     };
+                    let retains_artifact = !retained_artifacts.is_empty();
                     if let Err(failure) = append_session_event(
                         &inner,
                         AgentSessionEventDraft {
@@ -1012,6 +1033,11 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                     {
                         emit_failure(&inner, &request, &user_message, failure);
                         return;
+                    }
+                    if retains_artifact {
+                        if let Some((index, reader)) = deferred_reader.take() {
+                            model_tools.insert(index, reader);
+                        }
                     }
                     if cancellation.is_cancelled() {
                         emit_cancel(&inner, &request, &user_message);

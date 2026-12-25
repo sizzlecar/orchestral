@@ -749,14 +749,19 @@ mod context_planning_tests {
         }
     }
 
-    #[tokio::test]
-    async fn recovery_matches_committed_exchange_without_transient_process_advice() {
-        use crate::tools::{guarded_exec_command_descriptor, guarded_write_stdin_descriptor};
+    fn projection_with_tools(
+        backend: Arc<TailBackend>,
+        constructors: &[fn(
+            orchestral_core::tool_protocol::ToolRestriction,
+        ) -> orchestral_core::tool_protocol::ToolDescriptor],
+    ) -> (
+        InternalGenericAgentProvider,
+        Arc<InMemoryAgentSessionJournalStore>,
+    ) {
         use orchestral_core::tool_protocol::{
             HostApprovalVerifier, HostToolPolicy, InMemoryApprovalCapabilityStore,
             ToolPolicyBounds, ToolRestriction,
         };
-        use serde_json::json;
         struct NeverDispatch;
         #[async_trait]
         impl crate::GuardedToolExecutor for NeverDispatch {
@@ -764,7 +769,10 @@ mod context_planning_tests {
                 panic!("projection cannot execute")
             }
         }
-        let bounds = ToolPolicyBounds::default();
+        let mut bounds = ToolPolicyBounds::default();
+        bounds
+            .allowed_effects
+            .insert(orchestral_core::tool_protocol::EffectScope::ArtifactRead);
         let verifier = HostApprovalVerifier::new(
             b"0123456789abcdef0123456789abcdef",
             InMemoryApprovalCapabilityStore::default(),
@@ -779,10 +787,7 @@ mod context_planning_tests {
             )
             .unwrap(),
         );
-        for make in [
-            guarded_exec_command_descriptor,
-            guarded_write_stdin_descriptor,
-        ] {
+        for make in constructors {
             runtime
                 .register(
                     make(ToolRestriction {
@@ -796,7 +801,7 @@ mod context_planning_tests {
         let mut config = GenericAgentConfig::new("test/provider", "test/agent");
         config.reserved_output_tokens = 512;
         let provider = InternalGenericAgentProvider::new_with_tools_and_session_journal(
-            Arc::new(TailBackend::default()),
+            backend,
             config,
             runtime,
             RunToolGrant { bounds },
@@ -804,6 +809,89 @@ mod context_planning_tests {
             Arc::new(PlanningMeter { estimate: 900 }),
         )
         .unwrap();
+        (provider, journal)
+    }
+
+    #[tokio::test]
+    async fn session_artifact_reader_uses_started_prefix_and_preserves_v1() {
+        use crate::tools::{guarded_artifact_read_descriptor, guarded_artifact_read_v2_descriptor};
+        use orchestral_core::agent_protocol::wire::ArtifactRef;
+        for (reader, visible) in [
+            (guarded_artifact_read_descriptor as fn(_) -> _, true),
+            (guarded_artifact_read_v2_descriptor, false),
+        ] {
+            let backend = Arc::new(TailBackend::default());
+            let (provider, journal) = projection_with_tools(backend.clone(), &[reader]);
+            let req = request(&provider, RunLimits::default());
+            let mut started = provider.start(req.clone()).await.unwrap();
+            tokio::time::timeout(Duration::from_secs(3), async {
+                while let Some(item) = started.stream.next().await {
+                    if matches!(item.unwrap(),AgentProviderStreamItem::Event(draft) if matches!(draft.payload,AgentEvent::RunFailed { .. })) {break;}
+                }
+            }).await.unwrap();
+            let sent = backend.0.lock().unwrap()[0].clone();
+            assert_eq!(
+                sent.tools.iter().any(|d| d.name == "artifact_read"),
+                visible
+            );
+            let artifact = ArtifactRefWithDigest {
+                artifact_ref: ArtifactRef::new("stored"),
+                digest: Digest::sha256("data"),
+            };
+            let call_id = ModelToolCallId::new("call");
+            journal
+                .append(AgentSessionEventDraft {
+                    event_id: AgentSessionEventId::new("later-exchange"),
+                    session_id: req.run.spec.session_id.clone(),
+                    run_id: req.run.spec.run_id.clone(),
+                    payload: AgentSessionEvent::ToolExchangeCommitted {
+                        request_id: ModelRequestId::new("later"),
+                        assistant: ModelMessage {
+                            role: ModelRole::Assistant,
+                            content: vec![ModelContent::ToolCall {
+                                call_id: call_id.clone(),
+                                name: "file_read".to_owned(),
+                                arguments: serde_json::json!({}),
+                                extensions: Default::default(),
+                            }],
+                        },
+                        tool: ModelMessage {
+                            role: ModelRole::Tool,
+                            content: vec![ModelContent::ToolResult {
+                                call_id,
+                                result: serde_json::json!({"artifact":artifact}),
+                                is_error: false,
+                            }],
+                        },
+                        retained_artifacts: vec![artifact],
+                        usage: None,
+                    },
+                })
+                .await
+                .unwrap();
+            let defs = model_definitions_for_run(&provider.inner, false);
+            let at_head = recovery_tools(&provider.inner, &req, &defs, false, None)
+                .await
+                .unwrap();
+            assert!(at_head.iter().any(|d| d.name == "artifact_read"));
+            let replay = replay_started_context(&provider.inner, &req, &defs, None, 1)
+                .await
+                .unwrap();
+            assert_eq!(replay, sent);
+        }
+    }
+
+    #[tokio::test]
+    async fn recovery_matches_committed_exchange_without_transient_process_advice() {
+        use crate::tools::{guarded_exec_command_descriptor, guarded_write_stdin_descriptor};
+        use serde_json::json;
+        let (provider, journal) = projection_with_tools(
+            Arc::new(TailBackend::default()),
+            &[
+                guarded_exec_command_descriptor,
+                guarded_write_stdin_descriptor,
+            ],
+        );
         let req = request(&provider, RunLimits::default());
         let inner = &provider.inner;
         let defs = &inner.tools.as_ref().unwrap().model_definitions;
