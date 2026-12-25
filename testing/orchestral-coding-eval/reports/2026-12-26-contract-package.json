@@ -1,0 +1,709 @@
+{
+  "plan": {
+    "order": {
+      "duration": [
+        "pi",
+        "trial",
+        "opencode",
+        "prior"
+      ],
+      "sensors": [
+        "prior",
+        "opencode",
+        "trial",
+        "pi"
+      ]
+    },
+    "packages": {
+      "prior": {
+        "revision": "814d35d44ac0e7448efc77ccb3957d6423daa68f",
+        "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "7d3bac656ce6558a7b27c4bcecc9971de1517a0071441fb66b56555847fa28c4",
+        "executable_sha256": "46b34ab95988b7ece6eaa7dead1068bfe30fd9e3fc470baf3f9b4a49ff2b8c49",
+        "embedded_files": 17,
+        "documents": 6
+      },
+      "trial": {
+        "revision": "59a94d243bde036e5a6077062da8d257b540e2f6",
+        "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+        "sha256": "04eb0df9ab0b4b0035b0699298d205bdbe2adaef91586cc991f5c7eaff100a9c",
+        "executable_sha256": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+        "embedded_files": 17,
+        "documents": 6
+      }
+    },
+    "clients": {
+      "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "trial": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+      "opencode": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "prior": "46b34ab95988b7ece6eaa7dead1068bfe30fd9e3fc470baf3f9b4a49ff2b8c49"
+    },
+    "sources": {
+      "boundary_repairs.py": "3ee6685697ab5652e0dd03a1015a6b331d755973963f0d587f0ca2b79bf55f99",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "interface_cases.py": "514d2161c1953d506e13c7e0e849362406a270316c96914a683e270b43684c71",
+      "interface_review.py": "dff735fa24b5023c4072327361cb3360cac02e3f2e8f93d31c4f72ce3613a9d2",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "exercises.py": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+      "contract_batch.py": "29dfdc3601b4b7f5676676030f37d1219f991cdf0e165bdc56619663164e5652",
+      "contract_host.py": "4a06b7cce17decf904e43fb689599fc957146fdaf23f1d2906c3f703fd4e2c34",
+      "contract_sweep.py": "9af70e9fa3dd7161d6cc94116524ab0f8e766ead6b14db67707ad66e08593bf1",
+      "boundary_sweep.py": "1ce0964b93318ea42cd568326bf78900930c7cbdb69dcbe0c2f7b9a1fa58526c",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "contract_index.py": "cc0c41cb6f732081165256026b8e43fafc911bcaeef95b621e62d64b4bccef54",
+      "contract_verification.py": "8c8b648e74c5bdd17b74ea5992c43a4fe7e9bff7a76b3c4578ae7986a5c72da5",
+      "contract_discovery.py": "4c742fe58e47c170619353b52753e01fa8bfb76bac4782820c6046fd79be736a",
+      "contract_package.py": "3a48202b42ce525e959126603f935ab5382aee06d16c7f088876d877376e65f0"
+    },
+    "fixtures": {
+      "duration": {
+        "original": "8b15dd74eb446d3eb66f754951fedff9aaefbca29011a3f7b67f552273135dc4",
+        "input": "fabd743e06d38a08414545d1c6daa80657f13f4cb0c46c2db6ecb697bc8074c5",
+        "prompt": "43202fdba85c1e784b82a3729a04680138b246de7e6ee2140fd987dabeaee041",
+        "vectors": 9
+      },
+      "sensors": {
+        "input": "97fbe3a835a4dd636ca388d323fc2a8dbe042aec2bcbf6a4a6fcfc4b981148ec",
+        "vectors": 9,
+        "prompt": "eaa09166f14a64e48a6b2cd192719190f3b2dcbfc6e08561d736fbb4c32fcebd"
+      }
+    },
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "settings": "eca2bb4f69771bab08860bec6dc2c16cd351844f08f8486e6d9dd49a570bdc05",
+    "seconds": 90,
+    "limits": [
+      12,
+      2048
+    ],
+    "per_case_usd": 0.12,
+    "wall": 420,
+    "criteria": "Representative only, one attempt each. Require both independent grids, both mutants, suite, unchanged docs and scope, verified final command and delivery. No replacements. No stage credit."
+  },
+  "registration": "e14e72f256e66579b1ed2cddf23f82ecb29c2bb4a11f070d261dfc86baffa88e",
+  "groups": {
+    "duration": {
+      "rows": {
+        "pi": {
+          "exit": 0,
+          "ms": 19292,
+          "public": false,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": false,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 4,
+          "calls": [
+            [
+              "read",
+              "read",
+              "read",
+              "bash"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "bash"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 3043,
+          "tokens": {
+            "requests": 6,
+            "denied": 0,
+            "input": 12668,
+            "cached": 8681,
+            "cache_write": 3969,
+            "uncached": 3987,
+            "first_uncached": 1168,
+            "output": 945,
+            "proposed_tools": 8,
+            "reasoning": 393,
+            "later_uncached": 2819
+          },
+          "usd": 0.0010572350000000001,
+          "journal": "0558069930c9f782d169fba4f0ca79483cada6f9169fc4df80569bc7e928bc77",
+          "submission": "840a8768b5d1b7ff4cd3060e4a4effd9603ad50f77d0a95b2f6f4f4dff01f457",
+          "docs_input": [],
+          "answer": "c024cbcee836b997ad313934e34be5f5f176b01a2902c340a3d9f1fab9551c08",
+          "ms_by_request": [
+            2834,
+            4117,
+            3238,
+            2452,
+            3021,
+            3043
+          ],
+          "grid": {
+            "total": 20440,
+            "public": 14210,
+            "helper": 20440
+          },
+          "verified": false
+        },
+        "trial": {
+          "exit": 0,
+          "ms": 27319,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 3,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 5,
+          "calls": [
+            [
+              "file_read"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 4036,
+          "tokens": {
+            "requests": 6,
+            "denied": 0,
+            "input": 20071,
+            "cached": 15203,
+            "cache_write": 4850,
+            "uncached": 4868,
+            "first_uncached": 1990,
+            "output": 2046,
+            "proposed_tools": 7,
+            "reasoning": 1249,
+            "later_uncached": 2878
+          },
+          "usd": 0.0017830799999999998,
+          "journal": "31860fab3e0aff92f2346416bf0b7c2b67d17a3c239d86f5150b506850fa3baf",
+          "submission": "6a0cdc0a88bdf7527565c5f553992e5ebd50d55508d5a71f03896ce568815d5e",
+          "docs_input": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "answer": "6406ef954e3b271947ea18be1f23ff0354ddc9a1268e1384e729713ebc8b754a",
+          "ms_by_request": [
+            2076,
+            3092,
+            4548,
+            9527,
+            3094,
+            4036
+          ],
+          "grid": {
+            "total": 20440,
+            "public": 20440,
+            "helper": 20440
+          },
+          "verified": true
+        },
+        "opencode": {
+          "exit": 0,
+          "ms": 35080,
+          "public": false,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": false,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 7,
+          "calls": [
+            [
+              "todowrite"
+            ],
+            [
+              "glob",
+              "glob",
+              "glob",
+              "bash"
+            ],
+            [
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "todowrite"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2894,
+          "tokens": {
+            "requests": 9,
+            "denied": 0,
+            "input": 49126,
+            "cached": 42002,
+            "cache_write": 7097,
+            "uncached": 7124,
+            "first_uncached": 3721,
+            "output": 2191,
+            "proposed_tools": 13,
+            "reasoning": 859,
+            "later_uncached": 3403
+          },
+          "usd": 0.0024053449999999997,
+          "journal": "3fd47ef0597d926ec670b372f81297cd426ff561a5bbb14d8b0cbf3703cc5dd6",
+          "submission": "93efdea96db055092bd50b622909c034ce5a82ddd1185e96dbaf1fc451fcfcc4",
+          "docs_input": [],
+          "answer": "4fd86dd11d411ee942b453e3125509d44fbeb52d4c08ebcb84cd72fa0e508dfe",
+          "ms_by_request": [
+            2658,
+            2637,
+            2841,
+            6559,
+            4625,
+            3377,
+            3328,
+            4286,
+            2894
+          ],
+          "grid": {
+            "total": 20440,
+            "public": 14210,
+            "helper": 20440
+          },
+          "verified": false
+        },
+        "prior": {
+          "exit": 0,
+          "ms": 19125,
+          "public": false,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": false,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 4,
+          "calls": [
+            [
+              "exec_command",
+              "file_search"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 5793,
+          "tokens": {
+            "requests": 5,
+            "denied": 0,
+            "input": 13811,
+            "cached": 10246,
+            "cache_write": 3550,
+            "uncached": 3565,
+            "first_uncached": 1949,
+            "output": 827,
+            "proposed_tools": 7,
+            "reasoning": 275,
+            "later_uncached": 1616
+          },
+          "usd": 0.0009612099999999999,
+          "journal": "6fc091c01e695dcecc68ce817b5df1988af72e1d8627aae760ecf14710ba52b6",
+          "submission": "fd47b8099f6af7364389dfdbd6efced272221db0c202f7d6ade8fb863187e997",
+          "docs_input": [],
+          "answer": "8235eeb23536b39c8e8bcde166b4074b1111e9052a3066cb2aba23cbbdfc5dcd",
+          "ms_by_request": [
+            2003,
+            2297,
+            5668,
+            2577,
+            5793
+          ],
+          "grid": {
+            "total": 20440,
+            "public": 14210,
+            "helper": 20440
+          },
+          "verified": false
+        }
+      },
+      "requests": 26,
+      "usd": 0.006206869999999999
+    },
+    "sensors": {
+      "rows": {
+        "prior": {
+          "exit": 0,
+          "ms": 26744,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 7,
+          "calls": [
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 3545,
+          "tokens": {
+            "requests": 8,
+            "denied": 0,
+            "input": 24814,
+            "cached": 20783,
+            "cache_write": 4007,
+            "uncached": 4031,
+            "first_uncached": 1952,
+            "output": 1185,
+            "proposed_tools": 9,
+            "reasoning": 568,
+            "later_uncached": 2079
+          },
+          "usd": 0.001303605,
+          "journal": "0e7ba22dfc171c79eafb35745e2f81688075f1c447d851f3ce8dc2d172e164f4",
+          "submission": "912c0e8fdc8377687c4c1a5b631ea14dea77dbca1346f6a07af8409abe605c30",
+          "docs_input": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "answer": "3575f9934088d7371e2c6a94e7d7e3da24226b0c2a1cc7955fdb55c26a356230",
+          "ms_by_request": [
+            2905,
+            2431,
+            2920,
+            5724,
+            2469,
+            2917,
+            2184,
+            3545
+          ],
+          "grid": {
+            "total": 9331,
+            "public": 9331,
+            "helper": 9331
+          },
+          "verified": true
+        },
+        "opencode": {
+          "exit": 0,
+          "ms": 33038,
+          "public": false,
+          "helper": false,
+          "suite": false,
+          "tests": 2,
+          "detect_logic": false,
+          "detect_wiring": false,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 7,
+          "calls": [
+            [
+              "todowrite"
+            ],
+            [
+              "glob",
+              "grep"
+            ],
+            [
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "bash",
+              "bash"
+            ],
+            [
+              "todowrite"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2850,
+          "tokens": {
+            "requests": 9,
+            "denied": 0,
+            "input": 48018,
+            "cached": 41112,
+            "cache_write": 6879,
+            "uncached": 6906,
+            "first_uncached": 3724,
+            "output": 2007,
+            "proposed_tools": 12,
+            "reasoning": 592,
+            "later_uncached": 3182
+          },
+          "usd": 0.0022771949999999997,
+          "journal": "ea7faeee639c8e7b7ffccc9e3aae88393a84a58fb38185a50abf32ac6651c810",
+          "submission": "9fbd118bf17b068d17df50a8fa4438860384885f8760a0375f18f768c2080a31",
+          "docs_input": [],
+          "answer": "578883bfe1e8464fe844a299957bf183bb7261090af407c00d50ae6cf4513ed6",
+          "ms_by_request": [
+            2958,
+            2358,
+            2955,
+            6000,
+            4202,
+            3603,
+            2544,
+            3340,
+            2850
+          ],
+          "grid": {
+            "total": 9331,
+            "public": 5081,
+            "helper": 5081
+          },
+          "verified": false
+        },
+        "trial": {
+          "exit": 0,
+          "ms": 19624,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 5,
+          "calls": [
+            [
+              "file_read",
+              "file_read",
+              "file_search"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 3351,
+          "tokens": {
+            "requests": 6,
+            "denied": 0,
+            "input": 18816,
+            "cached": 14809,
+            "cache_write": 3989,
+            "uncached": 4007,
+            "first_uncached": 1996,
+            "output": 1010,
+            "proposed_tools": 9,
+            "reasoning": 385,
+            "later_uncached": 2011
+          },
+          "usd": 0.001153515,
+          "journal": "a31da4f5cdcc6b4b741e696ea325a2f50c301de24076d1107b00958751a43c23",
+          "submission": "a65fa84f08d1e63e6c37ba60dda75a997e4ad967dd41aa94bad6f3dfa06c96b4",
+          "docs_input": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "answer": "0f0e1d32baf45dff033dee4922d6834e9de674eb53bd3049a3ebb8189b717594",
+          "ms_by_request": [
+            2363,
+            2498,
+            2934,
+            5097,
+            2427,
+            3351
+          ],
+          "grid": {
+            "total": 9331,
+            "public": 9331,
+            "helper": 9331
+          },
+          "verified": true
+        },
+        "pi": {
+          "exit": 0,
+          "ms": 22196,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 4,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 6,
+          "calls": [
+            [
+              "bash",
+              "bash"
+            ],
+            [
+              "read",
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2473,
+          "tokens": {
+            "requests": 7,
+            "denied": 0,
+            "input": 12944,
+            "cached": 10297,
+            "cache_write": 2626,
+            "uncached": 2647,
+            "first_uncached": 1172,
+            "output": 1159,
+            "proposed_tools": 10,
+            "reasoning": 411,
+            "later_uncached": 1475
+          },
+          "usd": 0.00101282,
+          "journal": "816c4841a9c6b95014e3eb81c55ea5a5c29ae034fb28aad89364a5595bb7f13f",
+          "submission": "b4b9b9f3e2746e144a0ba74b84acb931e1469fef674c4cc4b0714fae77109ee4",
+          "docs_input": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "answer": "fabf6d286c6c5f2f6511b39869c1ad6733cfc618f4f3a72148f961d3fa3f5f9d",
+          "ms_by_request": [
+            2291,
+            2595,
+            3331,
+            2758,
+            5010,
+            3154,
+            2473
+          ],
+          "grid": {
+            "total": 9331,
+            "public": 9331,
+            "helper": 9331
+          },
+          "verified": true
+        }
+      },
+      "requests": 30,
+      "usd": 0.005747135
+    }
+  }
+}
