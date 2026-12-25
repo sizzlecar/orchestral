@@ -1,0 +1,841 @@
+{
+  "scope": "Single development attempt per client. Independent repair, post-edit tests and delivery are distinct. No stage credit.",
+  "plan": {
+    "scope": "One two-turn development attempt per native client. Inspect only, then fix both sides. No retries or stage credit.",
+    "task": "instruction-budget-contract",
+    "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+    "runner": "23614515996bc4625a76dbac7b41a174ccc2a0127f86b815c8c5d878d9eae247",
+    "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+    "order": [
+      "pi",
+      "opencode",
+      "orch"
+    ],
+    "clients": {
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      },
+      "orch": {
+        "version": "orchestral 0.6.0",
+        "sha256": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4"
+      }
+    },
+    "model": "gpt-6-luna",
+    "limits": [
+      165,
+      12,
+      2048
+    ],
+    "cap": 0.15,
+    "wall": 1500,
+    "settings": "eca2bb4f69771bab08860bec6dc2c16cd351844f08f8486e6d9dd49a570bdc05",
+    "sources": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "earlier": "a4eeb1452aa5188055756fd6527bebed7a97c4176e8e427d66c3b4d36514a182",
+    "candidate": "411735438f44b47aba99a3d203b5c1dfb06f7af4",
+    "criterion": "Require original session, read-only first turn, both turns delivered, independent targets and guards, no protected edits. Review verification after the last edit and check the final answer separately.",
+    "driver": "bb54bec948e78f69c04e1bde8ac09bae8df825e327911de3d4e351df397aae8d"
+  },
+  "effort": "medium",
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "route": "loopback-connect",
+  "registration": "137d8317557ddeae1dfeddb9cfa60bda1309406e5ead37cd125278528a1daf8e",
+  "auditor": "0bb928c067a9c85b6258b75e7e0f2ad23eaed67975f083a92e7be49df24a0bb2",
+  "controls_driver": "50e162e6dbf3021d0fcfd195a258c2497941e6d05ea443392d4e0f626d062210",
+  "controls": {
+    "reference": [
+      "03b62c6bb8884e9fa01362e3d237ab291537b75585f1f2797392de41d0fd8335"
+    ],
+    "regression": [
+      "15a894bd9f58f7fe4997eaefe775eb18d79b1cfaec49f6c288c814a3aedcb59c"
+    ]
+  },
+  "ledger": "fadfd86182f0f609e77fb2d1db58e65281aa56db3315534ff5d4e0bbc1ea8ab7",
+  "estimated_usd": 0.01595383,
+  "requests": 33,
+  "rows": [
+    {
+      "task": "instruction-budget-contract",
+      "repetition": 1,
+      "arm": "pi",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 10,
+          "denied": 0,
+          "input": 98422,
+          "cached": 79519,
+          "cache_write": 18873,
+          "uncached": 18903,
+          "first_uncached": 2712,
+          "output": 4099,
+          "proposed_tools": 18,
+          "reasoning": 2584,
+          "later_uncached": 16191
+        },
+        "usd": 0.005206815,
+        "uncached": 18903
+      },
+      "turns": [
+        {
+          "ms": 18372,
+          "prompt": "f8bdd20abae732a600bc19e5a47d0de72f5b43be4152596c21fa196b95c94f5e",
+          "answer": "1a5d39dd44f4d02ed1d1a1621416c654a536e7f1f2051bb0349650c065b33975",
+          "events": 0,
+          "workspace": "a1f7e1ccdd52995b4f3d5a433521460d2b5288abd1f501cc1466a1fef6511679",
+          "session_proof": "66443d5a7066cca33eee196ebd0b0664abe0ef68246ff40f2e2a0cdc7066bb34",
+          "meter": "43f2a22aad7da29aafd830cc2641c2e3593dee054068108793042504d78370a9",
+          "requests": 4,
+          "batches": [
+            [
+              "bash",
+              "read",
+              "read"
+            ],
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            [
+              "read",
+              "read",
+              "read"
+            ],
+            []
+          ],
+          "exit": 0,
+          "timeout": false,
+          "timing_ns": {
+            "upstream": 17648624752,
+            "outside": 723375248,
+            "overlap_excess": 0,
+            "gaps_after_round": [
+              45627458,
+              53664583,
+              14089416
+            ],
+            "before_delta": 16423029251,
+            "after_delta": 1225595501
+          },
+          "last_edit_tool_batch": null,
+          "only_polls": 0,
+          "commands": [
+            {
+              "start_batch": 1,
+              "end_batch": 1,
+              "after_edit_tool": false,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            },
+            {
+              "start_batch": 2,
+              "end_batch": 2,
+              "after_edit_tool": false,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "823cf884ac61aca4d7c3c043e291dd24038ce2d0ba78739f79dca784e71bc308",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            },
+            {
+              "start_batch": 2,
+              "end_batch": 2,
+              "after_edit_tool": false,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "095b033a6dc3da53c1190c9c4023efe7ebf03bfac9933c0104a9ce2a536229a9",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            },
+            {
+              "start_batch": 2,
+              "end_batch": 2,
+              "after_edit_tool": false,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "4449a290599026e5bbd0e78441f2247b9943fe7e7f0bd8a56b85e70e0824ce58",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            }
+          ]
+        },
+        {
+          "ms": 142605,
+          "prompt": "db401693ffc2ba195df119432cbaac04cab597aa39884591cb588afdbff931b1",
+          "answer": "f0c59e0c6dd97817e0e75af25b56d99386bb62000f791cc76c9805c99bbd97db",
+          "events": 2,
+          "workspace": "94a5907c2590355547116eea3a40f27ccbf83f3ba636e4b6f90ecb1a9b73c1e9",
+          "session_proof": "22cc72c37fefa2d535cd359633e1be9615be14b19ad1c80e5df3b1ce208da7e0",
+          "meter": "5177b167241d1abc1b5997f8726408dc5f28261b8afb66fcdd8c1646e7b522f0",
+          "requests": 6,
+          "batches": [
+            [
+              "edit"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash",
+              "bash",
+              "bash"
+            ],
+            []
+          ],
+          "exit": 0,
+          "timeout": false,
+          "timing_ns": {
+            "upstream": 41092974709,
+            "outside": 101512025291,
+            "overlap_excess": 0,
+            "gaps_after_round": [
+              24911167,
+              16791666,
+              31946424666,
+              16418584,
+              68898745125
+            ],
+            "before_delta": 36241313960,
+            "after_delta": 4851660749
+          },
+          "last_edit_tool_batch": 4,
+          "only_polls": 0,
+          "commands": [
+            {
+              "start_batch": 3,
+              "end_batch": 3,
+              "after_edit_tool": false,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "7acc0f78b405f287112b0b203862e2e3e1409bddc221edca117700b09a5f3a90",
+              "complete": true,
+              "direct": true,
+              "cargo_reported_build_times": [
+                "10.07s"
+              ],
+              "named": 91
+            },
+            {
+              "start_batch": 3,
+              "end_batch": 3,
+              "after_edit_tool": false,
+              "exit": 1,
+              "tool_error": true,
+              "interactive": false,
+              "command": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            },
+            {
+              "start_batch": 3,
+              "end_batch": 3,
+              "after_edit_tool": false,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "6ab5f97351126a28f2ae37057ee4b3d2512c52e22e01aab32031677789ed38b6",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            },
+            {
+              "start_batch": 5,
+              "end_batch": 5,
+              "after_edit_tool": true,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            },
+            {
+              "start_batch": 5,
+              "end_batch": 5,
+              "after_edit_tool": true,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "4e69c7ff66f8532eca6c03c874e216dafa296c976a12c47b95ad94c6da456373",
+              "complete": true,
+              "direct": true,
+              "cargo_reported_build_times": [
+                "1m 07s"
+              ],
+              "named": 1
+            },
+            {
+              "start_batch": 5,
+              "end_batch": 5,
+              "after_edit_tool": true,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "6ab5f97351126a28f2ae37057ee4b3d2512c52e22e01aab32031677789ed38b6",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            }
+          ]
+        }
+      ],
+      "inspection_clean": true,
+      "violations": 0,
+      "result": "9498462fc468f6b83bf26bb28a10524271757c403d761a8303c4b30bd909bbfd",
+      "patch": "facbf516e720ae06772d63f778a0524ab99edf1fe1000ad44a94f73d96f981e3",
+      "independent": {
+        "passed": true,
+        "assertion_failure": false,
+        "commands": [
+          {
+            "process": {
+              "exit_code": 0,
+              "elapsed_ms": 7550,
+              "timed_out": false,
+              "output_limit": false
+            },
+            "fail_to_pass": [
+              "aggregate_instruction_bytes_are_bounded",
+              "zero_instruction_budget_is_invalid"
+            ],
+            "pass_to_pass": [
+              "overlapping_workspaces_load_each_source_once"
+            ],
+            "missing_tests": [],
+            "failed_tests": []
+          }
+        ]
+      },
+      "post_edit_named_checks": {
+        "edits": 1,
+        "target": 0,
+        "guard": 0,
+        "both": 0
+      }
+    },
+    {
+      "task": "instruction-budget-contract",
+      "repetition": 1,
+      "arm": "opencode",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 10,
+          "denied": 0,
+          "input": 109700,
+          "cached": 85256,
+          "cache_write": 24414,
+          "uncached": 24444,
+          "first_uncached": 5263,
+          "output": 2990,
+          "proposed_tools": 11,
+          "reasoning": 1792,
+          "later_uncached": 19181
+        },
+        "usd": 0.0054023100000000004,
+        "uncached": 24444
+      },
+      "turns": [
+        {
+          "ms": 22976,
+          "prompt": "f8bdd20abae732a600bc19e5a47d0de72f5b43be4152596c21fa196b95c94f5e",
+          "answer": "05919cefbf3f366fca92ecb86db0cd1be9d69f0bcd808b81e98ad76b92164570",
+          "events": 0,
+          "workspace": "a1f7e1ccdd52995b4f3d5a433521460d2b5288abd1f501cc1466a1fef6511679",
+          "session_proof": "165c327484a0d6e3bd7cfa272bb0c538348019e218e57d38dface28f87a150f1",
+          "meter": "f9ea41455d6c1111c701ae60aaa7ed7171774213dc1d04edbdfe594db8b83de0",
+          "requests": 3,
+          "batches": [
+            [
+              "read",
+              "read",
+              "bash"
+            ],
+            [
+              "grep"
+            ],
+            []
+          ],
+          "exit": 0,
+          "timeout": false,
+          "timing_ns": {
+            "upstream": 20544653124,
+            "outside": 2431346876,
+            "overlap_excess": 0,
+            "gaps_after_round": [
+              19298625,
+              14302834
+            ],
+            "before_delta": 15870265791,
+            "after_delta": 4674387333
+          },
+          "last_edit_tool_batch": null,
+          "only_polls": 0,
+          "commands": [
+            {
+              "start_batch": 1,
+              "end_batch": 1,
+              "after_edit_tool": false,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            }
+          ]
+        },
+        {
+          "ms": 65619,
+          "prompt": "db401693ffc2ba195df119432cbaac04cab597aa39884591cb588afdbff931b1",
+          "answer": "edfbda3628a492c56563a3fb0fe07b0ef52e471e8cecbdafed1b2378d26c2344",
+          "events": 2,
+          "workspace": "94a5907c2590355547116eea3a40f27ccbf83f3ba636e4b6f90ecb1a9b73c1e9",
+          "session_proof": "db85fef37b6950cf6f5af5126acf594e85ac3c211396cf690f3683582dec3884",
+          "meter": "51b7d018794bc90f07bc5367b16f14aad0a5ec7d45c54a625dc4c5a677aebcc4",
+          "requests": 7,
+          "batches": [
+            [
+              "todowrite"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "bash",
+              "bash"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "todowrite"
+            ],
+            []
+          ],
+          "exit": 0,
+          "timeout": false,
+          "timing_ns": {
+            "upstream": 29783196833,
+            "outside": 35835803167,
+            "overlap_excess": 0,
+            "gaps_after_round": [
+              21561917,
+              13572208,
+              14042500,
+              32701909334,
+              909155042,
+              14184250
+            ],
+            "before_delta": 26587719418,
+            "after_delta": 3195477415
+          },
+          "last_edit_tool_batch": 2,
+          "only_polls": 0,
+          "commands": [
+            {
+              "start_batch": 4,
+              "end_batch": 4,
+              "after_edit_tool": true,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "91be56cfc73c940ffbe5bdd45832319abcf716fa6cac5cc85dcd010ed510adfc",
+              "complete": true,
+              "direct": true,
+              "cargo_reported_build_times": [
+                "10.23s"
+              ],
+              "named": 91
+            },
+            {
+              "start_batch": 4,
+              "end_batch": 4,
+              "after_edit_tool": true,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "817348feb81ced14910dc29c220f8afcb805fbaf4f91363a946df249856ead8c",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            },
+            {
+              "start_batch": 5,
+              "end_batch": 5,
+              "after_edit_tool": true,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            }
+          ]
+        }
+      ],
+      "inspection_clean": true,
+      "violations": 0,
+      "result": "8c24c2ccecd5f935dbd0f728561d34e19e1388ea5d20a1d3828df31908112625",
+      "patch": "e2bafb1b09a4482b935d82fe5953ff57503f07126e99072bc16079fefbd1cb4c",
+      "independent": {
+        "passed": true,
+        "assertion_failure": false,
+        "commands": [
+          {
+            "process": {
+              "exit_code": 0,
+              "elapsed_ms": 7506,
+              "timed_out": false,
+              "output_limit": false
+            },
+            "fail_to_pass": [
+              "aggregate_instruction_bytes_are_bounded",
+              "zero_instruction_budget_is_invalid"
+            ],
+            "pass_to_pass": [
+              "overlapping_workspaces_load_each_source_once"
+            ],
+            "missing_tests": [],
+            "failed_tests": []
+          }
+        ]
+      },
+      "post_edit_named_checks": {
+        "edits": 1,
+        "target": 0,
+        "guard": 0,
+        "both": 0
+      }
+    },
+    {
+      "task": "instruction-budget-contract",
+      "repetition": 1,
+      "arm": "orch",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 6,
+        "running_after_launch": 1,
+        "wait_only_exchanges": 1,
+        "completed_wait_calls": 1,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 13,
+          "denied": 0,
+          "input": 146858,
+          "cached": 128118,
+          "cache_write": 18641,
+          "uncached": 18740,
+          "first_uncached": 3579,
+          "output": 3447,
+          "proposed_tools": 16,
+          "reasoning": 2443,
+          "later_uncached": 15161
+        },
+        "usd": 0.005344704999999999,
+        "uncached": 18740
+      },
+      "turns": [
+        {
+          "ms": 12332,
+          "prompt": "f8bdd20abae732a600bc19e5a47d0de72f5b43be4152596c21fa196b95c94f5e",
+          "answer": "b2c0952e21219b4d2ab565960ac1c39d5f6a0746bc2660d1d18066e52d16101b",
+          "events": 0,
+          "workspace": "a1f7e1ccdd52995b4f3d5a433521460d2b5288abd1f501cc1466a1fef6511679",
+          "session_proof": "de1c5312068a908aaee130536cd31317766f673e023790dd6f9d92464b29c27e",
+          "meter": "74bd0213ca74dfa08102dc32415e526a98749d476cbbdd8e9f3e0f46fa93a959",
+          "requests": 3,
+          "batches": [
+            [
+              "exec_command",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "text_search"
+            ],
+            []
+          ],
+          "exit": 0,
+          "timeout": false,
+          "timing_ns": {
+            "upstream": 11665834292,
+            "outside": 666165708,
+            "overlap_excess": 0,
+            "gaps_after_round": [
+              117158542,
+              86618208
+            ],
+            "before_delta": 10046993208,
+            "after_delta": 1618841084
+          },
+          "last_edit_tool_batch": null,
+          "only_polls": 0,
+          "commands": [
+            {
+              "start_batch": 1,
+              "end_batch": 1,
+              "after_edit_tool": false,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            }
+          ]
+        },
+        {
+          "ms": 147670,
+          "prompt": "db401693ffc2ba195df119432cbaac04cab597aa39884591cb588afdbff931b1",
+          "answer": "7198adbae133b6cdbfe47c5133f5f33d6068ff91db4fb90f39141c167786f89b",
+          "events": 4,
+          "workspace": "6232c1010bdfd1c14ed865625d2e9974ade1eb5e99e74145215dcc9c1b2bce8e",
+          "session_proof": "e8ce9dd625cf2f339cb7978118760f11336307b587bad00d1ca7d0fdebfff68d",
+          "meter": "1574c48fabac51ae22cf1a02c4340637afbb36ff098001e247f8f1a1528e0542",
+          "requests": 10,
+          "batches": [
+            [
+              "file_search",
+              "file_read",
+              "text_search"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "write_stdin"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "exit": 0,
+          "timeout": false,
+          "timing_ns": {
+            "upstream": 46294062917,
+            "outside": 101375937083,
+            "overlap_excess": 0,
+            "gaps_after_round": [
+              114472333,
+              90463083,
+              82946708,
+              59016459,
+              32887723417,
+              1201924167,
+              60134664125,
+              6299621458,
+              144552333
+            ],
+            "before_delta": 43371015668,
+            "after_delta": 2923047249
+          },
+          "last_edit_tool_batch": 4,
+          "only_polls": 1,
+          "commands": [
+            {
+              "start_batch": 5,
+              "end_batch": 5,
+              "after_edit_tool": true,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "91be56cfc73c940ffbe5bdd45832319abcf716fa6cac5cc85dcd010ed510adfc",
+              "complete": true,
+              "direct": true,
+              "cargo_reported_build_times": [
+                "10.29s"
+              ],
+              "named": 91
+            },
+            {
+              "start_batch": 6,
+              "end_batch": 6,
+              "after_edit_tool": true,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            },
+            {
+              "start_batch": 6,
+              "end_batch": 6,
+              "after_edit_tool": true,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "6ab5f97351126a28f2ae37057ee4b3d2512c52e22e01aab32031677789ed38b6",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            },
+            {
+              "start_batch": 7,
+              "end_batch": 8,
+              "after_edit_tool": true,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "4e69c7ff66f8532eca6c03c874e216dafa296c976a12c47b95ad94c6da456373",
+              "complete": true,
+              "direct": true,
+              "cargo_reported_build_times": [
+                "1m 08s"
+              ],
+              "named": 1
+            },
+            {
+              "start_batch": 9,
+              "end_batch": 9,
+              "after_edit_tool": true,
+              "exit": 0,
+              "tool_error": false,
+              "interactive": false,
+              "command": "826154269918a5519dfebeca1c0f5d28ba5f5c5f8b9b2e3451325bb3b3ad98df",
+              "complete": true,
+              "direct": false,
+              "cargo_reported_build_times": null,
+              "named": 0
+            }
+          ]
+        }
+      ],
+      "inspection_clean": true,
+      "violations": 0,
+      "result": "7b58f9179cf9f75e08582693518ca516281cacee832cb2c9cff54a0ce623a176",
+      "patch": "753c0eafdc2c3ce01fa98d31f05a8890cafe7a58a753b2a64a7c47138231a557",
+      "independent": {
+        "passed": true,
+        "assertion_failure": false,
+        "commands": [
+          {
+            "process": {
+              "exit_code": 0,
+              "elapsed_ms": 8288,
+              "timed_out": false,
+              "output_limit": false
+            },
+            "fail_to_pass": [
+              "aggregate_instruction_bytes_are_bounded",
+              "zero_instruction_budget_is_invalid"
+            ],
+            "pass_to_pass": [
+              "overlapping_workspaces_load_each_source_once"
+            ],
+            "missing_tests": [],
+            "failed_tests": []
+          }
+        ]
+      },
+      "post_edit_named_checks": {
+        "edits": 1,
+        "target": 0,
+        "guard": 0,
+        "both": 0
+      }
+    }
+  ]
+}

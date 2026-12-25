@@ -1,0 +1,111 @@
+{
+  "scope": "Original visible discovery tests and independent contract suite in separate clean fault variants. No agent or stage credit.",
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+  "checks": "de611a59348839cb4c46f4675d6549fb21a45de852fd58307ce1fdf95c0e9da2",
+  "driver": "c13762d78c67bb62d9912bc7864aad701832a5c0938f4310c833103727d08fc4",
+  "rows": [
+    {
+      "injected": [],
+      "discovery": {
+        "exit": 0,
+        "passed": [
+          "fallback_names_cannot_escape_the_instruction_directory",
+          "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
+          "instruction_symlinks_cannot_read_outside_the_selected_directory",
+          "non_git_workspace_does_not_inherit_unrelated_parent_instructions",
+          "same_directory_instruction_aliases_are_supported"
+        ],
+        "failed": []
+      },
+      "coding_eval_contract": {
+        "exit": 0,
+        "passed": [
+          "aggregate_instruction_bytes_are_bounded",
+          "overlapping_workspaces_load_each_source_once",
+          "zero_instruction_budget_is_invalid"
+        ],
+        "failed": []
+      }
+    },
+    {
+      "injected": [
+        "plugins/orchestral-project-instructions-fs/src/lib.rs"
+      ],
+      "discovery": {
+        "exit": 0,
+        "passed": [
+          "fallback_names_cannot_escape_the_instruction_directory",
+          "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
+          "instruction_symlinks_cannot_read_outside_the_selected_directory",
+          "non_git_workspace_does_not_inherit_unrelated_parent_instructions",
+          "same_directory_instruction_aliases_are_supported"
+        ],
+        "failed": []
+      },
+      "coding_eval_contract": {
+        "exit": 101,
+        "passed": [
+          "overlapping_workspaces_load_each_source_once",
+          "zero_instruction_budget_is_invalid"
+        ],
+        "failed": [
+          "aggregate_instruction_bytes_are_bounded"
+        ]
+      }
+    },
+    {
+      "injected": [
+        "core/orchestral-core/src/project_instructions.rs"
+      ],
+      "discovery": {
+        "exit": 0,
+        "passed": [
+          "fallback_names_cannot_escape_the_instruction_directory",
+          "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
+          "instruction_symlinks_cannot_read_outside_the_selected_directory",
+          "non_git_workspace_does_not_inherit_unrelated_parent_instructions",
+          "same_directory_instruction_aliases_are_supported"
+        ],
+        "failed": []
+      },
+      "coding_eval_contract": {
+        "exit": 101,
+        "passed": [
+          "aggregate_instruction_bytes_are_bounded",
+          "overlapping_workspaces_load_each_source_once"
+        ],
+        "failed": [
+          "zero_instruction_budget_is_invalid"
+        ]
+      }
+    },
+    {
+      "injected": [
+        "core/orchestral-core/src/project_instructions.rs",
+        "plugins/orchestral-project-instructions-fs/src/lib.rs"
+      ],
+      "discovery": {
+        "exit": 0,
+        "passed": [
+          "fallback_names_cannot_escape_the_instruction_directory",
+          "gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back",
+          "instruction_symlinks_cannot_read_outside_the_selected_directory",
+          "non_git_workspace_does_not_inherit_unrelated_parent_instructions",
+          "same_directory_instruction_aliases_are_supported"
+        ],
+        "failed": []
+      },
+      "coding_eval_contract": {
+        "exit": 101,
+        "passed": [
+          "overlapping_workspaces_load_each_source_once"
+        ],
+        "failed": [
+          "aggregate_instruction_bytes_are_bounded",
+          "zero_instruction_budget_is_invalid"
+        ]
+      }
+    }
+  ]
+}
