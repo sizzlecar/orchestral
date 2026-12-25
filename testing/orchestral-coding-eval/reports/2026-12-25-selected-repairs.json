@@ -1,0 +1,445 @@
+{
+  "scope": "Three selected regressions, one attempt each. Eligibility requires delivery, independent verification and scope. Direct evidence uses recorded test names after dedicated edits, checked separately from final claims. A missing action log after timeout excludes the trace, preserving status, independent grading and all charges. No full-stage, ranking, latency or stable savings claim.",
+  "registration": "d03d37eb5aed4ea9590e115149bfe33c9e196d8a9118946d6f85025a8b2fd9a3",
+  "ledger": "6bc24c7c8f5a7147d6974057ea542eb667f3ee4bb0d2c0e5d22a396a92577671",
+  "runner_exit": 1,
+  "supplement": "d18edd262b3f8bdffe9467fc2065cdaed3f414661815f97cb48f4e421ce065fa",
+  "supplement_ledger": "a2d1661cd5cc1afdbc959719f103e23be36e7748c7972ad8ba86ecbf452c2ff5",
+  "supplement_requests": 21,
+  "supplement_usd": 0.009921335,
+  "supplement_exit": 1,
+  "original": {
+    "settled_requests": 86,
+    "settled_estimated_usd": 0.032801095,
+    "reserved_unsettled_usd": 0.035024,
+    "requests_recorded": 87,
+    "total_estimated_usd": null
+  },
+  "discarded_known": 0.002153615,
+  "request_starts": 108,
+  "estimated_usd": null,
+  "totals": {
+    "baseline": {
+      "attempts": 3,
+      "delivered": 2,
+      "verified": 3,
+      "eligible": 2,
+      "requests": 25,
+      "uncached": 36885,
+      "usd": 0.00968134,
+      "output": 6312,
+      "reasoning": 3446,
+      "wait_only": 1,
+      "launches": 20,
+      "with_directory": 20,
+      "early_session": 0,
+      "direct_target": 1,
+      "direct_guard": 1,
+      "trace_covered": 3
+    },
+    "pi": {
+      "attempts": 3,
+      "delivered": 3,
+      "verified": 3,
+      "eligible": 3,
+      "requests": 23,
+      "uncached": 28271,
+      "usd": 0.00714052,
+      "output": 4595,
+      "reasoning": 2494,
+      "wait_only": 0,
+      "direct_target": 1,
+      "direct_guard": 1,
+      "trace_covered": 3
+    },
+    "orch": {
+      "attempts": 3,
+      "delivered": 3,
+      "verified": 3,
+      "eligible": 3,
+      "requests": 22,
+      "uncached": 37106,
+      "usd": 0.00936842,
+      "output": 6430,
+      "reasoning": 4410,
+      "wait_only": 1,
+      "launches": 17,
+      "with_directory": 0,
+      "early_session": 1,
+      "direct_target": 2,
+      "direct_guard": 2,
+      "trace_covered": 3
+    },
+    "opencode": {
+      "attempts": 3,
+      "delivered": 2,
+      "verified": 3,
+      "eligible": 2,
+      "requests": 33,
+      "uncached": 60733,
+      "usd": 0.014378535,
+      "output": 7681,
+      "reasoning": 3718,
+      "wait_only": 0,
+      "direct_target": 1,
+      "direct_guard": 1,
+      "trace_covered": 2
+    }
+  },
+  "rows": [
+    {
+      "entry": [
+        "retry-backoff-cap",
+        1,
+        "baseline"
+      ],
+      "window": "original",
+      "status": "passed",
+      "result": "3dca72f527d38c53e88c71c48880939542e9bd7ab92cea5fc8bac3d1ea69b121",
+      "turns": [
+        {
+          "meter": "a62b8abdb11a6d26238ebd7a5ee4952462823d34f0c2ec6b13c9a2b0c8b1d726",
+          "stdout": "d9a021c0701a5acfb1ffd2dc9532f203a9d4d760318a261da32bf505c40a5af9"
+        }
+      ],
+      "verified": true,
+      "eligible": true,
+      "observed": {
+        "wait_only": 0,
+        "launches": 6,
+        "with_directory": 6,
+        "early_session": 0,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "trace_covered": 1
+      },
+      "requests": 5,
+      "uncached": 6869,
+      "usd": 0.00163571
+    },
+    {
+      "entry": [
+        "retry-backoff-cap",
+        1,
+        "pi"
+      ],
+      "window": "original",
+      "status": "passed",
+      "result": "0718b7da33caf3c7ca78b456b8f20170198532213b0ffb379a42e957569d194b",
+      "turns": [
+        {
+          "meter": "3ab6bb5a49f323d8d429ffa5ad4c20d2e1208824f9a0031c50a8f9c3b79fb110",
+          "stdout": "4ee7dd9d3629714dec55d440685a4210ed8849c1166f8e13739b3eff2f87bb0c"
+        }
+      ],
+      "verified": true,
+      "eligible": true,
+      "observed": {
+        "wait_only": 0,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "trace_covered": 1
+      },
+      "requests": 6,
+      "uncached": 4911,
+      "usd": 0.001111125
+    },
+    {
+      "entry": [
+        "retry-backoff-cap",
+        1,
+        "orch"
+      ],
+      "window": "original",
+      "status": "passed",
+      "result": "4a082f33e66a2382b9d76b45ff46d207112532f820cd896b9c213f504ff4c0dd",
+      "turns": [
+        {
+          "meter": "499d7536ae9d76896818dcc84f8b4be902a7b2059eaca1ec55c5f0bcb0f604cb",
+          "stdout": "a3e215c9f29e376960e47591849af5c7f605c177b4ec303a9d91a0d327db93a5"
+        }
+      ],
+      "verified": true,
+      "eligible": true,
+      "observed": {
+        "wait_only": 0,
+        "launches": 4,
+        "with_directory": 0,
+        "early_session": 0,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "trace_covered": 1
+      },
+      "requests": 5,
+      "uncached": 7384,
+      "usd": 0.001466015
+    },
+    {
+      "entry": [
+        "retry-backoff-cap",
+        1,
+        "opencode"
+      ],
+      "window": "original",
+      "status": "passed",
+      "result": "a0fc1d48f3dc3db2a2719a308b9ecc87ea65b4a918efe2bb7a10b52eee857dfa",
+      "turns": [
+        {
+          "meter": "50454e0c0d5515d9f9a168c12da21505764d609bb4a22b0883519b97bb5fbb14",
+          "stdout": "678cf33e94193fccb4b5afda7964a3c24efe8d68f5b7432f97d34bcaad37f062"
+        }
+      ],
+      "verified": true,
+      "eligible": true,
+      "observed": {
+        "wait_only": 0,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "trace_covered": 1
+      },
+      "requests": 9,
+      "uncached": 10026,
+      "usd": 0.002401605
+    },
+    {
+      "entry": [
+        "instructions-path-validation",
+        1,
+        "pi"
+      ],
+      "window": "original",
+      "status": "passed",
+      "result": "a7e8d6833cd3b0b8e7b45952f77e6d2c31fcad3ca2500c5d75c48a830881bd05",
+      "turns": [
+        {
+          "meter": "8b865c13cae0cafd222366c5fd36a0d36e3dc1ca6d88e09a19fa279e5754caef",
+          "stdout": "00bda6568a89b8cde0ba8ba7b2c9a50a2f7ad4ea1e0ee33fb87b932b13ed6bff"
+        }
+      ],
+      "verified": true,
+      "eligible": true,
+      "observed": {
+        "wait_only": 0,
+        "direct_target": 0,
+        "direct_guard": 0,
+        "trace_covered": 1
+      },
+      "requests": 8,
+      "uncached": 7403,
+      "usd": 0.001853415
+    },
+    {
+      "entry": [
+        "instructions-path-validation",
+        1,
+        "orch"
+      ],
+      "window": "original",
+      "status": "passed",
+      "result": "76c7486d76abda7a38520c8a9f621a8f2ccec3d0ff5ca686b456a113b95bbb19",
+      "turns": [
+        {
+          "meter": "b9fc2ec008a0a942ec552325cce2de37311ea6da6bad948c9fa4e64769233cea",
+          "stdout": "3f0033fef7c1ef6df5d2338432dcae37b9522f4d316d7808f67f6a446bb92dfb"
+        }
+      ],
+      "verified": true,
+      "eligible": true,
+      "observed": {
+        "wait_only": 0,
+        "launches": 9,
+        "with_directory": 0,
+        "early_session": 0,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "trace_covered": 1
+      },
+      "requests": 8,
+      "uncached": 13089,
+      "usd": 0.003494505
+    },
+    {
+      "entry": [
+        "instructions-path-validation",
+        1,
+        "opencode"
+      ],
+      "window": "original",
+      "status": "passed",
+      "result": "a80625a0bebec70c3c630767cd32de8adb4e9d5fff07da2ec052e301d8aa0384",
+      "turns": [
+        {
+          "meter": "0e396b7b157e78dc1b28aa7c3b076e51742ca5ad1c93a20b6bace9d608a4c316",
+          "stdout": "9d7397d0fe4ff36f782b7b4e9ab1818a785d2d3438a1b46c55d408673a529e1e"
+        }
+      ],
+      "verified": true,
+      "eligible": true,
+      "observed": {
+        "wait_only": 0,
+        "direct_target": 0,
+        "direct_guard": 0,
+        "trace_covered": 1
+      },
+      "requests": 12,
+      "uncached": 12323,
+      "usd": 0.00365112
+    },
+    {
+      "entry": [
+        "instructions-path-validation",
+        1,
+        "baseline"
+      ],
+      "window": "original",
+      "status": "passed",
+      "result": "2420f842021d6440e9ccfe1d0f031b5a26d77dd29e0db61cfa524eddd0e7f449",
+      "turns": [
+        {
+          "meter": "000e56fcdb878a5958a32fec81d41bcc087502adab12e3d05d8b615853fe7fdb",
+          "stdout": "5470b99827ea820cb9e617dffcfd726f48abc036c6ae86499f912ead22bb67d3"
+        }
+      ],
+      "verified": true,
+      "eligible": true,
+      "observed": {
+        "wait_only": 0,
+        "launches": 6,
+        "with_directory": 6,
+        "early_session": 0,
+        "direct_target": 0,
+        "direct_guard": 0,
+        "trace_covered": 1
+      },
+      "requests": 8,
+      "uncached": 8633,
+      "usd": 0.002300275
+    },
+    {
+      "entry": [
+        "instruction-budget-contract",
+        1,
+        "orch"
+      ],
+      "window": "original",
+      "status": "passed",
+      "result": "11861142beea917032871c9700651adf404e0b9b3c29cc88e3e00f8284cf7d3e",
+      "turns": [
+        {
+          "meter": "0f4ea911153e095f572180339aa20b29ed7c3919b1ff861df9604fa2c17a686a",
+          "stdout": "4abf2c927f0f7c96a2234358f8123e64a385785d18ccce78c3e288c469694534"
+        },
+        {
+          "meter": "2e25dd4f70de6ca5803d0e6f24d173c9eff98c12a167fa800bb04948defe5f26",
+          "stdout": "b44dca836783efdabe3ae93d2e4698f73c5f01f13488a634dd462219e58be6a0"
+        }
+      ],
+      "verified": true,
+      "eligible": true,
+      "observed": {
+        "wait_only": 1,
+        "launches": 4,
+        "with_directory": 0,
+        "early_session": 1,
+        "direct_target": 0,
+        "direct_guard": 0,
+        "trace_covered": 1
+      },
+      "requests": 9,
+      "uncached": 16633,
+      "usd": 0.0044079
+    },
+    {
+      "entry": [
+        "instruction-budget-contract",
+        1,
+        "opencode"
+      ],
+      "window": "original",
+      "status": "timeout",
+      "result": "4eb20681f07088ff5e193af78162b2652fc9fb258a8ba7566648df11aea5ac0e",
+      "turns": [
+        {
+          "meter": "680711116a2c9c307a28f4a4d1786b932f050bba6cc73206f97865a64ff21f32",
+          "stdout": "b83c0cfb90ca06f19321aa23c630f3146a57b83f7d57879a60d06899b71ab589"
+        },
+        {
+          "meter": "8c87e8c2c275a6b7c589dad5673e107a5f23bbd0ae2ac094de0640d53489b3c5",
+          "stdout": "7fae8f10c618a4bbf1e28300a855278cd37f17ec16aaf4412654bc0b223c779c",
+          "aligned": false
+        }
+      ],
+      "verified": true,
+      "eligible": false,
+      "observed": null,
+      "requests": 12,
+      "uncached": 38384,
+      "usd": 0.00832581
+    },
+    {
+      "entry": [
+        "instruction-budget-contract",
+        1,
+        "baseline"
+      ],
+      "window": "supplement",
+      "status": "timeout",
+      "result": "4810f8b05855c1e1c0dee257a6b1d4eabed10b1fc7780bce292cf7c4f3bca8a5",
+      "turns": [
+        {
+          "meter": "17db088e3d4d9a3652af19dc3722e6cd410b485186ab4ca80c921cda3f6e84f7",
+          "stdout": "df9a703a75859eb0ffeee164ddaa79c4360e3a5087ea3e84a085c62347b3a236"
+        },
+        {
+          "meter": "9f059bdf4f9a2f483b334fbc8442f19b5e8698c67cff65234daeb937c7ce4c0b",
+          "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "verified": true,
+      "eligible": false,
+      "observed": {
+        "wait_only": 1,
+        "launches": 8,
+        "with_directory": 8,
+        "early_session": 0,
+        "direct_target": 0,
+        "direct_guard": 0,
+        "trace_covered": 1
+      },
+      "requests": 12,
+      "uncached": 21383,
+      "usd": 0.005745355
+    },
+    {
+      "entry": [
+        "instruction-budget-contract",
+        1,
+        "pi"
+      ],
+      "window": "supplement",
+      "status": "passed",
+      "result": "79a80efcec79e65d567e773ce0a93c8ba4f541ea1ea1c223d55ba84a8e34be36",
+      "turns": [
+        {
+          "meter": "d3b6083810277c66fe8a21bd7bda12e1890b9ef118b9d84b96746235e55344c9",
+          "stdout": "5e70d46682f1beec76e953dc9a40518afb7f4ae8c01220a6ec422146733c55ff"
+        },
+        {
+          "meter": "b207a95819ff56574a38cdc9d42e54a6f5d6d48aa8ea3cf053d4149d3ab37dd9",
+          "stdout": "4e32bf8753d6a01e14980433149f41c329e80182a48b957e7bc95616ddd79a76"
+        }
+      ],
+      "verified": true,
+      "eligible": true,
+      "observed": {
+        "wait_only": 0,
+        "direct_target": 0,
+        "direct_guard": 0,
+        "trace_covered": 1
+      },
+      "requests": 9,
+      "uncached": 15957,
+      "usd": 0.00417598
+    }
+  ]
+}
