@@ -6,6 +6,91 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 mod live_ranges;
 mod soft_attempts;
 
+#[derive(Default)]
+struct MeterCalls {
+    counts: AtomicUsize,
+    estimates: AtomicUsize,
+}
+
+impl ModelTokenMeter for MeterCalls {
+    fn meter_descriptor(&self) -> ModelTokenMeterDescriptor {
+        JsonSizeTokenMeter::default().meter_descriptor()
+    }
+
+    fn count_request_input(
+        &self,
+        messages: &[ModelMessage],
+        tools: &[ModelToolDefinition],
+    ) -> Result<u64, ModelError> {
+        self.counts.fetch_add(1, Ordering::Relaxed);
+        JsonSizeTokenMeter::default().count_request_input(messages, tools)
+    }
+
+    fn estimate_context_input(
+        &self,
+        messages: &[ModelMessage],
+        tools: &[ModelToolDefinition],
+    ) -> Result<ModelContextEstimate, ModelError> {
+        self.estimates.fetch_add(1, Ordering::Relaxed);
+        Ok(ModelContextEstimate {
+            tokens: JsonSizeTokenMeter::default()
+                .count_request_input(messages, tools)?
+                .div_ceil(3),
+            accounting: ModelTokenAccounting::Estimated,
+        })
+    }
+}
+
+#[tokio::test]
+async fn projection_meters_each_candidate_once_and_keeps_the_selected_bound() {
+    let fixture = Fixture::new(&[16_000], "Check the result").await;
+    for policy in [ContextTokenPolicy::Planning, ContextTokenPolicy::UpperBound] {
+        let meter = Arc::new(MeterCalls::default());
+        let engine = AgentSessionContextEngine::new(fixture.store.clone(), meter.clone());
+        let request = fixture.request(50_000);
+        let tools = request.tools.clone();
+        let view = engine.project_with_policy(request, policy).await.unwrap();
+        let hard = JsonSizeTokenMeter::default()
+            .count_request_input(&view.messages, &tools)
+            .unwrap();
+        assert_eq!(view.used_input_tokens, hard);
+        assert_eq!(meter.counts.load(Ordering::Relaxed), 1);
+        let planning = policy == ContextTokenPolicy::Planning;
+        assert_eq!(
+            view.context_estimate.map(|v| v.tokens),
+            planning.then_some(hard.div_ceil(3))
+        );
+        assert_eq!(
+            meter.estimates.load(Ordering::Relaxed),
+            usize::from(planning)
+        );
+    }
+}
+
+#[tokio::test]
+async fn rejected_history_cannot_replace_the_cost_of_an_accepted_anchor() {
+    let fixture = Fixture::new(&[], &"x".repeat(50_000)).await;
+    append_input(&fixture.store, 2, "previous", "retained".into()).await;
+    append_input(&fixture.store, 3, "next", "continue".into()).await;
+    let meter = Arc::new(MeterCalls::default());
+    let engine = AgentSessionContextEngine::new(fixture.store.clone(), meter.clone());
+    let mut request = fixture.request(10_000);
+    request.current_run_id = RunId::new("next");
+    let tools = request.tools.clone();
+    let view = engine
+        .project_with_policy(request, ContextTokenPolicy::Planning)
+        .await
+        .unwrap();
+    assert_eq!(view.deferred_ranges.len(), 1);
+    assert_eq!(view.deferred_ranges[0].first_session_seq, 1);
+    let hard = JsonSizeTokenMeter::default()
+        .count_request_input(&view.messages, &tools)
+        .unwrap();
+    assert_eq!(view.used_input_tokens, hard);
+    assert_eq!(view.context_estimate.unwrap().tokens, hard.div_ceil(3));
+    assert_eq!(meter.estimates.load(Ordering::Relaxed), 3);
+}
+
 #[tokio::test]
 async fn compacting_the_latest_exchange_leaves_input_context_and_replays_without_changing_history()
 {
