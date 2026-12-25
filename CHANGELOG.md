@@ -20,7 +20,10 @@
 - Require a specific verification command with `--verify`. A check must finish
   successfully in the primary workspace after the last potentially mutating
   action. Missing, stale and failed checks leave a partial answer and a nonzero
-  exit in one-shot mode. The check establishes the command's exit status only.
+  exit in one-shot mode. Complete standard Rust test reports with
+  only empty suites also leave the Run incomplete (`verification_empty`).
+  For a specific test, use a command that fails when the test is missing.
+  Finish open Runs using `--verify` with their original version before upgrading.
 - Close standard input for ordinary commands. Explicit input pipes and
   interactive terminals remain available. Running commands now return guidance
   for waiting until exit. Failed commands surface recurring diagnostics alongside
