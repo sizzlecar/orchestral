@@ -34,42 +34,53 @@ def export(folder, raw):
         body = (raw / case / "live" / arm / "meter/turn-1.jsonl").read_bytes()
         assert digest(body) == row["meter"]
         for line in body.splitlines():
-            r = json.loads(line)
-            assert r["model"] == r["requested_model"] == MODEL and r["rates"] == RATES
-            assert all(r[k] for k in IDS)
-            u = r["usage"]
-            details = u["input_tokens_details"]
-            assert not details.get("cache_write_tokens_details", {}).get(
-                "ttl_12h_tokens"
-            )
-            yield {
-                "case": case,
-                "arm": arm,
-                "index": r["index"],
-                "ids": [digest(r[k].encode()) for k in IDS],
-                "model": r["model"],
-                "rates": r["rates"],
-                "ms": r["ms"],
-                "input": u["input_tokens"],
-                "cached": details["cached_tokens"],
-                "cache_write": details.get("cache_write_tokens", 0),
-                "output": u["output_tokens"],
-                "reasoning": u["output_tokens_details"]["reasoning_tokens"],
-                "usd": r["estimated_usd"],
-            }
+            yield receipt(case, arm, json.loads(line))
+
+
+def receipt(case, arm, r):
+    assert r["model"] == r["requested_model"] == MODEL and r["rates"] == RATES
+    assert all(r[k] for k in IDS)
+    u = r["usage"]
+    details = u["input_tokens_details"]
+    assert not details.get("cache_write_tokens_details", {}).get("ttl_12h_tokens")
+    return {
+        "case": case,
+        "arm": arm,
+        "index": r["index"],
+        "ids": [digest(r[k].encode()) for k in IDS],
+        "model": r["model"],
+        "rates": r["rates"],
+        "ms": r["ms"],
+        "input": u["input_tokens"],
+        "cached": details["cached_tokens"],
+        "cache_write": details.get("cache_write_tokens", 0),
+        "output": u["output_tokens"],
+        "reasoning": u["output_tokens_details"]["reasoning_tokens"],
+        "usd": r["estimated_usd"],
+    }
 
 
 def verify(folder, entries):
+    return verify_attempts(report_rows(folder), entries)
+
+
+def verify_attempts(attempt_rows, entries):
     seen = set()
     total = 0
     source = iter(entries)
     attempts = 0
-    for case, arm, row in report_rows(folder):
+    for case, arm, row in attempt_rows:
         attempts += 1
         count = Counter()
         cost = 0
-        for i, ms in enumerate(row["ms_by_request"], 1):
+        times = row.get("ms_by_request")
+        if times is None:
+            times = [None] * (len(row["calls"]) - 1) + [row["last_request_ms"]]
+        for i, ms in enumerate(times, 1):
             rec = next(source)
+            assert type(rec["ms"]) is int and rec["ms"] >= 0
+            if ms is None:
+                ms = rec["ms"]
             assert (case, arm, i, ms) == tuple(
                 rec[k] for k in ("case", "arm", "index", "ms")
             )
