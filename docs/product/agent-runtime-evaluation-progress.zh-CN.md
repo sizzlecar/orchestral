@@ -4,6 +4,12 @@
 
 **当前候选为 [0.6.0 · 02ef724](https://github.com/sizzlecar/orchestral/commit/02ef72419130c954a3b5ae278b8f25a4db7a6d19)。** [跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51841149441) 6/6 通过。本地 Apple Silicon 包已构建，尚未打标签或对外发布。默认模式的文档发现仍有漏修，v1.1 全面验收尚未完成。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
 
+## 12 月 26 日 · 项目说明变更后压缩历史、切换会话和重启续聊
+
+[离线回归 15/15](../../testing/orchestral-coding-eval/reports/2026-12-26-reference-continuity.json)使用候选版 `02ef724` 的 Apple Silicon 安装包。在包内默认配置的基础上启用一份带随机标记的项目说明，缩小上下文以触发压缩。摘要模型容量未知、32,768 和 131,072 各重复五次。复现命令为 `python3 testing/orchestral-coding-eval/agents/archive_continuity.py --references "$BIN" "$CONFIG"`，分别传入解包程序和同包的 `configs/orchestral.cli.yaml`，需要 PyYAML。
+
+首笔请求后改写文件，首轮共 150 笔常规请求均只带一份原说明。切到关闭说明的第二会话，未见两版标记，跨会话读取归档均被拒绝。重新启用说明并重启原会话，60 笔常规请求均只带一份新说明。共 105 次压缩，50 笔摘要请求、两个会话的持久化记录和进程输出中均无两版标记。每组都能找回原命令的隐藏行和用户新旧要求，原命令只执行一次。此处模型按脚本回复，未测试模型主动复述资料的情况，也未计入三方实测。
+
 ## 12 月 26 日 · 新增告警汇总开发题，安装包与两个对手都修对
 
 [逐次记录](../../testing/orchestral-coding-eval/reports/2026-12-26-contract-transfer.json)用从 `02ef724` 压缩包解出的同一程序。新题同时检查告警状态过滤和按服务取最高优先级。模型获知的是用户问题、修改范围、回归和运行测试要求。规则在项目说明里。三个默认客户端使用相同的初始文件、用户指令、GPT-6 Luna medium 和预算。最后单跑 Orch 配置组，显式将已有文档作为参考数据提供，未计入默认对照。每组只跑一次，无替换。

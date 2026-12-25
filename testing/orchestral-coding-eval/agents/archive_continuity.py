@@ -1,11 +1,11 @@
 """Offline joint restart, archived tool result and session isolation check."""
 
+import argparse
 import hashlib
 import http.server
 import json
 import secrets
 import subprocess
-import sys
 import tempfile
 import threading
 from collections import Counter
@@ -68,7 +68,7 @@ def last(body):
     return json.loads(msg["content"].splitlines()[0])
 
 
-def exercise(binary, config, base, capacity):
+def exercise(binary, config, base, capacity, *, references=False):
     root = base / "project"
     root.mkdir()
     cfg = base / "local.yaml"
@@ -80,6 +80,12 @@ def exercise(binary, config, base, capacity):
         minimum_source_records=2, keep_recent_records=1, summary_max_chars=4096
     )
     settings["tools"]["max_inline_output_bytes"] = 65536
+    guide = root / "reference.txt"
+    markers = []
+    if references:
+        markers = [secrets.token_hex(16) for _ in range(2)]
+        guide.write_text(markers[0])
+        agent["project_references"] = [guide.name]
     cfg.write_text(yaml.safe_dump(settings))
     early, late, foreign, secret = [secrets.token_hex(9) for _ in range(4)]
     archive = "a" * 3000 + "\n" + secret + "\n" + "b" * 3000 + "\nend\n"
@@ -107,10 +113,28 @@ def exercise(binary, config, base, capacity):
 
         def run(session, prompt, actions, forbidden):
             observed = []
+            snapshot = guide.read_text() if references and session == "one" else None
 
             def decide(body):
                 data = json.dumps(body)
                 assert not any(v in data for v in forbidden)
+                if markers:
+                    expected = snapshot if body.get("tools") else None
+                    for marker in markers:
+                        assert data.count(marker) == int(marker == expected)
+                    if expected:
+                        (message,) = (
+                            m for m in body["messages"] if expected in json.dumps(m)
+                        )
+                        assert message["role"] == "user"
+                        assert json.loads(message["content"]) == {
+                            "project_references": [
+                                {"source": guide.name, "content": expected}
+                            ]
+                        }
+                        if not observed and snapshot == markers[0]:
+                            # Change the file before the first tool call returns.
+                            guide.write_text(markers[1])
                 if not body.get("tools"):
                     summaries.append(session)
                     # Deliberately omit labels, references and the hidden line.
@@ -155,6 +179,7 @@ def exercise(binary, config, base, capacity):
             assert proc.returncode == 0, proc.stderr
             assert len(observed) == len(actions)
             assert all(v not in proc.stdout + proc.stderr for v in forbidden)
+            assert all(v not in proc.stdout + proc.stderr for v in markers)
             return observed, proc.stdout.strip()
 
         try:
@@ -182,6 +207,10 @@ def exercise(binary, config, base, capacity):
             assert len(first) == 10
             ref = item["artifact"]["artifact_ref"]
             (root / "observation").unlink()
+            if references:
+                assert guide.read_text() == markers[1]
+                agent.pop("project_references")
+                cfg.write_text(yaml.safe_dump(settings))
             run("two", f"Only use {foreign}.", ["Noted."], [early, ref, secret])
             blocked, _ = run(
                 "two",
@@ -239,6 +268,9 @@ def exercise(binary, config, base, capacity):
                 assert early in messages and late in messages
                 return f"{early} {late} " + obj["stdout"].splitlines()[1]
 
+            if references:
+                agent["project_references"] = [guide.name]
+                cfg.write_text(yaml.safe_dump(settings))
             resumed, result = run(
                 "one",
                 f"Change label to {late}. Read the prior command result without rerunning it.",
@@ -262,6 +294,7 @@ def exercise(binary, config, base, capacity):
                 assert session not in journals
                 journals[session] = [r["payload"] for r in rows]
             assert set(journals) == {"one", "two"}
+            assert all(marker not in json.dumps(journals) for marker in markers)
             assert foreign not in json.dumps(journals["one"])
             assert all(
                 v not in json.dumps(journals["two"]) for v in (early, late, secret)
@@ -305,6 +338,15 @@ def exercise(binary, config, base, capacity):
                 "processes": 4,
                 "labels_and_hidden_line_restored": True,
                 "foreign_content_visible": False,
+                **(
+                    {
+                        "initial_snapshot_requests": len(first),
+                        "refreshed_snapshot_requests": len(resumed),
+                        "summary_requests_without_references": len(summaries),
+                    }
+                    if references
+                    else {}
+                ),
             }
         finally:
             server.shutdown()
@@ -314,7 +356,16 @@ def exercise(binary, config, base, capacity):
 def main():
     if not __debug__:
         raise RuntimeError("This check requires enabled assertions")
-    binary, config = (Path(arg).resolve(strict=True) for arg in sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("config", type=Path)
+    parser.add_argument(
+        "--references",
+        action="store_true",
+        help="Change a configured reference during compaction and reload it on restart",
+    )
+    args = parser.parse_args()
+    binary, config = args.binary.resolve(strict=True), args.config.resolve(strict=True)
     rows = []
     capacities = [None, 32768, 131072]
     for i in range(5):
@@ -323,7 +374,13 @@ def main():
                 rows.append(
                     dict(
                         repetition=i + 1,
-                        **exercise(binary, config, Path(d).resolve(), capacity),
+                        **exercise(
+                            binary,
+                            config,
+                            Path(d).resolve(),
+                            capacity,
+                            references=args.references,
+                        ),
                     )
                 )
 
@@ -339,6 +396,7 @@ def main():
                 "binary": digest(binary),
                 "config": digest(config),
                 "driver": digest(Path(__file__)),
+                "references": args.references,
                 "rows": rows,
             },
             indent=2,

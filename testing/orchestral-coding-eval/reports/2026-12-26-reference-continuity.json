@@ -1,0 +1,254 @@
+{
+  "scope": "Offline supplemental C10. Fixed replies with unknown, limited and sufficient summary capacity. No peer or live-model credit.",
+  "binary": "f5afc0c2e9347d04334b6dac46436afef69496e02da0e1e15ad2f4512826ced8",
+  "config": "7ca00cd1bb49784486284b958d70bed70cd514f9f39f523cd8e9abc63d1218fc",
+  "driver": "bdfc4a74130ad7bfbd66c2bc9d8f74bffbd57f7e9c0ce1c9109ba923872d1319",
+  "references": true,
+  "rows": [
+    {
+      "repetition": 1,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6193,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 0
+    },
+    {
+      "repetition": 1,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 1,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6195,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 7
+    },
+    {
+      "repetition": 2,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 2,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 7
+    },
+    {
+      "repetition": 2,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 0
+    },
+    {
+      "repetition": 3,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 7
+    },
+    {
+      "repetition": 3,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 0
+    },
+    {
+      "repetition": 3,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 4,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 0
+    },
+    {
+      "repetition": 4,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 4,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 7
+    },
+    {
+      "repetition": 5,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 3
+    },
+    {
+      "repetition": 5,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 7
+    },
+    {
+      "repetition": 5,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6195,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false,
+      "initial_snapshot_requests": 10,
+      "refreshed_snapshot_requests": 4,
+      "summary_requests_without_references": 0
+    }
+  ]
+}
