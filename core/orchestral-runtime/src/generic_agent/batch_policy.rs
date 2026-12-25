@@ -65,55 +65,6 @@ pub(super) fn available_tools<'a>(
     )
 }
 
-// The session-scoped reader can only resolve references retained by a
-// committed exchange. Leave SDK v1 and unrelated tools of the same name alone.
-pub(super) fn session_reader_index(
-    tools: &GenericTools,
-    definitions: &[ModelToolDefinition],
-) -> Option<usize> {
-    let index = definitions.iter().position(|d| d.name == "artifact_read")?;
-    let id = tools
-        .runtime
-        .resolve_tool_id(&definitions[index].name)
-        .ok()??;
-    (id.as_str() == crate::tools::SESSION_ARTIFACT_READ_ID).then_some(index)
-}
-
-pub(super) fn has_session_artifacts(records: &[AgentSessionRecord], through: Option<u64>) -> bool {
-    records.iter().rev().any(|record| {
-        through.is_none_or(|seq| record.session_seq <= seq)
-            && matches!(&record.payload, AgentSessionEvent::ToolExchangeCommitted {
-                retained_artifacts, ..
-            } if !retained_artifacts.is_empty())
-    })
-}
-
-// Recovery must use the prefix at Started, even when a later exchange has
-// already made the reader available at the current head.
-pub(super) async fn recovery_tools<'a>(
-    inner: &GenericInner,
-    request: &AgentStartRequest,
-    tools: &'a [ModelToolDefinition],
-    restricted: bool,
-    through: Option<u64>,
-) -> Result<Cow<'a, [ModelToolDefinition]>, SessionContextError> {
-    let mut available = available_tools(inner, tools, restricted);
-    if let Some(index) = inner
-        .tools
-        .as_ref()
-        .and_then(|t| session_reader_index(t, &available))
-    {
-        let records = inner
-            .session_journal
-            .load_checked_session(&request.run.spec.session_id)
-            .await?;
-        if !has_session_artifacts(&records, through) {
-            available.to_mut().remove(index);
-        }
-    }
-    Ok(available)
-}
-
 pub(super) fn restricted_batch<'a>(
     inner: &GenericInner,
     mut names: impl Iterator<Item = &'a str>,

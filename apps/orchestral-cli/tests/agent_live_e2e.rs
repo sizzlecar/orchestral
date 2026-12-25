@@ -1121,7 +1121,7 @@ fn local_cli_reads_patches_and_runs_a_guarded_verification() {
             assert!(model_request_has_tool(&request.body, "file_read"));
             assert!(model_request_has_tool(&request.body, "apply_patch"));
             assert!(model_request_has_tool(&request.body, "exec_command"));
-            assert!(model_request_has_tool(&request.body, "write_stdin"));
+            assert!(!model_request_has_tool(&request.body, "write_stdin"));
             assert!(!model_request_has_tool(&request.body, "shell"));
             for old_name in [
                 "pty_create",
@@ -1393,7 +1393,7 @@ fn local_exec_runs_toolchains_and_a_child_script_without_program_enumeration() {
         Box::new(|request| {
             let names = model_request_tool_names(&request.body);
             assert!(names.contains(&"exec_command"));
-            assert!(names.contains(&"write_stdin"));
+            assert!(!names.contains(&"write_stdin"));
             for removed in [
                 "shell",
                 "pty_create",

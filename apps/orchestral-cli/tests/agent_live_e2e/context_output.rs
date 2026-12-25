@@ -860,6 +860,7 @@ fn foreground_exit_and_explicit_background_have_distinct_handoffs() {
     let workspace = TestWorkspace::new("command-foreground");
     let (endpoint, server) = spawn_fixture_http_server(vec![
         Box::new(|request| {
+            assert!(!model_request_has_tool(&request.body, "write_stdin"));
             let shell = request.body["tools"]
                 .as_array()
                 .unwrap()
@@ -878,6 +879,7 @@ fn foreground_exit_and_explicit_background_have_distinct_handoffs() {
         Box::new(|request| {
             let results = model_tool_result_envelopes(&request.body);
             let output = &results.last().unwrap()["result"];
+            assert!(!model_request_has_tool(&request.body, "write_stdin"));
             assert_eq!(output["exit_code"], 7, "{output}");
             assert_eq!(output["stdout"], "firstlast");
             openai_tool_response(
@@ -890,6 +892,7 @@ fn foreground_exit_and_explicit_background_have_distinct_handoffs() {
         Box::new(|request| {
             let results = model_tool_result_envelopes(&request.body);
             let output = &results.last().unwrap()["result"];
+            assert!(model_request_has_tool(&request.body, "write_stdin"));
             assert_eq!(output["alive"], true, "{output}");
             openai_tool_response(
                 "wait",
