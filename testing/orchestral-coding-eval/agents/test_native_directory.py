@@ -43,6 +43,21 @@ def sample(client, config, agent, *, additional):
 
 
 class NativeDirectoryTests(unittest.TestCase):
+    def test_contract_requires_only_the_expected_single_workspace_suffix(self):
+        before = {
+            k: sample("control", None, "orch", additional=k) for k in (True, False)
+        }
+        after = copy.deepcopy(before)
+        after[False]["input"][0]["content"] += subject.CONTRACT
+        subject.compare(before, after, contract=True)
+        for key in before:
+            changed = copy.deepcopy(after)
+            changed[key]["tools"].clear()
+            with self.assertRaises(ValueError):
+                subject.compare(before, changed, contract=True)
+        with self.assertRaises(ValueError):
+            subject.compare(before, before, contract=True)
+
     def test_primary_instructions_leave_explicit_history_and_multiple_roots_intact(
         self,
     ):

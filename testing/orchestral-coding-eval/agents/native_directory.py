@@ -21,9 +21,23 @@ def directory(body):
     return command["parameters"]["properties"]["workdir"]
 
 
-def compare(before, after, *, relative=False):
+CONTRACT = (
+    "\nEvery command starts at the project root (the workspace root above). "
+    "For that directory pass only cmd unless explicit options are required. "
+    "Use a relative workdir for a subdirectory. Each workdir applies to one call. "
+    "Follow explicit command restrictions without extra commands."
+)
+
+
+def compare(before, after, *, relative=False, contract=False):
     if before[True] != after[True]:
         raise ValueError("changed multiple-workspace input")
+    if contract:
+        expected = copy.deepcopy(before[False])
+        expected["input"][0]["content"] += CONTRACT
+        if relative or expected != after[False]:
+            raise ValueError("unexpected launch instruction or tool change")
+        return
     candidate = copy.deepcopy(after[False])
     if relative:
         system = candidate["input"][0]
@@ -73,7 +87,9 @@ def primary_only(body):
     return new
 
 
-def requests(configs, config, *, relative=False, rename=False, primary=False):
+def requests(
+    configs, config, *, relative=False, rename=False, primary=False, contract=False
+):
     templates = {
         arm: {
             multiple: capture(path, config, "orch", additional=multiple)
@@ -84,12 +100,13 @@ def requests(configs, config, *, relative=False, rename=False, primary=False):
     if rename or primary:
         if (
             relative
+            or contract
             or (rename and primary)
             or templates["control"] != templates["guidance"]
         ):
             raise ValueError("must start from identical clients")
     else:
-        compare(*templates.values(), relative=relative)
+        compare(*templates.values(), relative=relative, contract=contract)
     prompts = {}
     for case in cases.CASES:
         for arm in cases.ARMS:
@@ -169,8 +186,14 @@ def design(args):
     configs = dict(zip(cases.ARMS, (args.settings, args.candidate), strict=True))
     rename = getattr(args, "rename", False)
     primary = getattr(args, "primary", False)
+    contract = getattr(args, "contract", False)
     prompts = requests(
-        configs, args.config, relative=args.relative, rename=rename, primary=primary
+        configs,
+        args.config,
+        relative=args.relative,
+        rename=rename,
+        primary=primary,
+        contract=contract,
     )
     ports = [json.loads(p.read_text()).get("connect_port") for p in configs.values()]
     if route(ports[0]) != route(ports[1]) or ports[0] != ports[1]:
@@ -211,6 +234,14 @@ def design(args):
             n + ".py": sha(Path(__file__).with_name(n + ".py")) for n in sources
         },
     }
+    if contract:
+        plan["change"] = {
+            "single_workspace_suffix": CONTRACT,
+            "patch": sha(
+                Path(__file__).resolve().parent.parent
+                / "development/command-contract.patch"
+            ),
+        }
     return plan, prompts, ports[0]
 
 
@@ -264,6 +295,7 @@ def main():
     modes.add_argument("--relative", action="store_true")
     modes.add_argument("--rename", action="store_true")
     modes.add_argument("--primary", action="store_true")
+    modes.add_argument("--contract", action="store_true")
     args = probe.arguments(ap)
     execute(args, design, cases)
 

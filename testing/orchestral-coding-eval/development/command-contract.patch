@@ -1,0 +1,46 @@
+diff --git a/apps/orchestral-cli/src/agent.rs b/apps/orchestral-cli/src/agent.rs
+index 0ed16e2..063c3b5 100644
+--- a/apps/orchestral-cli/src/agent.rs
++++ b/apps/orchestral-cli/src/agent.rs
+@@ -422,6 +422,14 @@ async fn build_agent_host_with_journals(
+         workspaces.primary.display(),
+         workspace_context
+     ));
++    if workspaces.additional.is_empty() && config.tools.exec.enabled {
++        agent_config.system_prompt.push_str(concat!(
++            "\nEvery command starts at the project root (the workspace root above). ",
++            "For that directory pass only cmd unless explicit options are required. ",
++            "Use a relative workdir for a subdirectory. Each workdir applies to one call. ",
++            "Follow explicit command restrictions without extra commands."
++        ));
++    }
+     let base_journal_root = std::path::PathBuf::from(&config.journal.root_dir);
+     let journal_root = if local_input_available.is_some()
+         && matches!(config.journal.backend.as_str(), "fs" | "filesystem")
+diff --git a/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs b/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs
+index 08e560d..b90b227 100644
+--- a/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs
++++ b/apps/orchestral-cli/tests/agent_live_e2e/context_output.rs
+@@ -132,6 +132,22 @@ fn omitted_command_directory_does_not_inherit_the_previous_launch() {
+         };
+         let (endpoint, server) = spawn_fixture_http_server(vec![
+             Box::new(move |request| {
++                let system = request.body["messages"]
++                    .as_array()
++                    .unwrap()
++                    .iter()
++                    .filter(|m| m["role"] == "system")
++                    .map(|m| m["content"].as_str().unwrap())
++                    .collect::<Vec<_>>()
++                    .join("\n");
++                assert_eq!(
++                    system.contains("Every command starts at the project root"),
++                    !additional
++                );
++                assert_eq!(
++                    system.contains("Follow explicit command restrictions"),
++                    !additional
++                );
+                 let exec = request.body["tools"]
+                     .as_array()
+                     .unwrap()
