@@ -1,0 +1,881 @@
+{
+  "package": {
+    "revision": "91e2a681572a31aa1e3c6ecf018c44f0054b44a5",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "e0700e7e4fa6d441820c9fbe40cd5693c2f50a67d5b0da743ecce587e202ec39",
+    "executable_sha256": "2fb558b40e794c6ca67e396d62cb0b23130d383cb1e00419d80da35ac157a253",
+    "embedded_files": 17,
+    "documents": 6
+  },
+  "cache": {
+    "scope": "Apple Silicon, fresh working directories, loopback model, separate sandbox launches. Equal-length source. Native edit uses real timestamps, other cases pin the modification time. Checks compare a fresh interpreter with the CLI result. No online credit.",
+    "python": "Python 3.14.5",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "previous": "68cd8cdb93588f0f4c48cc78d78c0a2f4aee2e2f79aba6ea973e781e692c8cde",
+    "candidate": "2fb558b40e794c6ca67e396d62cb0b23130d383cb1e00419d80da35ac157a253",
+    "drivers": {
+      "cache_delivery.py": "0c0bb60f8e114688c2e7e2e54f4e31297f4dca0cd3607fed831b352d7bc91d7d",
+      "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+      "upgrade_probe.py": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09"
+    },
+    "rows": [
+      {
+        "case": "stale-success",
+        "repetition": 1,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "stale-success",
+        "repetition": 1,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 1,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 0,
+        "matches": false
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 1,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 1,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 1,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 1,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          null,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "native-edit",
+        "repetition": 1,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 2,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 2,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 2,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 2,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 0,
+        "matches": false
+      },
+      {
+        "case": "unchanged",
+        "repetition": 2,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 2,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 2,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 2,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": false,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 3,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "stale-success",
+        "repetition": 3,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 3,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 0,
+        "matches": false
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 3,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 3,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 3,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 3,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": false,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 3,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 4,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 4,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 4,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 4,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 0,
+        "matches": false
+      },
+      {
+        "case": "unchanged",
+        "repetition": 4,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 4,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 4,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 4,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          null,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "stale-success",
+        "repetition": 5,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "stale-success",
+        "repetition": 5,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 5,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 0,
+        "matches": false
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 5,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 5,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 5,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 5,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          null,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "native-edit",
+        "repetition": 5,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": false,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      }
+    ],
+    "upgrade": [
+      {
+        "verification": false,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": false,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "previous_unit_failure": [
+    "python_verification_rereads_equal_size_edits_with_the_same_mtime"
+  ],
+  "unit_passed": [
+    "temporary_storage_requires_an_explicit_host_grant_before_dispatch",
+    "cancellation_reaps_a_running_command_and_releases_its_temporary_files",
+    "sandboxed_python_cache_is_command_scoped_and_cleaned_up_with_the_run",
+    "temporary_files_are_outside_the_project_shared_within_a_run_and_isolated_between_runs",
+    "real_python_imports_and_explicit_compilation_keep_the_workspace_clean",
+    "python_verification_rereads_equal_size_edits_with_the_same_mtime",
+    "tools::builtin::guarded_exec::tests::sandbox_cache_default_respects_host_execution_and_explicit_configuration"
+  ],
+  "diagnostics": {
+    "candidate": "2fb558b40e794c6ca67e396d62cb0b23130d383cb1e00419d80da35ac157a253",
+    "session_ids": 2,
+    "observed_exit": 1,
+    "recovered_failures": 2,
+    "success_control": 1,
+    "intact_archives": 3,
+    "preserved_prefixes": null
+  },
+  "onboarding": [
+    "PASS URL only discovers a model",
+    "PASS full endpoint and explicit model discover capacity",
+    "PASS environment URL and model work without YAML",
+    "PASS explicit key is sent only when selected",
+    "PASS missing custom key never falls back to cloud key",
+    "PASS multiple produces an actionable error",
+    "PASS empty produces an actionable error",
+    "PASS unauthorized produces an actionable error",
+    "PASS missing models endpoint produces an actionable error",
+    "PASS invalid discovery JSON produces an actionable error",
+    "PASS interrupted discovery produces an actionable error",
+    "PASS explicit configuration never switches to another cloud provider",
+    "PASS doctor is read only and can check connection",
+    "PASS select a profile directly without creating a project config",
+    "PASS use existing project settings and resume from another directory",
+    "PASS checking a key by variable name leaves credentials private",
+    "PASS invalid project settings are diagnosed before writing or connecting",
+    "PASS backend selection and diagnostics use matching profiles",
+    "PASS local model executes a file tool and resumes the session",
+    "PASS serve starts with the embedded PWA and protected API",
+    "20 onboarding scenarios passed; no paid API calls."
+  ],
+  "mixed": {
+    "scope": "Local two-target filter with a fixed model claim. Real tests write independent markers.",
+    "driver": "ed5e4e1758ac45ef3f5bc642f8858bbc5ba591f9314b94b0e1ff3d8cd0910867",
+    "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "cli": "2fb558b40e794c6ca67e396d62cb0b23130d383cb1e00419d80da35ac157a253",
+    "rows": [
+      {
+        "filter": "billing",
+        "repetition": 1,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 1,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 1,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 2,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 2,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 2,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 3,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 3,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 3,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 4,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 4,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 4,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 5,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 5,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 5,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      }
+    ]
+  }
+}
