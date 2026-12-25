@@ -2,7 +2,25 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**当前候选为 [0.6.0 · 6269c47](https://github.com/sizzlecar/orchestral/commit/6269c473fa71c12498094254930062af4f175d36)。** Apple Silicon 包通过 28 项既有检查和 6 项诊断场景。[本版 CI](https://github.com/sizzlecar/orchestral/actions/runs/51833125861) 单独跟踪。上一版 `4117354` 的 [6 项 CI](https://github.com/sizzlecar/orchestral/actions/runs/51819103751)、固定响应回放 60/60、终端回归 10/10 与在线代表题仅计入上一版。v1.1 全面验收尚未完成。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
+**当前候选为 [0.6.0 · 6269c47](https://github.com/sizzlecar/orchestral/commit/6269c473fa71c12498094254930062af4f175d36)。** [本版 CI](https://github.com/sizzlecar/orchestral/actions/runs/51833125861) 6/6，Apple Silicon 包通过 28 项既有检查、6 项诊断、C 组选测 35/35、终端队列 10/10 和连续压缩恢复 15/15。前一版 `4117354` 的固定清单 60/60 不计入本版。v1.1 全面验收尚未完成。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
+
+## 12 月 26 日 · 同一工作区内压缩、切换会话和恢复归档
+
+**候选包 `6269c47` 的[固定清单选测](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-selected.json)通过 35/35。** C01、C03、C04、C05、C08、C09、C12 各跑 5 次。C04 每次由两个单测组成，共核对 40 份单测日志。普通搜索 330–336 毫秒。长命令先等 250 毫秒，之后只调用一次默认等待，5 次均收到完整输出与退出码 7，核对启动标记每次只有一行。整个测试耗时 34.342–34.372 秒。终端输入队列另测 10/10。命令诊断 6 个场景使用新旧两个解包程序分别再跑 5 轮，结果与下节一致。没有对候选版重跑整套评测。
+
+**[连续场景](../../testing/orchestral-coding-eval/reports/2026-12-26-archive-continuity.json)另测 15/15，每次启动 4 个进程。** 在同一个工作区用第一个会话运行一次命令并归档完整结果，再读 8 份互不相同的数据，触发 7 次压缩。删除原输入后切换到另一个会话，刻意提交真实归档编号，15 次都得到 `artifact_reference_invalid`。切回第一个会话给出新标签，用 `session_read` 查找原始工具回执，从回执取得归档编号，再用 `artifact_read` 核对完整标准输出、标准错误、摘要及退出码。最终回复同时保留旧约束、新标签和此前不可见的随机行。检查两个会话的日志、发送的请求及命令执行次数，没有发现串入其他会话的随机内容或重复执行。
+
+| 服务声明的上下文容量 | 每次压缩实际采用的策略 | 完成 |
+|---|---|---:|
+| 未声明 | 7 次提取原文 | 5/5 |
+| 32,768 | 3 次模型摘要，4 次因摘要输入超限改为提取原文 | 5/5 |
+| 131,072 | 7 次模型摘要 | 5/5 |
+
+使用本机模拟服务，主会话上限设为 12,000 token，预留输出 1,024，调低压缩所需记录数。模型摘要回复刻意省略标签、编号及归档正文。运行 `python3 -B testing/orchestral-coding-eval/agents/archive_continuity.py <解压程序> <随包的 configs/orchestral.cli.yaml>` 可复现，需 PyYAML。本次能确认运行时保留了信息与授权关系。固定回复控制了工具选择，不代表真实模型会主动查找归档。此项补充检查不重复计入 C 组。
+
+**版本区分。** [报价和延迟投递](../../testing/orchestral-coding-eval/reports/2026-12-25-candidate-native-two.json)使用本地版本 `5f25bb7`，可执行文件摘要以 `54254d9a` 开头。[跨进程预算修复](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-resume.json)和 [D19](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-collaboration.json)使用 `4117354`，摘要以 `31bc081d` 开头。两批线上数据均不计入 `6269c47`。当前候选的 A、B、D 完成率、稳定性、耗时分位、费用和与两家对手的配对差均缺少同版证据。
+
+**复核。** [同版 CI](https://github.com/sizzlecar/orchestral/actions/runs/51833125861) 六项成功，含 Rust 三平台、Web、Harbor 和 crates.io 发布预检。本机另核对工作区依赖边界、Agent 接口与格式。交付目录的 `verify_supplement.py` 核对 40 份单测日志、10 份终端日志、诊断回执、跨会话记录和 CI 提交号。删除或复制回放记录、修改执行次数、改为泄露内容、删除压缩样本及改写诊断结果共 6 个负对照均被拒绝。
 
 ## 12 月 26 日 · 候选包的命令状态和失败输出
 

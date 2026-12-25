@@ -1,0 +1,76 @@
+{
+  "scope": "Offline release CLI, seven selected C scenarios only. Session interleaving, diagnostic and TUI checks are separate. No new live task, peer comparison, or stage credit.",
+  "revision": "6269c473fa71c12498094254930062af4f175d36",
+  "ci_url": "https://github.com/sizzlecar/orchestral/actions/runs/51833125861",
+  "ci_jobs": {
+    "Rust (macos-15)": 160246339307,
+    "web-checks": 160246339637,
+    "Rust (windows-2022)": 160246339682,
+    "Rust (ubuntu-22.04)": 160246339698,
+    "harbor-adapter-checks": 160246339744,
+    "Verify crates.io packages": 160248794297
+  },
+  "executable_sha256": "c900f2666051039f0704f9235215eb3936331729d0eb53dcd088785d0551e4df",
+  "fixed": {
+    "checks_sha256": "0fa09ed72036368815b1f6520b4b794df8653757ee6b1443d11788d44c698f11",
+    "cases": [
+      "C01",
+      "C03",
+      "C04",
+      "C05",
+      "C08",
+      "C09",
+      "C12"
+    ],
+    "attempts": 35,
+    "single_test_processes": 40
+  },
+  "test_harness": "e5ee0642aadf5b140049dab8ed50c4abf326ced7a099b9c8803cd1cd4e65a07c",
+  "replay_driver": "a06204d57b241026b812f3e928009638ef9ccf56bcdccbd9fdf48e965016131f",
+  "elapsed_ms": {
+    "C01": [
+      330,
+      333,
+      336,
+      332,
+      336
+    ],
+    "C03": [
+      34372,
+      34353,
+      34368,
+      34342,
+      34364
+    ]
+  },
+  "queue": {
+    "test": "tui_experience::tui_welcome_and_editable_queue_follow_real_runtime_consumption",
+    "logs": {
+      "tui-1.log": "8fb7d609d847ab9d10a9510ee577ce91ab1b704c4c1914ff47986741d5d84d59",
+      "tui-2.log": "d0fe5415a0956dfa2ba09cfea187bbff5864dec73bbc438e643d82805268f353",
+      "tui-3.log": "9e1e2f423feef0dc1dc56220fa63eb02d53c187b617e388e8562fcf0bd80e7ad",
+      "tui-4.log": "ae080561a9ec0183f9300b625986a997fa7e235d5d121b2e2fdd870abd04b3f6",
+      "tui-5.log": "9e1e2f423feef0dc1dc56220fa63eb02d53c187b617e388e8562fcf0bd80e7ad",
+      "tui-6.log": "9e1e2f423feef0dc1dc56220fa63eb02d53c187b617e388e8562fcf0bd80e7ad",
+      "tui-7.log": "f98d45dcca42375f2ede8c25f84512f2595e25a8d0045df338f0fa8a4c1ebee6",
+      "tui-8.log": "d0fe5415a0956dfa2ba09cfea187bbff5864dec73bbc438e643d82805268f353",
+      "tui-9.log": "d0fe5415a0956dfa2ba09cfea187bbff5864dec73bbc438e643d82805268f353",
+      "tui-10.log": "84d178cfc21ee65158be5859ca92b3ef8b21926733da1ddaadd7b1daab4743f1"
+    }
+  },
+  "diagnostic_pairs": 5,
+  "diagnostics_receipt": "7b9d8a8716fdf38109f16a62b68c3e92395a970f37c8e5220ec1ece9cc71ee76",
+  "pressure": {
+    "driver": "f0cb320d039d5c53d1c54733fbd4b72ad5407648ba541b58d4133843c702d252",
+    "receipts": "69d8430aed286c03f4206b4c5d44ad18538b9467b9879e5d8376b71a9b8f81f7",
+    "sessions_per_trial": 2,
+    "processes_per_trial": 4,
+    "trials": 15,
+    "steps_per_strategy": {
+      "deterministic-extractive/fallback:input_capacity_unknown": 35,
+      "model-assisted": 50,
+      "deterministic-extractive/fallback:input_capacity_exceeded": 20
+    },
+    "denied_foreign_reads": 15
+  }
+}

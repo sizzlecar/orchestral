@@ -1,0 +1,208 @@
+{
+  "scope": "Offline supplemental C10. Fixed replies with unknown, limited and sufficient summary capacity. No peer or live-model credit.",
+  "binary": "c900f2666051039f0704f9235215eb3936331729d0eb53dcd088785d0551e4df",
+  "config": "7ca00cd1bb49784486284b958d70bed70cd514f9f39f523cd8e9abc63d1218fc",
+  "driver": "f0cb320d039d5c53d1c54733fbd4b72ad5407648ba541b58d4133843c702d252",
+  "rows": [
+    {
+      "repetition": 1,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6195,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 1,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 1,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6194,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 2,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 2,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 2,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 3,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 3,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6193,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 3,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 4,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 4,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 4,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 5,
+      "advertised_tokens": 32768,
+      "strategies": {
+        "model-assisted": 3,
+        "deterministic-extractive/fallback:input_capacity_exceeded": 4
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 5,
+      "advertised_tokens": 131072,
+      "strategies": {
+        "model-assisted": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6196,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    },
+    {
+      "repetition": 5,
+      "advertised_tokens": null,
+      "strategies": {
+        "deterministic-extractive/fallback:input_capacity_unknown": 7
+      },
+      "denial": "artifact_reference_invalid",
+      "archived_bytes": 6195,
+      "executions": 1,
+      "processes": 4,
+      "labels_and_hidden_line_restored": true,
+      "foreign_content_visible": false
+    }
+  ]
+}
