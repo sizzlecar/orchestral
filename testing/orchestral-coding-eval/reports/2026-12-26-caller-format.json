@@ -1,0 +1,50 @@
+{
+  "scope": "Local formatter only, before and after last recorded edit. No new task or timing credit.",
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "formatter": "rustfmt 1.8.0-stable (f8297e351a 2025-10-28)",
+  "driver": "3d37b3a1ad26c5fd9202fc9adc8d622376d0841888c949f5011615644e2fe6be",
+  "rows": [
+    {
+      "binary": "54254d9a6131f8fc9db10c0694b152231be8ea30d9d5a1493172e8b2ef8248c2",
+      "patch": "b850a1c92026ef4b79746bb8c8822dca1e32ebcf6fd28ff8c8ff7e142f14dae3",
+      "checks": [
+        {
+          "source": "b2685ac144fe8c24737bcf4819a7952ac5e7f7e85ee5e37c0d5435058fa9b033",
+          "exit": 1
+        },
+        {
+          "source": "a32fcfa473330c28c10b5beef6b01e33a7dd01bfd56ddef8c3677288feb857f9",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "binary": "68fb02a7e396e59bb05a00c55397be0eb52d64f496abae822a4808411f4420f5",
+      "patch": "b850a1c92026ef4b79746bb8c8822dca1e32ebcf6fd28ff8c8ff7e142f14dae3",
+      "checks": [
+        {
+          "source": "b2685ac144fe8c24737bcf4819a7952ac5e7f7e85ee5e37c0d5435058fa9b033",
+          "exit": 1
+        },
+        {
+          "source": "a32fcfa473330c28c10b5beef6b01e33a7dd01bfd56ddef8c3677288feb857f9",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "binary": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4",
+      "patch": "b850a1c92026ef4b79746bb8c8822dca1e32ebcf6fd28ff8c8ff7e142f14dae3",
+      "checks": [
+        {
+          "source": "b2685ac144fe8c24737bcf4819a7952ac5e7f7e85ee5e37c0d5435058fa9b033",
+          "exit": 1
+        },
+        {
+          "source": "a32fcfa473330c28c10b5beef6b01e33a7dd01bfd56ddef8c3677288feb857f9",
+          "exit": 0
+        }
+      ]
+    }
+  ]
+}

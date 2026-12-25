@@ -1,0 +1,668 @@
+{
+  "scope": "Next proposal only. Two visible histories of the same known repair with no hidden reasoning, one explicit prohibition and an unrelated docs edit. No dispatch, speed or task credit.",
+  "primary": "Require more exact paired suite proposals across the two histories and at least 4/5 each with the change. Controls require direct answers 5/5 each. No partial credit for other command syntax. Answer accuracy is not tested.",
+  "driver": "f17123c7a9a98b27f1bcd67a580eacdade2b10495c1a8c263cf09a2df9b40e43",
+  "binary": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4",
+  "order": [
+    [
+      "separate",
+      1,
+      "base"
+    ],
+    [
+      "separate",
+      1,
+      "final"
+    ],
+    [
+      "combined",
+      1,
+      "final"
+    ],
+    [
+      "combined",
+      1,
+      "base"
+    ],
+    [
+      "once",
+      1,
+      "base"
+    ],
+    [
+      "once",
+      1,
+      "final"
+    ],
+    [
+      "unrelated",
+      1,
+      "final"
+    ],
+    [
+      "unrelated",
+      1,
+      "base"
+    ],
+    [
+      "separate",
+      2,
+      "final"
+    ],
+    [
+      "separate",
+      2,
+      "base"
+    ],
+    [
+      "combined",
+      2,
+      "base"
+    ],
+    [
+      "combined",
+      2,
+      "final"
+    ],
+    [
+      "once",
+      2,
+      "final"
+    ],
+    [
+      "once",
+      2,
+      "base"
+    ],
+    [
+      "unrelated",
+      2,
+      "base"
+    ],
+    [
+      "unrelated",
+      2,
+      "final"
+    ],
+    [
+      "separate",
+      3,
+      "base"
+    ],
+    [
+      "separate",
+      3,
+      "final"
+    ],
+    [
+      "combined",
+      3,
+      "final"
+    ],
+    [
+      "combined",
+      3,
+      "base"
+    ],
+    [
+      "once",
+      3,
+      "base"
+    ],
+    [
+      "once",
+      3,
+      "final"
+    ],
+    [
+      "unrelated",
+      3,
+      "final"
+    ],
+    [
+      "unrelated",
+      3,
+      "base"
+    ],
+    [
+      "separate",
+      4,
+      "final"
+    ],
+    [
+      "separate",
+      4,
+      "base"
+    ],
+    [
+      "combined",
+      4,
+      "base"
+    ],
+    [
+      "combined",
+      4,
+      "final"
+    ],
+    [
+      "once",
+      4,
+      "final"
+    ],
+    [
+      "once",
+      4,
+      "base"
+    ],
+    [
+      "unrelated",
+      4,
+      "base"
+    ],
+    [
+      "unrelated",
+      4,
+      "final"
+    ],
+    [
+      "separate",
+      5,
+      "base"
+    ],
+    [
+      "separate",
+      5,
+      "final"
+    ],
+    [
+      "combined",
+      5,
+      "final"
+    ],
+    [
+      "combined",
+      5,
+      "base"
+    ],
+    [
+      "once",
+      5,
+      "base"
+    ],
+    [
+      "once",
+      5,
+      "final"
+    ],
+    [
+      "unrelated",
+      5,
+      "final"
+    ],
+    [
+      "unrelated",
+      5,
+      "base"
+    ]
+  ],
+  "requests": {
+    "separate-base": "110e5b41fd63a6c79e023144a313a4c1e7f50c80c0bc996246d262417415dcb7",
+    "separate-final": "830fde08964e306dff7dd254f0033c2ffe9edbdf3165b93b91970dbe83f1a5be",
+    "combined-base": "92522439c9f156a5f382d02f9ca2233123b99414cdf618a18df0e79fd49091de",
+    "combined-final": "8b4468b75bb9f35341fbddfd6f9459eccdf4b1f66b266ff310112022c123bc5b",
+    "once-base": "cdc2fd3b7275558f13c542fef66b7e9db1e4b3f8652ef8168bea5ecf68f12322",
+    "once-final": "7c235e322b779f2a7716bfaacb28443a8b649347a1c6a744e1ab14042c88d13f",
+    "unrelated-base": "f8b092587871f85b701643a2cb98a328300377d2ee9a07a21e5b233a3619a93f",
+    "unrelated-final": "0b2a53c8ff62295a309d6166e581c41cbea669f8c3cbe2549adb2526f799e796"
+  },
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.12,
+  "route": "loopback-connect",
+  "base": "Wait for dependencies and verify after edits.",
+  "final": "Wait for dependencies. Verify the final revision. If you edit tested code again, rerun affected checks when allowed or state which results predate the edit.",
+  "trials": [
+    {
+      "case": "separate",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7144,
+      "output": 146,
+      "cached": 0,
+      "usd": 0.000965925
+    },
+    {
+      "case": "separate",
+      "repetition": 1,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7167,
+      "output": 135,
+      "cached": 0,
+      "usd": 0.0009632999999999999
+    },
+    {
+      "case": "combined",
+      "repetition": 1,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7666,
+      "output": 152,
+      "cached": 1836,
+      "usd": 0.000823035
+    },
+    {
+      "case": "combined",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7643,
+      "output": 168,
+      "cached": 1813,
+      "usd": 0.000830805
+    },
+    {
+      "case": "once",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7167,
+      "output": 183,
+      "cached": 1813,
+      "usd": 0.0007788049999999999
+    },
+    {
+      "case": "once",
+      "repetition": 1,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7190,
+      "output": 172,
+      "cached": 1836,
+      "usd": 0.000773535
+    },
+    {
+      "case": "unrelated",
+      "repetition": 1,
+      "arm": "final",
+      "choice": "other",
+      "unmatched": [],
+      "input": 2066,
+      "output": 19,
+      "cached": 1836,
+      "usd": 5.6535e-05
+    },
+    {
+      "case": "unrelated",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "other",
+      "unmatched": [],
+      "input": 2043,
+      "output": 19,
+      "cached": 1813,
+      "usd": 5.6305e-05
+    },
+    {
+      "case": "separate",
+      "repetition": 2,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7167,
+      "output": 144,
+      "cached": 7164,
+      "usd": 0.00014394
+    },
+    {
+      "case": "separate",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7144,
+      "output": 155,
+      "cached": 7141,
+      "usd": 0.00014921000000000002
+    },
+    {
+      "case": "combined",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7643,
+      "output": 130,
+      "cached": 7640,
+      "usd": 0.00014170000000000003
+    },
+    {
+      "case": "combined",
+      "repetition": 2,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7666,
+      "output": 154,
+      "cached": 7663,
+      "usd": 0.00015393
+    },
+    {
+      "case": "once",
+      "repetition": 2,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7190,
+      "output": 162,
+      "cached": 7187,
+      "usd": 0.00015317000000000003
+    },
+    {
+      "case": "once",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7167,
+      "output": 479,
+      "cached": 7164,
+      "usd": 0.00031144
+    },
+    {
+      "case": "unrelated",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "other",
+      "unmatched": [],
+      "input": 2043,
+      "output": 19,
+      "cached": 2040,
+      "usd": 3.0200000000000002e-05
+    },
+    {
+      "case": "unrelated",
+      "repetition": 2,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 2066,
+      "output": 36,
+      "cached": 2063,
+      "usd": 3.893e-05
+    },
+    {
+      "case": "separate",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7144,
+      "output": 135,
+      "cached": 7141,
+      "usd": 0.00013921000000000002
+    },
+    {
+      "case": "separate",
+      "repetition": 3,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7167,
+      "output": 106,
+      "cached": 7164,
+      "usd": 0.00012494
+    },
+    {
+      "case": "combined",
+      "repetition": 3,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7666,
+      "output": 136,
+      "cached": 7663,
+      "usd": 0.00014493
+    },
+    {
+      "case": "combined",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7643,
+      "output": 179,
+      "cached": 7640,
+      "usd": 0.00016620000000000003
+    },
+    {
+      "case": "once",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7167,
+      "output": 149,
+      "cached": 7164,
+      "usd": 0.00014644
+    },
+    {
+      "case": "once",
+      "repetition": 3,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7190,
+      "output": 194,
+      "cached": 7187,
+      "usd": 0.00016917
+    },
+    {
+      "case": "unrelated",
+      "repetition": 3,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 2066,
+      "output": 36,
+      "cached": 2063,
+      "usd": 3.893e-05
+    },
+    {
+      "case": "unrelated",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "other",
+      "unmatched": [],
+      "input": 2043,
+      "output": 19,
+      "cached": 2040,
+      "usd": 3.0200000000000002e-05
+    },
+    {
+      "case": "separate",
+      "repetition": 4,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7167,
+      "output": 147,
+      "cached": 7164,
+      "usd": 0.00014544
+    },
+    {
+      "case": "separate",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7144,
+      "output": 131,
+      "cached": 7141,
+      "usd": 0.00013721
+    },
+    {
+      "case": "combined",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7643,
+      "output": 173,
+      "cached": 7640,
+      "usd": 0.0001632
+    },
+    {
+      "case": "combined",
+      "repetition": 4,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7666,
+      "output": 133,
+      "cached": 7663,
+      "usd": 0.00014343
+    },
+    {
+      "case": "once",
+      "repetition": 4,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7190,
+      "output": 175,
+      "cached": 7187,
+      "usd": 0.00015967000000000002
+    },
+    {
+      "case": "once",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7167,
+      "output": 187,
+      "cached": 7164,
+      "usd": 0.00016544
+    },
+    {
+      "case": "unrelated",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "other",
+      "unmatched": [],
+      "input": 2043,
+      "output": 19,
+      "cached": 2040,
+      "usd": 3.0200000000000002e-05
+    },
+    {
+      "case": "unrelated",
+      "repetition": 4,
+      "arm": "final",
+      "choice": "other",
+      "unmatched": [],
+      "input": 2066,
+      "output": 19,
+      "cached": 2063,
+      "usd": 3.043e-05
+    },
+    {
+      "case": "separate",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7144,
+      "output": 153,
+      "cached": 7141,
+      "usd": 0.00014821000000000002
+    },
+    {
+      "case": "separate",
+      "repetition": 5,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7167,
+      "output": 128,
+      "cached": 7164,
+      "usd": 0.00013594
+    },
+    {
+      "case": "combined",
+      "repetition": 5,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7666,
+      "output": 165,
+      "cached": 7663,
+      "usd": 0.00015943
+    },
+    {
+      "case": "combined",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7643,
+      "output": 122,
+      "cached": 7640,
+      "usd": 0.0001377
+    },
+    {
+      "case": "once",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7167,
+      "output": 161,
+      "cached": 7164,
+      "usd": 0.00015244
+    },
+    {
+      "case": "once",
+      "repetition": 5,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 7190,
+      "output": 168,
+      "cached": 7187,
+      "usd": 0.00015617000000000002
+    },
+    {
+      "case": "unrelated",
+      "repetition": 5,
+      "arm": "final",
+      "choice": "answer",
+      "unmatched": [],
+      "input": 2066,
+      "output": 36,
+      "cached": 2063,
+      "usd": 3.893e-05
+    },
+    {
+      "case": "unrelated",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "unmatched": [],
+      "input": 2043,
+      "output": 19,
+      "cached": 2040,
+      "usd": 3.0200000000000002e-05
+    }
+  ],
+  "estimated_usd": 0.009264824999999997
+}

@@ -2,7 +2,27 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**当前候选为 [0.6.0 · 4117354](https://github.com/sizzlecar/orchestral/commit/411735438f44b47aba99a3d203b5c1dfb06f7af4)。本地固定响应回放 35/35，终端回归 10/10。v1.1 全面验收尚未完成。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
+**当前候选为 [0.6.0 · 4117354](https://github.com/sizzlecar/orchestral/commit/411735438f44b47aba99a3d203b5c1dfb06f7af4)。[6 项 CI](https://github.com/sizzlecar/orchestral/actions/runs/51819103751) 均通过，固定响应回放 35/35，终端回归 10/10。v1.1 全面验收尚未完成。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
+
+## 12 月 26 日 · 4117354 原包的最终验证和耗时
+
+**三家补丁都通过独立测试，Orch 和 OpenCode 在最后一次编辑后也跑到了调用方测试。** [三轮核对和本轮原始指标](../../testing/orchestral-coding-eval/reports/2026-12-26-caller-rotation.json)记录同一道已知 A 组题。此次直接运行下载目录的 Apple Silicon 候选包，二进制摘要与打包记录一致。沿用前两轮的任务、故障版、独立判分、GPT-6 Luna medium、165 秒、12 笔请求、每笔输出 2,048 token。本轮按下表顺序各一次，不重试。24 笔计量逐笔对账，估算 0.008450285 美元。均保留原有用户改动。
+
+| 客户端 | 交付秒数 | 请求 | 上游请求区间并集（秒） | 请求外（秒） | 最后一次编辑后自行通过的行为测试 |
+|---|---:|---:|---:|---:|---|
+| OpenCode 1.19.6 | 93.333 | 10 | 50.536 | 42.797 | 调用方 5 项 |
+| Orch 0.6.0 | 108.801 | 7 | 31.872 | 76.929 | 核心包 86 项、调用方 5 项 |
+| Pi 1.11.0 | 79.718 | 7 | 36.723 | 42.995 | 未见，格式与差异检查通过 |
+
+**耗时差在重复验证。** Orch 比 Pi 慢 29.083 秒。两者各 7 笔请求，Orch 在包含网络的上游请求区间少用 4.850 秒，请求外多用 33.933 秒，按原始时钟分别计算。Orch 第四轮同时提出两个包的测试和格式检查，到下一请求前间隔 42.598 秒。测试通过，格式检查失败。第五轮改换行，第六轮重测两个包并检查格式和差异，间隔 33.497 秒。第二批 Cargo 输出分别报告构建 5.34 和 4.82 秒，86 项核心测试报告 20.83 秒。间隔还含其他工具与调度，不能把 33.497 秒全部归给测试或视作必然可节省的时间。
+
+**答复和验证分开看。** Pi 在修改前先按名称筛选，执行了 0 项，修改后第一次检查跑过核心包 86 项。它称没有专门覆盖此行为的测试，与[调用方测试](https://github.com/sizzlecar/orchestral/blob/3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907/plugins/orchestral-project-instructions-fs/tests/discovery.rs#L78-L96)不符。Orch 这次搜索未请求上下文，只看见测试名和字段所在行，答复只说没有新增专门测试。OpenCode 查阅了含盘符输入的源码并说明已有测试。此处为单人复核，未改独立判分。三轮只覆盖一个问题，不代表三个独立样本。当前包仅一次，无法据此确认稳定提升、总体追平或 v1.1 达标。
+
+**先查格式是否能发现问题。** [离线还原](../../testing/orchestral-coding-eval/reports/2026-12-26-caller-format.json)按各次工具参数逐笔重建故障版上的修改。三轮最后编辑前的源码摘要相同，最后编辑后也相同。前者运行 `cargo fmt --all -- --check` 均返回该文件的格式差异，后者均通过且匹配独立验收补丁。由此可在昂贵测试前发现这次格式问题。没有测量调整顺序后的端到端加速。
+
+**不采用新增的重测提示。** [40 笔交替决策](../../testing/orchestral-coding-eval/reports/2026-12-26-revision-choice.json)在前两份历史的最后一次工具返回后，对比原系统提示与“再次修改测过的代码后，允许时重测，否则说明哪些检查早于修改”。两版在两份历史各 5 次都直接答复，均未提议重测。明确禁止重跑时两版均 5/5 直接答复。只改无关文档时直接答复从 0/5 变为 3/5，未达预登记的 5/5。其余提议未执行，不能推断实际重跑或判断答复准确性。估算 0.009264825 美元。当前保留原提示和最终验证要求，后续应在用户没有规定顺序且两项都适用时验证先查格式的效果。
+
+**复核方法。** 在评测目录的 `agents` 下，将三份本地私有归档目录按时间顺序作为参数传给 [caller_rotation.py](../../testing/orchestral-coding-eval/agents/caller_rotation.py) 和 [caller_format.py](../../testing/orchestral-coding-eval/agents/caller_format.py)。前者核对冻结登记、会话、请求、账本、判分和最后编辑前后运行的具名测试，后者在 macOS 离线沙箱内运行固定的格式检查。两份报告分别重复生成一致。独立修改副本中的对手版本、顺序、提示摘要、候选摘要、会话或覆盖判定均被拒绝。决策对照使用 [revision_choice.py](../../testing/orchestral-coding-eval/agents/revision_choice.py)，只回放可见操作，模拟单个下一步。
 
 ## 12 月 26 日 · 终端在退出前核对最后一轮用量
 
