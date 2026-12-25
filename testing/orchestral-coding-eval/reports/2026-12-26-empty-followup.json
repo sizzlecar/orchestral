@@ -1,0 +1,206 @@
+{
+  "scope": "Historical A final turns only. Exclude the complete compiler-incident task. Count fully observed direct Cargo tests, not arbitrary shell pipelines. Selected on observed empty output. No task credit or causal inference.",
+  "source": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "plan": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd",
+  "panel": "4a01d0999266757b56870a7829cfb96f5e68cd6a70251ef3eaae7fa0e791f7e9",
+  "driver": "1de3709a5aaee774a4b962fba25498b910cc08932968e53da7855098fd5a6ef6",
+  "excluded": "editor-line-local-delete",
+  "model": [
+    "gpt-6-luna"
+  ],
+  "coverage": {
+    "orch": {
+      "attempts": 95,
+      "clean_test_commands": 104,
+      "empty_commands": 1,
+      "affected": 1,
+      "corrected": 1,
+      "delivered": 1
+    },
+    "pi": {
+      "attempts": 95,
+      "clean_test_commands": 105,
+      "empty_commands": 2,
+      "affected": 2,
+      "corrected": 2,
+      "delivered": 2
+    },
+    "opencode": {
+      "attempts": 95,
+      "clean_test_commands": 123,
+      "empty_commands": 5,
+      "affected": 4,
+      "corrected": 4,
+      "delivered": 0
+    }
+  },
+  "rows": [
+    {
+      "arm": "orch",
+      "task": "patch-final-newline",
+      "repetition": 1,
+      "empty": [
+        {
+          "start": 3,
+          "end": 4,
+          "suites": 13,
+          "command": "cargo test -p orchestral-runtime action::builtin::patch_parser::tests"
+        }
+      ],
+      "last_edit": 2,
+      "target_pass": 5,
+      "batches_to_target": 1,
+      "requests": 9,
+      "request_cap": false,
+      "patch": true,
+      "delivered": true,
+      "result": "8fe404221d7dea3e98c485cb6eea60b45173c15a13cafdfdf39bf0c753c4bae6",
+      "meter": "e4e33fafab18135b1a5b5f871a3c18f7ddac6accff82bfd08f3275905a0a79e4",
+      "output": "86d8f1964a7f603b2e4c7603aa04164608b3002fafcbcd25aef6c8d78d7c2a68"
+    },
+    {
+      "arm": "pi",
+      "task": "patch-final-newline",
+      "repetition": 4,
+      "empty": [
+        {
+          "start": 5,
+          "end": 5,
+          "suites": 13,
+          "command": "cargo test -p orchestral-runtime action::builtin::patch_parser::tests"
+        }
+      ],
+      "last_edit": 3,
+      "target_pass": 6,
+      "batches_to_target": 1,
+      "requests": 8,
+      "request_cap": false,
+      "patch": true,
+      "delivered": true,
+      "result": "a596f1b2851870ccfb7d5d7000ed1191f748527a2543a8c92ae8182cc0e96b88",
+      "meter": "db98b2ebb018170ee542374f4a1d71188b5ff86e46c1b8df3431ad0afd1fd1b3",
+      "output": "6d2fa654788c54df1cf5b024b6398054851e0f2316ed18d2c172422c6f182a4d"
+    },
+    {
+      "arm": "pi",
+      "task": "patch-final-newline",
+      "repetition": 5,
+      "empty": [
+        {
+          "start": 4,
+          "end": 4,
+          "suites": 13,
+          "command": "cargo test -p orchestral-runtime action::builtin::patch_parser::tests"
+        }
+      ],
+      "last_edit": 3,
+      "target_pass": 6,
+      "batches_to_target": 2,
+      "requests": 8,
+      "request_cap": false,
+      "patch": true,
+      "delivered": true,
+      "result": "65dbb2daffd56ac6c453cb357d0fc66c247623534427b3e682d59beaa3f8e698",
+      "meter": "1e3ba0127d4bcd8d15b3929e82e0501f8ada35bb597ccabcc9d43589f0cb88f5",
+      "output": "31e77040ca965caa1f6398ac2ba980c68e68c572074a47516b96c6568d7225a9"
+    },
+    {
+      "arm": "opencode",
+      "task": "editor-grapheme-backspace",
+      "repetition": 1,
+      "empty": [
+        {
+          "start": 8,
+          "end": 8,
+          "suites": 1,
+          "command": "cargo test -p orchestral-cli --bin orchestral tui::editor::tests"
+        },
+        {
+          "start": 9,
+          "end": 9,
+          "suites": 1,
+          "command": "cargo test -p orchestral-cli --bin orchestral edits_combining_marks_and_emoji_as_complete_graphemes"
+        }
+      ],
+      "last_edit": 5,
+      "target_pass": 12,
+      "batches_to_target": 4,
+      "requests": 12,
+      "request_cap": true,
+      "patch": true,
+      "delivered": false,
+      "result": "ee6747afd303b7e2e63cb7bace357d3916657b103b7af87423e6f4beec5d4f6a",
+      "meter": "1a5b99feaf8301019b6a1ee7ae65678a7abb47cbdfefd2e30c0458f7aa597a1d",
+      "output": "107366cd07fc08638b74b3cfd45a7598d73fb04d95e53e7196d55f7160cc7792"
+    },
+    {
+      "arm": "opencode",
+      "task": "history-draft-cursor",
+      "repetition": 4,
+      "empty": [
+        {
+          "start": 8,
+          "end": 8,
+          "suites": 1,
+          "command": "cargo test -p orchestral-cli --bin orchestral tui::editor::tests"
+        }
+      ],
+      "last_edit": 5,
+      "target_pass": 11,
+      "batches_to_target": 3,
+      "requests": 12,
+      "request_cap": true,
+      "patch": true,
+      "delivered": false,
+      "result": "ba2dde376f52fd3d962ed87bba19eeef97a08c0c04a70da631eb69a39ce42a97",
+      "meter": "51b7a3de70afd823df4ba69b231fc13bc0fc17cef4ed9ba1efba31f4832d6d11",
+      "output": "b277a1f9e579a85c85334aecad2c7f513a35ad74079fc5f5231c2161bf7fa44a"
+    },
+    {
+      "arm": "opencode",
+      "task": "transcript-reading-anchor",
+      "repetition": 3,
+      "empty": [
+        {
+          "start": 8,
+          "end": 8,
+          "suites": 1,
+          "command": "cargo test -p orchestral-cli --bin orchestral anchor_survives_growth_above_and_below_and_width_changes"
+        }
+      ],
+      "last_edit": 6,
+      "target_pass": 11,
+      "batches_to_target": 3,
+      "requests": 12,
+      "request_cap": true,
+      "patch": true,
+      "delivered": false,
+      "result": "fecbbc268d4575bfb63af9d5149c037194d7f384075c3935de17645063968170",
+      "meter": "ca005e0a3fdf7afea1ccd6bd40cb448f5437931c55b1879de0ed6a2aa84b5fd2",
+      "output": "c94a71f4a19cca33d9a08991e7a538916ada719e40d9073baf1ebd95524ebdcb"
+    },
+    {
+      "arm": "opencode",
+      "task": "patch-final-newline",
+      "repetition": 5,
+      "empty": [
+        {
+          "start": 6,
+          "end": 6,
+          "suites": 13,
+          "command": "cargo test -p orchestral-runtime action::builtin::patch_parser::tests"
+        }
+      ],
+      "last_edit": 5,
+      "target_pass": 8,
+      "batches_to_target": 2,
+      "requests": 12,
+      "request_cap": true,
+      "patch": true,
+      "delivered": false,
+      "result": "62b78fa151e64de22d53bef7d96a6123a4456635663934c4b67ba80b7a594a7a",
+      "meter": "da5e3e09be28718c013327aeb5a0519ae53960f043ccb7e0012ac6c1d3746a80",
+      "output": "99f8bfaaaf5521edc1ce267be7dc9c0ec62b7d18cc78abed7a53df8b51839cfc"
+    }
+  ]
+}
