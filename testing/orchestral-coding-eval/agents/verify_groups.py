@@ -147,7 +147,7 @@ def incident(root):
         "unsettled": len(unknown),
         "held_usd": held,
         "settled_usd": settled,
-        "recorded": recorded,
+        "recorded": list(map(list, recorded)),
         "completed_prefixes": counts,
         "order": order,
     }
