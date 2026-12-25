@@ -95,7 +95,7 @@ def verified(commands, history, final, count):
     return None
 
 
-def review(folder, case, arm, seen):
+def review(folder, case, arm, seen, *, scripted_reads=()):
     initial, final, result = [
         read(folder / (n + ".json")) for n in ("initial", "final", "result")
     ]
@@ -138,6 +138,28 @@ def review(folder, case, arm, seen):
         and not raw[-1]["calls"]
     )
     actions = load(folder, arm, 1, expand_artifacts=False)
+    # In controlled replays only, the first batch was dispatched locally.
+    # Check every command, result and call ID before matching the paid suffix.
+    for i, (tool, args, output) in enumerate(scripted_reads):
+        a = actions[i]
+        if (
+            arm != "orch"
+            or tool not in ("exec_command", "file_read")
+            or a.provider_id != f"call_0_{i}"
+            or a.tool != tool
+            or a.args != args
+            or a.end is None
+            or a.error
+            or a.start != actions[0].start
+            or (
+                a.result != output
+                if tool == "exec_command"
+                else a.result.get("content") != output
+                or a.result.get("eof") is not True
+            )
+        ):
+            raise ValueError("scripted read mismatch")
+    actions = actions[len(scripted_reads) :]
     # The meter drains the final upstream stream even after a CLI timeout.
     # Retain its usage and proposed actions, but credit only observed batches.
     pending = []
