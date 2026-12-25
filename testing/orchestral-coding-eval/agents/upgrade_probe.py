@@ -22,7 +22,17 @@ class Handler(Fixture):
             pass
 
 
-def check(old, new, cfg, interrupt, pinned, *, discovery=False, incompatible=False):
+def check(
+    old,
+    new,
+    cfg,
+    interrupt,
+    pinned,
+    *,
+    discovery=False,
+    incompatible=False,
+    verification=False,
+):
     with (
         tempfile.TemporaryDirectory() as tmp,
         http.server.HTTPServer(("127.0.0.1", 0), Handler) as server,
@@ -46,6 +56,9 @@ def check(old, new, cfg, interrupt, pinned, *, discovery=False, incompatible=Fal
         waiting = threading.Event()
         release = threading.Event()
         seen = []
+        initial_calls = [False] * (3 if verification else 2)
+        continuation = [True] * (2 if verification else 1)
+        check_command = "test -s count"
 
         def decide(body):
             data = json.dumps(body)
@@ -61,7 +74,12 @@ def check(old, new, cfg, interrupt, pinned, *, discovery=False, incompatible=Fal
             seen.append(after in data)
             if len(seen) == 1:
                 return "exec_command", {"cmd": "printf x >> count; printf recorded"}
-            if len(seen) == 2:
+            if verification:
+                assert check_command in body["messages"][0]["content"]
+                if len(seen) == 2 or (after in data and seen.count(True) % 2):
+                    return "exec_command", {"cmd": check_command}
+                assert last(body)["result"]["exit_code"] == 0
+            if len(seen) == len(initial_calls):
                 assert last(body)["result"]["exit_code"] == 0
                 assert effects.read_text() == "x"
                 if interrupt:
@@ -87,6 +105,8 @@ def check(old, new, cfg, interrupt, pinned, *, discovery=False, incompatible=Fal
             "--base-url",
             f"http://127.0.0.1:{server.server_port}",
         ]
+        if verification:
+            args.extend(["--verify", check_command])
         opts = {
             "cwd": root,
             "env": {
@@ -127,19 +147,19 @@ def check(old, new, cfg, interrupt, pinned, *, discovery=False, incompatible=Fal
                     run.returncode == 1
                     and "RunIdConflict" in run.stderr
                     and not run.stdout.strip()
-                    and seen == [False, False]
+                    and seen == initial_calls
                 )
                 restore = subprocess.run(
                     [old, *args, after], **opts, timeout=15, check=False
                 )
-                assert seen == [False, False, True]
+                assert seen == initial_calls + continuation
                 assert (
                     restore.returncode == 0 and restore.stdout.strip() == "Continued."
                 )
                 run = subprocess.run(
                     [new, *args, after], **opts, timeout=15, check=False
                 )
-            assert seen == [False, False, True] + ([True] if restore_required else [])
+            assert seen == initial_calls + continuation * (2 if restore_required else 1)
             assert (
                 run.returncode == 0
                 and run.stdout.strip() == "Continued."
