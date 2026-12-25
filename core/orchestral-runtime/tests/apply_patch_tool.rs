@@ -464,10 +464,19 @@ async fn file_write_preconditions_prevent_accidental_overwrite_and_escape() {
     assert!(matches!(
         stale,
         GuardedToolResult::Outcome {
-            outcome: ToolOutcome::Rejected { ref code, .. },
+            outcome: ToolOutcome::Rejected { ref code, ref message, .. },
             ..
         } if code == "file_write_conflict"
+            && message.contains("expected_digest")
+            && message.contains("stable.txt")
+            && message.contains("Preserve")
+            && !message.contains("changed since file_read")
+            && !message.contains(orchestral_core::agent_protocol::wire::Digest::sha256("stable\n").as_str())
     ));
+    assert_eq!(
+        std::fs::read(workspace.path("stable.txt")).unwrap(),
+        b"stable\n"
+    );
 
     let escape = invoke_file_write(
         &runtime,
