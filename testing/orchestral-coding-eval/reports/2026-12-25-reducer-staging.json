@@ -1,0 +1,181 @@
+{
+  "scope": "Release build. Clone an AgentRunReducer after the given depth of provider outputs, apply one additional output and drop staged state. Per-sample elapsed ns cover all rounds shown in the case. Excludes journal I/O and model requests.",
+  "method": "Each experiment used a warmup pair, then eight measured pairs alternating which executable ran first. Cases are retained output count x payload bytes. Relative is the ratio of median microseconds per operation. Wins count strictly faster pairs. Each comparison has its own baseline measurements.",
+  "probe_sha256": "d3a4c35bd980c97e11f61f3ad24d846e21d51c779d1958263ac3e7c378f165fc",
+  "shared_records": {
+    "baseline": "e203a9d",
+    "source_with_probe": {
+      "prior": "2294c1bff4164503d66ff0c2dfaf50cc6d6b19db61974c20fc3a5242b34483ed",
+      "shared": "77765b57fb466477ab875eec37c373289c1d783a972c0a2e1aaf753e94d1fe91"
+    },
+    "binaries": {
+      "prior": "128b75fe9c67b3b20fcab2a45c6249d1f7b049a2d2672b3a1e6bf8a5fa23d1d3",
+      "shared": "1155cb1d9a142133088f5a6d399aa2e40566f1d2bdfb687854d2a4fde8635adc"
+    },
+    "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+    "cases": {
+      "0x0": {
+        "rounds": 512,
+        "prior": [13324250, 13323084, 13260084, 13132667, 13326209, 13791708, 13180500, 13231750],
+        "shared": [12582666, 12668708, 12818167, 12934292, 12943459, 12743250, 12474708, 12934417],
+        "median_us": {
+          "prior": 25.96,
+          "shared": 24.962
+        },
+        "relative": 0.9616,
+        "wins": 8
+      },
+      "32x256": {
+        "rounds": 256,
+        "prior": [11433250, 11604667, 11587916, 11756708, 11810333, 11495541, 11523083, 11821375],
+        "shared": [8153459, 8108167, 8350416, 8366708, 8071708, 8166291, 8259250, 8207708],
+        "median_us": {
+          "prior": 45.298,
+          "shared": 31.98
+        },
+        "relative": 0.706,
+        "wins": 8
+      },
+      "256x256": {
+        "rounds": 64,
+        "prior": [12280625, 13134916, 12221125, 12913500, 12533167, 12104500, 12714000, 12936125],
+        "shared": [5945083, 5892541, 5929417, 6017042, 6334083, 5704416, 6189375, 5762125],
+        "median_us": {
+          "prior": 197.243,
+          "shared": 92.77
+        },
+        "relative": 0.4703,
+        "wins": 8
+      },
+      "256x8192": {
+        "rounds": 32,
+        "prior": [16055000, 15301167, 14180833, 14508125, 15548000, 14082959, 13641708, 14997958],
+        "shared": [7452333, 6638459, 6696625, 7188292, 7258875, 6700708, 7177417, 6918709],
+        "median_us": {
+          "prior": 461.033,
+          "shared": 220.252
+        },
+        "relative": 0.4777,
+        "wins": 8
+      }
+    }
+  },
+  "shared_records_and_snapshot": {
+    "baseline": "e203a9d",
+    "source_with_probe": {
+      "prior": "2294c1bff4164503d66ff0c2dfaf50cc6d6b19db61974c20fc3a5242b34483ed",
+      "cow": "facf20b66339a4cf201b4348790f567ae8d1a2023fc570c45fee089d500fafaf"
+    },
+    "binaries": {
+      "prior": "128b75fe9c67b3b20fcab2a45c6249d1f7b049a2d2672b3a1e6bf8a5fa23d1d3",
+      "cow": "033e7b858fd87228205c5c61dd8a821dc6aab7621970c81c6afcd35c06193858"
+    },
+    "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+    "cases": {
+      "0x0": {
+        "rounds": 512,
+        "prior": [12998792, 13569583, 13620209, 13297834, 13197417, 13650209, 13216667, 13119042],
+        "cow": [12673917, 12657875, 12663541, 12637792, 12573584, 12391375, 13008625, 12639000],
+        "median_us": {
+          "prior": 25.893,
+          "cow": 24.704
+        },
+        "relative": 0.9541,
+        "wins": 8
+      },
+      "32x256": {
+        "rounds": 256,
+        "prior": [11488292, 11442958, 11637667, 11610625, 11547750, 11580208, 11590375, 11635875],
+        "cow": [7184125, 7220750, 7149708, 7318458, 7302541, 7175667, 7397875, 7217667],
+        "median_us": {
+          "prior": 45.255,
+          "cow": 28.2
+        },
+        "relative": 0.6231,
+        "wins": 8
+      },
+      "256x256": {
+        "rounds": 64,
+        "prior": [12408291, 12708000, 12574291, 12026166, 12319375, 12623791, 13304083, 12185250],
+        "cow": [3592834, 3674333, 3542375, 3789709, 3815583, 3567875, 3553167, 3560500],
+        "median_us": {
+          "prior": 195.176,
+          "cow": 55.943
+        },
+        "relative": 0.2866,
+        "wins": 8
+      },
+      "256x8192": {
+        "rounds": 32,
+        "prior": [14973000, 14275625, 14299250, 13752291, 13794666, 15284208, 16305334, 15180917],
+        "cow": [3816042, 4175125, 3544916, 3609041, 3803833, 3709541, 3919000, 3440208],
+        "median_us": {
+          "prior": 457.379,
+          "cow": 117.396
+        },
+        "relative": 0.2567,
+        "wins": 8
+      }
+    },
+    "note": "Measured before adding two branch isolation tests."
+  },
+  "final_commit": "7ef33a8",
+  "confirmed": {
+    "baseline": "e203a9d",
+    "source_with_probe": {
+      "prior": "2294c1bff4164503d66ff0c2dfaf50cc6d6b19db61974c20fc3a5242b34483ed",
+      "final": "bf7a3209db9b77d5c3870efc7c9ad8fed7d06025d9a62ddb267e7d3329812488"
+    },
+    "binaries": {
+      "prior": "128b75fe9c67b3b20fcab2a45c6249d1f7b049a2d2672b3a1e6bf8a5fa23d1d3",
+      "final": "5d6a9c4c966e519053be6bc91ac387c2ed329fb7dcfadf02ab603a17f5c7bb10"
+    },
+    "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+    "cases": {
+      "0x0": {
+        "rounds": 512,
+        "prior": [13062834, 13528250, 13268042, 13230167, 13138917, 13288292, 13308042, 13526750],
+        "final": [12732459, 12665834, 13018250, 12556333, 12718417, 12562333, 12538083, 12812959],
+        "median_us": {
+          "prior": 25.934,
+          "final": 24.789
+        },
+        "relative": 0.9558,
+        "wins": 8
+      },
+      "32x256": {
+        "rounds": 256,
+        "prior": [11418792, 11553250, 11463125, 11425417, 11685584, 11605875, 11373542, 11424125],
+        "final": [7248833, 7387625, 7206916, 7192791, 7217167, 7422125, 7778958, 7299458],
+        "median_us": {
+          "prior": 44.704,
+          "final": 28.415
+        },
+        "relative": 0.6356,
+        "wins": 8
+      },
+      "256x256": {
+        "rounds": 64,
+        "prior": [12800208, 12305458, 12322292, 12731416, 12888959, 12509708, 12668292, 12388375],
+        "final": [3586958, 3709208, 3584709, 3577916, 3577625, 3828042, 3681333, 3824417],
+        "median_us": {
+          "prior": 196.703,
+          "final": 56.784
+        },
+        "relative": 0.2887,
+        "wins": 8
+      },
+      "256x8192": {
+        "rounds": 32,
+        "prior": [15839250, 14995542, 15193541, 14638333, 14196625, 16070084, 15176958, 15110375],
+        "final": [3928584, 3564792, 3705917, 4072416, 3941250, 4086166, 3721583, 3544709],
+        "median_us": {
+          "prior": 473.24,
+          "final": 119.534
+        },
+        "relative": 0.2526,
+        "wins": 8
+      }
+    }
+  }
+}

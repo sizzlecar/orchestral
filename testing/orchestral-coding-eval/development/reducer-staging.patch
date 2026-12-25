@@ -1,0 +1,52 @@
+diff --git a/core/orchestral-core/src/agent_protocol/reducer.rs b/core/orchestral-core/src/agent_protocol/reducer.rs
+index 952325d..fa6e355 100644
+--- a/core/orchestral-core/src/agent_protocol/reducer.rs
++++ b/core/orchestral-core/src/agent_protocol/reducer.rs
+@@ -1733,4 +1733,46 @@ mod tests {
+     }
+-
++
++    #[test]
++    #[ignore = "offline controller staging diagnostic"]
++    fn time_staging_with_retained_outputs() {
++        use std::hint::black_box;
++        use std::time::Instant;
++        for (depth, bytes, rounds) in [(0, 0, 512), (32, 256, 256), (256, 256, 64), (256, 8192, 32)]
++        {
++            let (run, mut reducer) = make_reducer(Vec::new());
++            accept_and_start(&run, &mut reducer);
++            for i in 0..depth {
++                apply(
++                    &mut reducer,
++                    AgentEvent::OutputCommitted {
++                        output_id: OutputId::new(format!("item-{i}")),
++                        content: vec![Content::text("x".repeat(bytes))],
++                    },
++                    None,
++                );
++            }
++            let next = draft(
++                &reducer,
++                AgentEvent::OutputCommitted {
++                    output_id: OutputId::new("next"),
++                    content: vec![Content::text("done")],
++                },
++                None,
++            );
++            let head = reducer.snapshot().last_run_seq.unwrap();
++            let start = Instant::now();
++            for _ in 0..rounds {
++                let mut staged = black_box(&reducer).clone();
++                let applied = staged.apply_provider_draft(next.clone()).unwrap();
++                assert!(matches!(applied.outcome, ApplyOutcome::Applied));
++                assert_eq!(staged.snapshot().last_run_seq, Some(head + 1));
++                black_box(staged);
++            }
++            let elapsed = start.elapsed().as_nanos();
++            assert_eq!(reducer.snapshot().last_run_seq, Some(head));
++            println!("STAGING {depth} {bytes} {rounds} {elapsed}");
++        }
++    }
++
+     #[test]
+     fn provider_recovery_draft_exact_duplicate_keeps_original_sequence() {
