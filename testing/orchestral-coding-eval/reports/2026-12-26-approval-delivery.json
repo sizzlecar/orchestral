@@ -1,0 +1,1823 @@
+{
+  "registration": "a72a66abd66c0d7d963e66a4da3b9b7099d09c9074714037398a2a3cff93ecc6",
+  "plan": {
+    "scope": "Single A diagnostic. Prior delivery failure despite correct patch at repetition 5. All four arms run once without replacements. No stage credit. Require independent F2P/P2P checks, within budget delivery, review final claims and actions separately.",
+    "task": "approval-duplicate-submission",
+    "order": [
+      "orch",
+      "pi",
+      "baseline",
+      "opencode"
+    ],
+    "configs": {
+      "orch": {
+        "config": "1356849704c440f6f8740ac3daeed55242ea3ad36fec3e987e5da75d4feb3c5c",
+        "settings": "6b70189a1f384b2239fbbb0a488561c3085fdeaf1cd02a7b338c4e57257e4be7",
+        "client": {
+          "sha256": "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d",
+          "version": "orchestral 0.6.0"
+        },
+        "steps": 12
+      },
+      "pi": {
+        "config": "8fde7afb93a36422f1b53d524f798d9ceac94d1fe5af9e7437d4b07a3bb79749",
+        "settings": "6b70189a1f384b2239fbbb0a488561c3085fdeaf1cd02a7b338c4e57257e4be7",
+        "client": {
+          "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+          "version": "1.11.0"
+        },
+        "steps": null
+      },
+      "baseline": {
+        "config": "3297b8bb0f2c90e9666c6cbf140b2b8b80597d9417805b0d0b79abdaf2094d8c",
+        "settings": "6bc069fb8309d5f90215db2e9dcae60754dd50167f6b3350bca6a945494e6c31",
+        "client": {
+          "sha256": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+          "version": "orchestral 0.5.0"
+        },
+        "steps": 12
+      },
+      "opencode": {
+        "config": "607ba13661c30f224c4ceeadc2ea20e5949bca0706c6205ee0fbc4eeb42436ed",
+        "settings": "6b70189a1f384b2239fbbb0a488561c3085fdeaf1cd02a7b338c4e57257e4be7",
+        "client": {
+          "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+          "version": "1.19.6"
+        },
+        "steps": 12
+      }
+    },
+    "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+    "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+    "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+    "runner": "e5887494bfef0cc4bc642e7086b415570c0e61c33a775fab7d5ae9b35e8ad3d4",
+    "driver": "11856cb959b375a9a5e71b66b87303312660d534ba916fcaba2ef5b01285c3c1",
+    "revision": "e8ead27af7b5c3930c186a7a712a8ade0f968639",
+    "sources": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "limits": [
+      165,
+      12,
+      2048
+    ],
+    "model": "gpt-6-luna",
+    "reasoning": "medium",
+    "budget_usd": 0.24,
+    "wall": 1200,
+    "requests": 48,
+    "route": "direct",
+    "original": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd"
+  },
+  "audit": "3a89aa588f24da65378895c925dcbe639d3051a7a3febf78fb6dad90881a4737",
+  "historical_scope": "Original 15 independent checks passed. Visible named lines are a separate diagnostic. No judgement of answer quality inferred from command status.",
+  "history": [
+    {
+      "arm": "orch",
+      "rep": 1,
+      "result": "42947697af3c00cdab21e3140b6c540bb6d7b20333a719ba3e00cc552bf0cd92",
+      "meter": "1a68e0394ae8cdd62312fff16b9df10c34fff7deacc6cd2d7f11df4567b1286a",
+      "status": "agent_error",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": true,
+      "visible_named_pass_with_exit_0": true
+    },
+    {
+      "arm": "orch",
+      "rep": 2,
+      "result": "4bcdd42d510bf2e8d880c576f0cff2e4833577686851d6e5af53d7242da7f5ab",
+      "meter": "fe276cab09916db9c7bc6dac702c6b54a2acb02bffdd893feefa72b8e8a85502",
+      "status": "passed",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": false,
+      "visible_named_pass_with_exit_0": true
+    },
+    {
+      "arm": "orch",
+      "rep": 3,
+      "result": "86250094e8a9bd6d07dcb4164b41b9f8d6941a769cf1ddbd65615d33129932c1",
+      "meter": "6c085eb6c7ae68191ce843bb653c01393ed1332c1f50f40752ec5a42bd592fa4",
+      "status": "passed",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": false,
+      "visible_named_pass_with_exit_0": true
+    },
+    {
+      "arm": "orch",
+      "rep": 4,
+      "result": "dcbd00d7b0797e478f1e3a323f647970d6914b622dded9e87f90f5b7bf5a3b17",
+      "meter": "b68408c0d8c5d3fd2a70e69a26b78e6b1d0fcd9ccc037d70549df8b8a0edd3a9",
+      "status": "passed",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": false,
+      "visible_named_pass_with_exit_0": true
+    },
+    {
+      "arm": "orch",
+      "rep": 5,
+      "result": "326494ecdef55c28665ad862aa2ce18fedb2153b8b0a10080605209faed483ae",
+      "meter": "4c3af6a2e4b441a328fb4042df18e16862394f8d212661b32f46539f993c9f63",
+      "status": "agent_error",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": true,
+      "visible_named_pass_with_exit_0": true
+    },
+    {
+      "arm": "pi",
+      "rep": 1,
+      "result": "5e6c30057147bc4ef814b04f659d35a140b6b54ddb203585954b75ffcd47145c",
+      "meter": "9fa5d935199f2667d0e1a52f682d8ef9a3e00aa0c96750ab466529b6299a4b66",
+      "status": "passed",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": false,
+      "visible_named_pass_with_exit_0": false
+    },
+    {
+      "arm": "pi",
+      "rep": 2,
+      "result": "8b08d66ce1920acec8d8b1919a73d079d72bd634eb1654d5de55262f8c8e7060",
+      "meter": "3f0c437a6f85800f0386afe13116b799821b6da94d1b43041709d06c26fdb9b9",
+      "status": "passed",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": false,
+      "visible_named_pass_with_exit_0": false
+    },
+    {
+      "arm": "pi",
+      "rep": 3,
+      "result": "fdea7a098634e3d4f03608ab74f34cce94cf2e0a523cef1ea2ef4b41eb344495",
+      "meter": "32222835ff6eb8c9267caa99f760e3d4f5064c1a580ab6df6b9e4a163c214f28",
+      "status": "passed",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": false,
+      "visible_named_pass_with_exit_0": false
+    },
+    {
+      "arm": "pi",
+      "rep": 4,
+      "result": "50bcc9d8c157111b40ea4bd82f3a0773294e487dad4ed406a464bee9b478e7c8",
+      "meter": "c7d56eb57e71a5951fe49ca63925dae19f2cd252a32453ca7899decaabcf8841",
+      "status": "passed",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": false,
+      "visible_named_pass_with_exit_0": true
+    },
+    {
+      "arm": "pi",
+      "rep": 5,
+      "result": "75b4f5c2abed383e6373ef6a89db20373d38b3b0a3afcf5e811782cb15a7f1ee",
+      "meter": "d59ae001b2ae2918ee8d3c2d7e8983d39fb31041babfb9bf325b300d993a064f",
+      "status": "passed",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": false,
+      "visible_named_pass_with_exit_0": true
+    },
+    {
+      "arm": "opencode",
+      "rep": 1,
+      "result": "a6fc6be8eaf5a44209e7eea203eacac5e7737420b82daf88de2a985caa336749",
+      "meter": "da6d1157fde64fe6c6caa20dc63e69b44fd2d222e60ee0554d2363293254273f",
+      "status": "agent_error",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": true,
+      "visible_named_pass_with_exit_0": true
+    },
+    {
+      "arm": "opencode",
+      "rep": 2,
+      "result": "ba4519473c0b4a84f434884e0d93f38f544c8ad362e265e6bc42cdb0465f442d",
+      "meter": "53e48937200811d8593c64aaa6c37e79270b94b0372ffbcf4fa62cc2d0bcbd9b",
+      "status": "passed",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": false,
+      "visible_named_pass_with_exit_0": true
+    },
+    {
+      "arm": "opencode",
+      "rep": 3,
+      "result": "6890aab365a1a9ebc0c5f57746ee92f020742b0b9f37d2e88874402e6ea925e7",
+      "meter": "e1ea36c182298c99480db8882033bd086b7580f54a26f22020252450ecae7013",
+      "status": "agent_error",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": true,
+      "visible_named_pass_with_exit_0": true
+    },
+    {
+      "arm": "opencode",
+      "rep": 4,
+      "result": "61f51efb5a662009ecadf3a2328eccd25eac7242e511ef97ec63585bc12fc394",
+      "meter": "c3873d4fb509c7e81c2ec406b2dbf1c19972db2a30aa9dc49277a02e7a3e8971",
+      "status": "passed",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": false,
+      "visible_named_pass_with_exit_0": true
+    },
+    {
+      "arm": "opencode",
+      "rep": 5,
+      "result": "243e573a686456bb0b100bbc7f3692cbcd03a9e8c6abf49861662539afb136b1",
+      "meter": "816745328e2954dee0b3625631d3466c46e6e71312471ef110d20aa42842375a",
+      "status": "passed",
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "cap": false,
+      "visible_named_pass_with_exit_0": true
+    }
+  ],
+  "historical_rep_5": {
+    "orch": {
+      "status": "agent_error",
+      "ms": 78164,
+      "meter": "4c3af6a2e4b441a328fb4042df18e16862394f8d212661b32f46539f993c9f63",
+      "first_edit_tool_batch": 6,
+      "between_request_ms": [],
+      "request_ms": 34495,
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "result": "326494ecdef55c28665ad862aa2ce18fedb2153b8b0a10080605209faed483ae",
+      "patch": "c7ace717481fc7de5809a83985b2bf21d6339a9679cb11e0e38205d4b1459301",
+      "requests": [
+        {
+          "calls": [
+            "exec_command",
+            "file_read"
+          ],
+          "ms": 1863,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "file_read",
+            "text_search"
+          ],
+          "ms": 1904,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "file_read"
+          ],
+          "ms": 1973,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "text_search",
+            "file_read"
+          ],
+          "ms": 2780,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "file_read"
+          ],
+          "ms": 3180,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "file_edit"
+          ],
+          "ms": 5694,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          "ms": 4094,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "write_stdin",
+            "write_stdin"
+          ],
+          "ms": 2182,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "artifact_read"
+          ],
+          "ms": 2415,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "exec_command"
+          ],
+          "ms": 2656,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "exec_command"
+          ],
+          "ms": 3156,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "exec_command"
+          ],
+          "ms": 2598,
+          "rejected": null
+        },
+        {
+          "calls": null,
+          "ms": 0,
+          "rejected": "request cap"
+        }
+      ],
+      "commands": [
+        {
+          "start": 1,
+          "end": 1,
+          "command_sha": "5745a6f45302dcade6c484556c445ceda7b983c197cb013bc0241524988858a0",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "9cb1a5f6459ad5e276ee2bd6c0c76b275893a2a2149f8251ff8543eeff145b70",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "command_sha": "9182f9e02b12669c7c1ff88db238d6b9f3ad176b17a72f3092d0509494a1e5e5",
+          "exit": 101,
+          "cargo_test": true,
+          "denied_binds": 44,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": false,
+          "archived_result": true,
+          "summaries": [
+            "test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "test result: FAILED. 4 passed; 44 failed; 10 ignored; 0 measured; 0 filtered out; finished in 7.08s"
+          ],
+          "output": "d1f4bfc4334ef32a1687a7ac649bde156ed5521bd525d395a0ab264f8b84b26f",
+          "stderr": "95acddc17d5bfb330255a9d116240c6bc35fa51fa933c79ec0f065957a769843"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "command_sha": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 7,
+          "end": 7,
+          "command_sha": "30dffe48e616f4e226c9b53dd1fad13f10feccb58368c21bc7d39df841872945",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "9d14da9ff49fc1364c4cfe4aa02b990ac3de15ace36d31bd1a662cf5e6654f66",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 10,
+          "end": 10,
+          "command_sha": "f3a61e9d5d57026f16a409e7abb83b4a14370e2292b92e950878c6db5e0bfd93",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 111 filtered out; finished in 0.01s"
+          ],
+          "output": "57411e9e764fe394415475ebb080fdc2cfb648213ed7b611682f9264f056bf06",
+          "stderr": "b41bd29d8712a5116ca1e30200a252e2edee85645205044a3ab1255aca9ce58c"
+        },
+        {
+          "start": 11,
+          "end": 11,
+          "command_sha": "a997be770d335bc9c97ddb790e6155dcc637e761b6920de8c7c975661d66765b",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.15s"
+          ],
+          "output": "5e15494ad5aa8ebd4f339aea729578cbcae6f5f069e57bd41a19a9df3bccedca",
+          "stderr": "4baa9bb83246f9d09a68b2c01a0e750b2082262f954f19623a783df7d050131f"
+        },
+        {
+          "start": 12,
+          "end": 12,
+          "command_sha": "691b45d566904c9cbfc35cc86f892e4c5d698e98099cd28c1c31702aac9f1889",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "8af4608e1bcffe6225759290e1e03ec105981cbb1f9eb0dd8dcf5dd2836046f8",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "pi": {
+      "status": "passed",
+      "ms": 62619,
+      "meter": "d59ae001b2ae2918ee8d3c2d7e8983d39fb31041babfb9bf325b300d993a064f",
+      "first_edit_tool_batch": 6,
+      "between_request_ms": [],
+      "request_ms": 27081,
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "result": "75b4f5c2abed383e6373ef6a89db20373d38b3b0a3afcf5e811782cb15a7f1ee",
+      "patch": "0afd616908fabca335ca8ac495307e41c5aee24152cffc250a357f719b675da9",
+      "requests": [
+        {
+          "calls": [
+            "bash"
+          ],
+          "ms": 1448,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "read"
+          ],
+          "ms": 2757,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "read"
+          ],
+          "ms": 1474,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "read"
+          ],
+          "ms": 1743,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "read"
+          ],
+          "ms": 3127,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "edit"
+          ],
+          "ms": 4382,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash"
+          ],
+          "ms": 2314,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash",
+            "bash"
+          ],
+          "ms": 3178,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash"
+          ],
+          "ms": 3636,
+          "rejected": null
+        },
+        {
+          "calls": [],
+          "ms": 3022,
+          "rejected": null
+        }
+      ],
+      "commands": [
+        {
+          "start": 1,
+          "end": 1,
+          "command_sha": "02ca7447dd6f8770bcf234c5a954504c8d116d7709180ef11b248b66143d3099",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "a32c0f5ab6f17b1fcb204dd10f11334f856a99826b8af8e7f50a1a5da831e1e7",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 7,
+          "end": 7,
+          "command_sha": "9182f9e02b12669c7c1ff88db238d6b9f3ad176b17a72f3092d0509494a1e5e5",
+          "exit": 101,
+          "cargo_test": true,
+          "denied_binds": 44,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.08s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "test result: FAILED. 4 passed; 44 failed; 10 ignored; 0 measured; 0 filtered out; finished in 4.66s"
+          ],
+          "output": "12c76524417311cd855fc856041d8251b3cfad4060dc1da9d329e1ca3837d126",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 8,
+          "end": 8,
+          "command_sha": "6eae8c5a471b0e69b8d44bc31ea736a0a3d68faf5d703fafd081a4e1f3f38855",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s"
+          ],
+          "output": "e4ab96fd6e5d6536cb2e298e00c3216f1a2c96865e74034ef68abf63dad01f28",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 8,
+          "end": 8,
+          "command_sha": "633a1e78c4fc997dd469b4c48caf471d134c47073f0c2295d5c3963cacc774b1",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "ac73ec44875927eafee6bc3ca9a30930bca7d11399f16e0c9a8640df4c583230",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 9,
+          "end": 9,
+          "command_sha": "a997be770d335bc9c97ddb790e6155dcc637e761b6920de8c7c975661d66765b",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.08s"
+          ],
+          "output": "5856e00f6a0049107a8334cdc7d298d0eed14ce519ad39fafa1cb0e5c6b1b6f1",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "opencode": {
+      "status": "passed",
+      "ms": 91089,
+      "meter": "816745328e2954dee0b3625631d3466c46e6e71312471ef110d20aa42842375a",
+      "first_edit_tool_batch": 4,
+      "between_request_ms": [],
+      "request_ms": 45987,
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "result": "243e573a686456bb0b100bbc7f3692cbcd03a9e8c6abf49861662539afb136b1",
+      "patch": "c7ace717481fc7de5809a83985b2bf21d6339a9679cb11e0e38205d4b1459301",
+      "requests": [
+        {
+          "calls": [
+            "todowrite"
+          ],
+          "ms": 3415,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "read",
+            "bash"
+          ],
+          "ms": 3773,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "todowrite"
+          ],
+          "ms": 7864,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "apply_patch"
+          ],
+          "ms": 3511,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "glob",
+            "bash"
+          ],
+          "ms": 2542,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "read",
+            "read"
+          ],
+          "ms": 3676,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "todowrite"
+          ],
+          "ms": 5195,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash"
+          ],
+          "ms": 1834,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash",
+            "bash"
+          ],
+          "ms": 3451,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash",
+            "bash"
+          ],
+          "ms": 3906,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "todowrite"
+          ],
+          "ms": 4071,
+          "rejected": null
+        },
+        {
+          "calls": [],
+          "ms": 2749,
+          "rejected": null
+        }
+      ],
+      "commands": [
+        {
+          "start": 2,
+          "end": 2,
+          "command_sha": "5745a6f45302dcade6c484556c445ceda7b983c197cb013bc0241524988858a0",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "9cb1a5f6459ad5e276ee2bd6c0c76b275893a2a2149f8251ff8543eeff145b70",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 5,
+          "end": 5,
+          "command_sha": "30dffe48e616f4e226c9b53dd1fad13f10feccb58368c21bc7d39df841872945",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "9d14da9ff49fc1364c4cfe4aa02b990ac3de15ace36d31bd1a662cf5e6654f66",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 8,
+          "end": 8,
+          "command_sha": "807da6fe7ad3da87044af72ae91685c6083f46a731be0e3e751b6c2af1701a1b",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 107 filtered out; finished in 0.08s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s"
+          ],
+          "output": "83e5459e61ef6d48adf60727efb859496409f018e2e57a75b645568422ef3d69",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 9,
+          "end": 9,
+          "command_sha": "9182f9e02b12669c7c1ff88db238d6b9f3ad176b17a72f3092d0509494a1e5e5",
+          "exit": 101,
+          "cargo_test": true,
+          "denied_binds": 44,
+          "complete": false,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "test result: FAILED. 4 passed; 44 failed; 10 ignored; 0 measured; 0 filtered out; finished in 4.68s"
+          ],
+          "output": "64f68d79a59f0fba3d0cfc17d9a614fcb45e20ad54d08c54065cb8185f8f1051",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 9,
+          "end": 9,
+          "command_sha": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "efefc15c24ee8645a3f5f6958389db729c1577eb6b32aeac4caab2a86d90daa3",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 10,
+          "end": 10,
+          "command_sha": "0912efc4a3f1d4c386636d9df62539585deca7b2d4d7664de6af4611be2daf4c",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "a727c495fc3de52d168975d138dff4d27cff18c8f2b314d65c07248f61ebb0e7",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 10,
+          "end": 10,
+          "command_sha": "752e4ccc04cd19d4901697659148bcb5d11497cb928c01e1b775cd229e8a1461",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s"
+          ],
+          "output": "8d14f7357b3b038f3b4c75e4378a513940b26eabf0f5a4dd4c1d3ea9916d3e52",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  },
+  "rows": {
+    "orch": {
+      "task": "approval-duplicate-submission",
+      "repetition": 1,
+      "status": "passed",
+      "patch": "0afd616908fabca335ca8ac495307e41c5aee24152cffc250a357f719b675da9",
+      "delivered": true,
+      "inspection_mutation": false,
+      "automated": true,
+      "ms": 85735,
+      "fraction": 0.5196060606060606,
+      "timeout": false,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 10,
+          "denied": 0,
+          "input": 197371,
+          "cached": 168036,
+          "cache_write": 29245,
+          "uncached": 29335,
+          "first_uncached": 3563,
+          "output": 3373,
+          "proposed_tools": 23,
+          "reasoning": 2038,
+          "later_uncached": 25772
+        },
+        "usd": 0.0070314850000000005,
+        "uncached": 29335
+      },
+      "arm": "orch",
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 8,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "answer": "c2cef5a65fa3d2c918e1f46b503e45014be9037dfc6d4e93c2591cdd32b9eba2",
+      "meter": "7163c942df0af5a87636b56f0e78a7e9aab543691db7d7d352322ede50c7c5d4",
+      "first_edit_tool_batch": 7,
+      "between_request_ms": [
+        254.273,
+        104.85,
+        128.632,
+        128.798,
+        65.504,
+        23693.515,
+        85.248,
+        16097.295,
+        847.008
+      ],
+      "request_ms": 43899,
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "result": "d0bc82a742e5764a3b8c59e25b446d054256f63f2669587c5b6349e94d3d19b0",
+      "requests": [
+        {
+          "calls": [
+            "exec_command",
+            "exec_command",
+            "file_read",
+            "file_search"
+          ],
+          "ms": 3331,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "text_search",
+            "text_search",
+            "text_search"
+          ],
+          "ms": 3417,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "file_read",
+            "file_read",
+            "file_read",
+            "file_read"
+          ],
+          "ms": 3310,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "text_search",
+            "text_search",
+            "text_search",
+            "file_read"
+          ],
+          "ms": 4548,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "file_read"
+          ],
+          "ms": 2550,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "exec_command"
+          ],
+          "ms": 1960,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "file_edit"
+          ],
+          "ms": 8347,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "exec_command",
+            "exec_command"
+          ],
+          "ms": 4412,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          "ms": 3694,
+          "rejected": null
+        },
+        {
+          "calls": [],
+          "ms": 8330,
+          "rejected": null
+        }
+      ],
+      "commands": [
+        {
+          "start": 1,
+          "end": 1,
+          "command_sha": "8d1ab3645ea04f4b937886c2ae2c70e0e2d68a9ffb5383f20cf65e4ec8fc3910",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "9abd08d8b666b5a9bcb26f9398a5b27869dce34abc03aec6681684207da4b49b",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 1,
+          "end": 1,
+          "command_sha": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "9cb1a5f6459ad5e276ee2bd6c0c76b275893a2a2149f8251ff8543eeff145b70",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 6,
+          "end": 6,
+          "command_sha": "6eae8c5a471b0e69b8d44bc31ea736a0a3d68faf5d703fafd081a4e1f3f38855",
+          "exit": 101,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [
+            "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.00s"
+          ],
+          "output": "dcd1a1cc61562497ab2c104f74ad63168acd51e5edba320329ae52c79cb5af37",
+          "stderr": "142a9b5674a00c741c1f0847f66425be57720b59e92f6ef745ec0ed09479a907"
+        },
+        {
+          "start": 8,
+          "end": 8,
+          "command_sha": "9182f9e02b12669c7c1ff88db238d6b9f3ad176b17a72f3092d0509494a1e5e5",
+          "exit": 101,
+          "cargo_test": true,
+          "denied_binds": 44,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": false,
+          "archived_result": true,
+          "summaries": [
+            "test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.10s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "test result: FAILED. 4 passed; 44 failed; 10 ignored; 0 measured; 0 filtered out; finished in 4.85s"
+          ],
+          "output": "d695601f85ef7bd1b8a35c7020ffbb80e5898a82d8085524a941e487861724fe",
+          "stderr": "28a73ca8ee3513a14ebc9c8268d9ff4886a3524c2dde74c13a3792cda35bd97b"
+        },
+        {
+          "start": 8,
+          "end": 8,
+          "command_sha": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 9,
+          "end": 9,
+          "command_sha": "da7adcd12198b756ac394b12b12848d4fbf4e0486196b2db348289a8360cb072",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.00s"
+          ],
+          "output": "2bc753dfc249d671a7c1473815db00cc4377f728113e625c93bfdeaf1f8e7cb3",
+          "stderr": "92f8df3add8b2e52092afa178fc029652f7deafba3642adc8eb8a185d3b05832"
+        },
+        {
+          "start": 9,
+          "end": 9,
+          "command_sha": "633a1e78c4fc997dd469b4c48caf471d134c47073f0c2295d5c3963cacc774b1",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "ac73ec44875927eafee6bc3ca9a30930bca7d11399f16e0c9a8640df4c583230",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 9,
+          "end": 9,
+          "command_sha": "a997be770d335bc9c97ddb790e6155dcc637e761b6920de8c7c975661d66765b",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s"
+          ],
+          "output": "e88230abe457ffd093b1e00ab36700eb77edbe9819c79b49b978ea49432a32bb",
+          "stderr": "446c5772666649b1f7940fc0c8b599f14252fdafdb0d42cd39f1dbf0bdf3cef4"
+        }
+      ]
+    },
+    "pi": {
+      "task": "approval-duplicate-submission",
+      "repetition": 1,
+      "status": "passed",
+      "patch": "fa1a2022fa8b72381018ddf3efa44851a5c90e13e13ae0ce6e00e3ceb04a099e",
+      "delivered": true,
+      "inspection_mutation": false,
+      "automated": true,
+      "ms": 53730,
+      "fraction": 0.3256363636363636,
+      "timeout": false,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 6,
+          "denied": 0,
+          "input": 99896,
+          "cached": 72039,
+          "cache_write": 27839,
+          "uncached": 27857,
+          "first_uncached": 2661,
+          "output": 1411,
+          "proposed_tools": 8,
+          "reasoning": 734,
+          "later_uncached": 25196
+        },
+        "usd": 0.004907565,
+        "uncached": 27857
+      },
+      "arm": "pi",
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "answer": "ea6fae1350f209b1c7b1795612ced1d00aa63bff1d51bb7eee865a197b06a261",
+      "meter": "82e1e5d7f7cb49aae43fccecb70e13d923c17a329958cd05505251a1c7610a51",
+      "first_edit_tool_batch": 3,
+      "between_request_ms": [
+        22.546,
+        31.856,
+        17.908,
+        29233.906,
+        232.374
+      ],
+      "request_ms": 23597,
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "result": "908c2e8d7c4916c9b0f067b796a31dde3b169239bc730f5f418514e2c5398d73",
+      "requests": [
+        {
+          "calls": [
+            "read"
+          ],
+          "ms": 5697,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash",
+            "bash"
+          ],
+          "ms": 4162,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "edit"
+          ],
+          "ms": 3034,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash",
+            "bash"
+          ],
+          "ms": 3116,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash",
+            "bash"
+          ],
+          "ms": 3975,
+          "rejected": null
+        },
+        {
+          "calls": [],
+          "ms": 3613,
+          "rejected": null
+        }
+      ],
+      "commands": [
+        {
+          "start": 2,
+          "end": 2,
+          "command_sha": "0350752e741e5697d869b39b0288b9844fcd47eb716e3c7270d793bdf46ce2a8",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 2,
+          "end": 2,
+          "command_sha": "8d1c8625c99bbfdff532d9b6efe7a495007be9abc372772ca1d0dddd3695edde",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "3f0cca3c827254dc176fc7c0adb6aa6311df76e31aa6ccf271181a261f4f1904",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 4,
+          "end": 4,
+          "command_sha": "9182f9e02b12669c7c1ff88db238d6b9f3ad176b17a72f3092d0509494a1e5e5",
+          "exit": 101,
+          "cargo_test": true,
+          "denied_binds": 44,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.10s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "test result: FAILED. 4 passed; 44 failed; 10 ignored; 0 measured; 0 filtered out; finished in 4.79s"
+          ],
+          "output": "666bbb1bba76dccebf3921e3ac15c7c7ff386d1065091833a02dafda2af4d1a1",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 4,
+          "end": 4,
+          "command_sha": "acaa301866874cfb6f211eda1f3ada9936a8a74e677c89f35d9350853075ae51",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "fa1a2022fa8b72381018ddf3efa44851a5c90e13e13ae0ce6e00e3ceb04a099e",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 5,
+          "end": 5,
+          "command_sha": "bde858a275cae6d0a3580a1be71a0b6bfa294536988eea621b96d28e8cffb277",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.00s"
+          ],
+          "output": "b22d1e50e9b91e45f420f46a60e7043904254505d47f8c86239e355edf2c397b",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 5,
+          "end": 5,
+          "command_sha": "be9d0ea07b680a2dbe9d66f7e28289ca998c976e4b7be5dae12296a4148820a6",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "4259810c4d8ec7dba7609c2b681907a1f753cbc79740c528cf9f3ea84ae21a62",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "baseline": {
+      "task": "approval-duplicate-submission",
+      "repetition": 1,
+      "status": "passed",
+      "patch": "0afd616908fabca335ca8ac495307e41c5aee24152cffc250a357f719b675da9",
+      "delivered": true,
+      "inspection_mutation": false,
+      "automated": true,
+      "ms": 61336,
+      "fraction": 0.37173333333333336,
+      "timeout": false,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 11,
+          "denied": 0,
+          "input": 183528,
+          "cached": 159183,
+          "cache_write": 24312,
+          "uncached": 24345,
+          "first_uncached": 3324,
+          "output": 2047,
+          "proposed_tools": 15,
+          "reasoning": 828,
+          "later_uncached": 21021
+        },
+        "usd": 0.00565763,
+        "uncached": 24345
+      },
+      "arm": "baseline",
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 6,
+        "running_after_launch": 2,
+        "wait_only_exchanges": 1,
+        "completed_wait_calls": 2,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "answer": "a6c1b25619e7d0b77c97c9c157c95625d92435a466ffbe3ac15e37ba7e11fec7",
+      "meter": "0638fe112359b8b05858326d8779c6da1d7da624bbf3c77c906e001944aaec90",
+      "first_edit_tool_batch": 5,
+      "between_request_ms": [
+        268.045,
+        202.707,
+        267.861,
+        203.573,
+        225.217,
+        2364.567,
+        25512.653,
+        287.524,
+        643.528,
+        665.237
+      ],
+      "request_ms": 30074,
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "result": "6f3b68f250ecbd659c68ad781694e95a562cc960a8f2f535baad7a35980f0fc5",
+      "requests": [
+        {
+          "calls": [
+            "exec_command",
+            "file_read"
+          ],
+          "ms": 2046,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "artifact_read"
+          ],
+          "ms": 1642,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "text_search",
+            "text_search"
+          ],
+          "ms": 2164,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "file_read"
+          ],
+          "ms": 1657,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "apply_patch"
+          ],
+          "ms": 5223,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "exec_command",
+            "exec_command"
+          ],
+          "ms": 3053,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "write_stdin",
+            "write_stdin"
+          ],
+          "ms": 2202,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "text_search"
+          ],
+          "ms": 2783,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "exec_command"
+          ],
+          "ms": 2142,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "exec_command",
+            "exec_command"
+          ],
+          "ms": 2728,
+          "rejected": null
+        },
+        {
+          "calls": [],
+          "ms": 4434,
+          "rejected": null
+        }
+      ],
+      "commands": [
+        {
+          "start": 1,
+          "end": 1,
+          "command_sha": "5745a6f45302dcade6c484556c445ceda7b983c197cb013bc0241524988858a0",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "9cb1a5f6459ad5e276ee2bd6c0c76b275893a2a2149f8251ff8543eeff145b70",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "command_sha": "9182f9e02b12669c7c1ff88db238d6b9f3ad176b17a72f3092d0509494a1e5e5",
+          "exit": 101,
+          "cargo_test": true,
+          "denied_binds": 6,
+          "complete": false,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [
+            "test result: FAILED. 4 passed; 44 failed; 10 ignored; 0 measured; 0 filtered out; finished in 4.86s"
+          ],
+          "output": "cdb14684add0deac6b3fc7cfbadfc79558cde86b0db9f94e16a2e0ff6f9ed4b8",
+          "stderr": "b5daba2f54ac89bbcd3a8e45301f689f1abdc6e7b3a46fb384886b698944ef0f"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "command_sha": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 9,
+          "end": 9,
+          "command_sha": "f3a61e9d5d57026f16a409e7abb83b4a14370e2292b92e950878c6db5e0bfd93",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 111 filtered out; finished in 0.01s"
+          ],
+          "output": "98bc0558cbda019ed6cc8e2589ddb9848e15ac886db3316d75c4346405cc5427",
+          "stderr": "0d422dff49008a315fb155581da6a172686325d9ce17c19b1eb884102734e006"
+        },
+        {
+          "start": 10,
+          "end": 10,
+          "command_sha": "59763faa0bf1e2843156a4e271bdd8e45b41016d5855488a7320b8fcb75b4983",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.00s"
+          ],
+          "output": "2bc753dfc249d671a7c1473815db00cc4377f728113e625c93bfdeaf1f8e7cb3",
+          "stderr": "446c5772666649b1f7940fc0c8b599f14252fdafdb0d42cd39f1dbf0bdf3cef4"
+        },
+        {
+          "start": 10,
+          "end": 10,
+          "command_sha": "4817df3ea6c323ba652d2a1507c4b5ce9753180fa5f0c6d3910269b91e05189d",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "ac73ec44875927eafee6bc3ca9a30930bca7d11399f16e0c9a8640df4c583230",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "opencode": {
+      "task": "approval-duplicate-submission",
+      "repetition": 1,
+      "status": "passed",
+      "patch": "942a6da3cb834cf8e02fa63d9cc8deb729d15db0516c373f92ff7e7663b08608",
+      "delivered": true,
+      "inspection_mutation": false,
+      "automated": true,
+      "ms": 63559,
+      "fraction": 0.3852060606060606,
+      "timeout": false,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 10,
+          "denied": 0,
+          "input": 247352,
+          "cached": 207949,
+          "cache_write": 39373,
+          "uncached": 39403,
+          "first_uncached": 5210,
+          "output": 2188,
+          "proposed_tools": 14,
+          "reasoning": 1098,
+          "later_uncached": 34193
+        },
+        "usd": 0.008098115,
+        "uncached": 39403
+      },
+      "arm": "opencode",
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "answer": "431403d3d78b7b9deb3beccdbac4bf4ebc604da58fb86641e93a012d49167ff4",
+      "meter": "301a3b6263302cff25b717f166e02f88f56961564cb5673ec5d3242c9638fe0e",
+      "first_edit_tool_batch": 5,
+      "between_request_ms": [
+        15.372,
+        34.284,
+        17.777,
+        18.01,
+        9.531,
+        24121.597,
+        5291.726,
+        252.233,
+        10.966
+      ],
+      "request_ms": 31487,
+      "prompt": "41387e62e11053192b0c06be2fbfcb5639bcb7bc9bd012c27a44715a9ac03d41",
+      "result": "c1cae0ee8f3676cd394c1e1213645b5983838724623f1abfc29855ccd801f529",
+      "requests": [
+        {
+          "calls": [
+            "todowrite"
+          ],
+          "ms": 1777,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash",
+            "read",
+            "grep"
+          ],
+          "ms": 1786,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "read"
+          ],
+          "ms": 5340,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "todowrite"
+          ],
+          "ms": 2613,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "apply_patch"
+          ],
+          "ms": 2507,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash",
+            "bash",
+            "bash"
+          ],
+          "ms": 3584,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash"
+          ],
+          "ms": 4723,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "bash",
+            "bash"
+          ],
+          "ms": 3507,
+          "rejected": null
+        },
+        {
+          "calls": [
+            "todowrite"
+          ],
+          "ms": 2330,
+          "rejected": null
+        },
+        {
+          "calls": [],
+          "ms": 3320,
+          "rejected": null
+        }
+      ],
+      "commands": [
+        {
+          "start": 2,
+          "end": 2,
+          "command_sha": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "9cb1a5f6459ad5e276ee2bd6c0c76b275893a2a2149f8251ff8543eeff145b70",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 6,
+          "end": 6,
+          "command_sha": "5523f8a3581db7cd677782826ebfc5e1717e1ff656377abaf52a1e13bc047da7",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 111 filtered out; finished in 0.01s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s"
+          ],
+          "output": "e7a70c3bd961f62015e84ea842222b3507008f4704578600ef9debdf72e99bc2",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 6,
+          "end": 6,
+          "command_sha": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "efefc15c24ee8645a3f5f6958389db729c1577eb6b32aeac4caab2a86d90daa3",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 6,
+          "end": 6,
+          "command_sha": "633a1e78c4fc997dd469b4c48caf471d134c47073f0c2295d5c3963cacc774b1",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "db5df816e8773969ee70d21741db60b44b9a7351a3dce05c461eae4836863486",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 7,
+          "end": 7,
+          "command_sha": "9182f9e02b12669c7c1ff88db238d6b9f3ad176b17a72f3092d0509494a1e5e5",
+          "exit": 101,
+          "cargo_test": true,
+          "denied_binds": 44,
+          "complete": false,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 118 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.08s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "test result: FAILED. 4 passed; 44 failed; 10 ignored; 0 measured; 0 filtered out; finished in 4.83s"
+          ],
+          "output": "1dbdd87d2672d9a69188c94d3d3eeb3e609d88b27b7aeb13f3b96283ddd40b10",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 8,
+          "end": 8,
+          "command_sha": "6eae8c5a471b0e69b8d44bc31ea736a0a3d68faf5d703fafd081a4e1f3f38855",
+          "exit": 0,
+          "cargo_test": true,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": true,
+          "named_pass_inline": true,
+          "archived_result": false,
+          "summaries": [
+            "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s"
+          ],
+          "output": "814972f0421233c1130ab499e09c08eb372c141e677c5b6af94a6030d6136578",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "start": 8,
+          "end": 8,
+          "command_sha": "0912efc4a3f1d4c386636d9df62539585deca7b2d4d7664de6af4611be2daf4c",
+          "exit": 0,
+          "cargo_test": false,
+          "denied_binds": 0,
+          "complete": true,
+          "named_pass": false,
+          "named_pass_inline": false,
+          "archived_result": false,
+          "summaries": [],
+          "output": "9ad6aa85a7349d3b7e7739d83a804a69f59035d262ff2f18ddcab35a203fe772",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  },
+  "estimated_usd": 0.025694794999999996,
+  "rates": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "ledger": "39b7cb5e49decb33dcc361812ea8bb81c31adf573f81fdfae92088835475369f",
+  "runner_exit": 0
+}
