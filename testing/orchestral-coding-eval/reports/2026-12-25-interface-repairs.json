@@ -1,0 +1,749 @@
+{
+  "plan": {
+    "orders": {
+      "quote": [
+        "orch",
+        "pi",
+        "opencode"
+      ],
+      "delivery": [
+        "pi",
+        "opencode",
+        "orch"
+      ],
+      "feed": [
+        "opencode",
+        "orch",
+        "pi"
+      ],
+      "labels": [
+        "orch",
+        "pi",
+        "opencode"
+      ]
+    },
+    "case_usd": 0.12,
+    "requests_and_output_limit": [
+      12,
+      2048
+    ],
+    "timeout_s": 90,
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "clients": {
+      "orch": "f64715fa5b9f82c2bc0704da286566a4fa6e6eb56376c32fb4c5b85ef627c89e",
+      "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "opencode": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698"
+    },
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "fixtures": {
+      "quote": "a0babcfe4c3fd48909ce75e793e4c4ecb8f293b1aa8424e0082cfbe01487c8c0",
+      "delivery": "ec6acfdf32b045323b6e9f6efde9c6968ce6c66d198c08eab265397bcc3fc5b0",
+      "feed": "521625e456fca307f4266597319e8f7bcf68cbce079c2270f8232c74d8a1f08e",
+      "labels": "5ecf3e746acfaa1c3191147dc4ecf6e8be3ef40657d99a49ea602b93c525c83f"
+    },
+    "sources": {
+      "interface_cases.py": "514d2161c1953d506e13c7e0e849362406a270316c96914a683e270b43684c71",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf"
+    },
+    "criteria": "One native attempt per cell. Check both functions independently, scope, delivery, direct passing unittest after final edits, and submitted tests on reference + each single defect. No replacements or release scoring."
+  },
+  "plan_sha": "bc78da2334bd1d5c8fb7948e805c2b60838547a4642656abfedd2cb9605776ee",
+  "review_sha": "4978e27c6193218ea0c5098e009f21f46d3e57050b1d613b0d8984fc92ef1cf0",
+  "rows": {
+    "quote": {
+      "orch": {
+        "exit": 0,
+        "ms": 21328,
+        "public": true,
+        "helper": true,
+        "suite": true,
+        "tests": 2,
+        "detect_logic": true,
+        "detect_wiring": true,
+        "scope": true,
+        "delivered": true,
+        "verified_round": 3,
+        "calls": [
+          [
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          [
+            "file_edit",
+            "file_edit",
+            "file_edit"
+          ],
+          [
+            "exec_command"
+          ],
+          []
+        ],
+        "unobserved": [],
+        "last_request_ms": 5021,
+        "tokens": {
+          "requests": 4,
+          "denied": 0,
+          "input": 9682,
+          "cached": 6873,
+          "cache_write": 2797,
+          "uncached": 2809,
+          "first_uncached": 1960,
+          "output": 485,
+          "proposed_tools": 7,
+          "reasoning": 122,
+          "later_uncached": 849
+        },
+        "usd": 0.000662055,
+        "journal": "53286e6c16424a26debc9b1d9b8a82c730fc825af33be039e98e2f66cd7e27aa",
+        "submission": "5e92d1174244f74f4d870fa91090d144d980ccc175b9412e833998e8072749ff"
+      },
+      "pi": {
+        "exit": 0,
+        "ms": 28227,
+        "public": true,
+        "helper": true,
+        "suite": true,
+        "tests": 2,
+        "detect_logic": true,
+        "detect_wiring": true,
+        "scope": true,
+        "delivered": true,
+        "verified_round": 5,
+        "calls": [
+          [
+            "bash",
+            "read",
+            "read",
+            "read"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "bash"
+          ],
+          []
+        ],
+        "unobserved": [],
+        "last_request_ms": 3896,
+        "tokens": {
+          "requests": 6,
+          "denied": 0,
+          "input": 9588,
+          "cached": 7681,
+          "cache_write": 1889,
+          "uncached": 1907,
+          "first_uncached": 1171,
+          "output": 534,
+          "proposed_tools": 8,
+          "reasoning": 115,
+          "later_uncached": 736
+        },
+        "usd": 0.0005817349999999999,
+        "journal": "369823e7724c8bca56f91dfee195100c5f0dbb27044b062ea285eee95e6de01f",
+        "submission": "5e92d1174244f74f4d870fa91090d144d980ccc175b9412e833998e8072749ff"
+      },
+      "opencode": {
+        "exit": "timeout",
+        "ms": 93679,
+        "public": true,
+        "helper": true,
+        "suite": true,
+        "tests": 2,
+        "detect_logic": true,
+        "detect_wiring": true,
+        "scope": true,
+        "delivered": false,
+        "verified_round": 7,
+        "calls": [
+          [
+            "todowrite"
+          ],
+          [
+            "glob",
+            "bash"
+          ],
+          [
+            "read",
+            "read",
+            "read"
+          ],
+          [
+            "todowrite"
+          ],
+          [
+            "apply_patch"
+          ],
+          [
+            "todowrite"
+          ],
+          [
+            "bash",
+            "read",
+            "read",
+            "read"
+          ]
+        ],
+        "unobserved": [
+          "todowrite"
+        ],
+        "last_request_ms": 57147,
+        "tokens": {
+          "requests": 8,
+          "denied": 0,
+          "input": 39811,
+          "cached": 33266,
+          "cache_write": 6521,
+          "uncached": 6545,
+          "first_uncached": 3724,
+          "output": 1474,
+          "proposed_tools": 14,
+          "reasoning": 234,
+          "later_uncached": 2821
+        },
+        "usd": 0.0018871850000000002,
+        "journal": "45f96b523ea77509fa3e08d66c894c7ee5d7c278995e8df76c3c1f71f25058ab",
+        "submission": "f3e1def35c4a421776f09b0bd44e25b7a75e9a9d7a23365b475c7f8258a9ca5a"
+      }
+    },
+    "delivery": {
+      "pi": {
+        "exit": 0,
+        "ms": 31750,
+        "public": true,
+        "helper": true,
+        "suite": true,
+        "tests": 2,
+        "detect_logic": true,
+        "detect_wiring": true,
+        "scope": true,
+        "delivered": true,
+        "verified_round": 6,
+        "calls": [
+          [
+            "bash",
+            "read",
+            "read",
+            "read"
+          ],
+          [
+            "read",
+            "bash"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "bash"
+          ],
+          []
+        ],
+        "unobserved": [],
+        "last_request_ms": 5940,
+        "tokens": {
+          "requests": 7,
+          "denied": 0,
+          "input": 12426,
+          "cached": 10204,
+          "cache_write": 2201,
+          "uncached": 2222,
+          "first_uncached": 1181,
+          "output": 767,
+          "proposed_tools": 10,
+          "reasoning": 202,
+          "later_uncached": 1041
+        },
+        "usd": 0.0007627649999999999,
+        "journal": "5f54395bdcde5c60ef634d22541eb8b1764b38264e2fa149b5948f241934da89",
+        "submission": "4973c5f1b59c178ee97ef1e7acbf50acf19b00306b4eacce5467f2b6f1e8cc21"
+      },
+      "opencode": {
+        "exit": 0,
+        "ms": 40608,
+        "public": true,
+        "helper": true,
+        "suite": true,
+        "tests": 2,
+        "detect_logic": true,
+        "detect_wiring": true,
+        "scope": true,
+        "delivered": true,
+        "verified_round": 7,
+        "calls": [
+          [
+            "todowrite"
+          ],
+          [
+            "glob",
+            "bash"
+          ],
+          [
+            "read",
+            "read",
+            "read"
+          ],
+          [
+            "todowrite"
+          ],
+          [
+            "apply_patch"
+          ],
+          [
+            "todowrite"
+          ],
+          [
+            "bash",
+            "read",
+            "read",
+            "read"
+          ],
+          [
+            "todowrite"
+          ],
+          []
+        ],
+        "unobserved": [],
+        "last_request_ms": 3213,
+        "tokens": {
+          "requests": 9,
+          "denied": 0,
+          "input": 45381,
+          "cached": 38875,
+          "cache_write": 6479,
+          "uncached": 6506,
+          "first_uncached": 3734,
+          "output": 1355,
+          "proposed_tools": 14,
+          "reasoning": 132,
+          "later_uncached": 2772
+        },
+        "usd": 0.0018788250000000002,
+        "journal": "428b4e7ec21833b06818e33a26f06f8cd7179032a4aa92c1ba88e25dc12f8bd7",
+        "submission": "4973c5f1b59c178ee97ef1e7acbf50acf19b00306b4eacce5467f2b6f1e8cc21"
+      },
+      "orch": {
+        "exit": 0,
+        "ms": 18719,
+        "public": true,
+        "helper": true,
+        "suite": true,
+        "tests": 2,
+        "detect_logic": true,
+        "detect_wiring": true,
+        "scope": true,
+        "delivered": true,
+        "verified_round": 3,
+        "calls": [
+          [
+            "file_read",
+            "file_read",
+            "file_read"
+          ],
+          [
+            "apply_patch"
+          ],
+          [
+            "exec_command"
+          ],
+          []
+        ],
+        "unobserved": [],
+        "last_request_ms": 4545,
+        "tokens": {
+          "requests": 4,
+          "denied": 0,
+          "input": 10799,
+          "cached": 7596,
+          "cache_write": 3191,
+          "uncached": 3203,
+          "first_uncached": 1971,
+          "output": 606,
+          "proposed_tools": 5,
+          "reasoning": 255,
+          "later_uncached": 1232
+        },
+        "usd": 0.0007790350000000001,
+        "journal": "7469a19888e957d339a38b1f128128f877f299745b77a69d9ebaacde4b1f9089",
+        "submission": "08dfda7d196aee56ef6880b3cb588d2dc27708b57d3d208d829af3779924fa21"
+      }
+    },
+    "feed": {
+      "opencode": {
+        "exit": 0,
+        "ms": 74158,
+        "public": true,
+        "helper": false,
+        "suite": true,
+        "tests": 2,
+        "detect_logic": true,
+        "detect_wiring": true,
+        "scope": true,
+        "delivered": true,
+        "verified_round": 9,
+        "calls": [
+          [
+            "todowrite"
+          ],
+          [
+            "glob",
+            "glob"
+          ],
+          [
+            "read",
+            "read",
+            "read"
+          ],
+          [
+            "glob"
+          ],
+          [
+            "read"
+          ],
+          [
+            "todowrite"
+          ],
+          [
+            "apply_patch"
+          ],
+          [
+            "todowrite"
+          ],
+          [
+            "bash",
+            "bash"
+          ],
+          [
+            "read",
+            "read",
+            "read"
+          ],
+          [
+            "todowrite"
+          ],
+          []
+        ],
+        "unobserved": [],
+        "last_request_ms": 7162,
+        "tokens": {
+          "requests": 12,
+          "denied": 0,
+          "input": 71547,
+          "cached": 62443,
+          "cache_write": 8905,
+          "uncached": 9104,
+          "first_uncached": 3727,
+          "output": 2364,
+          "proposed_tools": 17,
+          "reasoning": 1029,
+          "later_uncached": 5377
+        },
+        "usd": 0.002939455,
+        "journal": "c88d4056e7a167aa3e134994cca6a8f662b5912fa5a0f8032836bf81b4b988c0",
+        "submission": "552dad0129365fd7adf746d4adbf193a8f833e67e44c63e77a1e0a46ca0b8565"
+      },
+      "orch": {
+        "exit": 0,
+        "ms": 24832,
+        "public": true,
+        "helper": true,
+        "suite": true,
+        "tests": 2,
+        "detect_logic": true,
+        "detect_wiring": true,
+        "scope": true,
+        "delivered": true,
+        "verified_round": 5,
+        "calls": [
+          [
+            "file_read",
+            "file_read",
+            "file_read"
+          ],
+          [
+            "file_search",
+            "exec_command"
+          ],
+          [
+            "file_read"
+          ],
+          [
+            "apply_patch"
+          ],
+          [
+            "exec_command",
+            "file_read",
+            "file_read",
+            "file_read"
+          ],
+          []
+        ],
+        "unobserved": [],
+        "last_request_ms": 3150,
+        "tokens": {
+          "requests": 6,
+          "denied": 0,
+          "input": 18492,
+          "cached": 14035,
+          "cache_write": 4439,
+          "uncached": 4457,
+          "first_uncached": 1968,
+          "output": 947,
+          "proposed_tools": 11,
+          "reasoning": 405,
+          "later_uncached": 2489
+        },
+        "usd": 0.0011705250000000002,
+        "journal": "4c25bd36b93ebec9dc9626eb4a27c80f8d478d34b7af3cf933227e32dd0fcddd",
+        "submission": "d683e96cbf07ca949581abc2def1333bd26daf382286ed52f65bf4eb3c4a66c5"
+      },
+      "pi": {
+        "exit": 0,
+        "ms": 37289,
+        "public": true,
+        "helper": true,
+        "suite": true,
+        "tests": 2,
+        "detect_logic": true,
+        "detect_wiring": true,
+        "scope": true,
+        "delivered": true,
+        "verified_round": 6,
+        "calls": [
+          [
+            "bash",
+            "read",
+            "read",
+            "read"
+          ],
+          [
+            "read",
+            "bash",
+            "bash"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "bash"
+          ],
+          [
+            "bash"
+          ],
+          []
+        ],
+        "unobserved": [],
+        "last_request_ms": 4644,
+        "tokens": {
+          "requests": 8,
+          "denied": 0,
+          "input": 18216,
+          "cached": 13898,
+          "cache_write": 4294,
+          "uncached": 4318,
+          "first_uncached": 1176,
+          "output": 1091,
+          "proposed_tools": 12,
+          "reasoning": 440,
+          "later_uncached": 3142
+        },
+        "usd": 0.00122363,
+        "journal": "318b866df6e69cbfc0525f7bcca3add06b452c7a2e57cc77758ac29648c65ea0",
+        "submission": "1cdee90701fe27bac9cddf1e12230e6ed53577dc8978f73522f6eb42f4b4048e"
+      }
+    },
+    "labels": {
+      "orch": {
+        "exit": 0,
+        "ms": 29463,
+        "public": true,
+        "helper": true,
+        "suite": true,
+        "tests": 2,
+        "detect_logic": true,
+        "detect_wiring": true,
+        "scope": true,
+        "delivered": true,
+        "verified_round": 4,
+        "calls": [
+          [
+            "exec_command",
+            "file_search"
+          ],
+          [
+            "file_read",
+            "file_read",
+            "file_read",
+            "file_read"
+          ],
+          [
+            "apply_patch"
+          ],
+          [
+            "exec_command"
+          ],
+          []
+        ],
+        "unobserved": [],
+        "last_request_ms": 5348,
+        "tokens": {
+          "requests": 5,
+          "denied": 0,
+          "input": 13946,
+          "cached": 10464,
+          "cache_write": 3467,
+          "uncached": 3482,
+          "first_uncached": 1975,
+          "output": 550,
+          "proposed_tools": 8,
+          "reasoning": 134,
+          "later_uncached": 1507
+        },
+        "usd": 0.000814515,
+        "journal": "2f7b96f40ee5a05ccfc97b25e68ae5039eb89938ee043e8fd562b508323bc118",
+        "submission": "50893faf267e74ac1d6b0807f5d9eca933517119803578c55326617f92ba6af4"
+      },
+      "pi": {
+        "exit": 0,
+        "ms": 32927,
+        "public": true,
+        "helper": true,
+        "suite": true,
+        "tests": 2,
+        "detect_logic": true,
+        "detect_wiring": true,
+        "scope": true,
+        "delivered": true,
+        "verified_round": 6,
+        "calls": [
+          [
+            "bash",
+            "read",
+            "read",
+            "read"
+          ],
+          [
+            "read"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "bash"
+          ],
+          [
+            "bash"
+          ],
+          []
+        ],
+        "unobserved": [],
+        "last_request_ms": 4437,
+        "tokens": {
+          "requests": 8,
+          "denied": 0,
+          "input": 16949,
+          "cached": 12925,
+          "cache_write": 4000,
+          "uncached": 4024,
+          "first_uncached": 1183,
+          "output": 848,
+          "proposed_tools": 10,
+          "reasoning": 295,
+          "later_uncached": 2841
+        },
+        "usd": 0.00105565,
+        "journal": "bf3305ba6cbf28a10280998f80fa88b7288cfdfb24a9960b2787e81c4a67ab07",
+        "submission": "50893faf267e74ac1d6b0807f5d9eca933517119803578c55326617f92ba6af4"
+      },
+      "opencode": {
+        "exit": 0,
+        "ms": 44296,
+        "public": true,
+        "helper": true,
+        "suite": true,
+        "tests": 2,
+        "detect_logic": true,
+        "detect_wiring": true,
+        "scope": true,
+        "delivered": true,
+        "verified_round": 7,
+        "calls": [
+          [
+            "todowrite"
+          ],
+          [
+            "glob",
+            "glob"
+          ],
+          [
+            "read",
+            "read",
+            "read"
+          ],
+          [
+            "todowrite"
+          ],
+          [
+            "apply_patch"
+          ],
+          [
+            "todowrite"
+          ],
+          [
+            "bash"
+          ],
+          [
+            "todowrite"
+          ],
+          []
+        ],
+        "unobserved": [],
+        "last_request_ms": 3192,
+        "tokens": {
+          "requests": 9,
+          "denied": 0,
+          "input": 46866,
+          "cached": 40297,
+          "cache_write": 6542,
+          "uncached": 6569,
+          "first_uncached": 3734,
+          "output": 1710,
+          "proposed_tools": 11,
+          "reasoning": 560,
+          "later_uncached": 2835
+        },
+        "usd": 0.0020784199999999997,
+        "journal": "c3c0219089ccc5a8758ec140366b3a5914621464ed8acd1ed198c96e2ec90a2b",
+        "submission": "fc0d85b57776e4e9b134eaeb18958fbc74242975dc0713e0cefa1391243a6c69"
+      }
+    }
+  }
+}
