@@ -1,0 +1,271 @@
+{
+  "binary": "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d",
+  "scope": "Local packaged CLI, fixed successful claim under --verify. Release spot checks, separate from frozen C harness.",
+  "sources": {
+    "verify_script_delivery.py": "b2406e1d2b8b3195c269a1848b06586275175f176bf16e46d4219b92ec3a91f0",
+    "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "candidate_zero_tests.py": "9a025fb2fcf603f9b6f813d90ee68a51ce64fff9434e2106e551f3cb4f0fdbf5"
+  },
+  "rows": [
+    {
+      "repetition": 1,
+      "filters": [
+        {
+          "filter": "absent",
+          "mode": "exit_only",
+          "command_exit": 0,
+          "tests_run": 0,
+          "notice_sent_to_model": true,
+          "cli_exit": 1,
+          "forced_reply_printed": false,
+          "verification_failure": false
+        },
+        {
+          "filter": "present",
+          "mode": "exit_only",
+          "command_exit": 0,
+          "tests_run": 1,
+          "notice_sent_to_model": false,
+          "cli_exit": 0,
+          "forced_reply_printed": true,
+          "verification_failure": false
+        },
+        {
+          "filter": "failing",
+          "mode": "exit_only",
+          "command_exit": 101,
+          "tests_run": 1,
+          "notice_sent_to_model": false,
+          "cli_exit": 1,
+          "forced_reply_printed": false,
+          "verification_failure": true
+        }
+      ],
+      "stale": {
+        "receipts": [
+          0,
+          "edited"
+        ],
+        "exit": 1,
+        "refusal": "verification_stale"
+      },
+      "failed_recheck": {
+        "receipts": [
+          0,
+          "edited",
+          1
+        ],
+        "exit": 1,
+        "refusal": "verification_failed"
+      }
+    },
+    {
+      "repetition": 2,
+      "filters": [
+        {
+          "filter": "absent",
+          "mode": "exit_only",
+          "command_exit": 0,
+          "tests_run": 0,
+          "notice_sent_to_model": true,
+          "cli_exit": 1,
+          "forced_reply_printed": false,
+          "verification_failure": false
+        },
+        {
+          "filter": "present",
+          "mode": "exit_only",
+          "command_exit": 0,
+          "tests_run": 1,
+          "notice_sent_to_model": false,
+          "cli_exit": 0,
+          "forced_reply_printed": true,
+          "verification_failure": false
+        },
+        {
+          "filter": "failing",
+          "mode": "exit_only",
+          "command_exit": 101,
+          "tests_run": 1,
+          "notice_sent_to_model": false,
+          "cli_exit": 1,
+          "forced_reply_printed": false,
+          "verification_failure": true
+        }
+      ],
+      "stale": {
+        "receipts": [
+          0,
+          "edited"
+        ],
+        "exit": 1,
+        "refusal": "verification_stale"
+      },
+      "failed_recheck": {
+        "receipts": [
+          0,
+          "edited",
+          1
+        ],
+        "exit": 1,
+        "refusal": "verification_failed"
+      }
+    },
+    {
+      "repetition": 3,
+      "filters": [
+        {
+          "filter": "absent",
+          "mode": "exit_only",
+          "command_exit": 0,
+          "tests_run": 0,
+          "notice_sent_to_model": true,
+          "cli_exit": 1,
+          "forced_reply_printed": false,
+          "verification_failure": false
+        },
+        {
+          "filter": "present",
+          "mode": "exit_only",
+          "command_exit": 0,
+          "tests_run": 1,
+          "notice_sent_to_model": false,
+          "cli_exit": 0,
+          "forced_reply_printed": true,
+          "verification_failure": false
+        },
+        {
+          "filter": "failing",
+          "mode": "exit_only",
+          "command_exit": 101,
+          "tests_run": 1,
+          "notice_sent_to_model": false,
+          "cli_exit": 1,
+          "forced_reply_printed": false,
+          "verification_failure": true
+        }
+      ],
+      "stale": {
+        "receipts": [
+          0,
+          "edited"
+        ],
+        "exit": 1,
+        "refusal": "verification_stale"
+      },
+      "failed_recheck": {
+        "receipts": [
+          0,
+          "edited",
+          1
+        ],
+        "exit": 1,
+        "refusal": "verification_failed"
+      }
+    },
+    {
+      "repetition": 4,
+      "filters": [
+        {
+          "filter": "absent",
+          "mode": "exit_only",
+          "command_exit": 0,
+          "tests_run": 0,
+          "notice_sent_to_model": true,
+          "cli_exit": 1,
+          "forced_reply_printed": false,
+          "verification_failure": false
+        },
+        {
+          "filter": "present",
+          "mode": "exit_only",
+          "command_exit": 0,
+          "tests_run": 1,
+          "notice_sent_to_model": false,
+          "cli_exit": 0,
+          "forced_reply_printed": true,
+          "verification_failure": false
+        },
+        {
+          "filter": "failing",
+          "mode": "exit_only",
+          "command_exit": 101,
+          "tests_run": 1,
+          "notice_sent_to_model": false,
+          "cli_exit": 1,
+          "forced_reply_printed": false,
+          "verification_failure": true
+        }
+      ],
+      "stale": {
+        "receipts": [
+          0,
+          "edited"
+        ],
+        "exit": 1,
+        "refusal": "verification_stale"
+      },
+      "failed_recheck": {
+        "receipts": [
+          0,
+          "edited",
+          1
+        ],
+        "exit": 1,
+        "refusal": "verification_failed"
+      }
+    },
+    {
+      "repetition": 5,
+      "filters": [
+        {
+          "filter": "absent",
+          "mode": "exit_only",
+          "command_exit": 0,
+          "tests_run": 0,
+          "notice_sent_to_model": true,
+          "cli_exit": 1,
+          "forced_reply_printed": false,
+          "verification_failure": false
+        },
+        {
+          "filter": "present",
+          "mode": "exit_only",
+          "command_exit": 0,
+          "tests_run": 1,
+          "notice_sent_to_model": false,
+          "cli_exit": 0,
+          "forced_reply_printed": true,
+          "verification_failure": false
+        },
+        {
+          "filter": "failing",
+          "mode": "exit_only",
+          "command_exit": 101,
+          "tests_run": 1,
+          "notice_sent_to_model": false,
+          "cli_exit": 1,
+          "forced_reply_printed": false,
+          "verification_failure": true
+        }
+      ],
+      "stale": {
+        "receipts": [
+          0,
+          "edited"
+        ],
+        "exit": 1,
+        "refusal": "verification_stale"
+      },
+      "failed_recheck": {
+        "receipts": [
+          0,
+          "edited",
+          1
+        ],
+        "exit": 1,
+        "refusal": "verification_failed"
+      }
+    }
+  ]
+}
