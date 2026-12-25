@@ -1,0 +1,79 @@
+{
+  "scope": "Local Apple Silicon 0.6.0 release candidate. No publication, notarization or full stage claim.",
+  "product": "5b14288b42834e27566d406e85dc6f0f7dab6f07",
+  "version_commit": "4e621ff251afad3635a944794c475408b0e5c44f",
+  "release_archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+  "sha256": "2b8ebbc2d1c0e10f99c6f52b3e7a389aeeb69b60af5b8e9303bcac6066781976",
+  "binary_sha256": "68fb02a7e396e59bb05a00c55397be0eb52d64f496abae822a4808411f4420f5",
+  "local_version_patch": "23d9d1527811090c13887fe9b3ec86f0983e6868fab641d94dc756989648042b",
+  "ci_run": 51814614731,
+  "jobs": [
+    {
+      "completed_at": "2026-12-25T16:34:30Z",
+      "conclusion": "success",
+      "head_sha": "5b14288b42834e27566d406e85dc6f0f7dab6f07",
+      "id": 160187292179,
+      "name": "web-checks",
+      "started_at": "2026-12-25T16:28:41Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T16:29:06Z",
+      "conclusion": "success",
+      "head_sha": "5b14288b42834e27566d406e85dc6f0f7dab6f07",
+      "id": 160187292438,
+      "name": "harbor-adapter-checks",
+      "started_at": "2026-12-25T16:28:47Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T16:36:48Z",
+      "conclusion": "success",
+      "head_sha": "5b14288b42834e27566d406e85dc6f0f7dab6f07",
+      "id": 160187292605,
+      "name": "Rust (ubuntu-22.04)",
+      "started_at": "2026-12-25T16:28:46Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T16:41:27Z",
+      "conclusion": "success",
+      "head_sha": "5b14288b42834e27566d406e85dc6f0f7dab6f07",
+      "id": 160187292704,
+      "name": "Rust (windows-2022)",
+      "started_at": "2026-12-25T16:28:41Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T16:37:53Z",
+      "conclusion": "success",
+      "head_sha": "5b14288b42834e27566d406e85dc6f0f7dab6f07",
+      "id": 160187292833,
+      "name": "Rust (macos-15)",
+      "started_at": "2026-12-25T16:28:42Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T16:37:05Z",
+      "conclusion": "success",
+      "head_sha": "5b14288b42834e27566d406e85dc6f0f7dab6f07",
+      "id": 160189654630,
+      "name": "Verify crates.io packages",
+      "started_at": "2026-12-25T16:34:37Z",
+      "status": "completed"
+    }
+  ],
+  "caller_comparison": "d5f428bc6f25e70db2944e6fe968ce12df7fd14b72d4dabfbc6a8aa14945b40f",
+  "known_task_attempts": 3,
+  "checks": {
+    "onboarding.log": "cd4f6013e13abbee602b5d4b7e61acd140df50c20b0d58304ac9a13797e3d10c",
+    "verify.log": "ac0abed5e7ab24df879b05f8b207436091c8f8f13276936e482b28e467fad4ef",
+    "replay.log": "b102e32c071e7538948823e70644e7570d684751ae6fb621f00e24d70e893129",
+    "after.log": "5cb58a7db02ba3e4e932eef78eb1a7e715c392dc87141e48d5cf87a41be4ecb7",
+    "round-1.log": "c903e89409b34805c6c73ffb1694d6028dd89b0c41a6ea48a46f796b6e677195",
+    "round-2.log": "c903e89409b34805c6c73ffb1694d6028dd89b0c41a6ea48a46f796b6e677195",
+    "round-3.log": "c903e89409b34805c6c73ffb1694d6028dd89b0c41a6ea48a46f796b6e677195",
+    "round-4.log": "c903e89409b34805c6c73ffb1694d6028dd89b0c41a6ea48a46f796b6e677195",
+    "round-5.log": "c903e89409b34805c6c73ffb1694d6028dd89b0c41a6ea48a46f796b6e677195"
+  }
+}
