@@ -1,0 +1,69 @@
+diff --git a/apps/orchestral-cli/src/agent.rs b/apps/orchestral-cli/src/agent.rs
+index 063c3b5..5435e25 100644
+--- a/apps/orchestral-cli/src/agent.rs
++++ b/apps/orchestral-cli/src/agent.rs
+@@ -1321,34 +1321,36 @@ fn build_cli_tool_runtime(
+             ),
+         )
+         .context("register guarded file_read Tool")?;
+-    runtime
+-        .register(
+-            workspaces.file_tool_descriptor(guarded_file_search_descriptor(ToolRestriction {
+-                bounds: workspace_bounds.clone(),
+-            })),
+-            Arc::new(
+-                GuardedFileSearchExecutor::new_with_roots(
+-                    &workspaces.primary,
+-                    &workspaces.additional,
+-                )
+-                .context("open file_search workspace capability")?,
+-            ),
+-        )
+-        .context("register guarded file_search Tool")?;
+-    runtime
+-        .register(
+-            workspaces.file_tool_descriptor(guarded_text_search_descriptor(ToolRestriction {
+-                bounds: workspace_bounds.clone(),
+-            })),
+-            Arc::new(
+-                GuardedTextSearchExecutor::new_with_roots(
+-                    &workspaces.primary,
+-                    &workspaces.additional,
+-                )
+-                .context("open text_search workspace capability")?,
+-            ),
+-        )
+-        .context("register guarded text_search Tool")?;
++    if !exec_enabled {
++        runtime
++            .register(
++                workspaces.file_tool_descriptor(guarded_file_search_descriptor(ToolRestriction {
++                    bounds: workspace_bounds.clone(),
++                })),
++                Arc::new(
++                    GuardedFileSearchExecutor::new_with_roots(
++                        &workspaces.primary,
++                        &workspaces.additional,
++                    )
++                    .context("open file_search workspace capability")?,
++                ),
++            )
++            .context("register guarded file_search Tool")?;
++        runtime
++            .register(
++                workspaces.file_tool_descriptor(guarded_text_search_descriptor(ToolRestriction {
++                    bounds: workspace_bounds.clone(),
++                })),
++                Arc::new(
++                    GuardedTextSearchExecutor::new_with_roots(
++                        &workspaces.primary,
++                        &workspaces.additional,
++                    )
++                    .context("open text_search workspace capability")?,
++                ),
++            )
++            .context("register guarded text_search Tool")?;
++    }
+     runtime
+         .register(
+             workspaces.file_tool_descriptor(guarded_file_write_descriptor(ToolRestriction {
