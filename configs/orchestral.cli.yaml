@@ -83,7 +83,9 @@ providers:
 tools:
   max_timeout_ms: 130000
   max_output_bytes: 1048576
-  # null derives a per-result byte budget from one quarter of the model input window.
+  # null derives ordinary result bytes from one quarter of the input window (up to 32 KiB).
+  # With at least 65536 input tokens, explicitly sized artifact_read pages may
+  # use half the input window in bytes (up to 64 KiB). A set limit covers both.
   # Larger complete results are stored as Artifacts and can be read in pages.
   max_inline_output_bytes: null
   exec:

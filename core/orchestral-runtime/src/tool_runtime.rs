@@ -836,6 +836,7 @@ pub struct ToolArtifactStore {
     max_artifact_bytes: u64,
     summary_max_chars: usize,
     inline_output_limit: Option<std::num::NonZeroU64>,
+    tool_inline_limits: BTreeMap<ToolId, std::num::NonZeroU64>,
     hooks: Option<Arc<HookRegistry>>,
 }
 
@@ -855,6 +856,7 @@ impl ToolArtifactStore {
             max_artifact_bytes,
             summary_max_chars,
             inline_output_limit: None,
+            tool_inline_limits: BTreeMap::new(),
             hooks: None,
         })
     }
@@ -866,9 +868,29 @@ impl ToolArtifactStore {
         self
     }
 
-    /// Maximum serialized inline result size, when configured by the Host.
+    /// Override the default model-inline allowance for one registered tool.
+    /// The effective policy and the executor's tighter budget still apply.
+    pub fn with_tool_inline_output_limit(
+        mut self,
+        tool: ToolId,
+        max_bytes: std::num::NonZeroU64,
+    ) -> Self {
+        self.tool_inline_limits.insert(tool, max_bytes);
+        self
+    }
+
+    /// Default serialized inline result size, when configured by the Host.
     pub fn inline_output_limit(&self) -> Option<u64> {
         self.inline_output_limit.map(std::num::NonZeroU64::get)
+    }
+
+    /// Host allowance for the registered identity, before policy restrictions.
+    pub fn inline_output_limit_for(&self, tool: &ToolId) -> Option<u64> {
+        self.tool_inline_limits
+            .get(tool)
+            .copied()
+            .or(self.inline_output_limit)
+            .map(std::num::NonZeroU64::get)
     }
 
     /// Attaches the Host runtime hook registry to artifact lifecycle events.
@@ -974,7 +996,7 @@ impl ToolArtifactStore {
                 .await
         };
         let result = result.and_then(|mut artifact| {
-            if self.inline_output_limit.is_some() {
+            if self.inline_output_limit_for(&invocation.tool_id).is_some() {
                 artifact_observation::fit_artifact_summary(&mut artifact, inline_max_bytes)?;
             }
             Ok(artifact)
@@ -1361,6 +1383,9 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             });
             if let Some(limit) = store.inline_output_limit() {
                 contract["inline_output_limit"] = serde_json::json!(limit);
+            }
+            if !store.tool_inline_limits.is_empty() {
+                contract["tool_inline_limits"] = serde_json::json!(&store.tool_inline_limits);
             }
             contract
         });
@@ -2858,7 +2883,7 @@ async fn normalize_completed_outcome(
     };
     let policy_max = effective_policy.bounds().max_output_bytes;
     let model_max = artifact_store
-        .and_then(ToolArtifactStore::inline_output_limit)
+        .and_then(|store| store.inline_output_limit_for(&descriptor.tool_id))
         .map(|host| {
             executor
                 .inline_output_budget(invocation)

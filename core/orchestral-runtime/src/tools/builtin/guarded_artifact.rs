@@ -33,6 +33,11 @@ pub struct GuardedArtifactReadExecutor {
 }
 
 impl GuardedArtifactReadExecutor {
+    /// Registered identity of the session-scoped artifact reader.
+    pub fn session_tool_id() -> ToolId {
+        ToolId::new("orchestral/artifact_read/v2")
+    }
+
     pub fn new(artifacts: ToolArtifactStore) -> Self {
         Self {
             artifacts,
@@ -70,12 +75,19 @@ impl GuardedToolExecutor for GuardedArtifactReadExecutor {
                 "read_observation": "complete-json-pages/v1",
             });
         }
-        json!({
+        let mut contract = json!({
             "contract": "orchestral.artifact-read/page-envelope/v4",
             "inline_output_limit": self.artifacts.inline_output_limit(),
             "read_observation": "complete-json-pages/v2",
             "metadata_source": "registered-session-committed-effects/v1",
-        })
+        });
+        let page_limit = self
+            .artifacts
+            .inline_output_limit_for(&Self::session_tool_id());
+        if page_limit != self.artifacts.inline_output_limit() {
+            contract["explicit_page_limit"] = json!(page_limit);
+        }
+        contract
     }
 
     fn artifact_read_observation(
@@ -151,10 +163,17 @@ impl GuardedToolExecutor for GuardedArtifactReadExecutor {
             .max_output_bytes
             .unwrap_or(HARD_MAX_READ_BYTES)
             .max(1);
-        let inline_limit = self
+        // Only an explicit page size opts into a larger read allowance.
+        // Preserve smaller per-tool ceilings even on an implicit read.
+        let mut inline_limit = self
             .artifacts
-            .inline_output_limit()
+            .inline_output_limit_for(&execution.invocation.tool_id)
             .map_or(policy_max, |limit| limit.min(policy_max));
+        if arguments.get("max_bytes").is_none() {
+            if let Some(default) = self.artifacts.inline_output_limit() {
+                inline_limit = inline_limit.min(default);
+            }
+        }
         let find = match arguments.get("find") {
             None => None,
             Some(Value::String(text))
@@ -388,7 +407,7 @@ pub fn guarded_artifact_read_descriptor(restriction: ToolRestriction) -> ToolDes
 /// Register with `GuardedArtifactReadExecutor::new_session_scoped`.
 pub fn guarded_artifact_read_v2_descriptor(restriction: ToolRestriction) -> ToolDescriptor {
     let mut descriptor = guarded_artifact_read_descriptor(restriction);
-    descriptor.tool_id = ToolId::new("orchestral/artifact_read/v2");
+    descriptor.tool_id = GuardedArtifactReadExecutor::session_tool_id();
     descriptor.model_schema.description = concat!(
         "Read stored tool output as canonical JSON by artifact_ref. Start at byte 0, ",
         "follow next_offset until complete. For live processes use write_stdin to get new output."

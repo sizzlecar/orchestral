@@ -524,7 +524,8 @@ async fn build_agent_host_with_journals(
     } else {
         configured_mcp_servers(&config, &options.mcp_config, &workspaces.primary)?
     };
-    let artifact_store = ToolArtifactStore::new(
+    let context_tokens = model_backend.descriptor().capabilities.max_context_tokens;
+    let mut artifact_store = ToolArtifactStore::new(
         build_cli_blob_store(&config)?,
         config.artifacts.max_bytes,
         config.artifacts.summary_max_chars,
@@ -532,9 +533,13 @@ async fn build_agent_host_with_journals(
     .context("configure Tool Artifact store")?
     .with_inline_output_limit(model_inline_output_limit(
         &config,
-        model_backend.descriptor().capabilities.max_context_tokens,
+        context_tokens,
         output_budget,
     ));
+    if let Some(limit) = explicit_artifact_page_limit(&config, context_tokens, output_budget) {
+        artifact_store = artifact_store
+            .with_tool_inline_output_limit(GuardedArtifactReadExecutor::session_tool_id(), limit);
+    }
     let artifact_reader = GuardedArtifactReadExecutor::new_session_scoped(
         artifact_store.clone(),
         run_journal.clone(),
@@ -1024,6 +1029,27 @@ fn model_output_budget(
 }
 
 const DEFAULT_MAX_INLINE_TOOL_OUTPUT_BYTES: u64 = 32 * 1024;
+
+// For an explicitly sized page of already stored output, allow up to half
+// the usable window in bytes. Keep ordinary results, small windows and
+// explicit Host ceilings unchanged. The reader fits the entire JSON envelope.
+fn explicit_artifact_page_limit(
+    config: &OrchestralConfig,
+    backend_context_tokens: Option<u64>,
+    reserved_output_tokens: u64,
+) -> Option<std::num::NonZeroU64> {
+    if config.tools.max_inline_output_bytes.is_some()
+        || (config.agent.max_context_tokens.is_none() && backend_context_tokens.is_none())
+    {
+        return None;
+    }
+    let usable =
+        model_context_budget(config, backend_context_tokens).saturating_sub(reserved_output_tokens);
+    if usable < 64 * 1024 {
+        return None;
+    }
+    std::num::NonZeroU64::new((usable / 2).min(64 * 1024))
+}
 
 fn model_inline_output_limit(
     config: &OrchestralConfig,
