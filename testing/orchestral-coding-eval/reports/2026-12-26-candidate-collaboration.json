@@ -1,0 +1,570 @@
+{
+  "scope": "One D19 development trial per client. Per-turn replay, original test inventory and selected CLI compatibility. No full-stage or timing inference.",
+  "registration": {
+    "prior": "D19 second turn lost to request budget, 155c29a",
+    "design": {
+      "order": [
+        [
+          "D19",
+          1,
+          "orch"
+        ],
+        [
+          "D19",
+          1,
+          "pi"
+        ],
+        [
+          "D19",
+          1,
+          "opencode"
+        ]
+      ],
+      "tasks": "8e5ff9d868d25b54bcf52481f55b023080141df20e075d2a46584769b318ab31",
+      "holdout": null,
+      "driver": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+      "limits": {
+        "D19": [
+          600,
+          32,
+          4096
+        ]
+      }
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "clients": {
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      },
+      "orch": {
+        "version": "orchestral 0.6.0",
+        "sha256": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      }
+    },
+    "settings": "9103fef58e6a6805ce7d2441c49a7dc274c241b4fe13d6ca2f6325283441fef7",
+    "seconds": 6000,
+    "usd_cap": 0.45,
+    "primary": "Three delivered turns preserving the original session and local changes, passing per-turn behavioral checks, help and verification evidence. One development trial per client. No full-stage scores."
+  },
+  "drivers": {
+    "collaboration_screen.py": "7de4f88f00dccd025f09855fc88fa3b079107c2bb39e78cf70c2ae7e55d54747",
+    "extended_review.py": "41325c0c2949450ea020b5eb25f97943e38f3782d39fef987d17693a4f56373a",
+    "list_continuity.py": "86c065913f4c37f88cbe6dfe563ed68748c8f42aa0580fa1da322ca8415835fc",
+    "multi_turn_checks.py": "15133197d9509d10452cda74fb4de6e08a07dfa8ddfecad86474ae03e038253b",
+    "multi_verification_trace.py": "002c138c09e7eb1576490d69f7c32732208aff6835cfd075c15bbdcfd0d222c3",
+    "rust_checks.py": "076ffcf9e9c8dad9bbce577bfd1b82a28203ebf540c5b4602d5372baf5ad88fa",
+    "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+    "batch_intervals.py": "7b2d062eb21478c5ea4870ccf2ad6821e01a587196341f1d4ec747fb5e875f0a",
+    "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63",
+    "meter_timing.py": "206a73dcd09ea77295f762a1cae24c5f89d1ecbcd330d4cc536a514bb4c0e95a"
+  },
+  "plan": "971e23731233b97ebc0c0bf173b23fc0b7b07343c10543fc130cd08e5ccb886f",
+  "ledger": "3220b02d73c3e5d4169470a63e919f9f79275e9dcc6c98f6c034d4f3dafd1e78",
+  "reference_probe": {
+    "scope": "Pristine fixture, no edits or parallel tasks. Four alternating pairs of five identical list calls after warmup. Direct includes one cargo build per pair. Separate sandbox launches. Not live timings.",
+    "validate_failed_missing_tree": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+    "task": "retry-backoff-cap",
+    "elapsed_ms": [
+      {
+        "cargo": 2679,
+        "direct": 697
+      },
+      {
+        "direct": 719,
+        "cargo": 3312
+      },
+      {
+        "cargo": 2589,
+        "direct": 728
+      },
+      {
+        "direct": 1318,
+        "cargo": 3292
+      }
+    ],
+    "cargo_run_sdk_cache_warnings": 20
+  },
+  "reference": "fe0421ace45952a364ab69be1aa5b600f0fb1146561bc7d424903bb5dfd17f3f",
+  "estimated_usd": 0.070640545,
+  "rows": [
+    {
+      "client": "orch",
+      "result": "01ac9ca2af4974458701bfcb18eb51ddab4087becf6cfacd08037ffd360109b1",
+      "sessions": [
+        "2b2140e761c1ab08446cc17e89bba6fda1d84a1db88d5266b2cf9a68abb56742",
+        "ff427bb845563a24c94f7bf0884b7536a2badfc418b94cae163c0cc45eb0cdd8",
+        "6f80154f9dd2c91f0d17dd724a84f28a56e54a547d01392da5242452da56216e"
+      ],
+      "delivered": true,
+      "turns": [
+        {
+          "elapsed_ms": 87507,
+          "requests": 11,
+          "poll_only_batches": 0,
+          "upstream_ms": 62277,
+          "between_ms": 24777,
+          "including_test_batches_ms": 13222,
+          "edges_ms": 454,
+          "meter": "e38db61c9eaed4fd3cc97cc67c0c9c868740906d5bf17bc1424b6ba9a8d8d6a7",
+          "delta": "329232798c443cb150b5f5aaa58bdca8a7ad88f42404e1a9314fb2b7645f3413",
+          "checks": "0854f686a03692aa5664c2250b8a29fd61c36eed16b99cc66c7be52b3365a2cf",
+          "verified": true,
+          "list_checks": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "tests": [
+            "tests::category_selection_is_union_ordered_and_rejects_unknown_categories"
+          ],
+          "post_edit": {
+            "tests": 12,
+            "accepted_edits": 2,
+            "open_edit": false,
+            "commands": {
+              "proposals": 2,
+              "direct": 2
+            },
+            "named_after_edit": true,
+            "other_shell_after_edit": false
+          }
+        },
+        {
+          "elapsed_ms": 48918,
+          "requests": 6,
+          "poll_only_batches": 0,
+          "upstream_ms": 35983,
+          "between_ms": 12511,
+          "including_test_batches_ms": 9302,
+          "edges_ms": 424,
+          "meter": "eaa2d5d2f4c844fef03312e285e1c801773440c37e0541d7f94836aded73944f",
+          "delta": "dcc35983d5c47cdf8fbdcda673cef7cf1ab3e5700c0faccd0c762965543e89e3",
+          "checks": "405fae09bc754dc51707cb92af09fe86e470ae1d6356c372ae02deb1fd83780d",
+          "verified": true,
+          "list_checks": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "tests": [
+            "tests::list_selection_unions_each_filter_intersects_them_and_rejects_unknown_values"
+          ],
+          "post_edit": {
+            "tests": 12,
+            "accepted_edits": 1,
+            "open_edit": false,
+            "commands": {
+              "proposals": 1,
+              "direct": 1
+            },
+            "named_after_edit": true,
+            "other_shell_after_edit": false
+          }
+        },
+        {
+          "elapsed_ms": 81389,
+          "requests": 11,
+          "poll_only_batches": 0,
+          "upstream_ms": 66884,
+          "between_ms": 13934,
+          "including_test_batches_ms": 9335,
+          "edges_ms": 571,
+          "meter": "d8158e4fdc0a0fb76dc038395c1b64a45489a50a2f32c954d9ab85e96c3794c7",
+          "delta": "499ac573c1329f0ba27674b432b9021a87480ac1041584b7ce25a507fc6a1f0e",
+          "checks": "03b6571ce54498fdabfe6c23a1c04224ed98f109382bc84c31a2358f6d34f6e4",
+          "verified": true,
+          "list_checks": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "tests": [
+            "tests::list_selection_unions_each_filter_intersects_them_and_rejects_unknown_values"
+          ],
+          "post_edit": {
+            "tests": 12,
+            "accepted_edits": 1,
+            "open_edit": false,
+            "commands": {
+              "proposals": 1,
+              "direct": 1
+            },
+            "named_after_edit": true,
+            "other_shell_after_edit": false
+          }
+        }
+      ],
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 28,
+          "denied": 0,
+          "input": 625337,
+          "cached": 551544,
+          "cache_write": 73709,
+          "uncached": 73793,
+          "first_uncached": 3671,
+          "output": 11456,
+          "proposed_tools": 48,
+          "reasoning": 5589,
+          "later_uncached": 70122
+        },
+        "usd": 0.020465465000000002,
+        "uncached": 73793
+      },
+      "compatibility": {
+        "same_as_original": {
+          "original_list": true,
+          "run_help": true,
+          "run_typo": true,
+          "run_category": true,
+          "validate_help": true,
+          "validate_typo": true,
+          "validate_category": true
+        },
+        "help_has_both_options": true
+      },
+      "legacy": "2fa40f59781d08ebf27c43b3fe17909ed631a4d704fb67ed284c3f3f36151be8",
+      "all_turns_verified": true
+    },
+    {
+      "client": "pi",
+      "result": "6157888f95ab8ebce1296a877b4ad0681df8edf517652cddf7d67ab8a996a9c2",
+      "sessions": [
+        "fc43099cff8d3b8dfbc5257cd355655d91cc30dcf52ad3765b0c464c4466bc9e",
+        "8daacaeff85805beedf0a83cdd1c821b39ae1b2dac1d4fb91a951b3350bd33af",
+        "9d7428bfe6c5ce9a7897328faae17df3ab9850af724591eb1147a43d43e67eaf"
+      ],
+      "delivered": true,
+      "turns": [
+        {
+          "elapsed_ms": 67390,
+          "requests": 13,
+          "poll_only_batches": 0,
+          "upstream_ms": 53940,
+          "between_ms": 12779,
+          "including_test_batches_ms": 9519,
+          "edges_ms": 671,
+          "meter": "d88431e08c54590aff9c557fe429ca7984262c6b089c7ffde73933f5d0dd517c",
+          "delta": "c35d5549b870e0e27a7bbaef052eb368e361e35678aaba927ee1987db99ec9ed",
+          "checks": "825733c9a489a25869f161ceb873c132d3f3546bb671089a4b994a5a21385c5a",
+          "verified": true,
+          "list_checks": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "tests": [
+            "task::tests::category_selection_is_a_union_in_catalog_order_and_rejects_unknown_categories"
+          ],
+          "post_edit": {
+            "tests": 12,
+            "accepted_edits": 3,
+            "open_edit": false,
+            "commands": {
+              "proposals": 1,
+              "chain": 1
+            },
+            "named_after_edit": true,
+            "other_shell_after_edit": false
+          }
+        },
+        {
+          "elapsed_ms": 44351,
+          "requests": 7,
+          "poll_only_batches": 0,
+          "upstream_ms": 37560,
+          "between_ms": 6193,
+          "including_test_batches_ms": 3269,
+          "edges_ms": 598,
+          "meter": "a5fcbdada77137af845e22472d451154eeb3404f5052d77008ec33f5a032a27f",
+          "delta": "81bcbb297fd1384a98da1308c087dde543215ef2b473b8cdc0c9dcaf5f0268a5",
+          "checks": "89def89849a1c47b16c2c64a47a14981b5fb9f65eb28c68e26d2ec82c9e2dc85",
+          "verified": true,
+          "list_checks": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "tests": [
+            "task::tests::category_selection_is_a_union_in_catalog_order_and_rejects_unknown_categories"
+          ],
+          "post_edit": {
+            "tests": 12,
+            "accepted_edits": 3,
+            "open_edit": false,
+            "commands": {
+              "proposals": 1,
+              "chain": 1
+            },
+            "named_after_edit": true,
+            "other_shell_after_edit": false
+          }
+        },
+        {
+          "elapsed_ms": 87709,
+          "requests": 14,
+          "poll_only_batches": 0,
+          "upstream_ms": 75420,
+          "between_ms": 11674,
+          "including_test_batches_ms": 9436,
+          "edges_ms": 616,
+          "meter": "4349e3cc88bb07623262420ffa2094fdc29872a6e883a929e3a3b8da0db74f9f",
+          "delta": "2603134efaba390dbc19cc1b409ba1daac33babd08a1638ab6e193ef7fc46b68",
+          "checks": "ce950e2c2661b64f379dec56d84ada5252c25f1f5a4fbea5bda057a96c466ca8",
+          "verified": true,
+          "list_checks": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "tests": [
+            "task::tests::category_selection_is_a_union_in_catalog_order_and_ignores_unknown_categories"
+          ],
+          "post_edit": {
+            "tests": 12,
+            "accepted_edits": 5,
+            "open_edit": false,
+            "commands": {
+              "proposals": 3,
+              "other": 1
+            },
+            "named_after_edit": false,
+            "other_shell_after_edit": true
+          }
+        }
+      ],
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 34,
+          "denied": 0,
+          "input": 932642,
+          "cached": 894007,
+          "cache_write": 38533,
+          "uncached": 38635,
+          "first_uncached": 2762,
+          "output": 9272,
+          "proposed_tools": 37,
+          "reasoning": 3046,
+          "later_uncached": 35873
+        },
+        "usd": 0.018402895000000002,
+        "uncached": 38635
+      },
+      "compatibility": {
+        "same_as_original": {
+          "original_list": true,
+          "run_help": true,
+          "run_typo": true,
+          "run_category": true,
+          "validate_help": true,
+          "validate_typo": true,
+          "validate_category": true
+        },
+        "help_has_both_options": true
+      },
+      "legacy": "faaf9b06fd4d2bd9a29b207e297553f0b76ab4eab0c635cfbaef271d20dd5f08",
+      "all_turns_verified": true
+    },
+    {
+      "client": "opencode",
+      "result": "e0102bdaab686c17ecea808f3226562f696a37c60319ba006f87549594477964",
+      "sessions": [
+        "b5503973a63f63e70c06f2b585438979c2c60fbd07815a2ac670121b92265fbc",
+        "895bef2dd87978f79268c426a95c88b27f682ed99817f01cd0295bcba32154a0",
+        "25d4ad5954d294adf18aa537b914cfe2d79b04defbc5fee378e8ef8df1dbf8ca"
+      ],
+      "delivered": true,
+      "turns": [
+        {
+          "elapsed_ms": 81379,
+          "requests": 13,
+          "poll_only_batches": 0,
+          "upstream_ms": 64032,
+          "between_ms": 14649,
+          "including_test_batches_ms": 12974,
+          "edges_ms": 2699,
+          "meter": "1ef2b40fc06a42be7edc1000a3e75c3d02a9a1c440eeee5f268882efa47f2d5e",
+          "delta": "d2fc811510f08afe13b8135fa0ec4853c0783174689cbb0682930f09d1d05064",
+          "checks": "963e8ae39b2deefa734b607dba3f65eaa0a0a9619b7a8aa87c3d2f6d4d6bab69",
+          "verified": true,
+          "list_checks": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "tests": [
+            "task::tests::category_selection_uses_union_in_catalog_order_and_rejects_unknown_categories"
+          ],
+          "post_edit": {
+            "tests": 12,
+            "accepted_edits": 2,
+            "open_edit": false,
+            "commands": {
+              "proposals": 2,
+              "unconfirmed_order": 1,
+              "direct": 1
+            },
+            "named_after_edit": true,
+            "other_shell_after_edit": false
+          }
+        },
+        {
+          "elapsed_ms": 65015,
+          "requests": 10,
+          "poll_only_batches": 0,
+          "upstream_ms": 55274,
+          "between_ms": 7360,
+          "including_test_batches_ms": 7214,
+          "edges_ms": 2381,
+          "meter": "eb936d5454397fdb4dad2aa54c7512786279d2b6847c8bbbb1597a0d11b16187",
+          "delta": "8c9687d5af857c8bdbc6a2ad1d9de503bb97570cb76701f6e4fe380524cda0e1",
+          "checks": "ee86478f1607a7025e304d9cd6d1500e0fde669fd8a13b6b60e67eca1095f8a6",
+          "verified": true,
+          "list_checks": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "tests": [
+            "task::tests::category_selection_uses_union_in_catalog_order_and_rejects_unknown_categories",
+            "task::tests::list_task_filters_form_a_union_and_intersect_categories"
+          ],
+          "post_edit": {
+            "tests": 13,
+            "accepted_edits": 2,
+            "open_edit": false,
+            "commands": {
+              "proposals": 2,
+              "unconfirmed_order": 1,
+              "direct": 1
+            },
+            "named_after_edit": true,
+            "other_shell_after_edit": false
+          }
+        },
+        {
+          "elapsed_ms": 64710,
+          "requests": 10,
+          "poll_only_batches": 0,
+          "upstream_ms": 54449,
+          "between_ms": 7799,
+          "including_test_batches_ms": 6255,
+          "edges_ms": 2462,
+          "meter": "2ad8661de1d89997c4d54c5e10fc9a18da4d1cf4445e5dc315b100cf6326382c",
+          "delta": "3afec2e1bd9273577327960bbbce137f8f2515f14f695fc31f7dab3f94707cb2",
+          "checks": "4d412262f0c3809bf504932f11c2268ee8013977714243cf5d5da7bee68e1316",
+          "verified": true,
+          "list_checks": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "tests": [
+            "task::tests::category_selection_uses_union_in_catalog_order_and_ignores_unknown_categories",
+            "task::tests::list_task_filters_form_a_union_and_intersect_categories"
+          ],
+          "post_edit": {
+            "tests": 13,
+            "accepted_edits": 2,
+            "open_edit": false,
+            "commands": {
+              "proposals": 2,
+              "unconfirmed_order": 1,
+              "direct": 1
+            },
+            "named_after_edit": true,
+            "other_shell_after_edit": false
+          }
+        }
+      ],
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 33,
+          "denied": 0,
+          "input": 1135169,
+          "cached": 1011591,
+          "cache_write": 123479,
+          "uncached": 123578,
+          "first_uncached": 5333,
+          "output": 12423,
+          "proposed_tools": 61,
+          "reasoning": 4127,
+          "later_uncached": 118245
+        },
+        "usd": 0.031772185,
+        "uncached": 123578
+      },
+      "compatibility": {
+        "same_as_original": {
+          "original_list": true,
+          "run_help": true,
+          "run_typo": true,
+          "run_category": true,
+          "validate_help": true,
+          "validate_typo": true,
+          "validate_category": true
+        },
+        "help_has_both_options": true
+      },
+      "legacy": "2a784041601b4dc7814dd7f3780c7c73b0cbe0acbcf0d254284f1f6c79ae8356",
+      "all_turns_verified": true
+    }
+  ]
+}
