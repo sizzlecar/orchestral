@@ -194,7 +194,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v13"
+        "orchestral.builtin-exec-model-output/v14"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -457,6 +457,39 @@ fn failed_suite_preview_keeps_prior_counts_alongside_the_failure() {
     assert!(!exec_summary(&output, 512)
         .unwrap()
         .contains("earlier stdout"));
+}
+
+#[test]
+fn earlier_lines_skip_partial_rows_and_charge_for_escaped_characters() {
+    let text = "omitted\n请求\t失败\npartial";
+    assert_eq!(preceding_lines(text, 8), Some("请求\t失败"));
+    assert_eq!(preceding_lines("longer prefix\n请求\t失败\n", 5), None);
+    assert_eq!(preceding_lines("short\nunchanged", 5), None);
+    assert_eq!(preceding_lines("a\nb\nc\n", 4), Some("b\nc"));
+}
+
+#[test]
+fn failed_preview_spends_idle_space_on_the_longer_stream_in_either_order() {
+    let short = "日志 \"a\"\n\tend";
+    let long = format!(
+        "{}\nexpected 41, received 42\n{}end",
+        "前".repeat(40_000),
+        "x".repeat(290)
+    );
+    for (name, other) in [("stdout", "stderr"), ("stderr", "stdout")] {
+        let mut output = completed_command("");
+        output[name] = json!(long);
+        output[other] = json!(short);
+        output["exit_code"] = json!(1);
+        let preview = exec_summary(&output, 512).unwrap();
+        assert!(preview.contains("expected 41, received 42"), "{preview}");
+        assert!(preview.contains(&format!(" {other} tail: \"{}\"", short.escape_debug())));
+        for cap in [64, 96, 128, 256, 511, 512] {
+            assert!(exec_summary(&output, cap).unwrap().chars().count() <= cap);
+        }
+        output["exit_code"] = json!(0);
+        assert!(!exec_summary(&output, 512).unwrap().contains("expected 41"));
+    }
 }
 
 #[test]

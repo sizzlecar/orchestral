@@ -530,6 +530,12 @@ fn check_stored_output(limited: OutputLimit) {
                 if limited != OutputLimit::Host {
                     assert!(result["summary"].as_str().unwrap().contains("exit_code=17"));
                 }
+                if limited == OutputLimit::Host {
+                    let summary = result["summary"].as_str().unwrap();
+                    assert!(summary.contains("compiler diagnostic"), "{summary}");
+                    // This whole line is before the stdout half of the preview.
+                    assert!(summary.contains(&format!("{:032x}", 84)), "{summary}");
+                }
                 assert!(state.artifact.is_none());
                 state.artifact = Some((result.clone(), Vec::new()));
                 return read_page(result, 0, ordinal, limited);

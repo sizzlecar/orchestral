@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 13,
+        "exec" => 14,
         "text-search" => 10,
         "file-read" => 5,
         "file-search" | "mutation" | "patch-with-parents" => 2,
@@ -445,8 +445,8 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
     // Keep the end of each stream, where compilers and test runners typically
     // report the result. Bound work before escaping large or non-ASCII logs.
     let streams = ["stdout", "stderr"].map(|name| (name, output[name].as_str().unwrap()));
-    let failed =
-        output["exit_code"].as_i64().is_some_and(|code| code != 0) && output["truncated"] == false;
+    let nonzero = output["exit_code"].as_i64().is_some_and(|code| code != 0);
+    let failed = nonzero && output["truncated"] == false;
     if failed {
         // Reserve at least two thirds for status and both tails. The complete
         // artifact remains addressable by its original digest.
@@ -456,6 +456,7 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
     }
     let count = streams.iter().filter(|(_, text)| !text.is_empty()).count();
     let budget = max_chars.saturating_sub(summary.chars().count()) / count.max(1);
+    let mut omitted = None;
     for (name, text) in streams.into_iter().filter(|(_, text)| !text.is_empty()) {
         let prefix = format!(" {name} tail: \"");
         let remaining = budget.saturating_sub(prefix.len() + 1);
@@ -471,13 +472,45 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
                 }
             }
         }
+        if nonzero && count == 2 && start > 0 {
+            omitted = Some((name, &text[..start]));
+        }
         if start < text.len() {
             summary.push_str(&prefix);
             summary.extend(text[start..].escape_debug());
             summary.push('"');
         }
     }
+    // The final serialized artifact may have a tighter byte limit and be
+    // clipped from the end. Keep both tails first and spend any unused
+    // space on whole lines preceding the longer stream's visible tail.
+    if let Some((name, text)) = omitted {
+        let room = max_chars.saturating_sub(summary.chars().count());
+        let prefix = format!(" {name} earlier: \"");
+        if let Some(lines) = preceding_lines(text, room.saturating_sub(prefix.len() + 1)) {
+            summary.push_str(&prefix);
+            summary.extend(lines.escape_debug());
+            summary.push('"');
+        }
+    }
     Some(summary)
+}
+
+fn preceding_lines(text: &str, budget: usize) -> Option<&str> {
+    // Skip the partial line adjoining the tail before charging for any
+    // additional lines. Bound that search even for a single huge line.
+    let (end, _) = text
+        .char_indices()
+        .rev()
+        .take(budget)
+        .find(|(_, c)| *c == '\n')?;
+    let text = &text[..end];
+    let start = tail_start(text, budget);
+    let mut slice = &text[start..];
+    if start > 0 && !text[..start].ends_with('\n') {
+        slice = slice.split_once('\n')?.1;
+    }
+    (!slice.trim().is_empty()).then_some(slice)
 }
 
 // Factor only an exact trailing run of empty libtest suites. Keep the first
