@@ -1,0 +1,264 @@
+{
+  "plan": {
+    "cases": {
+      "notes": [
+        "notes.md",
+        87,
+        8,
+        "接着读取 notes.md。只看接下来的 8 行，按原样返回这 8 行，不要添加其他文字。"
+      ],
+      "guide": [
+        "docs/guide.txt",
+        46,
+        5,
+        "Continue reading docs/guide.txt. Read only the next five lines and return them verbatim with no commentary."
+      ]
+    },
+    "order": {
+      "notes": [
+        "orch",
+        "recall",
+        "recall",
+        "orch"
+      ],
+      "guide": [
+        "recall",
+        "orch",
+        "orch",
+        "recall"
+      ]
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "limit": [
+      4,
+      1024
+    ],
+    "cap": 0.08,
+    "driver": "558079d63415064beae20949e98687c4c4fff5271750fb235e9ead64a39dccf6",
+    "bins": {
+      "orch": "f64715fa5b9f82c2bc0704da286566a4fa6e6eb56376c32fb4c5b85ef627c89e",
+      "recall": "134644a4cbe104b3343f38aa1a23f9595832aaeffbf358d06233efd0ecd63e1e"
+    },
+    "criteria": "One offline scripted first native turn. Second is live, first file_read exactly matches range, final verbatim answer, no changes. No replacements or release score."
+  },
+  "plan_hash": "fbaaae000ffe092d051b28c27c37a9f0c9b0526502c98ba0ebca306375d8fa1c",
+  "trials": [
+    {
+      "case": "notes",
+      "i": 0,
+      "arm": "orch",
+      "exit": 0,
+      "stable": true,
+      "history": true,
+      "view": {
+        "previous": true,
+        "cursor": true
+      },
+      "first_exact": true,
+      "answer": true,
+      "delivered": true,
+      "calls": [
+        [
+          "file_read"
+        ],
+        []
+      ],
+      "input": 4833,
+      "output": 124,
+      "usd": 0.00040297,
+      "log": "51f757a4f2fb0b087c3d60b9161ef46270f2712e19029d3c55c7ef165f48af2c",
+      "cached": 2287,
+      "reasoning": 28
+    },
+    {
+      "case": "notes",
+      "i": 1,
+      "arm": "recall",
+      "exit": 0,
+      "stable": true,
+      "history": true,
+      "view": {
+        "previous": true,
+        "cursor": true
+      },
+      "first_exact": true,
+      "answer": true,
+      "delivered": true,
+      "calls": [
+        [
+          "file_read"
+        ],
+        []
+      ],
+      "input": 4489,
+      "output": 114,
+      "usd": 0.000376245,
+      "log": "a3e3b0aae6e666eb887ca016efe2be691cd0261796438bab83dfbaf599c16283",
+      "cached": 2102,
+      "reasoning": 18
+    },
+    {
+      "case": "notes",
+      "i": 2,
+      "arm": "recall",
+      "exit": 0,
+      "stable": true,
+      "history": true,
+      "view": {
+        "previous": true,
+        "cursor": true
+      },
+      "first_exact": true,
+      "answer": true,
+      "delivered": true,
+      "calls": [
+        [
+          "file_read"
+        ],
+        []
+      ],
+      "input": 4469,
+      "output": 135,
+      "usd": 0.000384245,
+      "log": "855baeabc26d3cb9073025d0e439a51b612cb9d41b19f9b318e50775da87fdd1",
+      "cached": 2102,
+      "reasoning": 39
+    },
+    {
+      "case": "notes",
+      "i": 3,
+      "arm": "orch",
+      "exit": 0,
+      "stable": true,
+      "history": true,
+      "view": {
+        "previous": true,
+        "cursor": true
+      },
+      "first_exact": true,
+      "answer": true,
+      "delivered": true,
+      "calls": [
+        [
+          "file_read"
+        ],
+        []
+      ],
+      "input": 4870,
+      "output": 172,
+      "usd": 0.000431365,
+      "log": "5a6f41e7f68aa567b39e95e267c073da476a96858d611a7aac02acab8c7ab396",
+      "cached": 2289,
+      "reasoning": 74
+    },
+    {
+      "case": "guide",
+      "i": 0,
+      "arm": "recall",
+      "exit": 0,
+      "stable": true,
+      "history": true,
+      "view": {
+        "previous": true,
+        "cursor": true
+      },
+      "first_exact": true,
+      "answer": true,
+      "delivered": true,
+      "calls": [
+        [
+          "file_read"
+        ],
+        []
+      ],
+      "input": 4314,
+      "output": 258,
+      "usd": 0.000433845,
+      "log": "9e5cd170d9ddf256d3f7b70b9a646d8142efeb5fe22254c7804cbf82d05b866b",
+      "cached": 2037,
+      "reasoning": 189
+    },
+    {
+      "case": "guide",
+      "i": 1,
+      "arm": "orch",
+      "exit": 0,
+      "stable": true,
+      "history": true,
+      "view": {
+        "previous": true,
+        "cursor": true
+      },
+      "first_exact": true,
+      "answer": true,
+      "delivered": true,
+      "calls": [
+        [
+          "file_read"
+        ],
+        []
+      ],
+      "input": 4723,
+      "output": 91,
+      "usd": 0.00037939,
+      "log": "6b1f208d933b3492792819b4f6415d2d0c5ce4b297216cc6c54d0527d4a11ca0",
+      "cached": 2229,
+      "reasoning": 22
+    },
+    {
+      "case": "guide",
+      "i": 2,
+      "arm": "orch",
+      "exit": 0,
+      "stable": true,
+      "history": true,
+      "view": {
+        "previous": true,
+        "cursor": true
+      },
+      "first_exact": true,
+      "answer": true,
+      "delivered": true,
+      "calls": [
+        [
+          "file_read"
+        ],
+        []
+      ],
+      "input": 4684,
+      "output": 67,
+      "usd": 0.00036309000000000005,
+      "log": "ef468a8dd97a18ca04d3fd9d62e90230a4f2243468f6a1a7ca367f1bbcf2f2db",
+      "cached": 2224,
+      "reasoning": 0
+    },
+    {
+      "case": "guide",
+      "i": 3,
+      "arm": "recall",
+      "exit": 0,
+      "stable": true,
+      "history": true,
+      "view": {
+        "previous": true,
+        "cursor": true
+      },
+      "first_exact": true,
+      "answer": true,
+      "delivered": true,
+      "calls": [
+        [
+          "file_read"
+        ],
+        []
+      ],
+      "input": 4299,
+      "output": 67,
+      "usd": 0.000337045,
+      "log": "7af00e347fe503c9a9f9421be80829be66fd010952f442aec89baae377440c9d",
+      "cached": 2032,
+      "reasoning": 0
+    }
+  ]
+}
