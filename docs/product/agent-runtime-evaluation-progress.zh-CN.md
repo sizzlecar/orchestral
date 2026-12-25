@@ -8,7 +8,15 @@
 
 **先解决真实任务失败。** [目标优先级已更新](agent-runtime-evaluation-goal.zh-CN.md#当前交付优先级)。未交付、答案错误、要求未满足、重复执行及无效等待排在相对费用之前。不再扩展工具数量或费用实验，当前按代表性任务复测。原始全量基线只用于定位，新版本没有完整矩阵结论。
 
-### 0.6.0 本地候选包
+### 0.6.0 更新包 · 经审批执行的测试报告
+
+当前[产品提交 4e6d855](https://github.com/sizzlecar/orchestral/commit/4e6d855)修复了[Windows CI 失败](https://github.com/sizzlecar/orchestral/actions/runs/51807782806/job/160165510928)。Host 获批执行命令后会在结果保留 `sandbox_backend=host-approved`。旧的模型视图只处理包含退出码和两个输出流的三字段结果，因此保留了整段文本，跳过报告压缩。新增回归先在旧实现复现。新实现保留执行来源，只额外接受这个已知字段和值，含截断、其他来源或未知字段的结果仍不处理。原始执行记录和权限不变。
+
+[更新包与检查记录](../../testing/orchestral-coding-eval/reports/2026-12-25-approved-host-candidate.json)对应本地版本提交 `5f25bb7`。[跨平台检查](https://github.com/sizzlecar/orchestral/actions/runs/51809155687)使用产品提交。定向运行时测试 11 项、CLI 端到端测试 2 项通过，依赖私有历史数据的测量跳过。解压 Apple Silicon 更新包后复查上手场景 20 项、指定验证命令的正反例 6 项。模型宣称成功但漏跑、命令失败、验证后又修改、改跑其他命令时，单次调用都返回非零，标准输出未给出成功结论。
+
+本机通过本地协议夹具批准两次相同读取，中间反转 48 条测试名的顺序。旧包 1 次，每份工具消息正文 2,088 字节。更新包 5 次，每份 1,317 字节，10 份均按当次顺序逐字恢复并保留执行来源。字节数仅针对这个样例。用更新包和 `--verify` 离线回放上一包报价题的 7 个动作，确认新增测试先失败、修复后两项通过、4 份文件和最终回复一致。未在更新包重跑三方付费评测。
+
+### 0.6.0 首个本地候选包与三方对照
 
 [产品分支 9773689](https://github.com/sizzlecar/orchestral/tree/97736898b7a81a03905cf1b662a5636c9ca48351) 从主线 3036b67 提取产品改动，保留来源提交。打包前 apps、core、plugins、web、Cargo.toml 和 Cargo.lock 与评测分支 66cd992 一致。独立工作树按发布流程更新版本和变更记录、重建嵌入式 PWA，使用 `scripts/package_release.sh aarch64-apple-darwin` 打包。[构建和逐项结果](../../testing/orchestral-coding-eval/reports/2026-12-25-runtime-candidate.json)含源码树、压缩包、7 个包内文件和客户端摘要。
 
