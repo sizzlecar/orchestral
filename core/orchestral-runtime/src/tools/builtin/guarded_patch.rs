@@ -940,9 +940,8 @@ pub fn guarded_file_write_descriptor(restriction: ToolRestriction) -> ToolDescri
         model_schema: ModelToolSchema {
             name: "file_write".to_owned(),
             description: concat!(
-                "Write UTF-8 in an existing directory. Create only if absent. Replace requires ",
-                "a full, untruncated file_read in context or a matching expected_digest, ",
-                "which overrides the read version."
+                "Write UTF-8 in an existing directory. Create only if absent. ",
+                "Replace checks expected_digest if given, otherwise the latest complete file_read in context."
             )
             .to_owned(),
             input_schema: json!({
@@ -966,8 +965,7 @@ pub fn guarded_file_write_descriptor(restriction: ToolRestriction) -> ToolDescri
                         "enum": ["create", "replace"]
                     },
                     "expected_digest": {
-                        "type": "string",
-                        "description": "Replace only: digest to match. If omitted, use the latest complete file_read visible in this request."
+                        "type": "string"
                     }
                 },
                 "additionalProperties": false

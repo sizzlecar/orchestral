@@ -1,5 +1,29 @@
 use super::*;
 
+fn assert_stable_tools(requests: &[CapturedHttpRequest]) {
+    let first = &requests[0].body["tools"];
+    let names = model_request_tool_names(&requests[0].body);
+    for name in [
+        "exec_command",
+        "write_stdin",
+        "artifact_read",
+        "session_read",
+    ] {
+        assert!(names.contains(&name), "missing {name}");
+    }
+    // The tools precede the history in the provider cache. A live process or
+    // archived result should change the observation, not that shared prefix.
+    let encoded = serde_json::to_vec(first).unwrap();
+    assert!(
+        encoded.len() <= 7500,
+        "tool list grew to {} bytes",
+        encoded.len()
+    );
+    for request in &requests[1..] {
+        assert_eq!(serde_json::to_vec(&request.body["tools"]).unwrap(), encoded);
+    }
+}
+
 #[test]
 fn large_search_archives_keep_file_locations_and_full_results() {
     let _guard = local_e2e_guard();
@@ -58,7 +82,9 @@ fn large_search_archives_keep_file_locations_and_full_results() {
         LOCAL_PROCESS_TIMEOUT,
     );
     assert!(output.status.success(), "{}", output.stderr_text());
-    assert!(server.join().unwrap().len() >= 4);
+    let requests = server.join().unwrap();
+    assert!(requests.len() >= 4);
+    assert_stable_tools(&requests);
 }
 
 #[test]
@@ -281,7 +307,9 @@ fn long_command_completes_on_one_default_poll_without_restarting() {
         Duration::from_secs(60),
     );
     assert!(output.status.success(), "{}", output.stderr_text());
-    assert_eq!(server.join().unwrap().len(), 3);
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 3);
+    assert_stable_tools(&requests);
     assert_eq!(
         fs::read_to_string(workspace.path("starts")).unwrap(),
         "started\n"
@@ -768,7 +796,9 @@ fn foreground_deadline_preserves_the_process_and_only_returns_new_output() {
         Duration::from_secs(90),
     );
     assert!(output.status.success(), "{}", output.stderr_text());
-    assert_eq!(server.join().unwrap().len(), 3);
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 3);
+    assert_stable_tools(&requests);
     assert_eq!(
         fs::read_to_string(workspace.path("starts")).unwrap(),
         "started\n"
@@ -832,7 +862,9 @@ fn foreground_exit_and_explicit_background_have_distinct_handoffs() {
         LOCAL_PROCESS_TIMEOUT,
     );
     assert!(output.status.success(), "{}", output.stderr_text());
-    assert_eq!(server.join().unwrap().len(), 4);
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 4);
+    assert_stable_tools(&requests);
 }
 
 #[test]
