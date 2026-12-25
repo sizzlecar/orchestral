@@ -308,3 +308,56 @@ fn cli_reports_oversized_instructions_before_dispatching_a_model() {
         output.stderr_text()
     );
 }
+
+#[test]
+fn cli_projects_references_as_user_data_once_per_request_and_refreshes_on_restart() {
+    fn check_reference(body: &Value, expected: &str) {
+        let messages = body["messages"].as_array().unwrap();
+        let containing = messages
+            .iter()
+            .filter(|m| m.to_string().contains(expected))
+            .collect::<Vec<_>>();
+        assert_eq!(containing.len(), 1);
+        assert_eq!(containing[0]["role"], "user");
+        assert!(containing[0].to_string().contains("project_references"));
+    }
+
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("project-reference-snapshot");
+    workspace.disable_exec();
+    let path = workspace.path("units.txt");
+    fs::write(&path, "ORIGINAL_REFERENCE").unwrap();
+    fs::write(workspace.path("source.txt"), "sample").unwrap();
+    workspace.rewrite_config(|cfg| {
+        cfg["agent"]["project_references"] = serde_yaml::to_value(["units.txt"]).unwrap();
+    });
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(move |request| {
+            check_reference(&request.body, "ORIGINAL_REFERENCE");
+            fs::write(&path, "REFRESHED_REFERENCE").unwrap();
+            openai_tool_response("read-source", "file_read", json!({"path":"source.txt"}))
+        }),
+        Box::new(|request| {
+            check_reference(&request.body, "ORIGINAL_REFERENCE");
+            assert!(!request.body.to_string().contains("REFRESHED_REFERENCE"));
+            openai_text_response("inspected")
+        }),
+        Box::new(|request| {
+            check_reference(&request.body, "REFRESHED_REFERENCE");
+            assert!(!request.body.to_string().contains("ORIGINAL_REFERENCE"));
+            openai_text_response("continued")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    for prompt in ["Inspect the source file.", "Continue the review."] {
+        let output = run_to_completion(
+            local_default_agent_command(&workspace, "refs", prompt, true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(output.status.success(), "{}", output.stderr_text());
+    }
+    assert_eq!(server.join().unwrap().len(), 3);
+    let saved = serde_json::to_string(&session_records(&workspace)).unwrap();
+    assert!(!saved.contains("ORIGINAL_REFERENCE"));
+    assert!(!saved.contains("REFRESHED_REFERENCE"));
+}
