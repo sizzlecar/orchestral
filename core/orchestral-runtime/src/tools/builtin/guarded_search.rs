@@ -494,7 +494,11 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
                         "required": ["line_number", "name"],
                         "properties": {
                             "line_number": { "type": "integer", "minimum": 1 },
-                            "name": { "type": "string" }
+                            "name": { "type": "string" },
+                            "lines_after_declaration": {
+                                "type": "array", "maxItems": test_location::MAX_PREFIX_LINES,
+                                "items": { "type": "string" }
+                            }
                         },
                         "additionalProperties": false
                     }
@@ -875,6 +879,7 @@ fn scan_text(
 fn text_page_fits(page: &mut SearchPage<Value>, max_bytes: usize) -> bool {
     let mut remaining = MAX_TEST_LOCATIONS;
     let mut supplemental = Vec::new();
+    let mut prefixes = Vec::new();
     for (index, hit) in page.matches.iter_mut().enumerate() {
         if let Some(location) = hit.as_object_mut().unwrap().remove("extended_test") {
             if supplemental.len() < MAX_TEST_LOCATIONS / 2 {
@@ -888,8 +893,27 @@ fn text_page_fits(page: &mut SearchPage<Value>, max_bytes: usize) -> bool {
                 remaining -= 1;
             }
         }
+        if let Some(lines) = hit
+            .get_mut("nearby_test")
+            .and_then(Value::as_object_mut)
+            .and_then(|test| test.remove("lines_after_declaration"))
+        {
+            prefixes.push((index, lines));
+        }
     }
-    if remaining_bytes(page, max_bytes).is_some() {
+    if let Some(available) = remaining_bytes(page, max_bytes) {
+        // Spend only spare bytes, after all hits and locations. Charge
+        // the separator and key as well as the JSON-escaped source.
+        let mut spare = available.min(512);
+        for (index, lines) in prefixes {
+            if let Some(left) = spare
+                .checked_sub(br#","lines_after_declaration":"#.len())
+                .and_then(|budget| remaining_bytes(&lines, budget))
+            {
+                page.matches[index]["nearby_test"]["lines_after_declaration"] = lines;
+                spare = left;
+            }
+        }
         return true;
     }
     // Supplemental hints never take the place of short-range hints.
@@ -1057,7 +1081,7 @@ impl Sink for TextMatchSink<'_> {
             line: line.clone(),
             nearby_test: self
                 .language
-                .and_then(|kind| kind.nearby(matched, line_number, line)),
+                .and_then(|kind| kind.nearby(matched, line_number, line, self.context)),
         });
         Ok(self.keep_scanning(line_number))
     }

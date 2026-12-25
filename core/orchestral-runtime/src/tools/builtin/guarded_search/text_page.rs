@@ -126,6 +126,47 @@ mod tests {
     }
 
     #[test]
+    fn test_prefixes_only_use_spare_bytes_after_hits_and_locations() {
+        let hit = json!({"path":"a","nearby_test":{"name":"test", "line_number":1}});
+        let mut full = page();
+        full.matches = vec![hit.clone(); 2];
+        let base = page_bytes(&full);
+        full.matches[0]["nearby_test"]["lines_after_declaration"] = json!(["  x = \"读\""]);
+        let one = page_bytes(&full);
+        for budget in [base, one - 1, one] {
+            let mut selected = Selection::new(2);
+            selected.add(0, 1, vec![full.matches[0].clone(); 2]);
+            let mut out = page();
+            selected.finish(&mut out, budget);
+            assert!(out.reasons.is_empty());
+            assert_eq!(
+                &out.matches[0],
+                if budget == one {
+                    &full.matches[0]
+                } else {
+                    &hit
+                }
+            );
+            assert_eq!(out.matches[1], hit);
+            assert!(page_bytes(&out) <= budget);
+        }
+    }
+
+    #[test]
+    fn test_prefixes_share_a_page_cap_even_when_output_budget_is_large() {
+        let mut selected = Selection::new(3);
+        let mut hit = json!({"path":"a","nearby_test":{"name":"test", "line_number":1}});
+        let mut out = page();
+        out.matches = vec![hit.clone(); 3];
+        let base = page_bytes(&out);
+        hit["nearby_test"]["lines_after_declaration"] = json!(["x".repeat(200)]);
+        selected.add(0, 1, vec![hit; 3]);
+        selected.finish(&mut out, usize::MAX);
+        assert_eq!(out.matches.len(), 3);
+        assert!((400..=512).contains(&(page_bytes(&out) - base)));
+    }
+
+    #[test]
     fn extra_scan_stops_at_first_binding_bound() {
         let mut selection = Selection::new(2);
         selection.add(1, 100, vec![json!({}); 3]);

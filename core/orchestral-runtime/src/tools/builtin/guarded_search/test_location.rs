@@ -4,10 +4,14 @@
 use super::SinkMatch;
 use serde::Serialize;
 
+pub(super) const MAX_PREFIX_LINES: usize = 8;
+
 #[derive(Debug, Serialize)]
 pub(super) struct Location {
     pub(super) line_number: usize,
     name: String,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    lines_after_declaration: Vec<String>,
     #[serde(skip)]
     pub(super) extended: bool,
 }
@@ -59,6 +63,7 @@ impl Language {
         hit: &SinkMatch<'_>,
         line_number: usize,
         line: &str,
+        context: usize,
     ) -> Option<Location> {
         let start = hit.bytes_range_in_buffer().start;
         let from = start.saturating_sub(4096);
@@ -67,7 +72,19 @@ impl Language {
             // The beginning of the window could be a partial line.
             prefix = &prefix[prefix.iter().position(|b| *b == b'\n')? + 1..];
         }
-        self.find(std::str::from_utf8(prefix).ok()?, line_number, line)
+        let prefix = std::str::from_utf8(prefix).ok()?;
+        let mut location = self.find(prefix, line_number, line)?;
+        // A small gap between a test declaration and the first window can
+        // hide the inputs. Include only complete lines, never a truncated gap.
+        let missing = (line_number - location.line_number - 1).saturating_sub(context);
+        if context > 0 && (1..=MAX_PREFIX_LINES).contains(&missing) {
+            let lines: Vec<_> = prefix.lines().rev().skip(context).take(missing).collect();
+            if lines.iter().map(|s| s.len()).sum::<usize>() <= 256 {
+                location.lines_after_declaration =
+                    lines.into_iter().rev().map(str::to_owned).collect();
+            }
+        }
+        Some(location)
     }
 
     fn find(self, prefix: &str, line_number: usize, line: &str) -> Option<Location> {
@@ -119,6 +136,7 @@ impl Language {
             return Some(Location {
                 line_number: line_number.checked_sub(distance + 1)?,
                 name: name.to_owned(),
+                lines_after_declaration: Vec::new(),
                 extended,
             });
         }

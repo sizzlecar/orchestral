@@ -1170,6 +1170,67 @@ async fn text_search_locates_nearby_test_declarations_without_expanding_line_con
 }
 
 #[tokio::test]
+async fn text_search_bridges_only_small_complete_test_prefixes_when_context_requested() {
+    let workspace = temp_workspace("test-prefix");
+    fs::write(
+        workspace.join("adapter.rs"),
+        "#[test]\nfn imports() {\n    let n = 3;\n    let x = n;\n    decode_packet(x);\n}\n",
+    )
+    .unwrap();
+    fs::write(
+        workspace.join("consumer.py"),
+        format!("def test_read():\r\n    val = '读'\r\n    x = val\r\n    decode_packet(x)\r\ndef test_long():\n    # {}\n    x = 1\n    decode_packet(x)\n", "读".repeat(100)),
+    ).unwrap();
+    let policy = bounds(&workspace, 64 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_text_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedTextSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+    for context in [0, 1, 2] {
+        let result = completed(
+            invoke(
+                &runtime,
+                policy.clone(),
+                &format!("grep-prefix-{context}"),
+                "orchestral/text_search/v1",
+                json!({"pattern":"decode_packet", "context":context}),
+            )
+            .await,
+        );
+        let hits = result["matches"].as_array().unwrap();
+        assert_eq!(hits.len(), 3);
+        for hit in hits {
+            assert_eq!(hit["context_before"].as_array().unwrap().len(), context);
+            assert!(hit["nearby_test"]["name"].is_string());
+        }
+        if context == 1 {
+            assert_eq!(
+                hits[0]["nearby_test"]["lines_after_declaration"],
+                json!(["    let n = 3;"])
+            );
+            assert_eq!(hits[0]["context_before"], json!(["    let x = n;"]));
+            assert_eq!(
+                hits[1]["nearby_test"]["lines_after_declaration"],
+                json!(["    val = '读'"])
+            );
+        } else {
+            assert!(hits
+                .iter()
+                .all(|h| h["nearby_test"].get("lines_after_declaration").is_none()));
+        }
+        assert!(hits[2]["nearby_test"]
+            .get("lines_after_declaration")
+            .is_none());
+    }
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn text_search_preserves_pattern_whitespace_and_exact_spans() {
     let workspace = temp_workspace("search-spacing");
     fs::write(workspace.join("values"), "tagged\n标签 tag \n\t\tvalue\n").unwrap();
