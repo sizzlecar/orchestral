@@ -2,7 +2,33 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**当前候选为 [0.6.0 · 59a94d2](https://github.com/sizzlecar/orchestral/commit/59a94d243bde036e5a6077062da8d257b540e2f6)。** 本地 Apple Silicon 包已构建，[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51847093935) 结果待核对。尚未打标签或对外发布。开发版在此前漏修的两道代表题通过 10/10。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+**当前候选为 [0.6.0 · 59a94d2](https://github.com/sizzlecar/orchestral/commit/59a94d243bde036e5a6077062da8d257b540e2f6)。** 本地 Apple Silicon 包已构建，[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51847093935) 的 macOS 作业仍在排队，其他五项通过。尚未打标签或对外发布。开发版在此前漏修的两道代表题通过 10/10，候选包的原题与新题各通过一次。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+
+## 12 月 26 日 · 59a94d2 解包程序实测
+
+**交付的程序两题均通过。** [冻结计划与八份结果](../../testing/orchestral-coding-eval/reports/2026-12-26-contract-package.json)直接核对前后两份 Apple Silicon 包的程序摘要。原题沿用漏算零值的时长解析，另一题首次使用，`README.md` 只写测试方法，`API.md` 定义缺测和中位数规则。仅作代表题复测，每个客户端每题一次。两题并行，题内依表中顺序串行，GPT-6 Luna medium，每次新会话限 90 秒、12 笔请求，每笔最多输出 2,048 token。使用同一评测配置，未设置额外系统提示或显式资料。
+
+| 任务 | 客户端 | 公开入口通过组合 | 新增测试可检出两处独立错误 | 交付秒数 | 请求 | 未缓存输入 | 估算美元 |
+|---|---|---:|---|---:|---:|---:|---:|
+| 时长 | Pi 1.11.0 | 14,210/20,440 | 否 | 19.292 | 6 | 3,987 | 0.001057 |
+| 时长 | **Orch 59a94d2** | **20,440/20,440** | 是 | 27.319 | 6 | 4,868 | 0.001783 |
+| 时长 | OpenCode 1.19.6 | 14,210/20,440 | 否 | 35.080 | 9 | 7,124 | 0.002405 |
+| 时长 | Orch 814d35d | 14,210/20,440 | 否 | 19.125 | 5 | 3,565 | 0.000961 |
+| 传感器 | Orch 814d35d | 9,331/9,331 | 是 | 26.744 | 8 | 4,031 | 0.001304 |
+| 传感器 | OpenCode 1.19.6 | 5,081/9,331 | 否 | 33.038 | 9 | 6,906 | 0.002277 |
+| 传感器 | **Orch 59a94d2** | **9,331/9,331** | 是 | 19.624 | 6 | 4,007 | 0.001154 |
+| 传感器 | Pi 1.11.0 | 9,331/9,331 | 是 | 22.196 | 7 | 2,647 | 0.001013 |
+
+**同一条命令，八次均报告测试通过，独立复核只有四次完整交付。** 时长题上，旧包与两家对手修好了区间合并，仍在入口丢弃起点为零的事件。三者的工具回执均未观察到完整约定。新包第二笔请求已有约定原文，新增用例同时覆盖嵌套和零值。传感器题的输入包含整数和缺测值，要求偶数个读数时取中间两个值中的较小者。OpenCode 使用平均值，新增测试也期待平均值，放到正确实现上失败。新包第二笔、旧包和 Pi 第三笔请求都能看到完整约定。观察到内容不代表模型必然使用了它。
+
+**配对限制。** 时长题新包相对 Pi 多 8.027 秒，其中 7.668 秒来自六笔请求的累计差，含网络和上游处理，另 0.359 秒在请求外。新包一次补丁请求花费 9.527 秒。两边结果不同，不计入共同成功时延。传感器题是与 Pi 唯一的共同成功样本，新包快 2.572 秒，未缓存输入多 51.4%，估算费用高 13.9%，高于次要目标。与 OpenCode 没有共同成功样本。保留本次正确性修复。样本不足以推断整体收益、稳定性或排名。
+
+[请求账本](../../testing/orchestral-coding-eval/reports/2026-12-26-contract-package-ledger.jsonl)计 56 笔，估算 0.011954005 美元，未替换任何尝试。原始事件两次复核一致。以下命令先按计价快照核对用量、请求身份和时长，再在 Apple Silicon macOS 的隔离进程中复判[全部八份合成任务提交](../../testing/orchestral-coding-eval/reports/2026-12-26-contract-package-edits.json)。后者需要 Homebrew Python 3 及评测依赖，不需密钥。公开补丁可重算行为、原测试、新增测试和故障注入。模型读到了什么、交付和实际执行时序依赖本地事件。
+
+```sh
+python3 -B testing/orchestral-coding-eval/agents/contract_ledger.py --package
+python3 -B testing/orchestral-coding-eval/agents/contract_package_replay.py
+```
 
 ## 12 月 26 日 · 59a94d2 本地交付
 
