@@ -1,0 +1,40 @@
+{
+  "scope": "Diagnostics on complete A tasks before interruption. Input through first dedicated edit proposal inclusive. Actions and outputs exclude that proposal. A turn without one counts in full. No inference about effects, savings or command success.",
+  "overlap": "Non-error inline reads, shell stdout (Pi combined output) and search previews, context or numbered lines. Strip simple line labels and outer whitespace. Count UTF-8 bytes on lines >=22 characters repeated from a different first source within the turn. Includes coincidental matches and misses partial excerpts.",
+  "charges": "07616468e2f4b75ea9b8dc629b9c06b44d8927070ad63d001501900846ff10ba",
+  "driver": "f6c1e1e3905875b6d6b307e5eb5e6b4752b14e3802e7484a8844a349e4b4c7ff",
+  "arms": {
+    "orch": {
+      "turns": 45,
+      "uncached": 148989,
+      "initial_uncached": 4377,
+      "proposals": 204,
+      "requests": 117,
+      "output": 21993,
+      "reasoning": 11667,
+      "contains_cargo_test": 17,
+      "selected_bytes": 282095,
+      "input_growth": 144261,
+      "cache_shortfall": 351,
+      "cache_surplus": 0,
+      "reached_edit": 45,
+      "cross_tool_bytes": 22014
+    },
+    "pi": {
+      "turns": 45,
+      "uncached": 93126,
+      "initial_uncached": 3557,
+      "proposals": 131,
+      "requests": 100,
+      "output": 10846,
+      "reasoning": 5043,
+      "contains_cargo_test": 1,
+      "selected_bytes": 210429,
+      "input_growth": 89269,
+      "cache_shortfall": 300,
+      "cache_surplus": 0,
+      "reached_edit": 45,
+      "cross_tool_bytes": 27341
+    }
+  }
+}
