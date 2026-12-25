@@ -12,7 +12,7 @@ pub(super) fn contract(kind: &str) -> Value {
         "exec" => 11,
         "text-search" => 10,
         "file-read" => 4,
-        "mutation" | "patch-with-parents" => 2,
+        "file-search" | "mutation" | "patch-with-parents" => 2,
         _ => 1,
     };
     json!({ "contract": format!("orchestral.builtin-{kind}-model-output/v{version}") })

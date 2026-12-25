@@ -1,6 +1,51 @@
 use super::*;
 
 #[test]
+fn directory_search_results_scope_a_follow_up_text_search() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("directory-handoff");
+    workspace.disable_exec();
+    fs::create_dir_all(workspace.path("nested/logs")).unwrap();
+    fs::write(workspace.path("logs"), "value=outside\n").unwrap();
+    fs::write(workspace.path("nested/logs/info"), "value=inside\n").unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            openai_tool_response(
+                "find",
+                "file_search",
+                json!({"pattern":"logs","include_directories":true}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let paths = &results[0]["result"]["matches"];
+            assert_eq!(paths, &json!(["logs", "nested/logs/"]));
+            openai_tool_response(
+                "inspect",
+                "text_search",
+                json!({"pattern":"value=", "path":paths[1]}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let hits = results.last().unwrap()["result"]["matches"].to_string();
+            assert!(
+                hits.contains("value=inside") && !hits.contains("value=outside"),
+                "{hits}"
+            );
+            openai_text_response("Done")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "directory-search", "Inspect", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 3);
+}
+
+#[test]
 fn large_search_archives_keep_file_locations_and_full_results() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("large-search");

@@ -223,7 +223,7 @@ pub fn guarded_file_search_descriptor(restriction: ToolRestriction) -> ToolDescr
                     },
                     "include_directories": {
                         "type": "boolean",
-                        "description": "Include matching directories (default false)."
+                        "description": "Include directories with a trailing / (default false)."
                     },
                     "limit": {
                         "type": "integer",
@@ -237,7 +237,7 @@ pub fn guarded_file_search_descriptor(restriction: ToolRestriction) -> ToolDescr
         },
         output_schema: search_output_schema(json!({
             "type": "array",
-            "items": { "type": "string" }
+            "items": { "type": "string", "description": "Workspace-relative path. Directory results end in /." }
         })),
         effect_scopes: BTreeSet::from([EffectScope::FilesystemRead]),
         restriction,
@@ -633,7 +633,13 @@ fn scan_file_paths(
         let display = workspace.display_path(entry.path());
         let basename = entry.file_name().to_string_lossy();
         if matcher.is_match(&display) || matcher.is_match(basename.as_ref()) {
-            page.matches.push(display);
+            // Match the original path. Mark directories before page selection
+            // so the separator counts against the same output byte budget.
+            let mut hit = display;
+            if is_dir {
+                hit.push('/');
+            }
+            page.matches.push(hit);
             if page.matches.len() == limit + 1 {
                 page.reasons.insert("result_limit");
                 if limit == 1 {

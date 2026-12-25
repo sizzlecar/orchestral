@@ -189,7 +189,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("file-search")["contract"],
-        "orchestral.builtin-file-search-model-output/v1"
+        "orchestral.builtin-file-search-model-output/v2"
     );
 }
 
