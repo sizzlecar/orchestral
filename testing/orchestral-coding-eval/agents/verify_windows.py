@@ -17,6 +17,7 @@ from verify_supplement import OLD, REPORTS, read, review
 
 PRIOR = REPORTS / "2026-12-25-verify-repair-interruption.json"
 EXTRA = REPORTS / "2026-12-25-verify-repair-supplement.json"
+GROUPS = REPORTS / "2026-12-25-verify-repair-groups.json"
 CATALOG = REPORTS.parent / "development/verify-repair.json"
 
 
@@ -76,7 +77,21 @@ def reproduced(actions, calls, checks):
     return bool(targets) and targets <= seen
 
 
-def measure(prior, meter, extra=None):
+def assign_groups(sources, groups):
+    redo = list(map(tuple, groups["order"]))
+    pairs = {k[:2] for k in redo}
+    if (
+        len(pairs) != 2
+        or redo != [k for k in sources if k[:2] in pairs]
+        or any(sources[k] != "supplement" for k in redo)
+    ):
+        raise ValueError("incomplete or overlapping groups")
+    return {k: "groups" if k in redo else v for k, v in sources.items()}
+
+
+def measure(prior, meter, extra=None, final=None):
+    from verify_groups import incident
+
     plan = read(OLD)
     record = review(prior, meter / "ledger.jsonl")
     supplement = read(EXTRA)
@@ -95,26 +110,34 @@ def measure(prior, meter, extra=None):
     )
     roots = {"original": prior}
     reports = {"original": control}
+    groups = read(GROUPS)
     if extra is not None:
+        if any(groups[k] != v for k, v in incident(extra).items()):
+            raise ValueError("inconsistent interrupted window")
+        sources = assign_groups(sources, groups)
+        roots["supplement"] = extra
+        reports["supplement"] = validated_reports(
+            extra / "jobs", {**plan, **supplement}, tasks, 5
+        )
+    if final is not None:
         if (
-            read(extra / "plan.json") != supplement
-            or read(extra / "exit.json") != {"runner_exit": 0}
-            or (extra / "jobs/stopped.json").exists()
+            extra is None
+            or read(final / "plan.json") != groups
+            or read(final / "exit.json") != {"runner_exit": 0}
+            or (final / "jobs/stopped.json").exists()
             or any(
-                sha(extra / "meter" / (k + ".json")) != digest
-                for k, digest in supplement["settings"].items()
+                sha(final / "meter" / (k + ".json")) != v
+                for k, v in groups["settings"].items()
             )
         ):
-            raise ValueError("incomplete or changed supplement")
-        local = validated_reports(extra / "jobs", {**plan, **supplement}, tasks, 5)
-        check_inventory(
-            extra / "jobs",
-            local,
-            [e for e in sources if sources[e] == "supplement"],
-            tasks,
+            raise ValueError("incomplete or changed replacement")
+        roots["groups"] = final
+        reports["groups"] = validated_reports(
+            final / "jobs", {**plan, **groups}, tasks, 5
         )
-        roots["supplement"] = extra
-        reports["supplement"] = local
+        check_inventory(
+            final / "jobs", reports["groups"], list(map(tuple, groups["order"])), tasks
+        )
     totals = {a: Counter() for a in plan["clients"]}
     streams = {key: [[] for _ in plan["tasks"]] for key in roots}
     observations = []
@@ -126,6 +149,23 @@ def measure(prior, meter, extra=None):
     if interrupted["issues"] != ["missing request identity"]:
         raise ValueError("unexpected interruption issues")
     versions.update(interrupted["versions"])
+    if extra is not None:
+        for entry in groups["recorded"]:
+            if entry not in groups["order"]:
+                continue
+            d = attempt_dir(extra, plan, entry)
+            billed = tally(d / "meter", 1, plan["model"], identities)
+            allowed = ["missing request identity"] if entry in groups["failed"] else []
+            if not billed["versions"] and allowed:
+                allowed.insert(0, "ambiguous model or pricing")
+            if billed["issues"] != allowed:
+                raise ValueError("unexpected discarded calls")
+            if not allowed:
+                t, n, a = entry
+                inspect.inspect(
+                    extra / "jobs", entry, reports["supplement"][a][t, n], []
+                )
+            versions.update(billed["versions"])
     for key, phase in sources.items():
         if phase not in roots:
             continue
@@ -172,30 +212,31 @@ def measure(prior, meter, extra=None):
     if len(versions) != 1:
         raise ValueError("model version drift")
     amount = None
-    if extra is not None:
+    if final is not None:
         amount = reconcile_workers(
-            extra / "meter/ledger.jsonl", streams["supplement"], supplement["usd_cap"]
+            final / "meter/ledger.jsonl", streams["groups"], groups["usd_cap"]
         )
         if (
-            sum(map(len, streams["supplement"])) > supplement["max_requests"]
+            sum(map(len, streams["groups"])) > groups["max_requests"]
             or abs(
                 amount
                 - sum(
-                    r["usage"]["usd"]
-                    for r in observations
-                    if r["window"] == "supplement"
+                    r["usage"]["usd"] for r in observations if r["window"] == "groups"
                 )
             )
             > 1e-9
         ):
-            raise ValueError("supplement charges differ")
+            raise ValueError("groups charges differ")
     return {
         "scope": "Diagnostic only. Eligible requires delivery, scope and verified repair. Direct requires a successful named test after the last dedicated edit. Red before is a post hoc diagnostic for a named failure before the first dedicated edit proposal. No release, claims or timing credit.",
         "driver": sha(Path(__file__)),
         "previous": sha(PRIOR),
         "registration": sha(EXTRA),
         "supplement_ledger": sha(extra / "meter/ledger.jsonl") if extra else None,
-        "supplement_usd": amount,
+        "supplement_usd": groups["settled_usd"] if extra else None,
+        "groups_plan": sha(GROUPS),
+        "groups_ledger": sha(final / "meter/ledger.jsonl") if final else None,
+        "groups_usd": amount,
         "total_usd": None,
         "planned": len(sources),
         "observed": len(observations),
@@ -211,7 +252,8 @@ if __name__ == "__main__":
     for key in ("prior", "meter", "output"):
         cli.add_argument(key, type=Path)
     cli.add_argument("--extra", type=Path)
+    cli.add_argument("--final", type=Path)
     args = cli.parse_args()
     if args.output.exists():
         cli.error("use a new output path")
-    save(args.output, measure(args.prior, args.meter, args.extra))
+    save(args.output, measure(args.prior, args.meter, args.extra, args.final))

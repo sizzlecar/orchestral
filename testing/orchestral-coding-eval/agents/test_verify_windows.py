@@ -4,7 +4,16 @@ from collections import Counter
 
 from action_trace import Action
 from test_verification_rounds import command, step
-from verify_windows import EXTRA, OLD, PRIOR, read, reproduced, windows
+from verify_windows import (
+    EXTRA,
+    GROUPS,
+    OLD,
+    PRIOR,
+    assign_groups,
+    read,
+    reproduced,
+    windows,
+)
 
 
 class WindowTest(unittest.TestCase):
@@ -21,6 +30,18 @@ class WindowTest(unittest.TestCase):
             if list(e[:2]) == self.receipt["interrupted"][:2]:
                 self.assertEqual(result[e], "supplement")
         self.assertEqual(result[self.plan["tasks"][3], 3, "pi"], "original")
+
+    def test_whole_new_groups_only_and_no_earlier_replacement(self):
+        base = windows(self.plan, self.receipt, self.supplement)
+        repl = read(GROUPS)
+        updated = assign_groups(base, repl)
+        self.assertEqual(
+            Counter(updated.values()), {"original": 33, "supplement": 39, "groups": 8}
+        )
+        self.assertEqual(updated[tuple(self.receipt["interrupted"])], "supplement")
+        for order in (repl["order"][1:], repl["order"][::-1], self.plan["order"][:8]):
+            with self.assertRaises(ValueError):
+                assign_groups(base, {"order": order})
 
     def test_disallow_cherry_picking_and_reordering_in_both_windows(self):
         for edit in ("drop", "repeat", "reverse", "wrong replacement", "partial"):

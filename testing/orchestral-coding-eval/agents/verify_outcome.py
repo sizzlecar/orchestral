@@ -9,7 +9,16 @@ from pathlib import Path
 from a_replacement import attempt_dir
 from exercises import save, sha
 from score import quantile
-from verify_windows import EXTRA, OLD, PRIOR, measure, read, windows
+from verify_windows import (
+    EXTRA,
+    GROUPS,
+    OLD,
+    PRIOR,
+    assign_groups,
+    measure,
+    read,
+    windows,
+)
 
 
 def differences(tasks, counts, client, bootstrap):
@@ -67,13 +76,14 @@ def usage(rows):
     }
 
 
-def publish(prior, meter, extra, audit):
+def publish(prior, meter, extra, final, audit):
     plan, incident = read(OLD), read(PRIOR)
-    data = measure(prior, meter, extra)
+    data = measure(prior, meter, extra, final)
     if json.loads(json.dumps(data)) != read(audit):
         raise ValueError("audit mismatch")
-    phases = {"original": prior, "supplement": extra}
-    keys = windows(plan, incident, read(EXTRA))
+    phases = {"original": prior, "supplement": extra, "groups": final}
+    groups = read(GROUPS)
+    keys = assign_groups(windows(plan, incident, read(EXTRA)), groups)
     tasks = plan["tasks"]
     clients = list(plan["clients"])
     rows = {}
@@ -92,10 +102,12 @@ def publish(prior, meter, extra, audit):
         counts[t][a].update({f: r[f] for f in fields})
     if set(rows) != {(t, n, a) for t in tasks for n in range(1, 6) for a in clients}:
         raise ValueError("incomplete rotation")
-    settled = incident["settled_estimated_usd"] + data["supplement_usd"]
+    settled = (
+        incident["settled_estimated_usd"] + data["supplement_usd"] + data["groups_usd"]
+    )
     peers = [c for c in clients if c != "orch"]
     return {
-        "scope": "Development only. Mechanical checks before review. No release credit or pooled timing. Estimated usage includes failures. The interrupted attempt is only included in accounting.",
+        "scope": "Development only. Mechanical checks before review. No release credit or pooled timing. Estimated usage includes failures. Discarded attempts are only included in accounting.",
         "source": sha(Path(__file__)),
         "audit": sha(audit),
         **{
@@ -105,6 +117,8 @@ def publish(prior, meter, extra, audit):
                 "previous",
                 "registration",
                 "supplement_ledger",
+                "groups_plan",
+                "groups_ledger",
                 "planned",
                 "observed",
                 "versions",
@@ -114,19 +128,24 @@ def publish(prior, meter, extra, audit):
         "accounting": {
             "original_requests": incident["requests_recorded"],
             "unsettled_requests": incident["requests_recorded"]
-            - incident["settled_requests"],
-            "supplement_requests": sum(
+            - incident["settled_requests"]
+            + groups["unsettled"],
+            "supplement_requests": groups["requests"],
+            "groups_requests": sum(
                 r["usage"]["observed"]["requests"]
                 for r in rows.values()
-                if r["window"] == "supplement"
+                if r["window"] == "groups"
             ),
             "original_settled_usd": round(incident["settled_estimated_usd"], 10),
             "supplement_settled_usd": round(data["supplement_usd"], 10),
+            "groups_settled_usd": round(data["groups_usd"], 10),
             "settled_usd": round(settled, 10),
-            "interrupted_settled_usd": round(
+            "discarded_settled_usd": round(
                 settled - sum(r["usage"]["usd"] for r in rows.values()), 10
             ),
-            "reserved_unsettled_usd": incident["reserved_unsettled_usd"],
+            "reserved_unsettled_usd": round(
+                incident["reserved_unsettled_usd"] + groups["held_usd"], 10
+            ),
             "total_usd": data["total_usd"],
         },
         "usage": {a: usage([r for k, r in rows.items() if k[2] == a]) for a in clients},
@@ -147,9 +166,11 @@ def publish(prior, meter, extra, audit):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    for key in ("prior", "meter", "extra", "audit", "output"):
+    for key in ("prior", "meter", "extra", "final", "audit", "output"):
         cli.add_argument(key, type=Path)
     args = cli.parse_args()
     if args.output.exists():
         cli.error("use a new output path")
-    save(args.output, publish(args.prior, args.meter, args.extra, args.audit))
+    save(
+        args.output, publish(args.prior, args.meter, args.extra, args.final, args.audit)
+    )
