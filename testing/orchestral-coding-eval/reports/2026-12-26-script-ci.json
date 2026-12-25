@@ -1,0 +1,542 @@
+{
+  "scope": "Single CI observation of frozen C checks and runtime_temp coverage, no five-repeat credit. Related local scripts verify the same packaged revision separately.",
+  "revision": "e8ead27af7b5c3930c186a7a712a8ade0f968639",
+  "run": 51861506868,
+  "jobs": [
+    {
+      "completed_at": "2026-12-25T23:16:03Z",
+      "conclusion": "success",
+      "head_sha": "e8ead27af7b5c3930c186a7a712a8ade0f968639",
+      "id": 160337453619,
+      "name": "Rust (macos-15)",
+      "started_at": "2026-12-25T23:09:15Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T23:04:32Z",
+      "conclusion": "success",
+      "head_sha": "e8ead27af7b5c3930c186a7a712a8ade0f968639",
+      "id": 160337453761,
+      "name": "harbor-adapter-checks",
+      "started_at": "2026-12-25T23:04:18Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T23:12:34Z",
+      "conclusion": "success",
+      "head_sha": "e8ead27af7b5c3930c186a7a712a8ade0f968639",
+      "id": 160337453901,
+      "name": "Rust (ubuntu-22.04)",
+      "started_at": "2026-12-25T23:04:19Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T23:09:37Z",
+      "conclusion": "success",
+      "head_sha": "e8ead27af7b5c3930c186a7a712a8ade0f968639",
+      "id": 160337453984,
+      "name": "web-checks",
+      "started_at": "2026-12-25T23:04:15Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T23:16:06Z",
+      "conclusion": "success",
+      "head_sha": "e8ead27af7b5c3930c186a7a712a8ade0f968639",
+      "id": 160337454124,
+      "name": "Rust (windows-2022)",
+      "started_at": "2026-12-25T23:04:15Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T23:12:29Z",
+      "conclusion": "success",
+      "head_sha": "e8ead27af7b5c3930c186a7a712a8ade0f968639",
+      "id": 160339432384,
+      "name": "Verify crates.io packages",
+      "started_at": "2026-12-25T23:09:44Z",
+      "status": "completed"
+    }
+  ],
+  "observed": {
+    "Rust (macos-15)": {
+      "log": "0a96dbf00d3f3ab27b813c324dd56e7af2acc14b8125ef79eb20b96a9da67bdd",
+      "counts": {
+        "ignored": 5,
+        "ok": 24
+      },
+      "all_checks_observed_ok": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12"
+      ],
+      "rows": {
+        "context_output::long_command_completes_on_one_default_poll_without_restarting": {
+          "case": "C03",
+          "line": 929,
+          "status": "ignored"
+        },
+        "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input": {
+          "case": "C02",
+          "line": 933,
+          "status": "ok"
+        },
+        "context_output::search_without_explicit_paths_reads_the_workspace_without_polling": {
+          "case": "C01",
+          "line": 934,
+          "status": "ignored"
+        },
+        "context_output::tui_steer_yields_the_running_command_without_restarting_it": {
+          "case": "C11",
+          "line": 938,
+          "status": "ok"
+        },
+        "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work": {
+          "case": "C10",
+          "line": 947,
+          "status": "ok"
+        },
+        "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit": {
+          "case": "C04",
+          "line": 1007,
+          "status": "ok"
+        },
+        "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission": {
+          "case": "C04",
+          "line": 1017,
+          "status": "ok"
+        },
+        "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart": {
+          "case": "C12",
+          "line": 1048,
+          "status": "ok"
+        },
+        "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings": {
+          "case": "C05",
+          "line": 1049,
+          "status": "ok"
+        },
+        "verification::verification_failure_overrides_claim_but_preserves_partial_delivery": {
+          "case": "C09",
+          "line": 1081,
+          "status": "ok"
+        },
+        "verification::verification_requires_an_exact_command_in_the_workspace_after_changes": {
+          "case": "C08",
+          "line": 1085,
+          "status": "ok"
+        },
+        "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks": {
+          "case": "C07",
+          "line": 1130,
+          "status": "ok"
+        },
+        "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches": {
+          "case": "C06",
+          "line": 1458,
+          "status": "ok"
+        },
+        "tools::builtin::guarded_exec::tests::sandbox_cache_default_respects_host_execution_and_explicit_configuration": {
+          "case": "python_cache",
+          "line": 1647,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture": {
+          "case": "C07",
+          "line": 1714,
+          "status": "ok"
+        },
+        "output_wait_returns_a_prompt_and_input_continues_the_same_process": {
+          "case": "C02",
+          "line": 1849,
+          "status": "ok"
+        },
+        "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch": {
+          "case": "C11",
+          "line": 1898,
+          "status": "ok"
+        },
+        "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof": {
+          "case": "C11",
+          "line": 1901,
+          "status": "ok"
+        },
+        "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay": {
+          "case": "C11",
+          "line": 1979,
+          "status": "ok"
+        },
+        "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart": {
+          "case": "C10",
+          "line": 2007,
+          "status": "ok"
+        },
+        "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access": {
+          "case": "C10",
+          "line": 2008,
+          "status": "ok"
+        },
+        "python_build_script_rechecks_generated_code_in_one_command": {
+          "case": "python_cache",
+          "line": 2076,
+          "status": "ignored"
+        },
+        "python_verification_rereads_equal_size_edits_with_the_same_mtime": {
+          "case": "python_cache",
+          "line": 2077,
+          "status": "ignored"
+        },
+        "real_python_imports_and_explicit_compilation_keep_the_workspace_clean": {
+          "case": "python_cache",
+          "line": 2078,
+          "status": "ignored"
+        },
+        "sandboxed_python_cache_is_command_scoped_and_cleaned_up_with_the_run": {
+          "case": "python_cache",
+          "line": 2079,
+          "status": "ok"
+        },
+        "temporary_storage_requires_an_explicit_host_grant_before_dispatch": {
+          "case": "python_cache",
+          "line": 2080,
+          "status": "ok"
+        },
+        "cancellation_reaps_a_running_command_and_releases_its_temporary_files": {
+          "case": "python_cache",
+          "line": 2081,
+          "status": "ok"
+        },
+        "temporary_files_are_outside_the_project_shared_within_a_run_and_isolated_between_runs": {
+          "case": "python_cache",
+          "line": 2082,
+          "status": "ok"
+        },
+        "closing_a_run_reaps_pipe_and_pty_sessions": {
+          "case": "C02",
+          "line": 2157,
+          "status": "ok"
+        }
+      }
+    },
+    "Rust (ubuntu-22.04)": {
+      "log": "0fa455c3d555123e628758f1b35d9e37d90d854447986869395980ef1080074d",
+      "counts": {
+        "ignored": 5,
+        "ok": 24
+      },
+      "all_checks_observed_ok": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12"
+      ],
+      "rows": {
+        "context_output::long_command_completes_on_one_default_poll_without_restarting": {
+          "case": "C03",
+          "line": 1016,
+          "status": "ignored"
+        },
+        "context_output::search_without_explicit_paths_reads_the_workspace_without_polling": {
+          "case": "C01",
+          "line": 1021,
+          "status": "ignored"
+        },
+        "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input": {
+          "case": "C02",
+          "line": 1022,
+          "status": "ok"
+        },
+        "context_output::tui_steer_yields_the_running_command_without_restarting_it": {
+          "case": "C11",
+          "line": 1026,
+          "status": "ok"
+        },
+        "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work": {
+          "case": "C10",
+          "line": 1035,
+          "status": "ok"
+        },
+        "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit": {
+          "case": "C04",
+          "line": 1094,
+          "status": "ok"
+        },
+        "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission": {
+          "case": "C04",
+          "line": 1104,
+          "status": "ok"
+        },
+        "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart": {
+          "case": "C12",
+          "line": 1135,
+          "status": "ok"
+        },
+        "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings": {
+          "case": "C05",
+          "line": 1136,
+          "status": "ok"
+        },
+        "verification::verification_failure_overrides_claim_but_preserves_partial_delivery": {
+          "case": "C09",
+          "line": 1168,
+          "status": "ok"
+        },
+        "verification::verification_requires_an_exact_command_in_the_workspace_after_changes": {
+          "case": "C08",
+          "line": 1172,
+          "status": "ok"
+        },
+        "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks": {
+          "case": "C07",
+          "line": 1216,
+          "status": "ok"
+        },
+        "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches": {
+          "case": "C06",
+          "line": 1545,
+          "status": "ok"
+        },
+        "tools::builtin::guarded_exec::tests::sandbox_cache_default_respects_host_execution_and_explicit_configuration": {
+          "case": "python_cache",
+          "line": 1732,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture": {
+          "case": "C07",
+          "line": 1799,
+          "status": "ok"
+        },
+        "output_wait_returns_a_prompt_and_input_continues_the_same_process": {
+          "case": "C02",
+          "line": 1926,
+          "status": "ok"
+        },
+        "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch": {
+          "case": "C11",
+          "line": 1973,
+          "status": "ok"
+        },
+        "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof": {
+          "case": "C11",
+          "line": 1977,
+          "status": "ok"
+        },
+        "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay": {
+          "case": "C11",
+          "line": 2056,
+          "status": "ok"
+        },
+        "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access": {
+          "case": "C10",
+          "line": 2081,
+          "status": "ok"
+        },
+        "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart": {
+          "case": "C10",
+          "line": 2082,
+          "status": "ok"
+        },
+        "python_build_script_rechecks_generated_code_in_one_command": {
+          "case": "python_cache",
+          "line": 2150,
+          "status": "ignored"
+        },
+        "python_verification_rereads_equal_size_edits_with_the_same_mtime": {
+          "case": "python_cache",
+          "line": 2151,
+          "status": "ignored"
+        },
+        "real_python_imports_and_explicit_compilation_keep_the_workspace_clean": {
+          "case": "python_cache",
+          "line": 2152,
+          "status": "ignored"
+        },
+        "temporary_storage_requires_an_explicit_host_grant_before_dispatch": {
+          "case": "python_cache",
+          "line": 2153,
+          "status": "ok"
+        },
+        "sandboxed_python_cache_is_command_scoped_and_cleaned_up_with_the_run": {
+          "case": "python_cache",
+          "line": 2154,
+          "status": "ok"
+        },
+        "temporary_files_are_outside_the_project_shared_within_a_run_and_isolated_between_runs": {
+          "case": "python_cache",
+          "line": 2155,
+          "status": "ok"
+        },
+        "cancellation_reaps_a_running_command_and_releases_its_temporary_files": {
+          "case": "python_cache",
+          "line": 2156,
+          "status": "ok"
+        },
+        "closing_a_run_reaps_pipe_and_pty_sessions": {
+          "case": "C02",
+          "line": 2225,
+          "status": "ok"
+        }
+      }
+    },
+    "Rust (windows-2022)": {
+      "log": "b01b295de5e9fa9658b7cdbb02499bb6ab8a25504c4e577b7a024fe9a9b81ab6",
+      "counts": {
+        "ok": 13,
+        "not_observed": 16
+      },
+      "all_checks_observed_ok": [
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C10"
+      ],
+      "rows": {
+        "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work": {
+          "case": "C10",
+          "line": 940,
+          "status": "ok"
+        },
+        "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit": {
+          "case": "C04",
+          "line": 990,
+          "status": "ok"
+        },
+        "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission": {
+          "case": "C04",
+          "line": 1000,
+          "status": "ok"
+        },
+        "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings": {
+          "case": "C05",
+          "line": 1022,
+          "status": "ok"
+        },
+        "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks": {
+          "case": "C07",
+          "line": 1081,
+          "status": "ok"
+        },
+        "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches": {
+          "case": "C06",
+          "line": 1402,
+          "status": "ok"
+        },
+        "tools::builtin::guarded_exec::tests::sandbox_cache_default_respects_host_execution_and_explicit_configuration": {
+          "case": "python_cache",
+          "line": 1582,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture": {
+          "case": "C07",
+          "line": 1647,
+          "status": "ok"
+        },
+        "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch": {
+          "case": "C11",
+          "line": 1801,
+          "status": "ok"
+        },
+        "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof": {
+          "case": "C11",
+          "line": 1806,
+          "status": "ok"
+        },
+        "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay": {
+          "case": "C11",
+          "line": 1884,
+          "status": "ok"
+        },
+        "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access": {
+          "case": "C10",
+          "line": 1910,
+          "status": "ok"
+        },
+        "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart": {
+          "case": "C10",
+          "line": 1911,
+          "status": "ok"
+        },
+        "temporary_storage_requires_an_explicit_host_grant_before_dispatch": {
+          "case": "python_cache",
+          "status": "not_observed"
+        },
+        "cancellation_reaps_a_running_command_and_releases_its_temporary_files": {
+          "case": "python_cache",
+          "status": "not_observed"
+        },
+        "sandboxed_python_cache_is_command_scoped_and_cleaned_up_with_the_run": {
+          "case": "python_cache",
+          "status": "not_observed"
+        },
+        "temporary_files_are_outside_the_project_shared_within_a_run_and_isolated_between_runs": {
+          "case": "python_cache",
+          "status": "not_observed"
+        },
+        "python_build_script_rechecks_generated_code_in_one_command": {
+          "case": "python_cache",
+          "status": "not_observed"
+        },
+        "real_python_imports_and_explicit_compilation_keep_the_workspace_clean": {
+          "case": "python_cache",
+          "status": "not_observed"
+        },
+        "python_verification_rereads_equal_size_edits_with_the_same_mtime": {
+          "case": "python_cache",
+          "status": "not_observed"
+        },
+        "context_output::search_without_explicit_paths_reads_the_workspace_without_polling": {
+          "case": "C01",
+          "status": "not_observed"
+        },
+        "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input": {
+          "case": "C02",
+          "status": "not_observed"
+        },
+        "output_wait_returns_a_prompt_and_input_continues_the_same_process": {
+          "case": "C02",
+          "status": "not_observed"
+        },
+        "closing_a_run_reaps_pipe_and_pty_sessions": {
+          "case": "C02",
+          "status": "not_observed"
+        },
+        "context_output::long_command_completes_on_one_default_poll_without_restarting": {
+          "case": "C03",
+          "status": "not_observed"
+        },
+        "verification::verification_requires_an_exact_command_in_the_workspace_after_changes": {
+          "case": "C08",
+          "status": "not_observed"
+        },
+        "verification::verification_failure_overrides_claim_but_preserves_partial_delivery": {
+          "case": "C09",
+          "status": "not_observed"
+        },
+        "context_output::tui_steer_yields_the_running_command_without_restarting_it": {
+          "case": "C11",
+          "status": "not_observed"
+        },
+        "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart": {
+          "case": "C12",
+          "status": "not_observed"
+        }
+      }
+    }
+  },
+  "verification": "002231a55263853e8b8a9a7c4fc363593cfde32532ac3c625c755640e29feb17",
+  "driver": "c9c0b46a72a94113ee8832b2527be1b0c03452c9079a5fb29b661ddf2bbcc055"
+}

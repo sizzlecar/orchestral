@@ -1,0 +1,278 @@
+{
+  "cli": {
+    "evidence": {
+      "C01-1.log": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.36s\n\n",
+      "C01-2.log": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.32s\n\n",
+      "C01-3.log": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.31s\n\n",
+      "C01-4.log": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.33s\n\n",
+      "C01-5.log": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.32s\n\n",
+      "C03-1.log": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 35.61s\n\n",
+      "C03-2.log": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 35.60s\n\n",
+      "C03-3.log": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 35.61s\n\n",
+      "C03-4.log": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 35.60s\n\n",
+      "C03-5.log": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 35.62s\n\n",
+      "C08-1.log": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.06s\n\n",
+      "C08-2.log": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.07s\n\n",
+      "C08-3.log": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.01s\n\n",
+      "C08-4.log": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.02s\n\n",
+      "C08-5.log": "\nrunning 1 test\ntest verification::verification_requires_an_exact_command_in_the_workspace_after_changes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 1.05s\n\n",
+      "C09-1.log": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.29s\n\n",
+      "C09-2.log": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.30s\n\n",
+      "C09-3.log": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.30s\n\n",
+      "C09-4.log": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.34s\n\n",
+      "C09-5.log": "\nrunning 1 test\ntest verification::verification_failure_overrides_claim_but_preserves_partial_delivery ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.31s\n\n"
+    },
+    "scope": "C01, C03, C08 and C09 only. Fixed local responses, one CLI workspace per Rust process. No peer or task credit.",
+    "source": "e8ead27af7b5c3930c186a7a712a8ade0f968639",
+    "source_archive": "520fb7c2b169b25eccff7e51b2ff8c68b84005eaea4365684061078714eeb184",
+    "package": "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d",
+    "harness": "a964066a9a245afae54622f0ba56cd29f1fc6abf592c4feaa7a9c7affd406e41",
+    "replay": "a06204d57b241026b812f3e928009638ef9ccf56bcdccbd9fdf48e965016131f",
+    "driver": "cda6130b28857d3a94bef2fcdd35eba9d1a66eff7ad9f81a0cbbcd1b9bfaff19",
+    "rg": "6f6e5367d4a60ebe5fc2fb81d7b2bfdd7ade3e2dc14b89ba294c5931df7bc28c",
+    "rows": [
+      {
+        "case": "C01",
+        "repetition": 1,
+        "verified": true,
+        "log": "d8441292ebf31998971188822f8cc4b763e1d77719bcdf4ebeb932a816e4665d",
+        "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+        "ok": true,
+        "ms": 368
+      },
+      {
+        "case": "C01",
+        "repetition": 2,
+        "verified": true,
+        "log": "4f29de7a599c4a93d41d10dd976fe9753ebad71bc12fc32f44d091f6553a3b1b",
+        "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+        "ok": true,
+        "ms": 331
+      },
+      {
+        "case": "C01",
+        "repetition": 3,
+        "verified": true,
+        "log": "792aefc2010621324499d7110ab9f2cc6fde0c70343f9393d5077edcf6245fb9",
+        "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+        "ok": true,
+        "ms": 321
+      },
+      {
+        "case": "C01",
+        "repetition": 4,
+        "verified": true,
+        "log": "7b80446034f9849fb05c8ccbb036d911f39ebfded610e9338f5b7b64d599c99c",
+        "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+        "ok": true,
+        "ms": 344
+      },
+      {
+        "case": "C01",
+        "repetition": 5,
+        "verified": true,
+        "log": "4f29de7a599c4a93d41d10dd976fe9753ebad71bc12fc32f44d091f6553a3b1b",
+        "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+        "ok": true,
+        "ms": 331
+      },
+      {
+        "case": "C03",
+        "repetition": 1,
+        "verified": true,
+        "log": "0b321a8396b73a4ddbbff68aae6bcf5697dc4f55a4cb2cb03c89db4c2b9c089c",
+        "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+        "ok": true,
+        "ms": 35619
+      },
+      {
+        "case": "C03",
+        "repetition": 2,
+        "verified": true,
+        "log": "8649604c55037eebc3b6142046237169c7805bbd72b3684ab435db25419ddcf5",
+        "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+        "ok": true,
+        "ms": 35610
+      },
+      {
+        "case": "C03",
+        "repetition": 3,
+        "verified": true,
+        "log": "0b321a8396b73a4ddbbff68aae6bcf5697dc4f55a4cb2cb03c89db4c2b9c089c",
+        "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+        "ok": true,
+        "ms": 35617
+      },
+      {
+        "case": "C03",
+        "repetition": 4,
+        "verified": true,
+        "log": "8649604c55037eebc3b6142046237169c7805bbd72b3684ab435db25419ddcf5",
+        "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+        "ok": true,
+        "ms": 35609
+      },
+      {
+        "case": "C03",
+        "repetition": 5,
+        "verified": true,
+        "log": "10360fe8f4beaf518c505bb97e44569163040315e6c004c3cd03a5c499aa015b",
+        "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+        "ok": true,
+        "ms": 35630
+      },
+      {
+        "case": "C08",
+        "repetition": 1,
+        "verified": true,
+        "log": "7e6d3b212969cdd61f7ac65bee2919b91fc57ab3ca149650c6bd6d4c8c7ebf60",
+        "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+        "ok": true,
+        "ms": 1071
+      },
+      {
+        "case": "C08",
+        "repetition": 2,
+        "verified": true,
+        "log": "93947e6e554b2c9939bb047e50c21fd550a390ea381c3feaf9c81b3e95bdcf80",
+        "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+        "ok": true,
+        "ms": 1082
+      },
+      {
+        "case": "C08",
+        "repetition": 3,
+        "verified": true,
+        "log": "cb8b95700e264c36cea60d92a82708226ae0789320187401ea6a88163e5d2975",
+        "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+        "ok": true,
+        "ms": 1022
+      },
+      {
+        "case": "C08",
+        "repetition": 4,
+        "verified": true,
+        "log": "ce69ff1ccf771f1b8c48f330f1b54930315e3e2a7036012db14ed58afa69d02c",
+        "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+        "ok": true,
+        "ms": 1033
+      },
+      {
+        "case": "C08",
+        "repetition": 5,
+        "verified": true,
+        "log": "a91205830ddb16e72cb2654208d10a114fe72f2ab7e77f3be8b92820b6314c34",
+        "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+        "ok": true,
+        "ms": 1066
+      },
+      {
+        "case": "C09",
+        "repetition": 1,
+        "verified": true,
+        "log": "168e203aca10bb32229c17983242ee4a95aba59250031268f9eaa07a1bb64cd2",
+        "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+        "ok": true,
+        "ms": 303
+      },
+      {
+        "case": "C09",
+        "repetition": 2,
+        "verified": true,
+        "log": "8bad539744455f4ec3d8a700a3c484c0c4800801bab454a3e69be7b61fdaba80",
+        "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+        "ok": true,
+        "ms": 313
+      },
+      {
+        "case": "C09",
+        "repetition": 3,
+        "verified": true,
+        "log": "8bad539744455f4ec3d8a700a3c484c0c4800801bab454a3e69be7b61fdaba80",
+        "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+        "ok": true,
+        "ms": 312
+      },
+      {
+        "case": "C09",
+        "repetition": 4,
+        "verified": true,
+        "log": "03105aeb90976ff49b29efb46d5c4f6bc9aa168f7c38a381bb80b759f033e09f",
+        "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+        "ok": true,
+        "ms": 346
+      },
+      {
+        "case": "C09",
+        "repetition": 5,
+        "verified": true,
+        "log": "db976b27d7fba2629c25d43c374f94ccf5644c77f9cf5ca5815408716162957f",
+        "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+        "ok": true,
+        "ms": 315
+      }
+    ]
+  },
+  "zero": {
+    "revision": "e8ead27af7b5c3930c186a7a712a8ade0f968639",
+    "binaries": {
+      "orchestral_runtime": "30dbd759890ad45a97e5d61c3b3b4dbe268dd5f4d214977dc6202f1dcc40b7e2",
+      "orchestral_coding_eval": "135e23ace94acab0ae0eed8696323c494c05221f8d9e158f7b7366090202af7e"
+    },
+    "scope": "C07 only, two frozen checks per repetition. Additional unit tests reported separately.",
+    "rows": [
+      {
+        "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "repetition": 1,
+        "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "repetition": 2,
+        "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "repetition": 3,
+        "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "repetition": 4,
+        "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+        "repetition": 5,
+        "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+        "repetition": 1,
+        "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+        "repetition": 2,
+        "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+        "repetition": 3,
+        "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+        "repetition": 4,
+        "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 0.00s\n\n"
+      },
+      {
+        "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+        "repetition": 5,
+        "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 0.00s\n\n"
+      }
+    ],
+    "extra": "\nrunning 4 tests\ntest tool_runtime::verification_capture::tests::never_infer_empty_tests_from_a_fragment_or_preview ... ok\ntest tool_runtime::verification_capture::tests::valid_suites_or_uncertain_evidence_rule_out_an_empty_report ... ok\ntest tool_runtime::verification_capture::tests::redirected_cargo_progress_is_not_a_test_result ... ok\ntest tool_runtime::verification_capture::tests::repeated_empty_reports_survive_all_poll_boundaries_and_redirection ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s\n\n"
+  },
+  "scope": "Five targeted scenarios only. C07 requires two named assertions per repetition. Other four cases use the extracted release executable in a disposable test harness."
+}
