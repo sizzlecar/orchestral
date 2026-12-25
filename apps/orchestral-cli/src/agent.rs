@@ -376,6 +376,11 @@ async fn build_agent_host_with_journals(
             tracing::info!(source = %document.source, scope = %document.scope, "loaded project instructions");
         }
     }
+    agent_config.project_references = orchestral_project_instructions_fs::reference_snapshot(
+        &workspaces.primary,
+        &config.agent.project_references,
+    )
+    .context("load project reference snapshot")?;
     agent_config.stream_buffer = config.agent.stream_buffer;
     agent_config.continuation = ContinuationPolicy {
         max_model_steps: config.agent.max_model_steps,
@@ -474,17 +479,31 @@ async fn build_agent_host_with_journals(
         effect: effect_journal,
         checkpoint: generic_checkpoint_journal,
     } = journals.clone();
+    let reference_summary = if agent_config.project_references.is_empty() {
+        String::new()
+    } else {
+        let sources = agent_config
+            .project_references
+            .iter()
+            .map(|doc| doc.source.as_str())
+            .collect::<Vec<_>>();
+        format!(
+            "\n\nProject references (Host snapshot)\n{}",
+            sources.join("\n")
+        )
+    };
     let metadata = HostMetadata {
         context_budget: declared_context_capacity.map(|_| agent_config.max_context_tokens),
         workspaces: std::iter::once(workspaces.primary.clone()).chain(workspaces.additional.clone()).collect(),
         journal_location: if config.journal.backend == "memory" { "In memory (this process only)".to_owned() } else { std::fs::canonicalize(&journal_root)?.display().to_string() },
-        context: format!("Declared model/server context limit: {}\nCapacity source: {}\nEffective Host budget: {} tokens\nReserved output: {} tokens ({})\nCompaction: {}\n\nLoaded project instructions (Host snapshot):\n{}",
+        context: format!("Declared model/server context limit: {}\nCapacity source: {}\nEffective Host budget: {} tokens\nReserved output: {} tokens ({})\nCompaction: {}\n\nLoaded project instructions (Host snapshot):\n{}{}",
             declared_context_capacity.map_or_else(|| "unknown (not reported or configured)".to_owned(), |capacity| format!("{capacity} tokens")),
             model_descriptor.extensions.get("orchestral/context-capacity-source").and_then(serde_json::Value::as_str)
                 .unwrap_or(if declared_context_capacity.is_some() { "backend declaration/configuration" } else { "unknown; Host fallback or explicit budget" }),
             agent_config.max_context_tokens, output_budget, output_budget_source,
             if config.agent.compaction.enabled { "automatic" } else { "disabled" },
-            agent_config.project_instructions.iter().map(|doc| format!("{}\n  Scope: {}", doc.source, doc.scope)).collect::<Vec<_>>().join("\n")),
+            agent_config.project_instructions.iter().map(|doc| format!("{}\n  Scope: {}", doc.source, doc.scope)).collect::<Vec<_>>().join("\n"),
+            reference_summary),
         models: config.providers.models.clone(),
         model_backend: backend.clone(),
         model_controls: model_backend.clone(),
