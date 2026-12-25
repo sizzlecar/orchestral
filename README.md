@@ -190,13 +190,13 @@ For unattended runs, use `--input-mode none`. Headless execution denies operatio
 
 If the Host denies an approval request, the Generic Agent skips the rest of that tool batch. For the rest of the Run it can inspect data using dedicated read-only tools and report the limitation. A new Run in the same session uses the normal Host policy again.
 
-To require a passing test for a local built-in Agent task, supply the command explicitly.
+To require a verification command for a local built-in Agent task, supply it explicitly.
 
 ```sh
 orchestral --verify 'cargo test -p my_crate' "Fix the failing test"
 ```
 
-The Agent uses the existing tools and approvals. The Agent must start the exact command in the primary workspace after the last potentially mutating action in this Run, with TTY and interactive stdin disabled. It must then observe exit code 0. A missing, pending, failed or stale check leaves a partial reply in the journal and a nonzero exit status in one-shot mode. The CLI never dispatches an extra command automatically. Keep secrets out of the command as it is sent to the model and logged. Repeat the same flag when resuming an unfinished Run. Success only attests to that command's exit status.
+The Agent uses the existing tools and approvals. The Agent must start the exact command in the primary workspace after the last potentially mutating action in this Run, with TTY and interactive stdin disabled. It must then observe exit code 0. A missing, pending, failed or stale check leaves a partial reply in the journal and a nonzero exit status in one-shot mode. The CLI never dispatches an extra command automatically. Keep secrets out of the command as it is sent to the model and logged. Repeat the same flag when resuming an unfinished Run. If a complete standard Rust test report shows only empty suites, the Run stays incomplete with `verification_empty`. Check the filter and target. To require a specific test, use a command that fails when that test is missing.
 
 If the TUI shows `unknown`, Run continuity needs reconciliation. Your draft is
 preserved; use `/resume` to reattach, or Ctrl+C / `/quit` to exit. A lost connection

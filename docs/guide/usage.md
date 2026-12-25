@@ -16,13 +16,15 @@ Use `--profile` for a single launch. Your project configuration stays unchanged.
 | Choose a provider and model ID | `orchestral --backend google -m gemini-2.5-flash` |
 | Continue the latest session | `orchestral resume --last "Continue testing"` |
 | Start with read-only permissions | `orchestral --permissions read-only` |
-| Require a successful test | `orchestral --verify 'cargo test' "Fix the failing test"` |
+| Require a verification command | `orchestral --verify 'cargo test' "Fix the failing test"` |
 
 Place model and task flags after the subcommand. A profile selects both service and model, so `--profile` conflicts with `--backend`, `--base-url` and `-m`. With only `--backend`, the CLI prefers that service's active or default profile, then a unique profile. If several match, the error lists choices.
 
 `-C` selects the workspace for project configuration and local history. Relative `--config` paths resolve from the invoking directory. For MCP registration, `--server-cwd` selects the server process directory.
 
 With `--verify`, the built-in Agent must run the exact command in the primary workspace after the last potentially mutating tool in this Run. Run in the foreground and omit `session`. A check started before an edit stays stale even if its final status arrives after the edit. Reading a file preserves the result. Other commands and writes can invalidate it. Wait for a terminal exit code of 0. An unverified one-shot task exits with a nonzero status and retains the partial reply. The option grants no additional permissions and never triggers a separate execution. Keep secrets out of the command and supply the same flag when resuming an unfinished Run.
+
+When all reported Rust test suites are empty, `verification_empty` keeps the Run incomplete even if the command exited 0. Check the package, target and test filter. The built-in Host checks standard libtest text across foreground polls, including archived output, up to 64 KiB of combined output. It needs a complete capture and recognizes plain test reports on stdout with build progress on stderr. Mixed suites, other output formats, truncated output and larger captures retain the exit-status check. To require a named test, choose a command that itself fails if the test is missing. Finish older in-progress Runs using `--verify` with their original version and settings before upgrading.
 
 ### Your own OpenAI-compatible server
 
