@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- Read larger explicitly requested artifact pages on large model windows.
+  Ordinary command output, implicit page sizes and configured limits retain
+  their existing budgets. This changes the recovery contract for affected
+  sessions. Finish pending runs with the previous binary before switching.
+
 - Set `agent.project_references` in a project-specific configuration to include
   selected workspace documents as reference data on each request. This is
   off by default. The Host takes a bounded snapshot at startup.
