@@ -217,6 +217,12 @@ Host 加上 `--claude-approvals` 后，可在 PWA 处理工具审批。发给已
 模型、MCP 工具和 skills 见[配置示例](configs/orchestral.cli.yaml)。
 Rust 集成见 [SDK](core/orchestral)，完整命令见 `orchestral --help`。
 
+### 发现项目说明
+
+启动时，内置 Agent 会检查主工作区根目录中的 `README.md`、`README.rst`、`README.adoc`、`README`、`API.md`、`ARCHITECTURE.md`、`CONTRIBUTING.md` 和 `DEVELOPMENT.md`。这项检查只向模型提供匹配的非空普通文件名，跳过符号链接，不读取正文。模型可以通过现有工具按权限读取相关说明。看到文件名不能证明已经阅读或验证。
+
+Host 将这份清单随新运行保存，重启 Host 后刷新。将 `agent.project_instructions.enabled` 设为 `false` 会同时关闭这项检查和项目指令自动发现。显式指定非空的 `agent.project_references` 也会跳过文件名检查。
+
 ### 为项目提供参考资料
 
 如果修复依赖项目特有的约定，可在该项目专用的配置文件中指定资料。默认列表为空。

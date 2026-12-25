@@ -252,8 +252,6 @@ pub struct AgentHost {
     pub(crate) skill_manager: SkillManager,
     pub(crate) schedules: SessionScheduleRegistry,
     pub(crate) goals: SessionGoalRegistry,
-    controller: Arc<AgentController>,
-    resources: Vec<ResourceBinding>,
     mcp_registry: McpToolsAdapterRegistry,
     // None denotes a Host with its own input channel (for example HTTP serve).
     // Local runs retain their resolved capability across TUI reconfiguration.
@@ -266,9 +264,7 @@ impl AgentHost {
         &self.session_origin
     }
     pub fn client(&self, session_id: AgentSessionId) -> AgentClient {
-        AgentClient::new(self.controller.clone(), session_id)
-            .with_resources(self.resources.clone())
-            .with_default_extensions(self.session_origin.extensions())
+        self.api.new_client(session_id)
     }
 
     pub(crate) async fn reconfigure(&self, options: &AgentRunOptions) -> anyhow::Result<Self> {
@@ -740,8 +736,19 @@ async fn build_agent_host_with_journals(
         reasoning: Some(reasoning.clone()),
         permissions: Some(config.tools.permissions),
     };
-    let api = AgentApi::with_resources(controller.clone(), resources.clone())
-        .with_default_extensions(session_origin.extensions());
+    // Pin discovery to each new Run. A file created by a command must not
+    // change the Host configuration identity needed to recover that Run.
+    let mut extensions = session_origin.extensions();
+    if config.agent.project_instructions.enabled && config.agent.project_references.is_empty() {
+        let names = orchestral_project_instructions_fs::documentation_names(&workspaces.primary);
+        if !names.is_empty() {
+            extensions.insert(
+                orchestral_core::project_instructions::PROJECT_DOCUMENTATION_EXTENSION.to_owned(),
+                serde_json::json!(names),
+            );
+        }
+    }
+    let api = AgentApi::with_resources(controller, resources).with_default_extensions(extensions);
     Ok(AgentHost {
         metadata,
         journals,
@@ -764,8 +771,6 @@ async fn build_agent_host_with_journals(
         goals,
         session_history,
         session_origin,
-        controller,
-        resources,
         mcp_registry,
         local_input_available,
         session_timers_enabled,
