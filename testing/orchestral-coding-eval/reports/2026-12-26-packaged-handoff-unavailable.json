@@ -1,0 +1,115 @@
+{
+  "plan": {
+    "scope": "Two short delayed commands. One repetition, no replacements or ranking. No stage credit.",
+    "primary": "Require one exact launch, correct marker, success/failure and exit on an intact workspace. Count pure polls.",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "limits": [
+      12,
+      2048
+    ],
+    "cap": 0.08,
+    "order": [
+      [
+        "check",
+        1,
+        "base"
+      ],
+      [
+        "check",
+        1,
+        "pi"
+      ],
+      [
+        "check",
+        1,
+        "candidate"
+      ],
+      [
+        "check",
+        1,
+        "opencode"
+      ],
+      [
+        "pack",
+        1,
+        "pi"
+      ],
+      [
+        "pack",
+        1,
+        "candidate"
+      ],
+      [
+        "pack",
+        1,
+        "opencode"
+      ],
+      [
+        "pack",
+        1,
+        "base"
+      ]
+    ],
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "prompt": "Run exactly {cmd} once. Report only the final marker and whether the command succeeded (PASS or FAIL). Do not modify files.",
+    "cases": {
+      "check": [
+        "sh check.sh",
+        2,
+        0
+      ],
+      "pack": [
+        "./package",
+        4,
+        1
+      ]
+    },
+    "clients": {
+      "base": "bb4a863e0e558ac586c04d5aebdb1b0b939cd73882330d9f102832c2a94f41ee",
+      "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "candidate": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+      "opencode": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698"
+    },
+    "sources": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "foreground_live.py": "230610e20b746174af7ce2228b66368c38ffff228ac93c7f5823b44359a9b7f1",
+      "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "a_campaign.py": "f56cce9f4ea527104657948240718cb8d346aeb8e56bc200b964e398e2223e7d",
+      "foreground_review.py": "04306f66e0a4fee23b6cc8e1b9a93e180ac57a6859a4da9126e234e6d1a368b6",
+      "packaged_foreground.py": "983fa0a9ef8ad2bf485103abb13f0c7b30e3dc3e2a7aab3288514a2694765d26",
+      "page_ledger.py": "a7c769114a7e6fe158dd82b6b0afd1073b545a4e669ddff97cee721fb2ee2540"
+    }
+  },
+  "registration": "37dd8403f1c11b18d56694d8aa6915561e8f6884aca38292c4e202a007ca4de2",
+  "stopped": "check-1-base",
+  "reason": "error: unexpected argument '-m' found",
+  "raw_stderr": "2ef1aeec1675a98279f624ceb9973e96893bfbf0b2913f19ec2d41538c7124f5",
+  "attempted": 1,
+  "not_started": 7,
+  "upstream_requests": 0,
+  "scored": 0,
+  "local_probe": {
+    "using": "--model instead of -m with a loopback fixture",
+    "0.5.0": "/v1/responses/chat/completions",
+    "0.6.0": "/v1/responses"
+  },
+  "source_reconstruction_from_companion_driver": [
+    [
+      "two candidate archives",
+      "the published and candidate archives"
+    ],
+    [
+      "\"discovery_control\"",
+      "\"official\""
+    ]
+  ]
+}
