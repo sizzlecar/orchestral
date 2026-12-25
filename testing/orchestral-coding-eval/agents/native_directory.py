@@ -43,7 +43,24 @@ def compare(before, after, *, relative=False):
         raise ValueError("unexpected intervention")
 
 
-def requests(configs, config, *, relative=False):
+def command_name(body):
+    (tool,) = [v for v in body["tools"] if v["name"] in ("exec_command", "run_command")]
+    return tool["name"]
+
+
+def renamed(body):
+    new = copy.deepcopy(body)
+    (tool,) = [v for v in new["tools"] if v["name"] == "exec_command"]
+    tool["name"] = "run_command"
+    system = new["input"][0]
+    system["content"] = system["content"].replace("exec_command", "run_command")
+    for item in new["input"]:
+        if item.get("type") == "function_call" and item["name"] == "exec_command":
+            item["name"] = "run_command"
+    return new
+
+
+def requests(configs, config, *, relative=False, rename=False):
     templates = {
         arm: {
             multiple: capture(path, config, "orch", additional=multiple)
@@ -51,7 +68,11 @@ def requests(configs, config, *, relative=False):
         }
         for arm, path in configs.items()
     }
-    compare(*templates.values(), relative=relative)
+    if rename:
+        if relative or templates["control"] != templates["guidance"]:
+            raise ValueError("must start from identical clients")
+    else:
+        compare(*templates.values(), relative=relative)
     prompts = {}
     for case in cases.CASES:
         for arm in cases.ARMS:
@@ -102,11 +123,18 @@ def requests(configs, config, *, relative=False):
                 for fragment in (b"/private/", b"/Users/", b"sk-proj-")
             ):
                 raise ValueError("unexpected host data")
-            prompts[case[0], arm] = body
+            prompts[case[0], arm] = (
+                renamed(body) if rename and arm == "guidance" else body
+            )
     return prompts
 
 
-def classify(data, case):
+def classify(data, case, expected="exec_command"):
+    if expected != "exec_command":
+        calls = [c for c in data["output"] if c["type"] == "function_call"]
+        if len(calls) != 1 or calls[0]["name"] != expected:
+            return "no_single_command", None
+        data = {**data, "output": [{**calls[0], "name": "exec_command"}]}
     result = cases.classify(data, case)
     if result[0] in {"explicit", "omitted"}:
         (call,) = [c for c in data["output"] if c["type"] == "function_call"]
@@ -118,7 +146,8 @@ def classify(data, case):
 
 def design(args):
     configs = dict(zip(cases.ARMS, (args.settings, args.candidate), strict=True))
-    prompts = requests(configs, args.config, relative=args.relative)
+    rename = getattr(args, "rename", False)
+    prompts = requests(configs, args.config, relative=args.relative, rename=rename)
     ports = [json.loads(p.read_text()).get("connect_port") for p in configs.values()]
     if route(ports[0]) != route(ports[1]) or ports[0] != ports[1]:
         raise ValueError("use a common provider route")
@@ -126,7 +155,9 @@ def design(args):
     plan = {
         "wall_seconds": 1800,
         "scope": "Development only. Fixed command proposals with actual single- and multiple-workspace CLI tools. No tool dispatch, task credit or speed claims.",
-        "change": "Single root represented as . in cwd and primary. No change to tools or multiple roots."
+        "change": "Name only. Replace exec_command with run_command in the tool list, system and prior tool calls. Same CLI and command arguments. No dispatch."
+        if rename
+        else "Single root represented as . in cwd and primary. No change to tools or multiple roots."
         if args.relative
         else directory(prompts["status", "guidance"]),
         "route": route(ports[0]),
@@ -185,7 +216,7 @@ def audit(args, root, registered, *, study=design, panel=cases):
             or proposal["status"] != row["status"]
             or [c["name"] for c in proposal["output"]] != row["calls"]
             or any(c["type"] != "function_call" for c in proposal["output"])
-            or classify(proposal, panel.BY_NAME[trial["case"]])
+            or classify(proposal, panel.BY_NAME[trial["case"]], command_name(body))
             != (trial["choice"], trial["argument_bytes"])
         ):
             raise ValueError("different invocation")
@@ -203,7 +234,9 @@ def audit(args, root, registered, *, study=design, panel=cases):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--candidate", type=Path, required=True)
-    ap.add_argument("--relative", action="store_true")
+    modes = ap.add_mutually_exclusive_group()
+    modes.add_argument("--relative", action="store_true")
+    modes.add_argument("--rename", action="store_true")
     args = probe.arguments(ap)
     execute(args, design, cases)
 
@@ -224,7 +257,7 @@ def execute(args, study, panel):
             ],
         }
         save(args.output / f"{name}-{rep}-{arm}" / "proposal.json", proposal)
-        return classify(proposal, panel.BY_NAME[name])
+        return classify(proposal, panel.BY_NAME[name], command_name(prompts[name, arm]))
 
     signal.alarm(plan["wall_seconds"])
     try:

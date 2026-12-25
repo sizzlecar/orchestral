@@ -43,6 +43,34 @@ def sample(client, config, agent, *, additional):
 
 
 class NativeDirectoryTests(unittest.TestCase):
+    def test_name_probe_keeps_command_and_checks_new_name_on_current_calls(self):
+        with patch.object(subject, "capture", sample):
+            bodies = subject.requests(
+                dict.fromkeys(cases.ARMS, "control"), None, rename=True
+            )
+        for key in cases.BY_NAME:
+            baseline, treatment = [bodies[key, k] for k in cases.ARMS]
+            self.assertEqual(subject.command_name(treatment), "run_command")
+            self.assertEqual(
+                subject.probe.wire(treatment).replace(b"run_command", b"exec_command"),
+                subject.probe.wire(baseline),
+            )
+        case = cases.FIRST[0]
+        call = {
+            "name": "exec_command",
+            "type": "function_call",
+            "arguments": json.dumps({"cmd": case[1]}),
+        }
+        proposal = {"output": [call], "status": "completed"}
+        self.assertNotEqual(
+            subject.classify(proposal, case, "run_command")[0], "omitted"
+        )
+        call["name"] = "run_command"
+        self.assertEqual(subject.classify(proposal, case, "run_command")[0], "omitted")
+        self.assertNotEqual(subject.classify(proposal, case)[0], "omitted")
+        call["arguments"] = json.dumps({"cmd": case[1], "session": {"kind": "pipe"}})
+        self.assertEqual(subject.classify(proposal, case, "run_command")[0], "invalid")
+
     def test_relative_experiment_changes_only_the_single_workspace_location(self):
         before = {
             multi: sample("control", None, "orch", additional=multi)
