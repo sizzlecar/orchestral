@@ -71,3 +71,24 @@ class FormatTrial(unittest.TestCase):
         self.assertIsNone(decision(rows)["at_least_ten_percent_faster"])
         with self.assertRaisesRegex(ValueError, "arm"):
             decision(rows[:-1])
+
+
+class Refusal(unittest.TestCase):
+    def test_only_terminal_unbilled_refusal_has_no_action_batch(self):
+        from order_controls import issued_records
+
+        issued = {"reserved_usd": 0.03, "calls": []}
+        denied = {"rejected": "campaign cap"}
+        self.assertEqual(issued_records([issued, denied]), [issued])
+        self.assertEqual(issued_records([issued]), [issued])
+        for extra in (
+            {"delivered": True},
+            {"usage": {}},
+            {"reserved_usd": 0.0},
+            {"provider_request_id": "paid"},
+            {"calls": ["file_edit"]},
+        ):
+            with self.assertRaisesRegex(ValueError, "ambiguous"):
+                issued_records([issued, dict(denied, **extra)])
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            issued_records([denied, denied])

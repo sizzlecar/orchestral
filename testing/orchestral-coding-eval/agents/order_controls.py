@@ -151,6 +151,29 @@ def run(pair, opts, config, root):
         archive_sessions(work, logs)
 
 
+def issued_records(rows):
+    """A final meter refusal is a failed delivery, never a tool-producing response."""
+    if not rows or rows[-1].get("rejected") != "campaign cap":
+        return rows
+    denial = rows[-1]
+    if (
+        denial.get("calls")
+        or denial.get("delivered")
+        or {
+            "usage",
+            "reserved_usd",
+            "response_id",
+            "provider_request_id",
+            "estimated_usd",
+            "http_status",
+        }
+        & denial.keys()
+        or any(row.get("rejected") for row in rows[:-1])
+    ):
+        raise ValueError("ambiguous refusal")
+    return rows[:-1]
+
+
 def review(folder, name, arm):
     state, logs = folder / "meter", folder / "turn-1"
 
@@ -178,9 +201,11 @@ def review(folder, name, arm):
         raise ValueError("different instruction")
     rows = calls_in_order(state / "turn-1.jsonl")
     actions = load(folder, "orch", 1)
-    batches = [batch for _, _, batch in matched(rows, actions)]
+    issued = issued_records(rows)
+    batches = [batch for _, _, batch in matched(issued, actions)]
     ok = (
-        rc == 0
+        len(issued) == len(rows)
+        and rc == 0
         and bool((logs / "stdout.txt").read_text().strip())
         and bool(batches)
         and not batches[-1]
@@ -267,6 +292,27 @@ def main():
             list(pool.map(worker, lanes))
     elif sys.argv[6:] != ["--audit"]:
         raise ValueError("unexpected parameters")
+    report = reconcile(root, plan)
+    if len(sys.argv) > 6:
+        if json.loads((root / "report.json").read_bytes()) != report:
+            raise ValueError("report changed")
+        return
+    save(root / "report.json", report)
+    print(
+        [(r["case"], r["arm"], r["passed"]) for r in report["rows"]],
+        report["estimated_usd"],
+    )
+
+
+def reconcile(root, plan):
+    if (
+        plan["prompts"] != CASES
+        or plan["cap"] != CAP
+        or plan["limits"] != [STEPS, 2048]
+        or plan["model"] != MODEL
+    ):
+        raise ValueError("different control conditions")
+    order, lanes = plan["order"], plan["lanes"]
     results = [review(root / f"{case}-{arm}", case, arm) for case, arm in order]
     by_position = []
     windows = {}
@@ -274,29 +320,43 @@ def main():
     for r in results:
         state = root / f"{r['case']}-{r['arm']}" / "meter"
         stats = tally(state, 1, MODEL, seen)
-        if stats["issues"] or stats["versions"] != [MODEL]:
+        calls = calls_in_order(state / "turn-1.jsonl")
+        refused = len(issued_records(calls)) != len(calls)
+        if (
+            stats["issues"] != (["campaign stopped"] if refused else [])
+            or stats["versions"] != [MODEL]
+            or (refused and r["passed"])
+        ):
             raise ValueError(stats)
+        r["issues"] = stats["issues"]
         r["usage"] = stats["observed"]
         windows[len(by_position)] = (r["exit"]["start"], r["exit"]["end"])
-        by_position.append(
-            [
-                row
-                for row in calls_in_order(state / "turn-1.jsonl")
-                if "reserved_usd" in row
-            ]
-        )
+        by_position.append([row for row in calls if "reserved_usd" in row])
     ledger = read_lines(root / "ledger.jsonl")
     paid = chronological(ledger, by_position, lanes, windows, CAP)
     cost = ledger_check(ledger, paid, CAP)
-    if len(sys.argv) > 6:
-        if json.loads((root / "report.json").read_bytes()) != dict(
-            plan, rows=results, estimated_usd=cost
-        ):
-            raise ValueError("report changed")
-        return
-    save(root / "report.json", dict(plan, rows=results, estimated_usd=cost))
-    print([(r["case"], r["arm"], r["passed"]) for r in results], cost)
+    return dict(
+        plan,
+        rows=results,
+        ledger=sha(root / "ledger.jsonl"),
+        auditor=sha(Path(__file__)),
+        estimated_usd=cost,
+    )
+
+
+def interrupted(root):
+    if (
+        sha(root / "plan.json")
+        != "78a8b70077d0744eb0968383065624fe0b7c7f5f3ec2fe12325f585d16d33e17"
+        or sha(root / "ledger.jsonl")
+        != "8885254f1e1148fad15c0a43b76dd925fcdf123c1571469ba3e7abe8491f1066"
+    ):
+        raise ValueError("different archive")
+    return reconcile(root, json.loads((root / "plan.json").read_bytes()))
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--interrupted"] and len(sys.argv) == 3:
+        print(json.dumps(interrupted(Path(sys.argv[2]).resolve()), indent=2))
+    else:
+        main()
