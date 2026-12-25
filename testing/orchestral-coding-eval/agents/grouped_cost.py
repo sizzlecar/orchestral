@@ -22,12 +22,14 @@ def correct(response, expected):
     )
 
 
-def score(plan, rows):
+def score(plan, rows, *, fresh=False):
     tasks = plan["tasks"]
     arms = ("before", "after")
+    if fresh and len(tasks) != 6:
+        raise ValueError("expected six report pairs")
     order = [
         [k, i + 1, arm]
-        for i in range(3)
+        for i in range(1 if fresh else 3)
         for j, k in enumerate(tasks)
         for arm in arms[:: (-1 if (i + j) % 2 else 1)]
     ]
@@ -61,6 +63,12 @@ def score(plan, rows):
         ),
         "price": b["without_cache_usd"] <= a["without_cache_usd"],
     }
+    if fresh:
+        checks["cache"] = all(
+            abs(x["cached"] - y["cached"]) <= 128
+            for x, y in zip(rows[::2], rows[1::2], strict=True)
+        )
+        checks["metered"] = b["usd"] <= a["usd"]
     return {"totals": totals, "checks": checks, "accepted": all(checks.values())}
 
 
@@ -72,7 +80,9 @@ def audit(target, frozen):
     cost = reported.pop("estimated_usd")
     if reported != plan or (target / "plan.json").read_bytes() != frozen.read_bytes():
         raise ValueError("registration drift")
-    result = score(plan, rows)
+    fresh = "output" in plan and "output_limit" not in plan
+    result = score(plan, rows, fresh=fresh)
+    limit = plan["output"] if fresh else plan["output_limit"]
     meters = []
     for row in rows:
         root = target / f"{row['case']}-{row['repetition']}-{row['arm']}"
@@ -86,7 +96,7 @@ def audit(target, frozen):
             or m["rates"] != list(PRICES[m["model"]])
             or row["input"] != u["input_tokens"]
             or row["output"] != u["output_tokens"]
-            or u["output_tokens"] > plan["output_limit"]
+            or u["output_tokens"] > limit
             or row["cached"] != u["input_tokens_details"]["cached_tokens"]
             or row["usd"] != m["estimated_usd"]
             or row["usd"] != quote(m["model"], u)

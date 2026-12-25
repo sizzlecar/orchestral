@@ -1,0 +1,98 @@
+{
+  "auditor": "0f871839b6a2bdfd524b67b3a18ca1f51718382a3667ac0d17cc489e50af6432",
+  "registration": "7b7a82f67f3bb6bd3a6092d47cb965e240d1d12c0238e5428fe9be09bd139f3c",
+  "source": "4dada5449cde2288e7dc205efd4051afe3da10ba6bc09158c35073c05476cc6c",
+  "ledger": "5d8f4c7f742344e5932b230b110948818737e5974134eb8536bfc35372e01f4b",
+  "totals": {
+    "before": {
+      "input": 31925,
+      "output": 477,
+      "cached": 10410,
+      "usd": 0.003020725,
+      "answers": 6,
+      "correct": 6,
+      "without_cache_usd": 0.003431
+    },
+    "after": {
+      "input": 30141,
+      "output": 520,
+      "cached": 10410,
+      "usd": 0.002819225,
+      "answers": 6,
+      "correct": 6,
+      "without_cache_usd": 0.0032741
+    }
+  },
+  "checks": {
+    "exact": true,
+    "input": true,
+    "price": true,
+    "cache": true,
+    "metered": true
+  },
+  "accepted": true,
+  "plan": {
+    "scope": "First 12 of 13 direct test reports, consecutive pairs, held out of the prior two-report probe. Require 6/6 candidate answers, >=3% input reduction each pair, no higher aggregate metered cost with comparable cache (<=128 token difference per pair) and no higher aggregate estimated cost without cache. Report any cache mismatch. No task score.",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "cap": 0.4,
+    "output": 2048,
+    "route": "loopback-connect",
+    "examples": "e89d083d2da5560da6f59bc3a1da85d75ba51a6f751f1f47df975ccde7d00c8a",
+    "driver": "408606ceb67352b7bd31c5530fc39c514b74aedf643e206fbe45a74aa77b7204",
+    "clients": {
+      "before": "55d0e789ce5937210f838bd45d45ddfb3872f1e3b41f4cf45c09b8c28f884a4b",
+      "after": "0162cad1d077405cb348f216b8d24901c4cd57ea4b83149b6d12474602884f2d"
+    },
+    "inputs": {
+      "test_counts-0-before": "df42c29b9854bd533f2ed42a525a4b901fba309b985373e303aa659785d0cead",
+      "test_counts-0-after": "927ca1d9b42b32c5b9e5fbb02b50a6fd1e3d56a8c978119e6369aaf079a7cc5d",
+      "module-1-after": "444c132e6225247ff30b9ff3ba814961dd0bf7b199a62da25a688285337687ea",
+      "module-1-before": "d733dbaf23babb477afb0934a488ccdcf27f38ef69f68266c249f254e3a552d1",
+      "exact-2-before": "726abd4e914228427e4e28c0311651b6918b3d9982fa60f1b410a131c25d5d4a",
+      "exact-2-after": "87ed7d4e66b0d5c82475ce781071fdd8fcc9558348a8340847c30c080f3e0cc6",
+      "test_counts-3-after": "e14f06edeafb2c6f86a27dc825545565058595910bf0efaf5c951336f3ca3656",
+      "test_counts-3-before": "206600450b4973174c3927afce76c4f0c6cf6608712a725e6da08835d385d19d",
+      "module-4-before": "e0ce6c4c653a2ba78ffa634dd1d74faea40aa9d7f5b6cd68bf03a766db7b1dfe",
+      "module-4-after": "f899d3d8fdbb1b96781315927d06f31bbf70c6668ca328146104301f9c00fe82",
+      "exact-5-after": "5c39ea3228922f0545e1f775c28adf08bb582568367b3ae903f517e57a878db2",
+      "exact-5-before": "381d50f18b80df0e6013d88d796ac9ebf2673f0557af7d65832d3e0157f5d911"
+    },
+    "order": [
+      ["test_counts-0", 1, "before"],
+      ["test_counts-0", 1, "after"],
+      ["module-1", 1, "after"],
+      ["module-1", 1, "before"],
+      ["exact-2", 1, "before"],
+      ["exact-2", 1, "after"],
+      ["test_counts-3", 1, "after"],
+      ["test_counts-3", 1, "before"],
+      ["module-4", 1, "before"],
+      ["module-4", 1, "after"],
+      ["exact-5", 1, "after"],
+      ["exact-5", 1, "before"]
+    ],
+    "tasks": {
+      "test_counts-0": ["Use the second report only. Return the unit tests passed, unit test duration in seconds, and doc tests passed as numbers in that order. Reply with a JSON array without markdown.", [86, 21.75, 0]],
+      "module-1": ["Use the second report only. Return the first and last fully qualified passing test names from agent_protocol::reducer::tests:: in the order printed. Reply with a JSON array without markdown.", ["agent_protocol::reducer::tests::authority_matrix_rejects_cross_origin_events_without_advancing_head", "agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection"]],
+      "exact-2": ["Use the second report only. Which exact tests passed? Return booleans in this order. agent_protocol::reducer::tests::optional_resource_skip_is_visible_and_required_skip_is_violation, agent_protocol::types::tests::optional_resource_skip_is_visible_and_required_skip_is_violation. Reply with a JSON array without markdown.", [true, false]],
+      "test_counts-3": ["Use the second report only. Return the unit tests passed, unit test duration in seconds, and doc tests passed as numbers in that order. Reply with a JSON array without markdown.", [86, 22.06, 0]],
+      "module-4": ["Use the second report only. Return the first and last fully qualified passing test names from agent_protocol::types::tests:: in the order printed. Reply with a JSON array without markdown.", ["agent_protocol::types::tests::command_shape_prevents_request_and_approval_ambiguity", "agent_protocol::types::tests::descriptor_digest_binds_start_and_execution_contract"]],
+      "exact-5": ["Use the second report only. Which exact tests passed? Return booleans in this order. agent_protocol::reducer::tests::recovery_replay_policy_is_provider_neutral_and_state_based, agent_protocol::types::tests::recovery_replay_policy_is_provider_neutral_and_state_based. Reply with a JSON array without markdown.", [false, true]]
+    }
+  },
+  "trials": [
+    {"case": "test_counts-0", "repetition": 1, "arm": "before", "choice": "correct", "response": "[86, 21.75, 0]", "input": 5310, "output": 40, "cached": 1735, "usd": 0.00048235000000000004},
+    {"case": "test_counts-0", "repetition": 1, "arm": "after", "choice": "correct", "response": "[86,21.75,0]", "input": 4994, "output": 44, "cached": 1735, "usd": 0.00044485},
+    {"case": "module-1", "repetition": 1, "arm": "after", "choice": "correct", "response": "[\"agent_protocol::reducer::tests::authority_matrix_rejects_cross_origin_events_without_advancing_head\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]", "input": 5138, "output": 99, "cached": 1735, "usd": 0.0004903500000000001},
+    {"case": "module-1", "repetition": 1, "arm": "before", "choice": "correct", "response": "[\"agent_protocol::reducer::tests::authority_matrix_rejects_cross_origin_events_without_advancing_head\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]", "input": 5312, "output": 116, "cached": 1735, "usd": 0.0005206},
+    {"case": "exact-2", "repetition": 1, "arm": "before", "choice": "correct", "response": "[true,false]", "input": 5340, "output": 39, "cached": 1735, "usd": 0.00048560000000000004},
+    {"case": "exact-2", "repetition": 1, "arm": "after", "choice": "correct", "response": "[true,false]", "input": 5075, "output": 68, "cached": 1735, "usd": 0.000466975},
+    {"case": "test_counts-3", "repetition": 1, "arm": "after", "choice": "correct", "response": "[86,22.06,0]", "input": 4953, "output": 44, "cached": 1735, "usd": 0.000439725},
+    {"case": "test_counts-3", "repetition": 1, "arm": "before", "choice": "correct", "response": "[86, 22.06, 0]", "input": 5310, "output": 43, "cached": 1735, "usd": 0.00048385},
+    {"case": "module-4", "repetition": 1, "arm": "before", "choice": "correct", "response": "[\"agent_protocol::types::tests::command_shape_prevents_request_and_approval_ambiguity\",\"agent_protocol::types::tests::descriptor_digest_binds_start_and_execution_contract\"]", "input": 5311, "output": 200, "cached": 1735, "usd": 0.000562475},
+    {"case": "module-4", "repetition": 1, "arm": "after", "choice": "correct", "response": "[\"agent_protocol::types::tests::command_shape_prevents_request_and_approval_ambiguity\",\"agent_protocol::types::tests::descriptor_digest_binds_start_and_execution_contract\"]", "input": 4948, "output": 217, "cached": 1735, "usd": 0.0005256},
+    {"case": "exact-5", "repetition": 1, "arm": "after", "choice": "correct", "response": "[false,true]", "input": 5033, "output": 48, "cached": 1735, "usd": 0.00045172500000000004},
+    {"case": "exact-5", "repetition": 1, "arm": "before", "choice": "correct", "response": "[false,true]", "input": 5342, "output": 39, "cached": 1735, "usd": 0.00048585}
+  ]
+}
