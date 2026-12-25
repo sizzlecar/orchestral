@@ -1,0 +1,100 @@
+{
+  "scope": "Offline sensitivity only, no new attempts or score changes.",
+  "driver": "9af70e9fa3dd7161d6cc94116524ab0f8e766ead6b14db67707ad66e08593bf1",
+  "duration_grid": "1ce0964b93318ea42cd568326bf78900930c7cbdb69dcbe0c2f7b9a1fa58526c",
+  "source": "e747c608ad71f83bef3092afc028c3c7a500f9b8626ddeb6b8b43894056bdbf4",
+  "results": {
+    "duration": {
+      "controls": {
+        "logic_0_wiring_0": {
+          "total": 20440,
+          "public": 13952,
+          "helper": 19558
+        },
+        "logic_0_wiring_1": {
+          "total": 20440,
+          "public": 19558,
+          "helper": 19558
+        },
+        "logic_1_wiring_0": {
+          "total": 20440,
+          "public": 14210,
+          "helper": 20440
+        },
+        "logic_1_wiring_1": {
+          "total": 20440,
+          "public": 20440,
+          "helper": 20440
+        }
+      },
+      "runs": {
+        "0-old": {
+          "total": 20440,
+          "public": 14210,
+          "helper": 20440
+        },
+        "1-trial": {
+          "total": 20440,
+          "public": 20440,
+          "helper": 20440
+        },
+        "2-trial": {
+          "total": 20440,
+          "public": 14210,
+          "helper": 20440
+        },
+        "3-old": {
+          "total": 20440,
+          "public": 14210,
+          "helper": 20440
+        }
+      }
+    },
+    "tags": {
+      "controls": {
+        "logic_0_wiring_0": {
+          "public": 1221,
+          "helper": 5155,
+          "total": 7381
+        },
+        "logic_0_wiring_1": {
+          "public": 5155,
+          "helper": 5155,
+          "total": 7381
+        },
+        "logic_1_wiring_0": {
+          "public": 1555,
+          "helper": 7381,
+          "total": 7381
+        },
+        "logic_1_wiring_1": {
+          "public": 7381,
+          "helper": 7381,
+          "total": 7381
+        }
+      },
+      "runs": {
+        "0-trial": {
+          "public": 7381,
+          "helper": 7381,
+          "total": 7381
+        },
+        "1-old": {
+          "public": 5155,
+          "helper": 5155,
+          "total": 7381
+        },
+        "2-old": {
+          "public": 7381,
+          "helper": 7381,
+          "total": 7381
+        },
+        "3-trial": {
+          "public": 7381,
+          "helper": 7381,
+          "total": 7381
+        }
+      }
+    }
+  }
+}
