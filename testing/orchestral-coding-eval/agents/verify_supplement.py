@@ -121,7 +121,7 @@ def review(prior, ledger):
     }
 
 
-def prepare(prior, meter, runner, native, out, live):
+def prepare(prior, meter, runner, native, out, live, *, cap=CAP):
     incident = review(prior, meter / "ledger.jsonl")
     plan = read(OLD)
     if (
@@ -148,7 +148,7 @@ def prepare(prior, meter, runner, native, out, live):
         ):
             raise ValueError("changed original client")
         path = state / src.name
-        expected = {**config, "cap": CAP}
+        expected = {**config, "cap": cap}
         if not path.exists() and not live:
             save(path, expected)
         if read(path) != expected:
@@ -163,7 +163,7 @@ def prepare(prior, meter, runner, native, out, live):
         "order": incident["remaining"],
         "settings": settings,
         "wall_seconds": WALL,
-        "usd_cap": CAP,
+        "usd_cap": cap,
         "max_requests": len(incident["remaining"]) * plan["limits"][1],
         "decision": "Keep every recorded position. One replacement of the interrupted group in its original order. No further replacement of that group. Apply original correctness and verification gates for diagnostic review only.",
     }
@@ -191,6 +191,10 @@ def run(args):
     check_upstream(read(out / "meter/candidate.json").get("connect_port"))
     with (meter / "verify-repair-supplement.claim").open("x") as handle:
         print(sha(args.plan), file=handle)
+    dispatch(prior, runner, native, out, plan, supplement)
+
+
+def dispatch(prior, runner, native, out, plan, supplement):
     save(out / "plan.json", supplement)
     cmd = [
         runner,
@@ -207,9 +211,9 @@ def run(args):
         "--timeout-secs",
         str(plan["limits"][0]),
         "--metered-stage-seconds",
-        str(WALL),
+        str(supplement["wall_seconds"]),
         "--completed-prefixes",
-        ",".join(map(str, incident["completed_prefixes"])),
+        ",".join(map(str, supplement["completed_prefixes"])),
     ]
     for task in plan["tasks"]:
         cmd.extend(["--task", task])
