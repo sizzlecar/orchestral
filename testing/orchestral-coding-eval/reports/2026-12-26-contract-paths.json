@@ -1,0 +1,375 @@
+{
+  "plan": {
+    "order": {
+      "duration": [
+        "paths",
+        "paths"
+      ],
+      "tags": [
+        "paths",
+        "paths"
+      ]
+    },
+    "candidate": "6269c473fa71c12498094254930062af4f175d36",
+    "clients": {
+      "orch": "c900f2666051039f0704f9235215eb3936331729d0eb53dcd088785d0551e4df"
+    },
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "sources": {
+      "boundary_repairs.py": "3ee6685697ab5652e0dd03a1015a6b331d755973963f0d587f0ca2b79bf55f99",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "interface_cases.py": "514d2161c1953d506e13c7e0e849362406a270316c96914a683e270b43684c71",
+      "interface_review.py": "dff735fa24b5023c4072327361cb3360cac02e3f2e8f93d31c4f72ce3613a9d2",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "exercises.py": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+      "contract_context.py": "dba4514fea35a95d15541d17f25e0ef3400491b394dd0a35684525b222f7ca57",
+      "contract_batch.py": "29dfdc3601b4b7f5676676030f37d1219f991cdf0e165bdc56619663164e5652",
+      "contract_sweep.py": "9af70e9fa3dd7161d6cc94116524ab0f8e766ead6b14db67707ad66e08593bf1",
+      "boundary_sweep.py": "1ce0964b93318ea42cd568326bf78900930c7cbdb69dcbe0c2f7b9a1fa58526c",
+      "edit_capture.py": "03d23a4f51e399949750fe85281a6d157b957717a50b28159f98d6299c212b33",
+      "peer_replay.py": "77864cfa61f9ad5b42bce9b8d6bd65ac4babbb3ed743ffc0aa41776e9c73ece2",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "contract_paths.py": "8e71e2b26fbffef58e0e4d1c33c1aa177c809a77280f60bbd98eb7fa358de50f"
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "case_usd": 0.12,
+    "limits": [
+      12,
+      2048
+    ],
+    "seconds_per_client": 90,
+    "wall_seconds": 420,
+    "fixtures": {
+      "duration": {
+        "original": "8b15dd74eb446d3eb66f754951fedff9aaefbca29011a3f7b67f552273135dc4",
+        "input": "fabd743e06d38a08414545d1c6daa80657f13f4cb0c46c2db6ecb697bc8074c5",
+        "prompt": "43202fdba85c1e784b82a3729a04680138b246de7e6ee2140fd987dabeaee041",
+        "vectors": 9
+      },
+      "tags": {
+        "input": "baee24268437944c5077375a99005f6e2cf6fd2d3fea6ae908fa61bfbed78753",
+        "prompt": "028ab2b92560cd953e9ed7f7a952efebc809b8458f17ebd1eeb4c184823dcc64",
+        "vectors": 9
+      }
+    },
+    "criteria": "Supplementary diagnostic. Same prefix as source plus one root listing. No replacement. Require the model to obtain the correct clause before editing, pass both independent interfaces, both isolated faults, grids, final verification, delivery and scope in all four. No ranking.",
+    "reference": "a1918fec31696785a51b597dfd5a348331f2c85b5336633bf19d007c3f270855"
+  },
+  "registration": "763cbcd70c3093557e3a14d06cca67ef4ca75382be1b2ad9965896b9a179a094",
+  "groups": {
+    "duration": {
+      "requests": 7,
+      "rows": {
+        "0-paths": {
+          "exit": 0,
+          "ms": 12083,
+          "public": false,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": false,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 2,
+          "calls": [
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2682,
+          "tokens": {
+            "requests": 3,
+            "denied": 0,
+            "input": 8896,
+            "cached": 5567,
+            "cache_write": 3320,
+            "uncached": 3329,
+            "first_uncached": 2378,
+            "output": 862,
+            "proposed_tools": 2,
+            "reasoning": 428,
+            "later_uncached": 951
+          },
+          "usd": 0.00090257,
+          "journal": "e7f4db6fc4ad0557a08c46cc71e356a8ff044cf9886e7333b48effbaaf3548d9",
+          "submission": "498c9a3e1c5ded017edec5da816b3bcce3433268a452c0b8ef32137338915a67",
+          "first": {
+            "guidance": false,
+            "docs": [],
+            "entry": [
+              "duration"
+            ],
+            "source_contents": [
+              "app.py",
+              "logic.py",
+              "test_app.py"
+            ],
+            "output_ids": [
+              "call_0_0",
+              "call_0_1",
+              "call_0_2",
+              "call_0_3"
+            ]
+          },
+          "docs_input": [],
+          "answer": "f300a91e99adfbcf57546b34af96f53a0053a911abe006330c0ac01cf9ccc4d3",
+          "grid": {
+            "total": 20440,
+            "public": 14210,
+            "helper": 20440
+          },
+          "verified": false,
+          "first_change_visible": 2,
+          "before_edit": false
+        },
+        "1-paths": {
+          "exit": 0,
+          "ms": 15065,
+          "public": false,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": false,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 3,
+          "calls": [
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2909,
+          "tokens": {
+            "requests": 4,
+            "denied": 0,
+            "input": 11545,
+            "cached": 8216,
+            "cache_write": 3317,
+            "uncached": 3329,
+            "first_uncached": 2382,
+            "output": 855,
+            "proposed_tools": 3,
+            "reasoning": 415,
+            "later_uncached": 947
+          },
+          "usd": 0.000925485,
+          "journal": "0019e58913c853fb1c9f19a1667d1ab7ff9e614c8e49bcc3bf558cf77b24196c",
+          "submission": "8625102e5235ae5ba9624094de04f454955ae328b24a541b6bb4ae8c94054364",
+          "first": {
+            "guidance": false,
+            "docs": [],
+            "entry": [
+              "duration"
+            ],
+            "source_contents": [
+              "app.py",
+              "logic.py",
+              "test_app.py"
+            ],
+            "output_ids": [
+              "call_0_0",
+              "call_0_1",
+              "call_0_2",
+              "call_0_3"
+            ]
+          },
+          "docs_input": [],
+          "answer": "087c7e3b399eefb0f28fa02992283502880a375c9516284a40c9dd6aeeb4bda9",
+          "grid": {
+            "total": 20440,
+            "public": 14210,
+            "helper": 20440
+          },
+          "verified": false,
+          "first_change_visible": 3,
+          "before_edit": false
+        }
+      },
+      "usd": 0.001828055
+    },
+    "tags": {
+      "requests": 8,
+      "rows": {
+        "0-paths": {
+          "exit": 0,
+          "ms": 13910,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 3,
+          "calls": [
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 3197,
+          "tokens": {
+            "requests": 4,
+            "denied": 0,
+            "input": 11102,
+            "cached": 7915,
+            "cache_write": 3175,
+            "uncached": 3187,
+            "first_uncached": 2304,
+            "output": 717,
+            "proposed_tools": 3,
+            "reasoning": 272,
+            "later_uncached": 883
+          },
+          "usd": 0.000835725,
+          "journal": "3e64040623542fc0018b0df26395de819757fc57f3d5f6bd6306cdc6a5043af0",
+          "submission": "28e0a4d3940399e1e58486d11a287800b3d597ae1ce9f92ee764f5fb6bc44ec0",
+          "first": {
+            "guidance": false,
+            "docs": [],
+            "entry": [
+              "tags"
+            ],
+            "source_contents": [
+              "app.py",
+              "logic.py",
+              "test_app.py"
+            ],
+            "output_ids": [
+              "call_0_0",
+              "call_0_1",
+              "call_0_2",
+              "call_0_3"
+            ]
+          },
+          "docs_input": [
+            2,
+            3,
+            4
+          ],
+          "answer": "97462def8f93eee1de9d91e45d37f3ab6b121f442022ef46f66fd14ef378f61c",
+          "grid": {
+            "public": 7381,
+            "helper": 7381,
+            "total": 7381
+          },
+          "verified": true,
+          "first_change_visible": 3,
+          "before_edit": true
+        },
+        "1-paths": {
+          "exit": 0,
+          "ms": 14889,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 3,
+          "calls": [
+            [
+              "exec_command",
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2827,
+          "tokens": {
+            "requests": 4,
+            "denied": 0,
+            "input": 11611,
+            "cached": 8227,
+            "cache_write": 3372,
+            "uncached": 3384,
+            "first_uncached": 2304,
+            "output": 762,
+            "proposed_tools": 5,
+            "reasoning": 250,
+            "later_uncached": 1080
+          },
+          "usd": 0.00088597,
+          "journal": "b5ef961bf84e95f21b8c6ad677d8c4a4f0cefb8bb1f6ce9ff64a60901fd2dc3d",
+          "submission": "bd75acd1a4ab32851ecd4ea802d88f5726893714f1c630505e6f9964bc66e292",
+          "first": {
+            "guidance": false,
+            "docs": [],
+            "entry": [
+              "tags"
+            ],
+            "source_contents": [
+              "app.py",
+              "logic.py",
+              "test_app.py"
+            ],
+            "output_ids": [
+              "call_0_0",
+              "call_0_1",
+              "call_0_2",
+              "call_0_3"
+            ]
+          },
+          "docs_input": [
+            2,
+            3,
+            4
+          ],
+          "answer": "c9d0908493f523087504e17dbc518e7d48badf92fd691a1a9550578aaf71449b",
+          "grid": {
+            "public": 7381,
+            "helper": 7381,
+            "total": 7381
+          },
+          "verified": true,
+          "first_change_visible": 3,
+          "before_edit": true
+        }
+      },
+      "usd": 0.001721695
+    }
+  },
+  "offline_review": {
+    "scope": "Only the expected literal ls output was corrected to include the native runner's target directory. No action, submission or scoring rule changed.",
+    "grader": "7c13b3d0233b3fdf701699b57fe04e48c952516a3b0e548e34e7929beee3d053"
+  }
+}

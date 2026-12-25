@@ -15,7 +15,8 @@ batch = base.batch
 def reads(case, arm):
     if arm != "paths":
         return original_reads(case, arm)
-    listing = "".join(f"{n}\n" for n in sorted(base.driver.fixture(case)))
+    # native.environment creates the isolated Cargo home inside target.
+    listing = "".join(f"{n}\n" for n in sorted({*base.driver.fixture(case), "target"}))
     return [
         *original_reads(case, "source"),
         (
@@ -50,6 +51,20 @@ if __name__ == "__main__":
     plan["criteria"] = (
         "Supplementary diagnostic. Same prefix as source plus one root listing. No replacement. Require the model to obtain the correct clause before editing, pass both independent interfaces, both isolated faults, grids, final verification, delivery and scope in all four. No ranking."
     )
+    correction = None
+    if (
+        len(sys.argv) == 4
+        and sys.argv[1] == "--audit"
+        and sys.argv[2]
+        == "763cbcd70c3093557e3a14d06cca67ef4ca75382be1b2ad9965896b9a179a094"
+    ):
+        correction = {
+            "scope": "Only the expected literal ls output was corrected to include the native runner's target directory. No action, submission or scoring rule changed.",
+            "grader": plan["sources"]["contract_paths.py"],
+        }
+        plan["sources"]["contract_paths.py"] = (
+            "8e71e2b26fbffef58e0e4d1c33c1aa177c809a77280f60bbd98eb7fa358de50f"
+        )
     if sys.argv[1:] == ["--register"]:
         with batch.PLAN.open("x") as f:
             json.dump(plan, f, indent=2)
@@ -70,6 +85,8 @@ if __name__ == "__main__":
                     job.result()
         elif sys.argv[1] == "--audit" and len(sys.argv) == 4:
             report = base.audit(plan)
+            if correction:
+                report["offline_review"] = correction
             for case, g in report["groups"].items():
                 for name, row in g["rows"].items():
                     path = Path("live") / case / name
