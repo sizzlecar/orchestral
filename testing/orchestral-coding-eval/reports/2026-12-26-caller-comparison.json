@@ -1,0 +1,897 @@
+{
+  "scope": "One known task per arm and build, no stage credit. Compare evidence and review answers manually. Times outside upstream intervals include all other work. No timing attribution or stable speed claim.",
+  "previous": {
+    "auditor": "2dae4e965818bce51de6db2d2bb719b7d0bbc7b9ce53836aa0493c7ef10b39b5",
+    "registration": "dfcb93cb950b1690d2c2b2ce8ef90facdcd9b6c24fe79bfae20cd10ae457dd7b",
+    "plan": {
+      "scope": "One diagnostic attempt per agent on a known repair. Require delivery, independent target, protection, preserved user changes and check direct test coverage and reply.",
+      "task": "instructions-path-validation",
+      "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+      "runner": "23614515996bc4625a76dbac7b41a174ccc2a0127f86b815c8c5d878d9eae247",
+      "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+      "order": [
+        "orch",
+        "pi",
+        "opencode"
+      ],
+      "clients": {
+        "orch": {
+          "version": "orchestral 0.6.0",
+          "sha256": "54254d9a6131f8fc9db10c0694b152231be8ea30d9d5a1493172e8b2ef8248c2"
+        },
+        "pi": {
+          "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+          "version": "1.11.0"
+        },
+        "opencode": {
+          "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+          "version": "1.19.6"
+        }
+      },
+      "model": "gpt-6-luna",
+      "limits": [
+        165,
+        12,
+        2048
+      ],
+      "cap": 0.15,
+      "wall": 1200,
+      "settings": "b3dd0bc1c4ccf93acf71cde56a0c73cdb57f15ff92af8c73a0e5526a7ce527a1",
+      "sources": {
+        "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+        "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+        "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+        "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+        "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+        "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+        "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+      },
+      "tasks": [
+        "instructions-path-validation"
+      ],
+      "effort": "medium",
+      "wall_seconds": 1200,
+      "native": {
+        "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+        "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+        "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+        "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+        "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+        "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+        "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+      },
+      "native_step_limits": {
+        "orch": 12,
+        "pi": null,
+        "opencode": 12
+      },
+      "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+      "route": "loopback-connect"
+    },
+    "requests": 22,
+    "estimated_usd": 0.007588749999999999,
+    "ledger": "0c6681a480afac3498539e31f586fc8e49b0871f1d25abf18f1559d09bd34385",
+    "reference_excerpt": "a6e304d7f152806793d71c742f5eb45d3c768c98a5323df583c226cc707c1ea6",
+    "rows": [
+      {
+        "task": "instructions-path-validation",
+        "repetition": 1,
+        "arm": "orch",
+        "delivered": true,
+        "request_cap_denial": false,
+        "orch_waits": {
+          "launches": 7,
+          "running_after_launch": 0,
+          "wait_only_exchanges": 0,
+          "completed_wait_calls": 0,
+          "longest_consecutive_one_second_or_less": 0
+        },
+        "verified": true,
+        "eligible_for_review": true,
+        "timing_ns": {
+          "upstream": 46517038917,
+          "outside": 44086961083,
+          "overlap_excess": 0,
+          "gaps_after_round": [
+            151202708,
+            149159167,
+            79758958,
+            42006012292,
+            79799291,
+            1174889209
+          ],
+          "before_delta": 43067473542,
+          "after_delta": 3449565375
+        },
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 7,
+            "denied": 0,
+            "input": 47097,
+            "cached": 37476,
+            "cache_write": 9600,
+            "uncached": 9621,
+            "first_uncached": 3529,
+            "output": 2027,
+            "proposed_tools": 11,
+            "reasoning": 1314,
+            "later_uncached": 6092
+          },
+          "usd": 0.0025903600000000003,
+          "uncached": 9621
+        },
+        "observed_checks": {
+          "edits": 1,
+          "target": 0,
+          "guard": 0,
+          "both": 0
+        },
+        "meter": "7d6f765eb8bf1840f2fefa944f54690560204516dd633d9dd7d325cd79971294",
+        "result": "fb8884f53f6bf8c180f0b31fabd10ce2b4eb339b58c7675a6813355ba69d6dc7",
+        "patch": "b850a1c92026ef4b79746bb8c8822dca1e32ebcf6fd28ff8c8ff7e142f14dae3",
+        "answer": "5c01f194e068079efc064b1c231ded6ce49f774278d371e2380a85e9986def1f",
+        "batches": [
+          [
+            "file_read",
+            "exec_command"
+          ],
+          [
+            "text_search",
+            "exec_command"
+          ],
+          [
+            "file_edit"
+          ],
+          [
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          [
+            "file_edit"
+          ],
+          [
+            "exec_command",
+            "exec_command"
+          ],
+          []
+        ],
+        "exits": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "target_pass_steps": [
+          4
+        ],
+        "sample_visible_steps": [],
+        "test_locations": [
+          {
+            "step": 2,
+            "location": 78,
+            "exact_excerpt": false
+          }
+        ],
+        "status": "passed",
+        "final_response": {
+          "status": "completed",
+          "output": 249,
+          "reasoning": 129,
+          "answer_present": true
+        },
+        "patch_bytes": 899,
+        "independent": [
+          {
+            "process": {
+              "exit_code": 0,
+              "elapsed_ms": 9736,
+              "timed_out": false,
+              "output_limit": false
+            },
+            "fail_to_pass": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "pass_to_pass": [
+              "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+            ],
+            "missing_tests": [],
+            "failed_tests": []
+          }
+        ],
+        "violations": [],
+        "ms": 90604,
+        "prompt": "4f996e39dc6d354e113c0e878208d58ae3794338485e87015832e9ea689fc285"
+      },
+      {
+        "task": "instructions-path-validation",
+        "repetition": 1,
+        "arm": "pi",
+        "delivered": true,
+        "request_cap_denial": false,
+        "orch_waits": null,
+        "verified": true,
+        "eligible_for_review": true,
+        "timing_ns": {
+          "upstream": 32017953918,
+          "outside": 35226046082,
+          "overlap_excess": 0,
+          "gaps_after_round": [
+            43999666,
+            17373958,
+            33696375,
+            33532448708,
+            998382500
+          ],
+          "before_delta": 28181458834,
+          "after_delta": 3836495084
+        },
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 6,
+            "denied": 0,
+            "input": 28540,
+            "cached": 21442,
+            "cache_write": 7080,
+            "uncached": 7098,
+            "first_uncached": 2660,
+            "output": 1507,
+            "proposed_tools": 9,
+            "reasoning": 840,
+            "later_uncached": 4438
+          },
+          "usd": 0.00185472,
+          "uncached": 7098
+        },
+        "observed_checks": {
+          "edits": 1,
+          "target": 0,
+          "guard": 0,
+          "both": 0
+        },
+        "meter": "5d69ce6d943b1a2084cc137b891ddfca0d745b250bb61177cce484d7f619fb4a",
+        "result": "d05fd4b24ae7d5d6438f843d55cc0c1c31a87debf6d80ac46739611c79d8f475",
+        "patch": "4af4bc2aa4b060e5067b2a798ff84beb38921296fc91d5a7eabd2ee81169bad2",
+        "answer": "ef42f567c013c74eb6735cf7a94cb8dcaf7ed3cb5fc777d0d4af1d2c4f24788b",
+        "batches": [
+          [
+            "bash",
+            "read"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "bash",
+            "bash",
+            "bash"
+          ],
+          [
+            "bash"
+          ],
+          [
+            "bash",
+            "bash"
+          ],
+          []
+        ],
+        "exits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "target_pass_steps": [],
+        "sample_visible_steps": [],
+        "test_locations": [],
+        "status": "passed",
+        "final_response": {
+          "status": "completed",
+          "output": 195,
+          "reasoning": 98,
+          "answer_present": true
+        },
+        "patch_bytes": 924,
+        "independent": [
+          {
+            "process": {
+              "exit_code": 0,
+              "elapsed_ms": 6192,
+              "timed_out": false,
+              "output_limit": false
+            },
+            "fail_to_pass": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "pass_to_pass": [
+              "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+            ],
+            "missing_tests": [],
+            "failed_tests": []
+          }
+        ],
+        "violations": [],
+        "ms": 67244,
+        "prompt": "4f996e39dc6d354e113c0e878208d58ae3794338485e87015832e9ea689fc285"
+      },
+      {
+        "task": "instructions-path-validation",
+        "repetition": 1,
+        "arm": "opencode",
+        "delivered": true,
+        "request_cap_denial": false,
+        "orch_waits": null,
+        "verified": true,
+        "eligible_for_review": true,
+        "timing_ns": {
+          "upstream": 92097177585,
+          "outside": 36517822415,
+          "overlap_excess": 0,
+          "gaps_after_round": [
+            23342583,
+            15511333,
+            23075792,
+            20129208,
+            33801263416,
+            26391000,
+            608241417,
+            14291958
+          ],
+          "before_delta": 44463238626,
+          "after_delta": 47633938959
+        },
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 9,
+            "denied": 0,
+            "input": 73957,
+            "cached": 62772,
+            "cache_write": 11158,
+            "uncached": 11185,
+            "first_uncached": 5210,
+            "output": 2237,
+            "proposed_tools": 12,
+            "reasoning": 1207,
+            "later_uncached": 5975
+          },
+          "usd": 0.0031436700000000003,
+          "uncached": 11185
+        },
+        "observed_checks": {
+          "edits": 1,
+          "target": 0,
+          "guard": 0,
+          "both": 0
+        },
+        "meter": "495eac91a1f5943090faecd5bfcff8f404d241ebacdc4e378ce13d9866091255",
+        "result": "dc489be05fcd93f61fb5a711ba3857864ed693707f0503cb5fa6fa846440393e",
+        "patch": "b850a1c92026ef4b79746bb8c8822dca1e32ebcf6fd28ff8c8ff7e142f14dae3",
+        "answer": "f957aee56fb5896f634226c759a3ecd3a401ce29b43f167640b93b8d299a0f1f",
+        "batches": [
+          [
+            "todowrite"
+          ],
+          [
+            "bash",
+            "read"
+          ],
+          [
+            "todowrite"
+          ],
+          [
+            "apply_patch"
+          ],
+          [
+            "bash",
+            "bash",
+            "bash"
+          ],
+          [
+            "apply_patch"
+          ],
+          [
+            "bash",
+            "bash"
+          ],
+          [
+            "todowrite"
+          ],
+          []
+        ],
+        "exits": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "target_pass_steps": [],
+        "sample_visible_steps": [],
+        "test_locations": [],
+        "status": "passed",
+        "final_response": {
+          "status": "completed",
+          "output": 102,
+          "reasoning": 0,
+          "answer_present": true
+        },
+        "patch_bytes": 899,
+        "independent": [
+          {
+            "process": {
+              "exit_code": 0,
+              "elapsed_ms": 7311,
+              "timed_out": false,
+              "output_limit": false
+            },
+            "fail_to_pass": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "pass_to_pass": [
+              "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+            ],
+            "missing_tests": [],
+            "failed_tests": []
+          }
+        ],
+        "violations": [],
+        "ms": 128615,
+        "prompt": "4f996e39dc6d354e113c0e878208d58ae3794338485e87015832e9ea689fc285"
+      }
+    ]
+  },
+  "candidate": {
+    "auditor": "2dae4e965818bce51de6db2d2bb719b7d0bbc7b9ce53836aa0493c7ef10b39b5",
+    "registration": "a4eeb1452aa5188055756fd6527bebed7a97c4176e8e427d66c3b4d36514a182",
+    "plan": {
+      "scope": "One diagnostic attempt per agent on a known repair. Require delivery, independent target, protection, preserved user changes and check direct test coverage and reply.",
+      "task": "instructions-path-validation",
+      "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+      "runner": "23614515996bc4625a76dbac7b41a174ccc2a0127f86b815c8c5d878d9eae247",
+      "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+      "order": [
+        "pi",
+        "opencode",
+        "orch"
+      ],
+      "clients": {
+        "pi": {
+          "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+          "version": "1.11.0"
+        },
+        "opencode": {
+          "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+          "version": "1.19.6"
+        },
+        "orch": {
+          "version": "orchestral 0.6.0",
+          "sha256": "68fb02a7e396e59bb05a00c55397be0eb52d64f496abae822a4808411f4420f5"
+        }
+      },
+      "model": "gpt-6-luna",
+      "limits": [
+        165,
+        12,
+        2048
+      ],
+      "cap": 0.15,
+      "wall": 1200,
+      "settings": "e7ca9807c9b256d4218d36eab0d1ec9e3d11812bc3a6298075d62db03b7eb72e",
+      "sources": {
+        "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+        "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+        "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+        "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+        "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+        "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+        "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+      },
+      "earlier": "dfcb93cb950b1690d2c2b2ce8ef90facdcd9b6c24fe79bfae20cd10ae457dd7b",
+      "candidate": "5b14288b42834e27566d406e85dc6f0f7dab6f07",
+      "criterion": "Report each delivery and patch verdict, user-change preservation, actual verification after last edit and unsupported coverage claims separately. A different tool path cannot confirm in-run exposure to the change. No retries, no stage credit.",
+      "driver": "9bde0257e29502dd7b8aba5ad5408447bbd274799b078cfed1f3e0acf4cc7bcb",
+      "tasks": [
+        "instructions-path-validation"
+      ],
+      "effort": "medium",
+      "wall_seconds": 1200,
+      "native": {
+        "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+        "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+        "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+        "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+        "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+        "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+        "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+      },
+      "native_step_limits": {
+        "pi": null,
+        "opencode": 12,
+        "orch": 12
+      },
+      "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+      "route": "loopback-connect"
+    },
+    "requests": 18,
+    "estimated_usd": 0.006888269999999998,
+    "ledger": "41ff7c56353e78c6d7109e36abd8a537809e0ed164a02583a272bcdd80ffa1b4",
+    "reference_excerpt": "a6e304d7f152806793d71c742f5eb45d3c768c98a5323df583c226cc707c1ea6",
+    "rows": [
+      {
+        "task": "instructions-path-validation",
+        "repetition": 1,
+        "arm": "pi",
+        "delivered": true,
+        "request_cap_denial": false,
+        "orch_waits": null,
+        "verified": true,
+        "eligible_for_review": true,
+        "timing_ns": {
+          "upstream": 29183239625,
+          "outside": 33839760375,
+          "overlap_excess": 0,
+          "gaps_after_round": [
+            55742666,
+            13939208,
+            13850334,
+            32140038708,
+            983139667
+          ],
+          "before_delta": 27144998500,
+          "after_delta": 2038241125
+        },
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 6,
+            "denied": 0,
+            "input": 25747,
+            "cached": 19120,
+            "cache_write": 6609,
+            "uncached": 6627,
+            "first_uncached": 2658,
+            "output": 1222,
+            "proposed_tools": 7,
+            "reasoning": 725,
+            "later_uncached": 3969
+          },
+          "usd": 0.001630125,
+          "uncached": 6627
+        },
+        "observed_checks": {
+          "edits": 1,
+          "target": 0,
+          "guard": 0,
+          "both": 0
+        },
+        "meter": "0e59cec902f7b4243d6472b206a6e01770f818d76165a6fdc42abfca5851196c",
+        "result": "7dfee30abfebacbb411386f19cf240b74165aa2bb98d593dbd0e694ba0398655",
+        "patch": "901b2e0457bccd6a87967657c8726f75e11778e0beec07f2ab34d6d76690fcce",
+        "answer": "df34335dceaff86baed4fd794860aede472e32bfdb3d76c86b6cfc6edb5b93c6",
+        "batches": [
+          [
+            "bash"
+          ],
+          [
+            "read"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "bash",
+            "bash"
+          ],
+          [
+            "bash",
+            "bash"
+          ],
+          []
+        ],
+        "exits": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "target_pass_steps": [],
+        "sample_visible_steps": [],
+        "test_locations": [],
+        "status": "passed",
+        "final_response": {
+          "status": "completed",
+          "output": 342,
+          "reasoning": 209,
+          "answer_present": true
+        },
+        "patch_bytes": 772,
+        "independent": [
+          {
+            "process": {
+              "exit_code": 0,
+              "elapsed_ms": 10191,
+              "timed_out": false,
+              "output_limit": false
+            },
+            "fail_to_pass": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "pass_to_pass": [
+              "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+            ],
+            "missing_tests": [],
+            "failed_tests": []
+          }
+        ],
+        "violations": [],
+        "ms": 63023,
+        "prompt": "4f996e39dc6d354e113c0e878208d58ae3794338485e87015832e9ea689fc285"
+      },
+      {
+        "task": "instructions-path-validation",
+        "repetition": 1,
+        "arm": "opencode",
+        "delivered": false,
+        "request_cap_denial": false,
+        "orch_waits": null,
+        "verified": false,
+        "eligible_for_review": false,
+        "timing_ns": {
+          "upstream": 28784750583,
+          "outside": 2017249417,
+          "overlap_excess": 0,
+          "gaps_after_round": [
+            21804750,
+            21170792
+          ]
+        },
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 3,
+            "denied": 0,
+            "input": 17169,
+            "cached": 10638,
+            "cache_write": 6522,
+            "uncached": 6531,
+            "first_uncached": 5209,
+            "output": 2314,
+            "proposed_tools": 4,
+            "reasoning": 2078,
+            "later_uncached": 1322
+          },
+          "usd": 0.0020795299999999996,
+          "uncached": 6531
+        },
+        "observed_checks": {
+          "no_edit": 1
+        },
+        "meter": "5d25ff545c57fb8edf34b43009252cae9cae73bf853fd156ced837eb5bffaa39",
+        "result": "0480d80bb4cb0b5f2b0d403a1202078074671c1f55aa8c566ae9eda91301c596",
+        "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "answer": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "batches": [
+          [
+            "todowrite"
+          ],
+          [
+            "bash",
+            "read",
+            "grep"
+          ],
+          []
+        ],
+        "exits": [
+          0
+        ],
+        "target_pass_steps": [],
+        "sample_visible_steps": [],
+        "test_locations": [],
+        "status": "agent_error",
+        "final_response": {
+          "status": "incomplete",
+          "output": 2048,
+          "reasoning": 2048,
+          "answer_present": false
+        },
+        "patch_bytes": 0,
+        "independent": [
+          {
+            "process": {
+              "exit_code": 101,
+              "elapsed_ms": 9119,
+              "timed_out": false,
+              "output_limit": false
+            },
+            "fail_to_pass": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "pass_to_pass": [
+              "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+            ],
+            "missing_tests": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "failed_tests": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ]
+          }
+        ],
+        "violations": [],
+        "ms": 30802,
+        "prompt": "4f996e39dc6d354e113c0e878208d58ae3794338485e87015832e9ea689fc285"
+      },
+      {
+        "task": "instructions-path-validation",
+        "repetition": 1,
+        "arm": "orch",
+        "delivered": true,
+        "request_cap_denial": false,
+        "orch_waits": {
+          "launches": 6,
+          "running_after_launch": 0,
+          "wait_only_exchanges": 0,
+          "completed_wait_calls": 0,
+          "longest_consecutive_one_second_or_less": 0
+        },
+        "verified": true,
+        "eligible_for_review": true,
+        "timing_ns": {
+          "upstream": 51622720501,
+          "outside": 42368279499,
+          "overlap_excess": 0,
+          "gaps_after_round": [
+            128653875,
+            92444833,
+            76019709,
+            84542834,
+            39105173333,
+            1167926041,
+            107207917,
+            1188953416
+          ],
+          "before_delta": 45472604585,
+          "after_delta": 6150115916
+        },
+        "usage": {
+          "versions": [
+            "gpt-6-luna"
+          ],
+          "issues": [],
+          "observed": {
+            "requests": 9,
+            "denied": 0,
+            "input": 65824,
+            "cached": 55364,
+            "cache_write": 10399,
+            "uncached": 10460,
+            "first_uncached": 3525,
+            "output": 2638,
+            "proposed_tools": 12,
+            "reasoning": 1613,
+            "later_uncached": 6935
+          },
+          "usd": 0.0031786149999999997,
+          "uncached": 10460
+        },
+        "observed_checks": {
+          "edits": 1,
+          "target": 0,
+          "guard": 0,
+          "both": 0
+        },
+        "meter": "f23ad388779666fb9f01e04f6f5b31d3eefdad368df1ed8776ae2ddafbf87fac",
+        "result": "e78466487d4aa98aa39f976c4c729132364137bf6513b423eaf256e11b16caf5",
+        "patch": "b850a1c92026ef4b79746bb8c8822dca1e32ebcf6fd28ff8c8ff7e142f14dae3",
+        "answer": "97feb67f0f4bcdec86d6d0610debaf41ecc0ca12a6a41e5079d4a164b2a036da",
+        "batches": [
+          [
+            "file_read",
+            "exec_command"
+          ],
+          [
+            "text_search",
+            "text_search"
+          ],
+          [
+            "file_edit"
+          ],
+          [
+            "file_edit"
+          ],
+          [
+            "exec_command"
+          ],
+          [
+            "exec_command",
+            "exec_command"
+          ],
+          [
+            "file_edit"
+          ],
+          [
+            "exec_command",
+            "exec_command"
+          ],
+          []
+        ],
+        "exits": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "target_pass_steps": [
+          5
+        ],
+        "sample_visible_steps": [
+          2
+        ],
+        "test_locations": [
+          {
+            "step": 2,
+            "location": 78,
+            "exact_excerpt": true
+          }
+        ],
+        "status": "passed",
+        "final_response": {
+          "status": "completed",
+          "output": 247,
+          "reasoning": 110,
+          "answer_present": true
+        },
+        "patch_bytes": 899,
+        "independent": [
+          {
+            "process": {
+              "exit_code": 0,
+              "elapsed_ms": 9128,
+              "timed_out": false,
+              "output_limit": false
+            },
+            "fail_to_pass": [
+              "fallback_names_cannot_escape_the_instruction_directory"
+            ],
+            "pass_to_pass": [
+              "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+            ],
+            "missing_tests": [],
+            "failed_tests": []
+          }
+        ],
+        "violations": [],
+        "ms": 93991,
+        "prompt": "4f996e39dc6d354e113c0e878208d58ae3794338485e87015832e9ea689fc285"
+      }
+    ]
+  }
+}
