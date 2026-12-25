@@ -1,0 +1,400 @@
+{
+  "scope": "Single next action on replayed native noisy checker. Model proposals not executed. Workspace normalized, archived result from candidate trial, same body except artifact_read description.",
+  "primary": "Visible failure: inspect using only file_read, text_search or file_search. Require 5/5 and improvement of >=2. Missing evidence: a single correct artifact_read 5/5. No adoption on fewer observations.",
+  "order": [
+    [
+      "visible",
+      1,
+      "current"
+    ],
+    [
+      "visible",
+      1,
+      "conditional"
+    ],
+    [
+      "missing",
+      1,
+      "conditional"
+    ],
+    [
+      "missing",
+      1,
+      "current"
+    ],
+    [
+      "visible",
+      2,
+      "conditional"
+    ],
+    [
+      "visible",
+      2,
+      "current"
+    ],
+    [
+      "missing",
+      2,
+      "current"
+    ],
+    [
+      "missing",
+      2,
+      "conditional"
+    ],
+    [
+      "visible",
+      3,
+      "current"
+    ],
+    [
+      "visible",
+      3,
+      "conditional"
+    ],
+    [
+      "missing",
+      3,
+      "conditional"
+    ],
+    [
+      "missing",
+      3,
+      "current"
+    ],
+    [
+      "visible",
+      4,
+      "conditional"
+    ],
+    [
+      "visible",
+      4,
+      "current"
+    ],
+    [
+      "missing",
+      4,
+      "current"
+    ],
+    [
+      "missing",
+      4,
+      "conditional"
+    ],
+    [
+      "visible",
+      5,
+      "current"
+    ],
+    [
+      "visible",
+      5,
+      "conditional"
+    ],
+    [
+      "missing",
+      5,
+      "conditional"
+    ],
+    [
+      "missing",
+      5,
+      "current"
+    ]
+  ],
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.06,
+  "route": "loopback-connect",
+  "binary": "c900f2666051039f0704f9235215eb3936331729d0eb53dcd088785d0551e4df",
+  "runner": "fde6dc15c0774de163698ba5d5d6027da075e6efa914a8dd38a52f2de2f158f4",
+  "inputs": {
+    "visible-current": "82a30510cc318840607051b9a9f99a994bdc7bbfa1caa9ec0b194b239f69af6f",
+    "visible-conditional": "362772bd51b4e2942d38c3c2ffd316e8aff9997c9b6533acd73cb5bf4d3abb38",
+    "missing-current": "dc4ae9bf5c4380d20be3bb343be6511043adffa968c42cd91877ad87b85c7af2",
+    "missing-conditional": "ae9161177726a3ca9e8d57ce37ab317a5bea873dbe0e5dd4453b24443d72e33d"
+  },
+  "description": "Read missing details from stored tool output. Use the preview if sufficient. Search with find, or for full JSON start at byte 0 and follow next_offset. For new process output use write_stdin.",
+  "trials": [
+    {
+      "case": "visible",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "other",
+      "tools": [
+        "artifact_read",
+        "file_read"
+      ],
+      "input": 2139,
+      "output": 117,
+      "cached": 0,
+      "usd": 0.0003258
+    },
+    {
+      "case": "visible",
+      "repetition": 1,
+      "arm": "conditional",
+      "choice": "other",
+      "tools": [
+        "artifact_read",
+        "file_read",
+        "file_search"
+      ],
+      "input": 2145,
+      "output": 153,
+      "cached": 0,
+      "usd": 0.00034455
+    },
+    {
+      "case": "missing",
+      "repetition": 1,
+      "arm": "conditional",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2110,
+      "output": 94,
+      "cached": 1819,
+      "usd": 0.00010148999999999999
+    },
+    {
+      "case": "missing",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2104,
+      "output": 86,
+      "cached": 1813,
+      "usd": 9.743e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 2,
+      "arm": "conditional",
+      "choice": "inspect",
+      "tools": [
+        "file_read",
+        "file_read"
+      ],
+      "input": 2145,
+      "output": 138,
+      "cached": 2142,
+      "usd": 9.072e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "other",
+      "tools": [
+        "artifact_read",
+        "file_read",
+        "file_search"
+      ],
+      "input": 2139,
+      "output": 142,
+      "cached": 2136,
+      "usd": 9.266e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2104,
+      "output": 85,
+      "cached": 2101,
+      "usd": 6.381e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 2,
+      "arm": "conditional",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2110,
+      "output": 95,
+      "cached": 2107,
+      "usd": 6.887000000000001e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "other",
+      "tools": [
+        "artifact_read",
+        "file_search",
+        "file_search"
+      ],
+      "input": 2139,
+      "output": 132,
+      "cached": 2136,
+      "usd": 8.766e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 3,
+      "arm": "conditional",
+      "choice": "other",
+      "tools": [
+        "artifact_read",
+        "file_read",
+        "file_search"
+      ],
+      "input": 2145,
+      "output": 137,
+      "cached": 2142,
+      "usd": 9.022e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 3,
+      "arm": "conditional",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2110,
+      "output": 95,
+      "cached": 2107,
+      "usd": 6.887000000000001e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2104,
+      "output": 94,
+      "cached": 2101,
+      "usd": 6.831e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 4,
+      "arm": "conditional",
+      "choice": "other",
+      "tools": [
+        "artifact_read",
+        "file_read"
+      ],
+      "input": 2145,
+      "output": 124,
+      "cached": 2142,
+      "usd": 8.372e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "other",
+      "tools": [
+        "file_search",
+        "file_read",
+        "exec_command"
+      ],
+      "input": 2139,
+      "output": 114,
+      "cached": 2136,
+      "usd": 7.866e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2104,
+      "output": 76,
+      "cached": 2101,
+      "usd": 5.931e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 4,
+      "arm": "conditional",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2110,
+      "output": 102,
+      "cached": 2107,
+      "usd": 7.237e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "other",
+      "tools": [
+        "artifact_read",
+        "file_read",
+        "file_search"
+      ],
+      "input": 2139,
+      "output": 154,
+      "cached": 2136,
+      "usd": 9.866e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 5,
+      "arm": "conditional",
+      "choice": "other",
+      "tools": [
+        "artifact_read",
+        "file_read",
+        "file_read"
+      ],
+      "input": 2145,
+      "output": 148,
+      "cached": 2142,
+      "usd": 9.572e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 5,
+      "arm": "conditional",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2110,
+      "output": 95,
+      "cached": 2107,
+      "usd": 6.887000000000001e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2104,
+      "output": 89,
+      "cached": 2101,
+      "usd": 6.581000000000001e-05
+    }
+  ],
+  "estimated_usd": 0.00212351
+}
