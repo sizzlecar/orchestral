@@ -32,6 +32,68 @@ class ACampaignTest(unittest.TestCase):
         self.opts["identities"]["orch"] = {"sha256": sha(exe)}
         self.old.write_text(json.dumps(self.opts))
 
+    def test_selected_repair_diagnostics_are_separate_from_stage_and_fail_closed(self):
+        from a_receipts import worker_assignment
+
+        options = {"selected_repairs": self.runner, "task_workers": 3}
+        plan = design(self.runner, self.current, self.old, **options)
+        self.assertEqual(plan["scope"], a_campaign.SELECTED_SCOPE)
+        self.assertEqual(
+            (len(plan["order"]), plan["turns"], plan["max_requests"]), (12, 16, 192)
+        )
+        self.assertEqual({entry[1] for entry in plan["order"]}, {1})
+        self.assertEqual(list(worker_assignment(plan).values()), [0, 1, 2])
+        for altered in (
+            {"order": plan["order"][1:]},
+            {"wall_seconds": 1801},
+            {"max_requests": 193},
+            {"tasks": plan["tasks"][::-1]},
+            {"usd_cap": 5},
+            {"clients": {"orch": {}}},
+        ):
+            with self.assertRaises(ValueError):
+                worker_assignment({**plan, **altered})
+        for altered in ({"launch": True}, {"task_workers": 1}):
+            with self.assertRaises(ValueError):
+                design(self.runner, self.current, self.old, **{**options, **altered})
+        with self.assertRaises(ValueError):
+            design(self.runner, self.current, None, **options)
+
+    def test_selected_repairs_launch_exactly_one_repetition_per_task(self):
+        plan = design(
+            self.runner, self.current, self.old, selected_repairs=True, task_workers=3
+        )
+        self.assertNotIn("precondition", plan)
+        record = self.root / "plan"
+        record.write_text(json.dumps(plan))
+        args = SimpleNamespace(
+            runner=self.runner,
+            settings=self.current,
+            baseline=self.old,
+            launch=False,
+            selected_repairs=True,
+            task_workers=3,
+            live=record,
+            repo=self.root,
+            output=self.root / "jobs",
+        )
+        with (
+            patch("a_campaign.subprocess.check_output", return_value=plan["suite"]),
+            patch("a_campaign.check_upstream"),
+            patch(
+                "a_campaign.subprocess.run", return_value=SimpleNamespace(returncode=0)
+            ) as launch,
+            self.assertRaises(SystemExit) as done,
+        ):
+            run(args)
+        self.assertEqual(done.exception.code, 0)
+        cmd = launch.call_args.args[0]
+        self.assertEqual(cmd[cmd.index("--repetitions") + 1], "1")
+        self.assertEqual(
+            [cmd[i + 1] for i, v in enumerate(cmd) if v == "--task"],
+            list(a_campaign.SELECTED_TASKS),
+        )
+
     def test_development_and_stage_use_separate_fixed_schedules(self):
         plan = design(self.runner, self.current, self.old)
         self.assertEqual(

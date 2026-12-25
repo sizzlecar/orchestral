@@ -7,6 +7,9 @@ from pathlib import Path
 from a_campaign import (
     HERE,
     REPEATS,
+    SELECTED_SCOPE,
+    SELECTED_TASKS,
+    STAGE_CATALOG,
     SUITE,
     SUITES,
     VERIFY_CATALOG,
@@ -127,6 +130,24 @@ def wait_trace(records):
     }
 
 
+def selected_rotation(plan):
+    arms = ["baseline", "pi", "orch", "opencode"]
+    turns = 4 * len(arms)
+    return (
+        plan.get("scope") == SELECTED_SCOPE
+        and plan.get("catalog") == STAGE_CATALOG
+        and plan.get("tasks") == list(SELECTED_TASKS)
+        and list(plan.get("clients", {})) == arms
+        and plan.get("order")
+        == [entry for entry in rotation(SELECTED_TASKS, arms) if entry[1] == 1]
+        and plan.get("turns") == turns
+        and plan.get("max_requests") == turns * 12
+        and plan.get("task_workers") == len(SELECTED_TASKS)
+        and plan.get("wall_seconds") == 1800
+        and plan.get("usd_cap") == 2
+    )
+
+
 def worker_assignment(plan):
     count = plan.get("task_workers", 1)
     if type(count) is not int or not 1 <= count <= 4:
@@ -139,6 +160,7 @@ def worker_assignment(plan):
         count > len(tasks)
         or (
             plan["scope"] != "stage A"
+            and not selected_rotation(plan)
             and not (
                 plan["scope"] == VERIFY_SCOPE
                 and plan.get("catalog") == VERIFY_CATALOG
@@ -284,6 +306,11 @@ def stopped(jobs, plan, ledger):
 
 
 def collect(root, registered, ledger):
+    plan = read(registered)
+    if plan.get("scope") == SELECTED_SCOPE:
+        if not selected_rotation(plan):
+            raise ValueError("invalid selected diagnostic rotation")
+        return _collect(root, registered, ledger, 1)
     return _collect(root, registered, ledger, REPEATS)
 
 

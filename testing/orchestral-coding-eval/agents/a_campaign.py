@@ -15,6 +15,13 @@ from stage_budget import CAPS, MODEL, REPEATS
 
 A_LIMITS = (165, 12, 2048)
 
+SELECTED_SCOPE = "Selected regression diagnostics only, one attempt each, no stage credit or timing claim."
+SELECTED_TASKS = (
+    "retry-backoff-cap",
+    "instructions-path-validation",
+    "instruction-budget-contract",
+)
+
 # Prespecified before any calls on the three transfer cases. Use catalog order
 # because Suite::select preserves it regardless of the order of command flags.
 WAIT_TASKS = (
@@ -189,10 +196,12 @@ def design(
     resume_transport=False,
     foreground_transfer=False,
     task_workers=1,
+    selected_repairs=None,
 ):
     studies = [
         (catalog, tasks)
         for selected, catalog, tasks in (
+            (selected_repairs is not None, STAGE_CATALOG, SELECTED_TASKS),
             (launch, STAGE_CATALOG, LAUNCH_TASKS),
             (locations, LOCATION_CATALOG, LOCATION_TASKS),
             (verify_repair, VERIFY_CATALOG, VERIFY_TASKS),
@@ -225,8 +234,9 @@ def design(
     names = [t["id"] for t in tasks]
     if (baseline and tuple(names) != panel) or (not baseline and len(tasks) != 20):
         raise ValueError("wrong task list")
+    repeats = 1 if selected_repairs is not None else REPEATS
     turns = (
-        sum(1 + int(t.get("inspect_first", False)) for t in tasks) * REPEATS * len(arms)
+        sum(1 + int(t.get("inspect_first", False)) for t in tasks) * repeats * len(arms)
     )
     plan = {
         "scope": "wait development rotation" if baseline else "stage A",
@@ -264,12 +274,25 @@ def design(
     if type(task_workers) is not int or not 1 <= task_workers <= min(4, len(names)):
         raise ValueError("invalid task worker count")
     if task_workers > 1:
-        if baseline and not verify_repair:
+        if baseline and not verify_repair and selected_repairs is None:
             raise ValueError(
                 "development rotations require their original serial schedule"
             )
         plan["task_workers"] = task_workers
         plan["worker_tasks"] = [names[i::task_workers] for i in range(task_workers)]
+    if selected_repairs is not None:
+        if task_workers != len(SELECTED_TASKS):
+            raise ValueError("selected diagnostics require one worker per task")
+        plan.pop("diagnostic")
+        plan.pop("review")
+        plan.update(
+            scope=SELECTED_SCOPE,
+            primary="Check delivery with target and protection tests and inspect all final claims. No new correctness, validation or scope failure. Report directory errors, waits and estimated cost without generalizing the sample.",
+            order=[entry for entry in plan["order"] if entry[1] == 1],
+            wall_seconds=1800,
+        )
+        if selected_repairs is not True:
+            plan["precondition"] = sha(selected_repairs)
     if foreground_transfer:
         original = HERE.parent / "reports/2026-12-24-foreground-coding-registered.json"
         prior = json.loads(original.read_text())
@@ -429,6 +452,7 @@ def run(args):
         args.settings,
         args.baseline,
         launch=args.launch,
+        selected_repairs=getattr(args, "selected_repairs", None),
         task_workers=getattr(args, "task_workers", 1),
         locations=getattr(args, "locations", False),
         verify_repair=getattr(args, "verify_repair", False),
@@ -470,7 +494,7 @@ def run(args):
         str(plan["limits"][0]),
         "--warm-dependencies",
         "--repetitions",
-        str(REPEATS),
+        "1" if plan["scope"] == SELECTED_SCOPE else str(REPEATS),
         "--metered-stage-seconds",
         str(plan["wall_seconds"]),
     ]
@@ -541,6 +565,14 @@ if __name__ == "__main__":
         "--exit-policy",
         action="store_true",
         help="Use only in the isolated command launch catalog copy",
+    )
+    ap.add_argument(
+        "--selected-repairs",
+        nargs="?",
+        const=True,
+        type=Path,
+        metavar="PRIOR_REPORT",
+        help="One diagnostic attempt on each of three selected tasks, using --baseline and --task-workers 3",
     )
     ap.add_argument(
         "--verify-repair",
