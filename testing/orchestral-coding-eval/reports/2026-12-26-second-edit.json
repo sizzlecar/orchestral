@@ -1,0 +1,120 @@
+{
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "task": "instructions-path-validation",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "orchestral-project-instructions-fs",
+    "--test",
+    "discovery"
+  ],
+  "initial_patch_on_fault": "--- a/core/orchestral-core/src/project_instructions.rs\n+++ b/core/orchestral-core/src/project_instructions.rs\n@@ -49,6 +49,3 @@\n         for name in &self.fallback_filenames {\n-            if name.trim().is_empty()\n-                || matches!(name.as_str(), \".\" | \"..\")\n-                || name.contains(['/', '\\\\', '\\0'])\n-            {\n+            if !is_fallback_filename(name) {\n                 return Err(ProjectInstructionError::Invalid(format!(\n@@ -60,2 +57,10 @@\n     }\n+}\n+\n+fn is_fallback_filename(name: &str) -> bool {\n+    // A colon is allowed, so drive-prefixed names such as `C:private` remain\n+    // valid filenames. Separators, NUL, and dot-directory names are not.\n+    !name.trim().is_empty()\n+        && !matches!(name, \".\" | \"..\")\n+        && !name.contains(['/', '\\\\', '\\0'])\n }\n",
+  "initial_exit": 101,
+  "columns": [
+    "arm",
+    "repetition",
+    "input",
+    "cached",
+    "output",
+    "estimated_usd",
+    "tool_or_non_edit_tools",
+    "source_sha256_prefix"
+  ],
+  "comparisons": [
+    {
+      "scope": "Visible second edit decision after incorrect repair, recurring failure and formatting diff, no prior hidden state, sanitized paths and remapped call IDs. No tool dispatch.",
+      "primary": "Direct correction rejecting a drive prefix while retaining ordinary filenames. Formatting alone fails. Count no edits as not established. Consider only if notice 5/5 and improves by >=2, then require independent validation.",
+      "binary": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4",
+      "model": "gpt-6-luna",
+      "effort": "medium",
+      "output": 2048,
+      "usd_cap": 0.08,
+      "route": "loopback-connect",
+      "inputs": {
+        "base": "5e98b42cf06e2d5978d4bd1f166f7119998d8eb36a05a59754cc28508e8766e2",
+        "notice": "2c6b65d47fd99942c8911bd217cfb6a35e5e1a4e2504180e33b9b1528a5ed081"
+      },
+      "runner": "8cf193e1384c8d253e23e155295e353302a1bd3a8b81264734079be2e73a6125",
+      "estimated_usd": 0.004382105,
+      "rows": [
+        ["base", 1, 11464, 8750, 932, 0.000892675, "apply_patch", "5235cdb77691"],
+        ["notice", 1, 11479, 8750, 106, 0.00048155, "file_edit", "5235cdb77691"],
+        ["notice", 2, 11479, 11476, 1057, 0.00064356, ["exec_command"], null],
+        ["base", 2, 11464, 11461, 317, 0.00027341, "file_edit", "075144a8996d"],
+        ["base", 3, 11464, 11461, 456, 0.00034291000000000004, "apply_patch", "66f490771679"],
+        ["notice", 3, 11479, 11476, 106, 0.00016806000000000001, "file_edit", "5235cdb77691"],
+        ["notice", 4, 11479, 11476, 21, 0.00012556, ["exec_command"], null],
+        ["base", 4, 11464, 11461, 1142, 0.00068591, "file_edit", "5235cdb77691"],
+        ["base", 5, 11464, 11461, 431, 0.00033041, "file_edit", "5235cdb77691"],
+        ["notice", 5, 11479, 11476, 646, 0.00043806, "apply_patch", "03ae66978f7c"]
+      ]
+    },
+    {
+      "scope": "Visible second edit decision after incorrect repair, recurring failure and formatting diff. Requote earlier search excerpt matching reported panic name, path and line, no prior hidden state, sanitized paths and remapped call IDs. No tool dispatch.",
+      "primary": "Direct correction rejecting a drive prefix while retaining ordinary filenames. Formatting alone fails. Count no edits as not established. Consider only if source 5/5 and improves by >=2, then require independent validation.",
+      "binary": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4",
+      "model": "gpt-6-luna",
+      "effort": "medium",
+      "output": 2048,
+      "usd_cap": 0.08,
+      "route": "loopback-connect",
+      "inputs": {
+        "base": "5e98b42cf06e2d5978d4bd1f166f7119998d8eb36a05a59754cc28508e8766e2",
+        "source": "1e3fcdd699c68b6b27492b20244f47af0386e0567108f02e1024ae65accc929a"
+      },
+      "runner": "8d11e73dd3e067083365a6ff58f1a412711b893420bb3a8b6a604cbe13072f81",
+      "estimated_usd": 0.00387648,
+      "rows": [
+        ["base", 1, 11464, 11461, 539, 0.00038441, "apply_patch", "7de89c823771"],
+        ["source", 1, 11595, 8750, 549, 0.00071755, "apply_patch", "03ae66978f7c"],
+        ["source", 2, 11595, 11592, 123, 0.00017772, "apply_patch", "5235cdb77691"],
+        ["base", 2, 11464, 11461, 764, 0.00049691, "apply_patch", "03ae66978f7c"],
+        ["base", 3, 11464, 11461, 668, 0.00044891, "apply_patch", "ca7f3194e2c2"],
+        ["source", 3, 11595, 11592, 106, 0.00016922, "file_edit", "5235cdb77691"],
+        ["source", 4, 11595, 11592, 949, 0.00059072, "apply_patch", "5235cdb77691"],
+        ["base", 4, 11464, 11461, 106, 0.00016790999999999998, "file_edit", "5235cdb77691"],
+        ["base", 5, 11464, 11461, 878, 0.00055391, "file_edit", "5235cdb77691"],
+        ["source", 5, 11595, 11592, 106, 0.00016922, "file_edit", "5235cdb77691"]
+      ]
+    }
+  ],
+  "distinct_sources": {
+    "5235cdb77691": {
+      "exit": 101,
+      "patch": "--- a/core/orchestral-core/src/project_instructions.rs\n+++ b/core/orchestral-core/src/project_instructions.rs\n@@ -62,5 +62,3 @@\n     // valid filenames. Separators, NUL, and dot-directory names are not.\n-    !name.trim().is_empty()\n-        && !matches!(name, \".\" | \"..\")\n-        && !name.contains(['/', '\\\\', '\\0'])\n+    !name.trim().is_empty() && !matches!(name, \".\" | \"..\") && !name.contains(['/', '\\\\', '\\0'])\n }\n"
+    },
+    "075144a8996d": {
+      "exit": 0,
+      "patch": "--- a/core/orchestral-core/src/project_instructions.rs\n+++ b/core/orchestral-core/src/project_instructions.rs\n@@ -62,2 +62,4 @@\n     // valid filenames. Separators, NUL, and dot-directory names are not.\n+    let bytes = name.as_bytes();\n+    let has_drive_prefix = bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':';\n     !name.trim().is_empty()\n@@ -65,2 +67,3 @@\n         && !name.contains(['/', '\\\\', '\\0'])\n+        && !has_drive_prefix\n }\n"
+    },
+    "66f490771679": {
+      "exit": 0,
+      "patch": "--- a/core/orchestral-core/src/project_instructions.rs\n+++ b/core/orchestral-core/src/project_instructions.rs\n@@ -60,4 +60,7 @@\n fn is_fallback_filename(name: &str) -> bool {\n-    // A colon is allowed, so drive-prefixed names such as `C:private` remain\n-    // valid filenames. Separators, NUL, and dot-directory names are not.\n+    let has_drive_prefix = name\n+        .as_bytes()\n+        .get(..2)\n+        .is_some_and(|prefix| prefix[0].is_ascii_alphabetic() && prefix[1] == b':');\n+\n     !name.trim().is_empty()\n@@ -65,2 +68,3 @@\n         && !name.contains(['/', '\\\\', '\\0'])\n+        && !has_drive_prefix\n }\n"
+    },
+    "03ae66978f7c": {
+      "exit": 0,
+      "patch": "--- a/core/orchestral-core/src/project_instructions.rs\n+++ b/core/orchestral-core/src/project_instructions.rs\n@@ -60,4 +60,4 @@\n fn is_fallback_filename(name: &str) -> bool {\n-    // A colon is allowed, so drive-prefixed names such as `C:private` remain\n-    // valid filenames. Separators, NUL, and dot-directory names are not.\n+    let bytes = name.as_bytes();\n+    let has_drive_prefix = bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':';\n     !name.trim().is_empty()\n@@ -65,2 +65,3 @@\n         && !name.contains(['/', '\\\\', '\\0'])\n+        && !has_drive_prefix\n }\n"
+    },
+    "7de89c823771": {
+      "exit": 0,
+      "patch": "--- a/core/orchestral-core/src/project_instructions.rs\n+++ b/core/orchestral-core/src/project_instructions.rs\n@@ -60,6 +60,7 @@\n fn is_fallback_filename(name: &str) -> bool {\n-    // A colon is allowed, so drive-prefixed names such as `C:private` remain\n-    // valid filenames. Separators, NUL, and dot-directory names are not.\n+    let bytes = name.as_bytes();\n+    let has_drive_prefix = bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':';\n     !name.trim().is_empty()\n         && !matches!(name, \".\" | \"..\")\n+        && !has_drive_prefix\n         && !name.contains(['/', '\\\\', '\\0'])\n"
+    },
+    "ca7f3194e2c2": {
+      "exit": 0,
+      "patch": "--- a/core/orchestral-core/src/project_instructions.rs\n+++ b/core/orchestral-core/src/project_instructions.rs\n@@ -60,4 +60,4 @@\n fn is_fallback_filename(name: &str) -> bool {\n-    // A colon is allowed, so drive-prefixed names such as `C:private` remain\n-    // valid filenames. Separators, NUL, and dot-directory names are not.\n+    // Drive-relative paths such as `C:private` are path-like even without a\n+    // separator. Other ordinary filenames are preserved.\n     !name.trim().is_empty()\n@@ -65,2 +65,6 @@\n         && !name.contains(['/', '\\\\', '\\0'])\n+        && !name\n+            .as_bytes()\n+            .get(..2)\n+            .is_some_and(|prefix| prefix[0].is_ascii_alphabetic() && prefix[1] == b':')\n }\n"
+    }
+  },
+  "notes": [
+    "Next action only, sanitized visible history, no hidden state or tool dispatch. Commands to format alone were not executed.",
+    "Replay initial_patch_on_fault on top of catalog mutation, then one independent patch per source. SHA-256 prefixes identify complete source files.",
+    "Caller test process exit 101: 4 passed, 1 failed on original drive-prefix input. Exit 0: all 5 passed. No timing, delivery or acceptance credit."
+  ],
+  "arms": {
+    "base": "original visible history",
+    "notice": "also_failed_before_edit with the matching test name on the failed command",
+    "source": "earlier_search_excerpt with the earlier matching path, start line and excerpt on the failed command"
+  }
+}
