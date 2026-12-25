@@ -1,0 +1,97 @@
+{
+  "scope": "Two reversed fixed OK sweeps. Compare all input including cached. Require at least 10% fewer input tokens in both sweeps.",
+  "driver": "00fd6a6c798ae3af6b9e26db42a60d7665330aa1e1dff6a746313dae5fdfb98f",
+  "cases": null,
+  "order": [
+    [
+      "fixed",
+      1,
+      "original"
+    ],
+    [
+      "fixed",
+      1,
+      "compact"
+    ],
+    [
+      "fixed",
+      2,
+      "compact"
+    ],
+    [
+      "fixed",
+      2,
+      "original"
+    ]
+  ],
+  "route": "loopback-connect",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "binaries": [
+    {
+      "sha256": "0e274c2ff3c834d4e885f53dcfdd23b37a8bd2e0af2482ee7f33710b83e7b040",
+      "version": "orchestral 0.5.0"
+    },
+    {
+      "sha256": "eaa27dc8c09e31982c5aad90bfc143275e1354fdd803463aa19d19669af3ced4",
+      "version": "orchestral 0.5.0"
+    }
+  ],
+  "tool_bytes": {
+    "original": 8260,
+    "compact": 6949
+  },
+  "prompts": {
+    "fixed-original": "84f5fe480ab71d22d035067bb6daaea44f30f7192387672adeb2ca06b637a95d",
+    "fixed-compact": "3aa9196dc52e6ee552fc6ede861917c8ae15c3e2afc46f4f0e83f7236f68ee5b"
+  },
+  "trials": [
+    {
+      "case": "fixed",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "measured",
+      "detail": {},
+      "input": 1818,
+      "output": 5,
+      "cached": 0,
+      "usd": 0.000227875
+    },
+    {
+      "case": "fixed",
+      "repetition": 1,
+      "arm": "compact",
+      "choice": "measured",
+      "detail": {},
+      "input": 1577,
+      "output": 5,
+      "cached": 0,
+      "usd": 0.00019775
+    },
+    {
+      "case": "fixed",
+      "repetition": 2,
+      "arm": "compact",
+      "choice": "measured",
+      "detail": {},
+      "input": 1577,
+      "output": 5,
+      "cached": 1502,
+      "usd": 2.502e-05
+    },
+    {
+      "case": "fixed",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "measured",
+      "detail": {},
+      "input": 1818,
+      "output": 5,
+      "cached": 1743,
+      "usd": 2.743e-05
+    }
+  ],
+  "estimated_usd": 0.000478075
+}

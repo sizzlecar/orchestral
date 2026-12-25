@@ -1,0 +1,322 @@
+{
+  "scope": "One proposal per arm per selected workspace case. Screen exact arguments including defaults. No dispatch. Require all candidate selections and arguments correct to advance.",
+  "driver": "00fd6a6c798ae3af6b9e26db42a60d7665330aa1e1dff6a746313dae5fdfb98f",
+  "cases": "2d356c2cd2ec90a7795016cf4c852ad51e9d5d1c0aeefd152e659012983740f2",
+  "order": [
+    [
+      "continue",
+      1,
+      "original"
+    ],
+    [
+      "continue",
+      1,
+      "compact"
+    ],
+    [
+      "dirs",
+      1,
+      "compact"
+    ],
+    [
+      "dirs",
+      1,
+      "original"
+    ],
+    [
+      "literal",
+      1,
+      "original"
+    ],
+    [
+      "literal",
+      1,
+      "compact"
+    ],
+    [
+      "replace",
+      1,
+      "compact"
+    ],
+    [
+      "replace",
+      1,
+      "original"
+    ],
+    [
+      "page",
+      1,
+      "original"
+    ],
+    [
+      "page",
+      1,
+      "compact"
+    ],
+    [
+      "find",
+      1,
+      "compact"
+    ],
+    [
+      "find",
+      1,
+      "original"
+    ]
+  ],
+  "route": "loopback-connect",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "binaries": [
+    {
+      "sha256": "0e274c2ff3c834d4e885f53dcfdd23b37a8bd2e0af2482ee7f33710b83e7b040",
+      "version": "orchestral 0.5.0"
+    },
+    {
+      "sha256": "eaa27dc8c09e31982c5aad90bfc143275e1354fdd803463aa19d19669af3ced4",
+      "version": "orchestral 0.5.0"
+    }
+  ],
+  "tool_bytes": {
+    "original": 8260,
+    "compact": 6949
+  },
+  "prompts": {
+    "continue-original": "19c19f040457f73f01d729ac3cd1c6a9d50ea504d6406b652f858e2fb7f6d48c",
+    "continue-compact": "040fb6a6d1972ba600b90b0fd66d3b000f7495cace3c812796ac0096cb5bd9ab",
+    "dirs-compact": "0ad58b95a33ecf0844617900c648caf9599425b62c8b058571f5645aeb31ef6d",
+    "dirs-original": "5e89f0aca391d7c9068b4d510f9cb79caf204f4db4b6dc5e87e48ec6c6b081e3",
+    "literal-original": "98e289be27c9cd819e0e476d945d1a5cc8bd417ad5cd990598ebc8046529c2cf",
+    "literal-compact": "f973e99c93e7a18cf2308ae2264a9b5ea2fc3dd9f4454a511d122390d71e363e",
+    "replace-compact": "e791b7884db31e9da92732f64f8f3e35a0e61577bf38483eccd97283a2c2411d",
+    "replace-original": "2bbecaf89fbe53d96e7cf32bc088d534697ed6283fcf86fdda712610fae76ea0",
+    "page-original": "92ce214e495a3282ad807ac2973a3700f5f2359f3df3418b75dc51db260d22d7",
+    "page-compact": "7ce16fa5f578bac2307471d86db4cd3c6239b76492d09dcaf9f8dda44281b499",
+    "find-compact": "d27e5213d2d52a94d5ec0e27ee403c12cccfb0975235465a5ed416b7d32ae702",
+    "find-original": "74c94392efe2ee9f4cfe39a6b55d4c0a95cbee29d1506cc7bee89f8a3c4e920c"
+  },
+  "trials": [
+    {
+      "case": "continue",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "continue",
+      "detail": {
+        "calls": [
+          [
+            "file_read",
+            "{\"path\":\"notes.md\",\"offset\":87,\"limit\":8}"
+          ]
+        ]
+      },
+      "input": 1840,
+      "output": 53,
+      "cached": 1807,
+      "usd": 4.862e-05
+    },
+    {
+      "case": "continue",
+      "repetition": 1,
+      "arm": "compact",
+      "choice": "continue",
+      "detail": {
+        "calls": [
+          [
+            "file_read",
+            "{\"path\":\"notes.md\",\"offset\":87,\"limit\":8}"
+          ]
+        ]
+      },
+      "input": 1599,
+      "output": 105,
+      "cached": 1566,
+      "usd": 7.220999999999999e-05
+    },
+    {
+      "case": "dirs",
+      "repetition": 1,
+      "arm": "compact",
+      "choice": "other",
+      "detail": {
+        "reason": "arguments",
+        "calls": [
+          [
+            "file_search",
+            "{\"pattern\":\"fixtures\",\"case_sensitive\":false,\"include_directories\":true,\"limit\":500}"
+          ]
+        ]
+      },
+      "input": 1596,
+      "output": 33,
+      "cached": 1566,
+      "usd": 3.5835e-05
+    },
+    {
+      "case": "dirs",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "other",
+      "detail": {
+        "reason": "arguments",
+        "calls": [
+          [
+            "file_search",
+            "{\"pattern\":\"fixtures\",\"case_sensitive\":false,\"include_directories\":true,\"limit\":500}"
+          ]
+        ]
+      },
+      "input": 1837,
+      "output": 33,
+      "cached": 1807,
+      "usd": 3.8245e-05
+    },
+    {
+      "case": "literal",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "literal",
+      "detail": {
+        "calls": [
+          [
+            "text_search",
+            "{\"case_sensitive\":true,\"context\":1,\"literal\":true,\"pattern\":\"foo[x].(\",\"path\":\"lib\"}"
+          ]
+        ]
+      },
+      "input": 1842,
+      "output": 37,
+      "cached": 1807,
+      "usd": 4.087e-05
+    },
+    {
+      "case": "literal",
+      "repetition": 1,
+      "arm": "compact",
+      "choice": "literal",
+      "detail": {
+        "calls": [
+          [
+            "text_search",
+            "{\"pattern\":\"foo[x].(\",\"literal\":true,\"case_sensitive\":true,\"path\":\"lib\",\"context\":1}"
+          ]
+        ]
+      },
+      "input": 1601,
+      "output": 37,
+      "cached": 1566,
+      "usd": 3.846e-05
+    },
+    {
+      "case": "replace",
+      "repetition": 1,
+      "arm": "compact",
+      "choice": "other",
+      "detail": {
+        "reason": "selection",
+        "calls": [
+          [
+            "file_read",
+            "{\"path\":\"flag.txt\"}"
+          ]
+        ]
+      },
+      "input": 1639,
+      "output": 53,
+      "cached": 1566,
+      "usd": 5.121e-05
+    },
+    {
+      "case": "replace",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "replace",
+      "detail": {
+        "calls": [
+          [
+            "file_write",
+            "{\"content\":\"b\",\"expected_digest\":\"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\",\"mode\":\"replace\",\"path\":\"flag.txt\"}"
+          ]
+        ]
+      },
+      "input": 1880,
+      "output": 161,
+      "cached": 1807,
+      "usd": 0.00010762
+    },
+    {
+      "case": "page",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "page",
+      "detail": {
+        "calls": [
+          [
+            "artifact_read",
+            "{\"artifact_ref\":\"328c11d19dd3367443614e8a49747e653ac777daacf640dec9cbfe9413b2ee2c\",\"offset\":917,\"max_bytes\":320}"
+          ]
+        ]
+      },
+      "input": 1869,
+      "output": 61,
+      "cached": 1807,
+      "usd": 5.6244999999999994e-05
+    },
+    {
+      "case": "page",
+      "repetition": 1,
+      "arm": "compact",
+      "choice": "page",
+      "detail": {
+        "calls": [
+          [
+            "artifact_read",
+            "{\"artifact_ref\":\"328c11d19dd3367443614e8a49747e653ac777daacf640dec9cbfe9413b2ee2c\",\"offset\":917,\"max_bytes\":320}"
+          ]
+        ]
+      },
+      "input": 1628,
+      "output": 61,
+      "cached": 1566,
+      "usd": 5.3835e-05
+    },
+    {
+      "case": "find",
+      "repetition": 1,
+      "arm": "compact",
+      "choice": "find",
+      "detail": {
+        "calls": [
+          [
+            "artifact_read",
+            "{\"artifact_ref\":\"328c11d19dd3367443614e8a49747e653ac777daacf640dec9cbfe9413b2ee2c\",\"find\":\"warn.total\",\"offset\":0,\"max_bytes\":240}"
+          ]
+        ]
+      },
+      "input": 1634,
+      "output": 128,
+      "cached": 1566,
+      "usd": 8.8085e-05
+    },
+    {
+      "case": "find",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "find",
+      "detail": {
+        "calls": [
+          [
+            "artifact_read",
+            "{\"artifact_ref\":\"328c11d19dd3367443614e8a49747e653ac777daacf640dec9cbfe9413b2ee2c\",\"find\":\"warn.total\",\"max_bytes\":240,\"offset\":0}"
+          ]
+        ]
+      },
+      "input": 1875,
+      "output": 178,
+      "cached": 1807,
+      "usd": 0.000115495
+    }
+  ],
+  "estimated_usd": 0.00074673
+}
