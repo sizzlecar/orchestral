@@ -11,7 +11,7 @@ pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
         "exec" => 11,
         "text-search" => 10,
-        "file-read" => 4,
+        "file-read" => 5,
         "file-search" | "mutation" | "patch-with-parents" => 2,
         _ => 1,
     };
@@ -156,7 +156,6 @@ pub(super) fn file_read_fields(output: &Value) -> Value {
         &[
             "workspace",
             "path",
-            "revision",
             "content",
             "start_line",
             "end_line",
@@ -166,6 +165,14 @@ pub(super) fn file_read_fields(output: &Value) -> Value {
             "truncation_reasons",
             "truncated_line_numbers",
         ],
+    );
+    // The revision identifies a path/metadata snapshot across pages. It is
+    // never a write precondition. Keep the actual digest in the journal so
+    // the runtime can bind observed reads without offering a replacement
+    // value for a caller-supplied condition.
+    view.insert(
+        "revision".into(),
+        json!(format!("metadata:{}", output["revision"].as_str().unwrap())),
     );
     // Report the source size on unfinished pages without turning bytes
     // scanned (which may include read-ahead) into a continuation cursor.

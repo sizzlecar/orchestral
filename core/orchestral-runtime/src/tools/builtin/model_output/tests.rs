@@ -35,7 +35,6 @@ fn builtin_model_read_preserves_content_and_canonical_evidence() {
     for field in [
         "workspace",
         "path",
-        "revision",
         "content",
         "start_line",
         "end_line",
@@ -51,6 +50,13 @@ fn builtin_model_read_preserves_content_and_canonical_evidence() {
         view["content"].as_str().unwrap().as_bytes(),
         output["content"].as_str().unwrap().as_bytes()
     );
+    let revision = view["revision"].as_str().unwrap();
+    assert_eq!(
+        revision.strip_prefix("metadata:"),
+        output["revision"].as_str()
+    );
+    assert!(!Digest::new(revision).is_sha256());
+    assert!(view.get("content_digest").is_none());
     assert_eq!(output, before);
     assert!(executor.complete_file_read(&invocation, &output).is_some());
     assert!(executor.complete_file_read(&invocation, &view).is_none());
@@ -77,10 +83,14 @@ fn builtin_model_read_keeps_partial_ranges_truncation_and_workspace() {
             output["truncated_line_numbers"] = json!([2]);
         }
         let view = file_read(&invocation, &output);
+        assert!(view.get("content_digest").is_none());
+        assert_eq!(
+            view["revision"],
+            format!("metadata:{}", output["revision"].as_str().unwrap())
+        );
         for field in [
             "workspace",
             "path",
-            "revision",
             "content",
             "start_line",
             "end_line",
@@ -137,7 +147,10 @@ fn builtin_model_read_keeps_empty_file_eof_and_revision() {
     assert_eq!(view["end_line"], 0);
     assert_eq!(view["next_offset"], 1);
     assert_eq!(view["eof"], true);
-    assert_eq!(view["revision"], output["revision"]);
+    assert_eq!(
+        view["revision"],
+        format!("metadata:{}", output["revision"].as_str().unwrap())
+    );
 }
 
 #[test]
@@ -177,7 +190,7 @@ fn file_snapshot_guidance_distinguishes_line_ranges_from_stored_bytes() {
 fn builtin_versions_read_exec_and_search_projections() {
     assert_eq!(
         contract("file-read")["contract"],
-        "orchestral.builtin-file-read-model-output/v4"
+        "orchestral.builtin-file-read-model-output/v5"
     );
     assert_eq!(
         contract("exec")["contract"],

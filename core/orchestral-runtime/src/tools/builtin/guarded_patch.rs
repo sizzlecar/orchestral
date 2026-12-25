@@ -972,7 +972,7 @@ pub fn guarded_file_write_descriptor(restriction: ToolRestriction) -> ToolDescri
                     },
                     "expected_digest": {
                         "type": "string",
-                        "description": "Replace only: digest to match. If omitted, use the latest complete file_read visible in this request."
+                        "description": "Replace only: pass a supplied file SHA-256 unchanged, without a prior read. Never use metadata revision. Omit to bind the latest visible complete file_read."
                     }
                 },
                 "additionalProperties": false
