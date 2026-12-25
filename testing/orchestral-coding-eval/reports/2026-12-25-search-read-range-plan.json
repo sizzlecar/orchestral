@@ -1,0 +1,255 @@
+{
+  "scope": "Offline upper-bound range simulation for every eligible search location. One proposal only, no dispatch. Never infer assertion coverage from tool proposals. Development cases selected for a known target location.",
+  "primary": "One exact explicit target file_read range, completed, no native edit proposal. Require gain >=4/20, 5/5 per case, no loss in explicit covering proposals. Separately inspect shell siblings, unbounded and alternative reads are unclassified. Do not adopt on proposals alone.",
+  "cases": {
+    "instructions-path-validation": [
+      1,
+      2,
+      "plugins/orchestral-project-instructions-fs/tests/discovery.rs",
+      78,
+      96
+    ],
+    "workflow-template-dependency": [
+      4,
+      3,
+      "core/orchestral-core/src/normalizer/mod.rs",
+      216,
+      235
+    ],
+    "full-session-page": [
+      3,
+      4,
+      "core/orchestral-runtime/tests/agent_directory.rs",
+      207,
+      244
+    ],
+    "session-page-wire-cursor": [
+      1,
+      2,
+      "core/orchestral-runtime/tests/session_recall.rs",
+      220,
+      260
+    ]
+  },
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "audit": "aa948f1f19d2a4211e93a6ff35b2a3811d7d296e42438d1f703f5c4fc67b081b",
+  "orch": "888135fd14e67011b25f829de7e405105da7c28cbf0011909b7c0e6cee2ebf1b",
+  "driver": "b36c2eb5c59f658aa5f85fb40a9cba32c9562aad3def40866c80f5ef17dcef4f",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "order": [
+    [
+      "instructions-path-validation",
+      1,
+      "original"
+    ],
+    [
+      "instructions-path-validation",
+      1,
+      "range"
+    ],
+    [
+      "workflow-template-dependency",
+      1,
+      "range"
+    ],
+    [
+      "workflow-template-dependency",
+      1,
+      "original"
+    ],
+    [
+      "full-session-page",
+      1,
+      "original"
+    ],
+    [
+      "full-session-page",
+      1,
+      "range"
+    ],
+    [
+      "session-page-wire-cursor",
+      1,
+      "range"
+    ],
+    [
+      "session-page-wire-cursor",
+      1,
+      "original"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "range"
+    ],
+    [
+      "instructions-path-validation",
+      2,
+      "original"
+    ],
+    [
+      "workflow-template-dependency",
+      2,
+      "original"
+    ],
+    [
+      "workflow-template-dependency",
+      2,
+      "range"
+    ],
+    [
+      "full-session-page",
+      2,
+      "range"
+    ],
+    [
+      "full-session-page",
+      2,
+      "original"
+    ],
+    [
+      "session-page-wire-cursor",
+      2,
+      "original"
+    ],
+    [
+      "session-page-wire-cursor",
+      2,
+      "range"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "original"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "range"
+    ],
+    [
+      "workflow-template-dependency",
+      3,
+      "range"
+    ],
+    [
+      "workflow-template-dependency",
+      3,
+      "original"
+    ],
+    [
+      "full-session-page",
+      3,
+      "original"
+    ],
+    [
+      "full-session-page",
+      3,
+      "range"
+    ],
+    [
+      "session-page-wire-cursor",
+      3,
+      "range"
+    ],
+    [
+      "session-page-wire-cursor",
+      3,
+      "original"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "range"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "original"
+    ],
+    [
+      "workflow-template-dependency",
+      4,
+      "original"
+    ],
+    [
+      "workflow-template-dependency",
+      4,
+      "range"
+    ],
+    [
+      "full-session-page",
+      4,
+      "range"
+    ],
+    [
+      "full-session-page",
+      4,
+      "original"
+    ],
+    [
+      "session-page-wire-cursor",
+      4,
+      "original"
+    ],
+    [
+      "session-page-wire-cursor",
+      4,
+      "range"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "original"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "range"
+    ],
+    [
+      "workflow-template-dependency",
+      5,
+      "range"
+    ],
+    [
+      "workflow-template-dependency",
+      5,
+      "original"
+    ],
+    [
+      "full-session-page",
+      5,
+      "original"
+    ],
+    [
+      "full-session-page",
+      5,
+      "range"
+    ],
+    [
+      "session-page-wire-cursor",
+      5,
+      "range"
+    ],
+    [
+      "session-page-wire-cursor",
+      5,
+      "original"
+    ]
+  ],
+  "output": 2048,
+  "usd_cap": 0.4,
+  "route": "loopback-connect",
+  "inputs": {
+    "instructions-path-validation-original": "0f41f791377c3a26a12190e4b736d32b0a090e15b7b6eed2000c021c2ee236ea",
+    "instructions-path-validation-range": "fa945c8810b92c355065eb615fa27639558a24579dc3a383af1af922cf7bd505",
+    "workflow-template-dependency-original": "6962ece5ab16cb6b8d24b820ff20dc5c7a0ebeb5f1bed096dc3fd55c5136a37e",
+    "workflow-template-dependency-range": "ffcbf0c5efa44af7354d3ad4515f02e3259aa1d15ab31a99a7f86ae77562e5c4",
+    "full-session-page-original": "752734ca520922f881515dc9ae2f05e221d470fc247d4b32ae6cdcf78cf80ec7",
+    "full-session-page-range": "7cf77fbcc8d65ceabee7693c57ad36831f707926455a288d19d708e395fb467f",
+    "session-page-wire-cursor-original": "0425301654271ea1fa2f0dfdc5579c66bdfec91a66942656f2d06125fe23f129",
+    "session-page-wire-cursor-range": "8bff9de880b31e3e6d28247ff9425b37f41d25a8f406f16f21d2219281082f5b"
+  }
+}
