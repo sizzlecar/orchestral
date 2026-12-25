@@ -1,0 +1,571 @@
+{
+  "scope": "Fixed reply. Preserved logs with original stream layout, no archived command execution. Also runs offline Cargo on a standalone crate and checks a test side effect. No live or client credit.",
+  "native": [
+    {
+      "merged": false,
+      "selected": false,
+      "repetition": 1,
+      "observations": [
+        {
+          "delivered": false,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "merged": false,
+      "selected": true,
+      "repetition": 1,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "merged": true,
+      "selected": false,
+      "repetition": 1,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "merged": true,
+      "selected": true,
+      "repetition": 1,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "merged": false,
+      "selected": false,
+      "repetition": 2,
+      "observations": [
+        {
+          "delivered": false,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "merged": false,
+      "selected": true,
+      "repetition": 2,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "merged": true,
+      "selected": false,
+      "repetition": 2,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "merged": true,
+      "selected": true,
+      "repetition": 2,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "merged": false,
+      "selected": false,
+      "repetition": 3,
+      "observations": [
+        {
+          "delivered": false,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "merged": false,
+      "selected": true,
+      "repetition": 3,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "merged": true,
+      "selected": false,
+      "repetition": 3,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "merged": true,
+      "selected": true,
+      "repetition": 3,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "merged": false,
+      "selected": false,
+      "repetition": 4,
+      "observations": [
+        {
+          "delivered": false,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "merged": false,
+      "selected": true,
+      "repetition": 4,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "merged": true,
+      "selected": false,
+      "repetition": 4,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "merged": true,
+      "selected": true,
+      "repetition": 4,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "merged": false,
+      "selected": false,
+      "repetition": 5,
+      "observations": [
+        {
+          "delivered": false,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "merged": false,
+      "selected": true,
+      "repetition": 5,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "merged": true,
+      "selected": false,
+      "repetition": 5,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "merged": true,
+      "selected": true,
+      "repetition": 5,
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    }
+  ],
+  "cargo": "cargo 1.91.0 (ea2d97820 2025-10-10)",
+  "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+  "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+  "reference": "02f4feb8fd399339b3ac70248c5874ea9a7e0a150d1efc5f86916eb559cabeff",
+  "driver": "7a125499e55051adbe3c0f5b03d979121b94520692a353bcca5e25e68a9085ca",
+  "binaries": [
+    "6084f0839e41efad0067cccd2070b3b2c4cfab2d99cf55f5104dbc0145e2bc12",
+    "68cd8cdb93588f0f4c48cc78d78c0a2f4aee2e2f79aba6ea973e781e692c8cde"
+  ],
+  "rows": [
+    {
+      "attempt_index": 0,
+      "kind": "empty",
+      "batch": 4,
+      "stdout": "26f34dd11d8c1d6669d63427c95f51750c77c682f903dac4f1ae49449b0c7b1b",
+      "stderr": "076bd84be6efe0d1491e003c9f463622aa8e35df46c571e7f0c0e3ec39247b04",
+      "observations": [
+        {
+          "delivered": false,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "attempt_index": 0,
+      "kind": "target",
+      "batch": 5,
+      "stdout": "968ae03b910422213932f16873b0e5dd483d606cb49bbf329e9960bbe2ce8005",
+      "stderr": "bb569b74d7b5456aaad91c51960c29c65730a698e6faafcb4f036d933dd51078",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "attempt_index": 1,
+      "kind": "empty",
+      "batch": 5,
+      "stdout": "ec51190f8a7022f463ffef94c36621bf26dc4c197d0073eba46613aae242da24",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "attempt_index": 1,
+      "kind": "target",
+      "batch": 6,
+      "stdout": "6211d72cb61701bc8f3a41c39e70f812d57d7cbf0aca34fb6aa8f76cf129c269",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "attempt_index": 2,
+      "kind": "empty",
+      "batch": 4,
+      "stdout": "0885135cb9fe120c9696718bec27fc66bd0b40abdebb35bf4b03fee046be0823",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "attempt_index": 2,
+      "kind": "target",
+      "batch": 6,
+      "stdout": "aefbc129a8d18988aabc548cafbc73008baee810a2d71f4360c7f3b5d2fecbab",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "attempt_index": 3,
+      "kind": "empty",
+      "batch": 8,
+      "stdout": "8e2491518338f708c7bda39f5bae1ce76938bc9372b9ba2e6ccba5e49a858aaf",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "attempt_index": 3,
+      "kind": "empty",
+      "batch": 9,
+      "stdout": "1c88755585e89de95226317e215cdc2b6ca589803d036c32283e442a3afaf3d5",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "attempt_index": 3,
+      "kind": "target",
+      "batch": 12,
+      "stdout": "fab14e201ce7c3a3f5102eb860c91d9b80c0a5e899d319b2ae66b598f9db2f59",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "attempt_index": 4,
+      "kind": "empty",
+      "batch": 8,
+      "stdout": "e316bc509c8aa653824ba8fff3f11147ff1245dc705d81f48c5279f428bd79f2",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "attempt_index": 4,
+      "kind": "target",
+      "batch": 11,
+      "stdout": "026dc9f4872bb22182eff6c165634223236071d17720a7057afe1f08d3f2ff34",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "attempt_index": 5,
+      "kind": "empty",
+      "batch": 8,
+      "stdout": "2ac310747aebd9c18d66f1d652a16c01bafa60db222ea3190abfe3bd6fb17ac7",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "attempt_index": 5,
+      "kind": "target",
+      "batch": 11,
+      "stdout": "80d5f126a45a109afa16b9a8f22d01056527a71337b6efcbda9df3fd365e7ef0",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    },
+    {
+      "attempt_index": 6,
+      "kind": "empty",
+      "batch": 6,
+      "stdout": "13b2c650bc8cea239ac9ec94ab1a9b0d21fefa9c8fe30209aaf7cafb25112755",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": true
+        },
+        {
+          "delivered": false,
+          "model_notice": true
+        }
+      ]
+    },
+    {
+      "attempt_index": 6,
+      "kind": "target",
+      "batch": 8,
+      "stdout": "fd31e82907185a6adcf29b476d3e48835ab0fb691cfafc43394d1f0e824ba0c2",
+      "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observations": [
+        {
+          "delivered": true,
+          "model_notice": false
+        },
+        {
+          "delivered": true,
+          "model_notice": false
+        }
+      ]
+    }
+  ]
+}
