@@ -11,6 +11,7 @@ from foreground_visibility import cases
 from response_rounds import matched
 from score import calls_in_order
 from session import regular_file
+
 from tool_surface import SEARCH
 
 
@@ -45,7 +46,8 @@ def replay(prior, recovery, transfer, receipt):
             (journal,) = (folder / "session-journals").rglob("session-*.json")
             records = json.loads(regular_file(journal))
             remaining = {
-                i for i, r in enumerate(records)
+                i
+                for i, r in enumerate(records)
                 if r["payload"]["type"] == "tool_exchange_committed"
             }
             retained = False
@@ -76,7 +78,8 @@ def replay(prior, recovery, transfer, receipt):
                 remaining.remove(index)
                 ex = records[index]["payload"]
                 if names != [
-                    c["name"] for c in ex["assistant"]["content"]
+                    c["name"]
+                    for c in ex["assistant"]["content"]
                     if c["type"] == "tool_call"
                 ]:
                     raise ValueError("inconsistent native exchange")
@@ -99,6 +102,8 @@ def replay(prior, recovery, transfer, receipt):
 
 
 if __name__ == "__main__":
-    receipt = Path(__file__).resolve().parents[1] / "reports/2026-12-24-foreground-nine.json"
+    receipt = (
+        Path(__file__).resolve().parents[1] / "reports/2026-12-24-foreground-nine.json"
+    )
     report = replay(*map(Path, sys.argv[1:]), receipt)
     print(json.dumps(report, sort_keys=True, indent=2))

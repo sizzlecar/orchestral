@@ -1,7 +1,7 @@
 import json
+import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -34,7 +34,11 @@ class ToolSurfaceTests(unittest.TestCase):
             records = []
             steps = []
             for n, names in enumerate(
-                (["exec_command", "artifact_read"], ["write_stdin"], ["artifact_read", "write_stdin"])
+                (
+                    ["exec_command", "artifact_read"],
+                    ["write_stdin"],
+                    ["artifact_read", "write_stdin"],
+                )
             ):
                 records.append(
                     {
@@ -42,19 +46,29 @@ class ToolSurfaceTests(unittest.TestCase):
                             "type": "tool_exchange_committed",
                             "retained_artifacts": ["ref"] if n == 0 else [],
                             "assistant": {
-                                "content": [{"type": "tool_call", "name": name} for name in names]
+                                "content": [
+                                    {"type": "tool_call", "name": name}
+                                    for name in names
+                                ]
                             },
                         }
                     }
                 )
                 batch = [
                     SimpleNamespace(
-                        tool=name, args={}, result={"alive": True}, error=False, start=n, end=n
+                        tool=name,
+                        args={},
+                        result={"alive": True},
+                        error=False,
+                        start=n,
+                        end=n,
                     )
                     for name in names
                 ]
                 steps.append(({"reserved_usd": 1, "calls": names}, batch))
-            (root / "session-journals/session-demo.json").write_text(json.dumps(records))
+            (root / "session-journals/session-demo.json").write_text(
+                json.dumps(records)
+            )
             source = [((0, "task", 1, "orch"), root, None, None, 2)]
             with (
                 patch("tool_surface_replay.cases", return_value=source),
