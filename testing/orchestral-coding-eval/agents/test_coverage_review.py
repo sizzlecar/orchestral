@@ -32,3 +32,14 @@ class CoverageReviewTests(unittest.TestCase):
         self.report["trials"][0]["choice"] = "invalid"
         with self.assertRaises(ValueError):
             apply(self.report, self.answers, self.ids, self.labels)
+
+    def test_only_inspection_panel_can_report_an_identified_case(self):
+        review = {"a": "identified", "b": "supported"}
+        with self.assertRaises(ValueError):
+            apply(self.report, self.answers, self.ids, review)
+        self.report["replay"] = "source"
+        for trial in self.report["trials"]:
+            trial["case"] = "recorded"
+            trial["arm"] = {"old": "prior", "new": "read"}[trial["arm"]]
+        result = apply(self.report, self.answers, self.ids, review)
+        self.assertEqual(result["counts"]["read"]["recorded"]["identified"], 1)

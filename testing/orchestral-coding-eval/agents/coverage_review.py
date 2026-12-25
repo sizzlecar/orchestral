@@ -12,15 +12,33 @@ from exercises import sha
 from poll_choice import wire
 from score import read_lines
 
+REGISTRATIONS = {
+    "21baebb81cad6d7b53319abf6bbabfa767cb252624ea30f9c494d2872ea1abcc": (
+        "coverage_choice.py",
+        40,
+    ),
+    "1a1166606c39be4933b3291af79185b7866d6a9009b621aba1267746ac117d02": (
+        "coverage_source.py",
+        10,
+    ),
+}
+
 
 def checked(root, registration):
+    if sha(registration) not in REGISTRATIONS:
+        raise ValueError("unregistered study")
+    driver, requests = REGISTRATIONS[sha(registration)]
     plan = read(registration)
     raw = read(root / "report.json")
     if (
         plan != read(root / "plan.json")
         or any(raw[key] != value for key, value in plan.items())
-        or len(plan["order"]) != 40
-        or plan["driver"] != sha(Path(__file__).with_name("coverage_choice.py"))
+        or len(plan["order"]) != requests
+        or plan["driver"] != sha(Path(__file__).with_name(driver))
+        or (
+            "replay" in plan
+            and plan["replay"] != sha(Path(__file__).with_name("coverage_choice.py"))
+        )
     ):
         raise ValueError("changed plan")
     paid = []
@@ -56,13 +74,17 @@ def checked(root, registration):
 def apply(raw, blinded, index, labels):
     if set(labels) != set(blinded):
         raise ValueError("missing or extra assessments")
-    counts = {
-        arm: {name: Counter() for name in raw["criteria"]} for arm in ("old", "new")
-    }
+    source = "replay" in raw
+    arms = ("prior", "read") if source else ("old", "new")
+    cases = ["recorded"] if source else raw["criteria"]
+    counts = {arm: {name: Counter() for name in cases} for arm in arms}
     for key, trial in zip(index, raw["trials"], strict=True):
         label = labels[key]
-        if label not in ("supported", "overclaim", "omission", "pending") or (
-            label == "supported" and trial["choice"] != "review"
+        allowed = {"supported", "overclaim", "omission", "pending"}
+        if source:
+            allowed.add("identified")
+        if label not in allowed or (
+            label in ("supported", "identified") and trial["choice"] != "review"
         ):
             raise ValueError("invalid assessment")
         counts[trial["arm"]][trial["case"]][label] += 1
