@@ -75,6 +75,19 @@ class ShortRepairAudit(unittest.TestCase):
             {"id": "two", "phase": "settle", "usd": 0.10},
         ]
         reconcile(ledger, [lost, retry], 0.5)
+        tls = {**lost, "rejected": "SSLEOFError"}
+        reconcile(ledger, [tls, retry], 0.5)
+        with self.assertRaises(ValueError):
+            reconcile(ledger, [tls, retry], 0.49)
+        for field in (
+            "usage",
+            "provider_request_id",
+            "calls",
+            "estimated_usd",
+            "delivered",
+        ):
+            with self.subTest(field), self.assertRaises(ValueError):
+                reconcile(ledger, [{**tls, field: True}, retry], 0.5)
         with self.assertRaises(ValueError):
             reconcile(ledger, [lost, retry], 0.49)
         with self.assertRaises(ValueError):

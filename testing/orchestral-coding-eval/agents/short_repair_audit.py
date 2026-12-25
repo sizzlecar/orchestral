@@ -60,7 +60,7 @@ def repro(commands, case):
 
 def pending_request(row):
     """A disconnected request consumes a slot but has no response or known charge."""
-    if row.get("rejected") != "RemoteDisconnected":
+    if row.get("rejected") not in ("RemoteDisconnected", "SSLEOFError"):
         return False
     if (
         row.get("delivered")
