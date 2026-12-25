@@ -1,0 +1,1162 @@
+{
+  "scope": "0.6.0 Apple Silicon candidate. Selected local replays only. Comparison reported separately. No full gate credit.",
+  "package": {
+    "revision": "59a94d243bde036e5a6077062da8d257b540e2f6",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "04eb0df9ab0b4b0035b0699298d205bdbe2adaef91586cc991f5c7eaff100a9c",
+    "executable_sha256": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+    "embedded_files": 17,
+    "documents": 6
+  },
+  "source": "fdd29b820809ae2dd49bab3d6a6fb9aa7633e2c47f04169ea4a8abac6d9339f7",
+  "manifest": "8e44bcc73615f35fa04844d0ba2d37fca2a4ae0552bd1c0114a1873a2e91ba43",
+  "inventory": 68,
+  "ci_run": "https://github.com/sizzlecar/orchestral/actions/runs/51847093935",
+  "checks": {
+    "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "candidate_diagnostics.cjs": "43c951e2506ceed12daa78c60688b235f234df9096d2a8cd272f20b49eed832a",
+    "explicit_pages.py": "5b0ef9db587eea415ccad2a6b302eacf8a14ebe9b4499e209e06f398b35879ab",
+    "onboarding_smoke.cjs": "a259480bc166c8a72e5060f2c6bf9210a0d76239ba6a1567abe1a40ca221626c",
+    "preview_repair.py": "469cb278ef8823376184fcd838f2307e426c0027fec6a5c2b9c8d70be44e6b05",
+    "project_refs.py": "b3e3af8ea2aa4eef96e4f9a025c35a7c0d10191b8b248d604d73749c6bbc6b94",
+    "selected_replays.py": "5c69cd63e55865a8a657b6c72964521642adedcc05ee9e29d8ad698266c4532c",
+    "upgrade_probe.py": "485b198e9d1c20d2d2239a53d9d056734141b9a1dc3e5b7b4ec777b9fd686583",
+    "verify_selected.py": "e29b1ba8da489bc3b4d9fad6f52031899443831511781d9c089f87bd08f05b41"
+  },
+  "reports": {
+    "continuity.json": "64b819237a1175af4e19551b56e451c32718c0108e9c272383cd5d634b970e7a",
+    "diagnostics.json": "c40a469b1041ac38f01233f4a0d7015760d727e7838e64d397e6e8dbc3421206",
+    "explicit-continuity.json": "d7112930d3c4c06152460da7f21ddfa22953544eb3356fe67859671702866683",
+    "explicit-pages.json": "148d9132bd138ab1140969294bbbda09da352d3873cfafac3cfd49d64d218d56",
+    "onboarding.log": "cd4f6013e13abbee602b5d4b7e61acd140df50c20b0d58304ac9a13797e3d10c",
+    "previous-budget.json": "ae784b2dfdf39ac45adeee9dd79375dd30b7e038941037be8dc0d31121baae2b",
+    "project_refs.json": "a3941b409618dd6d12130b873c76c3ff316b2b11c1dcea377adff50d3d40d485",
+    "selected.json": "aac1cf782b0835e550a05b0ef2407d74ed45daf13d873ad2ec4eeb5ff7dd15c6",
+    "upgrade.json": "840912a7dc34246956ca551a89f74e9c6220c1449cc7c36f86cb4bd6a924afda",
+    "verified.json": "23469a659d309770832fb010a69e4ba6ae88ccbd8ff33d62c52c3d1a23b977da"
+  },
+  "archive": {
+    "scope": "Offline scripted read. No inference about model actions or time.",
+    "before": "f5afc0c2e9347d04334b6dac46436afef69496e02da0e1e15ad2f4512826ced8",
+    "after": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+    "driver": "5b0ef9db587eea415ccad2a6b302eacf8a14ebe9b4499e209e06f398b35879ab",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "cases": {
+      "original": {
+        "before": {
+          "digest": "ed516b94da95a7efa0c4b577a7c0be468af6c9f3fe8bb7777464b55743351079",
+          "normalized_digest": "b6785460cad83e5be9d93257cfdc7943dda88dbc8fdaaf9431c2893b7b6f27ef",
+          "pages": [
+            31071,
+            9413
+          ],
+          "first_page_has_ticket": false
+        },
+        "after": {
+          "digest": "4bf049e91ff2d46cdfcc7c4e3a03d551cb06f760fba7d7589db4762d5c4872aa",
+          "normalized_digest": "b6785460cad83e5be9d93257cfdc7943dda88dbc8fdaaf9431c2893b7b6f27ef",
+          "pages": [
+            40484
+          ],
+          "first_page_has_ticket": true
+        }
+      },
+      "long_cleanup": {
+        "before": {
+          "digest": "d6de21db55a3cac9340c1318132effdc7eeed75eeb410751778a345e457d1e41",
+          "normalized_digest": "95fd0448be27fa850a558eeb69434af0ade785dc6a8f72b96aa4e66f30062c6d",
+          "pages": [
+            31071,
+            15303
+          ],
+          "first_page_has_ticket": false
+        },
+        "after": {
+          "digest": "0f6da8af9f264088ac1c838bb96010f6f8667f1715ccbd3f5dabde8a5116d01b",
+          "normalized_digest": "95fd0448be27fa850a558eeb69434af0ade785dc6a8f72b96aa4e66f30062c6d",
+          "pages": [
+            46374
+          ],
+          "first_page_has_ticket": true
+        }
+      },
+      "implicit": {
+        "before": {
+          "digest": "73ac6854a80c8946524970fda9f68460286b8ddb72894152183c4a78b0d7d639",
+          "normalized_digest": "b6785460cad83e5be9d93257cfdc7943dda88dbc8fdaaf9431c2893b7b6f27ef",
+          "pages": [
+            31071,
+            9413
+          ],
+          "first_page_has_ticket": false
+        },
+        "after": {
+          "digest": "51e4d3956379786f4e225c562ab2046350ccd960475d0d32e2c0e70acb7b2573",
+          "normalized_digest": "b6785460cad83e5be9d93257cfdc7943dda88dbc8fdaaf9431c2893b7b6f27ef",
+          "pages": [
+            31071,
+            9413
+          ],
+          "first_page_has_ticket": false
+        }
+      },
+      "find": {
+        "before": {
+          "digest": "99ab658c94a256d744f48b879680f742b844ec983cee521f0987d06b63c1dfd2",
+          "normalized_digest": "6795b21446f7c791e737c90c1b6cef312897d95fe2465c5081c58307ae20b891",
+          "pages": [
+            418
+          ],
+          "first_page_has_ticket": true
+        },
+        "after": {
+          "digest": "118684bfc826561f2cc5f153256b445b308bcb24914289698f1af13ab1964047",
+          "normalized_digest": "6795b21446f7c791e737c90c1b6cef312897d95fe2465c5081c58307ae20b891",
+          "pages": [
+            421
+          ],
+          "first_page_has_ticket": true
+        }
+      },
+      "small": {
+        "before": {
+          "digest": "40a4f3e87c168b0bd0f04fc84af72a957ccdefa80e91317b591ddace915f8964",
+          "normalized_digest": "b6785460cad83e5be9d93257cfdc7943dda88dbc8fdaaf9431c2893b7b6f27ef",
+          "pages": [
+            14894,
+            14906,
+            10681
+          ],
+          "first_page_has_ticket": false
+        },
+        "after": {
+          "digest": "9d01bd67d82951b67e43e0603483b7a994e080dce199867521ea3abe2279738e",
+          "normalized_digest": "b6785460cad83e5be9d93257cfdc7943dda88dbc8fdaaf9431c2893b7b6f27ef",
+          "pages": [
+            14894,
+            14906,
+            10684
+          ],
+          "first_page_has_ticket": false
+        }
+      },
+      "host": {
+        "before": {
+          "digest": "32761880c92432497ceae2f460f94213c0dd2792bbdacedd8f3979f1767a1561",
+          "normalized_digest": "b6785460cad83e5be9d93257cfdc7943dda88dbc8fdaaf9431c2893b7b6f27ef",
+          "pages": [
+            7819,
+            7830,
+            7830,
+            7830,
+            7829,
+            1346
+          ],
+          "first_page_has_ticket": false
+        },
+        "after": {
+          "digest": "f7c6db8ff1ae4fe9651441ed629ced2baa1ee61cdf44fe3425858069686d6405",
+          "normalized_digest": "b6785460cad83e5be9d93257cfdc7943dda88dbc8fdaaf9431c2893b7b6f27ef",
+          "pages": [
+            7819,
+            7830,
+            7830,
+            7830,
+            7829,
+            1346
+          ],
+          "first_page_has_ticket": false
+        }
+      },
+      "policy": {
+        "before": {
+          "digest": "ca314b7e162a341a04be49136f27685acadfba7dcc2eed96e1c0691dd98ec395",
+          "normalized_digest": "1a32db75f0c0870fbc2427e7f4532d22fbe4d75644a368ae381b5486556c08ca",
+          "pages": [
+            9602,
+            691
+          ],
+          "first_page_has_ticket": false
+        },
+        "after": {
+          "digest": "6733bd8cb71c49d94c204d59c1e0d1d663b83bf6001467c128de665f82671f5a",
+          "normalized_digest": "1a32db75f0c0870fbc2427e7f4532d22fbe4d75644a368ae381b5486556c08ca",
+          "pages": [
+            9602,
+            691
+          ],
+          "first_page_has_ticket": false
+        }
+      },
+      "unicode": {
+        "before": {
+          "digest": "6cec76a5397b7770e37ad0a61d31a56d85e8d8f332faa0a9ec511d5b88e46268",
+          "normalized_digest": "c7aa839bfd6cec4559efe0a5a5804ed7c98f4a6d129addc024c55314dc2807f5",
+          "pages": [
+            21489,
+            21464,
+            21464,
+            10741
+          ],
+          "first_page_has_ticket": false
+        },
+        "after": {
+          "digest": "6c0669a03c4d62176d732483a060bcf5bb9600d12a599626f8b817ce1392e6e9",
+          "normalized_digest": "c7aa839bfd6cec4559efe0a5a5804ed7c98f4a6d129addc024c55314dc2807f5",
+          "pages": [
+            43133,
+            32025
+          ],
+          "first_page_has_ticket": false
+        }
+      }
+    }
+  },
+  "upgrade": {
+    "discovery": true,
+    "binaries": [
+      "46b34ab95988b7ece6eaa7dead1068bfe30fd9e3fc470baf3f9b4a49ff2b8c49",
+      "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f"
+    ],
+    "rows": [
+      {
+        "interrupted": false,
+        "pinned": false,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "pinned": false,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "previous_budget": {
+    "discovery": false,
+    "binaries": [
+      "f5afc0c2e9347d04334b6dac46436afef69496e02da0e1e15ad2f4512826ced8",
+      "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f"
+    ],
+    "rows": [
+      {
+        "interrupted": false,
+        "pinned": false,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "pinned": false,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "explicit_continuity": {
+    "scope": "Offline supplemental C10. Fixed replies with unknown, limited and sufficient summary capacity. No peer or live-model credit.",
+    "binary": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "references": true,
+    "discovery": true,
+    "rows": [
+      {
+        "repetition": 1,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 0
+      },
+      {
+        "repetition": 1,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 3
+      },
+      {
+        "repetition": 1,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 7
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6195,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 3
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 7
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 0
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 7
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 0
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 3
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 0
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 3
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 7
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 3
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 7
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 0
+      }
+    ]
+  },
+  "onboarding": 20,
+  "project_snapshot": {
+    "sha256": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+    "local_requests": 5,
+    "clean_start": true,
+    "one_snapshot": true,
+    "refreshed": true,
+    "removed": true,
+    "invalid_paths_and_size_rejected": 4
+  },
+  "diagnostics": {
+    "candidate": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+    "session_ids": 2,
+    "observed_exit": 1,
+    "recovered_failures": 2,
+    "success_control": 1,
+    "intact_archives": 3,
+    "preserved_prefixes": null
+  },
+  "continuity": {
+    "scope": "Offline supplemental C10. Fixed replies with unknown, limited and sufficient summary capacity. No peer or live-model credit.",
+    "binary": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "references": false,
+    "discovery": true,
+    "rows": [
+      {
+        "repetition": 1,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6193,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 1,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 1,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6194,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6195,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      }
+    ]
+  },
+  "selected": {
+    "scope": "Selected frozen local checks only. Fixed replies, no peer or full stage credit.",
+    "source": "59a94d243bde036e5a6077062da8d257b540e2f6",
+    "packaged_cli": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+    "original_cli": "4b63d6d5e5a540bd1c90382163bc7a507f876b1e678b68bc4d6641230e64fcfe",
+    "harnesses": {
+      "agent_live_e2e": "4912ac30d280c1a96a2bd9b2cfced9db4275da9261dad230e0db0bbe4bb0ae74",
+      "guarded_inspection": "645337f6df292d907ce3721a856efbc2029ca0b7f85fc18aff95eeb51e985ffe"
+    },
+    "driver": "a06204d57b241026b812f3e928009638ef9ccf56bcdccbd9fdf48e965016131f",
+    "selection": "5c69cd63e55865a8a657b6c72964521642adedcc05ee9e29d8ad698266c4532c",
+    "rows": [
+      {
+        "case": "C08",
+        "repetition": 1,
+        "checks": [
+          {
+            "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+            "ok": true,
+            "ms": 1469,
+            "log": "3416c14389bf9b003fdd852b1e88e28b0f06e5a5b865ac5438d11891d1cf3d94"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C08",
+        "repetition": 2,
+        "checks": [
+          {
+            "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+            "ok": true,
+            "ms": 1074,
+            "log": "796fa3225bc7e1e14eca8a3f8e96995753aaf3b03a83492c5b2696dc9a94fa6d"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C08",
+        "repetition": 3,
+        "checks": [
+          {
+            "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+            "ok": true,
+            "ms": 1030,
+            "log": "4fc7611b1270393424bae6f1df1051f3b1c03f2bd4fe9dcc5b2b66f78b5b71ef"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C08",
+        "repetition": 4,
+        "checks": [
+          {
+            "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+            "ok": true,
+            "ms": 1042,
+            "log": "0af6d8279f13a5fcf3295ac2f5db3930700bd8520dac1ca092f8f53fe8fd3017"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C08",
+        "repetition": 5,
+        "checks": [
+          {
+            "test": "verification::verification_requires_an_exact_command_in_the_workspace_after_changes",
+            "ok": true,
+            "ms": 1034,
+            "log": "0af6d8279f13a5fcf3295ac2f5db3930700bd8520dac1ca092f8f53fe8fd3017"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C09",
+        "repetition": 1,
+        "checks": [
+          {
+            "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+            "ok": true,
+            "ms": 302,
+            "log": "0b3831439e9607df83f45cf7ac4fcc6dcf19691b8f23a4dcd5768806fdde7d34"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C09",
+        "repetition": 2,
+        "checks": [
+          {
+            "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+            "ok": true,
+            "ms": 306,
+            "log": "a58b5aca2a61c98e7495278ab434d00e7a1eec473e132d1d31abe5d6fa7e622e"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C09",
+        "repetition": 3,
+        "checks": [
+          {
+            "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+            "ok": true,
+            "ms": 339,
+            "log": "f248add9381fe69ca9e95a5f28006387a040f11f834a312878ed53fb30318090"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C09",
+        "repetition": 4,
+        "checks": [
+          {
+            "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+            "ok": true,
+            "ms": 333,
+            "log": "f248add9381fe69ca9e95a5f28006387a040f11f834a312878ed53fb30318090"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C09",
+        "repetition": 5,
+        "checks": [
+          {
+            "test": "verification::verification_failure_overrides_claim_but_preserves_partial_delivery",
+            "ok": true,
+            "ms": 311,
+            "log": "a58b5aca2a61c98e7495278ab434d00e7a1eec473e132d1d31abe5d6fa7e622e"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C10",
+        "repetition": 1,
+        "checks": [
+          {
+            "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+            "ok": true,
+            "ms": 1371,
+            "log": "5cb884f5d671e396dd31483c1db70db1caedc67332a725ebe5d3bba438acf9d8"
+          },
+          {
+            "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+            "ok": true,
+            "ms": 15,
+            "log": "978abd22babf44df723b086c03b54354ea4e158ceea25d203a3ab96a483a7e38"
+          },
+          {
+            "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+            "ok": true,
+            "ms": 12,
+            "log": "12ce51920f3e98849d630051428558b9f91a4af483393673d26dc2866de8bee7"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C10",
+        "repetition": 2,
+        "checks": [
+          {
+            "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+            "ok": true,
+            "ms": 1383,
+            "log": "79f8434bd2f9d2be42e59e7296676e4c6486b760e5e143016b986ccc9f445213"
+          },
+          {
+            "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+            "ok": true,
+            "ms": 22,
+            "log": "978abd22babf44df723b086c03b54354ea4e158ceea25d203a3ab96a483a7e38"
+          },
+          {
+            "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+            "ok": true,
+            "ms": 13,
+            "log": "12ce51920f3e98849d630051428558b9f91a4af483393673d26dc2866de8bee7"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C10",
+        "repetition": 3,
+        "checks": [
+          {
+            "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+            "ok": true,
+            "ms": 1395,
+            "log": "70b2081f432bc572f8cf9f716791f59c5806c2efda764b015eb972ddd6653e1f"
+          },
+          {
+            "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+            "ok": true,
+            "ms": 15,
+            "log": "978abd22babf44df723b086c03b54354ea4e158ceea25d203a3ab96a483a7e38"
+          },
+          {
+            "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+            "ok": true,
+            "ms": 12,
+            "log": "12ce51920f3e98849d630051428558b9f91a4af483393673d26dc2866de8bee7"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C10",
+        "repetition": 4,
+        "checks": [
+          {
+            "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+            "ok": true,
+            "ms": 1434,
+            "log": "7a7b6a54c42e67ae408cbf496e95bcbbecea08ecfb2a7854e1c4130fb56ebb51"
+          },
+          {
+            "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+            "ok": true,
+            "ms": 14,
+            "log": "978abd22babf44df723b086c03b54354ea4e158ceea25d203a3ab96a483a7e38"
+          },
+          {
+            "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+            "ok": true,
+            "ms": 12,
+            "log": "12ce51920f3e98849d630051428558b9f91a4af483393673d26dc2866de8bee7"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C10",
+        "repetition": 5,
+        "checks": [
+          {
+            "test": "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work",
+            "ok": true,
+            "ms": 1334,
+            "log": "534e73c480a79d5bf488588a50123dbb70cd322fabd6940b4dcfcf5576bd57aa"
+          },
+          {
+            "test": "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart",
+            "ok": true,
+            "ms": 16,
+            "log": "978abd22babf44df723b086c03b54354ea4e158ceea25d203a3ab96a483a7e38"
+          },
+          {
+            "test": "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access",
+            "ok": true,
+            "ms": 12,
+            "log": "12ce51920f3e98849d630051428558b9f91a4af483393673d26dc2866de8bee7"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C12",
+        "repetition": 1,
+        "checks": [
+          {
+            "test": "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart",
+            "ok": true,
+            "ms": 613,
+            "log": "120aecad140fe927024a0df268f0ddce6926f74e0b427628a4eddaddb5c1220f"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C12",
+        "repetition": 2,
+        "checks": [
+          {
+            "test": "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart",
+            "ok": true,
+            "ms": 576,
+            "log": "cf133288f8222c8cb0019b3f0c6ae81b054bb24629244882cb959f3b11b49a10"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C12",
+        "repetition": 3,
+        "checks": [
+          {
+            "test": "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart",
+            "ok": true,
+            "ms": 548,
+            "log": "a8b3915eeab89680ef75e2ae54a17f47ea70a057c80339ef47dcf55a2604100f"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C12",
+        "repetition": 4,
+        "checks": [
+          {
+            "test": "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart",
+            "ok": true,
+            "ms": 570,
+            "log": "3e9c4344df0eab9b526ec5db788d68065dfb9c059974f51d2bb4f61157b4a697"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "case": "C12",
+        "repetition": 5,
+        "checks": [
+          {
+            "test": "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart",
+            "ok": true,
+            "ms": 599,
+            "log": "bcc066d0990cba2cf9d872df8f9bd31d4e273ed62dd8f42ad3816bdc304712c9"
+          }
+        ],
+        "passed": true
+      }
+    ],
+    "supplement": [
+      {
+        "test": "session_history::documentation_changes_do_not_block_recovery_or_authorize_a_repeat",
+        "ok": true,
+        "ms": 594,
+        "log": "0be4666b7cd69c1652d12748df00f372798e62bf81095ba01893af1096891936"
+      },
+      {
+        "test": "project_instructions::cli_advertises_only_document_names_and_refreshes_discovery_on_restart",
+        "ok": true,
+        "ms": 534,
+        "log": "8429119e8473b445f8929f6b57dcdd938b24b77c5d9771db14d6d360d01032cd"
+      },
+      {
+        "test": "session_history::archived_running_command_cannot_repeat_after_restart",
+        "ok": true,
+        "ms": 1732,
+        "log": "fa7343b4877eb1c967037e44c9d978799fb12eae0ec2ca67e5148edaca469a17"
+      },
+      {
+        "test": "session_history::archived_unreadable_launch_cannot_repeat_after_restart",
+        "ok": true,
+        "ms": 1685,
+        "log": "e5e1c4b92f7df5b73c433324afc44c82724bea781aa6bc192cd21ce4127fe9af"
+      },
+      {
+        "test": "session_history::archived_terminal_poll_clears_the_live_session_before_restart",
+        "ok": true,
+        "ms": 571,
+        "log": "237f31998eb8147eb966cbc7c530203a3bbc375da827f335eaba31fdedd38149"
+      },
+      {
+        "test": "session_history::archived_unreadable_poll_cannot_clear_a_live_session",
+        "ok": true,
+        "ms": 636,
+        "log": "594628cb61806e100df5fa87d22eb31b40aa544a0bc9a02f4021ac7e0ce4b669"
+      }
+    ]
+  }
+}
