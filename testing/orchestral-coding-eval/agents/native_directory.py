@@ -60,7 +60,20 @@ def renamed(body):
     return new
 
 
-def requests(configs, config, *, relative=False, rename=False):
+MULTIPLE = "With multiple workspaces use exact Host workspace selectors and matching exec_command workdir. Omit redundant default arguments."
+PRIMARY = 'Every exec_command starts at the project root (<cwd>), even after running elsewhere. At that root call {"cmd":"…"} without workdir unless explicitly requested. Use a relative workdir for a subdirectory.'
+
+
+def primary_only(body):
+    new = copy.deepcopy(body)
+    system = new["input"][0]
+    if system["role"] != "system" or system["content"].count(MULTIPLE) != 1:
+        raise ValueError("unexpected command instructions")
+    system["content"] = system["content"].replace(MULTIPLE, PRIMARY)
+    return new
+
+
+def requests(configs, config, *, relative=False, rename=False, primary=False):
     templates = {
         arm: {
             multiple: capture(path, config, "orch", additional=multiple)
@@ -68,8 +81,12 @@ def requests(configs, config, *, relative=False, rename=False):
         }
         for arm, path in configs.items()
     }
-    if rename:
-        if relative or templates["control"] != templates["guidance"]:
+    if rename or primary:
+        if (
+            relative
+            or (rename and primary)
+            or templates["control"] != templates["guidance"]
+        ):
             raise ValueError("must start from identical clients")
     else:
         compare(*templates.values(), relative=relative)
@@ -124,7 +141,11 @@ def requests(configs, config, *, relative=False, rename=False):
             ):
                 raise ValueError("unexpected host data")
             prompts[case[0], arm] = (
-                renamed(body) if rename and arm == "guidance" else body
+                primary_only(body)
+                if primary and arm == "guidance" and case[-1] != cases.history.OTHER
+                else renamed(body)
+                if rename and arm == "guidance"
+                else body
             )
     return prompts
 
@@ -147,7 +168,10 @@ def classify(data, case, expected="exec_command"):
 def design(args):
     configs = dict(zip(cases.ARMS, (args.settings, args.candidate), strict=True))
     rename = getattr(args, "rename", False)
-    prompts = requests(configs, args.config, relative=args.relative, rename=rename)
+    primary = getattr(args, "primary", False)
+    prompts = requests(
+        configs, args.config, relative=args.relative, rename=rename, primary=primary
+    )
     ports = [json.loads(p.read_text()).get("connect_port") for p in configs.values()]
     if route(ports[0]) != route(ports[1]) or ports[0] != ports[1]:
         raise ValueError("use a common provider route")
@@ -155,7 +179,9 @@ def design(args):
     plan = {
         "wall_seconds": 1800,
         "scope": "Development only. Fixed command proposals with actual single- and multiple-workspace CLI tools. No tool dispatch, task credit or speed claims.",
-        "change": "Name only. Replace exec_command with run_command in the tool list, system and prior tool calls. Same CLI and command arguments. No dispatch."
+        "change": {"single_workspace_only": True, "before": MULTIPLE, "after": PRIMARY}
+        if primary
+        else "Name only. Replace exec_command with run_command in the tool list, system and prior tool calls. Same CLI and command arguments. No dispatch."
         if rename
         else "Single root represented as . in cwd and primary. No change to tools or multiple roots."
         if args.relative
@@ -237,6 +263,7 @@ def main():
     modes = ap.add_mutually_exclusive_group()
     modes.add_argument("--relative", action="store_true")
     modes.add_argument("--rename", action="store_true")
+    modes.add_argument("--primary", action="store_true")
     args = probe.arguments(ap)
     execute(args, design, cases)
 

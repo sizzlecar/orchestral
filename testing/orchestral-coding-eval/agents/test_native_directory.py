@@ -43,6 +43,33 @@ def sample(client, config, agent, *, additional):
 
 
 class NativeDirectoryTests(unittest.TestCase):
+    def test_primary_instructions_leave_explicit_history_and_multiple_roots_intact(
+        self,
+    ):
+        def capture(*args, **kwargs):
+            template = sample(*args, **kwargs)
+            system = template["input"][0]
+            system["content"] = subject.MULTIPLE + " " + system["content"]
+            return template
+
+        with patch.object(subject, "capture", side_effect=capture):
+            prompts = subject.requests(
+                dict.fromkeys(cases.ARMS, "control"), None, primary=True
+            )
+        for name, *_, target in cases.CASES:
+            control = prompts[name, "control"]
+            candidate = prompts[name, "guidance"]
+            expected = copy.deepcopy(control)
+            if target != cases.history.OTHER:
+                system = expected["input"][0]
+                self.assertEqual(system["content"].count(subject.MULTIPLE), 1)
+                system["content"] = system["content"].replace(
+                    subject.MULTIPLE, subject.PRIMARY
+                )
+            self.assertEqual(candidate, expected)
+        with self.assertRaises(ValueError):
+            subject.primary_only({"input": [{"role": "system", "content": "custom"}]})
+
     def test_name_probe_keeps_command_and_checks_new_name_on_current_calls(self):
         with patch.object(subject, "capture", sample):
             bodies = subject.requests(
