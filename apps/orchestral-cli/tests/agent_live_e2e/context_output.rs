@@ -918,6 +918,89 @@ fn foreground_exit_and_explicit_background_have_distinct_handoffs() {
 }
 
 #[test]
+fn archived_launch_offers_both_readback_and_live_input_then_resets_input_on_restart() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("archived-pipe");
+    let pad = "z".repeat(3000);
+    fs::write(workspace.path("banner"), format!("{pad}receipt=gold{pad}")).unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|request| {
+            assert!(!model_request_has_tool(&request.body, "artifact_read"));
+            assert!(!model_request_has_tool(&request.body, "write_stdin"));
+            openai_tool_response(
+                "launch",
+                "exec_command",
+                json!({"cmd": "echo start >> starts; cat banner; read item && printf 'got:%s' \"$item\"",
+                    "session":{"kind":"pipe"}, "max_output_tokens":256}),
+            )
+        }),
+        Box::new(|request| {
+            assert!(model_request_has_tool(&request.body, "artifact_read"));
+            assert!(model_request_has_tool(&request.body, "write_stdin"));
+            let results = model_tool_result_envelopes(&request.body);
+            let item = &results[0]["result"];
+            assert_eq!(item["kind"], "artifact");
+            assert!(!item["summary"].as_str().unwrap().contains("gold"));
+            openai_tool_response(
+                "lookup",
+                "artifact_read",
+                json!({
+                    "artifact_ref":item["artifact"]["artifact_ref"],"find":"receipt=","max_bytes":32
+                }),
+            )
+        }),
+        Box::new(|request| {
+            assert!(model_request_has_tool(&request.body, "write_stdin"));
+            let results = model_tool_result_envelopes(&request.body);
+            assert!(results[1]["result"]["content"]
+                .as_str()
+                .unwrap()
+                .starts_with("receipt=gold"));
+            let session = results[0]["result"]["summary"]
+                .as_str()
+                .unwrap()
+                .strip_prefix("session_id=")
+                .unwrap()
+                .split_whitespace()
+                .next()
+                .unwrap()
+                .parse::<u64>()
+                .unwrap();
+            openai_tool_response(
+                "input",
+                "write_stdin",
+                json!({"session_id":session,"chars":"gold\n","wait_mode":"completion"}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let end = &results.last().unwrap()["result"];
+            assert_eq!(end["exit_code"], 0);
+            assert_eq!(end["stdout"], "got:gold");
+            openai_text_response("Done")
+        }),
+        Box::new(|request| {
+            assert!(model_request_has_tool(&request.body, "artifact_read"));
+            assert!(!model_request_has_tool(&request.body, "write_stdin"));
+            openai_text_response("Resumed")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    for prompt in ["Run the interactive task", "Resume"] {
+        let output = run_to_completion(
+            local_default_agent_command(&workspace, "archived-pipe", prompt, true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(output.status.success(), "{}", output.stderr_text());
+    }
+    assert_eq!(server.join().unwrap().len(), 5);
+    assert_eq!(
+        fs::read_to_string(workspace.path("starts")).unwrap(),
+        "start\n"
+    );
+}
+
+#[test]
 fn ordinary_commands_see_eof_but_explicit_pipes_accept_later_input() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("command-stdin");
