@@ -1,8 +1,11 @@
 import copy
 import unittest
 from collections import Counter
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from action_trace import Action
+from exercises import save
 from test_verification_rounds import command, step
 from verify_windows import (
     EXTRA,
@@ -10,6 +13,7 @@ from verify_windows import (
     OLD,
     PRIOR,
     assign_groups,
+    group_exit,
     read,
     reproduced,
     windows,
@@ -42,6 +46,39 @@ class WindowTest(unittest.TestCase):
         for order in (repl["order"][1:], repl["order"][::-1], self.plan["order"][:8]):
             with self.assertRaises(ValueError):
                 assign_groups(base, {"order": order})
+
+    def test_legacy_count_mismatch_does_not_excuse_a_missing_or_failed_attempt(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            groups = read(GROUPS)
+            save(root / "exit.json", {"runner_exit": 1})
+            for i in range(4):
+                folder = root / f"jobs/client-{i}"
+                folder.mkdir(parents=True)
+                report = {
+                    "planned_attempts": 20,
+                    "execution": {"repetitions": 5},
+                    "attempts": [{"status": "passed"}, {"status": "passed"}],
+                }
+                save(folder / "report.json", report)
+                save(
+                    folder / "summary.json",
+                    {
+                        "planned_attempts": 20,
+                        "completed_attempts": 2,
+                        "not_run": 18,
+                        "pass_rate": None,
+                        "status_counts": {"passed": 2},
+                    },
+                )
+            self.assertEqual(group_exit(root, self.plan, groups)["runner_exit"], 1)
+            for attempts in (
+                [{"status": "passed"}],
+                [{"status": "passed"}, {"status": "agent_error"}],
+            ):
+                save(folder / "report.json", {**report, "attempts": attempts})
+                with self.assertRaises(ValueError):
+                    group_exit(root, self.plan, groups)
 
     def test_disallow_cherry_picking_and_reordering_in_both_windows(self):
         for edit in ("drop", "repeat", "reverse", "wrong replacement", "partial"):

@@ -153,6 +153,7 @@ def publish(prior, meter, extra, final, audit):
                 "registration",
                 "supplement_ledger",
                 "groups_plan",
+                "groups_exit",
                 "groups_ledger",
                 "planned",
                 "observed",

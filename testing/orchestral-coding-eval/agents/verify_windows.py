@@ -89,6 +89,46 @@ def assign_groups(sources, groups):
     return {k: "groups" if k in redo else v for k, v in sources.items()}
 
 
+def group_exit(root, plan, groups):
+    """Record the frozen runner's nonzero aggregate status without rewriting it."""
+    code = read(root / "exit.json")
+    if (
+        code != {"runner_exit": 1}
+        or groups["runner"]
+        != "7fd24dd567006eebceeaec50e49f5e43dea2ebe600ca41c984328e02648999b9"
+    ):
+        raise ValueError("unexpected replacement runner or exit")
+    expected = Counter(a for _, _, a in groups["order"])
+    reported = {}
+    hashes = []
+    for index, arm in enumerate(plan["clients"]):
+        folder = root / "jobs" / f"client-{index}"
+        report = read(folder / "report.json")
+        summary = read(folder / "summary.json")
+        total = report["planned_attempts"]
+        n = expected[arm]
+        if (
+            not n < total
+            or total != len(plan["tasks"]) * report["execution"]["repetitions"]
+            or len(report["attempts"]) != n
+            or any(r["status"] != "passed" for r in report["attempts"])
+            or summary["planned_attempts"] != total
+            or summary["completed_attempts"] != n
+            or summary["not_run"] != total - n
+            or summary["status_counts"] != {"passed": n}
+            or summary["pass_rate"] is not None
+        ):
+            raise ValueError("exit not explained by planned count")
+        reported[arm] = total
+        hashes.append(sha(folder / "report.json"))
+    return {
+        **code,
+        "reported_plans": reported,
+        "registered_counts": dict(expected),
+        "reports": hashes,
+    }
+
+
 def measure(prior, meter, extra=None, final=None):
     from verify_groups import incident
 
@@ -123,7 +163,6 @@ def measure(prior, meter, extra=None, final=None):
         if (
             extra is None
             or read(final / "plan.json") != groups
-            or read(final / "exit.json") != {"runner_exit": 0}
             or (final / "jobs/stopped.json").exists()
             or any(
                 sha(final / "meter" / (k + ".json")) != v
@@ -237,6 +276,7 @@ def measure(prior, meter, extra=None, final=None):
         "groups_plan": sha(GROUPS),
         "groups_ledger": sha(final / "meter/ledger.jsonl") if final else None,
         "groups_usd": amount,
+        "groups_exit": group_exit(final, plan, groups) if final else None,
         "total_usd": None,
         "planned": len(sources),
         "observed": len(observations),
