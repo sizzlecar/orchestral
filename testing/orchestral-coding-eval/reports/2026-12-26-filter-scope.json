@@ -1,0 +1,151 @@
+{
+  "scope": "Demand for status checks in Git-backed D, not a new run or score. Substring counts include compound commands. Only visible text, no artifact expansion. Live gaps include client processing and all tool calls in a batch.",
+  "panel": "5926b5e16333e49e66149730cf267f1d8382e4955b38acd0c0bf3daea047bde3",
+  "live": "62a75ac24ac50dea987cb5bdb840274f28202ccf4736e3d37979031adcad8c1c",
+  "driver": "69f81a0371e1e3128ca446f03a5a978d3083528cec79cb3bfd487944faf4e35c",
+  "historical": {
+    "observed": {
+      "orch": {
+        "turns": 129,
+        "matched": 124,
+        "contains_git_text": 367,
+        "visible_not_repository": 0,
+        "status_alone": 12,
+        "status_exit_0": 2,
+        "status_run_restricted": 10
+      },
+      "pi": {
+        "turns": 130,
+        "matched": 130,
+        "contains_git_text": 368,
+        "visible_not_repository": 0,
+        "status_alone": 7,
+        "status_exit_0": 7
+      },
+      "opencode": {
+        "turns": 130,
+        "matched": 130,
+        "contains_git_text": 388,
+        "visible_not_repository": 0,
+        "status_alone": 6,
+        "status_exit_0": 6
+      }
+    },
+    "unmatched": [
+      {
+        "trial": [
+          "D09",
+          1,
+          "orch"
+        ],
+        "turn": 1,
+        "issue": "incomplete or inconsistent tool observations"
+      },
+      {
+        "trial": [
+          "D09",
+          5,
+          "orch"
+        ],
+        "turn": 1,
+        "issue": "incomplete or inconsistent tool observations"
+      },
+      {
+        "trial": [
+          "D18",
+          2,
+          "orch"
+        ],
+        "turn": 1,
+        "issue": "incomplete or inconsistent tool observations"
+      },
+      {
+        "trial": [
+          "D18",
+          4,
+          "orch"
+        ],
+        "turn": 1,
+        "issue": "'calls'"
+      },
+      {
+        "trial": [
+          "D19",
+          5,
+          "orch"
+        ],
+        "turn": 2,
+        "issue": "incomplete or inconsistent tool observations"
+      }
+    ]
+  },
+  "timing": {
+    "alias": {
+      "opencode": {
+        "request_ms": 18529,
+        "outside_ms": 2468,
+        "between_requests_ms": [
+          528.768,
+          11.557,
+          12.428,
+          8.038
+        ]
+      },
+      "orch": {
+        "request_ms": 20161,
+        "outside_ms": 1207,
+        "between_requests_ms": [
+          614.301,
+          98.269,
+          124.233,
+          135.735
+        ]
+      },
+      "pi": {
+        "request_ms": 16949,
+        "outside_ms": 1092,
+        "between_requests_ms": [
+          548.473,
+          32.154,
+          30.828,
+          26.665
+        ]
+      }
+    },
+    "target": {
+      "pi": {
+        "request_ms": 16182,
+        "outside_ms": 1769,
+        "between_requests_ms": [
+          668.815,
+          59.452,
+          5.903,
+          518.174,
+          30.658
+        ]
+      },
+      "orch": {
+        "request_ms": 23064,
+        "outside_ms": 2031,
+        "between_requests_ms": [
+          630.657,
+          174.272,
+          172.757,
+          586.873,
+          125.787,
+          123.505
+        ]
+      },
+      "opencode": {
+        "request_ms": 19629,
+        "outside_ms": 2706,
+        "between_requests_ms": [
+          528.974,
+          9.305,
+          8.793,
+          410.041
+        ]
+      }
+    }
+  }
+}
