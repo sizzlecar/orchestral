@@ -3832,6 +3832,7 @@ dependencies = [
 name = "orchestral-project-instructions-fs"
 version = "0.6.0"
 dependencies = [
+ "cap-primitives",
  "cap-std",
  "orchestral-core",
 ]

@@ -156,3 +156,49 @@ fn same_directory_instruction_aliases_are_supported() {
     assert_eq!(documents[0].content, "shared conventions");
     assert!(documents[0].source.ends_with("/AGENTS.md"));
 }
+
+#[test]
+fn project_references_are_explicit_bounded_and_relative() {
+    use orchestral_project_instructions_fs::reference_snapshot;
+    let f = Fixture::new();
+    fs::create_dir(f.0.join("guide")).unwrap();
+    fs::write(f.0.join("guide/units.txt"), "Lengths are in mm.").unwrap();
+    assert!(reference_snapshot(&f.0, &[]).unwrap().is_empty());
+    let read = |name: &str| reference_snapshot(&f.0, &[name.into()]);
+    let docs = read("guide/units.txt").unwrap();
+    assert_eq!(docs[0].source, "guide/units.txt");
+    assert_eq!(docs[0].content, "Lengths are in mm.");
+    for path in [
+        "../private",
+        "/etc/hosts",
+        "guide",
+        "missing",
+        "guide/../guide/units.txt",
+        "C:/private",
+    ] {
+        assert!(read(path).is_err(), "{path}");
+    }
+    assert!(
+        reference_snapshot(&f.0, &["guide/units.txt".into(), "guide/units.txt".into()]).is_err()
+    );
+    fs::write(f.0.join("binary"), b"bad\0text").unwrap();
+    assert!(read("binary").is_err());
+    fs::write(f.0.join("a"), vec![b'x'; 16 * 1024]).unwrap();
+    assert!(read("a").is_ok());
+    assert!(reference_snapshot(&f.0, &["guide/units.txt".into(), "a".into()]).is_err());
+}
+
+#[cfg(unix)]
+#[test]
+fn project_references_do_not_follow_linked_files_or_directories() {
+    use orchestral_project_instructions_fs::reference_snapshot;
+    use std::os::unix::fs::symlink;
+    let f = Fixture::new();
+    fs::create_dir(f.0.join("actual")).unwrap();
+    fs::write(f.0.join("actual/a"), "data").unwrap();
+    symlink("actual", f.0.join("linked")).unwrap();
+    symlink("actual/a", f.0.join("alias")).unwrap();
+    for path in ["linked/a", "alias"] {
+        assert!(reference_snapshot(&f.0, &[path.into()]).is_err());
+    }
+}

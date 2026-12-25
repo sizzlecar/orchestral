@@ -9,3 +9,4 @@ repository.workspace = true
 [dependencies]
 orchestral-core = { workspace = true }
 cap-std = "4.0.2"
+cap-primitives = "4.0.3"
