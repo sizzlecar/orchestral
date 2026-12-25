@@ -1,0 +1,497 @@
+{
+  "scope": "Development only. Same recorded input pair, no new end-to-end task score. Full is the unmodified CLI. Repeat is the proposed encoding for each comparison. Client and driver digests for offline reproduction differ from the live build. All four final request digests match.",
+  "selected_repairs_sha256": "42c3b2cfbbc14a28f28aecaf2428bb4402d83ec3882660b2f48790afbcaaa679",
+  "offline_replay": {
+    "affected": 0,
+    "content_bytes": 25599,
+    "joined_json_bytes_saved": 0,
+    "joined_references": 0,
+    "net_json_bytes_saved": 0,
+    "pages": 7,
+    "prefix_json_bytes_saved": 0,
+    "prefix_references": 0,
+    "prefix_sessions": 0,
+    "range_references": 0,
+    "sessions": 3,
+    "test_report_json_after": 22794,
+    "test_report_json_before": 25425,
+    "test_reports": 3
+  },
+  "final_capture": {
+    "driver": "d5ea96391abad7c3fc83ddc47493c287a9ba1c0ffe4e61d3fff891e910d713f8",
+    "clients": {
+      "full": "12c7ebe14a6bd995bcb201561c0c34270da77e59edc62b7b2a19155389a4905b",
+      "repeat": "294bbde0262add0b573a7b5ae4f68f3cb3fc0401d7347e366016f06fa3f0325a"
+    },
+    "inputs": {
+      "summary-full": "b7cef1de6d182c6e9306128c81e3854cb34aacd9b193309f0f153185b1aa6be5",
+      "summary-repeat": "1257e88dbc1a99597a095c005b46c739981407592e41b13985b462bed2421911",
+      "order-full": "632f24e013a3ed975707ba200924075137adc47cfac2feb5f2ec40f6e2c89c10",
+      "order-repeat": "0f712bbce6a6b6ac8eecc8660fcf8da7935f23ee672db1538ab13ce17429a361"
+    }
+  },
+  "discarded_line_references": {
+    "scope": "One recorded recheck, fixed history with normalized paths and scripted file display. Each question three pairs. Require exact responses on all six candidate calls and reduced input per pair. No task, speed or cost acceptance.",
+    "order": [
+      [
+        "summary",
+        1,
+        "full"
+      ],
+      [
+        "summary",
+        1,
+        "repeat"
+      ],
+      [
+        "order",
+        1,
+        "repeat"
+      ],
+      [
+        "order",
+        1,
+        "full"
+      ],
+      [
+        "summary",
+        2,
+        "repeat"
+      ],
+      [
+        "summary",
+        2,
+        "full"
+      ],
+      [
+        "order",
+        2,
+        "full"
+      ],
+      [
+        "order",
+        2,
+        "repeat"
+      ],
+      [
+        "summary",
+        3,
+        "full"
+      ],
+      [
+        "summary",
+        3,
+        "repeat"
+      ],
+      [
+        "order",
+        3,
+        "repeat"
+      ],
+      [
+        "order",
+        3,
+        "full"
+      ]
+    ],
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "cap": 0.4,
+    "output_limit": 2048,
+    "route": "loopback-connect",
+    "examples": "76cb517e9542eebe558bc4411dc3e1bb63ecfd7bc631f2b356121f2635cbef34",
+    "driver": "5f73370fccf52f8077a8237c32aebbbd631cc058ea6282ee14a73243affdf82e",
+    "inputs": {
+      "summary-full": "b7cef1de6d182c6e9306128c81e3854cb34aacd9b193309f0f153185b1aa6be5",
+      "summary-repeat": "ecf9aee568e0927d33d3d8a88cd118dbc0ac85635511607a71fef90f981aec58",
+      "order-full": "632f24e013a3ed975707ba200924075137adc47cfac2feb5f2ec40f6e2c89c10",
+      "order-repeat": "9a42668d60130d91337ed0d8e3efb22c81d69c8187c6c3fc4594d0b6a0bd0cd3"
+    },
+    "expected": {
+      "summary": [
+        86,
+        21.69,
+        0
+      ],
+      "order": [
+        "agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge",
+        "agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection"
+      ]
+    },
+    "questions": {
+      "summary": "Read the two reports already returned. For the second run only, reply with a JSON array [number of unit tests passed, unit test duration in seconds, number of doc tests passed]. Use numbers only. No markdown.",
+      "order": "Read the two reports already returned. In the second report only, what are the first and last unit test names in output order? Reply with a JSON array of two complete names, without the test prefix or status. No markdown."
+    },
+    "trials": [
+      {
+        "case": "summary",
+        "repetition": 1,
+        "arm": "full",
+        "choice": "correct",
+        "response": "[86,21.69,0]",
+        "input": 5796,
+        "output": 43,
+        "cached": 0,
+        "usd": 0.000744125
+      },
+      {
+        "case": "summary",
+        "repetition": 1,
+        "arm": "repeat",
+        "choice": "correct",
+        "response": "[86,21.69,0]",
+        "input": 4261,
+        "output": 48,
+        "cached": 1733,
+        "usd": 0.00035545499999999996
+      },
+      {
+        "case": "order",
+        "repetition": 1,
+        "arm": "repeat",
+        "choice": "correct",
+        "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]",
+        "input": 4263,
+        "output": 658,
+        "cached": 1733,
+        "usd": 0.000660705
+      },
+      {
+        "case": "order",
+        "repetition": 1,
+        "arm": "full",
+        "choice": "correct",
+        "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]",
+        "input": 5798,
+        "output": 143,
+        "cached": 1733,
+        "usd": 0.00059508
+      },
+      {
+        "case": "summary",
+        "repetition": 2,
+        "arm": "repeat",
+        "choice": "correct",
+        "response": "[86,21.69,0]",
+        "input": 4261,
+        "output": 44,
+        "cached": 4186,
+        "usd": 7.136e-05
+      },
+      {
+        "case": "summary",
+        "repetition": 2,
+        "arm": "full",
+        "choice": "correct",
+        "response": "[86,21.69,0]",
+        "input": 5796,
+        "output": 52,
+        "cached": 5721,
+        "usd": 9.071e-05
+      },
+      {
+        "case": "order",
+        "repetition": 2,
+        "arm": "full",
+        "choice": "correct",
+        "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]",
+        "input": 5798,
+        "output": 126,
+        "cached": 5723,
+        "usd": 0.00012773
+      },
+      {
+        "case": "order",
+        "repetition": 2,
+        "arm": "repeat",
+        "choice": "incorrect",
+        "response": "[\"agent_connector::tests::list_query_enforces_bounded_pages\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]",
+        "input": 4263,
+        "output": 170,
+        "cached": 4188,
+        "usd": 0.00013438
+      },
+      {
+        "case": "summary",
+        "repetition": 3,
+        "arm": "full",
+        "choice": "correct",
+        "response": "[86,21.69,0]",
+        "input": 5796,
+        "output": 53,
+        "cached": 5721,
+        "usd": 9.121e-05
+      },
+      {
+        "case": "summary",
+        "repetition": 3,
+        "arm": "repeat",
+        "choice": "correct",
+        "response": "[86,21.69,0]",
+        "input": 4261,
+        "output": 39,
+        "cached": 4186,
+        "usd": 6.886e-05
+      },
+      {
+        "case": "order",
+        "repetition": 3,
+        "arm": "repeat",
+        "choice": "correct",
+        "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]",
+        "input": 4263,
+        "output": 786,
+        "cached": 4188,
+        "usd": 0.00044238
+      },
+      {
+        "case": "order",
+        "repetition": 3,
+        "arm": "full",
+        "choice": "correct",
+        "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]",
+        "input": 5798,
+        "output": 125,
+        "cached": 5723,
+        "usd": 0.00012723
+      }
+    ],
+    "estimated_usd": 0.0035092249999999995,
+    "ledger_sha256": "0f452034245c576b9a194dd451c012bca2fe9011e838f5dd55769152dcb8a91a",
+    "plan_sha256": "2ec2cff1ebb71f2ff7d9ff4382490afe6b6777caf4458ec5f8c8db1f45081114"
+  },
+  "ordered_names": {
+    "scope": "One recorded recheck, fixed history with normalized paths and scripted file display. Each question three pairs. Require exact responses on all six candidate calls and reduced input per pair. No task, speed or cost acceptance.",
+    "order": [
+      [
+        "summary",
+        1,
+        "full"
+      ],
+      [
+        "summary",
+        1,
+        "repeat"
+      ],
+      [
+        "order",
+        1,
+        "repeat"
+      ],
+      [
+        "order",
+        1,
+        "full"
+      ],
+      [
+        "summary",
+        2,
+        "repeat"
+      ],
+      [
+        "summary",
+        2,
+        "full"
+      ],
+      [
+        "order",
+        2,
+        "full"
+      ],
+      [
+        "order",
+        2,
+        "repeat"
+      ],
+      [
+        "summary",
+        3,
+        "full"
+      ],
+      [
+        "summary",
+        3,
+        "repeat"
+      ],
+      [
+        "order",
+        3,
+        "repeat"
+      ],
+      [
+        "order",
+        3,
+        "full"
+      ]
+    ],
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "cap": 0.4,
+    "output_limit": 2048,
+    "route": "loopback-connect",
+    "examples": "76cb517e9542eebe558bc4411dc3e1bb63ecfd7bc631f2b356121f2635cbef34",
+    "driver": "6e0f52dde77a9303330a8a47180a285cc508d5d7769acc37fc15ad38ddf182c9",
+    "clients": {
+      "full": "12c7ebe14a6bd995bcb201561c0c34270da77e59edc62b7b2a19155389a4905b",
+      "repeat": "5213d94bb9d0eb664c0882bf4f7f16899d132305bf866b05b6c5f9ebc19e028d"
+    },
+    "inputs": {
+      "summary-full": "b7cef1de6d182c6e9306128c81e3854cb34aacd9b193309f0f153185b1aa6be5",
+      "summary-repeat": "1257e88dbc1a99597a095c005b46c739981407592e41b13985b462bed2421911",
+      "order-full": "632f24e013a3ed975707ba200924075137adc47cfac2feb5f2ec40f6e2c89c10",
+      "order-repeat": "0f712bbce6a6b6ac8eecc8660fcf8da7935f23ee672db1538ab13ce17429a361"
+    },
+    "expected": {
+      "summary": [
+        86,
+        21.69,
+        0
+      ],
+      "order": [
+        "agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge",
+        "agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection"
+      ]
+    },
+    "questions": {
+      "summary": "Read the two reports already returned. For the second run only, reply with a JSON array [number of unit tests passed, unit test duration in seconds, number of doc tests passed]. Use numbers only. No markdown.",
+      "order": "Read the two reports already returned. In the second report only, what are the first and last unit test names in output order? Reply with a JSON array of two complete names, without the test prefix or status. No markdown."
+    },
+    "trials": [
+      {
+        "case": "summary",
+        "repetition": 1,
+        "arm": "full",
+        "choice": "correct",
+        "response": "[86,21.69,0]",
+        "input": 5796,
+        "output": 36,
+        "cached": 5721,
+        "usd": 8.271000000000001e-05
+      },
+      {
+        "case": "summary",
+        "repetition": 1,
+        "arm": "repeat",
+        "choice": "correct",
+        "response": "[86,21.69,0]",
+        "input": 5316,
+        "output": 40,
+        "cached": 1733,
+        "usd": 0.00048332999999999997
+      },
+      {
+        "case": "order",
+        "repetition": 1,
+        "arm": "repeat",
+        "choice": "correct",
+        "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]",
+        "input": 5318,
+        "output": 110,
+        "cached": 1733,
+        "usd": 0.00051858
+      },
+      {
+        "case": "order",
+        "repetition": 1,
+        "arm": "full",
+        "choice": "correct",
+        "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]",
+        "input": 5798,
+        "output": 125,
+        "cached": 5723,
+        "usd": 0.00012723
+      },
+      {
+        "case": "summary",
+        "repetition": 2,
+        "arm": "repeat",
+        "choice": "correct",
+        "response": "[86,21.69,0]",
+        "input": 5316,
+        "output": 13,
+        "cached": 5241,
+        "usd": 6.641e-05
+      },
+      {
+        "case": "summary",
+        "repetition": 2,
+        "arm": "full",
+        "choice": "correct",
+        "response": "[86,21.69,0]",
+        "input": 5796,
+        "output": 45,
+        "cached": 5721,
+        "usd": 8.721000000000001e-05
+      },
+      {
+        "case": "order",
+        "repetition": 2,
+        "arm": "full",
+        "choice": "correct",
+        "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]",
+        "input": 5798,
+        "output": 133,
+        "cached": 5723,
+        "usd": 0.00013123000000000003
+      },
+      {
+        "case": "order",
+        "repetition": 2,
+        "arm": "repeat",
+        "choice": "correct",
+        "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]",
+        "input": 5318,
+        "output": 124,
+        "cached": 5243,
+        "usd": 0.00012193
+      },
+      {
+        "case": "summary",
+        "repetition": 3,
+        "arm": "full",
+        "choice": "correct",
+        "response": "[86,21.69,0]",
+        "input": 5796,
+        "output": 46,
+        "cached": 5721,
+        "usd": 8.771000000000001e-05
+      },
+      {
+        "case": "summary",
+        "repetition": 3,
+        "arm": "repeat",
+        "choice": "correct",
+        "response": "[86,21.69,0]",
+        "input": 5316,
+        "output": 40,
+        "cached": 5241,
+        "usd": 7.991e-05
+      },
+      {
+        "case": "order",
+        "repetition": 3,
+        "arm": "repeat",
+        "choice": "correct",
+        "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]",
+        "input": 5318,
+        "output": 106,
+        "cached": 5243,
+        "usd": 0.00011293
+      },
+      {
+        "case": "order",
+        "repetition": 3,
+        "arm": "full",
+        "choice": "correct",
+        "response": "[\"agent_connector::tests::session_history_anchor_round_trips_without_provider_knowledge\",\"agent_protocol::reducer::tests::ten_thousand_legal_journal_traces_replay_to_the_online_projection\"]",
+        "input": 5798,
+        "output": 132,
+        "cached": 5723,
+        "usd": 0.00013073000000000002
+      }
+    ],
+    "estimated_usd": 0.0020299100000000002,
+    "ledger_sha256": "acc1491f5cac66d368a3d92ec759cf021a1da2f98a1330d42e15126d6d0dd3b5",
+    "plan_sha256": "da1e4177f068d5680405588ebf5fe5b4900ae0d16aff7b231101da83429a2507"
+  }
+}
