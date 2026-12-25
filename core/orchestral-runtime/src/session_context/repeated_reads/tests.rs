@@ -44,7 +44,7 @@ fn result(tool: &ModelMessage) -> &Value {
 
 #[test]
 fn recover_compact_test_names_without_a_prior_command_or_rewriting_evidence() {
-    let output = format!("running 32 tests\n{}\ntest result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s\n", "test repeated ... ok\n".repeat(32));
+    let output = format!("running 32 tests\n{}\ntest result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s\n", "test shared::tests::repeated ... ok\n".repeat(32));
     let raw = json!({"exit_code":0,"stdout":output,"stderr":"warning"});
     let [mut assistant, tool] = exchange("run", raw.clone());
     let ModelContent::ToolCall {
@@ -71,7 +71,7 @@ fn recover_compact_test_names_without_a_prior_command_or_rewriting_evidence() {
     else {
         unreachable!()
     };
-    changed["stdout_parts"][1]["names_in_order"][0] = "other".into();
+    changed["stdout_parts"][1]["names_in_order"][1]["prefix"] = "other::".into();
     assert!(!ends_with_exchange(
         &[assistant.clone(), view],
         &assistant,
@@ -300,12 +300,7 @@ fn measure_visible_read_ranges() {
                 };
                 if let Some(parts) = view["stdout_parts"].as_array() {
                     let mut full = view.clone();
-                    let mut text = parts[0].as_str().unwrap().to_owned();
-                    assert_eq!(parts[1]["line_format"], "test {name} ... ok\n");
-                    for name in parts[1]["names_in_order"].as_array().unwrap() {
-                        text.push_str(&format!("test {} ... ok\n", name.as_str().unwrap()));
-                    }
-                    text.push_str(parts[2].as_str().unwrap());
+                    let text = super::super::test_output::restore(parts);
                     full.as_object_mut().unwrap().remove("stdout_parts");
                     full["stdout"] = text.into();
                     assert_eq!(&full, original);
