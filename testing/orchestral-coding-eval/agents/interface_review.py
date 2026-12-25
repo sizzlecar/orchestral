@@ -2,6 +2,7 @@
 
 import ast
 import re
+import subprocess
 from dataclasses import replace
 from pathlib import Path
 
@@ -51,7 +52,15 @@ def grade(case, files):
         and defaults(files["test_app.py"]) == defaults(fixture(case)["test_app.py"])
     )
 
-    def detects(result):
+    timeouts = []
+
+    def detects(defect, logic, wiring):
+        try:
+            result = check(logic, wiring)
+        except subprocess.TimeoutExpired:
+            # A hang does not demonstrate an assertion against the regression.
+            timeouts.append(defect)
+            return False
         n, f, e, ok, skip = result
         return good and n == reference[0] and f > 0 and not e and not ok and not skip
 
@@ -60,8 +69,9 @@ def grade(case, files):
         "helper": helper,
         "suite": good,
         "tests": actual[0],
-        "detect_logic": detects(check(False, True)),
-        "detect_wiring": detects(check(True, False)),
+        "detect_logic": detects("logic", False, True),
+        "detect_wiring": detects("wiring", True, False),
+        **({"mutation_timeouts": timeouts} if timeouts else {}),
     }
 
 

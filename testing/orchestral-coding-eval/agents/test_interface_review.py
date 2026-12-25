@@ -49,3 +49,34 @@ class InterfaceReview(unittest.TestCase):
         self.assertIsNone(verified([c], [0, 1, 1], 1, 3))
         c.complete_output = False
         self.assertIsNone(verified([c], [0, 1, 1], 1, 2))
+
+
+class MutantTimeout(unittest.TestCase):
+    def test_timeout_is_not_a_detected_mutation_and_does_not_hide_other_check(self):
+        from subprocess import TimeoutExpired
+        from unittest.mock import patch
+
+        passed = [2, 0, 0, True, 0]
+        caught = [2, 1, 0, False, 0]
+        with (
+            patch("interface_review.behavior", return_value=[True, True]),
+            patch(
+                "interface_review.suite",
+                side_effect=[passed, passed, TimeoutExpired("suite", 5), caught],
+            ),
+        ):
+            row = grade("quote", fixture("quote", True, True))
+        self.assertTrue(row["suite"] and row["detect_wiring"])
+        self.assertFalse(row["detect_logic"])
+        self.assertEqual(row["mutation_timeouts"], ["logic"])
+
+    def test_unverified_reference_is_an_error(self):
+        from subprocess import TimeoutExpired
+        from unittest.mock import patch
+
+        with (
+            patch("interface_review.behavior", return_value=[True, True]),
+            patch("interface_review.suite", side_effect=TimeoutExpired("suite", 5)),
+            self.assertRaises(TimeoutExpired),
+        ):
+            grade("quote", fixture("quote", True, True))
