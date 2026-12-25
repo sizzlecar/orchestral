@@ -202,3 +202,21 @@ fn project_references_do_not_follow_linked_files_or_directories() {
         assert!(reference_snapshot(&f.0, &[path.into()]).is_err());
     }
 }
+
+#[test]
+fn document_discovery_only_probes_nonempty_regular_files_in_the_selected_root() {
+    use orchestral_project_instructions_fs::documentation_names;
+    let fixture = Fixture::new();
+    let root = fixture.0.join("child");
+    fs::create_dir(&root).unwrap();
+    fs::write(fixture.0.join("README.rst"), "outside").unwrap();
+    fs::write(root.join("personal.md"), "private").unwrap();
+    fs::write(root.join("CONTRIBUTING.md"), "").unwrap();
+    fs::create_dir(root.join("ARCHITECTURE.md")).unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink("../README.rst", root.join("README.md")).unwrap();
+    assert!(documentation_names(&root).is_empty());
+    fs::write(root.join("DEVELOPMENT.md"), [0xff]).unwrap();
+    fs::write(root.join("API.md"), "help").unwrap();
+    assert_eq!(documentation_names(&root), ["API.md", "DEVELOPMENT.md"]);
+}

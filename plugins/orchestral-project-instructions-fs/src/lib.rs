@@ -146,6 +146,23 @@ fn file_error(path: &Path, error: impl std::fmt::Display) -> ProjectInstructionE
     source_error(format!("{}: {error}", path.display()))
 }
 
+/// Probe a bounded set of names without listing the directory or opening
+/// documents. Missing or inaccessible metadata never prevents a Run.
+pub fn documentation_names(workspace: &Path) -> Vec<&'static str> {
+    use orchestral_core::project_instructions::PROJECT_DOCUMENTATION_NAMES;
+    let Ok(dir) = Dir::open_ambient_dir(workspace, cap_std::ambient_authority()) else {
+        return Vec::new();
+    };
+    PROJECT_DOCUMENTATION_NAMES
+        .iter()
+        .copied()
+        .filter(|name| {
+            dir.symlink_metadata(name)
+                .is_ok_and(|m| m.is_file() && m.len() > 0)
+        })
+        .collect()
+}
+
 /// Load explicitly named UTF-8 reference files under the primary workspace.
 /// No ancestor traversal, fallback discovery, symlink expansion or partial files.
 pub fn reference_snapshot(
