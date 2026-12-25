@@ -20,7 +20,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         request,
         user_message,
         mut model_messages,
-        mut model_tools,
+        model_tools,
         run_skills,
         seed,
         cancellation,
@@ -59,18 +59,14 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         return;
     }
 
-    let (unresolved, mut deferred_reader) = match inner
+    let (unresolved, mut deferred) = match inner
         .session_journal
         .load_checked_session(&request.run.spec.session_id)
         .await
     {
         Ok(records) => {
-            let deferred = inner
-                .tools
-                .as_ref()
-                .and_then(|t| session_reader_index(t, &model_tools))
-                .filter(|_| !has_session_artifacts(&records, None))
-                .map(|index| (index, model_tools.remove(index)));
+            let mut deferred = DeferredTools::initial(inner.tools.as_ref());
+            deferred.restore(&records, &run_id, None);
             (
                 effect_guard::UnresolvedEffects::from_records(&records),
                 deferred,
@@ -86,6 +82,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             return;
         }
     };
+    let mut visible_tools = deferred.filter(std::borrow::Cow::Borrowed(&model_tools));
     let mut repeated_errors = RepeatedErrors::default();
     let mut corrected_unknown_tool = false;
     let model_step_limit = inner
@@ -187,7 +184,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             .as_ref()
             .and_then(|recovery| recovery.output_budget_tokens)
             .map_or(output_reserve, |cap| output_reserve.min(cap));
-        let available = available_tools(&inner, &model_tools, run_restricted(&inner, &run_id));
+        let available = available_tools(&inner, &visible_tools, run_restricted(&inner, &run_id));
         let round_tools = RoundTools::new(
             &inner,
             &request,
@@ -1010,7 +1007,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         role: ModelRole::Tool,
                         content: tool_results,
                     };
-                    let retains_artifact = !retained_artifacts.is_empty();
+                    let tool_set_changed =
+                        deferred.observe(&assistant_message, &tool_message, &retained_artifacts);
                     if let Err(failure) = append_session_event(
                         &inner,
                         AgentSessionEventDraft {
@@ -1034,10 +1032,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         emit_failure(&inner, &request, &user_message, failure);
                         return;
                     }
-                    if retains_artifact {
-                        if let Some((index, reader)) = deferred_reader.take() {
-                            model_tools.insert(index, reader);
-                        }
+                    if tool_set_changed {
+                        visible_tools = deferred.filter(std::borrow::Cow::Borrowed(&model_tools));
                     }
                     if cancellation.is_cancelled() {
                         emit_cancel(&inner, &request, &user_message);

@@ -920,6 +920,18 @@ mod context_planning_tests {
             .load_session(&req.run.spec.session_id)
             .await
             .unwrap();
+        // A future launch cannot change the tool list of an earlier request.
+        let first = recovery_tools(inner, &req, defs, false, Some(records[0].session_seq))
+            .await
+            .unwrap();
+        assert!(!first.iter().any(|d| d.name == "write_stdin"));
+        let active = recovery_tools(inner, &req, defs, false, None)
+            .await
+            .unwrap();
+        assert_eq!(active.as_ref(), defs);
+        let mut another_run = DeferredTools::initial(inner.tools.as_ref());
+        another_run.restore(&records, &RunId::new("another-run"), None);
+        assert!(another_run.write_stdin);
         let AgentSessionEvent::ToolExchangeCommitted {
             assistant, tool, ..
         } = &records.last().unwrap().payload

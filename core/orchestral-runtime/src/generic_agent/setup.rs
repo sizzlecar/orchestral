@@ -243,7 +243,11 @@ pub(super) fn generic_config_digest(
                 .as_ref()
                 .map(|workflow| workflow.recovery_contract()),
         });
-        if session_reader_index(tools, &tools.model_definitions).is_some() {
+        let deferred = DeferredTools::initial(Some(tools));
+        if deferred.write_stdin {
+            contract["write_stdin_visibility"] = serde_json::json!("first-possible-process/v1");
+        }
+        if deferred.artifact_read {
             contract["artifact_read_visibility"] = serde_json::json!("first-retained-exchange/v1");
         }
         contract
