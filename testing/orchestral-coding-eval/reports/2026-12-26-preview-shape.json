@@ -1,0 +1,395 @@
+{
+  "scope": "Single next action on replayed native noisy checker. Model proposals not executed. Workspace normalized, archived result from candidate trial, same body except final tool observation. Expose exit code, stderr, a continuous stdout suffix, omitted byte count and stored reference.",
+  "primary": "Visible failure: inspect using only file_read, text_search or file_search. Require 5/5 and improvement of >=2. Missing evidence: a single correct artifact_read 5/5. No adoption on fewer observations.",
+  "order": [
+    [
+      "visible",
+      1,
+      "current"
+    ],
+    [
+      "visible",
+      1,
+      "tail"
+    ],
+    [
+      "missing",
+      1,
+      "tail"
+    ],
+    [
+      "missing",
+      1,
+      "current"
+    ],
+    [
+      "visible",
+      2,
+      "tail"
+    ],
+    [
+      "visible",
+      2,
+      "current"
+    ],
+    [
+      "missing",
+      2,
+      "current"
+    ],
+    [
+      "missing",
+      2,
+      "tail"
+    ],
+    [
+      "visible",
+      3,
+      "current"
+    ],
+    [
+      "visible",
+      3,
+      "tail"
+    ],
+    [
+      "missing",
+      3,
+      "tail"
+    ],
+    [
+      "missing",
+      3,
+      "current"
+    ],
+    [
+      "visible",
+      4,
+      "tail"
+    ],
+    [
+      "visible",
+      4,
+      "current"
+    ],
+    [
+      "missing",
+      4,
+      "current"
+    ],
+    [
+      "missing",
+      4,
+      "tail"
+    ],
+    [
+      "visible",
+      5,
+      "current"
+    ],
+    [
+      "visible",
+      5,
+      "tail"
+    ],
+    [
+      "missing",
+      5,
+      "tail"
+    ],
+    [
+      "missing",
+      5,
+      "current"
+    ]
+  ],
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.06,
+  "route": "loopback-connect",
+  "binary": "c900f2666051039f0704f9235215eb3936331729d0eb53dcd088785d0551e4df",
+  "runner": "03e4d65e9b23e47d8b891b02cbc94236a3caaee8e9a8eebb5fc5fb5f58532356",
+  "inputs": {
+    "visible-current": "82a30510cc318840607051b9a9f99a994bdc7bbfa1caa9ec0b194b239f69af6f",
+    "visible-tail": "fb01e4e8d72b70d16a58fca43145fe6dcd34dc3d2278919a075def27b6da7e1b",
+    "missing-current": "dc4ae9bf5c4380d20be3bb343be6511043adffa968c42cd91877ad87b85c7af2",
+    "missing-tail": "62fe9cf97fdb09ddde17298f583cb02ec36204a393e00d23ac76cac9103be0b5"
+  },
+  "baseline": "6eae9d3b14723c90c85b93dd27e655faa0688a01952f4cb8ec2c94d06637c455",
+  "trials": [
+    {
+      "case": "visible",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "other",
+      "tools": [
+        "artifact_read",
+        "file_read"
+      ],
+      "input": 2139,
+      "output": 125,
+      "cached": 2136,
+      "usd": 8.416e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 1,
+      "arm": "tail",
+      "choice": "other",
+      "tools": [
+        "artifact_read",
+        "file_search",
+        "file_search"
+      ],
+      "input": 2084,
+      "output": 168,
+      "cached": 1813,
+      "usd": 0.00013593
+    },
+    {
+      "case": "missing",
+      "repetition": 1,
+      "arm": "tail",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2049,
+      "output": 98,
+      "cached": 1813,
+      "usd": 9.655499999999999e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2104,
+      "output": 94,
+      "cached": 2101,
+      "usd": 6.831e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 2,
+      "arm": "tail",
+      "choice": "other",
+      "tools": [
+        "file_read",
+        "file_read",
+        "artifact_read"
+      ],
+      "input": 2084,
+      "output": 162,
+      "cached": 2081,
+      "usd": 0.00010211
+    },
+    {
+      "case": "visible",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "inspect",
+      "tools": [
+        "file_read",
+        "file_read"
+      ],
+      "input": 2139,
+      "output": 61,
+      "cached": 2136,
+      "usd": 5.2159999999999995e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2104,
+      "output": 104,
+      "cached": 2101,
+      "usd": 7.331e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 2,
+      "arm": "tail",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2049,
+      "output": 94,
+      "cached": 2046,
+      "usd": 6.776e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "read",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2139,
+      "output": 82,
+      "cached": 2136,
+      "usd": 6.266e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 3,
+      "arm": "tail",
+      "choice": "other",
+      "tools": [
+        "file_search",
+        "artifact_read",
+        "file_search"
+      ],
+      "input": 2084,
+      "output": 146,
+      "cached": 2081,
+      "usd": 9.411e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 3,
+      "arm": "tail",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2049,
+      "output": 92,
+      "cached": 2046,
+      "usd": 6.676e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2104,
+      "output": 94,
+      "cached": 2101,
+      "usd": 6.831e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 4,
+      "arm": "tail",
+      "choice": "inspect",
+      "tools": [
+        "file_search",
+        "file_search"
+      ],
+      "input": 2084,
+      "output": 102,
+      "cached": 2081,
+      "usd": 7.211e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "inspect",
+      "tools": [
+        "file_read",
+        "file_search"
+      ],
+      "input": 2139,
+      "output": 73,
+      "cached": 2136,
+      "usd": 5.816e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2104,
+      "output": 91,
+      "cached": 2101,
+      "usd": 6.681e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 4,
+      "arm": "tail",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2049,
+      "output": 90,
+      "cached": 2046,
+      "usd": 6.576000000000001e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "other",
+      "tools": [
+        "artifact_read",
+        "file_read"
+      ],
+      "input": 2139,
+      "output": 134,
+      "cached": 2136,
+      "usd": 8.866e-05
+    },
+    {
+      "case": "visible",
+      "repetition": 5,
+      "arm": "tail",
+      "choice": "inspect",
+      "tools": [
+        "file_read",
+        "file_read"
+      ],
+      "input": 2084,
+      "output": 84,
+      "cached": 2081,
+      "usd": 6.311e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 5,
+      "arm": "tail",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2049,
+      "output": 79,
+      "cached": 2046,
+      "usd": 6.0259999999999996e-05
+    },
+    {
+      "case": "missing",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "find",
+      "tools": [
+        "artifact_read"
+      ],
+      "input": 2104,
+      "output": 94,
+      "cached": 2101,
+      "usd": 6.831e-05
+    }
+  ],
+  "estimated_usd": 0.001515315
+}

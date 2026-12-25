@@ -1,0 +1,33 @@
+{
+  "scope": "Historical sample selected for command output analysis. Raw stored JSON sizes, not projected context sizes or model tokens. Excludes unsuccessful reads from page counts. No inference about all commands or time saved.",
+  "script": "26de318de842f030475baf5b540f09c5fcf3ce0223578f927b71f8d0a3cf561b",
+  "inputs": {
+    "input": "4a87d66d26141e2d25e8106e15e31b5890c4d7a7a7f504dac708d7c3b8a318fe",
+    "args": "e853ed6d67a7513e906d7ae211ba630ff47d3737b7c445d23b9de334c31932e9",
+    "pages": "2ac76a7a8fc5b2b735062609b493c1bcdddceee4f25970280fddd59aa593ac4c"
+  },
+  "commands": 63,
+  "rejected": 2,
+  "byte_band": [
+    31745,
+    51200
+  ],
+  "counts": {
+    "pages": 41,
+    "failures": 44,
+    "within_band": 44,
+    "captured_bytes": 2078095,
+    "same_listener_error": 44,
+    "failure_page_bytes": 291333,
+    "failure_pages": 38,
+    "unique_page_bytes": 290333,
+    "whole_result_read": 1,
+    "bytes_with_no_read": 896901
+  },
+  "pages_per_failure": {
+    "0": 19,
+    "1": 13,
+    "2": 11,
+    "3": 1
+  }
+}
