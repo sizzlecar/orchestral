@@ -337,3 +337,75 @@ async fn batch_edits_remain_bound_to_host_selected_workspaces() {
         "left right"
     );
 }
+
+#[tokio::test]
+async fn review_lines_refer_to_committed_text_including_shifts_and_deletions() {
+    for (before, edits, expected) in [
+        (
+            "α\r\nold\r\nβ\r\ntail\r\n",
+            batch(&[("tail", "done"), ("old", "A\r\nB")]),
+            json!([2, 5]),
+        ),
+        (
+            "one two\nend\n",
+            batch(&[("one", "1"), ("two", "2")]),
+            json!([1]),
+        ),
+        ("first\nremove\n", args("remove\n", ""), json!([1])),
+        ("first\nold\n", args("first\nold", "first\nnew"), json!([2])),
+        (
+            "same\nlast",
+            batch(&[("same", "same"), ("last", "done")]),
+            json!([2]),
+        ),
+        ("only", args("only", ""), Value::Null),
+        ("same", args("same", "same"), Value::Null),
+    ] {
+        let workspace = Workspace::new();
+        let policy = bounds(&[&workspace.0], ApprovalPolicy::NotRequired);
+        let runtime = runtime(&workspace, &[], &policy);
+        std::fs::write(workspace.file(), before).unwrap();
+        let result = invoke(&runtime, &policy, "anchor", edits.clone()).await;
+        let output = completed(&result);
+        let view = runtime
+            .project_model_output(&call("anchor", edits), output)
+            .unwrap();
+        for receipt in [output, &view] {
+            assert_eq!(receipt["changes"][0]["review_lines"], expected, "{receipt}");
+            assert!(receipt["changes"][0]
+                .get("review_lines_truncated")
+                .is_none());
+        }
+        assert!(view["changes"][0].get("after_digest").is_none());
+    }
+}
+
+#[tokio::test]
+async fn review_lines_disclose_bounded_sampling_without_repeating_source() {
+    let workspace = Workspace::new();
+    let policy = bounds(&[&workspace.0], ApprovalPolicy::NotRequired);
+    let runtime = runtime(&workspace, &[], &policy);
+    let labels = (0..12)
+        .map(|i| format!("private-{i:02}"))
+        .collect::<Vec<_>>();
+    std::fs::write(workspace.file(), labels.join("\n")).unwrap();
+    let edits = batch(
+        &labels
+            .iter()
+            .map(|s| (s.as_str(), "edited"))
+            .collect::<Vec<_>>(),
+    );
+    let result = invoke(&runtime, &policy, "bounded", edits.clone()).await;
+    let output = completed(&result);
+    let view = runtime
+        .project_model_output(&call("bounded", edits), output)
+        .unwrap();
+    for receipt in [output, &view] {
+        assert_eq!(
+            receipt["changes"][0]["review_lines"],
+            json!([1, 2, 3, 4, 5, 6, 7, 8])
+        );
+        assert_eq!(receipt["changes"][0]["review_lines_truncated"], true);
+        assert!(!receipt.to_string().contains("private-"));
+    }
+}

@@ -1507,3 +1507,55 @@ fn rereading_a_subrange_keeps_the_original_page_and_both_journal_bodies() {
         requested
     );
 }
+
+#[test]
+fn edit_receipt_locates_the_updated_line_for_a_bounded_read() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("review-line");
+    workspace.disable_exec();
+    fs::write(workspace.path("note.txt"), "title\nintro\nold\nprivate\n").unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| openai_tool_response("read", "file_read", json!({"path":"note.txt"}))),
+        Box::new(|_| {
+            openai_tool_response(
+                "batch",
+                "file_edit",
+                json!({
+                    "path":"note.txt",
+                    "edits":[{"old_text":"old","new_text":"updated"},{"old_text":"intro","new_text":"intro\ndetail"}]
+                }),
+            )
+        }),
+        Box::new(|request| {
+            let items = model_tool_result_envelopes(&request.body);
+            let change = &items[1]["result"]["changes"][0];
+            assert_eq!(change["review_lines"], json!([2, 4]));
+            assert!(!change.to_string().contains("private"));
+            openai_tool_response(
+                "check",
+                "file_read",
+                json!({
+                    "path":change["path"],"offset":change["review_lines"][1],"limit":1
+                }),
+            )
+        }),
+        Box::new(|request| {
+            let items = model_tool_result_envelopes(&request.body);
+            let read = &items[2]["result"];
+            assert_eq!(read["start_line"], 4);
+            assert_eq!(read["content"], "updated\n");
+            openai_text_response("Verified")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let result = run_to_completion(
+        local_default_agent_command(&workspace, "edit-location", "Update note", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(result.status.success(), "{}", result.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 4);
+    assert_eq!(
+        fs::read_to_string(workspace.path("note.txt")).unwrap(),
+        "title\nintro\ndetail\nupdated\nprivate\n"
+    );
+}

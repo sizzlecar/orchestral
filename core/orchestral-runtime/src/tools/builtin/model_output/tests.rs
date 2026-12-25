@@ -1132,3 +1132,35 @@ fn exit_hint_supplies_a_complete_long_wait_after_short_polls() {
         assert!(output.get("next").is_none());
     }
 }
+
+#[test]
+fn only_file_edit_projects_well_formed_review_lines() {
+    let edit = invocation("orchestral/file_edit/v1");
+    let output = json!({"workspace":"/workspace","changed_files":1,"changes":[{
+        "operation":"update","path":"a.rs","bytes":34,
+        "before_digest":"old","after_digest":"new","review_lines":[1,3]
+    }]});
+    assert_eq!(
+        mutation(&edit, &output)["changes"][0]["review_lines"],
+        json!([1, 3])
+    );
+    assert_eq!(
+        mutation(&invocation("orchestral/apply_patch/v1"), &output),
+        output
+    );
+    for invalid in [
+        json!([]),
+        json!([0]),
+        json!([1, 1]),
+        json!([4, 2]),
+        json!(["1"]),
+        json!([1, 2, 3, 4, 5, 6, 7, 8, 9]),
+    ] {
+        let mut other = output.clone();
+        other["changes"][0]["review_lines"] = invalid;
+        assert_eq!(mutation(&edit, &other), other);
+    }
+    let mut malformed = output.clone();
+    malformed["changes"][0]["review_lines_truncated"] = json!(true);
+    assert_eq!(mutation(&edit, &malformed), malformed);
+}

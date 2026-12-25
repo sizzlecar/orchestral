@@ -1,5 +1,6 @@
 //! Exact local text edits using the existing guarded file transaction.
 
+use super::super::model_output::MAX_REVIEW_LINES;
 use super::*;
 use tokio_util::sync::CancellationToken;
 
@@ -136,7 +137,7 @@ impl<'a> FileEditRequest<'a> {
 #[async_trait]
 impl GuardedToolExecutor for GuardedFileEditExecutor {
     fn model_output_contract(&self) -> Value {
-        super::super::model_output::contract("mutation")
+        super::super::model_output::contract("file-edit")
     }
 
     fn project_model_output(&self, invocation: &ToolInvocation, output: &Value) -> Value {
@@ -229,11 +230,16 @@ impl GuardedToolExecutor for GuardedFileEditExecutor {
     }
 }
 
+struct PreparedEdit {
+    change: PreparedChange,
+    review_lines: Vec<usize>,
+}
+
 fn prepare_edit(
     workspace: &MutationWorkspace,
     roots: &EffectiveRoots,
     request: FileEditRequest<'_>,
-) -> Result<PreparedChange, MutationError> {
+) -> Result<PreparedEdit, MutationError> {
     let target = resolve_target(
         workspace.dir.as_ref(),
         &workspace.root,
@@ -281,18 +287,47 @@ fn prepare_edit(
     }
     let mut after = Vec::with_capacity(after_len);
     let mut cursor = 0;
+    let mut review_lines = Vec::new();
+    let (mut counted, mut line) = (0, 1);
     for (start, end, replacement, _) in spans {
         after.extend_from_slice(&before[cursor..start]);
+        let offset = after.len();
         after.extend_from_slice(replacement.as_bytes());
+        // Count LF separators in the resulting file, once, in source order.
+        // Point past unchanged leading context. A deletion at EOF points
+        // to the last surviving line, as file_read has no synthetic EOF line.
+        let removed = &before[start..end];
+        if after_len > 0
+            && removed != replacement.as_bytes()
+            && review_lines.len() <= MAX_REVIEW_LINES
+        {
+            let common = removed
+                .iter()
+                .zip(replacement.as_bytes())
+                .take_while(|(a, b)| a == b)
+                .count();
+            let anchor = (offset + common).min(after_len - 1);
+            line += after[counted..anchor]
+                .iter()
+                .filter(|&&b| b == b'\n')
+                .count();
+            counted = anchor;
+            if review_lines.last() != Some(&line) {
+                review_lines.push(line);
+            }
+        }
         cursor = end;
     }
     after.extend_from_slice(&before[cursor..]);
-    Ok(PreparedChange::Update {
-        path: request.path,
-        target,
-        before,
-        after,
-        permissions,
+    Ok(PreparedEdit {
+        review_lines,
+        change: PreparedChange::Update {
+            path: request.path,
+            target,
+            before,
+            after,
+            permissions,
+        },
     })
 }
 
@@ -488,7 +523,10 @@ fn diagnostic_preview(line: &str) -> String {
 }
 
 fn finish_edit(
-    prepared: PreparedChange,
+    PreparedEdit {
+        change: prepared,
+        mut review_lines,
+    }: PreparedEdit,
     workspace: &str,
     cancellation: &CancellationToken,
 ) -> ToolOutcome {
@@ -503,16 +541,26 @@ fn finish_edit(
     if cancellation.is_cancelled() {
         return ToolOutcome::Cancelled;
     }
+    let mut changes = Vec::new();
     if !unchanged {
         if let Err(error) = commit_change(&prepared) {
             return error.into_outcome(0);
         }
+        let mut change = prepared.output();
+        if review_lines.len() > MAX_REVIEW_LINES {
+            review_lines.truncate(MAX_REVIEW_LINES);
+            change["review_lines_truncated"] = json!(true);
+        }
+        if !review_lines.is_empty() {
+            change["review_lines"] = json!(review_lines);
+        }
+        changes.push(change);
     }
     ToolOutcome::Completed {
         output: json!({
             "workspace": workspace,
-            "changed_files": usize::from(!unchanged),
-            "changes": if unchanged { Vec::new() } else { vec![prepared.output()] },
+            "changed_files": changes.len(),
+            "changes": changes,
         })
         .into(),
     }
@@ -563,7 +611,17 @@ pub fn guarded_file_edit_descriptor(restriction: ToolRestriction) -> ToolDescrip
                 "additionalProperties": false
             }),
         },
-        output_schema: file_change_output_schema(),
+        output_schema: {
+            let mut schema = file_change_output_schema();
+            let fields = &mut schema["properties"]["changes"]["items"]["properties"];
+            fields["review_lines"] = json!({
+                "type":"array","minItems":1,"maxItems":MAX_REVIEW_LINES,
+                "items":{"type":"integer","minimum":1},
+                "description":"One-based lines in the committed file for optional file_read review. Not verification."
+            });
+            fields["review_lines_truncated"] = json!({"type":"boolean"});
+            schema
+        },
         effect_scopes: BTreeSet::from([EffectScope::FilesystemRead, EffectScope::FilesystemWrite]),
         restriction,
         idempotency: ToolIdempotency::NonIdempotent,
@@ -594,7 +652,7 @@ mod tests {
             Self { root, workspaces }
         }
 
-        fn prepare(&self, batch: bool) -> PreparedChange {
+        fn prepare(&self, batch: bool) -> PreparedEdit {
             let invocation = ToolInvocation {
                 run_id: RunId::new("prepare-run"),
                 call_id: ToolCallId::new("prepare-call"),

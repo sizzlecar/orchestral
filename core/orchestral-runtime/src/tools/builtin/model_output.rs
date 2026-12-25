@@ -542,6 +542,18 @@ fn newline_change(value: &Value) -> bool {
     shape(value, &[("before", ending), ("after", ending)], &[])
 }
 
+pub(super) const MAX_REVIEW_LINES: usize = 8;
+
+fn valid_review_lines(value: &Value) -> bool {
+    value.as_array().is_some_and(|lines| {
+        (1..=MAX_REVIEW_LINES).contains(&lines.len())
+            && lines.iter().all(|n| n.as_u64().is_some_and(|v| v > 0))
+            && lines
+                .windows(2)
+                .all(|pair| pair[0].as_u64() < pair[1].as_u64())
+    })
+}
+
 pub(super) fn mutation(invocation: &ToolInvocation, output: &Value) -> Value {
     if !shape(
         output,
@@ -573,6 +585,8 @@ pub(super) fn mutation(invocation: &ToolInvocation, output: &Value) -> Value {
                 ("before_digest", Value::is_string),
                 ("after_digest", Value::is_string),
                 ("final_newline", newline_change),
+                ("review_lines", valid_review_lines),
+                ("review_lines_truncated", |v| v == true),
             ],
         ) {
             return output.clone();
@@ -591,9 +605,24 @@ pub(super) fn mutation(invocation: &ToolInvocation, output: &Value) -> Value {
         {
             return output.clone();
         }
+        if (change.get("review_lines").is_some() || change.get("review_lines_truncated").is_some())
+            && (invocation.tool_id.as_str() != "orchestral/file_edit/v1"
+                || expected != (true, true)
+                || (change["review_lines_truncated"] == true
+                    && change["review_lines"].as_array().map(Vec::len) != Some(MAX_REVIEW_LINES)))
+        {
+            return output.clone();
+        }
         projected.push(Value::Object(select(
             change,
-            &["operation", "path", "bytes", "final_newline"],
+            &[
+                "operation",
+                "path",
+                "bytes",
+                "final_newline",
+                "review_lines",
+                "review_lines_truncated",
+            ],
         )));
     }
     let mut view = select(output, &["changed_files", "created_directories"]);
