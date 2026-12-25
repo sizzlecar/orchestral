@@ -1,0 +1,401 @@
+{
+  "verified": {
+    "revision": "b5fd0952083cf1eda2ee071f898ec8ac906f0a5e",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "b785e3e1e4bc021763bf2d975c0cd5a70ce033d56ab8644ab70400adadabcf35",
+    "executable_sha256": "3343c3395163d0aa209f03d6625a78c6391a94cad4ee538e26d0bf8ca645e675",
+    "embedded_files": 17,
+    "documents": 6
+  },
+  "upgrade": {
+    "discovery": false,
+    "incompatible": true,
+    "driver": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+    "base_config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "binaries": [
+      "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d",
+      "3343c3395163d0aa209f03d6625a78c6391a94cad4ee538e26d0bf8ca645e675"
+    ],
+    "rows": [
+      {
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": false,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": false,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "sources": {
+    "scope": "First read only. No changes to repository files, no live inference.",
+    "scripts": {
+      "source_snapshot_replay.py": "9fd9512a0bf2b639512709ea69ddbe60bea1ccead6a01b8eebaf26216146b2da",
+      "explicit_source_probe.py": "77e90a02854017450690fbd0b2059b29f2bc0cbbab46bf85460d0ccc4826626e",
+      "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90"
+    },
+    "settings": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "old": "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d",
+    "new": "3343c3395163d0aa209f03d6625a78c6391a94cad4ee538e26d0bf8ca645e675",
+    "cases": [
+      {
+        "case": "approval-duplicate-submission",
+        "input": "d0bc82a742e5764a3b8c59e25b446d054256f63f2669587c5b6349e94d3d19b0",
+        "bytes": 52591,
+        "runs": [
+          {
+            "which": "old",
+            "full": false,
+            "artifact": true,
+            "view_bytes": 488
+          },
+          {
+            "which": "new",
+            "full": true,
+            "artifact": false,
+            "view_bytes": 53002
+          },
+          {
+            "which": "new",
+            "full": true,
+            "artifact": false,
+            "view_bytes": 53002
+          },
+          {
+            "which": "old",
+            "full": false,
+            "artifact": true,
+            "view_bytes": 488
+          },
+          {
+            "which": "old",
+            "full": false,
+            "artifact": true,
+            "view_bytes": 488
+          },
+          {
+            "which": "new",
+            "full": true,
+            "artifact": false,
+            "view_bytes": 53002
+          },
+          {
+            "which": "new",
+            "full": true,
+            "artifact": false,
+            "view_bytes": 53002
+          },
+          {
+            "which": "old",
+            "full": false,
+            "artifact": true,
+            "view_bytes": 488
+          },
+          {
+            "which": "old",
+            "full": false,
+            "artifact": true,
+            "view_bytes": 488
+          },
+          {
+            "which": "new",
+            "full": true,
+            "artifact": false,
+            "view_bytes": 53002
+          }
+        ]
+      },
+      {
+        "case": "restored-draft-extra-enter",
+        "input": "5cdc8b7392b587108592e30cd00a64274fbad3fef7bb36dbaff22bdbe4ad772e",
+        "bytes": 52628,
+        "runs": [
+          {
+            "which": "old",
+            "full": false,
+            "artifact": true,
+            "view_bytes": 488
+          },
+          {
+            "which": "new",
+            "full": true,
+            "artifact": false,
+            "view_bytes": 53039
+          },
+          {
+            "which": "new",
+            "full": true,
+            "artifact": false,
+            "view_bytes": 53039
+          },
+          {
+            "which": "old",
+            "full": false,
+            "artifact": true,
+            "view_bytes": 488
+          },
+          {
+            "which": "old",
+            "full": false,
+            "artifact": true,
+            "view_bytes": 488
+          },
+          {
+            "which": "new",
+            "full": true,
+            "artifact": false,
+            "view_bytes": 53039
+          },
+          {
+            "which": "new",
+            "full": true,
+            "artifact": false,
+            "view_bytes": 53039
+          },
+          {
+            "which": "old",
+            "full": false,
+            "artifact": true,
+            "view_bytes": 488
+          },
+          {
+            "which": "old",
+            "full": false,
+            "artifact": true,
+            "view_bytes": 488
+          },
+          {
+            "which": "new",
+            "full": true,
+            "artifact": false,
+            "view_bytes": 53039
+          }
+        ]
+      }
+    ]
+  },
+  "replace": {
+    "binary": "3343c3395163d0aa209f03d6625a78c6391a94cad4ee538e26d0bf8ca645e675",
+    "driver": "dd0b5c7269e8bcc100ec5f6fe0959704dc8e03e15722b6aa6c262ab507281647",
+    "rows": [
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      }
+    ]
+  },
+  "diagnostics": {
+    "candidate": "3343c3395163d0aa209f03d6625a78c6391a94cad4ee538e26d0bf8ca645e675",
+    "session_ids": 2,
+    "observed_exit": 1,
+    "recovered_failures": 2,
+    "success_control": 1,
+    "intact_archives": 3,
+    "preserved_prefixes": null
+  }
+}
