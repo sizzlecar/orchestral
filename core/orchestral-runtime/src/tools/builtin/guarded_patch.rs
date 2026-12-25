@@ -422,10 +422,15 @@ impl GuardedToolExecutor for GuardedFileWriteExecutor {
                 };
                 let before_digest = Digest::sha256(&before);
                 if request.expected_digest != Some(before_digest.as_str()) {
+                    // Both explicit conditions and versions resolved from a
+                    // visible read arrive here. A mismatch alone proves neither
+                    // that a read occurred nor that a newer version is allowed.
                     return rejected(
                         "file_write_conflict",
                         format!(
-                            "'{}' changed since file_read; inspect it again before replacing",
+                            "No write to '{}'. Current content does not match expected_digest. \
+                             Preserve any user-required digest. If using a prior read as the only \
+                             condition, read again and reassess the change.",
                             request.path.display()
                         ),
                     );
