@@ -1476,6 +1476,13 @@ impl DeterministicExtractiveSessionSummarizer {
     }
 }
 
+// Reserve up to the first 512 characters for atomic receipts, then share
+// larger budgets with observations and excerpts. Crossing 512 must not halve
+// the space available for an already fitting continuation.
+fn inspection_budget(remaining: usize) -> usize {
+    remaining.min(512).max(remaining / 2).saturating_sub(2)
+}
+
 struct ExtractiveCandidate {
     index: usize,
     rendered: String,
@@ -1617,14 +1624,13 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
                 continue;
             };
             continuation_groups.extend(range.clone());
-            let budget = if after < 512 { after } else { after / 2 };
             let others = input
                 .groups
                 .iter()
                 .enumerate()
                 .filter(|(index, _)| !continuation_groups.contains(index))
                 .map(|(_, group)| group);
-            if inspection_receipts::inspection_receipts(others, budget.saturating_sub(2)).is_err() {
+            if inspection_receipts::inspection_receipts(others, inspection_budget(after)).is_err() {
                 for index in range {
                     continuation_groups.remove(&index);
                 }
@@ -1635,21 +1641,14 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
         }
         // File and remaining Artifact observations keep atomic JSON. Omissions
         // identify original journal records, never clipped paths or revisions.
-        let receipt_budget = if remaining < 512 {
-            remaining
-        } else {
-            remaining / 2
-        };
         let receipt_groups = input
             .groups
             .iter()
             .enumerate()
             .filter(|(index, _)| !continuation_groups.contains(index))
             .map(|(_, group)| group);
-        let receipts = inspection_receipts::inspection_receipts(
-            receipt_groups,
-            receipt_budget.saturating_sub(2),
-        )?;
+        let receipts =
+            inspection_receipts::inspection_receipts(receipt_groups, inspection_budget(remaining))?;
         if let Some(receipts) = &receipts {
             remaining = remaining.saturating_sub(receipts.chars().count() + 2);
         }

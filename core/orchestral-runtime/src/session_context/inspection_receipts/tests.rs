@@ -431,3 +431,32 @@ async fn artifact_cursor_ranges_never_cross_unrelated_reads_or_journal_gaps() {
         }
     }
 }
+
+#[tokio::test]
+async fn increasing_summary_space_keeps_a_realistic_file_receipt() {
+    let revision = format!("metadata:{}", "a".repeat(64));
+    let mut groups = (1..=2)
+        .map(|seq| page(seq, "docs/guide.txt", &revision, 25, 32, false))
+        .collect::<Vec<_>>();
+    for (i, group) in groups.iter_mut().enumerate() {
+        let ModelContent::ToolResult { result, .. } = &mut group.messages[1].content[0] else {
+            unreachable!()
+        };
+        result["workspace"] = json!(format!("/project/{i}/{}", "x".repeat(64)));
+    }
+    // The header and retained index must not suddenly take less space
+    // when we can also afford an excerpt.
+    for budget in [680, 720, 768, 896, 1024, 1536] {
+        let text = summarize(groups.clone(), budget).await;
+        let block: Value = serde_json::from_str(text.split("\n\n").nth(1).unwrap()).unwrap();
+        assert!(
+            block["file_inspections_v1"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r["next_offset"] == 33
+                    && r["workspace"].as_str().unwrap().starts_with("/project/1/")),
+            "{budget}: {text}"
+        );
+    }
+}
