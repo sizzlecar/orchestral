@@ -1056,17 +1056,23 @@ fn failed_recovery_is_reported_before_late_piped_input_can_start_a_run() {
 #[cfg(unix)]
 #[test]
 fn unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart() {
-    check_unresolved_retry(false);
+    check_unresolved_retry(false, false);
 }
 
 #[cfg(unix)]
 #[test]
 fn explicit_closed_stdin_cannot_repeat_an_unresolved_command() {
-    check_unresolved_retry(true);
+    check_unresolved_retry(true, false);
 }
 
 #[cfg(unix)]
-fn check_unresolved_retry(explicit_closed: bool) {
+#[test]
+fn documentation_changes_do_not_block_recovery_or_authorize_a_repeat() {
+    check_unresolved_retry(false, true);
+}
+
+#[cfg(unix)]
+fn check_unresolved_retry(explicit_closed: bool, change_docs: bool) {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("unresolved-retry");
     let mut args = json!({"cmd":"echo once >> counter.txt; echo entered > entered.txt; sleep 2","yield_time_ms":4000});
@@ -1077,9 +1083,24 @@ fn check_unresolved_retry(explicit_closed: bool) {
     original["yield_time_ms"] = json!(5000);
     original["max_output_tokens"] = json!(1024);
     original["wait_mode"] = json!("completion");
+    if change_docs {
+        fs::write(workspace.path("API.md"), "PRIVATE_DOC_BODY").unwrap();
+    }
     let (endpoint, server) = spawn_fixture_http_server(vec![
-        Box::new(move |_| openai_tool_response("initial", "exec_command", original.clone())),
         Box::new(move |request| {
+            if change_docs {
+                let text = model_request_text(&request.body);
+                assert!(text.contains(r#"{"project_documentation":["API.md"]}"#));
+                assert!(!text.contains("PRIVATE_DOC_BODY"));
+            }
+            openai_tool_response("initial", "exec_command", original.clone())
+        }),
+        Box::new(move |request| {
+            if change_docs {
+                let text = model_request_text(&request.body);
+                assert!(text.contains(r#"{"project_documentation":["DEVELOPMENT.md"]}"#));
+                assert!(!text.contains("API.md") && !text.contains("PRIVATE_DOC_BODY"));
+            }
             assert!(request.body["messages"]
                 .to_string()
                 .contains("unresolved Tool effect"));
@@ -1088,6 +1109,9 @@ fn check_unresolved_retry(explicit_closed: bool) {
     ]);
     workspace.configure_local_openai(&endpoint);
     interrupt_after_effect(&workspace);
+    if change_docs {
+        fs::rename(workspace.path("API.md"), workspace.path("DEVELOPMENT.md")).unwrap();
+    }
     for code in ["tool_unknown_effect", "tool_effect_unresolved"] {
         let result = run_to_completion(
             resume_command(&workspace, "interrupted", "continue"),

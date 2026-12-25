@@ -361,3 +361,63 @@ fn cli_projects_references_as_user_data_once_per_request_and_refreshes_on_restar
     assert!(!saved.contains("ORIGINAL_REFERENCE"));
     assert!(!saved.contains("REFRESHED_REFERENCE"));
 }
+
+#[test]
+fn cli_advertises_only_document_names_and_refreshes_discovery_on_restart() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("document-index");
+    workspace.disable_exec();
+    let doc = workspace.path("API.md");
+    fs::write(&doc, "PRIVATE_BODY").unwrap();
+    fs::write(workspace.path("personal.md"), "OTHER_BODY").unwrap();
+    fs::write(workspace.path("source.txt"), "sample").unwrap();
+    let inspect = |body: &Value, expected: bool| {
+        let text = model_request_text(body);
+        assert!(!text.contains("PRIVATE_BODY") && !text.contains("OTHER_BODY"));
+        assert!(!text.contains("personal.md"));
+        assert_eq!(
+            text.matches(r#"{"project_documentation":["API.md"]}"#)
+                .count(),
+            usize::from(expected)
+        );
+        assert_eq!(text.contains("project_documentation"), expected);
+    };
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(move |request| {
+            inspect(&request.body, true);
+            fs::remove_file(&doc).unwrap();
+            openai_tool_response("read-source", "file_read", json!({"path":"source.txt"}))
+        }),
+        Box::new(move |request| {
+            inspect(&request.body, true);
+            openai_text_response("inspected")
+        }),
+        Box::new(move |request| {
+            inspect(&request.body, false);
+            openai_text_response("continued")
+        }),
+        Box::new(move |request| {
+            inspect(&request.body, false);
+            openai_text_response("disabled")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    for prompt in ["Inspect the source.", "Continue.", "Again."] {
+        if prompt == "Again." {
+            fs::write(workspace.path("API.md"), "PRIVATE_BODY").unwrap();
+            workspace.rewrite_config(|cfg| {
+                cfg["agent"]["project_instructions"] =
+                    serde_yaml::to_value(json!({"enabled":false})).unwrap();
+            });
+        }
+        let output = run_to_completion(
+            local_default_agent_command(&workspace, "discovery", prompt, true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        );
+        assert!(output.status.success(), "{}", output.stderr_text());
+    }
+    assert_eq!(server.join().unwrap().len(), 4);
+    assert!(!serde_json::to_string(&session_records(&workspace))
+        .unwrap()
+        .contains("project_documentation"));
+}

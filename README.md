@@ -229,6 +229,12 @@ the supported control boundaries.
 Connect models, MCP tools, and skills through the [configuration](configs/orchestral.cli.yaml).
 For Rust integration, use the [SDK](core/orchestral). Run `orchestral --help` for commands.
 
+### Discover project documentation
+
+At startup the built-in Agent checks the primary workspace root for nonempty regular files named `README.md`, `README.rst`, `README.adoc`, `README`, `API.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md` and `DEVELOPMENT.md`. It sends only matching names to the model. This check skips symlinks and never reads document contents. The model can request relevant files through the normal tools and permissions. An available name does not establish that the Agent has read or tested anything.
+
+The Host records the list with each new Run. Restart the Host to refresh it. Setting `agent.project_instructions.enabled` to `false` disables this check along with automatic instruction discovery. Specifying any `agent.project_references` also skips this filename check.
+
 ### Supply project references
 
 When a fix depends on project conventions, list the relevant files in a configuration dedicated to that project. The list defaults to empty.
