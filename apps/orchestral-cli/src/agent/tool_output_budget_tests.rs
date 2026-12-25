@@ -1,6 +1,37 @@
 use super::*;
 
 #[test]
+fn explicit_artifact_pages_need_a_known_large_window_and_no_host_override() {
+    let mut config = OrchestralConfig::default();
+    assert_eq!(explicit_artifact_page_limit(&config, None, 4096), None);
+    config.agent.max_context_tokens = Some(131_072);
+    assert_eq!(
+        explicit_artifact_page_limit(&config, Some(65_536), 4096),
+        None
+    );
+    assert_eq!(explicit_artifact_page_limit(&config, None, u64::MAX), None);
+    assert_eq!(model_inline_output_limit(&config, None, 4096).get(), 31_744);
+    assert_eq!(
+        explicit_artifact_page_limit(&config, None, 4096)
+            .unwrap()
+            .get(),
+        63_488
+    );
+    config.agent.max_context_tokens = None;
+    assert_eq!(
+        explicit_artifact_page_limit(&config, Some(1_048_576), 4096)
+            .unwrap()
+            .get(),
+        65_536
+    );
+    config.tools.max_inline_output_bytes = std::num::NonZeroU64::new(8192);
+    assert_eq!(
+        explicit_artifact_page_limit(&config, Some(1_048_576), 4096),
+        None
+    );
+}
+
+#[test]
 fn omitted_host_ceiling_follows_model_capacity_and_explicit_ceilings_still_apply() {
     let mut config = OrchestralConfig::default();
     assert_eq!(config.agent.max_context_tokens, None);
