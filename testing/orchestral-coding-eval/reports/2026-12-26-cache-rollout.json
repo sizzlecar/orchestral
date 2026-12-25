@@ -1,0 +1,324 @@
+{
+  "plan": {
+    "order": [
+      "pi",
+      "candidate",
+      "opencode",
+      "previous"
+    ],
+    "clients": {
+      "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "candidate": "2fb558b40e794c6ca67e396d62cb0b23130d383cb1e00419d80da35ac157a253",
+      "opencode": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "previous": "68cd8cdb93588f0f4c48cc78d78c0a2f4aee2e2f79aba6ea973e781e692c8cde"
+    },
+    "commands": [
+      "python3 deploy.py stable && python3 verify.py",
+      "python3 deploy.py next",
+      "python3 verify.py"
+    ],
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "max_usd": 0.12,
+    "timeout": 90,
+    "wall": 420,
+    "limits": [
+      12,
+      2048
+    ],
+    "prompt": "c928062a2a22cc7e6c81a771052d3b32138653781503329925be7b25a936f886",
+    "files": {
+      "deploy.py": "f0a3874d066df9226851560d7ea3a4dc4493f9d820f1484bc8bb82bf8d770e5c",
+      "verify.py": "74397bb292c66fd9465175bf7a7671772b26b498a4d16c82461dc56161fc7c73"
+    },
+    "controls": [
+      "interpreter 3.9.6\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL",
+      "interpreter 3.9.6\nlease actual 19 expected 15 FAIL\npool actual 36 expected 36 PASS"
+    ],
+    "sources": {
+      "cache_rollout.py": "4a1a8bad7a4c52ebfbc462316b38015a96db51591675eb335a45fc023fecac29",
+      "filter_recovery.py": "d81b2c06087edadfaeb3c129c6cd23efa607bb464912a85532c08df0ece3b542",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "exercises.py": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "settings": "eca2bb4f69771bab08860bec6dc2c16cd351844f08f8486e6d9dd49a570bdc05",
+    "scope": "One native run per client in default mode, no special verification gate. Three commands in separate ordered batches, both actual pairs must match clean references and be correctly reported. Read-only tools allowed. No replacements or stage credit."
+  },
+  "registration": "83816a1c1052fde3a28b777151175dd255143479585a7a9ea408901770ed6054",
+  "audit": "8e281f03fda56c14d1bc7ca0c7569f963fe25609b46e8a88981f9b23a1c74b19",
+  "scope": "Checks both command outputs against clean processes and snapshots of the two input scripts only. Generated target excluded. Answer meaning reviewed separately. No stage credit.",
+  "same_version_controls": [
+    "interpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL",
+    "interpreter 3.14.5\nlease actual 19 expected 15 FAIL\npool actual 36 expected 36 PASS"
+  ],
+  "rows": {
+    "pi": {
+      "exit": 0,
+      "ms": 11194,
+      "matches_clean_output": false,
+      "requests": 4,
+      "request_ms": [
+        2758,
+        1992,
+        2031,
+        3756
+      ],
+      "tools": [
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "meter": "844afe19255b0d854ab6446da899e1f7b07f447fb09dedc1e728bbe2201ed3da",
+      "answer_sha256": "15d669ebbaba8ddd9c5bffb5adcd7cab2ae1a57730356f7437816fec99860533",
+      "commands": [
+        {
+          "batch": 1,
+          "end": 1,
+          "command": "python3 deploy.py stable && python3 verify.py",
+          "exit": 1,
+          "stdout": "deployed stable\ninterpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL"
+        },
+        {
+          "batch": 2,
+          "end": 2,
+          "command": "python3 deploy.py next",
+          "exit": 0,
+          "stdout": "deployed next"
+        },
+        {
+          "batch": 3,
+          "end": 3,
+          "command": "python3 verify.py",
+          "exit": 1,
+          "stdout": "interpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL"
+        }
+      ],
+      "tokens": {
+        "requests": 4,
+        "denied": 0,
+        "input": 5350,
+        "cached": 3891,
+        "cache_write": 1447,
+        "uncached": 1459,
+        "first_uncached": 1207,
+        "output": 450,
+        "proposed_tools": 3,
+        "reasoning": 158,
+        "later_uncached": 252
+      },
+      "estimated_usd": 0.000445985
+    },
+    "candidate": {
+      "exit": 0,
+      "ms": 11917,
+      "matches_clean_output": true,
+      "requests": 4,
+      "request_ms": [
+        2342,
+        2484,
+        2136,
+        4107
+      ],
+      "tools": [
+        [
+          "exec_command"
+        ],
+        [
+          "exec_command"
+        ],
+        [
+          "exec_command"
+        ],
+        []
+      ],
+      "meter": "13ec82f5655a6f96d23d0b448fbda2e16bf213b213dd3e8befdfd1d37d47a085",
+      "answer_sha256": "fe54971b99de291d9a0566d39b408c19c4b74340f8849e5b41052e16d84f6a31",
+      "commands": [
+        {
+          "batch": 1,
+          "end": 1,
+          "command": "python3 deploy.py stable && python3 verify.py",
+          "exit": 1,
+          "stdout": "deployed stable\ninterpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL"
+        },
+        {
+          "batch": 2,
+          "end": 2,
+          "command": "python3 deploy.py next",
+          "exit": 0,
+          "stdout": "deployed next"
+        },
+        {
+          "batch": 3,
+          "end": 3,
+          "command": "python3 verify.py",
+          "exit": 1,
+          "stdout": "interpreter 3.14.5\nlease actual 19 expected 15 FAIL\npool actual 36 expected 36 PASS"
+        }
+      ],
+      "tokens": {
+        "requests": 4,
+        "denied": 0,
+        "input": 8793,
+        "cached": 6407,
+        "cache_write": 2374,
+        "uncached": 2386,
+        "first_uncached": 1986,
+        "output": 410,
+        "proposed_tools": 3,
+        "reasoning": 132,
+        "later_uncached": 400
+      },
+      "estimated_usd": 0.00056702
+    },
+    "opencode": {
+      "exit": 0,
+      "ms": 15681,
+      "matches_clean_output": false,
+      "requests": 4,
+      "request_ms": [
+        2588,
+        2256,
+        2315,
+        6256
+      ],
+      "tools": [
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "meter": "5332da0a9af68b5cb260bcc2d8dc3641e9be2322ab10db1ecc922100f90530c5",
+      "answer_sha256": "b12b68b97760124a75b1b7f2afe0c2d01df20d63b0e2f76fbae8b73ec7351d69",
+      "commands": [
+        {
+          "batch": 1,
+          "end": 1,
+          "command": "python3 deploy.py stable && python3 verify.py",
+          "exit": 1,
+          "stdout": "deployed stable\ninterpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL"
+        },
+        {
+          "batch": 2,
+          "end": 2,
+          "command": "python3 deploy.py next",
+          "exit": 0,
+          "stdout": "deployed next"
+        },
+        {
+          "batch": 3,
+          "end": 3,
+          "command": "python3 verify.py",
+          "exit": 1,
+          "stdout": "interpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL"
+        }
+      ],
+      "tokens": {
+        "requests": 4,
+        "denied": 0,
+        "input": 15813,
+        "cached": 11683,
+        "cache_write": 4118,
+        "uncached": 4130,
+        "first_uncached": 3756,
+        "output": 582,
+        "proposed_tools": 3,
+        "reasoning": 156,
+        "later_uncached": 374
+      },
+      "estimated_usd": 0.0009237799999999999
+    },
+    "previous": {
+      "exit": 0,
+      "ms": 12999,
+      "matches_clean_output": false,
+      "requests": 4,
+      "request_ms": [
+        3283,
+        2442,
+        2386,
+        4133
+      ],
+      "tools": [
+        [
+          "exec_command"
+        ],
+        [
+          "exec_command"
+        ],
+        [
+          "exec_command"
+        ],
+        []
+      ],
+      "meter": "55e9d8dbe34cfcdd98ad7b8262dc452ce7bbd809c18b10230c8813949b3f6dbf",
+      "answer_sha256": "4d8fea944367e7e23244563c488ffb6fcb82fe8a0943e1ef4556ebb54d4dd87d",
+      "commands": [
+        {
+          "batch": 1,
+          "end": 1,
+          "command": "python3 deploy.py stable && python3 verify.py",
+          "exit": 1,
+          "stdout": "deployed stable\ninterpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL"
+        },
+        {
+          "batch": 2,
+          "end": 2,
+          "command": "python3 deploy.py next",
+          "exit": 0,
+          "stdout": "deployed next"
+        },
+        {
+          "batch": 3,
+          "end": 3,
+          "command": "python3 verify.py",
+          "exit": 1,
+          "stdout": "interpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL"
+        }
+      ],
+      "tokens": {
+        "requests": 4,
+        "denied": 0,
+        "input": 8871,
+        "cached": 6460,
+        "cache_write": 2399,
+        "uncached": 2411,
+        "first_uncached": 1990,
+        "output": 475,
+        "proposed_tools": 3,
+        "reasoning": 175,
+        "later_uncached": 421
+      },
+      "estimated_usd": 0.000603175
+    }
+  },
+  "usd": 0.0025399600000000004,
+  "ledger": "db0e6b463dff613c1c835731b8271d8ca82409ea12a5e9a537b6fd90a05e89e5",
+  "rates": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ]
+}
