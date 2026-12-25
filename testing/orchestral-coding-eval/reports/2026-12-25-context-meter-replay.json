@@ -1,0 +1,192 @@
+{
+  "scope": "Offline turn-two request equality after JSON parsing, compact encoding, and replacement of the disposable workspace root. Both user messages and complete call/result pairs required. No live model, tools or task credit.",
+  "clients": [
+    "1375231b5f4877e0c4a9ca183b531662e1710aff1a695725812ff7630fd39f3b",
+    "264c090ba3d11c9947ef5532bad562210ccf7c32d1bbdaf574c1466dd7eacdfa"
+  ],
+  "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+  "driver": "b6d91ad11046fd29f01b57ffacd454a8f33e5b78d99f6101ff79392c7996b2d1",
+  "capture": "0cbe589bd88c4269d794d53b38d6418bcccb2aa87de03b87069add245b66bc2c",
+  "attempts": [
+    {
+      "registration": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+      "task": "instruction-budget-contract",
+      "attempt": 1,
+      "journal": "fd9b50b54b21b6dbd2222e799a6546196b1e4f6249608e56a7916a4f6df884dc",
+      "normal": {"bytes": 53519, "opaque_reasoning_bytes": 16636, "visible_calls": 7, "deferred": [], "request_sha256": "72f09ce2c39addecc79e7ae9202f90d129a8900ea3b3c118cb5f5a89a11ca6c4"},
+      "expanded": {"bytes": 53519, "opaque_reasoning_bytes": 16636, "visible_calls": 7, "deferred": [], "request_sha256": "72f09ce2c39addecc79e7ae9202f90d129a8900ea3b3c118cb5f5a89a11ca6c4"},
+      "narrow": {"bytes": 36459, "opaque_reasoning_bytes": 13744, "visible_calls": 3, "deferred": [2], "request_sha256": "0e5c41814e986e7e70607da2df6e83305685bac85b101d57eb13345c870c5d6c"}
+    },
+    {
+      "registration": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+      "task": "instruction-budget-contract",
+      "attempt": 2,
+      "journal": "747ba4bd3ec6827e13935b99f95ac8fdd25dec38c0198e84dec60f04aa887395",
+      "normal": {"bytes": 68300, "opaque_reasoning_bytes": 19712, "visible_calls": 6, "deferred": [], "request_sha256": "afa9d307f4998fa4796e189f12cd9fd2a85bfb6e7d9abbd19ed2f257ff40fe89"},
+      "expanded": {"bytes": 68300, "opaque_reasoning_bytes": 19712, "visible_calls": 6, "deferred": [], "request_sha256": "afa9d307f4998fa4796e189f12cd9fd2a85bfb6e7d9abbd19ed2f257ff40fe89"},
+      "narrow": {"bytes": 44327, "opaque_reasoning_bytes": 13704, "visible_calls": 3, "deferred": [3], "request_sha256": "30fd3153268a9cf02944ed76122a50a852d307dc9697aaef969b81c0e8697736"}
+    },
+    {
+      "registration": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+      "task": "instruction-budget-contract",
+      "attempt": 3,
+      "journal": "bc5bcf26293129ab5361ebf9a0cf7c07ebe3d8a03e97d827b3c8652f2ee12a76",
+      "normal": {"bytes": 101790, "opaque_reasoning_bytes": 26680, "visible_calls": 9, "deferred": [], "request_sha256": "ca59f92a70e8c4a46c1ec4d9ae3cf703dd0b19db92c38c59ea32f43b0c363db7"},
+      "expanded": {"bytes": 101790, "opaque_reasoning_bytes": 26680, "visible_calls": 9, "deferred": [], "request_sha256": "ca59f92a70e8c4a46c1ec4d9ae3cf703dd0b19db92c38c59ea32f43b0c363db7"},
+      "narrow": {"bytes": 43711, "opaque_reasoning_bytes": 13084, "visible_calls": 3, "deferred": [3, 4], "request_sha256": "6ac900b0cd2b510895a6723bc97863730cacfa051e17fd1d947a409cbc38fe1c"}
+    },
+    {
+      "registration": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+      "task": "instruction-budget-contract",
+      "attempt": 4,
+      "journal": "3a894ae9cd98e5cfc07c8ad13acb6a3ce8c7802ae5fc4f4a0ff7ac51664309ec",
+      "normal": {"bytes": 51639, "opaque_reasoning_bytes": 16252, "visible_calls": 5, "deferred": [], "request_sha256": "b04890511e46116730f73d2d0fc4ed90e34a41d0fb2bc6ec3afb5139d3221a8a"},
+      "expanded": {"bytes": 51639, "opaque_reasoning_bytes": 16252, "visible_calls": 5, "deferred": [], "request_sha256": "b04890511e46116730f73d2d0fc4ed90e34a41d0fb2bc6ec3afb5139d3221a8a"},
+      "narrow": {"bytes": 51639, "opaque_reasoning_bytes": 16252, "visible_calls": 5, "deferred": [], "request_sha256": "b04890511e46116730f73d2d0fc4ed90e34a41d0fb2bc6ec3afb5139d3221a8a"}
+    },
+    {
+      "registration": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+      "task": "instruction-budget-contract",
+      "attempt": 5,
+      "journal": "041134a69e658073802b1133f0c6c1765acef4b95605f321d36a2ec6f774a396",
+      "normal": {"bytes": 72895, "opaque_reasoning_bytes": 19796, "visible_calls": 8, "deferred": [], "request_sha256": "f76b04f22e81052d6bcbf1faa02e053071fea9650cf12bec0d00e7551b2533bf"},
+      "expanded": {"bytes": 72895, "opaque_reasoning_bytes": 19796, "visible_calls": 8, "deferred": [], "request_sha256": "f76b04f22e81052d6bcbf1faa02e053071fea9650cf12bec0d00e7551b2533bf"},
+      "narrow": {"bytes": 47251, "opaque_reasoning_bytes": 16028, "visible_calls": 4, "deferred": [2], "request_sha256": "0df7bf761c5b9fa226578e2298381762c97bb6bf879e2a316c4fdee99062a70a"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "restored-draft-extra-enter",
+      "attempt": 1,
+      "journal": "99e51463298740466ba5959061baade064fffe401f7f81a2be3cb89708ddb31e",
+      "normal": {"bytes": 106410, "opaque_reasoning_bytes": 19040, "visible_calls": 5, "deferred": [], "request_sha256": "1ad5c36c3bbec3f24c4dffc6c6cd03116c311eb5119bdf501c5a3246f0445342"},
+      "expanded": {"bytes": 106410, "opaque_reasoning_bytes": 19040, "visible_calls": 5, "deferred": [], "request_sha256": "1ad5c36c3bbec3f24c4dffc6c6cd03116c311eb5119bdf501c5a3246f0445342"},
+      "narrow": {"bytes": 44919, "opaque_reasoning_bytes": 9648, "visible_calls": 2, "deferred": [3, 4], "request_sha256": "a7bce52837c7b1338c73806dd1f1466e3587aab42455fcc2b258f923d01f6da4"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "restored-draft-extra-enter",
+      "attempt": 2,
+      "journal": "a39df0c013b6330f45f46a904ac48da9321169a02a607d37e6d4facbeba8bf63",
+      "normal": {"bytes": 102484, "opaque_reasoning_bytes": 22428, "visible_calls": 7, "deferred": [], "request_sha256": "f3a006a5be187e48af83fc829f12c85b841865d65e3c14971aef25f16f9f177f"},
+      "expanded": {"bytes": 102484, "opaque_reasoning_bytes": 22428, "visible_calls": 7, "deferred": [], "request_sha256": "f3a006a5be187e48af83fc829f12c85b841865d65e3c14971aef25f16f9f177f"},
+      "narrow": {"bytes": 31483, "opaque_reasoning_bytes": 10160, "visible_calls": 2, "deferred": [3, 4, 5], "request_sha256": "55a6c604f7979644e4d532baf497640b4f14b849a436fa594e51c2597cf50c85"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "restored-draft-extra-enter",
+      "attempt": 3,
+      "journal": "1073c7d254dc8cc63ad60f7e15fcb635f8c084e2e83391cccc519d1ed379f105",
+      "normal": {"bytes": 105103, "opaque_reasoning_bytes": 24556, "visible_calls": 9, "deferred": [], "request_sha256": "251c55ed4eaf4492bcbad9c15683d89cadeebe05b74eb0174f65542402a5d85a"},
+      "expanded": {"bytes": 105103, "opaque_reasoning_bytes": 24556, "visible_calls": 9, "deferred": [], "request_sha256": "251c55ed4eaf4492bcbad9c15683d89cadeebe05b74eb0174f65542402a5d85a"},
+      "narrow": {"bytes": 49774, "opaque_reasoning_bytes": 14340, "visible_calls": 4, "deferred": [2, 3, 5], "request_sha256": "74807a05ab45726e4c979df8321a1384cd32c47fd4690dbc51c20fe5747aef02"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "restored-draft-extra-enter",
+      "attempt": 4,
+      "journal": "84391584aad8f162e7ea573efe2e61be31dfdd95a72337be5b76f01934303216",
+      "normal": {"bytes": 106428, "opaque_reasoning_bytes": 25368, "visible_calls": 7, "deferred": [], "request_sha256": "0b2705a580b2ebf2ee1075a6e083d70101f7326ffb08e1c3886890da0bd2cfb7"},
+      "expanded": {"bytes": 106428, "opaque_reasoning_bytes": 25368, "visible_calls": 7, "deferred": [], "request_sha256": "0b2705a580b2ebf2ee1075a6e083d70101f7326ffb08e1c3886890da0bd2cfb7"},
+      "narrow": {"bytes": 53212, "opaque_reasoning_bytes": 18024, "visible_calls": 2, "deferred": [3, 4], "request_sha256": "10160f4411022d921b7de3d1352525cf99b5b524c9538c7bdec2a38e2065929b"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "restored-draft-extra-enter",
+      "attempt": 5,
+      "journal": "1fa2b53625a7401cdab8564b9aa8cea1f5b7db04af59381c5c3c21239d120deb",
+      "normal": {"bytes": 81329, "opaque_reasoning_bytes": 14420, "visible_calls": 7, "deferred": [], "request_sha256": "aa08dc72295ec9a9ba0ccd573d3b220354a86bdbc1a27a2a773e4960a2cefb25"},
+      "expanded": {"bytes": 81329, "opaque_reasoning_bytes": 14420, "visible_calls": 7, "deferred": [], "request_sha256": "aa08dc72295ec9a9ba0ccd573d3b220354a86bdbc1a27a2a773e4960a2cefb25"},
+      "narrow": {"bytes": 27233, "opaque_reasoning_bytes": 7608, "visible_calls": 0, "deferred": [2, 3], "request_sha256": "57c82cf35aa30bfa863c8b8a22139a01f3b9a0c1a029853e143b4eac9d710100"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "optional-resource-capacity",
+      "attempt": 1,
+      "journal": "688e4c49494a14fe8dd15c0b2afa0481a56e2c4e8935c6db3a1239467ce3ac1d",
+      "normal": {"bytes": 59895, "opaque_reasoning_bytes": 12176, "visible_calls": 4, "deferred": [], "request_sha256": "267e5274355da1d2eda06334692112be3f2302ebc5d306f948bc4e95bf21153b"},
+      "expanded": {"bytes": 59895, "opaque_reasoning_bytes": 12176, "visible_calls": 4, "deferred": [], "request_sha256": "267e5274355da1d2eda06334692112be3f2302ebc5d306f948bc4e95bf21153b"},
+      "narrow": {"bytes": 34843, "opaque_reasoning_bytes": 9028, "visible_calls": 1, "deferred": [2], "request_sha256": "2e7e3c2ef4108ff909e28e8547a1f5d130cae4c01a3f2816d7e95f3ee1472148"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "optional-resource-capacity",
+      "attempt": 2,
+      "journal": "5655226be272698477f78b06d7f842217c97ebef277e95c4226dfef3791ce02a",
+      "normal": {"bytes": 81358, "opaque_reasoning_bytes": 13836, "visible_calls": 4, "deferred": [], "request_sha256": "7570f9a1fd6f0ff327ab157f543776a5708deae0be3bcd44c43f25900ca99d87"},
+      "expanded": {"bytes": 81358, "opaque_reasoning_bytes": 13836, "visible_calls": 4, "deferred": [], "request_sha256": "7570f9a1fd6f0ff327ab157f543776a5708deae0be3bcd44c43f25900ca99d87"},
+      "narrow": {"bytes": 37427, "opaque_reasoning_bytes": 7748, "visible_calls": 1, "deferred": [2, 3], "request_sha256": "8e65a61adb30de5e2113ddaf3570f4d881c85aa4bae5cca08b6cdab81e500013"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "optional-resource-capacity",
+      "attempt": 3,
+      "journal": "85519f6b4eaf98f59d7646db4962a7f49d3effc70d67c0919bdbb30e3b01afc0",
+      "normal": {"bytes": 95264, "opaque_reasoning_bytes": 18848, "visible_calls": 7, "deferred": [], "request_sha256": "876f3687d5dc17aee7de86e6cbec47f7ad728c24fa591132feda04ddc49fef85"},
+      "expanded": {"bytes": 95264, "opaque_reasoning_bytes": 18848, "visible_calls": 7, "deferred": [], "request_sha256": "876f3687d5dc17aee7de86e6cbec47f7ad728c24fa591132feda04ddc49fef85"},
+      "narrow": {"bytes": 46048, "opaque_reasoning_bytes": 12272, "visible_calls": 2, "deferred": [3, 4], "request_sha256": "da08d8a9ae31fa013692761f3d53a9b9e2bb6818cc55579a25e4de5101884192"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "optional-resource-capacity",
+      "attempt": 4,
+      "journal": "17b2ceac01fe52546180a2876d9764021f95542a9932df7b881897c8536073ad",
+      "normal": {"bytes": 88077, "opaque_reasoning_bytes": 14836, "visible_calls": 7, "deferred": [], "request_sha256": "a53751721de1fa43012892634b544e701271be4d344600e7ed09d53aecbba7a8"},
+      "expanded": {"bytes": 88077, "opaque_reasoning_bytes": 14836, "visible_calls": 7, "deferred": [], "request_sha256": "a53751721de1fa43012892634b544e701271be4d344600e7ed09d53aecbba7a8"},
+      "narrow": {"bytes": 41782, "opaque_reasoning_bytes": 8540, "visible_calls": 1, "deferred": [3, 4], "request_sha256": "b6f13196fb1dff7da8abc86b54fa861117aa04dd2dadbfb78cfddcec996ef7e6"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "optional-resource-capacity",
+      "attempt": 5,
+      "journal": "72608a5d618823f53de85b39faa79cc0eab618ab3bbcf057e58b28fe9bb55aac",
+      "normal": {"bytes": 89358, "opaque_reasoning_bytes": 19548, "visible_calls": 6, "deferred": [], "request_sha256": "7811efd3e1d208e079e272b7a0289b63864d9163742a37d1debc119a385c10dd"},
+      "expanded": {"bytes": 89358, "opaque_reasoning_bytes": 19548, "visible_calls": 6, "deferred": [], "request_sha256": "7811efd3e1d208e079e272b7a0289b63864d9163742a37d1debc119a385c10dd"},
+      "narrow": {"bytes": 46904, "opaque_reasoning_bytes": 12996, "visible_calls": 2, "deferred": [3, 4], "request_sha256": "7b5df64228b9787856b2c0675de8e0188a6e85496c1354ae6a7e139efd34dd1b"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "session-profile-delta",
+      "attempt": 1,
+      "journal": "067f9dc355b9ef8197f77f45241dba82f6cad8712a04bb8e11ddb65523179233",
+      "normal": {"bytes": 86579, "opaque_reasoning_bytes": 17736, "visible_calls": 6, "deferred": [], "request_sha256": "ae60706a399077571c661fe7292f33faab0544c8f963d7a115d52fc47cc49fe3"},
+      "expanded": {"bytes": 86579, "opaque_reasoning_bytes": 17736, "visible_calls": 6, "deferred": [], "request_sha256": "ae60706a399077571c661fe7292f33faab0544c8f963d7a115d52fc47cc49fe3"},
+      "narrow": {"bytes": 40749, "opaque_reasoning_bytes": 11952, "visible_calls": 3, "deferred": [2, 3], "request_sha256": "98a9608b6e7570b3fa282976d3db8fe1957b550e6d769bf2baa28dd17e03fe79"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "session-profile-delta",
+      "attempt": 2,
+      "journal": "4d8d39b122fead5e672027b66b794d2c10b552bcce7ce2e0f2b738077ef41b64",
+      "normal": {"bytes": 76945, "opaque_reasoning_bytes": 15820, "visible_calls": 7, "deferred": [], "request_sha256": "6c29b29100a69276f9939132ac97c0fe58fc3ee4af41afc22351df9f7007db8a"},
+      "expanded": {"bytes": 76945, "opaque_reasoning_bytes": 15820, "visible_calls": 7, "deferred": [], "request_sha256": "6c29b29100a69276f9939132ac97c0fe58fc3ee4af41afc22351df9f7007db8a"},
+      "narrow": {"bytes": 40075, "opaque_reasoning_bytes": 10204, "visible_calls": 3, "deferred": [2, 3], "request_sha256": "0107a5a71e97bb1b9704c356184f02cb84cdb2d5244ea37f4dfb39e20861b164"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "session-profile-delta",
+      "attempt": 3,
+      "journal": "b0f530f22e3410e288d200b30ddc8a066ffe1d66610f6d6c85c41dc2a0fb6d42",
+      "normal": {"bytes": 103409, "opaque_reasoning_bytes": 17016, "visible_calls": 7, "deferred": [], "request_sha256": "f0210622c0210c11b4d97bbaed39d31e2fab16733f1eeb37a765b3f43c0db616"},
+      "expanded": {"bytes": 103409, "opaque_reasoning_bytes": 17016, "visible_calls": 7, "deferred": [], "request_sha256": "f0210622c0210c11b4d97bbaed39d31e2fab16733f1eeb37a765b3f43c0db616"},
+      "narrow": {"bytes": 45219, "opaque_reasoning_bytes": 10864, "visible_calls": 3, "deferred": [2, 3], "request_sha256": "db83ca1fe6381a1a015a0dc2f31c60486a57f7260bfe775208faba076586979c"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "session-profile-delta",
+      "attempt": 4,
+      "journal": "ef089399894bd2aecf8a9060a012e12977f514d314d5cbb96137bbd97ea4247e",
+      "normal": {"bytes": 75182, "opaque_reasoning_bytes": 11368, "visible_calls": 6, "deferred": [], "request_sha256": "a81cfc7fac92a38995d099c49812c131b4997c5b6bc4a56a1b7a20aaaa5efdd8"},
+      "expanded": {"bytes": 75182, "opaque_reasoning_bytes": 11368, "visible_calls": 6, "deferred": [], "request_sha256": "a81cfc7fac92a38995d099c49812c131b4997c5b6bc4a56a1b7a20aaaa5efdd8"},
+      "narrow": {"bytes": 39832, "opaque_reasoning_bytes": 8368, "visible_calls": 3, "deferred": [2], "request_sha256": "7fcb45fb5c6573c8387ac014d8fec2b1f88469f77065497deee589c521e61f18"}
+    },
+    {
+      "registration": "8f33163e7a0745b63262efaee7b53b9efc7588a3ba83068a76d1c15de13a1de4",
+      "task": "session-profile-delta",
+      "attempt": 5,
+      "journal": "bee051c7dfb646912efbfe703a60100909465287e2821cf6db9c0be9a27a3917",
+      "normal": {"bytes": 104775, "opaque_reasoning_bytes": 16268, "visible_calls": 7, "deferred": [], "request_sha256": "6306c081410ba58a0039809e0fcd00e493922ac834d29f96b96d09d0a32c48d4"},
+      "expanded": {"bytes": 104775, "opaque_reasoning_bytes": 16268, "visible_calls": 7, "deferred": [], "request_sha256": "6306c081410ba58a0039809e0fcd00e493922ac834d29f96b96d09d0a32c48d4"},
+      "narrow": {"bytes": 40569, "opaque_reasoning_bytes": 10416, "visible_calls": 3, "deferred": [2, 3], "request_sha256": "8a9e6e95634812dcb66ddc1609622e606d68d8b7cf5af6d514ea6ec52cf3b3d8"}
+    }
+  ]
+}

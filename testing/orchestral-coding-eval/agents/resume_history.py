@@ -4,6 +4,7 @@ Use a disposable copy of the journal prefix, without invoking any recorded tools
 """
 
 import argparse
+import hashlib
 import http.server
 import json
 import subprocess
@@ -50,7 +51,17 @@ class Local(http.server.BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
 
-def capture(folder, settings, config, instructions, length, larger=False):
+def capture(
+    folder,
+    settings,
+    config,
+    instructions,
+    length,
+    larger=False,
+    *,
+    fingerprint=False,
+    narrow=False,
+):
     opts = json.loads(settings.read_text())
     tools = {k: Path(v) for k, v in opts["tools"].items()}
     if sha(tools["orch"]) != opts["identities"]["orch"]["sha256"]:
@@ -93,6 +104,10 @@ def capture(folder, settings, config, instructions, length, larger=False):
             or "root_dir: .orchestral/agent-journal" not in raw
         ):
             raise ValueError("unexpected config")
+        if narrow:
+            if larger:
+                raise ValueError("choose only one context control")
+            raw = raw.replace("max_context_tokens: 131072", "max_context_tokens: 32768")
         if larger:
             raw = raw.replace(
                 "max_context_tokens: 131072", "max_context_tokens: 262144"
@@ -157,7 +172,7 @@ def capture(folder, settings, config, instructions, length, larger=False):
                     missing.append(r["session_seq"])
         if not seen <= expected:
             raise ValueError("unexpected invocation")
-        return {
+        result = {
             "bytes": len(wire(body)),
             "opaque_reasoning_bytes": sum(
                 len(m.get("encrypted_content", "").encode())
@@ -167,6 +182,12 @@ def capture(folder, settings, config, instructions, length, larger=False):
             "visible_calls": len(seen),
             "deferred": missing,
         }
+        if fingerprint:
+            # Only the disposable workspace path differs between clients.
+            result["request_sha256"] = hashlib.sha256(
+                wire(body).replace(str(root).encode(), b"/workspace")
+            ).hexdigest()
+        return result
 
 
 def lines(actions, skip=()):
