@@ -1,0 +1,39 @@
+"""Continue only the four unstarted positions under the original task order."""
+
+import sys
+import os
+from pathlib import Path
+import packaged_foreground as p
+
+os.umask(0o077)
+assert __debug__
+p.select()
+old = p.review.read(Path("original.json"))
+assert p.live.design(Path("."), p.CONFIG) == old
+
+
+def tail(data, cfg):
+    plan = p.review.read(Path("original.json"))
+    assert plan["order"][4:] == [
+        ["pack", 1, name] for name in ("pi", "candidate", "opencode", "base")
+    ]
+    return {
+        **plan,
+        "original": p.sha(Path("original.json")),
+        "order": plan["order"][4:],
+        "cap": 0.04,
+        "continuation": p.sha(Path(__file__)),
+    }
+
+
+p.live.design = tail
+p.live.CAP = 0.04
+if sys.argv[1:] == ["--live"]:
+    assert not p.PLAN.exists() and not p.DEST.exists()
+    p.save(p.PLAN, tail(None, None))
+    sys.argv = [sys.argv[0], ".", str(p.CONFIG), str(p.DEST), "--live", str(p.PLAN)]
+    p.live.main()
+elif sys.argv[1:] == ["--audit"]:
+    p.audit()
+else:
+    raise ValueError("use --live or --audit")

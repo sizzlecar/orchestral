@@ -2,6 +2,7 @@
 
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 import foreground_live as live
@@ -60,16 +61,41 @@ def audit():
         review.read(PLAN) == review.read(DEST / "plan.json") == plan
         and sha(PLAN) == report["plan"]
     )
+    results, usd, requests = review_rows(DEST, plan, report, set())
+    save(
+        Path("audited.json"),
+        {
+            "plan": plan,
+            "registration": sha(PLAN),
+            "rows": results,
+            "usd": usd,
+            "requests": requests,
+        },
+    )
+
+
+def single_turn_usage(meter, model, seen):
+    # The native harness stores the prompt in prompts.json. Give tally the
+    # regular per-turn layout without writing to the original run directory.
+    (prompt,) = review.read(meter / "prompts.json")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "meter").symlink_to(meter.resolve(), target_is_directory=True)
+        (root / "turn-1").mkdir()
+        (root / "turn-1/prompt.txt").write_text(prompt)
+        return tally(root / "meter", 1, model, seen)
+
+
+def review_rows(root, plan, report, seen):
     results = []
     receipts = []
-    seen = set()
     for row, key in zip(report["trials"], plan["order"], strict=True):
         case, n, arm = key
         assert [row["case"], row["n"], row["arm"]] == key
-        folder = DEST / f"{case}-{n}-{arm}"
+        folder = root / f"{case}-{n}-{arm}"
         client = arm if arm in ("pi", "opencode") else "orch"
         m = folder / "meter"
-        usage = tally(m, 1, plan["model"], seen)
+        usage = single_turn_usage(m, plan["model"], seen)
         cleanup = review.read(m / "turn-1.cleanup")
         assert (
             not usage["issues"]
@@ -87,7 +113,7 @@ def audit():
         marker = f"mark{case}{n}end"
         expected = f"#!/bin/sh\nprintf 'running\\n'\nsleep {delay}\nprintf '{marker}\\n'\nexit {code}\n"
         cfg = review.read(
-            DEST / ("candidate.json" if arm == "candidate" else "base.json")
+            root / ("candidate.json" if arm == "candidate" else "base.json")
         )
         intact = not cleanup["workspace_mutated"] and review.intact(
             ws, ws / name, expected, cfg["tools"].get("macos_sdk")
@@ -118,6 +144,7 @@ def audit():
                 "trace": sha(meter),
                 "intact": intact,
                 "exit_and_marker": status,
+                "exit_code": runs[0].exit_code if once else None,
                 "passed": bool(intact and status and correct),
                 "tokens": usage["observed"],
                 "launch_fields": [
@@ -129,19 +156,10 @@ def audit():
             }
         )
     usd = live.ledger_check(
-        live.read_lines(DEST / "ledger.jsonl"), receipts, plan["cap"]
+        live.read_lines(root / "ledger.jsonl"), receipts, plan["cap"]
     )
     assert usd == report["estimated_usd"]
-    save(
-        Path("audited.json"),
-        {
-            "plan": plan,
-            "registration": sha(PLAN),
-            "rows": results,
-            "usd": usd,
-            "requests": len(receipts),
-        },
-    )
+    return results, usd, len(receipts)
 
 
 if __name__ == "__main__":

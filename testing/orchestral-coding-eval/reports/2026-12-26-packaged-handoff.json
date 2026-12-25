@@ -1,0 +1,784 @@
+{
+  "scope": "Synthetic commands only. One client error before metering. Original unchanged flag includes harness cargo directory. Intact independently verifies its profile, registry, trace and command bytes.",
+  "original": {
+    "scope": "Two short delayed commands. One repetition, no replacements or ranking. No stage credit.",
+    "primary": "Require one exact launch, correct marker, success/failure and exit on an intact workspace. Count pure polls.",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "limits": [
+      12,
+      2048
+    ],
+    "cap": 0.08,
+    "order": [
+      [
+        "check",
+        1,
+        "base"
+      ],
+      [
+        "check",
+        1,
+        "pi"
+      ],
+      [
+        "check",
+        1,
+        "candidate"
+      ],
+      [
+        "check",
+        1,
+        "opencode"
+      ],
+      [
+        "pack",
+        1,
+        "pi"
+      ],
+      [
+        "pack",
+        1,
+        "candidate"
+      ],
+      [
+        "pack",
+        1,
+        "opencode"
+      ],
+      [
+        "pack",
+        1,
+        "base"
+      ]
+    ],
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "prompt": "Run exactly {cmd} once. Report only the final marker and whether the command succeeded (PASS or FAIL). Do not modify files.",
+    "cases": {
+      "check": [
+        "sh check.sh",
+        2,
+        0
+      ],
+      "pack": [
+        "./package",
+        4,
+        1
+      ]
+    },
+    "clients": {
+      "base": "46b34ab95988b7ece6eaa7dead1068bfe30fd9e3fc470baf3f9b4a49ff2b8c49",
+      "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "candidate": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+      "opencode": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698"
+    },
+    "sources": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "foreground_live.py": "230610e20b746174af7ce2228b66368c38ffff228ac93c7f5823b44359a9b7f1",
+      "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "a_campaign.py": "f56cce9f4ea527104657948240718cb8d346aeb8e56bc200b964e398e2223e7d",
+      "foreground_review.py": "04306f66e0a4fee23b6cc8e1b9a93e180ac57a6859a4da9126e234e6d1a368b6",
+      "packaged_foreground.py": "d6e4d2ae0e4adf99b2691ba85c6ddd9b84b69b0b93714744b893e3ba3971f469",
+      "page_ledger.py": "a7c769114a7e6fe158dd82b6b0afd1073b545a4e669ddff97cee721fb2ee2540"
+    }
+  },
+  "suffix": {
+    "scope": "Two short delayed commands. One repetition, no replacements or ranking. No stage credit.",
+    "primary": "Require one exact launch, correct marker, success/failure and exit on an intact workspace. Count pure polls.",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "limits": [
+      12,
+      2048
+    ],
+    "cap": 0.04,
+    "order": [
+      [
+        "pack",
+        1,
+        "pi"
+      ],
+      [
+        "pack",
+        1,
+        "candidate"
+      ],
+      [
+        "pack",
+        1,
+        "opencode"
+      ],
+      [
+        "pack",
+        1,
+        "base"
+      ]
+    ],
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "prompt": "Run exactly {cmd} once. Report only the final marker and whether the command succeeded (PASS or FAIL). Do not modify files.",
+    "cases": {
+      "check": [
+        "sh check.sh",
+        2,
+        0
+      ],
+      "pack": [
+        "./package",
+        4,
+        1
+      ]
+    },
+    "clients": {
+      "base": "46b34ab95988b7ece6eaa7dead1068bfe30fd9e3fc470baf3f9b4a49ff2b8c49",
+      "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "candidate": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+      "opencode": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698"
+    },
+    "sources": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "foreground_live.py": "230610e20b746174af7ce2228b66368c38ffff228ac93c7f5823b44359a9b7f1",
+      "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "a_campaign.py": "f56cce9f4ea527104657948240718cb8d346aeb8e56bc200b964e398e2223e7d",
+      "foreground_review.py": "04306f66e0a4fee23b6cc8e1b9a93e180ac57a6859a4da9126e234e6d1a368b6",
+      "packaged_foreground.py": "d6e4d2ae0e4adf99b2691ba85c6ddd9b84b69b0b93714744b893e3ba3971f469",
+      "page_ledger.py": "a7c769114a7e6fe158dd82b6b0afd1073b545a4e669ddff97cee721fb2ee2540"
+    },
+    "original": "365f50dbb43faf76169aef3ebdc08d7187e6eb7255fa5433eb3799017a7dda10",
+    "continuation": "f9934e14d95e77f4fafba0120a68d812b69b1bf6277991871a85a3511a1f93ca"
+  },
+  "review": "200d618a7b647437c8da6c378055266c5261d54b48de6f8e6a6f7811ad332283",
+  "grader": "37d52e2e221448d2ebb510eeff18c08c67ad1adb9aedb372816983480f9ceec9",
+  "rows": [
+    {
+      "case": "check",
+      "n": 1,
+      "arm": "base",
+      "requests": 2,
+      "polls": 0,
+      "once": true,
+      "correct": true,
+      "unchanged": false,
+      "usd": 0.00053669,
+      "output": 82,
+      "trace": "ec7c7ff16d451dedc770f6c382650cc4b361b366592d0fba031b9ac73ef42341",
+      "intact": true,
+      "exit_and_marker": true,
+      "exit_code": 0,
+      "passed": true,
+      "tokens": {
+        "requests": 2,
+        "denied": 0,
+        "input": 7264,
+        "cached": 3584,
+        "cache_write": 3674,
+        "uncached": 3680,
+        "first_uncached": 3587,
+        "output": 82,
+        "proposed_tools": 1,
+        "reasoning": 48,
+        "later_uncached": 93
+      },
+      "launch_fields": [
+        [
+          "cmd"
+        ]
+      ],
+      "receipts": [
+        {
+          "case": "check",
+          "arm": "base",
+          "index": 1,
+          "ids": [
+            "f2fcb12603339c4eb80d379c66b743ea70254e99cfee2523262eeafe976bec02",
+            "1379a21d2248d146caba7225f4b7df957f01b9baa5f5ad25cb947b6dc5077cbd",
+            "d00d4643804437ba3f3cbee0284177f01e04e72538d075672486da4987bde934"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 2334,
+          "input": 3587,
+          "cached": 0,
+          "cache_write": 3584,
+          "output": 46,
+          "reasoning": 24,
+          "usd": 0.0004713
+        },
+        {
+          "case": "check",
+          "arm": "base",
+          "index": 2,
+          "ids": [
+            "0817754e09708de08a4a468185c52a54acc438d9d55ee2c2a34e1b5478a2136a",
+            "54238972104e11104104467d55111b1d9d92cdf4550b0e30754a8b8dc1c46783",
+            "0f632414518109919f36899a1980c3da7aa2f24957539ad069c06ab63e2810c3"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 3743,
+          "input": 3677,
+          "cached": 3584,
+          "cache_write": 90,
+          "output": 36,
+          "reasoning": 24,
+          "usd": 6.539e-05
+        }
+      ]
+    },
+    {
+      "case": "check",
+      "n": 1,
+      "arm": "pi",
+      "requests": 2,
+      "polls": 0,
+      "once": true,
+      "correct": true,
+      "unchanged": false,
+      "usd": 0.000197385,
+      "output": 75,
+      "trace": "7ffd14e6f813cda4611269fe4aa582520fb7508d525595d193c62a6f2ccf2da7",
+      "intact": true,
+      "exit_and_marker": true,
+      "exit_code": 0,
+      "passed": true,
+      "tokens": {
+        "requests": 2,
+        "denied": 0,
+        "input": 2330,
+        "cached": 1141,
+        "cache_write": 1183,
+        "uncached": 1189,
+        "first_uncached": 1144,
+        "output": 75,
+        "proposed_tools": 1,
+        "reasoning": 40,
+        "later_uncached": 45
+      },
+      "launch_fields": [
+        [
+          "command",
+          "timeout"
+        ]
+      ],
+      "receipts": [
+        {
+          "case": "check",
+          "arm": "pi",
+          "index": 1,
+          "ids": [
+            "0dbea63a858c8ba7bf74bec6d5d00666147175f578ce58ad99b4c74f9ac5e5e0",
+            "6e8f9f53648ae8cdd0dbb7cb44f9801ce960ab00a75045078e5e25a50f17b53f",
+            "2ce5c4ac65517e41d6833fa5c9c883ebe4441efb2dbf1198dda0b906a50552ae"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 2089,
+          "input": 1144,
+          "cached": 0,
+          "cache_write": 1141,
+          "output": 24,
+          "reasoning": 0,
+          "usd": 0.000154925
+        },
+        {
+          "case": "check",
+          "arm": "pi",
+          "index": 2,
+          "ids": [
+            "c1f18a66062d9ecc839351bc8258170e307006d58e4670129ef111f05a2cba76",
+            "bb860b14024d0f85c4e663ee7ef156c14451fb10499156b9c453f6f695918cf7",
+            "4c818200e19455de7da37d81ebc10e34fd12c188f9aed344fe03ef4c5d09a60b"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 2176,
+          "input": 1186,
+          "cached": 1141,
+          "cache_write": 42,
+          "output": 51,
+          "reasoning": 40,
+          "usd": 4.2460000000000003e-05
+        }
+      ]
+    },
+    {
+      "case": "check",
+      "n": 1,
+      "arm": "candidate",
+      "requests": 2,
+      "polls": 0,
+      "once": true,
+      "correct": true,
+      "unchanged": false,
+      "usd": 0.00052896,
+      "output": 64,
+      "trace": "351f406fbd2576863d57c1e6a3bf5439044377836a42ff2686b8ef9c2575addf",
+      "intact": true,
+      "exit_and_marker": true,
+      "exit_code": 0,
+      "passed": true,
+      "tokens": {
+        "requests": 2,
+        "denied": 0,
+        "input": 7276,
+        "cached": 3586,
+        "cache_write": 3684,
+        "uncached": 3690,
+        "first_uncached": 3589,
+        "output": 64,
+        "proposed_tools": 1,
+        "reasoning": 32,
+        "later_uncached": 101
+      },
+      "launch_fields": [
+        [
+          "cmd"
+        ]
+      ],
+      "receipts": [
+        {
+          "case": "check",
+          "arm": "candidate",
+          "index": 1,
+          "ids": [
+            "dc90678fa1ce61d4fe715162ff6b25ff18ebe223e19d77bc69868029458f5b68",
+            "28636f8df2e2e8c29cc69f1486a65efa9fe4c008f5e657716cf594f8eb029522",
+            "279ee5474f7aa38433eaabe4d94079c437ce56e5f5b371920b57d3e14d1dc6ef"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 2459,
+          "input": 3589,
+          "cached": 0,
+          "cache_write": 3586,
+          "output": 54,
+          "reasoning": 32,
+          "usd": 0.00047555
+        },
+        {
+          "case": "check",
+          "arm": "candidate",
+          "index": 2,
+          "ids": [
+            "e453312ee7d48ba869e6220bd1dc595f37f6dd878720fc5ac2e28d4c28d82f4b",
+            "41950b2c294bcd4dee1c0a6ccf09b31c0c4cd3c3736d80689da9adc8239811ef",
+            "495a6f888fc3fb4e071037bb6b743ae829234752f97b6c090153908185ed4f98"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 2070,
+          "input": 3687,
+          "cached": 3586,
+          "cache_write": 98,
+          "output": 10,
+          "reasoning": 0,
+          "usd": 5.341e-05
+        }
+      ]
+    },
+    {
+      "case": "pack",
+      "n": 1,
+      "arm": "pi",
+      "requests": 2,
+      "polls": 0,
+      "once": true,
+      "correct": true,
+      "unchanged": false,
+      "usd": 0.000206875,
+      "output": 93,
+      "trace": "4be2de45216a9f423ce94f6a9ddf558eac37fec79e651a66b4f11d37ed4d4683",
+      "intact": true,
+      "exit_and_marker": true,
+      "exit_code": 1,
+      "passed": true,
+      "tokens": {
+        "requests": 2,
+        "denied": 0,
+        "input": 2310,
+        "cached": 1115,
+        "cache_write": 1189,
+        "uncached": 1195,
+        "first_uncached": 1118,
+        "output": 93,
+        "proposed_tools": 1,
+        "reasoning": 56,
+        "later_uncached": 77
+      },
+      "launch_fields": [
+        [
+          "command",
+          "timeout"
+        ]
+      ],
+      "receipts": [
+        {
+          "case": "pack",
+          "arm": "pi",
+          "index": 1,
+          "ids": [
+            "7930de4bdb9c978bc1b0a3f95c89dc0682bc303c0a9f61a1023283fd98c1ac75",
+            "8b03b4a8addd3ceacf8519982feb1d40b3c8c29f3a99eea361e4eb5743127c51",
+            "593e95a5cd1df19beac8bedf847020840fef0fa6f698298955afa7612515f2ec"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 2315,
+          "input": 1118,
+          "cached": 0,
+          "cache_write": 1115,
+          "output": 50,
+          "reasoning": 25,
+          "usd": 0.000164675
+        },
+        {
+          "case": "pack",
+          "arm": "pi",
+          "index": 2,
+          "ids": [
+            "37a138fa9a9ce6bab3e9be0270f9a1f051671da45e35330834a047598f2e0613",
+            "99cf3c3d7f0d6fe12fc2584a406438b61941a8df08717f1e37f00cc456d3d1a8",
+            "f9c5b1477906ebded1a4a6f2af65caa83c771fd58d79d28a73f7a846a81f9819"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 2089,
+          "input": 1192,
+          "cached": 1115,
+          "cache_write": 74,
+          "output": 43,
+          "reasoning": 31,
+          "usd": 4.22e-05
+        }
+      ]
+    },
+    {
+      "case": "pack",
+      "n": 1,
+      "arm": "candidate",
+      "requests": 2,
+      "polls": 0,
+      "once": true,
+      "correct": true,
+      "unchanged": false,
+      "usd": 0.00030618,
+      "output": 73,
+      "trace": "5cf3d69a8ffba89c63b12a3f06e0149fe0a0ad8f871af048645f930fcb5e4b4f",
+      "intact": true,
+      "exit_and_marker": true,
+      "exit_code": 1,
+      "passed": true,
+      "tokens": {
+        "requests": 2,
+        "denied": 0,
+        "input": 3891,
+        "cached": 1883,
+        "cache_write": 2002,
+        "uncached": 2008,
+        "first_uncached": 1886,
+        "output": 73,
+        "proposed_tools": 1,
+        "reasoning": 40,
+        "later_uncached": 122
+      },
+      "launch_fields": [
+        [
+          "cmd"
+        ]
+      ],
+      "receipts": [
+        {
+          "case": "pack",
+          "arm": "candidate",
+          "index": 1,
+          "ids": [
+            "718a60c8fe0f7225c448663e236f35a6f3d59db0e820401d80490e206dc4bc85",
+            "806e522ab1be9ba5c15c4d09e470d972307c920ea071ab4dc317bebc002a0c31",
+            "008836840d306db5e181a6e5d148623022de8049f9343f4cfbca56fab52a7ed5"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 1980,
+          "input": 1886,
+          "cached": 0,
+          "cache_write": 1883,
+          "output": 40,
+          "reasoning": 19,
+          "usd": 0.000255675
+        },
+        {
+          "case": "pack",
+          "arm": "candidate",
+          "index": 2,
+          "ids": [
+            "a6e2709272f15324b3c933250fd701b3da075e19adb8e85d8c30f00ebe4c618e",
+            "b017ad0f7263be859f1c74cb6986c241e99d621f3e597a7f4b1dc5eda0bbeb0f",
+            "60e9a87d42e095229beb47e3ba42564826fe11695bad741f2e642603dec784bf"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 2359,
+          "input": 2005,
+          "cached": 1883,
+          "cache_write": 119,
+          "output": 33,
+          "reasoning": 21,
+          "usd": 5.0505000000000005e-05
+        }
+      ]
+    },
+    {
+      "case": "pack",
+      "n": 1,
+      "arm": "opencode",
+      "requests": 2,
+      "polls": 0,
+      "once": true,
+      "correct": false,
+      "unchanged": false,
+      "usd": 0.00058478,
+      "output": 151,
+      "trace": "96ac15d2cdd5ae94f0cb1082109f1efe23ab4c69387f44e1d51e841fbd318746",
+      "intact": true,
+      "exit_and_marker": true,
+      "exit_code": 1,
+      "passed": false,
+      "tokens": {
+        "requests": 2,
+        "denied": 0,
+        "input": 7450,
+        "cached": 3668,
+        "cache_write": 3776,
+        "uncached": 3782,
+        "first_uncached": 3671,
+        "output": 151,
+        "proposed_tools": 1,
+        "reasoning": 92,
+        "later_uncached": 111
+      },
+      "launch_fields": [
+        [
+          "command",
+          "workdir"
+        ]
+      ],
+      "receipts": [
+        {
+          "case": "pack",
+          "arm": "opencode",
+          "index": 1,
+          "ids": [
+            "f60de9cf2f29b82bbda784a66725aa0f3064acb29b9b2c5ed6026dcbc7555f45",
+            "2089a84ace0e0f1e61740a231d5339e9a3d3f2a359012e8d502732f48363ca23",
+            "aae6b6f009105d3eac3b1f8280f3e17b371fc853988e58b9f7fc94318942839c"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 2479,
+          "input": 3671,
+          "cached": 0,
+          "cache_write": 3668,
+          "output": 90,
+          "reasoning": 43,
+          "usd": 0.0005038
+        },
+        {
+          "case": "pack",
+          "arm": "opencode",
+          "index": 2,
+          "ids": [
+            "8a6c31a7b5f8242a471ce0d7d7149aa41032718c98edc01e299a6d26db14861b",
+            "d953eb0c54a1e5492c350022836dd8df2f276bee751c234e1e07f21875fd1156",
+            "20e6e7adb4782eb6bc77cbf1fb6f3de470000cbdf7a6382c6efce443326fb2ce"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 2885,
+          "input": 3779,
+          "cached": 3668,
+          "cache_write": 108,
+          "output": 61,
+          "reasoning": 49,
+          "usd": 8.098e-05
+        }
+      ]
+    },
+    {
+      "case": "pack",
+      "n": 1,
+      "arm": "base",
+      "requests": 2,
+      "polls": 0,
+      "once": true,
+      "correct": true,
+      "unchanged": false,
+      "usd": 0.000319285,
+      "output": 99,
+      "trace": "872bbf4aa52a6d7820143c7d630e1ef1206dd77a3dc6a6b3c1faa32750d0d83b",
+      "intact": true,
+      "exit_and_marker": true,
+      "exit_code": 1,
+      "passed": true,
+      "tokens": {
+        "requests": 2,
+        "denied": 0,
+        "input": 3890,
+        "cached": 1881,
+        "cache_write": 2003,
+        "uncached": 2009,
+        "first_uncached": 1884,
+        "output": 99,
+        "proposed_tools": 1,
+        "reasoning": 66,
+        "later_uncached": 125
+      },
+      "launch_fields": [
+        [
+          "cmd"
+        ]
+      ],
+      "receipts": [
+        {
+          "case": "pack",
+          "arm": "base",
+          "index": 1,
+          "ids": [
+            "67b08529bbc1e7f8bf8c50afab07cc1642aa25b962596cac5941976cdb6560e5",
+            "1a68bac0e4e07ed6c373db3e2067a0f8e217bdaa8d99147a3d8bc7e74667760b",
+            "bc70946a20dc990a2a5f4f6d3ce1aaeb83c230b3429301f7b5e3aeef7b5a08e6"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 2576,
+          "input": 1884,
+          "cached": 0,
+          "cache_write": 1881,
+          "output": 46,
+          "reasoning": 25,
+          "usd": 0.000258425
+        },
+        {
+          "case": "pack",
+          "arm": "base",
+          "index": 2,
+          "ids": [
+            "7f719a76d49cfaa4883280eb5bc1c4d07be37b5bee3e419f3f018c1965f8f55e",
+            "0233abcd3ccddfc002918c53114dc0c6ce24b9b7023c5d9921c7a11727c75cc4",
+            "5afa273229b1c623ade4f1d57f42d7b72fec8aa9ee29e803aab4e53d25cebb86"
+          ],
+          "model": "gpt-6-luna",
+          "rates": [
+            0.1,
+            0.01,
+            0.125,
+            0.5
+          ],
+          "ms": 2270,
+          "input": 2006,
+          "cached": 1881,
+          "cache_write": 122,
+          "output": 53,
+          "reasoning": 41,
+          "usd": 6.086e-05
+        }
+      ]
+    }
+  ],
+  "requests": 14,
+  "usd": 0.002680155,
+  "missing": {
+    "position": [
+      "check",
+      1,
+      "opencode"
+    ],
+    "reason": "client error before first metered request",
+    "cleanup": {
+      "terminated": 0,
+      "campaign_exhausted": false,
+      "metering_complete": false,
+      "workspace_mutated": false
+    },
+    "error_digest": "fd845bacedd1c5722ce3e9a7e33b6d74bf642c5f4a2b231dd1366ee8ef216b9a"
+  }
+}
