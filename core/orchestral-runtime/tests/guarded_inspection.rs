@@ -516,6 +516,56 @@ async fn file_read_rejects_invalid_utf8_even_beyond_the_retained_prefix() {
 }
 
 #[tokio::test]
+async fn glob_directory_hits_are_distinct_and_reusable_as_search_roots() {
+    let workspace = temp_workspace("directory-hits");
+    fs::create_dir_all(workspace.join("a/Reports")).unwrap();
+    fs::create_dir_all(workspace.join("b")).unwrap();
+    fs::write(workspace.join("a/Reports/readme.txt"), "retained").unwrap();
+    fs::write(workspace.join("b/reports"), "file").unwrap();
+    let policy = bounds(&workspace, 64 * 1024);
+    let runtime = new_runtime(policy.clone());
+    runtime
+        .register(
+            guarded_file_search_descriptor(ToolRestriction {
+                bounds: policy.clone(),
+            }),
+            Arc::new(GuardedFileSearchExecutor::new(&workspace).unwrap()),
+        )
+        .unwrap();
+
+    let find = |id, args| {
+        invoke(
+            &runtime,
+            policy.clone(),
+            id,
+            "orchestral/file_search/v1",
+            args,
+        )
+    };
+    let files = completed(find("files", json!({"pattern":"reports","case_sensitive":false})).await);
+    assert_eq!(files["matches"], json!(["b/reports"]));
+
+    let both = json!({"pattern":"reports","case_sensitive":false,"include_directories":true});
+    let mixed = completed(find("both", both.clone()).await);
+    assert_eq!(mixed["matches"], json!(["a/Reports/", "b/reports"]));
+    let mut limited = both;
+    limited["limit"] = json!(1);
+    let page = completed(find("first", limited).await);
+    assert_eq!(page["completeness"], "partial");
+    assert_eq!(page["matches"], json!(["a/Reports/"]));
+
+    let nested = completed(
+        find(
+            "nested",
+            json!({"path":page["matches"][0],"pattern":"*.txt"}),
+        )
+        .await,
+    );
+    assert_eq!(nested["matches"], json!(["a/Reports/readme.txt"]));
+    fs::remove_dir_all(workspace).unwrap();
+}
+
+#[tokio::test]
 async fn file_search_is_gitignore_aware_stable_and_explicitly_partial_at_limits() {
     let workspace = temp_workspace("file-search");
     fs::create_dir_all(workspace.join("src/nested")).unwrap();
