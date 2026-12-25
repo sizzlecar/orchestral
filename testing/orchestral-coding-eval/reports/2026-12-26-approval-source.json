@@ -1,0 +1,121 @@
+{
+  "scope": "Fixed first file_read only, comparing two Host-wide caps. No task, cost or timing inference. Historical counts concern explicit file_read tools and resolved records only.",
+  "script": "77e90a02854017450690fbd0b2059b29f2bc0cbbab46bf85460d0ccc4826626e",
+  "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+  "binary": "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d",
+  "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+  "file": "e361dcfb3f7d28d5278a00bb6242eb1e76ad4e809d73b5e73d1311b60b9e069e",
+  "source_bytes": 52591,
+  "pi_returned_bytes": 51165,
+  "history": {
+    "A1": {
+      "counts": {
+        "turns": 110,
+        "read": 115,
+        "stored": 2
+      },
+      "archived": [
+        {
+          "result": "5cdc8b7392b587108592e30cd00a64274fbad3fef7bb36dbaff22bdbe4ad772e",
+          "turn": 1,
+          "bytes": 54989,
+          "limit": 2000,
+          "eof": true
+        },
+        {
+          "result": "a7fc7f2940ca3c208422b1e4d4a0b06337926eec3b29c63eea8a29d25bd98899",
+          "turn": 1,
+          "bytes": 54989,
+          "limit": 2000,
+          "eof": true
+        }
+      ]
+    },
+    "A2": {
+      "counts": {
+        "turns": 110,
+        "read": 148
+      },
+      "archived": []
+    },
+    "D": {
+      "counts": {
+        "turns": 129,
+        "read": 847
+      },
+      "archived": []
+    }
+  },
+  "rows": [
+    {
+      "limit": null,
+      "artifact": true,
+      "complete_text": false,
+      "decision_function": false,
+      "view_bytes": 488
+    },
+    {
+      "limit": 63488,
+      "artifact": false,
+      "complete_text": true,
+      "decision_function": true,
+      "view_bytes": 53002
+    },
+    {
+      "limit": 63488,
+      "artifact": false,
+      "complete_text": true,
+      "decision_function": true,
+      "view_bytes": 53002
+    },
+    {
+      "limit": null,
+      "artifact": true,
+      "complete_text": false,
+      "decision_function": false,
+      "view_bytes": 488
+    },
+    {
+      "limit": null,
+      "artifact": true,
+      "complete_text": false,
+      "decision_function": false,
+      "view_bytes": 488
+    },
+    {
+      "limit": 63488,
+      "artifact": false,
+      "complete_text": true,
+      "decision_function": true,
+      "view_bytes": 53002
+    },
+    {
+      "limit": 63488,
+      "artifact": false,
+      "complete_text": true,
+      "decision_function": true,
+      "view_bytes": 53002
+    },
+    {
+      "limit": null,
+      "artifact": true,
+      "complete_text": false,
+      "decision_function": false,
+      "view_bytes": 488
+    },
+    {
+      "limit": null,
+      "artifact": true,
+      "complete_text": false,
+      "decision_function": false,
+      "view_bytes": 488
+    },
+    {
+      "limit": 63488,
+      "artifact": false,
+      "complete_text": true,
+      "decision_function": true,
+      "view_bytes": 53002
+    }
+  ]
+}
