@@ -1,0 +1,381 @@
+{
+  "archive": {
+    "scope": "Offline supplemental C10. Fixed replies with unknown, limited and sufficient summary capacity. No peer or live-model credit.",
+    "binary": "3343c3395163d0aa209f03d6625a78c6391a94cad4ee538e26d0bf8ca645e675",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "references": false,
+    "discovery": true,
+    "rows": [
+      {
+        "repetition": 1,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 1,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 1,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6193,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6195,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false
+      }
+    ]
+  },
+  "replace": {
+    "scope": "Fixed local responses. Three CLI processes with isolated sessions. No live-model or stage credit.",
+    "binary": "3343c3395163d0aa209f03d6625a78c6391a94cad4ee538e26d0bf8ca645e675",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "a2f5b3493d21c7b8fca73a45409cd1e67d36c4ae971a6f807edd3e263b2b1ba4",
+    "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "rows": [
+      {
+        "repetition": 1,
+        "strategy": "model_assisted",
+        "compaction": "model-assisted",
+        "summaries": 6,
+        "calls": [
+          8,
+          1,
+          4
+        ],
+        "successful_write_receipts": 1,
+        "bytes": 53667,
+        "prior_snapshot_rejected": true,
+        "external_edit_preserved": true,
+        "foreign_visible": false
+      },
+      {
+        "repetition": 1,
+        "strategy": "deterministic_extractive",
+        "compaction": "deterministic-extractive",
+        "summaries": 0,
+        "calls": [
+          8,
+          1,
+          4
+        ],
+        "successful_write_receipts": 1,
+        "bytes": 53667,
+        "prior_snapshot_rejected": true,
+        "external_edit_preserved": true,
+        "foreign_visible": false
+      },
+      {
+        "repetition": 2,
+        "strategy": "deterministic_extractive",
+        "compaction": "deterministic-extractive",
+        "summaries": 0,
+        "calls": [
+          8,
+          1,
+          4
+        ],
+        "successful_write_receipts": 1,
+        "bytes": 53667,
+        "prior_snapshot_rejected": true,
+        "external_edit_preserved": true,
+        "foreign_visible": false
+      },
+      {
+        "repetition": 2,
+        "strategy": "model_assisted",
+        "compaction": "model-assisted",
+        "summaries": 6,
+        "calls": [
+          8,
+          1,
+          4
+        ],
+        "successful_write_receipts": 1,
+        "bytes": 53667,
+        "prior_snapshot_rejected": true,
+        "external_edit_preserved": true,
+        "foreign_visible": false
+      },
+      {
+        "repetition": 3,
+        "strategy": "model_assisted",
+        "compaction": "model-assisted",
+        "summaries": 6,
+        "calls": [
+          8,
+          1,
+          4
+        ],
+        "successful_write_receipts": 1,
+        "bytes": 53667,
+        "prior_snapshot_rejected": true,
+        "external_edit_preserved": true,
+        "foreign_visible": false
+      },
+      {
+        "repetition": 3,
+        "strategy": "deterministic_extractive",
+        "compaction": "deterministic-extractive",
+        "summaries": 0,
+        "calls": [
+          8,
+          1,
+          4
+        ],
+        "successful_write_receipts": 1,
+        "bytes": 53667,
+        "prior_snapshot_rejected": true,
+        "external_edit_preserved": true,
+        "foreign_visible": false
+      },
+      {
+        "repetition": 4,
+        "strategy": "deterministic_extractive",
+        "compaction": "deterministic-extractive",
+        "summaries": 0,
+        "calls": [
+          8,
+          1,
+          4
+        ],
+        "successful_write_receipts": 1,
+        "bytes": 53667,
+        "prior_snapshot_rejected": true,
+        "external_edit_preserved": true,
+        "foreign_visible": false
+      },
+      {
+        "repetition": 4,
+        "strategy": "model_assisted",
+        "compaction": "model-assisted",
+        "summaries": 6,
+        "calls": [
+          8,
+          1,
+          4
+        ],
+        "successful_write_receipts": 1,
+        "bytes": 53667,
+        "prior_snapshot_rejected": true,
+        "external_edit_preserved": true,
+        "foreign_visible": false
+      },
+      {
+        "repetition": 5,
+        "strategy": "model_assisted",
+        "compaction": "model-assisted",
+        "summaries": 6,
+        "calls": [
+          8,
+          1,
+          4
+        ],
+        "successful_write_receipts": 1,
+        "bytes": 53667,
+        "prior_snapshot_rejected": true,
+        "external_edit_preserved": true,
+        "foreign_visible": false
+      },
+      {
+        "repetition": 5,
+        "strategy": "deterministic_extractive",
+        "compaction": "deterministic-extractive",
+        "summaries": 0,
+        "calls": [
+          8,
+          1,
+          4
+        ],
+        "successful_write_receipts": 1,
+        "bytes": 53667,
+        "prior_snapshot_rejected": true,
+        "external_edit_preserved": true,
+        "foreign_visible": false
+      }
+    ]
+  }
+}
