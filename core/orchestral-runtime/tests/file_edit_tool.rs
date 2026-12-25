@@ -209,6 +209,9 @@ async fn invalid_edit_alternatives_name_the_missing_fields_without_echoing_sourc
         );
         assert!(!message.contains("sensitive") && !message.contains("before"));
         assert!(message.len() < 512);
+        if id == "missing" {
+            assert!(message.contains("1 unknown field"), "{message}");
+        }
         assert_eq!(std::fs::read(workspace.file()).unwrap(), b"before\n");
     }
     let corrected = invoke(&runtime, &policy, "corrected", args("before", "after")).await;
@@ -236,7 +239,7 @@ fn replay_edit_argument_validation() {
         if let Err(error) = result {
             assert_eq!(error.code, ToolProtocolErrorCode::SchemaViolation);
             assert!(
-                error.message == "$ does not satisfy oneOf (0 matching branches). Alternatives require [old_text, new_text] (missing new_text) or [edits] (missing edits)",
+                error.message == "$ does not satisfy oneOf (0 matching branches). Alternatives require [old_text, new_text] (missing new_text) or [edits] (missing edits). Remove 1 unknown field. Use declared field names and put content in values.",
                 "unexpected diagnostic at {index}"
             );
         }

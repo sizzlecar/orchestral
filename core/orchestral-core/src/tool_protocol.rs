@@ -1375,6 +1375,35 @@ fn alternative_fields(value: &Value, branches: &[Value]) -> Option<String> {
     (fields.len() <= 320).then_some(fields)
 }
 
+// A misspelled key can fail a required-field check before the ordinary
+// additionalProperties check. Only report the count, never the keys.
+fn with_unknown_fields(
+    mut error: String,
+    value: &Value,
+    schema: &serde_json::Map<String, Value>,
+) -> String {
+    if schema.get("additionalProperties").and_then(Value::as_bool) != Some(false) {
+        return error;
+    }
+    let (Some(object), Some(properties)) = (
+        value.as_object(),
+        schema.get("properties").and_then(Value::as_object),
+    ) else {
+        return error;
+    };
+    let count = object
+        .keys()
+        .filter(|k| !properties.contains_key(*k))
+        .count();
+    if count > 0 {
+        let plural = if count == 1 { "" } else { "s" };
+        error.push_str(&format!(
+            ". Remove {count} unknown field{plural}. Use declared field names and put content in values."
+        ));
+    }
+    error
+}
+
 fn validate_json_value(value: &Value, schema: &Value, path: &str) -> Result<(), String> {
     if let Some(allowed) = schema.as_bool() {
         return if allowed {
@@ -1407,6 +1436,7 @@ fn validate_json_value(value: &Value, schema: &Value, path: &str) -> Result<(), 
                 if matching == 0 && matches!(keyword, "oneOf" | "anyOf") {
                     if let Some(fields) = alternative_fields(value, branches) {
                         error.push_str(&format!(". Alternatives require {fields}"));
+                        return Err(with_unknown_fields(error, value, schema));
                     }
                 }
                 return Err(error);
@@ -1437,7 +1467,11 @@ fn validate_json_value(value: &Value, schema: &Value, path: &str) -> Result<(), 
             .ok_or_else(|| format!("{path} must be an object"))?;
         for key in required.iter().filter_map(Value::as_str) {
             if !object.contains_key(key) {
-                return Err(format!("{path} is missing required field '{key}'"));
+                return Err(with_unknown_fields(
+                    format!("{path} is missing required field '{key}'"),
+                    value,
+                    schema,
+                ));
             }
         }
     }
@@ -1664,6 +1698,50 @@ mod tests {
             assert!(!err.contains("private") && !err.contains("pointless"));
             validate_json_value(&json!([{"start":0,"end":1}]), &schema, "$").unwrap();
         }
+    }
+
+    #[test]
+    fn closed_objects_report_unknown_keys_alongside_missing_fields_without_echoing_input() {
+        let schema = json!({
+            "properties":{"start":true,"end":true,"point":true},
+            "additionalProperties":false,
+            "oneOf":[{"required":["start","end"]},{"required":["point"]}]
+        });
+        let args = json!({"start":1, ".end": "private", "sensitive\ntext": "other"});
+        for (rule, expected) in [
+            (schema.clone(), "missing end"),
+            (
+                json!({"anyOf":schema["oneOf"],"properties":schema["properties"],"additionalProperties":false}),
+                "missing end",
+            ),
+            (
+                json!({"required":["end"],"properties":schema["properties"],"additionalProperties":false}),
+                "missing required field 'end'",
+            ),
+        ] {
+            let error =
+                validate_json_value(&json!([args]), &json!({"items":rule}), "$").unwrap_err();
+            assert!(
+                error.starts_with("$[0]") && error.contains(expected),
+                "{error}"
+            );
+            assert!(error.contains("2 unknown fields"), "{error}");
+            for secret in [".end", "private", "sensitive", "other"] {
+                assert!(!error.contains(secret), "{error}");
+            }
+        }
+        for allow in [true, false] {
+            let mut open = schema.clone();
+            if allow {
+                open["additionalProperties"] = json!(true);
+            } else {
+                open.as_object_mut().unwrap().remove("additionalProperties");
+            }
+            let error = validate_json_value(&args, &open, "$").unwrap_err();
+            assert!(!error.contains("unknown field"));
+        }
+        let only_missing = validate_json_value(&json!({"start":1}), &schema, "$").unwrap_err();
+        assert!(!only_missing.contains("unknown field"));
     }
 
     #[test]
