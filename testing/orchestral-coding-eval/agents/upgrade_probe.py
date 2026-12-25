@@ -1,11 +1,11 @@
 """Check old-to-new session continuity using only an isolated fixture CLI."""
 
+import argparse
 import hashlib
 import http.server
 import json
 import secrets
 import subprocess
-import sys
 import tempfile
 import threading
 from pathlib import Path
@@ -22,7 +22,7 @@ class Handler(Fixture):
             pass
 
 
-def check(old, new, cfg, interrupt, pinned):
+def check(old, new, cfg, interrupt, pinned, *, discovery=False):
     with (
         tempfile.TemporaryDirectory() as tmp,
         http.server.HTTPServer(("127.0.0.1", 0), Handler) as server,
@@ -37,6 +37,10 @@ def check(old, new, cfg, interrupt, pinned):
         config.write_text(yaml.safe_dump(settings))
         before, after = secrets.token_hex(8), secrets.token_hex(8)
         effects = root / "count"
+        restore_required = interrupt and not pinned and not discovery
+        marker = secrets.token_hex(18)
+        if discovery:
+            (root / "API.md").write_text(marker)
         waiting = threading.Event()
         release = threading.Event()
         seen = []
@@ -44,6 +48,14 @@ def check(old, new, cfg, interrupt, pinned):
         def decide(body):
             data = json.dumps(body)
             assert before in data
+            if discovery:
+                assert marker not in data
+                assert "API.md" not in data
+                assert data.count("project_documentation") == int(after in data)
+                if after in data:
+                    assert '{"project_documentation":["DEVELOPMENT.md"]}' in str(
+                        body["messages"]
+                    )
             seen.append(after in data)
             if len(seen) == 1:
                 return "exec_command", {"cmd": "printf x >> count; printf recorded"}
@@ -101,11 +113,13 @@ def check(old, new, cfg, interrupt, pinned):
                         err,
                         server.error,
                     )
+            if discovery:
+                (root / "API.md").rename(root / "DEVELOPMENT.md")
             run = subprocess.run([new, *args, after], **opts, timeout=15, check=False)
             if server.error:
                 raise server.error
             assert effects.read_text() == "x"
-            if interrupt and not pinned:
+            if restore_required:
                 assert (
                     run.returncode == 1
                     and "RunIdConflict" in run.stderr
@@ -121,9 +135,7 @@ def check(old, new, cfg, interrupt, pinned):
                 run = subprocess.run(
                     [new, *args, after], **opts, timeout=15, check=False
                 )
-            assert seen == [False, False, True] + (
-                [True] if interrupt and not pinned else []
-            )
+            assert seen == [False, False, True] + ([True] if restore_required else [])
             assert (
                 run.returncode == 0
                 and run.stdout.strip() == "Continued."
@@ -134,7 +146,7 @@ def check(old, new, cfg, interrupt, pinned):
             return {
                 "interrupted": interrupt,
                 "pinned": pinned,
-                "restored_with_prior": interrupt and not pinned,
+                "restored_with_prior": restore_required,
                 "exit": run.returncode,
                 "calls": seen,
                 "executions": len(effects.read_text()),
@@ -148,15 +160,25 @@ def check(old, new, cfg, interrupt, pinned):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
-    old, new, cfg = (Path(p).resolve(strict=True) for p in sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("old", "new", "config"):
+        parser.add_argument(name, type=Path)
+    parser.add_argument(
+        "--discovery",
+        action="store_true",
+        help="Compare versions with the same page limits and a new filename index",
+    )
+    args = parser.parse_args()
+    old, new, cfg = (p.resolve(strict=True) for p in (args.old, args.new, args.config))
     print(
         json.dumps(
             {
+                "discovery": args.discovery,
                 "binaries": [
                     hashlib.sha256(b.read_bytes()).hexdigest() for b in (old, new)
                 ],
                 "rows": [
-                    check(old, new, cfg, v, k)
+                    check(old, new, cfg, v, k, discovery=args.discovery)
                     for v, k in ((False, False), (True, False), (True, True))
                 ],
             },

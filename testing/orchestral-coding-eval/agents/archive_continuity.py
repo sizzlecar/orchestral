@@ -68,7 +68,7 @@ def last(body):
     return json.loads(msg["content"].splitlines()[0])
 
 
-def exercise(binary, config, base, capacity, *, references=False):
+def exercise(binary, config, base, capacity, *, references=False, discovery=False):
     root = base / "project"
     root.mkdir()
     cfg = base / "local.yaml"
@@ -81,6 +81,10 @@ def exercise(binary, config, base, capacity, *, references=False):
     )
     settings["tools"]["max_inline_output_bytes"] = 65536
     guide = root / "reference.txt"
+    private = secrets.token_hex(18)
+    if discovery:
+        (root / "API.md").write_text(private)
+        (root / "unrelated.md").write_text(private)
     markers = []
     if references:
         markers = [secrets.token_hex(16) for _ in range(2)]
@@ -114,10 +118,26 @@ def exercise(binary, config, base, capacity, *, references=False):
         def run(session, prompt, actions, forbidden):
             observed = []
             snapshot = guide.read_text() if references and session == "one" else None
+            advertised = "API.md" if early in prompt else "DEVELOPMENT.md"
 
             def decide(body):
                 data = json.dumps(body)
                 assert not any(v in data for v in forbidden)
+                if discovery:
+                    assert private not in data and "unrelated.md" not in data
+                    expected_names = bool(body.get("tools")) and snapshot is None
+                    assert data.count("project_documentation") == int(expected_names)
+                    if expected_names:
+                        value = json.dumps(
+                            {"project_documentation": [advertised]},
+                            separators=(",", ":"),
+                        )
+                        assert any(
+                            m["role"] == "system" and value in m["content"]
+                            for m in body["messages"]
+                        )
+                    if not observed and early in prompt and body.get("tools"):
+                        (root / "API.md").rename(root / "DEVELOPMENT.md")
                 if markers:
                     expected = snapshot if body.get("tools") else None
                     for marker in markers:
@@ -180,6 +200,7 @@ def exercise(binary, config, base, capacity, *, references=False):
             assert len(observed) == len(actions)
             assert all(v not in proc.stdout + proc.stderr for v in forbidden)
             assert all(v not in proc.stdout + proc.stderr for v in markers)
+            assert private not in proc.stdout + proc.stderr
             return observed, proc.stdout.strip()
 
         try:
@@ -294,6 +315,9 @@ def exercise(binary, config, base, capacity, *, references=False):
                 assert session not in journals
                 journals[session] = [r["payload"] for r in rows]
             assert set(journals) == {"one", "two"}
+            if discovery:
+                assert private not in json.dumps(journals)
+                assert "project_documentation" not in json.dumps(journals)
             assert all(marker not in json.dumps(journals) for marker in markers)
             assert foreign not in json.dumps(journals["one"])
             assert all(
@@ -360,6 +384,11 @@ def main():
     parser.add_argument("binary", type=Path)
     parser.add_argument("config", type=Path)
     parser.add_argument(
+        "--discovery",
+        action="store_true",
+        help="Rename a project document and verify filename-only visibility on restart",
+    )
+    parser.add_argument(
         "--references",
         action="store_true",
         help="Change a configured reference during compaction and reload it on restart",
@@ -380,6 +409,7 @@ def main():
                             Path(d).resolve(),
                             capacity,
                             references=args.references,
+                            discovery=args.discovery,
                         ),
                     )
                 )
@@ -397,6 +427,7 @@ def main():
                 "config": digest(config),
                 "driver": digest(Path(__file__)),
                 "references": args.references,
+                "discovery": args.discovery,
                 "rows": rows,
             },
             indent=2,
