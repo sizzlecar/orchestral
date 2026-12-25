@@ -216,6 +216,28 @@ async fn recall_is_session_scoped_guarded_and_effect_replay_is_stable() {
     assert_eq!(output(cached), first);
 }
 
+#[test]
+fn recall_maps_each_input_cursor_to_its_own_response_field() {
+    let tool = guarded_session_read_descriptor(ToolRestriction {
+        bounds: ToolPolicyBounds::default(),
+    });
+    let inputs = &tool.model_schema.input_schema["properties"];
+    for (input, output, other) in [
+        ("after_seq", "next_after_seq", "next_offset"),
+        ("offset", "next_offset", "next_after_seq"),
+    ] {
+        let help = inputs[input]["description"].as_str().unwrap_or_default();
+        assert!(
+            help.contains(output) && !help.contains(other),
+            "{input}: {help}"
+        );
+        assert_eq!(
+            inputs[input]["type"],
+            tool.output_schema["properties"][output]["type"]
+        );
+    }
+}
+
 #[tokio::test]
 async fn recall_pages_an_immutable_prefix_and_reassembles_exact_unicode_fields() {
     let f = Fixture::new().await;
