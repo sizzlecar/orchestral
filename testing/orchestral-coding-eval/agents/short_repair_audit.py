@@ -14,7 +14,6 @@ from exercises import sha
 from meter import digest
 from native_evidence import final_text, ledger_check
 from remaining_cases import ALL_CASES, TARGET, fixture, prompt, verdict
-from remaining_checks import LIMITS, MODEL
 from remaining_review import verification
 from response_rounds import matched
 from score import calls_in_order, read_lines, tally
@@ -106,7 +105,7 @@ def reconcile(ledger, issued, cap):
     )
 
 
-def inspect(d, case, arm, seen):
+def inspect(d, case, arm, seen, *, model, limits):
     r = read(d / "result.json")
     n = "orch" if arm in ("prior", "candidate") else arm
     if (
@@ -118,7 +117,7 @@ def inspect(d, case, arm, seen):
         raise ValueError("trial drift")
     raw = calls_in_order(d / "meter/turn-1.jsonl")
     issued = [row for row in raw if "reserved_usd" in row]
-    u = tally(d / "meter", 1, MODEL, seen)
+    u = tally(d / "meter", 1, model, seen)
     pending = [row for row in issued if pending_request(row)]
     for row in pending:
         key = ("local", row["id"])
@@ -128,14 +127,14 @@ def inspect(d, case, arm, seen):
     expected_issues = ["missing request identity"] if pending else []
     if (
         u["issues"] != expected_issues
-        or u["versions"] != [MODEL]
-        or not 1 <= len(issued) <= LIMITS[0]
+        or u["versions"] != [model]
+        or not 1 <= len(issued) <= limits[0]
     ):
         raise ValueError("meter issue")
     if [r["index"] for r in issued] != list(range(1, len(issued) + 1)):
         raise ValueError("unexpected requests")
     if any(
-        row["usage"]["output_tokens"] > LIMITS[1]
+        row["usage"]["output_tokens"] > limits[1]
         or row["http_status"] != 200
         or row.get("disconnected")
         or row.get("rejected")
@@ -315,7 +314,14 @@ def audit(base, registration, seen):
         requests = []
         folder = base / "live" / case
         for label in labels:
-            trial, issued = inspect(folder / label, case, label.split("-")[1], seen)
+            trial, issued = inspect(
+                folder / label,
+                case,
+                label.split("-")[1],
+                seen,
+                model=plan["model"],
+                limits=plan["limits"],
+            )
             requests.extend(issued)
             rows.append(trial)
         reconcile(read_lines(folder / "ledger.jsonl"), requests, plan["cap_per_case"])
