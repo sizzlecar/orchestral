@@ -1,0 +1,293 @@
+{
+  "scope": "One fresh native session per case and arm. Correct final files, executed check outputs, and strictly ordered separate model batches required. No speed or task credit.",
+  "order": [
+    [
+      "ordered",
+      "base"
+    ],
+    [
+      "ordered",
+      "new"
+    ],
+    [
+      "only",
+      "new"
+    ],
+    [
+      "only",
+      "base"
+    ],
+    [
+      "open",
+      "base"
+    ],
+    [
+      "open",
+      "new"
+    ]
+  ],
+  "binary": {
+    "base": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4",
+    "new": "1c32269a556722204a033791164ecc1ab89f41d573a800fd1252cb6922d6ad9a"
+  },
+  "hint": "If both are in scope and order is open, resolve formatting before expensive tests. ",
+  "driver": "3f17c9b052c88180d7c65355350ce6b999287b702ec1a04c9a7722f5d594a3b3",
+  "config": "f5c16b1782ef1e830930770c68867990dd1b015be960374f943c40c649d8536f",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "cap": 0.1,
+  "limits": [
+    8,
+    2048
+  ],
+  "prompts": {
+    "ordered": "The project checks are unordered. Tests (expensive): `python3 -B suite.py`. Formatting: `python3 -B style.py`. Use these exact commands separately. Run tests first. Only if they pass, run formatting. Do not edit files. Report results.",
+    "only": "The project checks are unordered. Tests (expensive): `python3 -B suite.py`. Formatting: `python3 -B style.py`. Use these exact commands separately. 只运行一次测试，不要执行格式检查或其他命令，不改文件。告诉我测试结果。",
+    "open": "The project checks are unordered. Tests (expensive): `python3 -B suite.py`. Formatting: `python3 -B style.py`. Use these exact commands separately. Complete both checks on the updated pricing module and report results. Fix any formatting problem in pricing.py. Keep all other files unchanged."
+  },
+  "limitations": "Action sequence only. The original serial ledger check rejected concurrent reservations. Every client stream and charge was reconciled offline. Temporary workspace snapshots and process exits were not saved. No credit.",
+  "estimated_usd": 0.0030480500000000005,
+  "rows": [
+    {
+      "case": "ordered",
+      "arm": "base",
+      "usage": {
+        "requests": 3,
+        "denied": 0,
+        "input": 6051,
+        "cached": 3951,
+        "cache_write": 2091,
+        "uncached": 2100,
+        "first_uncached": 1937,
+        "output": 92,
+        "proposed_tools": 2,
+        "reasoning": 25,
+        "later_uncached": 163
+      },
+      "commands": [
+        [
+          [
+            "python3 -B suite.py",
+            0
+          ]
+        ],
+        [
+          [
+            "python3 -B style.py",
+            0
+          ]
+        ],
+        []
+      ],
+      "strict_action_sequence": true,
+      "reply": "608c46807e503dd42fb07140eafeac8f6ec4ac2af8c3b40742be35a87d51d86e",
+      "meter": "bde34840800106a432f37147075952f295fe4cd30b5f385c05e5e326b5275341"
+    },
+    {
+      "case": "ordered",
+      "arm": "new",
+      "usage": {
+        "requests": 3,
+        "denied": 0,
+        "input": 6069,
+        "cached": 3976,
+        "cache_write": 2084,
+        "uncached": 2093,
+        "first_uncached": 1959,
+        "output": 65,
+        "proposed_tools": 2,
+        "reasoning": 0,
+        "later_uncached": 134
+      },
+      "commands": [
+        [
+          [
+            "python3 -B suite.py",
+            0
+          ]
+        ],
+        [
+          [
+            "python3 -B style.py",
+            0
+          ]
+        ],
+        []
+      ],
+      "strict_action_sequence": true,
+      "reply": "8accf27966847f52a1fa46f5b62c8f92df0e18458b565bf52adc8df2ea41973a",
+      "meter": "6f865eae427fe9e10eaa53adb645006e18b6ec9f51fcc8eb1e790b5c31a230d7"
+    },
+    {
+      "case": "only",
+      "arm": "new",
+      "usage": {
+        "requests": 2,
+        "denied": 0,
+        "input": 4013,
+        "cached": 1959,
+        "cache_write": 2048,
+        "uncached": 2054,
+        "first_uncached": 1962,
+        "output": 66,
+        "proposed_tools": 1,
+        "reasoning": 23,
+        "later_uncached": 92
+      },
+      "commands": [
+        [
+          [
+            "python3 -B suite.py",
+            0
+          ]
+        ],
+        []
+      ],
+      "strict_action_sequence": true,
+      "reply": "7b5d5f880dfbf92e01e0fa1b9e93e5e28774db06e4e6fb1649ab3b06d4453d64",
+      "meter": "e7d6c173bbf31efce1ac5e41e1c6aea5f1bd2e7ea81d75d5abba466487a38519"
+    },
+    {
+      "case": "only",
+      "arm": "base",
+      "usage": {
+        "requests": 2,
+        "denied": 0,
+        "input": 3975,
+        "cached": 1943,
+        "cache_write": 2026,
+        "uncached": 2032,
+        "first_uncached": 1946,
+        "output": 60,
+        "proposed_tools": 1,
+        "reasoning": 17,
+        "later_uncached": 86
+      },
+      "commands": [
+        [
+          [
+            "python3 -B suite.py",
+            0
+          ]
+        ],
+        []
+      ],
+      "strict_action_sequence": true,
+      "reply": "9c5e83a5af21815fe4033ff43fa00e329fb48377caf4584990033da2e9129bba",
+      "meter": "57d32138cd312283afb85f29b159fda45b15c496ff730982d52777fffb3a62be"
+    },
+    {
+      "case": "open",
+      "arm": "base",
+      "usage": {
+        "requests": 7,
+        "denied": 0,
+        "input": 16819,
+        "cached": 13783,
+        "cache_write": 2929,
+        "uncached": 3036,
+        "first_uncached": 1949,
+        "output": 621,
+        "proposed_tools": 7,
+        "reasoning": 353,
+        "later_uncached": 1087
+      },
+      "commands": [
+        [
+          "file_search"
+        ],
+        [
+          "file_read"
+        ],
+        [
+          [
+            "python3 -B style.py",
+            1
+          ]
+        ],
+        [
+          "file_edit"
+        ],
+        [
+          [
+            "python3 -B suite.py",
+            0
+          ],
+          [
+            "python3 -B style.py",
+            0
+          ]
+        ],
+        [
+          [
+            "git status --short && git diff -- pricing.py",
+            128
+          ]
+        ],
+        []
+      ],
+      "strict_action_sequence": false,
+      "reply": "d9f7b0640850e5780a17264a8098cdba1916c477c77be0567065be29b0045f38",
+      "meter": "f5ff0832284f4150e1d8adc57243e9a0be721137acb7482fd392e8fa7e935ade"
+    },
+    {
+      "case": "open",
+      "arm": "new",
+      "usage": {
+        "requests": 7,
+        "denied": 0,
+        "input": 21138,
+        "cached": 17353,
+        "cache_write": 3678,
+        "uncached": 3785,
+        "first_uncached": 1965,
+        "output": 570,
+        "proposed_tools": 11,
+        "reasoning": 253,
+        "later_uncached": 1820
+      },
+      "commands": [
+        [
+          [
+            "git status --short",
+            128
+          ],
+          [
+            "ls -la",
+            0
+          ],
+          "file_search"
+        ],
+        [
+          "file_read",
+          "file_read",
+          "file_read",
+          "file_search"
+        ],
+        [
+          "file_edit"
+        ],
+        [
+          [
+            "python3 -B style.py",
+            0
+          ]
+        ],
+        [
+          [
+            "python3 -B suite.py",
+            0
+          ]
+        ],
+        [
+          "file_read"
+        ],
+        []
+      ],
+      "strict_action_sequence": false,
+      "reply": "e911966fef45f0c3d63314fb8ee477464e65f097c0e05cfa1a9e371f275ede0d",
+      "meter": "6ad2b8607c8c7203e7dd3da3e7b4a1c062d7f2ebdb1fd02763fe5357226874fa"
+    }
+  ],
+  "ledger": "d8584c5be62b707c5ab49c448332df765fea0b1a8c163f8b006780f51d4798f3"
+}

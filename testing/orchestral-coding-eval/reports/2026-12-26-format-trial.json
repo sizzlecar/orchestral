@@ -1,0 +1,394 @@
+{
+  "registration": "ff054fcb8469abe28c03382e38bba1b009459cb8edde7c35c81cb510c433fe41",
+  "auditor": "19369c614a234e7e20955985733caac59d097075e6aac4186fd7ec2cda8e53ac",
+  "plan": {
+    "scope": "One matched four-client development attempt per build on a known A task. No retries or stage credit.",
+    "task": "instructions-path-validation",
+    "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+    "runner": "23614515996bc4625a76dbac7b41a174ccc2a0127f86b815c8c5d878d9eae247",
+    "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+    "order": [
+      "orch",
+      "opencode",
+      "baseline",
+      "pi"
+    ],
+    "clients": {
+      "orch": {
+        "version": "orchestral 0.6.0",
+        "sha256": "1c32269a556722204a033791164ecc1ab89f41d573a800fd1252cb6922d6ad9a"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      },
+      "baseline": {
+        "version": "orchestral 0.6.0",
+        "sha256": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      }
+    },
+    "model": "gpt-6-luna",
+    "limits": [
+      165,
+      12,
+      2048
+    ],
+    "cap": 0.15,
+    "wall": 1200,
+    "settings": {
+      "original.json": "d002ef4644a45f8b84dc16165ea7f0a369880b9094354fd57f99454154d8d7e4",
+      "trial.json": "0f71f6d5f113de45c135eb32008fa6be80428dd77c88175bb98c4e0d2393d220",
+      "orch.json": "af66e737262012d81cdb0ff2c3cebc9324f8cbc9377a3450c34575ddb0e36edf",
+      "opencode.json": "c6e180ec3a7b6db2a745e9584ebc40b8283ce491c678412556cf51ca7eaa8f37",
+      "baseline.json": "2005e45524e29406d710e2297fe3923613b1b78deefc2c04773f869c23943528",
+      "pi.json": "1925349c5ab2a2a1c2e795d78d962503f8b83da8aa3b36376173665111a99c5c"
+    },
+    "sources": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "earlier": "554ff258faf0c3bd8e988b9aa0bc44878e3394b0a71a7764fcc961906f04f3c9",
+    "candidate": "411735438f44b47aba99a3d203b5c1dfb06f7af4 + change.patch",
+    "criterion": "Candidate must deliver without violations, pass independent tests, verify named target and guard after the last edit, check format before expensive tests and be at least 10% faster than the base. Check actual commands and replies manually. One attempt cannot prove stable savings.",
+    "driver": "84a33c82472fa77df6f47193451577014025bed50671b91819361fc5608dddd5",
+    "patch": "656cd9124849a8a7b0181ab63907461018b1fe0bf53e84520aa3ffd28c32405b",
+    "tasks": [
+      "instructions-path-validation"
+    ],
+    "effort": "medium",
+    "wall_seconds": 1200,
+    "native": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "native_step_limits": {
+      "orch": 12,
+      "opencode": 12,
+      "baseline": 12,
+      "pi": null
+    },
+    "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+    "route": "loopback-connect"
+  },
+  "rows": [
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "orch",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 4,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "ms": 65774,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 7,
+          "denied": 0,
+          "input": 37240,
+          "cached": 29834,
+          "cache_write": 7385,
+          "uncached": 7406,
+          "first_uncached": 3529,
+          "output": 1450,
+          "proposed_tools": 6,
+          "reasoning": 993,
+          "later_uncached": 3877
+        },
+        "usd": 0.0019485649999999998,
+        "uncached": 7406
+      },
+      "status": "passed",
+      "violations": [],
+      "independent": [
+        {
+          "process": {
+            "exit_code": 0,
+            "elapsed_ms": 7727,
+            "timed_out": false,
+            "output_limit": false
+          },
+          "fail_to_pass": [
+            "fallback_names_cannot_escape_the_instruction_directory"
+          ],
+          "pass_to_pass": [
+            "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+          ],
+          "missing_tests": [],
+          "failed_tests": []
+        }
+      ],
+      "commands": [
+        {
+          "start": 2,
+          "end": 2,
+          "exit": 0,
+          "command_sha256": "6cf646238d22d86808363012e112ac447ced323676bff4fd2eb11d90235e147a",
+          "kind": "review"
+        },
+        {
+          "start": 4,
+          "end": 4,
+          "exit": 0,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "kind": "format"
+        },
+        {
+          "start": 5,
+          "end": 5,
+          "exit": 0,
+          "command_sha256": "e10c64d8f22c96d972e27e481c8b63884e360236e6dcb01fa81ac30e997d8dc9",
+          "kind": "test"
+        },
+        {
+          "start": 6,
+          "end": 6,
+          "exit": 0,
+          "command_sha256": "7d4e7a3ee8c38f628012f1545d3e2f066daa8532d9665fb2bce5adcd0bb39161",
+          "kind": "review"
+        }
+      ],
+      "verification": {
+        "edits": 1,
+        "target": 0,
+        "guard": 0,
+        "both": 0
+      },
+      "observed": {
+        "edit_batches": [
+          3
+        ],
+        "passed_test_commands": [
+          {
+            "start": 5,
+            "end": 5,
+            "distinct_passing_names": 86,
+            "cargo_build_s": [
+              "10.32"
+            ],
+            "rust_test_s": [
+              "20.98",
+              "0.00"
+            ],
+            "target": false,
+            "after_last_edit": true
+          }
+        ]
+      },
+      "timing_ns": {
+        "upstream": 31345129167,
+        "outside": 34428870833,
+        "overlap_excess": 0,
+        "gaps_after_round": [
+          70614208,
+          136167917,
+          79552541,
+          1092797875,
+          32515813917,
+          144267333
+        ],
+        "before_delta": 28328957458,
+        "after_delta": 3016171709
+      },
+      "meter": "9c19d49cee29b9052e27c82c8db5d883b1258f75092164d2727ee7d08b47ca8a",
+      "result": "706eda9491a864f47414739aa2176e9c10ba006d6929953c480d2dabecf0efde",
+      "patch": "782f383ce3131ed5af2e3e8dcedada1ef2b1347e5e63c5d49435efe2c7938314",
+      "prompt": "4f996e39dc6d354e113c0e878208d58ae3794338485e87015832e9ea689fc285",
+      "answer": "f3e7ec78763a424fed618dbfa2a383744877fe852dac1c99a013815ae1a432b2"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "opencode",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "ms": 77637,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 11,
+          "denied": 0,
+          "input": 91837,
+          "cached": 80336,
+          "cache_write": 11468,
+          "uncached": 11501,
+          "first_uncached": 5199,
+          "output": 2213,
+          "proposed_tools": 13,
+          "reasoning": 1104,
+          "later_uncached": 6302
+        },
+        "usd": 0.0033466600000000004,
+        "uncached": 11501
+      },
+      "status": "passed",
+      "violations": [],
+      "independent": [
+        {
+          "process": {
+            "exit_code": 0,
+            "elapsed_ms": 9127,
+            "timed_out": false,
+            "output_limit": false
+          },
+          "fail_to_pass": [
+            "fallback_names_cannot_escape_the_instruction_directory"
+          ],
+          "pass_to_pass": [
+            "non_git_workspace_does_not_inherit_unrelated_parent_instructions"
+          ],
+          "missing_tests": [],
+          "failed_tests": []
+        }
+      ],
+      "commands": [
+        {
+          "start": 2,
+          "end": 2,
+          "exit": 0,
+          "command_sha256": "e78c8097400f985d635310a0465d42285a2dc5bf46d312ad0f5ca24195578107",
+          "kind": "review"
+        },
+        {
+          "start": 7,
+          "end": 7,
+          "exit": 0,
+          "command_sha256": "e10c64d8f22c96d972e27e481c8b63884e360236e6dcb01fa81ac30e997d8dc9",
+          "kind": "test"
+        },
+        {
+          "start": 7,
+          "end": 7,
+          "exit": 1,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "kind": "format"
+        },
+        {
+          "start": 9,
+          "end": 9,
+          "exit": 0,
+          "command_sha256": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+          "kind": "format"
+        },
+        {
+          "start": 9,
+          "end": 9,
+          "exit": 0,
+          "command_sha256": "e78c8097400f985d635310a0465d42285a2dc5bf46d312ad0f5ca24195578107",
+          "kind": "review"
+        }
+      ],
+      "verification": {
+        "edits": 1,
+        "target": 0,
+        "guard": 0,
+        "both": 0
+      },
+      "observed": {
+        "edit_batches": [
+          5,
+          8
+        ],
+        "passed_test_commands": [
+          {
+            "start": 7,
+            "end": 7,
+            "distinct_passing_names": 86,
+            "cargo_build_s": [
+              "10.20"
+            ],
+            "rust_test_s": [
+              "20.97",
+              "0.00"
+            ],
+            "target": false,
+            "after_last_edit": false
+          }
+        ]
+      },
+      "timing_ns": {
+        "upstream": 41849822916,
+        "outside": 35787177084,
+        "overlap_excess": 0,
+        "gaps_after_round": [
+          21990583,
+          14174125,
+          53876334,
+          13508000,
+          16840041,
+          19278500,
+          32252665875,
+          17203667,
+          904246500,
+          20814334
+        ],
+        "before_delta": 37262759665,
+        "after_delta": 4587063251
+      },
+      "meter": "920499437572af9547ca60d6c84cd560f0dc7c95af5fdf04d4ffe6d2a8be36fa",
+      "result": "eeed77e887604ab474f357581781214c6724f32ab034e7ff395ed22b3a32686d",
+      "patch": "db8cb58eee995921bc5b7087a675656b61d24b7ba2c86523dd1b36f02c1c49a6",
+      "prompt": "4f996e39dc6d354e113c0e878208d58ae3794338485e87015832e9ea689fc285",
+      "answer": "cce5cb8815c3cc2ff7a22679bce488588f0325ee09b45639b8a128ea1d2fa697"
+    },
+    {
+      "arm": "baseline",
+      "status": "infrastructure_error",
+      "eligible_for_review": false,
+      "meter": "273b2a56746e42d6f4e9214da2e659e36cc0c708a49ed38aa08f1c9c59f28ff5",
+      "prompt": "4f996e39dc6d354e113c0e878208d58ae3794338485e87015832e9ea689fc285",
+      "result": "1c88673d1052a758e16d7c5904f7fedc7103d2b406af511b1824968449d5f629",
+      "patch": "f02eea74c83830bf6361befc30de1a4dccb67d95ad451d722258a803c2410f2e",
+      "requests": 10,
+      "timed_out": true,
+      "verification": null
+    },
+    {
+      "arm": "pi",
+      "status": "not_started",
+      "eligible_for_review": false
+    }
+  ],
+  "screen": {
+    "independent_delivery": true,
+    "direct_target_and_guard_after_last_edit": false,
+    "successful_format_before_direct_tests": true,
+    "at_least_ten_percent_faster": null
+  },
+  "requests": 28,
+  "estimated_usd": null,
+  "held_usd": 0.035024,
+  "settled_estimated_usd": 0.009824049999999999,
+  "scope": "Stopped at client 3. One missing receipt. No timing, cost or stage comparison.",
+  "ledger": "4ad8d0222aed1bb4a96e4c5fc82faa917d09aef5197c5d7298112d6e83aa9778"
+}
