@@ -473,7 +473,7 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
         tool_id: ToolId::new("orchestral/file_read/v3"),
         model_schema: ModelToolSchema {
             name: "file_read".to_owned(),
-            description: "Read known UTF-8 files directly. Check truncation. Continue at next_offset until eof if needed."
+            description: "Read UTF-8 workspace files directly by line. Check truncation and eof."
                 .to_owned(),
             input_schema: json!({
                 "type": "object",
@@ -490,7 +490,7 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
                     "offset": {
                         "type": "integer",
                         "minimum": 1,
-                        "description": "First line (1-based, default 1)."
+                        "description": "First line (1-based, default 1). To continue, pass next_offset unchanged."
                     },
                     "limit": {
                         "type": "integer",

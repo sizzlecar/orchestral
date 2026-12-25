@@ -304,6 +304,16 @@ async fn file_read_pages_lines_and_reports_long_line_truncation_without_looping(
         bounds: policy.clone(),
     });
     descriptor.validate().unwrap();
+    // Link the paging input to the returned cursor at the point of use.
+    let offset = &descriptor.model_schema.input_schema["properties"]["offset"];
+    assert!(offset["description"]
+        .as_str()
+        .unwrap()
+        .contains("next_offset"));
+    assert_eq!(
+        offset["type"],
+        descriptor.output_schema["properties"]["next_offset"]["type"]
+    );
     for forbidden in ["approval", "sandbox", "readable_roots", "max_bytes"] {
         assert!(descriptor.model_schema.input_schema["properties"]
             .get(forbidden)
