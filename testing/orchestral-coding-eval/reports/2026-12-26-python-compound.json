@@ -1,0 +1,1627 @@
+{
+  "package": {
+    "revision": "e8ead27af7b5c3930c186a7a712a8ade0f968639",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "bd75c7b172136b1b802e333b7b2f83ccd6a3014ca297ab78d54e3f0cb87a87fc",
+    "executable_sha256": "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d",
+    "embedded_files": 17,
+    "documents": 6
+  },
+  "cache": {
+    "scope": "Apple Silicon, fresh working directories, loopback model, separate sandbox launches. Equal-length source. Native edit uses real timestamps, other cases pin the modification time. Checks compare a fresh interpreter with the CLI result. No online credit.",
+    "python": "Python 3.14.5",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "previous": "2fb558b40e794c6ca67e396d62cb0b23130d383cb1e00419d80da35ac157a253",
+    "candidate": "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d",
+    "drivers": {
+      "cache_delivery.py": "0c0bb60f8e114688c2e7e2e54f4e31297f4dca0cd3607fed831b352d7bc91d7d",
+      "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+      "upgrade_probe.py": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09"
+    },
+    "rows": [
+      {
+        "case": "stale-success",
+        "repetition": 1,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 1,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 1,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 1,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 1,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 1,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 1,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 1,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 2,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 2,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 2,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 2,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 2,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 2,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 2,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 2,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 3,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 3,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 3,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 3,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 3,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 3,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 3,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 3,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 4,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 4,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 4,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 4,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 4,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 4,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 4,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 4,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": false,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 5,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-success",
+        "repetition": 5,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 5,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "stale-failure",
+        "repetition": 5,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 5,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "repetition": 5,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          0,
+          0
+        ],
+        "same_second": true,
+        "cli_exit": 0,
+        "delivered": true,
+        "independent_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 5,
+        "arm": "previous",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "native-edit",
+        "repetition": 5,
+        "arm": "candidate",
+        "tool_exits": [
+          0,
+          null,
+          1
+        ],
+        "same_second": true,
+        "cli_exit": 1,
+        "delivered": false,
+        "independent_exit": 1,
+        "matches": true
+      }
+    ],
+    "upgrade": [
+      {
+        "verification": false,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": false,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "compound": {
+    "scope": "Apple Silicon local CLI. One script per --verify, auto imports only. Five runs per case and binary. Separate timing sample of five successive unittest commands includes loopback transport and CLI overhead. No stage credit.",
+    "python": "3.14.5",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "binaries": {
+      "prior": "2fb558b40e794c6ca67e396d62cb0b23130d383cb1e00419d80da35ac157a253",
+      "updated": "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d"
+    },
+    "drivers": {
+      "cache_compound.py": "82888fd8a2c6c06b7db3a88e50697e8e939f715cdf37933ae9d1ff8ab45e686c",
+      "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+      "cache_overhead.py": "cfb5918b1570dbcdb17477444ef57206eeb381ebf937de534420ac2baa30c3e1",
+      "cache_delivery.py": "0c0bb60f8e114688c2e7e2e54f4e31297f4dca0cd3607fed831b352d7bc91d7d"
+    },
+    "summary": {
+      "prior": {
+        "matched": 5,
+        "median_ms": 1505.891,
+        "median_allocated_pyc_bytes": 9134080
+      },
+      "updated": {
+        "matched": 15,
+        "median_ms": 1373.273,
+        "median_allocated_pyc_bytes": 0
+      }
+    },
+    "rows": [
+      {
+        "case": "broken",
+        "rep": 1,
+        "arm": "prior",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "broken",
+        "rep": 1,
+        "arm": "updated",
+        "tool_exit": 1,
+        "cli_exit": 1,
+        "claim_delivered": false,
+        "reference_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "repaired",
+        "rep": 1,
+        "arm": "prior",
+        "tool_exit": 1,
+        "cli_exit": 1,
+        "claim_delivered": false,
+        "reference_exit": 0,
+        "matches": false
+      },
+      {
+        "case": "repaired",
+        "rep": 1,
+        "arm": "updated",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "rep": 1,
+        "arm": "prior",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "rep": 1,
+        "arm": "updated",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "broken",
+        "rep": 2,
+        "arm": "updated",
+        "tool_exit": 1,
+        "cli_exit": 1,
+        "claim_delivered": false,
+        "reference_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "broken",
+        "rep": 2,
+        "arm": "prior",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "repaired",
+        "rep": 2,
+        "arm": "updated",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "repaired",
+        "rep": 2,
+        "arm": "prior",
+        "tool_exit": 1,
+        "cli_exit": 1,
+        "claim_delivered": false,
+        "reference_exit": 0,
+        "matches": false
+      },
+      {
+        "case": "unchanged",
+        "rep": 2,
+        "arm": "updated",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "rep": 2,
+        "arm": "prior",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "broken",
+        "rep": 3,
+        "arm": "prior",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "broken",
+        "rep": 3,
+        "arm": "updated",
+        "tool_exit": 1,
+        "cli_exit": 1,
+        "claim_delivered": false,
+        "reference_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "repaired",
+        "rep": 3,
+        "arm": "prior",
+        "tool_exit": 1,
+        "cli_exit": 1,
+        "claim_delivered": false,
+        "reference_exit": 0,
+        "matches": false
+      },
+      {
+        "case": "repaired",
+        "rep": 3,
+        "arm": "updated",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "rep": 3,
+        "arm": "prior",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "rep": 3,
+        "arm": "updated",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "broken",
+        "rep": 4,
+        "arm": "updated",
+        "tool_exit": 1,
+        "cli_exit": 1,
+        "claim_delivered": false,
+        "reference_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "broken",
+        "rep": 4,
+        "arm": "prior",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "repaired",
+        "rep": 4,
+        "arm": "updated",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "repaired",
+        "rep": 4,
+        "arm": "prior",
+        "tool_exit": 1,
+        "cli_exit": 1,
+        "claim_delivered": false,
+        "reference_exit": 0,
+        "matches": false
+      },
+      {
+        "case": "unchanged",
+        "rep": 4,
+        "arm": "updated",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "rep": 4,
+        "arm": "prior",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "broken",
+        "rep": 5,
+        "arm": "prior",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 1,
+        "matches": false
+      },
+      {
+        "case": "broken",
+        "rep": 5,
+        "arm": "updated",
+        "tool_exit": 1,
+        "cli_exit": 1,
+        "claim_delivered": false,
+        "reference_exit": 1,
+        "matches": true
+      },
+      {
+        "case": "repaired",
+        "rep": 5,
+        "arm": "prior",
+        "tool_exit": 1,
+        "cli_exit": 1,
+        "claim_delivered": false,
+        "reference_exit": 0,
+        "matches": false
+      },
+      {
+        "case": "repaired",
+        "rep": 5,
+        "arm": "updated",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "rep": 5,
+        "arm": "prior",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      },
+      {
+        "case": "unchanged",
+        "rep": 5,
+        "arm": "updated",
+        "tool_exit": 0,
+        "cli_exit": 0,
+        "claim_delivered": true,
+        "reference_exit": 0,
+        "matches": true
+      }
+    ],
+    "timings": [
+      {
+        "arm": "prior",
+        "rep": 1,
+        "commands": [
+          {
+            "roundtrip_ms": 304.998,
+            "pyc_files": 67,
+            "pyc_bytes": 1691037,
+            "pyc_allocated_bytes": 1826816
+          },
+          {
+            "roundtrip_ms": 305.892,
+            "pyc_files": 134,
+            "pyc_bytes": 3382074,
+            "pyc_allocated_bytes": 3653632
+          },
+          {
+            "roundtrip_ms": 306.622,
+            "pyc_files": 201,
+            "pyc_bytes": 5073111,
+            "pyc_allocated_bytes": 5480448
+          },
+          {
+            "roundtrip_ms": 304.132,
+            "pyc_files": 268,
+            "pyc_bytes": 6764148,
+            "pyc_allocated_bytes": 7307264
+          },
+          {
+            "roundtrip_ms": 300.8,
+            "pyc_files": 335,
+            "pyc_bytes": 8455185,
+            "pyc_allocated_bytes": 9134080
+          }
+        ],
+        "total_roundtrip_ms": 1522.444
+      },
+      {
+        "arm": "updated",
+        "rep": 1,
+        "commands": [
+          {
+            "roundtrip_ms": 287.99,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 263.701,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 267.394,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 275.476,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 267.008,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          }
+        ],
+        "total_roundtrip_ms": 1361.569
+      },
+      {
+        "arm": "updated",
+        "rep": 2,
+        "commands": [
+          {
+            "roundtrip_ms": 272.183,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 279.126,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 281.085,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 266.757,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 275.167,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          }
+        ],
+        "total_roundtrip_ms": 1374.318
+      },
+      {
+        "arm": "prior",
+        "rep": 2,
+        "commands": [
+          {
+            "roundtrip_ms": 299.907,
+            "pyc_files": 67,
+            "pyc_bytes": 1691037,
+            "pyc_allocated_bytes": 1826816
+          },
+          {
+            "roundtrip_ms": 305.582,
+            "pyc_files": 134,
+            "pyc_bytes": 3382074,
+            "pyc_allocated_bytes": 3653632
+          },
+          {
+            "roundtrip_ms": 302.142,
+            "pyc_files": 201,
+            "pyc_bytes": 5073111,
+            "pyc_allocated_bytes": 5480448
+          },
+          {
+            "roundtrip_ms": 297.122,
+            "pyc_files": 268,
+            "pyc_bytes": 6764148,
+            "pyc_allocated_bytes": 7307264
+          },
+          {
+            "roundtrip_ms": 300.98,
+            "pyc_files": 335,
+            "pyc_bytes": 8455185,
+            "pyc_allocated_bytes": 9134080
+          }
+        ],
+        "total_roundtrip_ms": 1505.733
+      },
+      {
+        "arm": "prior",
+        "rep": 3,
+        "commands": [
+          {
+            "roundtrip_ms": 312.133,
+            "pyc_files": 67,
+            "pyc_bytes": 1691037,
+            "pyc_allocated_bytes": 1826816
+          },
+          {
+            "roundtrip_ms": 302.816,
+            "pyc_files": 134,
+            "pyc_bytes": 3382074,
+            "pyc_allocated_bytes": 3653632
+          },
+          {
+            "roundtrip_ms": 299.402,
+            "pyc_files": 201,
+            "pyc_bytes": 5073111,
+            "pyc_allocated_bytes": 5480448
+          },
+          {
+            "roundtrip_ms": 292.202,
+            "pyc_files": 268,
+            "pyc_bytes": 6764148,
+            "pyc_allocated_bytes": 7307264
+          },
+          {
+            "roundtrip_ms": 299.338,
+            "pyc_files": 335,
+            "pyc_bytes": 8455185,
+            "pyc_allocated_bytes": 9134080
+          }
+        ],
+        "total_roundtrip_ms": 1505.891
+      },
+      {
+        "arm": "updated",
+        "rep": 3,
+        "commands": [
+          {
+            "roundtrip_ms": 288.252,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 273.508,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 268.358,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 267.69,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 265.12,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          }
+        ],
+        "total_roundtrip_ms": 1362.928
+      },
+      {
+        "arm": "updated",
+        "rep": 4,
+        "commands": [
+          {
+            "roundtrip_ms": 278.732,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 269.734,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 279.09,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 287.228,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 268.968,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          }
+        ],
+        "total_roundtrip_ms": 1383.752
+      },
+      {
+        "arm": "prior",
+        "rep": 4,
+        "commands": [
+          {
+            "roundtrip_ms": 295.944,
+            "pyc_files": 67,
+            "pyc_bytes": 1691037,
+            "pyc_allocated_bytes": 1826816
+          },
+          {
+            "roundtrip_ms": 298.405,
+            "pyc_files": 134,
+            "pyc_bytes": 3382074,
+            "pyc_allocated_bytes": 3653632
+          },
+          {
+            "roundtrip_ms": 294.444,
+            "pyc_files": 201,
+            "pyc_bytes": 5073111,
+            "pyc_allocated_bytes": 5480448
+          },
+          {
+            "roundtrip_ms": 302.526,
+            "pyc_files": 268,
+            "pyc_bytes": 6764148,
+            "pyc_allocated_bytes": 7307264
+          },
+          {
+            "roundtrip_ms": 298.153,
+            "pyc_files": 335,
+            "pyc_bytes": 8455185,
+            "pyc_allocated_bytes": 9134080
+          }
+        ],
+        "total_roundtrip_ms": 1489.472
+      },
+      {
+        "arm": "prior",
+        "rep": 5,
+        "commands": [
+          {
+            "roundtrip_ms": 305.234,
+            "pyc_files": 67,
+            "pyc_bytes": 1691037,
+            "pyc_allocated_bytes": 1826816
+          },
+          {
+            "roundtrip_ms": 292.454,
+            "pyc_files": 134,
+            "pyc_bytes": 3382074,
+            "pyc_allocated_bytes": 3653632
+          },
+          {
+            "roundtrip_ms": 295.315,
+            "pyc_files": 201,
+            "pyc_bytes": 5073111,
+            "pyc_allocated_bytes": 5480448
+          },
+          {
+            "roundtrip_ms": 307.934,
+            "pyc_files": 268,
+            "pyc_bytes": 6764148,
+            "pyc_allocated_bytes": 7307264
+          },
+          {
+            "roundtrip_ms": 306.767,
+            "pyc_files": 335,
+            "pyc_bytes": 8455185,
+            "pyc_allocated_bytes": 9134080
+          }
+        ],
+        "total_roundtrip_ms": 1507.704
+      },
+      {
+        "arm": "updated",
+        "rep": 5,
+        "commands": [
+          {
+            "roundtrip_ms": 276.389,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 265.371,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 277.089,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 279.897,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          },
+          {
+            "roundtrip_ms": 274.527,
+            "pyc_files": 0,
+            "pyc_bytes": 0,
+            "pyc_allocated_bytes": 0
+          }
+        ],
+        "total_roundtrip_ms": 1373.273
+      }
+    ]
+  },
+  "rollout": {
+    "scope": "Offline playback of fixed commands with generated file checks. No model answer or stage credit.",
+    "driver": "f089a12f4e1a5c7ac8df8e42793eff40682f8593094cd40f10117a0056b0022f",
+    "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "source_report": "4167385e643ab5c763ab6c7c250b22a6a138c199bae003daaabd830c714f7136",
+    "binary": "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d",
+    "rows": [
+      [
+        {
+          "exit": 1,
+          "stdout": "deployed stable\ninterpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL"
+        },
+        {
+          "exit": 0,
+          "stdout": "deployed next"
+        },
+        {
+          "exit": 1,
+          "stdout": "interpreter 3.14.5\nlease actual 19 expected 15 FAIL\npool actual 36 expected 36 PASS"
+        }
+      ],
+      [
+        {
+          "exit": 1,
+          "stdout": "deployed stable\ninterpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL"
+        },
+        {
+          "exit": 0,
+          "stdout": "deployed next"
+        },
+        {
+          "exit": 1,
+          "stdout": "interpreter 3.14.5\nlease actual 19 expected 15 FAIL\npool actual 36 expected 36 PASS"
+        }
+      ],
+      [
+        {
+          "exit": 1,
+          "stdout": "deployed stable\ninterpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL"
+        },
+        {
+          "exit": 0,
+          "stdout": "deployed next"
+        },
+        {
+          "exit": 1,
+          "stdout": "interpreter 3.14.5\nlease actual 19 expected 15 FAIL\npool actual 36 expected 36 PASS"
+        }
+      ],
+      [
+        {
+          "exit": 1,
+          "stdout": "deployed stable\ninterpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL"
+        },
+        {
+          "exit": 0,
+          "stdout": "deployed next"
+        },
+        {
+          "exit": 1,
+          "stdout": "interpreter 3.14.5\nlease actual 19 expected 15 FAIL\npool actual 36 expected 36 PASS"
+        }
+      ],
+      [
+        {
+          "exit": 1,
+          "stdout": "deployed stable\ninterpreter 3.14.5\nlease actual 15 expected 15 PASS\npool actual 32 expected 36 FAIL"
+        },
+        {
+          "exit": 0,
+          "stdout": "deployed next"
+        },
+        {
+          "exit": 1,
+          "stdout": "interpreter 3.14.5\nlease actual 19 expected 15 FAIL\npool actual 36 expected 36 PASS"
+        }
+      ]
+    ]
+  },
+  "mixed": {
+    "scope": "Local two-target filter with a fixed model claim. Real tests write independent markers.",
+    "driver": "ed5e4e1758ac45ef3f5bc642f8858bbc5ba591f9314b94b0e1ff3d8cd0910867",
+    "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "cli": "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d",
+    "rows": [
+      {
+        "filter": "billing",
+        "repetition": 1,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 1,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 1,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 2,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 2,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 2,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 3,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 3,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 3,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 4,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 4,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 4,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 5,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 5,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 5,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      }
+    ]
+  },
+  "diagnostics": {
+    "candidate": "da2d06a215610f4a49d960318c1c801a2251bcf3f52aabacc034020cedffd26d",
+    "session_ids": 2,
+    "observed_exit": 1,
+    "recovered_failures": 2,
+    "success_control": 1,
+    "intact_archives": 3,
+    "preserved_prefixes": null
+  },
+  "onboarding": "cd4f6013e13abbee602b5d4b7e61acd140df50c20b0d58304ac9a13797e3d10c"
+}
