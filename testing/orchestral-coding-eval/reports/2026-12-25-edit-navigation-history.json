@@ -1,0 +1,60 @@
+{
+  "receipt": "5ef3055b53291ea8c784ebc7041bcfcae32833bbfa972347fb3205030274decc",
+  "scope": "Within each turn, after a committed file_edit change. Counts operations, not saved requests. A matching offset alone cannot establish intent. Shell labels only cover the leading command.",
+  "counts": {
+    "sessions": 45,
+    "success": 48,
+    "changed": 48,
+    "with_lines": 0,
+    "command": 129,
+    "starts_cargo": 73,
+    "starts_git": 56,
+    "text_search": 3,
+    "same_path_text_search": 1,
+    "file_read": 1,
+    "same_path_file_read": 1,
+    "same_include_text_search": 1
+  },
+  "visits": [
+    {
+      "session": [
+        "prior",
+        "instruction-budget-contract",
+        3,
+        "orch"
+      ],
+      "turn": 2,
+      "counts": {
+        "success": 1,
+        "changed": 1,
+        "with_lines": 0,
+        "command": 3,
+        "starts_cargo": 2,
+        "starts_git": 1,
+        "text_search": 2,
+        "same_path_text_search": 1
+      }
+    },
+    {
+      "session": [
+        "transfer",
+        "duplicate-root-priority",
+        4,
+        "orch"
+      ],
+      "turn": 1,
+      "counts": {
+        "success": 1,
+        "changed": 1,
+        "with_lines": 0,
+        "file_read": 1,
+        "same_path_file_read": 1,
+        "text_search": 1,
+        "same_include_text_search": 1,
+        "command": 4,
+        "starts_cargo": 3,
+        "starts_git": 1
+      }
+    }
+  ]
+}

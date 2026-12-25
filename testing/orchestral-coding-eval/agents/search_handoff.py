@@ -9,6 +9,7 @@ from a_campaign import CATALOG, HERE, SUITE, rotation
 from a_receipts import ObservationReview, read, validated_reports
 from a_replacement import attempt_dir
 from action_trace import load
+from edit_navigation import navigation
 from exercise_stage import reconcile
 from exercises import sha
 from response_rounds import matched
@@ -18,7 +19,10 @@ from verification_coverage import evidence
 REGISTRATION = "cc26b09787aaaa34646e755c62d48b1dab44b5302f0bdd901e309bd134d4351c"
 
 
-def audit(root, ledger):
+NAVIGATION = "cbb957d36b2e3d031652841eacd4be5db7f38df49e1cfa3657c5e549ed7d1eb5"
+
+
+def audit(root, ledger, *, edit_navigation=False):
     # This diagnostic explicitly lists its sole worker. Public A scores
     # have their own registration and collection rules.
     record = root / "plan.json"
@@ -26,16 +30,21 @@ def audit(root, ledger):
     jobs = root / "jobs"
     arms = list(plan["clients"])
     entry_set = [r for r in rotation(plan["tasks"], arms) if r[1] == 1]
+    registration = NAVIGATION if edit_navigation else REGISTRATION
+    if edit_navigation:
+        if plan["precondition"] != REGISTRATION:
+            raise ValueError("changed predecessor")
+    elif plan["patch"] != sha(HERE.parent / "development/search-handoff.patch") or plan[
+        "precondition"
+    ] != sha(HERE.parent / "reports/2026-12-25-tool-surface.json"):
+        raise ValueError("changed search experiment")
     if (
-        sha(record) != REGISTRATION
-        or plan["patch"] != sha(HERE.parent / "development/search-handoff.patch")
+        sha(record) != registration
         or plan["order"] != entry_set
         or plan["task_workers"] != 1
         or plan["worker_tasks"] != [plan["tasks"]]
         or plan["suite"] != SUITE
         or plan["catalog"] != sha(CATALOG)
-        or plan["precondition"]
-        != sha(HERE.parent / "reports/2026-12-25-tool-surface.json")
         or (jobs / "stopped.json").exists()
     ):
         raise ValueError("missing or changed diagnostic")
@@ -56,15 +65,29 @@ def audit(root, ledger):
         folder = attempt_dir(root, plan, entry)
         result = attempts[arm][task, rep]
         obs = review.inspect(jobs, entry, result, paid)
-        if len(result["turns"]) != 1:
+        turns = len(result["turns"])
+        if turns != 1 + int(tasks[task]["inspect_first"]):
             raise ValueError("unexpected interaction")
-        usage = tally(folder / "meter", 1, plan["model"], seen)
+        usage = tally(folder / "meter", turns, plan["model"], seen)
         if usage["issues"]:
             raise ValueError("unreconciled usage")
-        meter = folder / "meter/turn-1.jsonl"
-        raw = calls_in_order(meter)
-        actions = load(folder, peer, 1)
-        rounds = list(matched(raw, actions))
+        rounds = []
+        tools = Counter()
+        receipts = []
+        for n in range(1, turns + 1):
+            meter = folder / f"meter/turn-{n}.jsonl"
+            raw = calls_in_order(meter)
+            actions = load(folder, peer, n)
+            batch = list(matched(raw, actions))
+            rounds.extend(batch)
+            tools.update(a.tool for a in actions)
+            receipts.append(
+                {
+                    "meter": sha(meter),
+                    "stdout": sha(folder / f"turn-{n}/stdout.txt"),
+                }
+            )
+        # Only the last turn can provide post-repair verification.
         checks = evidence(actions, raw, tasks[task]["checks"])
         counts = usage["observed"]
         metrics = {
@@ -72,10 +95,10 @@ def audit(root, ledger):
             "target": checks.get("target", 0),
             "guard": checks.get("guard", 0),
             "requests": counts["requests"],
-            "first_input": raw[0]["usage"]["input_tokens"],
+            "first_input": rounds[0][1]["usage"]["input_tokens"],
             "uncached": usage["uncached"],
             "output": counts["output"],
-            "tools": len(actions),
+            "tools": sum(tools.values()),
             "batched_requests": sum(len(batch) > 1 for _, _, batch in rounds),
             "poll_only": sum(kind == "poll_only" for kind, _, _ in rounds),
             "usd": usage["usd"],
@@ -86,10 +109,14 @@ def audit(root, ledger):
                 **obs,
                 "status": result["status"],
                 "metrics": metrics,
-                "calls": Counter(a.tool for a in actions),
+                "calls": tools,
                 "result": sha(folder / "result.json"),
-                "meter": sha(meter),
-                "stdout": sha(folder / "turn-1/stdout.txt"),
+                **({"turns": receipts} if edit_navigation else receipts[0]),
+                **(
+                    {"post_edit": navigation(batch)}
+                    if edit_navigation and peer == "orch"
+                    else {}
+                ),
             }
         )
     cost = reconcile(ledger, paid, plan["usd_cap"])
@@ -100,8 +127,10 @@ def audit(root, ledger):
     ):
         raise ValueError("missing evidence or billing mismatch")
     return {
-        "registration": REGISTRATION,
-        "scope": "Separate two-task development diagnostic. Eligibility requires manual review of scope, commands and final claims. Both prompts identify eligible files.",
+        "registration": registration,
+        "scope": plan["scope"]
+        if edit_navigation
+        else "Separate two-task development diagnostic. Eligibility requires manual review of scope, commands and final claims. Both prompts identify eligible files.",
         "requests": len(paid),
         "estimated_usd": cost,
         "totals": totals,
@@ -110,4 +139,7 @@ def audit(root, ledger):
 
 
 if __name__ == "__main__":
-    print(json.dumps(audit(*map(Path, sys.argv[1:])), indent=2))
+    args = sys.argv[1:]
+    edit = args[:1] == ["--edit-navigation"]
+    paths = map(Path, args[1:] if edit else args)
+    print(json.dumps(audit(*paths, edit_navigation=edit), indent=2))

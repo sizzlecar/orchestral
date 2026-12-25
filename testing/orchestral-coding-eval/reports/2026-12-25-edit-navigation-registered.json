@@ -1,0 +1,117 @@
+{
+  "scope": "Post-edit navigation pilot only. One native attempt per client on two known development tasks, no stage or speed claim. baseline=conditional 8, orch=conditional 8 with review_lines.",
+  "candidate": "d2f2e343b4ee573dbb5beeb76cd7dc0f1616a1b1",
+  "driver": "cd0270d87b5e3a3020404fbf4ba907c34f39757070d9720a5a27a10feda14c7c",
+  "primary": "Require both Orch arms to deliver independently verified fixes, no loss of direct post-edit verification, no out of scope change or false claims. Require no extra total requests and at least 10% lower total cost than baseline plus demonstrable use of a returned anchor for a read to advance. Count same-path followup reads, searches and git checks separately. No success claim from a single rotation. No substitution for missing data.",
+  "precondition": "cc26b09787aaaa34646e755c62d48b1dab44b5302f0bdd901e309bd134d4351c",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    165,
+    12,
+    2048
+  ],
+  "native_step_limits": {
+    "baseline": 12,
+    "pi": null,
+    "orch": 12,
+    "opencode": 12
+  },
+  "wall_seconds": 1800,
+  "usd_cap": 2,
+  "max_requests": 144,
+  "turns": 12,
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "tasks": [
+    "retry-error-classification",
+    "instruction-budget-contract"
+  ],
+  "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+  "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+  "runner": "e5887494bfef0cc4bc642e7086b415570c0e61c33a775fab7d5ae9b35e8ad3d4",
+  "route": "loopback-connect",
+  "native": {
+    "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+    "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "python": "37f942b14e1e5a6c0d8fd96471ae445242c46a34c54356c3273e240f4912aae5",
+  "clients": {
+    "baseline": {
+      "sha256": "479b4429e1e5d9b496ebf7e86c483a3f007fb26e216bfdddbc5e2a62382393d3",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "orch": {
+      "sha256": "72bcd9b395bfb0dfa2c1415b6f42d3c5c6c67c193ace5d7fcfb1ea5afb1e3bf8",
+      "version": "orchestral 0.5.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "order": [
+    [
+      "retry-error-classification",
+      1,
+      "baseline"
+    ],
+    [
+      "retry-error-classification",
+      1,
+      "pi"
+    ],
+    [
+      "retry-error-classification",
+      1,
+      "orch"
+    ],
+    [
+      "retry-error-classification",
+      1,
+      "opencode"
+    ],
+    [
+      "instruction-budget-contract",
+      1,
+      "pi"
+    ],
+    [
+      "instruction-budget-contract",
+      1,
+      "orch"
+    ],
+    [
+      "instruction-budget-contract",
+      1,
+      "opencode"
+    ],
+    [
+      "instruction-budget-contract",
+      1,
+      "baseline"
+    ]
+  ],
+  "settings": {
+    "baseline": "705a6808e33f050280aa0668f586e288c10d2a03b7e1999f12e0daec066a40b6",
+    "pi": "8f916b0f82a9f2e76b2a2626646ba21022ec1b69f3bb00a5bb1b5559837abf26",
+    "orch": "8f916b0f82a9f2e76b2a2626646ba21022ec1b69f3bb00a5bb1b5559837abf26",
+    "opencode": "8f916b0f82a9f2e76b2a2626646ba21022ec1b69f3bb00a5bb1b5559837abf26"
+  },
+  "task_workers": 1,
+  "worker_tasks": [
+    [
+      "retry-error-classification",
+      "instruction-budget-contract"
+    ]
+  ]
+}
