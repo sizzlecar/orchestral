@@ -76,16 +76,22 @@ fn default_python_cache(
     host_execution: bool,
 ) {
     const PREFIX: &str = "PYTHONPYCACHEPREFIX";
-    if host_execution
-        || environment
+    const NO_WRITE: &str = "PYTHONDONTWRITEBYTECODE";
+    let configured = |key: &str| {
+        environment
             .keys()
-            .any(|name| name == PREFIX || (cfg!(windows) && name.eq_ignore_ascii_case(PREFIX)))
-    {
+            .any(|name| name == key || (cfg!(windows) && name.eq_ignore_ascii_case(key)))
+    };
+    if host_execution || configured(PREFIX) {
         return;
     }
-    // CPython can accept stale bytecode after an equal-size edit within a
-    // single timestamp second. Give each launch its own lazy cache namespace
-    // under the Run temp directory, including overlapping commands.
+    // A single build script can regenerate a module between two imports in
+    // separate processes. Suppress automatic writes even within that launch.
+    if !configured(NO_WRITE) {
+        environment.insert(NO_WRITE.to_owned(), "1".to_owned());
+    }
+    // Explicit compilation still writes bytecode. Isolate it from later
+    // launches and from existing timestamp caches in the workspace.
     let cache = runtime_temp.join(format!("pycache-{}", uuid::Uuid::new_v4().simple()));
     environment.insert(PREFIX.to_owned(), cache.to_string_lossy().into_owned());
 }
@@ -341,7 +347,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
-            "contract": "orchestral.exec-command-operation-planner/v13",
+            "contract": "orchestral.exec-command-operation-planner/v14",
             "sandboxed_execution_enabled": self.sandboxed_execution_enabled,
             "shell": self.shell,
             "pipeline_exit_status": self.pipeline_exit_status,
@@ -2179,6 +2185,7 @@ mod tests {
         super::default_python_cache(&mut env, temp, true);
         assert!(env.is_empty());
         super::default_python_cache(&mut env, temp, false);
+        assert_eq!(env["PYTHONDONTWRITEBYTECODE"], "1");
         let cache = std::path::Path::new(&env["PYTHONPYCACHEPREFIX"]);
         assert_eq!(cache.parent(), Some(temp));
         assert!(!cache.exists());
@@ -2186,9 +2193,16 @@ mod tests {
         super::default_python_cache(&mut next, temp, false);
         assert_ne!(env["PYTHONPYCACHEPREFIX"], next["PYTHONPYCACHEPREFIX"]);
         for value in ["configured", ""] {
+            env.clear();
             env.insert("PYTHONPYCACHEPREFIX".to_owned(), value.to_owned());
             super::default_python_cache(&mut env, temp, false);
             assert_eq!(env["PYTHONPYCACHEPREFIX"], value);
+            assert_eq!(env.len(), 1);
+            env.clear();
+            env.insert("PYTHONDONTWRITEBYTECODE".to_owned(), value.to_owned());
+            super::default_python_cache(&mut env, temp, false);
+            assert_eq!(env["PYTHONDONTWRITEBYTECODE"], value);
+            assert!(env.contains_key("PYTHONPYCACHEPREFIX"));
         }
     }
 

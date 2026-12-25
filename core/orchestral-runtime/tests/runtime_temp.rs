@@ -347,6 +347,31 @@ async fn python_verification_rereads_equal_size_edits_with_the_same_mtime() {
 
 #[tokio::test]
 #[ignore = "requires a local Python 3.8+ installation"]
+async fn python_build_script_rechecks_generated_code_in_one_command() {
+    let (host, executable) = python_host();
+    let workspace = host.workspace.path();
+    std::fs::write(
+        workspace.join("generate.py"),
+        "import os, sys\nwith open('generated.py', 'w') as f:\n    f.write('value = ' + sys.argv[1])\nos.utime('generated.py', (1700000000, 1700000000))\n",
+    )
+    .unwrap();
+    let token = CancellationToken::new();
+    let check = format!("'{executable}' -S -c 'import generated; print(generated.value); assert generated.value == 7'");
+    let command = format!(
+        "'{executable}' -S generate.py 7 && {check} && '{executable}' -S generate.py 9 && {check}"
+    );
+    let result = output(
+        host.exec_with_wait("script", "retest", &command, token.clone(), 5000)
+            .await,
+    );
+    assert_eq!(result["stdout"], "7\n9\n", "{result}");
+    assert_eq!(result["exit_code"], 1, "{result}");
+    assert!(!workspace.join("__pycache__").exists());
+    token.cancel();
+}
+
+#[tokio::test]
+#[ignore = "requires a local Python 3.8+ installation"]
 async fn real_python_imports_and_explicit_compilation_keep_the_workspace_clean() {
     let (host, executable) = python_host();
     let workspace = host.workspace.path();
@@ -369,11 +394,10 @@ async fn real_python_imports_and_explicit_compilation_keep_the_workspace_clean()
         .unwrap()
         .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
         .collect::<Vec<_>>();
-    for module in ["sample.", "other."] {
-        assert!(names
-            .iter()
-            .any(|n| n.starts_with(module) && n.ends_with(".pyc")));
-    }
+    assert!(!names.iter().any(|n| n.starts_with("sample.")));
+    assert!(names
+        .iter()
+        .any(|n| n.starts_with("other.") && n.ends_with(".pyc")));
     assert!(!workspace.join("__pycache__").exists());
     token.cancel();
     removed(temp).await;
