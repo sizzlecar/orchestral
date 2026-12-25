@@ -561,9 +561,19 @@ fn repeated_checks_keep_the_new_order_and_both_original_outputs() {
         assert_eq!(view["exit_code"], 0);
         let parts = view["stdout_parts"].as_array().unwrap();
         let mut text = parts[0].as_str().unwrap().to_owned();
-        for name in parts[1]["names_in_order"].as_array().unwrap() {
-            text.push_str(&format!("test {} ... ok\n", name.as_str().unwrap()));
+        let names = parts[1]["names_in_order"].as_array().unwrap();
+        assert_eq!(names.len(), 3);
+        assert_eq!(names[1]["prefix"], "parser::");
+        let suffixes = names[1]["suffixes"].as_array().unwrap();
+        assert_eq!(suffixes.len(), 46);
+        text.push_str(&format!("test {} ... ok\n", names[0].as_str().unwrap()));
+        for suffix in suffixes {
+            text.push_str(&format!(
+                "test parser::{} ... ok\n",
+                suffix.as_str().unwrap()
+            ));
         }
+        text.push_str(&format!("test {} ... ok\n", names[2].as_str().unwrap()));
         text.push_str(parts[2].as_str().unwrap());
         assert_eq!(&text, original);
     }

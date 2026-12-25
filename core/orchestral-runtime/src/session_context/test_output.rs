@@ -74,11 +74,66 @@ fn parts(stdout: &str) -> Option<Value> {
         }
         return Some(json!([
             &stdout[..start],
-            {"line_format":"test {name} ... ok\n","names_in_order":names},
+            {"line_format":"test {name} ... ok\n","names_in_order":ordered_names(&names)},
             &stdout[end..]
         ]));
     }
     None
+}
+
+// Keep isolated names verbatim. Only adjacent names with the same exact
+// module can share a prefix, so a parallel test runner's order is retained.
+fn ordered_names(names: &[&str]) -> Vec<Value> {
+    fn module(name: &str) -> Option<&str> {
+        let (path, suffix) = name.rsplit_once("::")?;
+        if path.len() < 6
+            || suffix.is_empty()
+            || suffix.contains(':')
+            || path.split("::").any(|s| s.is_empty() || s.contains(':'))
+        {
+            return None;
+        }
+        Some(&name[..path.len() + 2])
+    }
+
+    let mut ordered = Vec::new();
+    for run in names.chunk_by(|a, b| module(a) == module(b)) {
+        // Leave the first and last name intact where the module changes.
+        // Require 48 bytes of repeated prefixes before adding the group.
+        if let Some(prefix) =
+            module(run[0]).filter(|p| run.len() >= 5 && (run.len() - 3) * p.len() >= 48)
+        {
+            ordered.push(Value::from(run[0]));
+            let suffixes: Vec<_> = run[1..run.len() - 1]
+                .iter()
+                .map(|name| &name[prefix.len()..])
+                .collect();
+            ordered.push(json!({"prefix":prefix, "suffixes":suffixes}));
+            ordered.push(Value::from(run[run.len() - 1]));
+        } else {
+            ordered.extend(run.iter().map(|name| Value::from(*name)));
+        }
+    }
+    ordered
+}
+
+#[cfg(test)]
+pub(super) fn restore(parts: &[Value]) -> String {
+    let mut body = parts[0].as_str().unwrap().to_owned();
+    let format = parts[1]["line_format"].as_str().unwrap();
+    for entry in parts[1]["names_in_order"].as_array().unwrap() {
+        if let Some(name) = entry.as_str() {
+            body.push_str(&format.replace("{name}", name));
+        } else {
+            let prefix = entry["prefix"].as_str().unwrap();
+            for suffix in entry["suffixes"].as_array().unwrap() {
+                let name = format!("{prefix}{}", suffix.as_str().unwrap());
+                body.push_str(&format.replace("{name}", &name));
+            }
+        }
+    }
+    body.push_str(parts[2].as_str().unwrap());
+    body
 }
 
 #[cfg(test)]
@@ -97,18 +152,51 @@ mod tests {
         let stdout = format!("note\r\n{}{}{}", suite(2), suite(32), suite(0))
             .replace("解析_31 ", "解析_30 ");
         let view = parts(&stdout).unwrap();
-        let mut body = view[0].as_str().unwrap().to_owned();
-        for name in view[1]["names_in_order"].as_array().unwrap() {
-            body.push_str(
-                &view[1]["line_format"]
-                    .as_str()
-                    .unwrap()
-                    .replace("{name}", name.as_str().unwrap()),
-            );
-        }
-        body.push_str(view[2].as_str().unwrap());
-        assert_eq!(body, stdout);
+        assert_eq!(restore(view.as_array().unwrap()), stdout);
+        assert_eq!(view[1]["names_in_order"][1]["prefix"], "parser::");
         assert!(view.to_string().len() < stdout.len());
+    }
+
+    #[test]
+    fn only_consecutive_runs_share_a_prefix_and_suffixes_keep_their_order() {
+        let stdout = suite(40)
+            .replace("parser::解析_12 ", "other::step ")
+            .replace("parser::解析_13 ", "parser::edge::inside ")
+            .replace("parser::解析_14 ", "bare ")
+            .replace("parser::解析_15 ", "parser:: ")
+            .replace("parser::解析_17 ", "parser::解析_18 ");
+        let view = parts(&stdout).unwrap();
+        let names = &view[1]["names_in_order"];
+        assert_eq!(names[0], "parser::解析_0");
+        assert_eq!(names[1]["suffixes"].as_array().unwrap().len(), 10);
+        assert_eq!(names[2], "parser::解析_11");
+        assert_eq!(names[3], "other::step");
+        assert_eq!(names[4], "parser::edge::inside");
+        assert_eq!(names[5], "bare");
+        assert_eq!(names[6], "parser::");
+        assert_eq!(names[7], "parser::解析_16");
+        assert_eq!(names[8]["suffixes"][0], "解析_18");
+        assert_eq!(names[8]["suffixes"][1], "解析_18");
+        assert_eq!(names[9], "parser::解析_39");
+        assert_eq!(restore(view.as_array().unwrap()), stdout);
+    }
+
+    #[test]
+    fn sparse_short_or_ambiguous_prefixes_stay_literal() {
+        let input = suite(32).replace("parser::", "x::");
+        let groups = parts(&input).unwrap();
+        let names = &groups[1]["names_in_order"];
+        assert_eq!(restore(groups.as_array().unwrap()), input);
+        assert_eq!(names[0], "x::解析_0");
+        for replacement in ["", "path:", "::", "pkg::::", "a:::", "pkg::a:::"] {
+            let input = suite(32).replace("parser::", replacement);
+            let groups = parts(&input).unwrap();
+            assert!(groups[1]["names_in_order"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(Value::is_string));
+        }
     }
 
     #[test]
