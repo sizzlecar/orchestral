@@ -81,6 +81,7 @@ def main():
     for p in ["settings", "jobs", "candidate", "output"]:
         parser.add_argument(p, type=Path)
     parser.add_argument("--live", type=Path)
+    parser.add_argument("--boundaries", action="store_true")
     args = parser.parse_args()
     cfg = json.loads(args.settings.read_text())
     tools = {k: Path(v) for k, v in cfg["tools"].items()}
@@ -104,11 +105,27 @@ def main():
     }
     audit(*requests.values())
     tasks = questions(examples[1]["stdout"])
+    if args.boundaries:
+        rows = [
+            re.findall(r"^test (.+) \.\.\. ok$", ex["stdout"], re.MULTILINE)
+            for ex in examples
+        ]
+        first, second = rows
+        for label, names, other, index in [
+            ("interior", second, first, 12),
+            ("prior", first, second, 15),
+        ]:
+            assert names[index - 1] != other[other.index(names[index]) - 1]
+            tasks[label] = (
+                f"Which unit test immediately preceded {names[index]} in output order? Return its fully qualified name as the only item.",
+                [names[index - 1]],
+            )
     prompts = {}
     for k, (text, _) in tasks.items():
+        selected = "first" if k == "prior" else "second"
         message = {
             "role": "user",
-            "content": f"Use only the second of the two reports. {text} Reply as a JSON array without markdown.",
+            "content": f"Use only the {selected} of the two reports. {text} Reply as a JSON array without markdown.",
         }
         for arm, r in requests.items():
             prompts[k, arm] = {**r, "input": [r["input"][0], message, *r["input"][2:]]}
@@ -118,8 +135,9 @@ def main():
         for j, k in enumerate(tasks)
         for arm in list(clients)[:: (-1 if (i + j) % 2 else 1)]
     ]
+    count = len(tasks) * 3
     plan = {
-        "scope": "Two fixed reports, one decision. No task or latency credit. Require 12/12 candidate exact with no errors in any category, at least 3% less total input per pair and no increase in aggregate uncached-price estimate ignoring cache hits.",
+        "scope": f"Two fixed reports, one decision. No task or latency credit. Require {count}/{count} candidate exact with no errors in any category, at least 3% less total input per pair and no increase in aggregate uncached-price estimate ignoring cache hits.",
         "order": order,
         "model": probe.MODEL,
         "effort": "medium",
