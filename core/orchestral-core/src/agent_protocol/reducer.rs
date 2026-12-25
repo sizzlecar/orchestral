@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use super::types::{
     AgentAdmission, AgentCommand, AgentCommandEnvelope, AgentContinuityState, AgentDelivery,
@@ -6,20 +7,20 @@ use super::types::{
     AgentEventId, AgentExecutionRef, AgentExecutionSnapshot, AgentJournalRecord,
     AgentProtocolError, AgentProtocolErrorCode, AgentRunPhase, AgentRunState, AgentRunView,
     AgentStartRequest, AgentTerminalState, BindingRequirement, CommandAck, CommandId,
-    CommandRecord, Digest, PartialDelivery, PendingRequestKind, ProviderCommandOutcome,
+    CommandRecord, PartialDelivery, PendingRequestKind, ProviderCommandOutcome,
     ReconciliationProof, RunId,
 };
 
 /// Structural admission result before semantic state reduction.
 #[derive(Debug, Clone)]
 enum GateDecision {
-    Admit(Box<AdmittedAgentEvent>),
+    Admit(AdmittedAgentEvent),
     ExactDuplicate,
 }
 
 /// Event that passed identity, digest, and sequence validation.
 #[derive(Debug, Clone)]
-struct AdmittedAgentEvent(AgentJournalRecord);
+struct AdmittedAgentEvent(Arc<AgentJournalRecord>);
 
 impl AdmittedAgentEvent {
     pub fn record(&self) -> &AgentJournalRecord {
@@ -31,15 +32,6 @@ impl AdmittedAgentEvent {
     }
 }
 
-/// Immutable identity retained by the journal's `(run_id, run_seq)` index.
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct AdmittedEventIdentity {
-    pub event_id: AgentEventId,
-    pub event_digest: Digest,
-    pub draft_digest: Digest,
-    pub authority: AgentEventAuthority,
-}
-
 /// In-memory reference implementation of the journal admission gate.
 ///
 /// A durable implementation must commit this index and its journal record in
@@ -48,19 +40,28 @@ struct AdmittedEventIdentity {
 #[derive(Debug, Clone)]
 struct AgentJournalGate {
     run_id: RunId,
-    by_seq: BTreeMap<u64, AdmittedEventIdentity>,
-    event_ids: BTreeMap<AgentEventId, u64>,
-    records_by_seq: BTreeMap<u64, AgentJournalRecord>,
+    // A controller stages each append on a clone until the journal accepts it.
+    // Only the indexes fork. Admitted records and their keys are immutable.
+    event_ids: BTreeMap<Arc<AgentEventId>, u64>,
+    // Admission is contiguous and starts at one. The record is also the
+    // canonical identity for duplicate and sequence-conflict checks.
+    records_by_seq: Vec<AdmittedAgentEvent>,
 }
 
 impl AgentJournalGate {
     pub fn new(run_id: RunId) -> Self {
         Self {
             run_id,
-            by_seq: BTreeMap::new(),
             event_ids: BTreeMap::new(),
-            records_by_seq: BTreeMap::new(),
+            records_by_seq: Vec::new(),
         }
+    }
+
+    fn record_at(&self, seq: u64) -> Option<&AgentJournalRecord> {
+        let index = usize::try_from(seq.checked_sub(1)?).ok()?;
+        self.records_by_seq
+            .get(index)
+            .map(AdmittedAgentEvent::record)
     }
 
     fn existing_draft(
@@ -84,8 +85,7 @@ impl AgentJournalGate {
             return Ok(None);
         };
         let existing = self
-            .records_by_seq
-            .get(existing_seq)
+            .record_at(*existing_seq)
             .expect("committed event index must reference a record");
         if existing.draft_digest == draft.computed_digest()? && existing.authority == *authority {
             return Ok(Some(existing.clone()));
@@ -96,7 +96,7 @@ impl AgentJournalGate {
         ))
     }
 
-    pub fn check(&self, record: &AgentJournalRecord) -> Result<GateDecision, AgentProtocolError> {
+    fn check(&self, record: AgentJournalRecord) -> Result<GateDecision, AgentProtocolError> {
         record.validate_integrity()?;
         let event = &record.event;
         if event.run_id != self.run_id {
@@ -111,9 +111,9 @@ impl AgentJournalGate {
                 "event_id must be non-empty and run_seq starts at one",
             ));
         }
-        if let Some(existing) = self.by_seq.get(&event.run_seq) {
-            if existing.event_id == event.event_id
-                && existing.event_digest == event.event_digest
+        if let Some(existing) = self.record_at(event.run_seq) {
+            if existing.event.event_id == event.event_id
+                && existing.event.event_digest == event.event_digest
                 && existing.draft_digest == record.draft_digest
                 && existing.authority == record.authority
             {
@@ -134,7 +134,7 @@ impl AgentJournalGate {
             ));
         }
 
-        let expected = self.by_seq.last_key_value().map_or(1, |(seq, _)| seq + 1);
+        let expected = self.records_by_seq.len() as u64 + 1;
         if event.run_seq != expected {
             let code = if event.run_seq > expected {
                 AgentProtocolErrorCode::SequenceGap
@@ -147,23 +147,14 @@ impl AgentJournalGate {
             ));
         }
 
-        Ok(GateDecision::Admit(Box::new(AdmittedAgentEvent(
-            record.clone(),
-        ))))
+        Ok(GateDecision::Admit(AdmittedAgentEvent(Arc::new(record))))
     }
 
     fn commit(&mut self, admitted: &AdmittedAgentEvent) {
         let event = admitted.event();
-        let identity = AdmittedEventIdentity {
-            event_id: event.event_id.clone(),
-            event_digest: event.event_digest.clone(),
-            draft_digest: admitted.record().draft_digest.clone(),
-            authority: admitted.record().authority.clone(),
-        };
-        self.event_ids.insert(event.event_id.clone(), event.run_seq);
-        self.by_seq.insert(event.run_seq, identity);
-        self.records_by_seq
-            .insert(event.run_seq, admitted.record().clone());
+        self.event_ids
+            .insert(Arc::new(event.event_id.clone()), event.run_seq);
+        self.records_by_seq.push(admitted.clone());
     }
 
     fn contains_committed_event(&self, event_id: &AgentEventId) -> bool {
@@ -211,7 +202,9 @@ pub trait ReconciliationProofVerifier: Send + Sync {
 /// Deterministic online projection with an in-memory structural journal gate.
 #[derive(Debug, Clone)]
 pub struct AgentRunReducer {
-    snapshot: AgentExecutionSnapshot,
+    // A staged append needs one mutable projection. Keep the previous head
+    // shared until reduction succeeds or a protocol violation is recorded.
+    snapshot: Arc<AgentExecutionSnapshot>,
     gate: AgentJournalGate,
     selected_contract: SelectedAgentContract,
 }
@@ -239,7 +232,11 @@ impl AgentRunReducer {
         admission.validate_against(&request.run, &compatibility)?;
         Ok(Self {
             gate: AgentJournalGate::new(execution.run_id.clone()),
-            snapshot: AgentExecutionSnapshot::accepted(execution, &request.run, admission),
+            snapshot: Arc::new(AgentExecutionSnapshot::accepted(
+                execution,
+                &request.run,
+                admission,
+            )),
             selected_contract: SelectedAgentContract {
                 pending_request_kinds: descriptor
                     .descriptor
@@ -393,18 +390,18 @@ impl AgentRunReducer {
         &mut self,
         record: AgentJournalRecord,
     ) -> Result<ApplyOutcome, AgentProtocolError> {
-        let admitted = match self.gate.check(&record)? {
+        let admitted = match self.gate.check(record)? {
             GateDecision::ExactDuplicate => return Ok(ApplyOutcome::ExactDuplicate),
             GateDecision::Admit(admitted) => admitted,
         };
 
-        let mut next = self.snapshot.clone();
+        let mut next = self.snapshot.as_ref().clone();
         let reduction = validate_supporting_event_references(&self.gate, admitted.event())
             .and_then(|()| reduce_snapshot(&mut next, admitted.event(), &self.selected_contract));
         match reduction {
             Ok(()) => {
                 self.gate.commit(&admitted);
-                self.snapshot = next;
+                self.snapshot = Arc::new(next);
                 Ok(ApplyOutcome::Applied)
             }
             Err(error) => {
@@ -420,10 +417,11 @@ impl AgentRunReducer {
                     } => last_confirmed_seq,
                 };
                 self.gate.commit(&admitted);
-                self.snapshot.last_run_seq = Some(admitted.event().run_seq);
-                self.snapshot.last_event_id = Some(admitted.event().event_id.clone());
-                self.snapshot.last_event_digest = Some(admitted.event().event_digest.clone());
-                self.snapshot.continuity = AgentContinuityState::Unknown {
+                let snapshot = Arc::make_mut(&mut self.snapshot);
+                snapshot.last_run_seq = Some(admitted.event().run_seq);
+                snapshot.last_event_id = Some(admitted.event().event_id.clone());
+                snapshot.last_event_digest = Some(admitted.event().event_digest.clone());
+                snapshot.continuity = AgentContinuityState::Unknown {
                     last_confirmed_seq,
                     loss_event_digest: admitted.event().event_digest.clone(),
                     reason: format!("protocol violation: {error}"),
@@ -1032,7 +1030,7 @@ mod tests {
     use std::collections::{BTreeMap, BTreeSet};
 
     use super::*;
-    use crate::agent_protocol::types::AgentRunStatus;
+    use crate::agent_protocol::types::{AgentRunStatus, Digest};
     use crate::agent_protocol::wire::{
         AgentCapabilities, AgentCommand, AgentCommandEnvelope, AgentDelivery, AgentDescriptor,
         AgentDescriptorEnvelope, AgentEventDraft, AgentFailure, AgentId, AgentProviderId,
@@ -1757,6 +1755,68 @@ mod tests {
         assert!(matches!(duplicate.outcome, ApplyOutcome::ExactDuplicate));
         assert_eq!(duplicate.event().run_seq, first_seq);
         assert_eq!(reducer.snapshot(), &snapshot);
+    }
+
+    #[test]
+    fn staged_reducers_keep_independent_heads_and_duplicate_checks() {
+        let (run, mut committed) = make_reducer(Vec::new());
+        accept_and_start(&run, &mut committed);
+        let output = |text: &str| AgentEvent::OutputCommitted {
+            output_id: OutputId::new("out"),
+            content: vec![Content::text(text.to_owned())],
+        };
+        let first = draft(&committed, output("not persisted"), None);
+        let second = draft(&committed, output("persisted"), None);
+        let head = committed.snapshot().clone();
+        let mut staged = committed.clone();
+        let rejected = staged.apply_provider_draft(first.clone()).unwrap();
+        assert_eq!(committed.snapshot(), &head);
+
+        // The failed append cannot reserve an event ID or sequence on the original.
+        let accepted = committed.apply_provider_draft(second.clone()).unwrap();
+        assert_eq!(accepted.event().run_seq, rejected.event().run_seq);
+        for (branch, own, other) in [
+            (&mut staged, first, accepted),
+            (&mut committed, second, rejected),
+        ] {
+            let before = branch.snapshot().clone();
+            assert!(matches!(
+                branch.apply_provider_draft(own).unwrap().outcome,
+                ApplyOutcome::ExactDuplicate
+            ));
+            assert_eq!(
+                branch.replay_journal_record(other.record).unwrap_err().code,
+                AgentProtocolErrorCode::SequenceConflict
+            );
+            assert_eq!(branch.snapshot(), &before);
+        }
+    }
+
+    #[test]
+    fn staged_protocol_violation_does_not_invalidate_committed_head() {
+        let (run, mut committed) = make_reducer(Vec::new());
+        accept_and_start(&run, &mut committed);
+        let before = committed.snapshot().clone();
+        let mut staged = committed.clone();
+        let invalid = draft(&staged, AgentEvent::RunStarted, None);
+        let result = staged.apply_provider_draft(invalid).unwrap();
+        assert!(matches!(
+            result.outcome,
+            ApplyOutcome::ProtocolViolation { .. }
+        ));
+        assert_eq!(staged.state().status(), AgentRunStatus::Unknown);
+        assert_eq!(committed.snapshot(), &before);
+
+        let gap = AgentJournalRecord::seal_provider(
+            draft(&committed, AgentEvent::RunStarted, None),
+            u64::MAX,
+        )
+        .unwrap();
+        assert_eq!(
+            committed.replay_journal_record(gap).unwrap_err().code,
+            AgentProtocolErrorCode::SequenceGap,
+        );
+        assert_eq!(committed.snapshot(), &before);
     }
 
     #[test]
