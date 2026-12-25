@@ -194,7 +194,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v11"
+        "orchestral.builtin-exec-model-output/v12"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -248,6 +248,12 @@ fn builtin_model_exec_keeps_streams_exit_and_polling_facts() {
     assert!(summary.starts_with("session_id=17 running."));
     assert!(summary.contains(next));
     assert!(summary.contains("write_stdin") && summary.contains("Dropped 1024 bytes"));
+    // The bytes already in the snapshot cannot be recovered by polling
+    // for more output. Both possible follow-ups must survive a short preview.
+    assert!(summary.find("artifact_read").unwrap() < summary.find("write_stdin").unwrap());
+    assert!(summary.contains("new output"));
+    assert!(!next.contains("artifact_read"));
+    assert!(!exec_summary(&output, 256).unwrap().contains("write_stdin"));
     let mut progress = running.clone();
     progress["output_wait_ms"] = json!(58);
     assert_eq!(exec(&progress)["output_wait_ms"], 58);

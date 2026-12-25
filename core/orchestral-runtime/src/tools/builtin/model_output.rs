@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 11,
+        "exec" => 12,
         "text-search" => 10,
         "file-read" => 5,
         "file-search" | "mutation" | "patch-with-parents" => 2,
@@ -404,7 +404,7 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
     }
     let mut summary = if output["alive"] == true {
         format!(
-            "session_id={} running. {} This artifact is a snapshot.",
+            "session_id={} running. Snapshot: artifact_read. Polls only return new output. {}",
             output["session_id"],
             wait_hint(output)
         )
