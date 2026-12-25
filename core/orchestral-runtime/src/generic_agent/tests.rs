@@ -1699,6 +1699,20 @@ fn diagnosis_prompt_prefers_reproduction_before_production_edits() {
 }
 
 #[test]
+fn default_prompt_limits_coverage_claims_to_checked_behavior() {
+    use super::setup;
+    use orchestral_core::model_protocol::ModelContent;
+
+    let config = GenericAgentConfig::new("test/provider", "test/agent");
+    let system = setup::system_message_for_run(&config, None).unwrap();
+    let [ModelContent::Text { text }] = &system.content[..] else {
+        panic!("expected one system instruction");
+    };
+    assert!(text.contains("Inspect assertions before claiming what tests cover or miss"));
+    assert!(text.contains("report unverified coverage as unknown"));
+}
+
+#[test]
 fn diagnosis_prompt_respects_host_replacement_and_empty_prompt() {
     use super::setup::system_message_for_run;
     use orchestral_core::model_protocol::{ModelMessage, ModelRole};

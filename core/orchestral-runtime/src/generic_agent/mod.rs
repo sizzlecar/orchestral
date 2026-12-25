@@ -257,6 +257,7 @@ impl GenericAgentConfig {
                 "files, file_write for creation or full rewrites. ",
                 "Correct failures within budget. Check final exit status and actual test counts. ",
                 "Zero tests or a running process cannot establish a pass. ",
+                "Inspect assertions before claiming what tests cover or miss. Otherwise report unverified coverage as unknown. ",
                 "Report results, checks and gaps concisely from evidence. Avoid redundant work and raw logs."
             )
             .to_owned(),
