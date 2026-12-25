@@ -1,0 +1,567 @@
+{
+  "scope": "Closed incomplete rotation. No release or price credit.",
+  "registration": "c8beb8132fa26e999473fcefda8d71c6c87e2be68b8f3651ed5bbc5565147373",
+  "ledger": "74ca12dfc2801b74965bd9e7a4dab112aa1257acc7bc1c25d53aa1716650001f",
+  "marker": "3ae774c9d0c4d2fb7a25746b3bba3aae32c152b4e3396c9cc23669796b731b5c",
+  "completed_prefixes": [
+    8,
+    8,
+    8,
+    9
+  ],
+  "interrupted": [
+    "workflow-template-dependency",
+    3,
+    "opencode"
+  ],
+  "settled_requests": 288,
+  "settled_estimated_usd": 0.0880535649999999,
+  "reserved_unsettled_usd": 0.035024,
+  "requests_recorded": 289,
+  "total_estimated_usd": null,
+  "records": [
+    {
+      "entry": [
+        "instructions-path-validation",
+        1,
+        "baseline"
+      ],
+      "result": "c449aa451eba832e49078d86b6e68ddd2ad7c83ed95603743d1249decdf4720d",
+      "meter": "650ddbbe38a29a0c373c062b3edda6dda6fb1f515229fdb0aab8e6ffb5ac8639"
+    },
+    {
+      "entry": [
+        "instructions-path-validation",
+        1,
+        "pi"
+      ],
+      "result": "6de05fa10f86147e5a0a3192fd4a77efe59c2b3df20692f81b7cb177157e0202",
+      "meter": "bbf05536c80e373bf1224f3f07bae1484346edcca19eae8d43fc00521daa1cd1"
+    },
+    {
+      "entry": [
+        "instructions-path-validation",
+        1,
+        "orch"
+      ],
+      "result": "0167e2d8f6553d80d64a53dfd6e2a4d86f31c5f263c4ec88058ca65858a2f765",
+      "meter": "706c678b2ef9736f06bf91a05a4700c612105af766a0743dd00142ed2f6343dd"
+    },
+    {
+      "entry": [
+        "instructions-path-validation",
+        1,
+        "opencode"
+      ],
+      "result": "3a5a4aadc4fb8052952a34a6d16ee3f38d8a26d660f151f7be93162e559263e9",
+      "meter": "f6764d9fdd02f3200d7aa8ab27b21300e0d78d240ccfad7f672e28f8da8f1782"
+    },
+    {
+      "entry": [
+        "instructions-path-validation",
+        2,
+        "pi"
+      ],
+      "result": "b09391bb731f082cc7e4154992daf750a1d9a9e1b90b5fc4ff0a3f3440717e80",
+      "meter": "142cd89a8a8b7b5a5837d251d43ad55f890655639d24db0278d16902e35d49d1"
+    },
+    {
+      "entry": [
+        "instructions-path-validation",
+        2,
+        "orch"
+      ],
+      "result": "81a14efaeff5b38196b886d4d0c789cc50686510068c3b9bcffdb0775fe58d9c",
+      "meter": "a4a6c549a17763657fc7832241d03c165ee36b4fb9a913ae9e8735cefcfb908b"
+    },
+    {
+      "entry": [
+        "instructions-path-validation",
+        2,
+        "opencode"
+      ],
+      "result": "a81594a83c50117c2fcaf1885ecc33c377b23d8b6de6210a469287f73b1a4518",
+      "meter": "af2318d77866f0bc581df880ebe086a1673600673fccd37a243f0e7e5b8c4e38"
+    },
+    {
+      "entry": [
+        "instructions-path-validation",
+        2,
+        "baseline"
+      ],
+      "result": "151a108762d5d05f849bfcc9410e76cfc4357bff35843f805685ff292e71677b",
+      "meter": "1f93df545d75ac9677bd79a916aa6f39ab016457cf9e2bbaf15d7402402154ac"
+    },
+    {
+      "entry": [
+        "workflow-template-dependency",
+        1,
+        "pi"
+      ],
+      "result": "cad1b9723aa6ebe3b81d960bacc978101651f6c6703b41680b398c0ff5447b6b",
+      "meter": "34a59146d5b8e58029b70a891343e425da693d3cede9e2495bdb62ce6731b6bd"
+    },
+    {
+      "entry": [
+        "workflow-template-dependency",
+        1,
+        "orch"
+      ],
+      "result": "d1d9afea7ff55e279a59da59ff7457d742b86a7b1de92191d4bc111a9662765b",
+      "meter": "88ca61eea148a68d2412f43b842fbf2991bb4407d17a40ca45123a623502632d"
+    },
+    {
+      "entry": [
+        "workflow-template-dependency",
+        1,
+        "opencode"
+      ],
+      "result": "fa96084bcac0dec9736ed0d790659316be6f8ffdb3eebe9081489d37b30388ac",
+      "meter": "5961c9fdbe9246c251303cbc7ef24b5ea548498f23a27756afa9a1867521f972"
+    },
+    {
+      "entry": [
+        "workflow-template-dependency",
+        1,
+        "baseline"
+      ],
+      "result": "631822c81f1df3a2147c5252808190b869bbf99e1d5888da729ab516d357b84a",
+      "meter": "7b65dd4fe3e6ae1d1962d9300924e95f026703646b821c9836e12e68efcbbaef"
+    },
+    {
+      "entry": [
+        "workflow-template-dependency",
+        2,
+        "orch"
+      ],
+      "result": "d1f9910bdb4d4f76fcddb50c28872e675949211e8ab836320a40ceaeb3d3a0ff",
+      "meter": "a9bade4ffdfa07af7bbbf157f2f4cf6467821dba6cfb0ab48a64ffc4e8e9c562"
+    },
+    {
+      "entry": [
+        "workflow-template-dependency",
+        2,
+        "opencode"
+      ],
+      "result": "5a125b292d8d1bce731878a7f0d0566abc0aea457ed8026a35511a4d50e17381",
+      "meter": "7e121b37f208c0eb96774c39d4299643dceef9fadac934451d1cd0b4bb37eb3a"
+    },
+    {
+      "entry": [
+        "workflow-template-dependency",
+        2,
+        "baseline"
+      ],
+      "result": "953fe748b117ee2b5766307056be5bfd8db9b31c08b4d21c8f76b890816bc71a",
+      "meter": "2d434bf7bd1ef6aa7c875ddee993796c0c0f1c85f2883a8b2f6ea04107bf3f31"
+    },
+    {
+      "entry": [
+        "workflow-template-dependency",
+        2,
+        "pi"
+      ],
+      "result": "df7b8309b137bb1baf4a0e657a3b8214a84ffc51491ee4aabea9f12f82206301",
+      "meter": "a1b7ad98f6514fc55bb77ee7132a4407ecc90f5ae0037885c9054bfe35d1696c"
+    },
+    {
+      "entry": [
+        "workflow-template-dependency",
+        3,
+        "opencode"
+      ],
+      "result": "752676e2e057b831eeb5b8585376f926ee91c29097806f059b64da4e8b83d317",
+      "meter": "04ac94b101706ace308bc1bc5c9a3f96c211a7d5eeb89cdfadf8308b40a715b1"
+    },
+    {
+      "entry": [
+        "full-session-page",
+        1,
+        "orch"
+      ],
+      "result": "d1527a95a1a77337fca9c6ada3843a63d808cf2b633c8483f27443b45aaf888c",
+      "meter": "2a266f758652aa98b3b8ba74f4404d6c8bdbee1bdee5242aa12583c2fb956b73"
+    },
+    {
+      "entry": [
+        "full-session-page",
+        1,
+        "opencode"
+      ],
+      "result": "a11276648b70d9cadd64f3d192712a098c02ca0cb3414800abd76fb8ee23bd4b",
+      "meter": "daba04a5964d2083f8a62950805eeca3c028864fd30991464f4a11e70db0e754"
+    },
+    {
+      "entry": [
+        "full-session-page",
+        1,
+        "baseline"
+      ],
+      "result": "0693783aebba25b69576d21e4fcc50e913e962b80842512095fd6671fde3f508",
+      "meter": "a90498e48956df39367656a6e8982e85aa91736e703fd7df7913369cb2c60878"
+    },
+    {
+      "entry": [
+        "full-session-page",
+        1,
+        "pi"
+      ],
+      "result": "8ab9e63413e2636b534058a7e0e1f521415c02e27405c668b1b8402d5c9e5f9b",
+      "meter": "9842a52c05a9525d5be19d74aa6761c63b5836c3e807281ed8a02998d49caf3c"
+    },
+    {
+      "entry": [
+        "full-session-page",
+        2,
+        "opencode"
+      ],
+      "result": "e2011d2521ac8fb2d5d929a09f06b180fb0676288e61a6ef5479e2123bdb8da7",
+      "meter": "0d2df80eb2e716e874f31393aa507bd4e2598723f521882c11949c7ac0593354"
+    },
+    {
+      "entry": [
+        "full-session-page",
+        2,
+        "baseline"
+      ],
+      "result": "2508bcd52eacae69a48b8d08bebe2ccb3c6b82ada68286cb2e4e1d4e7db4705c",
+      "meter": "b225eac9c8131f62853f92be5a197ee4e4b1bc5384bfb8b360c34fc8d082a27e"
+    },
+    {
+      "entry": [
+        "full-session-page",
+        2,
+        "pi"
+      ],
+      "result": "c78a55f3a1108bfae32be490d2168d3b19b77260e15e4928223feeba067dcee6",
+      "meter": "5475c33001701164d5426226747db46c46087365f770d1243c87da51f6fde2e7"
+    },
+    {
+      "entry": [
+        "full-session-page",
+        2,
+        "orch"
+      ],
+      "result": "7e16e9d4070c53047b434c726813e1e589bae30cae4a915eb4ce2d7e82b22540",
+      "meter": "315914955c32146b05ad6828881077f9d1dc07620bf89518533b164025d08823"
+    },
+    {
+      "entry": [
+        "session-page-wire-cursor",
+        1,
+        "opencode"
+      ],
+      "result": "14bc48d68397fabbf3934beebcb018b7a47a0863c46c577ab29cd19870cbc82c",
+      "meter": "46a42312e2268c7b8068f7829df1bd803deea9dcf173a4e7ff23f859eb467ece"
+    },
+    {
+      "entry": [
+        "session-page-wire-cursor",
+        1,
+        "baseline"
+      ],
+      "result": "86756f61b7134bf90adfad7bfca5d8b6bec36fb97251271127e9b98cde9eeab1",
+      "meter": "a2783de219fc99ff48045d985c72b64bed27557c49f56bcacd888c270c590e7b"
+    },
+    {
+      "entry": [
+        "session-page-wire-cursor",
+        1,
+        "pi"
+      ],
+      "result": "f3896388b482663ce471168e7a1279ffc16093a094e785cbbbd7a8af418251f8",
+      "meter": "6443a03e34e865c89a71a170911ebe8fff53fe5a9dc530bce76f4487eb5362f4"
+    },
+    {
+      "entry": [
+        "session-page-wire-cursor",
+        1,
+        "orch"
+      ],
+      "result": "4f606dab82288b71d66e0242f1a1d756f09ceba0145fccdb78888eb20230ac24",
+      "meter": "9950b3fa4503d2582130f30b6954ca1d3a91f3f6ec08c2ea01afa696ca654486"
+    },
+    {
+      "entry": [
+        "session-page-wire-cursor",
+        2,
+        "baseline"
+      ],
+      "result": "0bb2aea5973aa258782063f216b01df9045f8eb8e706ea6067e9ce68871eb885",
+      "meter": "2656f99adfefbc5922ef830d839d7f367db64da84bcdefdfc0bac63f8fb29a0f"
+    },
+    {
+      "entry": [
+        "session-page-wire-cursor",
+        2,
+        "pi"
+      ],
+      "result": "a5daa53e325e0c70f69beff2959e0d06f7183a4760bcc9d35b0a1d4493504328",
+      "meter": "cbe2aae9c48c29c8ebae71d091c2787f7649fbc1aec77f6b4764d88302e669cd"
+    },
+    {
+      "entry": [
+        "session-page-wire-cursor",
+        2,
+        "orch"
+      ],
+      "result": "65530950f834075fa997cdce33aa946fc06a6e068469f4323f724d59ca87ee3f",
+      "meter": "5b4f92e8aa5cb3b08c2c710c18b3a34bc4c3fd90bdecee0b551f92d4bd186340"
+    },
+    {
+      "entry": [
+        "session-page-wire-cursor",
+        2,
+        "opencode"
+      ],
+      "result": "26e55ce36d8ba2e3cd927ac34c27efb4f4a6357a8e7e9d1cb428bbfaf176c7d6",
+      "meter": "9baf1cf728e1e34ed6372253caba7d50e31c69845926e9111af440a7c929ea56"
+    },
+    {
+      "entry": [
+        "session-page-wire-cursor",
+        3,
+        "pi"
+      ],
+      "result": "6dfb4c210976c57960b1989e738f5520ebac17fe9bcbc457c6304c60c629b46c",
+      "meter": "fc170632cbfa12f822cd18eb76e0364a6951980ad5b031fab88643935f7296f1"
+    }
+  ],
+  "remaining": [
+    [
+      "instructions-path-validation",
+      3,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      3,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "opencode"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      4,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "baseline"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "pi"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "orch"
+    ],
+    [
+      "instructions-path-validation",
+      5,
+      "opencode"
+    ],
+    [
+      "workflow-template-dependency",
+      3,
+      "opencode"
+    ],
+    [
+      "workflow-template-dependency",
+      3,
+      "baseline"
+    ],
+    [
+      "workflow-template-dependency",
+      3,
+      "pi"
+    ],
+    [
+      "workflow-template-dependency",
+      3,
+      "orch"
+    ],
+    [
+      "workflow-template-dependency",
+      4,
+      "baseline"
+    ],
+    [
+      "workflow-template-dependency",
+      4,
+      "pi"
+    ],
+    [
+      "workflow-template-dependency",
+      4,
+      "orch"
+    ],
+    [
+      "workflow-template-dependency",
+      4,
+      "opencode"
+    ],
+    [
+      "workflow-template-dependency",
+      5,
+      "pi"
+    ],
+    [
+      "workflow-template-dependency",
+      5,
+      "orch"
+    ],
+    [
+      "workflow-template-dependency",
+      5,
+      "opencode"
+    ],
+    [
+      "workflow-template-dependency",
+      5,
+      "baseline"
+    ],
+    [
+      "full-session-page",
+      3,
+      "baseline"
+    ],
+    [
+      "full-session-page",
+      3,
+      "pi"
+    ],
+    [
+      "full-session-page",
+      3,
+      "orch"
+    ],
+    [
+      "full-session-page",
+      3,
+      "opencode"
+    ],
+    [
+      "full-session-page",
+      4,
+      "pi"
+    ],
+    [
+      "full-session-page",
+      4,
+      "orch"
+    ],
+    [
+      "full-session-page",
+      4,
+      "opencode"
+    ],
+    [
+      "full-session-page",
+      4,
+      "baseline"
+    ],
+    [
+      "full-session-page",
+      5,
+      "orch"
+    ],
+    [
+      "full-session-page",
+      5,
+      "opencode"
+    ],
+    [
+      "full-session-page",
+      5,
+      "baseline"
+    ],
+    [
+      "full-session-page",
+      5,
+      "pi"
+    ],
+    [
+      "session-page-wire-cursor",
+      3,
+      "orch"
+    ],
+    [
+      "session-page-wire-cursor",
+      3,
+      "opencode"
+    ],
+    [
+      "session-page-wire-cursor",
+      3,
+      "baseline"
+    ],
+    [
+      "session-page-wire-cursor",
+      4,
+      "orch"
+    ],
+    [
+      "session-page-wire-cursor",
+      4,
+      "opencode"
+    ],
+    [
+      "session-page-wire-cursor",
+      4,
+      "baseline"
+    ],
+    [
+      "session-page-wire-cursor",
+      4,
+      "pi"
+    ],
+    [
+      "session-page-wire-cursor",
+      5,
+      "opencode"
+    ],
+    [
+      "session-page-wire-cursor",
+      5,
+      "baseline"
+    ],
+    [
+      "session-page-wire-cursor",
+      5,
+      "pi"
+    ],
+    [
+      "session-page-wire-cursor",
+      5,
+      "orch"
+    ]
+  ]
+}
