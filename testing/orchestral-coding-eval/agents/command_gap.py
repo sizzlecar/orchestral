@@ -21,6 +21,8 @@ COMMAND = "printf 'step-{}\\n' | tee -a starts"
 
 
 def batch(index, overlap, inspect=False):
+    if inspect == "reads":
+        return [(None, f"from-{source}-{index}") for source in ("shell", "reader")]
     if inspect:
         shell = (
             (f"git status --short -- shell-{index}.txt", f"?? shell-{index}.txt")
@@ -84,11 +86,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
         commands = (
             batch(idx, server.overlap, server.inspect) if idx < server.steps else []
         )
-        for cmd, _ in commands:
+        for i, (cmd, _) in enumerate(commands):
             if cmd is None:
                 name = "file_read" if server.peer == "orch" else "read"
                 key = "filePath" if server.peer == "opencode" else "path"
-                args = {key: f"reader-{idx}.txt"}
+                source = "shell" if i == 0 and server.inspect == "reads" else "reader"
+                args = {key: f"{source}-{idx}.txt"}
             else:
                 name, args = (
                     ("exec_command", {"cmd": cmd})
@@ -118,7 +121,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         server.sent.append(time.perf_counter_ns())
 
 
-def trial(peer, binary, tools, config, evidence, *, overlap=False, inspect=False):
+def trial(
+    peer, binary, tools, config, evidence, *, overlap=False, inspect=False, steps=STEPS
+):
     with (
         tempfile.TemporaryDirectory() as tmp,
         http.server.HTTPServer(("127.0.0.1", 0), Handler) as server,
@@ -130,7 +135,7 @@ def trial(peer, binary, tools, config, evidence, *, overlap=False, inspect=False
         env = environment(home, root, tools, scratch)
         env["OPENAI_API_KEY"] = "offline"
         server.peer = peer
-        server.steps = 1 if overlap else STEPS
+        server.steps = 1 if overlap else steps
         server.overlap = overlap
         server.inspect = inspect
         if inspect:
@@ -142,7 +147,7 @@ def trial(peer, binary, tools, config, evidence, *, overlap=False, inspect=False
                     check=True,
                     timeout=10,
                 )
-            for i in range(STEPS):
+            for i in range(steps):
                 for source in ("shell", "reader"):
                     (root / f"{source}-{i}.txt").write_text(f"from-{source}-{i}\n")
         server.sent, server.gaps, server.errors = [], [], []
@@ -186,7 +191,7 @@ def trial(peer, binary, tools, config, evidence, *, overlap=False, inspect=False
             lines = (root / "starts").read_text().splitlines()
             if overlap:
                 row.update(markers=lines, overlap=overlap_observation(lines))
-            elif lines != [f"step-{i}" for i in range(STEPS)]:
+            elif lines != [f"step-{i}" for i in range(steps)]:
                 raise ValueError("invalid serial process markers")
         if peer == "orch":
             wall = []
@@ -207,9 +212,11 @@ def trial(peer, binary, tools, config, evidence, *, overlap=False, inspect=False
                 if value["alive"] or value["exit_code"] != 0:
                     raise ValueError("command not completed")
                 wall.append(value["wall_time_seconds"])
-            if len(wall) != (2 if overlap else STEPS) or reads != (
-                STEPS if inspect else 0
-            ):
+            expected_commands = 0 if inspect == "reads" else (2 if overlap else steps)
+            expected_reads = (
+                2 * steps if inspect == "reads" else (steps if inspect else 0)
+            )
+            if len(wall) != expected_commands or reads != expected_reads:
                 raise ValueError("unexpected effect count")
             row["command_total_seconds"] = sum(wall)
         return row
@@ -217,15 +224,21 @@ def trial(peer, binary, tools, config, evidence, *, overlap=False, inspect=False
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--steps", type=int, default=STEPS)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--overlap", action="store_true")
     mode.add_argument("--inspect", action="store_const", const="cat")
+    mode.add_argument(
+        "--read-pair", action="store_const", dest="inspect", const="reads"
+    )
     mode.add_argument(
         "--inspect-git", action="store_const", dest="inspect", const="git"
     )
     for name in ("settings", "config", "baseline", "candidate", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
     args = parser.parse_args()
+    if args.steps <= 0 or (args.overlap and args.steps != STEPS):
+        parser.error("set a positive step count for non-overlap trials")
     tools = {
         k: Path(v) for k, v in json.loads(args.settings.read_text())["tools"].items()
     }
@@ -245,10 +258,16 @@ def main():
             }.items()
         },
         "rounds": [],
+        "steps": 1 if args.overlap else args.steps,
     }
     if args.overlap:
         report["batch"] = batch(0, True)
-    if args.inspect:
+    if args.inspect == "reads":
+        report["scope"] = (
+            "Offline pairs of distinct independent file reads. Verify both results by call ID "
+            "and order. Include all interval costs after the model response. First round warms clients."
+        )
+    elif args.inspect:
         report["shell"] = args.inspect
         report["scope"] = (
             "Offline paired shell and file reads. Verify both distinct markers by call ID, include all interval costs after model response. First round warms clients."
@@ -265,6 +284,7 @@ def main():
                 args.output.resolve().parent,
                 overlap=args.overlap,
                 inspect=args.inspect,
+                steps=args.steps,
             )
         report["rounds"].append(rows)
         print(
