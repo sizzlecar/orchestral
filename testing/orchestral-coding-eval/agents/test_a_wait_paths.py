@@ -32,6 +32,17 @@ def count(*batches):
 
 
 class WaitPaths(unittest.TestCase):
+    def test_interactive_session_delay_is_not_a_closed_input_launch(self):
+        for kind in ("background", "pipe", "tty"):
+            a = launch(3)
+            del a.args["yield_time_ms"]
+            a.args["session"] = {"kind": kind, "return_after_ms": 1000}
+            with self.subTest(kind=kind):
+                result = count([a], [poll(3)])
+                self.assertEqual(
+                    result["short_then_completion"], int(kind == "background")
+                )
+
     def test_multiple_commands_share_one_request(self):
         result = count([launch(4), launch(2)], [poll(2), poll(4, exit_code=1)])
         self.assertEqual(result["immediate_usd"], 0.01)

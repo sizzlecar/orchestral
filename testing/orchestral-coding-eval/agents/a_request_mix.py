@@ -13,7 +13,7 @@ from a_replacement import attempt_dir
 from action_trace import direct_test, executions, load, passing_tests
 from exercises import HERE, save, sha
 from meter import quote
-from response_rounds import matched, processes, read
+from response_rounds import launch_delay_ms, matched, processes, read
 from score import calls_in_order
 
 
@@ -179,7 +179,7 @@ def launch_windows(records, actions):
                 continue
             name = words[1]
             counts[name + "_launches"] += 1
-            counts[name + "_yield_1000"] += int(args.get("yield_time_ms") == 1000)
+            counts[name + "_yield_1000"] += int(launch_delay_ms(args) == 1000)
             if first:
                 first = False
                 counts["first_" + name] += 1
@@ -188,7 +188,7 @@ def launch_windows(records, actions):
                     bool(previous) and set(previous) == {None}
                 )
                 counts["no_earlier_command"] += int(not previous)
-        previous.extend(a.get("yield_time_ms") for a in commands)
+        previous.extend(launch_delay_ms(a) for a in commands)
     return counts
 
 

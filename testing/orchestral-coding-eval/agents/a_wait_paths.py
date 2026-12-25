@@ -9,7 +9,7 @@ from a_request_mix import launch_windows, partition, totals
 from action_trace import EDITS, load
 from exercise_receipts import read
 from exercises import save, sha
-from response_rounds import matched
+from response_rounds import launch_delay_ms, matched
 from score import calls_in_order
 
 
@@ -57,7 +57,9 @@ def paths(rounds):
                     ready = (
                         start.error is False
                         and poll.error is False
-                        and start.args.get("yield_time_ms") == 1000
+                        and launch_delay_ms(start.args) == 1000
+                        and start.args.get("session", {}).get("kind", "background")
+                        == "background"
                         and not start.args.get("tty", False)
                         and not start.args.get("stdin_open", False)
                         and start.args.get("wait_mode", "completion") == "completion"

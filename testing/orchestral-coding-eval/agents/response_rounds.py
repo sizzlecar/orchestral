@@ -40,6 +40,22 @@ def matched(records, actions):
         raise ValueError("extra native actions")
 
 
+def launch_delay_ms(args):
+    """Initial wait requested before Host caps. Support archived and current commands."""
+    if "session" not in args:
+        return args.get("yield_time_ms")
+    session = args["session"]
+    if not isinstance(session, dict) or any(
+        k in args for k in ("yield_time_ms", "wait_mode", "tty", "stdin_open")
+    ):
+        return None
+    kind = session.get("kind")
+    if kind not in ("background", "pipe", "tty"):
+        return None
+    value = session.get("return_after_ms", 1000 if kind == "background" else 10000)
+    return value if type(value) is int and value > 0 else None
+
+
 def processes(actions):
     live = {}
     counts = Counter()
@@ -55,9 +71,7 @@ def processes(actions):
             cmd = launch.args["cmd"]
             if a.args.get("chars", "") == "":
                 counts["empty_polls"] += 1
-                counts["launch_yield_1000"] += int(
-                    launch.args.get("yield_time_ms") == 1000
-                )
+                counts["launch_yield_1000"] += int(launch_delay_ms(launch.args) == 1000)
                 counts["completion_60000"] += int(
                     a.args.get("wait_mode") == "completion"
                     and a.args.get("yield_time_ms") == 60000

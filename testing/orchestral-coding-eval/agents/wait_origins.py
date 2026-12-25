@@ -8,7 +8,7 @@ from a_receipts import read
 from a_replacement import attempt_dir
 from action_trace import load
 from exercises import save, sha
-from response_rounds import matched
+from response_rounds import launch_delay_ms, matched
 from score import calls_in_order
 
 
@@ -60,7 +60,7 @@ def trace(rounds):
             origins.append(origin)
             args = origin[1]
             totals["poll_calls"] += 1
-            if args.get("yield_time_ms") == 1000:
+            if launch_delay_ms(args) == 1000:
                 totals["one_second_launch_calls"] += 1
             if action.result.get("alive") is True:
                 if action.result["session_id"] != sid:
@@ -71,7 +71,7 @@ def trace(rounds):
                 del sessions[sid]
         totals["poll_requests"] += 1
         totals[f"poll_width_{len(actions)}"] += 1
-        if all(o[1].get("yield_time_ms") == 1000 for o in origins):
+        if all(launch_delay_ms(o[1]) == 1000 for o in origins):
             totals["all_from_one_second_launch"] += 1
         if all(o[0] == index - 1 for o in origins):
             totals["immediately_after_launch"] += 1

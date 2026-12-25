@@ -8,7 +8,7 @@ from action_trace import load
 from exercises import save, sha
 from process_choice import ARMS, EXTRA
 from process_history import FOREGROUND
-from response_rounds import read
+from response_rounds import launch_delay_ms, read
 
 
 def cell(report):
@@ -47,7 +47,7 @@ def history(actions):
         for a in launches
         if a.args["cmd"].split()[:2] in (["cargo", "test"], ["cargo", "fmt"])
     )
-    prior = {a.args.get("yield_time_ms") for a in launches if a.start < first.start}
+    prior = {launch_delay_ms(a.args) for a in launches if a.start < first.start}
     key = (
         "none"
         if not prior
@@ -57,7 +57,7 @@ def history(actions):
         if len(prior) > 1
         else str(prior.pop())
     )
-    return key, first.args["cmd"].split()[1], first.args.get("yield_time_ms")
+    return key, first.args["cmd"].split()[1], launch_delay_ms(first.args)
 
 
 def summarize(root, snapshot, original, crossover):

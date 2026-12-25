@@ -39,6 +39,25 @@ class WaitOrigins(unittest.TestCase):
         self.assertEqual(row["nonzero_exit"], 1)
         self.assertEqual(row["test_with_exact_format_check"], 1)
 
+    def test_explicit_session_delay_and_implicit_launch_defaults(self):
+        for kind, delay, expected in [
+            ("background", None, 1),
+            ("pipe", None, 0),
+            ("tty", None, 0),
+            ("background", 4000, 0),
+            ("pipe", 1000, 1),
+            ("tty", 1000, 1),
+        ]:
+            start = launch(3, "cmd")
+            del start.args["yield_time_ms"]
+            start.args["session"] = {"kind": kind}
+            if delay is not None:
+                start.args["session"]["return_after_ms"] = delay
+            with self.subTest(kind=kind, delay=delay):
+                row = counts([start], [poll(3, 0)])
+                self.assertEqual(row["all_from_one_second_launch"], expected)
+                self.assertEqual(row["one_second_launch_calls"], expected)
+
     def test_different_launches_and_mixed_delays(self):
         row = counts(
             [launch(1, "cat a")], [launch(2, "cat a", 500)], [poll(1, 0), poll(2, 0)]
