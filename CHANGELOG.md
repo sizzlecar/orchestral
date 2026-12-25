@@ -15,7 +15,8 @@
   reads file metadata only. Disable automatic instruction discovery or select
   explicit project references to skip it.
 
-- Read larger explicitly requested artifact pages on large model windows.
+- Return explicitly sized first file reads and artifact pages inline up to
+  64 KiB on large model windows, including JSON escaping and metadata.
   Ordinary command output, implicit page sizes and configured limits retain
   their existing budgets. This changes the recovery contract for affected
   sessions. Finish pending runs with the previous binary before switching.

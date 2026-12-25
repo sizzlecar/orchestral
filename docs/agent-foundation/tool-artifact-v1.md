@@ -49,9 +49,11 @@ pub struct ToolArtifact {
 
 ## 应用默认预算
 
-CLI、TUI 和 `serve` 共用的 Host 根据模型声明及用户配置中较小的 context window，减去预留输出 token，取剩余数值的四分之一作为单个 inline 结果的**字节**限额。12,288 context / 4,096 reserved output 对应 2,048 bytes。它给请求、历史和其他工具结果留出空间，是单结果策略，不是整段会话的精确 token 计数或容量保证。
+CLI、TUI 和 `serve` 共用的 Host 根据模型声明及用户配置中较小的 context window，减去预留输出 token，取剩余数值的四分之一向上取整作为常规单个 inline 结果的**字节**限额，最低 1 字节，最高 32 KiB。12,288 context / 4,096 reserved output 对应 2,048 bytes。它给请求、历史和其他工具结果留出空间，是单结果策略，不是整段会话的精确 token 计数或容量保证。
 
 `tools.max_inline_output_bytes` 可设置显式正整数；省略或 `null` 使用上述默认策略。它与 `tools.max_output_bytes` 分离：后者仍约束命令采集等执行行为。超过 inline 限额的完整已采集结果进入 Artifact，原始字段和退出码保留，模型先得到引用及摘要，再按需读取。
+
+未手动指定 inline 限额、已知上下文大小且扣除预留后至少还有 65,536 token 时，Host 为显式读取提供较大额度，按剩余数值的一半向下取整，以字节计，最高 64 KiB。适用于从首行开始且指定了 `limit` 的 `file_read` 和显式请求的 `artifact_read` 页。文件读取的非完整页仍优先按常规额度保留整行。普通读取及后续偏移读取保持原额度，包括无法进一步按行拆分的内容。返回值仍须通过模型投影大小及独立的执行策略检查。
 
 ## 存储与读取
 

@@ -433,6 +433,11 @@ can reduce Artifact paging while using more model context. It applies to each re
 request still has to fit the model's context window. Command capture limits remain separately
 controlled by `tools.max_output_bytes`.
 
+With no explicit inline limit, ordinary results use up to 32 KiB. When the known context
+window has at least 65,536 tokens left after the output reserve, a file read from line one
+with an explicit line count or an explicitly sized artifact page can return up to 64 KiB
+inline, including escaping and metadata.
+
 Merge these optional fields into an existing connection configuration. `agent.system_prompt`
 adds Host instructions to the Agent contract. If you already use that field, combine the desired
 wording with your existing instructions. Host policy continues to govern all execution.
