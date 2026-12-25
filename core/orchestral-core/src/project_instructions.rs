@@ -78,3 +78,13 @@ pub trait ProjectInstructionSource: Send + Sync {
         workspaces: &[String],
     ) -> Result<Vec<ProjectInstruction>, ProjectInstructionError>;
 }
+
+/// Host-selected reference material. Unlike project instructions, this is
+/// untrusted evidence presented with user data, never a system instruction.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ProjectReference {
+    /// Workspace-relative source for citations.
+    pub source: String,
+    /// Complete UTF-8 text at Host startup.
+    pub content: String,
+}
