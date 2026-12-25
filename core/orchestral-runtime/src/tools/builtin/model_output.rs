@@ -906,7 +906,7 @@ fn valid_search(output: &Value, text_matches: bool) -> bool {
                 shape(
                     item,
                     &[("line_number", unsigned), ("name", Value::is_string)],
-                    &[],
+                    &[("source_excerpt", Value::is_string)],
                 )
             })],
         )
