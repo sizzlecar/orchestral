@@ -2,7 +2,24 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**当前候选为 [0.6.0 · 814d35d](https://github.com/sizzlecar/orchestral/commit/814d35d44ac0e7448efc77ccb3957d6423daa68f)。** [跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51844312412) 仍需核对最终结果。本地 Apple Silicon 包已构建，尚未打标签或对外发布。默认模式的文档发现仍有漏修，v1.1 全面验收尚未完成。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+**当前候选为 [0.6.0 · 814d35d](https://github.com/sizzlecar/orchestral/commit/814d35d44ac0e7448efc77ccb3957d6423daa68f)。** [跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51844312412) 6/6 通过。本地 Apple Silicon 包已构建，尚未打标签或对外发布。默认模式的文档发现仍有漏修，v1.1 全面验收尚未完成。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。
+
+## 12 月 26 日 · 814d35d 安装包、验证结果与升级限制
+
+[候选包核验记录](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-page-recovery.json)对应提交 `814d35d`。应用、核心、插件和配置与开发分支 `043c604` 相同。使用该提交的源码归档执行 `bash scripts/package_release.sh aarch64-apple-darwin`。校验 17 份嵌入资源和 6 份配置与文档，安装包摘要以 `7d3bac65` 开头，程序摘要以 `46b34ab9` 开头。交付目录清单 64 项全部核对。GitHub 上该提交的三平台 Rust、Web、Harbor 适配器和 crates.io 试打包均成功。没有对外发布。
+
+| 本包检查 | 结果 | 范围 |
+|---|---:|---|
+| 首次使用 | 20/20 | 本地模拟服务、命令和嵌入的 PWA |
+| 翻页对照 | 8/8 | 两个失败编号、五个限额或查找对照、Unicode 与转义 |
+| 项目资料与压缩 | 15/15 | 三种摘要容量、105 次压缩，重启后读到当前说明，原命令每组仅一次 |
+| C08、C09、C10、C12 | 20/20 | 每题五次，C10 每次包含三个检查。按题计数，未将补充测试折入 C 组 |
+| 运行中的命令归档 | 4/4 | 重启后原命令不重放，正常和损坏的归档分别检查 |
+| 前后两个版本续聊 | 3/3 | 已结束、受恢复校验保护的中断、原先已有显式限额的中断 |
+
+**升级前请先用原程序和原配置完成未结束的运行。** [升级脚本](../../testing/orchestral-coding-eval/agents/upgrade_probe.py)在独立临时项目启动旧包 `02ef724`，只中断已写入计数且下一次模型请求已发出的本地子进程。预算变化时，新版在发送请求前拒绝恢复并报告 `RunIdConflict`。使用原版收尾再用新版续聊成功。两端原本就固定同一上限时直接续接成功。三种场景计数均为一，重跑报告一致。不要在中断后临时更改配置尝试绕过校验。
+
+运行 `python3 -B checks/verify_selected.py` 可从交付目录离线核对解包程序、脚本和全部 34 份原始 Rust 回放日志。四项 C 组选测通过，不代表 60/60。没有把其他构建的 A、B、D 正式成绩移用到本版。未重跑全量矩阵，默认模式遗漏项目约定的问题保留。
 
 ## 12 月 26 日 · 加长日志题，候选安装包一次取得所需的完整归档
 
