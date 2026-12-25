@@ -31,6 +31,7 @@ use orchestral_core::tool_effect::{
     ToolPolicyStart,
 };
 use orchestral_core::tool_protocol::ToolOutcome;
+use orchestral_runtime::generic_agent_checkpoint::GenericCheckpointValidationCache;
 use orchestral_runtime::{
     AppendGenericCheckpointOutcome, CreateGenericRunOutcome, GenericAgentCheckpointStore,
     GenericAgentRunRegistration, GenericCheckpointDraft, GenericCheckpointError,
@@ -40,6 +41,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 const AGENT_RUN_FILE_SCHEMA_VERSION: u32 = 1;
+const MAX_CACHED_CHECKPOINT_BYTES: usize = 1024 * 1024;
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -52,6 +54,7 @@ struct PersistedAgentRun {
 pub struct FileAgentJournalStore {
     root: Arc<PathBuf>,
     writer_gate: Arc<Mutex<()>>,
+    checkpoint_validation: Arc<Mutex<GenericCheckpointValidationCache>>,
     read_only: bool,
     writer_lease: Option<Arc<File>>,
     // Only the process holding the exclusive lease sees every atomic rename.
@@ -113,6 +116,7 @@ impl FileAgentJournalStore {
         Ok(Self {
             root: Arc::new(root),
             writer_gate: Arc::new(Mutex::new(())),
+            checkpoint_validation: Arc::default(),
             read_only: access == JournalAccess::ReadOnly,
             writer_lease,
             catalog: Arc::default(),
@@ -425,7 +429,6 @@ impl FileAgentJournalStore {
         &self,
         run: &StoredGenericAgentRun,
     ) -> Result<(), GenericCheckpointError> {
-        run.validate()?;
         let run_id = run.registration.run_id();
         let destination = self.generic_checkpoint_path(run_id);
         let temporary = self.root.join(format!(
@@ -438,6 +441,23 @@ impl FileAgentJournalStore {
                 "could not encode Generic Agent checkpoint: {error}"
             ))
         })?;
+        {
+            // The writer always reads the actual file. Only a matching prefix
+            // can reuse record checks. Reads and recovery still verify from zero.
+            let mut cache = self
+                .checkpoint_validation
+                .lock()
+                .map_err(|_| checkpoint_unavailable("checkpoint validation lock poisoned"))?;
+            if bytes.len() > MAX_CACHED_CHECKPOINT_BYTES {
+                *cache = GenericCheckpointValidationCache::default();
+                run.validate()?;
+            } else if matches!(
+                cache.validate(run)?.phase,
+                orchestral_runtime::GenericCheckpointPhase::Terminal
+            ) {
+                *cache = GenericCheckpointValidationCache::default();
+            }
+        }
         let write_result = (|| {
             let mut file = OpenOptions::new()
                 .create_new(true)

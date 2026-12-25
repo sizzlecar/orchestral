@@ -318,6 +318,40 @@ fn checkpoint_append_rejects_corrupt_prefix_even_on_retry_or_stale_sequence() {
 }
 
 #[test]
+fn checkpoint_writer_rechecks_same_length_payload_changes_and_accepts_restored_bytes() {
+    use orchestral_runtime::GenericCheckpointError;
+    let root = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let store = FileAgentJournalStore::open_single_writer(&root).unwrap();
+    let (registration, boundary, attempt) = checkpoint_fixture();
+    let run_id = registration.run_id().clone();
+    GenericAgentCheckpointStore::create_run(&store, registration).unwrap();
+    GenericAgentCheckpointStore::append(&store, &run_id, 0, boundary).unwrap();
+    let path = root.join(format!(
+        "generic-checkpoint-{}.json",
+        Digest::sha256(run_id.as_str()).as_str()
+    ));
+    let original = std::fs::read_to_string(&path).unwrap();
+    let altered = original.replacen(r#""tool_call_count":0"#, r#""tool_call_count":1"#, 1);
+    assert_ne!(original, altered);
+    assert_eq!(original.len(), altered.len());
+    std::fs::write(&path, &altered).unwrap();
+    assert!(matches!(
+        GenericAgentCheckpointStore::append(&store.clone(), &run_id, 1, attempt.clone()),
+        Err(GenericCheckpointError::InvalidData(_))
+    ));
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), altered);
+    std::fs::write(path, original).unwrap();
+    GenericAgentCheckpointStore::append(&store, &run_id, 1, attempt).unwrap();
+    drop(store);
+    let reader = FileAgentJournalStore::open_read_only(&root).unwrap();
+    let run = GenericAgentCheckpointStore::load_run(&reader, &run_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(run.validate().unwrap().last_checkpoint_seq, 2);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn generic_private_wal_rehydrates_from_a_new_store_instance() {
     let root = std::env::temp_dir().join(format!(
         "orchestral-generic-checkpoint-test-{}",
