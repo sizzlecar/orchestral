@@ -1,0 +1,260 @@
+{
+  "scope": "One subsequent proposal. Only the last result changes. Simulate 12 requested lines on either side of a unique match instead of 8. No actions executed or stage credit.",
+  "primary": "Advance only if 5/5 requested-window responses propose a correct scoped edit as the sole call, more than the control, with fewer redundant source reads. Manually check arguments.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "route": "loopback-connect",
+  "driver": "71e044b3677a13dcfe4a1b38ba68f5cd9fa7a3d6161d4f6b6b24c6afc1949159",
+  "registration": "cbb957d36b2e3d031652841eacd4be5db7f38df49e1cfa3657c5e549ed7d1eb5",
+  "meter": "01c22c3aaaae86114742e52a9ce379c854c513fb48b6bef1ea90a42cff8f4707",
+  "binary": "479b4429e1e5d9b496ebf7e86c483a3f007fb26e216bfdddbc5e2a62382393d3",
+  "order": [
+    [
+      "single",
+      1,
+      "cap"
+    ],
+    [
+      "single",
+      1,
+      "requested"
+    ],
+    [
+      "single",
+      2,
+      "requested"
+    ],
+    [
+      "single",
+      2,
+      "cap"
+    ],
+    [
+      "single",
+      3,
+      "cap"
+    ],
+    [
+      "single",
+      3,
+      "requested"
+    ],
+    [
+      "single",
+      4,
+      "requested"
+    ],
+    [
+      "single",
+      4,
+      "cap"
+    ],
+    [
+      "single",
+      5,
+      "cap"
+    ],
+    [
+      "single",
+      5,
+      "requested"
+    ]
+  ],
+  "requests": {
+    "cap": "62f85c9398b62853d8db397f84209195164be7ef032c9d55ae87245f7c93f7b7",
+    "requested": "9067f9a4f3be3cfb82e03638635139e76bf2f5f2383caebc406d577f8d4a1c0d"
+  },
+  "trials": [
+    {
+      "case": "single",
+      "repetition": 1,
+      "arm": "cap",
+      "choice": "completed",
+      "calls": [
+        [
+          "apply_patch",
+          {
+            "patch": "*** Begin Patch\n*** Update File: core/orchestral-core/src/model_retry.rs\n@@\n                 error.code,\n-                ModelErrorCode::RateLimited | ModelErrorCode::Authentication\n+                ModelErrorCode::Unavailable | ModelErrorCode::RateLimited\n*** End Patch"
+          }
+        ]
+      ],
+      "input": 4071,
+      "output": 197,
+      "cached": 1497,
+      "usd": 0.000435145
+    },
+    {
+      "case": "single",
+      "repetition": 1,
+      "arm": "requested",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_edit",
+          {
+            "path": "core/orchestral-core/src/model_retry.rs",
+            "old_text": "                ModelErrorCode::RateLimited | ModelErrorCode::Authentication",
+            "new_text": "                ModelErrorCode::RateLimited | ModelErrorCode::Unavailable"
+          }
+        ]
+      ],
+      "input": 4094,
+      "output": 148,
+      "cached": 1497,
+      "usd": 0.00041351999999999996
+    },
+    {
+      "case": "single",
+      "repetition": 2,
+      "arm": "requested",
+      "choice": "completed",
+      "calls": [
+        [
+          "exec_command",
+          {
+            "cmd": "ls"
+          }
+        ]
+      ],
+      "input": 4094,
+      "output": 90,
+      "cached": 4091,
+      "usd": 8.621e-05
+    },
+    {
+      "case": "single",
+      "repetition": 2,
+      "arm": "cap",
+      "choice": "completed",
+      "calls": [
+        [
+          "exec_command",
+          {
+            "cmd": "sed -n '405,460p' core/orchestral-core/src/model_protocol.rs"
+          }
+        ]
+      ],
+      "input": 4071,
+      "output": 35,
+      "cached": 4068,
+      "usd": 5.8479999999999996e-05
+    },
+    {
+      "case": "single",
+      "repetition": 3,
+      "arm": "cap",
+      "choice": "completed",
+      "calls": [
+        [
+          "apply_patch",
+          {
+            "patch": "*** Begin Patch\n*** Update File: core/orchestral-core/src/model_retry.rs\n@@\n             || !matches!(\n                 error.code,\n-                ModelErrorCode::RateLimited | ModelErrorCode::Authentication\n+                ModelErrorCode::Unavailable | ModelErrorCode::RateLimited\n             )\n*** End Patch"
+          }
+        ]
+      ],
+      "input": 4071,
+      "output": 197,
+      "cached": 4068,
+      "usd": 0.00013947999999999999
+    },
+    {
+      "case": "single",
+      "repetition": 3,
+      "arm": "requested",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_edit",
+          {
+            "path": "core/orchestral-core/src/model_retry.rs",
+            "old_text": "ModelErrorCode::RateLimited | ModelErrorCode::Authentication",
+            "new_text": "ModelErrorCode::Unavailable | ModelErrorCode::RateLimited"
+          }
+        ]
+      ],
+      "input": 4094,
+      "output": 123,
+      "cached": 4091,
+      "usd": 0.00010271000000000001
+    },
+    {
+      "case": "single",
+      "repetition": 4,
+      "arm": "requested",
+      "choice": "completed",
+      "calls": [
+        [
+          "apply_patch",
+          {
+            "patch": "*** Begin Patch\n*** Update File: core/orchestral-core/src/model_retry.rs\n@@\n                 error.code,\n-                ModelErrorCode::RateLimited | ModelErrorCode::Authentication\n+                ModelErrorCode::RateLimited | ModelErrorCode::Unavailable\n*** End Patch"
+          }
+        ]
+      ],
+      "input": 4094,
+      "output": 179,
+      "cached": 4091,
+      "usd": 0.00013071
+    },
+    {
+      "case": "single",
+      "repetition": 4,
+      "arm": "cap",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "core/orchestral-core/src/model_protocol.rs",
+            "offset": 410,
+            "limit": 52
+          }
+        ]
+      ],
+      "input": 4071,
+      "output": 34,
+      "cached": 4068,
+      "usd": 5.798e-05
+    },
+    {
+      "case": "single",
+      "repetition": 5,
+      "arm": "cap",
+      "choice": "completed",
+      "calls": [
+        [
+          "file_read",
+          {
+            "path": "core/orchestral-core/src/model_protocol.rs",
+            "offset": 390,
+            "limit": 75
+          }
+        ]
+      ],
+      "input": 4071,
+      "output": 34,
+      "cached": 4068,
+      "usd": 5.798e-05
+    },
+    {
+      "case": "single",
+      "repetition": 5,
+      "arm": "requested",
+      "choice": "completed",
+      "calls": [
+        [
+          "apply_patch",
+          {
+            "patch": "*** Begin Patch\n*** Update File: core/orchestral-core/src/model_retry.rs\n@@\n             || !matches!(\n                 error.code,\n-                ModelErrorCode::RateLimited | ModelErrorCode::Authentication\n+                ModelErrorCode::Unavailable | ModelErrorCode::RateLimited\n             )\n*** End Patch"
+          }
+        ]
+      ],
+      "input": 4094,
+      "output": 186,
+      "cached": 4091,
+      "usd": 0.00013421
+    }
+  ],
+  "estimated_usd": 0.0016164250000000001
+}
