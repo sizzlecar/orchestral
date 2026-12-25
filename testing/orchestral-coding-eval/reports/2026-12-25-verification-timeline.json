@@ -1,0 +1,110 @@
+{
+  "by_package_outcome": {
+    "any_package_nonzero": {
+      "groups": 9,
+      "opencode_to_checks_ns": 328813129083,
+      "orch_to_checks_ns": 439955599127,
+      "pi_to_checks_ns": 283368177166
+    },
+    "no_observed_package_nonzero": {
+      "groups": 21,
+      "opencode_to_checks_ns": 508910073625,
+      "orch_to_checks_ns": 499418471542,
+      "pi_to_checks_ns": 439736265626
+    }
+  },
+  "eligible": {
+    "opencode": 37,
+    "orch": 34,
+    "pi": 36
+  },
+  "groups": 45,
+  "matched": 30,
+  "matched_by_task": {
+    "acp-page-overrun": {
+      "groups": 4,
+      "opencode_to_checks_ns": 80641258208,
+      "orch_to_checks_ns": 69809137458,
+      "pi_to_checks_ns": 75133118708
+    },
+    "compaction-boundary": {
+      "groups": 4,
+      "opencode_to_checks_ns": 143793825292,
+      "orch_to_checks_ns": 132470508001,
+      "pi_to_checks_ns": 136095370333
+    },
+    "download-spreadsheet-type": {
+      "groups": 5,
+      "opencode_to_checks_ns": 89053397583,
+      "orch_to_checks_ns": 68453324291,
+      "pi_to_checks_ns": 69514638250
+    },
+    "duplicate-root-priority": {
+      "groups": 1,
+      "opencode_to_checks_ns": 36805985500,
+      "orch_to_checks_ns": 61637351500,
+      "pi_to_checks_ns": 43647197292
+    },
+    "editor-grapheme-forward": {
+      "groups": 2,
+      "opencode_to_checks_ns": 73657915166,
+      "orch_to_checks_ns": 84897556000,
+      "pi_to_checks_ns": 57854569208
+    },
+    "patch-final-newline": {
+      "groups": 4,
+      "opencode_to_checks_ns": 145045802125,
+      "orch_to_checks_ns": 200803679793,
+      "pi_to_checks_ns": 119299472208
+    },
+    "preference-disabled-catalog": {
+      "groups": 5,
+      "opencode_to_checks_ns": 174891196459,
+      "orch_to_checks_ns": 188328131251,
+      "pi_to_checks_ns": 148629940041
+    },
+    "retry-error-classification": {
+      "groups": 5,
+      "opencode_to_checks_ns": 93833822375,
+      "orch_to_checks_ns": 132974382375,
+      "pi_to_checks_ns": 72930136752
+    }
+  },
+  "matched_totals": {
+    "opencode": {
+      "after_checks_ns": 229236208211,
+      "extra_requests": 50,
+      "immediate_reply": 1,
+      "package_commands": 13,
+      "package_nonzero": 1,
+      "reply_ns": 86236109083,
+      "test_commands": 35,
+      "through_edit_ns": 324100161875,
+      "to_checks_ns": 837723202708
+    },
+    "orch": {
+      "after_checks_ns": 53865807835,
+      "extra_requests": 14,
+      "immediate_reply": 16,
+      "package_commands": 25,
+      "package_nonzero": 9,
+      "reply_ns": 84624289250,
+      "test_commands": 42,
+      "through_edit_ns": 242024577624,
+      "to_checks_ns": 939374070669
+    },
+    "pi": {
+      "after_checks_ns": 82345390794,
+      "extra_requests": 27,
+      "immediate_reply": 4,
+      "package_commands": 13,
+      "package_nonzero": 0,
+      "reply_ns": 70588413123,
+      "test_commands": 40,
+      "through_edit_ns": 223333538665,
+      "to_checks_ns": 723104442792
+    }
+  },
+  "receipt": "5ef3055b53291ea8c784ebc7041bcfcae32833bbfa972347fb3205030274decc",
+  "scope": "Last user turn. Automated pass, delivered reply, named target and guard passes in complete successful direct commands initiated strictly after the last native edit batch. Includes archived outputs, not necessarily visible in the prompt. No inference of shell edits. Times cover first upstream dispatch through last response EOF, split at edit response EOF, first post-check request and final reply request. Intervals include sibling operations. Test counts use launches after edit through check batch."
+}
