@@ -1,0 +1,359 @@
+{
+  "scope": "Development diagnostics only. Three old vs prompt vs Pi tasks, then one separate post-fix attempt. No aggregate speed or cost ranking.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "per_turn": [
+    "165 seconds",
+    "12 requests",
+    "2048 maximum output tokens per request"
+  ],
+  "baseline": "21a8513",
+  "fix": "306d687",
+  "prompt_trial": {
+    "primary": "Check delivery with target and protection tests and inspect all final claims. No new correctness, validation or scope failure. Require no loss of direct target or guard verification. Compare aggregate uncached input through the first dedicated edit request and prior tool calls for reductions versus baseline without increasing full estimated cost. Record waits.",
+    "plan": "be6a3867505ca7cdd13d1d5e610a7a7e4976c31a3ed9a8bb1482f9804afd6e3a",
+    "ledger": "92a60f4d84e5000caac1b200bdb8a23fda9b621e762be26f15400b535592dd3d",
+    "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+    "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+    "clients": {
+      "baseline": {
+        "sha256": "294bbde0262add0b573a7b5ae4f68f3cb3fc0401d7347e366016f06fa3f0325a",
+        "version": "orchestral 0.5.0"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "orch": {
+        "sha256": "aa4c4a3a8e4949824ef509c5eae63b97528aa01bad8d8afa84ebb7258f1549c2",
+        "version": "orchestral 0.5.0"
+      }
+    },
+    "initial_request_check": {
+      "result": {
+        "met": true
+      },
+      "change": "Only the observation selection instruction changed.",
+      "before": "fd7fadc8c86874199d63f7750b6f37b9ec2f1457377fcfa13569c1c3cbe8a8f7",
+      "after": "264ddd773d431fe23ac1b4beb406acaf26541ada05fe038ddc358afb47e19ae7",
+      "source_diff": "284d4150a581bff423a72c38262332d2d3f4041519277d0d0ecdfaa8b414d614"
+    },
+    "estimated_usd": 0.018471195,
+    "order_and_results": [
+      {
+        "task": "retry-error-classification",
+        "arm": "baseline",
+        "result": "f995fb10367dac3ba88adb312670e69cde59e34f78c194d7cb9ade0d15dd2561",
+        "meter": "c63d0b3ae608a816d2f5450a60d2cd750f05c7b92550f3e7990488de241a6964",
+        "eligible": 1,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "prefix_tools": 5,
+        "prefix_uncached": 6708,
+        "requests": 7,
+        "uncached": 8937,
+        "output": 702,
+        "usd": 0.0018326
+      },
+      {
+        "task": "retry-error-classification",
+        "arm": "pi",
+        "result": "86985ce935f6b4c15ddfacce8d04b5cdbd007e9b76a52c484146915afa9d0961",
+        "meter": "ae688358314b40e45dbc6a7a85cdb7d11f8fc7954c4df92fa4836cc682a4bf9d",
+        "eligible": 1,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "prefix_tools": 4,
+        "prefix_uncached": 5392,
+        "requests": 7,
+        "uncached": 6092,
+        "output": 646,
+        "usd": 0.001339985
+      },
+      {
+        "task": "retry-error-classification",
+        "arm": "orch",
+        "result": "6d3276798936028aca11fb47d252eb76b14fb9cf847fb304cd06fcca8e49c14a",
+        "meter": "dba6d1cf8c03b574ca099aec419cbac6cda59426c40094b7b25cc1f62e6714d9",
+        "eligible": 1,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "prefix_tools": 3,
+        "prefix_uncached": 5399,
+        "requests": 7,
+        "uncached": 6099,
+        "output": 533,
+        "usd": 0.00132569
+      },
+      {
+        "task": "retry-invalid-configuration",
+        "arm": "pi",
+        "result": "e7f00d5ff2959d20c5f7fde7a9c0c63e1079555bae3f13ee086a9539233f0097",
+        "meter": "015acdb3fd9f302246aecd0c97fdf6acc402fc820a670331067ea50ab332a6bb",
+        "eligible": 1,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "prefix_tools": 2,
+        "prefix_uncached": 4029,
+        "requests": 6,
+        "uncached": 4723,
+        "output": 478,
+        "usd": 0.001013935
+      },
+      {
+        "task": "retry-invalid-configuration",
+        "arm": "orch",
+        "result": "00c5688531307df7b0fdbc1fc13ae2c92497242c2d070ba4cab5f027c0e21d00",
+        "meter": "dc1ab65a610ef76091c0330e73c3996c4711ccf5b6a2f18517b147278377b046",
+        "eligible": 1,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "prefix_tools": 3,
+        "prefix_uncached": 5280,
+        "requests": 5,
+        "uncached": 7505,
+        "output": 653,
+        "usd": 0.00145272
+      },
+      {
+        "task": "retry-invalid-configuration",
+        "arm": "baseline",
+        "result": "82aaf229e7ffa28070619723e1dbcdb7b38487387d1a61fb0e246042a0cb76e6",
+        "meter": "07860a7f8e7256cd4af43290dd8e1a8c31d3498eb73fc29236997d655e27da0a",
+        "eligible": 1,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "prefix_tools": 2,
+        "prefix_uncached": 4690,
+        "requests": 4,
+        "uncached": 7005,
+        "output": 616,
+        "usd": 0.001314605
+      },
+      {
+        "task": "instructions-worktree-boundary",
+        "arm": "orch",
+        "result": "1e4e62b0d185394ba2c5463ba51c2eb37f2793bcb56d995615ea54c251ec8cd5",
+        "meter": "d884b834dfd36d8a49adc97c4cef23c82f269ca48971a35c7b54aa8700735c65",
+        "eligible": 1,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "prefix_tools": 7,
+        "prefix_uncached": 9521,
+        "requests": 10,
+        "uncached": 11341,
+        "output": 2925,
+        "usd": 0.003518445
+      },
+      {
+        "task": "instructions-worktree-boundary",
+        "arm": "baseline",
+        "result": "7c1560d855c075585249a3e9cb1d2c44a84e9cacd4df7caa7bfdd69efac7c9e4",
+        "meter": "fd1b3934a57e567bf661ae820e734776da8b89079992dd9e89c547ed3caf52ac",
+        "eligible": 1,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "prefix_tools": 4,
+        "prefix_uncached": 5904,
+        "requests": 10,
+        "uncached": 10753,
+        "output": 3370,
+        "usd": 0.003628325
+      },
+      {
+        "task": "instructions-worktree-boundary",
+        "arm": "pi",
+        "result": "ea9ff1e626e9d18a52ea544d68bdf943313078d97c18161f5bdd55839e9f5b0e",
+        "meter": "09ee364b9bbcdc4a67fc71fb1f9fff500de7c7f469d4a0b93c1be86d8be52f68",
+        "eligible": 1,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "prefix_tools": 2,
+        "prefix_uncached": 3984,
+        "requests": 9,
+        "uncached": 9289,
+        "output": 2844,
+        "usd": 0.00304489
+      }
+    ],
+    "decision": "Rejected. Fewer estimated dollars but more pre-edit proposals and more uncached input through first edit.",
+    "change": "Read known files directly with file_read. For unknown locations or callers, start with one focused search per question. Widen scope or add context as needed. Batch independent observations that answer different questions."
+  },
+  "search_fix": {
+    "primary": "One post-fix check. Require delivery within the edit scope, independent target and protection checks, direct checks after last edit and supported final claims. Inspect search arguments and later reads. No speed or cost ranking.",
+    "plan": "e774f82e379553d88016f4253afbac964ae0e74e5c196cbb617251272efa08a9",
+    "ledger": "2510292a825a6011151b89d422f7e91c4852aef93925405d29d6b5a987b56a4f",
+    "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+    "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+    "clients": {
+      "orch": {
+        "sha256": "1375231b5f4877e0c4a9ca183b531662e1710aff1a695725812ff7630fd39f3b",
+        "version": "orchestral 0.5.0"
+      }
+    },
+    "initial_request_check": {
+      "result": {
+        "met": true
+      },
+      "change": "text_search context bounds and description only on initial request",
+      "before": "fd7fadc8c86874199d63f7750b6f37b9ec2f1457377fcfa13569c1c3cbe8a8f7",
+      "after": "1a31b3fbf4840352ef9e043bced39854669434c5e59d131e682fa858e8110b71",
+      "diff": "dc98f3e93153387d0279a6902e3e9a1809c022fb866672f49ddce39ec969ed38"
+    },
+    "estimated_usd": 0.00145729,
+    "order_and_results": [
+      {
+        "task": "retry-error-classification",
+        "arm": "orch",
+        "result": "0e021d837c7e29d96b728b8d75574d52317746893765b9f1ae3df8f1332f0137",
+        "meter": "98aa8a0edde32c8e99cbf2bc7ff57326af449d812c1e2245e8048a3284eb7c86",
+        "eligible": 1,
+        "direct_target": 1,
+        "direct_guard": 1,
+        "prefix_tools": 5,
+        "prefix_uncached": 5729,
+        "requests": 6,
+        "uncached": 6524,
+        "output": 765,
+        "usd": 0.00145729
+      }
+    ]
+  },
+  "replay": {
+    "source_plans": [
+      "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+      "031ce632918e6ad6bacc3bd6ed9a16dd959415472281db5b73a8a2b2deadac2e",
+      "9f6834b3a2feb575f7960a2e699d1fe6a398a3df6913705e65b653a250415860",
+      "18153a5c9394d4ca70b11dca3c8d8d423a55dcb65c2dc936f7a26e2ef8bf3250",
+      "be6a3867505ca7cdd13d1d5e610a7a7e4976c31a3ed9a8bb1482f9804afd6e3a"
+    ],
+    "description": "Successful Orch attempts with requested context > 3. Rebuilt each seeded source tree, replayed both binaries at both budgets. Each hit key is path, line number and preview. Compared the returned excerpts to source lines.",
+    "budgets": [
+      {
+        "kib": 512,
+        "queries": 12,
+        "before": 41,
+        "after": 41,
+        "same_hits": 12,
+        "observed_match": 11,
+        "context": 12,
+        "bytes_before": 13700,
+        "bytes_after": 17180
+      },
+      {
+        "kib": 16,
+        "queries": 12,
+        "before": 41,
+        "after": 41,
+        "same_hits": 12,
+        "observed_match": 11,
+        "context": 12,
+        "bytes_before": 13700,
+        "bytes_after": 17180
+      }
+    ],
+    "queries": [
+      {
+        "task": "retry-error-classification",
+        "args": {
+          "context": 5,
+          "include": "core/**/*.rs",
+          "pattern": "enum ModelErrorCode"
+        }
+      },
+      {
+        "task": "retry-error-classification",
+        "args": {
+          "context": 4,
+          "include": "core/**/*.rs",
+          "pattern": "enum ModelErrorCode"
+        }
+      },
+      {
+        "task": "retry-error-classification",
+        "args": {
+          "context": 4,
+          "include": "core/orchestral-core/src/**/*.rs",
+          "pattern": "enum ModelErrorCode"
+        }
+      },
+      {
+        "task": "retry-error-classification",
+        "args": {
+          "context": 8,
+          "include": "core/orchestral-core/src/**/*.rs",
+          "pattern": "enum ModelErrorCode"
+        }
+      },
+      {
+        "task": "retry-error-classification",
+        "args": {
+          "context": 4,
+          "include": "core/orchestral-core/src/model_protocol.rs",
+          "pattern": "retryable"
+        }
+      },
+      {
+        "task": "retry-error-classification",
+        "args": {
+          "context": 25,
+          "include": "core/orchestral-core/src/model_protocol.rs",
+          "pattern": "enum ModelErrorCode"
+        }
+      },
+      {
+        "task": "retry-error-classification",
+        "args": {
+          "context": 5,
+          "include": "core/orchestral-core/src/**/*.rs",
+          "pattern": "enum ModelErrorCode"
+        }
+      },
+      {
+        "task": "restored-draft-extra-enter",
+        "args": {
+          "context": 8,
+          "limit": 20,
+          "path": "apps/orchestral-cli/src/tui/state.rs",
+          "pattern": "fn submit"
+        }
+      },
+      {
+        "task": "restored-draft-extra-enter",
+        "args": {
+          "context": 4,
+          "limit": 30,
+          "path": "apps/orchestral-cli/src/tui/state.rs",
+          "pattern": "restore_question_draft"
+        }
+      },
+      {
+        "task": "instruction-budget-contract",
+        "args": {
+          "context": 5,
+          "include": "apps/orchestral-cli/tests/**/*.rs",
+          "limit": 10,
+          "pattern": "fn cli_reports_oversized_instructions"
+        }
+      },
+      {
+        "task": "acp-page-overrun",
+        "args": {
+          "context": 4,
+          "path": "plugins/orchestral-agent-acp/src/lib.rs",
+          "pattern": "page_from_cached|CachedPage"
+        }
+      },
+      {
+        "task": "acp-page-overrun",
+        "args": {
+          "context": 4,
+          "include": "plugins/orchestral-agent-acp/src/lib.rs",
+          "limit": 120,
+          "pattern": "page_from_cached|page_remainders|nextCursor|list_sessions"
+        }
+      }
+    ]
+  },
+  "choice_report": "562c5892532d38b539dda9f992236e1f93dc764072e0643e59e1ee4fa419a7b2"
+}
