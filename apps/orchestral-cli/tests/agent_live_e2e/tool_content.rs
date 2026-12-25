@@ -519,6 +519,72 @@ fn committed_output(effect: &ToolEffectProjection) -> &Value {
 }
 
 #[test]
+fn repeated_checks_keep_the_new_order_and_both_original_outputs() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("repeated-checks");
+    let path = workspace.path("checks.log");
+    let report = |reverse: bool, seconds| {
+        let mut text = String::from("running 48 tests\n");
+        for i in 1..=48 {
+            let n = if reverse { 49 - i } else { i };
+            text.push_str(&format!("test parser::round_trip_for_input_{n} ... ok\n"));
+        }
+        format!("{text}\ntest result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in {seconds}s\n")
+    };
+    let first = report(false, 4);
+    let second = report(true, 3);
+    fs::write(&path, &first).unwrap();
+    let updated = second.clone();
+    let args = fixture_exec(
+        "cat checks.log",
+        "[Console]::Out.Write([IO.File]::ReadAllText([IO.Path]::Combine($PWD.Path, 'checks.log')))",
+    );
+    let repeat = args.clone();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(move |_| openai_tool_response("first", "exec_command", args.clone())),
+        Box::new(move |_| {
+            fs::write(&path, &updated).unwrap();
+            openai_tool_response("again", "exec_command", repeat.clone())
+        }),
+        Box::new(|_| openai_text_response("Observed.")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_exec_fixture(
+        local_default_agent_command(&workspace, "checks", "Read both reports", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    let requests = server.join().unwrap();
+    assert!(output.status.success(), "{}", output.stderr_text());
+    let messages = rendered_tool_messages(&requests[2]);
+    for ((_, envelope), original) in messages.iter().zip([&first, &second]) {
+        let view = &envelope["result"];
+        assert_eq!(view["exit_code"], 0);
+        let parts = view["stdout_parts"].as_array().unwrap();
+        let mut text = parts[0].as_str().unwrap().to_owned();
+        for name in parts[1]["names_in_order"].as_array().unwrap() {
+            text.push_str(&format!("test {} ... ok\n", name.as_str().unwrap()));
+        }
+        text.push_str(parts[2].as_str().unwrap());
+        assert_eq!(&text, original);
+    }
+    assert_eq!(messages.len(), 2);
+    let mut outputs = effect_journals(&workspace)
+        .iter()
+        .map(|records| {
+            let effect = replay_tool_effect(&records[0].key, records)
+                .unwrap()
+                .unwrap();
+            committed_output(&effect)["stdout"]
+                .as_str()
+                .unwrap()
+                .to_owned()
+        })
+        .collect::<Vec<_>>();
+    outputs.sort();
+    assert_eq!(outputs, [first, second]);
+}
+
+#[test]
 fn repeated_empty_suites_are_compact_only_in_the_model_view() {
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("empty-suites");

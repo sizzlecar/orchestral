@@ -86,7 +86,7 @@ group 必须来自同一 Run 的完整、可压缩工具交换或其摘要。展
 不会把旧记录再次计入模型上下文。用户修正、Skill、安全事实，以及范围外
 仍有效片段的逻辑位置都不能被跨越。合并前的历史游标仍重放原有上下文；提交和重启回放采用
 相同检查。历史份额的分配顺序、投影和审批后的工具可见性通过
-`context_projection_contract = source-positioned-summary+denial+history-retention/v12` 绑定。
+`context_projection_contract = source-positioned-summary+denial+history-retention/v13` 绑定。
 
 当 Host 在当前 Run 拒绝审批后，后续模型请求只保留原本可用的只读观察工具、请求输入和
 读取 Skill。工具列表与派发前检查共用同一判定。模型仍提交受限操作时，整个批次不执行。
@@ -122,6 +122,13 @@ workspace/path/revision 合并已完整返回的行区间；被截断的行不�
 给出保留的三行及后续原文。两段可见正文合在一起完整覆盖本次读取时，
 `content_in_prior_reads` 按原顺序列出两个连续闭区间。后续引用只能使用仍可见的文字，
 不沿引用链查找。原有的范围、EOF、分页偏移和截断字段描述整次读取。
+
+当前 Run 中，完整且退出码为零的前台 `exec_command` 可将标准输出里的长段 Rust
+测试行投影为 `stdout_parts`。三个元素依次是原文前缀、含 `line_format` 与
+`names_in_order` 的对象、原文后缀。将每个名称按原顺序代入 `test {name} ... ok\n`
+并拼接前后缀，即可还原本次输出。至少 32 行、逐行格式和通过数均匹配时才处理，
+重复名称保留。每次结果独立呈现，不依赖上次输出。标准错误、汇总、退出码和原始
+日志保持不变。该表示只用于模型上下文，不构成独立判分依据。
 
 extractive summarizer v8 在小预算下优先保留符合 Artifact 分页输出合同的完整引用、
 `next_offset` 和 `complete`，与来源序号和工具状态一起组成不可拆分的观察记录。该观察

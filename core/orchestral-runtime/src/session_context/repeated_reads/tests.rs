@@ -42,6 +42,62 @@ fn result(tool: &ModelMessage) -> &Value {
     result
 }
 
+#[test]
+fn recover_compact_test_names_without_a_prior_command_or_rewriting_evidence() {
+    let output = format!("running 32 tests\n{}\ntest result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s\n", "test repeated ... ok\n".repeat(32));
+    let raw = json!({"exit_code":0,"stdout":output,"stderr":"warning"});
+    let [mut assistant, tool] = exchange("run", raw.clone());
+    let ModelContent::ToolCall {
+        name, arguments, ..
+    } = &mut assistant.content[0]
+    else {
+        unreachable!()
+    };
+    *name = "exec_command".into();
+    *arguments = json!({"cmd":"run checks"});
+    let mut view = tool.clone();
+    super::super::test_output::project(&assistant, &mut view);
+    assert_eq!(result(&view)["stderr"], "warning");
+    assert_eq!(result(&tool), &raw);
+    assert_ne!(view, tool);
+    assert!(ends_with_exchange(
+        &[assistant.clone(), view.clone()],
+        &assistant,
+        &tool
+    ));
+    let ModelContent::ToolResult {
+        result: changed, ..
+    } = &mut view.content[0]
+    else {
+        unreachable!()
+    };
+    changed["stdout_parts"][1]["names_in_order"][0] = "other".into();
+    assert!(!ends_with_exchange(
+        &[assistant.clone(), view],
+        &assistant,
+        &tool
+    ));
+    for extra in [
+        json!({"truncated":true}),
+        json!({"alive":true}),
+        json!({"exit_code":1}),
+        json!({"stdout_continued":true}),
+        json!({"future":1}),
+    ] {
+        let mut untouched = tool.clone();
+        let ModelContent::ToolResult { result, .. } = &mut untouched.content[0] else {
+            unreachable!()
+        };
+        result
+            .as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        let mut actual = untouched.clone();
+        super::super::test_output::project(&assistant, &mut actual);
+        assert_eq!(actual, untouched);
+    }
+}
+
 fn observe(reads: &mut VisibleReads, id: &str, page: Value) -> ModelMessage {
     let [assistant, mut tool] = exchange(id, page);
     reads.observe(&assistant, &mut tool);
@@ -203,6 +259,7 @@ fn measure_visible_read_ranges() {
     let (mut joins, mut join_saved) = (0, 0);
     let mut prefixes = 0;
     let mut prefix_saved = 0;
+    let (mut reports, mut report_bytes, mut projected_bytes) = (0, 0, 0);
     let mut prefix_sessions = 0;
     for path in list.lines() {
         let prior_count = prefixes;
@@ -241,6 +298,21 @@ fn measure_visible_read_ranges() {
                 else {
                     continue;
                 };
+                if let Some(parts) = view["stdout_parts"].as_array() {
+                    let mut full = view.clone();
+                    let mut text = parts[0].as_str().unwrap().to_owned();
+                    assert_eq!(parts[1]["line_format"], "test {name} ... ok\n");
+                    for name in parts[1]["names_in_order"].as_array().unwrap() {
+                        text.push_str(&format!("test {} ... ok\n", name.as_str().unwrap()));
+                    }
+                    text.push_str(parts[2].as_str().unwrap());
+                    full.as_object_mut().unwrap().remove("stdout_parts");
+                    full["stdout"] = text.into();
+                    assert_eq!(&full, original);
+                    reports += 1;
+                    report_bytes += serde_json::to_vec(original).unwrap().len();
+                    projected_bytes += serde_json::to_vec(view).unwrap().len();
+                }
                 if !assistant.content.iter().any(|c| matches!(c,ModelContent::ToolCall {call_id:id,name,..} if call_id==id && name=="file_read")) {continue;}
                 let Some(content) = original["content"].as_str() else {
                     continue;
@@ -277,7 +349,8 @@ fn measure_visible_read_ranges() {
         json!({"sessions":sessions,"affected":affected,"pages":pages,"content_bytes":bytes,
         "joined_references":joins,"joined_json_bytes_saved":join_saved,
         "prefix_sessions":prefix_sessions,"prefix_references":prefixes,"prefix_json_bytes_saved":prefix_saved,
-        "net_json_bytes_saved":saved,"range_references":references})
+        "net_json_bytes_saved":saved,"range_references":references,
+        "test_reports":reports,"test_report_json_before":report_bytes,"test_report_json_after":projected_bytes})
     );
 }
 
