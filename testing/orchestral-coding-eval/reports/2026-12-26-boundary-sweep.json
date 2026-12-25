@@ -1,0 +1,89 @@
+{
+  "scope": "Supplementary offline validation on bounded input grids only. No extra attempt or revision of task criteria.",
+  "driver": "1ce0964b93318ea42cd568326bf78900930c7cbdb69dcbe0c2f7b9a1fa58526c",
+  "source": "007e21b3170543556cd29036908260c1648eec1b681d930fa2f98a3fe57e42cf",
+  "results": {
+    "page": {
+      "controls": {
+        "logic_0_wiring_0": {
+          "total": 132,
+          "public": 54,
+          "helper": 54
+        },
+        "logic_1_wiring_0": {
+          "total": 132,
+          "public": 114,
+          "helper": 132
+        },
+        "logic_0_wiring_1": {
+          "total": 132,
+          "public": 54,
+          "helper": 54
+        },
+        "logic_1_wiring_1": {
+          "total": 132,
+          "public": 132,
+          "helper": 132
+        }
+      },
+      "clients": {
+        "pi": {
+          "total": 132,
+          "public": 132,
+          "helper": 132
+        },
+        "orch": {
+          "total": 132,
+          "public": 132,
+          "helper": 132
+        },
+        "opencode": {
+          "total": 132,
+          "public": 132,
+          "helper": 132
+        }
+      }
+    },
+    "duration": {
+      "controls": {
+        "logic_0_wiring_0": {
+          "total": 20440,
+          "public": 13952,
+          "helper": 19558
+        },
+        "logic_1_wiring_0": {
+          "total": 20440,
+          "public": 14210,
+          "helper": 20440
+        },
+        "logic_0_wiring_1": {
+          "total": 20440,
+          "public": 19558,
+          "helper": 19558
+        },
+        "logic_1_wiring_1": {
+          "total": 20440,
+          "public": 20440,
+          "helper": 20440
+        }
+      },
+      "clients": {
+        "orch": {
+          "total": 20440,
+          "public": 14210,
+          "helper": 20440
+        },
+        "opencode": {
+          "total": 20440,
+          "public": 14210,
+          "helper": 20440
+        },
+        "pi": {
+          "total": 20440,
+          "public": 14210,
+          "helper": 20440
+        }
+      }
+    }
+  }
+}
