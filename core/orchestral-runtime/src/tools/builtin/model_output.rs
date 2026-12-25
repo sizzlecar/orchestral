@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 12,
+        "exec" => 13,
         "text-search" => 10,
         "file-read" => 5,
         "file-search" | "mutation" | "patch-with-parents" => 2,
@@ -403,8 +403,26 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
         return None;
     }
     let mut summary = if output["alive"] == true {
+        // A poll cannot fetch bytes already captured in this artifact. Keep
+        // the complete exit poll and space for the actual tail on small views.
+        let omitted = ["stdout", "stderr"].map(|name| {
+            let stream = output[name].as_str().unwrap();
+            !stream.is_empty() && tail_start(stream, max_chars) > 0
+        });
+        let stream = match omitted {
+            [true, false] => Some("stdout"),
+            [false, true] => Some("stderr"),
+            [true, true] => Some("stdout and stderr"),
+            _ => None,
+        };
+        let advice = match stream {
+            Some(name) if output["truncated"] == false && max_chars >= 512 => format!(
+                "Earlier {name} omitted here. Search stored output with artifact_read(artifact_ref, find=<literal>). Polls only get new output."
+            ),
+            _ => "Read the snapshot with artifact_read. Polls only return new output.".to_owned(),
+        };
         format!(
-            "session_id={} running. Snapshot: artifact_read. Polls only return new output. {}",
+            "session_id={} running. {advice} {}",
             output["session_id"],
             wait_hint(output)
         )
