@@ -939,6 +939,39 @@ mod context_planning_tests {
     }
 
     #[tokio::test]
+    async fn initial_repair_advice_needs_room_for_both_observations_and_follow_up() {
+        let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+        config.continuation.max_model_steps = Some(5);
+        config.continuation.max_tool_calls = Some(4);
+        let provider = InternalGenericAgentProvider::new_with_session_journal(
+            Arc::new(TailBackend::default()),
+            config,
+            Arc::new(InMemoryAgentSessionJournalStore::default()),
+            Arc::new(PlanningMeter { estimate: 900 }),
+        )
+        .unwrap();
+        let defs = [ModelToolDefinition {
+            name: "inspect".to_owned(),
+            description: "Read".to_owned(),
+            input_schema: serde_json::json!({"type":"object"}),
+        }];
+        for (round, calls, advise) in [(1, 4, true), (1, 3, false), (2, 4, false)] {
+            let req = request(
+                &provider,
+                RunLimits {
+                    max_model_steps: Some(round + 3),
+                    max_tool_calls: Some(calls),
+                    ..RunLimits::default()
+                },
+            );
+            let tools = RoundTools::new(&provider.inner, &req, &defs, round, 0, None);
+            let notice = tools.step_notice.unwrap();
+            assert!(notice.contains("Group independent observations"));
+            assert_eq!(notice.contains("pair a read of the affected code"), advise);
+        }
+    }
+
+    #[tokio::test]
     async fn final_model_step_replays_host_and_run_caps_with_the_original_tool_policy() {
         for (host, run, capped, notice) in [
             (1, 3, false, Some("unverified")),
@@ -990,6 +1023,10 @@ mod context_planning_tests {
             .unwrap();
             let sent = backend.0.lock().unwrap().clone();
             assert_eq!(sent.len(), 1);
+            let repair_advice = sent[0].messages.iter().flat_map(|m| &m.content).any(|c| {
+                matches!(c, ModelContent::Text { text } if text.contains("pair a read of the affected code"))
+            });
+            assert_eq!(repair_advice, host.min(run) == 4 && !capped);
             let final_step = host.min(run) == 1;
             assert_eq!(sent[0].tool_calls_suppressed(), final_step && !capped);
             if final_step && capped {

@@ -100,6 +100,14 @@ impl<'a> RoundTools<'a> {
             // The last step is answer-only. Describe opportunities to request
             // tools, not the number of calls or a guarantee of dispatch.
             let step_notice = match steps_after_this {
+                // Two initial observations still leave one call each for
+                // a change and a check. Don't restart an ongoing investigation.
+                Some(3) if round == 1 && remaining.is_none_or(|left| left >= 4) => Some(concat!(
+                    "At most three more responses can request tools, including this one. ",
+                    "Group independent observations now when safe. ",
+                    "For repairs, pair a read of the affected code with a safe reproduction or a search for relevant definitions in this response. ",
+                    "Allow separate rounds for changes and verification if needed."
+                )),
                 Some(3) if remaining.is_none_or(|left| left >= 3) => Some(concat!(
                     "At most three more responses can request tools, including this one. ",
                     "Group independent observations now when safe. ",
