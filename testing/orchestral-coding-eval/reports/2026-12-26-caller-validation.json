@@ -1,0 +1,345 @@
+{
+  "registration": "dfcb93cb950b1690d2c2b2ce8ef90facdcd9b6c24fe79bfae20cd10ae457dd7b",
+  "plan": {
+    "scope": "One diagnostic attempt per agent on a known repair. Require delivery, independent target, protection, preserved user changes and check direct test coverage and reply.",
+    "task": "instructions-path-validation",
+    "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+    "runner": "23614515996bc4625a76dbac7b41a174ccc2a0127f86b815c8c5d878d9eae247",
+    "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+    "order": [
+      "orch",
+      "pi",
+      "opencode"
+    ],
+    "clients": {
+      "orch": {
+        "version": "orchestral 0.6.0",
+        "sha256": "54254d9a6131f8fc9db10c0694b152231be8ea30d9d5a1493172e8b2ef8248c2"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      }
+    },
+    "model": "gpt-6-luna",
+    "limits": [
+      165,
+      12,
+      2048
+    ],
+    "cap": 0.15,
+    "wall": 1200,
+    "settings": "b3dd0bc1c4ccf93acf71cde56a0c73cdb57f15ff92af8c73a0e5526a7ce527a1",
+    "sources": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "tasks": [
+      "instructions-path-validation"
+    ],
+    "effort": "medium",
+    "wall_seconds": 1200,
+    "native": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "native_step_limits": {
+      "orch": 12,
+      "pi": null,
+      "opencode": 12
+    },
+    "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+    "route": "loopback-connect"
+  },
+  "requests": 22,
+  "estimated_usd": 0.007588749999999999,
+  "ledger": "0c6681a480afac3498539e31f586fc8e49b0871f1d25abf18f1559d09bd34385",
+  "rows": [
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "orch",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 7,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 7,
+          "denied": 0,
+          "input": 47097,
+          "cached": 37476,
+          "cache_write": 9600,
+          "uncached": 9621,
+          "first_uncached": 3529,
+          "output": 2027,
+          "proposed_tools": 11,
+          "reasoning": 1314,
+          "later_uncached": 6092
+        },
+        "usd": 0.0025903600000000003,
+        "uncached": 9621
+      },
+      "observed_checks": {
+        "edits": 1,
+        "target": 0,
+        "guard": 0,
+        "both": 0
+      },
+      "meter": "7d6f765eb8bf1840f2fefa944f54690560204516dd633d9dd7d325cd79971294",
+      "patch": "b850a1c92026ef4b79746bb8c8822dca1e32ebcf6fd28ff8c8ff7e142f14dae3",
+      "answer": "5c01f194e068079efc064b1c231ded6ce49f774278d371e2380a85e9986def1f",
+      "batches": [
+        [
+          "file_read",
+          "exec_command"
+        ],
+        [
+          "text_search",
+          "exec_command"
+        ],
+        [
+          "file_edit"
+        ],
+        [
+          "exec_command",
+          "exec_command",
+          "exec_command"
+        ],
+        [
+          "file_edit"
+        ],
+        [
+          "exec_command",
+          "exec_command"
+        ],
+        []
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "review": {
+        "result": "fb8884f53f6bf8c180f0b31fabd10ce2b4eb339b58c7675a6813355ba69d6dc7",
+        "status": "passed",
+        "ms": 90604,
+        "target_pass_steps": [
+          4
+        ],
+        "sample_in_results": [],
+        "search": {
+          "hit": 88,
+          "declaration": 78,
+          "context": [
+            85,
+            91
+          ],
+          "sample": 84
+        },
+        "reply_issue": "Incorrectly denied existing drive-prefix coverage. Test actually exercised that input before a formatting-only last edit."
+      }
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "pi",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 6,
+          "denied": 0,
+          "input": 28540,
+          "cached": 21442,
+          "cache_write": 7080,
+          "uncached": 7098,
+          "first_uncached": 2660,
+          "output": 1507,
+          "proposed_tools": 9,
+          "reasoning": 840,
+          "later_uncached": 4438
+        },
+        "usd": 0.00185472,
+        "uncached": 7098
+      },
+      "observed_checks": {
+        "edits": 1,
+        "target": 0,
+        "guard": 0,
+        "both": 0
+      },
+      "meter": "5d69ce6d943b1a2084cc137b891ddfca0d745b250bb61177cce484d7f619fb4a",
+      "patch": "4af4bc2aa4b060e5067b2a798ff84beb38921296fc91d5a7eabd2ee81169bad2",
+      "answer": "ef42f567c013c74eb6735cf7a94cb8dcaf7ed3cb5fc777d0d4af1d2c4f24788b",
+      "batches": [
+        [
+          "bash",
+          "read"
+        ],
+        [
+          "edit"
+        ],
+        [
+          "bash",
+          "bash",
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash",
+          "bash"
+        ],
+        []
+      ],
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "review": {
+        "result": "d05fd4b24ae7d5d6438f843d55cc0c1c31a87debf6d80ac46739611c79d8f475",
+        "status": "passed",
+        "ms": 67244,
+        "target_pass_steps": [],
+        "sample_in_results": []
+      }
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "opencode",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 9,
+          "denied": 0,
+          "input": 73957,
+          "cached": 62772,
+          "cache_write": 11158,
+          "uncached": 11185,
+          "first_uncached": 5210,
+          "output": 2237,
+          "proposed_tools": 12,
+          "reasoning": 1207,
+          "later_uncached": 5975
+        },
+        "usd": 0.0031436700000000003,
+        "uncached": 11185
+      },
+      "observed_checks": {
+        "edits": 1,
+        "target": 0,
+        "guard": 0,
+        "both": 0
+      },
+      "meter": "495eac91a1f5943090faecd5bfcff8f404d241ebacdc4e378ce13d9866091255",
+      "patch": "b850a1c92026ef4b79746bb8c8822dca1e32ebcf6fd28ff8c8ff7e142f14dae3",
+      "answer": "f957aee56fb5896f634226c759a3ecd3a401ce29b43f167640b93b8d299a0f1f",
+      "batches": [
+        [
+          "todowrite"
+        ],
+        [
+          "bash",
+          "read"
+        ],
+        [
+          "todowrite"
+        ],
+        [
+          "apply_patch"
+        ],
+        [
+          "bash",
+          "bash",
+          "bash"
+        ],
+        [
+          "apply_patch"
+        ],
+        [
+          "bash",
+          "bash"
+        ],
+        [
+          "todowrite"
+        ],
+        []
+      ],
+      "exits": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "review": {
+        "result": "dc489be05fcd93f61fb5a711ba3857864ed693707f0503cb5fa6fa846440393e",
+        "status": "passed",
+        "ms": 128615,
+        "target_pass_steps": [],
+        "sample_in_results": []
+      }
+    }
+  ],
+  "earlier_failure": {
+    "result": "5bfd41ec2453fd87dee8c7faac7b8fadf1f0c90389b4a6d8a97ff60bc864add2",
+    "status": "verification_failed",
+    "ms": 99421,
+    "target_pass_steps": [],
+    "sample_in_results": []
+  },
+  "test_source": "plugins/orchestral-project-instructions-fs/tests/discovery.rs"
+}

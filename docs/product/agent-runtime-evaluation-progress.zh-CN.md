@@ -4,6 +4,20 @@
 
 **0.6.0 已通过产品分支 CI，可本机试用。v1.1 全面验收尚未完成。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
 
+## 12 月 26 日 · 调用方测试与答复准确性
+
+**本轮停止扩题。0.6.0 可试用，仍有一处已复现的答复错误。** [候选包逐次记录](../../testing/orchestral-coding-eval/reports/2026-12-26-caller-validation.json)使用 A 组已知题 `instructions-path-validation`，固定基线 `3cef7ef`，GPT-6 Luna medium。按 Orch、Pi、OpenCode 顺序各 1 次。每次 165 秒、12 笔请求、每笔至多输出 2,048 token。参考版通过，故障版触发预期失败。三家最终补丁都通过独立目标测试和保护测试，三家的计量均已核实，22 笔估算 0.007589 美元。
+
+| 客户端 | 用时 | 请求 | 曾运行并通过调用方目标测试 | 最后一次编辑后再次通过目标测试 |
+|---|---:|---:|---|---|
+| Orch 0.6.0 | 90.604 秒 | 7 | 是 | 否 |
+| Pi 1.11.0 | 67.244 秒 | 6 | 否 | 否 |
+| OpenCode 1.19.6 | 128.615 秒 | 9 | 否 | 否 |
+
+旧版 `ba9ab3b` 第四次尝试明确保留盘符前缀，两次只测核心包，未通过调用方验收。新版正确拒绝了该前缀。在第 4 轮请求后，核心包 86 项和调用方 5 项均通过，但格式检查失败。下一轮只调整换行，随后复查了格式和差异，未重新跑行为测试。按[既定证据要求](../../testing/orchestral-coding-eval/agents/verification_coverage.py)保留缺口。
+
+Orch 的最终答复声称现有测试没有直接覆盖盘符前缀。[原测试](https://github.com/sizzlecar/orchestral/blob/3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907/plugins/orchestral-project-instructions-fs/tests/discovery.rs#L77-L95)在第 84 行包含该输入，第 92 行要求拒绝。文本搜索按请求返回第 88 行及前后各 3 行和第 78 行的声明位置。命令结果只有测试名，未见该输入。问题发生在从部分片段推断整个测试覆盖范围时。未观察到未运行的命令被声称已通过。两次离线复核一致。本次不计整体完成率，不能据单题判断总体胜负。
+
 ## 12 月 26 日 · 0.6.0 公开工程排障 D10
 
 **Orch 和 Pi 都定位到原故障，修复后通过独立检查。** [逐次记录和计量缺口](../../testing/orchestral-coding-eval/reports/2026-12-26-d10-candidate.json)使用下文更新包对应的可执行文件，SHA-256 以 `54254d9a` 开头。此题此前用于定位问题，本次每家只跑一次，不作稳定性或排名结论。OpenCode 有一笔计量缺失，未补跑，不计入完成。
