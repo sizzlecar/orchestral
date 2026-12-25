@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 
 from action_trace import Action
 from edit_navigation import navigation
-from search_handoff import cache_breakdown, check_prefix
+from search_handoff import cache_breakdown, check_prefix, observed_requests
 
 
 def edit(name="file_edit"):
@@ -93,3 +93,20 @@ class InputCostTests(unittest.TestCase):
             for invalid in [b"original", b"second\n", b"other\n"]:
                 with self.assertRaises(ValueError):
                     check_prefix(ledger, hashlib.sha256(invalid).hexdigest())
+
+
+class TimeoutReceiptTests(unittest.TestCase):
+    def test_only_unobserved_final_batch_is_reported(self):
+        raw = [
+            {"reserved_usd": 1, "calls": ["file_read"]},
+            {"reserved_usd": 1, "calls": ["exec_command"]},
+        ]
+        actions = [Action("file_read", {}, 1, 1)]
+        self.assertEqual(
+            observed_requests(raw, actions, True), (raw[:1], ["exec_command"])
+        )
+        self.assertEqual(observed_requests(raw, actions, False), (raw, []))
+        with self.assertRaises(ValueError):
+            observed_requests(raw, [Action("file_edit", {}, 1, 1)], True)
+        actions.append(Action("exec_command", {}, 2, 2))
+        self.assertEqual(observed_requests(raw, actions, True), (raw, []))

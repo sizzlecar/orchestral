@@ -44,7 +44,6 @@ def navigation_segments(root, ledger, plan):
         or read(root / "jobs/stopped.json") != extra["stopped"]
         or extra["stopped"]["completed_attempts"] != 4
         or (second / "jobs/stopped.json").exists()
-        or read(second / "exit.json") != {"runner_exit": 0}
     ):
         raise ValueError("unregistered or incomplete continuation")
     check_prefix(ledger, extra["prior_ledger_sha256"])
@@ -66,6 +65,17 @@ def cache_breakdown(model, first, usage):
         "usd_if_first_hits_written": usage["usd"]
         + reads * (write_rate - read_rate) / 1_000_000,
     }
+
+
+def observed_requests(raw, actions, timed_out):
+    # A killed client can lack the final tool result. Keep every charged
+    # request in tally and never infer execution or verification from a proposal.
+    if timed_out and raw and raw[-1].get("calls"):
+        names = raw[-1]["calls"]
+        if len(actions) + len(names) == sum(len(r.get("calls", [])) for r in raw):
+            list(matched(raw[:-1], actions))
+            return raw[:-1], names
+    return raw, []
 
 
 def audit(root, ledger, *, edit_navigation=False):
@@ -104,6 +114,16 @@ def audit(root, ledger, *, edit_navigation=False):
     for directory, manifest, subset in segments:
         jobs = directory / "jobs"
         attempts = validated_reports(jobs, manifest, tasks, 1)
+        if "completed_prefixes" in manifest:
+            # The runner exits nonzero on an agent timeout even if every slot
+            # was measured. Never convert a timed-out task to a delivery.
+            failed = any(
+                row["status"] != "passed"
+                for group in attempts.values()
+                for row in group.values()
+            )
+            if read(directory / "exit.json") != {"runner_exit": int(failed)}:
+                raise ValueError("runner status does not match the recorded attempts")
         for i, arm in enumerate(arms):
             checks = read(jobs / f"client-{i}/report.json")["validations"]
             if set(attempts[arm]) != {(t, 1) for t in subset} or not set(subset) <= {
@@ -141,11 +161,21 @@ def audit(root, ledger, *, edit_navigation=False):
         versions.update(usage["versions"])
         rounds = []
         tools = Counter()
+        pending = []
         receipts = []
         for n in range(1, turns + 1):
             meter = folder / f"meter/turn-{n}.jsonl"
             raw = calls_in_order(meter)
             actions = load(folder, peer, n)
+            raw, unobserved = observed_requests(
+                raw,
+                actions,
+                edit_navigation
+                and result["status"] == "timeout"
+                and result["turns"][n - 1]["timed_out"]
+                and n == turns,
+            )
+            pending.extend(unobserved)
             batch = list(matched(raw, actions))
             rounds.extend(batch)
             tools.update(a.tool for a in actions)
@@ -153,10 +183,29 @@ def audit(root, ledger, *, edit_navigation=False):
                 {
                     "meter": sha(meter),
                     "stdout": sha(folder / f"turn-{n}/stdout.txt"),
+                    **(
+                        {
+                            "elapsed_ms": result["turns"][n - 1]["elapsed_ms"],
+                            "requests": [
+                                {
+                                    "tool_bytes": row["tool_bytes"],
+                                    "calls": row["calls"],
+                                    "input": row["usage"]["input_tokens"],
+                                    "cached": row["usage"]["input_tokens_details"][
+                                        "cached_tokens"
+                                    ],
+                                }
+                                for row in calls_in_order(meter)
+                                if "reserved_usd" in row
+                            ],
+                        }
+                        if edit_navigation
+                        else {}
+                    ),
                 }
             )
         # Only the last turn can provide post-repair verification.
-        checks = evidence(actions, raw, tasks[task]["checks"])
+        checks = {} if pending else evidence(actions, raw, tasks[task]["checks"])
         counts = usage["observed"]
         metrics = {
             "eligible": int(obs["eligible_for_review"]),
@@ -172,11 +221,15 @@ def audit(root, ledger, *, edit_navigation=False):
             "usd": usage["usd"],
         }
         if edit_navigation:
+            metrics["unobserved_proposals"] = len(pending)
+            metrics["verified"] = int(obs["verified"])
+            metrics["delivered"] = int(obs["delivered"])
             metrics.update(cache_breakdown(plan["model"], rounds[0][1], usage))
         totals[arm].update(metrics)
         trials.append(
             {
                 **obs,
+                **({"unobserved_at_timeout": pending} if pending else {}),
                 "status": result["status"],
                 "metrics": metrics,
                 "calls": tools,

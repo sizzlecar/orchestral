@@ -1,0 +1,1221 @@
+{
+  "registration": "cbb957d36b2e3d031652841eacd4be5db7f38df49e1cfa3657c5e549ed7d1eb5",
+  "supplement": "4cd5286fdf876f730264edaf1872046813715232343e57662bf0de4c0a6143ae",
+  "scope": "Post-edit navigation pilot only. One native attempt per client on two known development tasks, no stage or speed claim. baseline=conditional 8, orch=conditional 8 with review_lines.",
+  "requests": 78,
+  "estimated_usd": 0.03130713500000001,
+  "totals": {
+    "baseline": {
+      "eligible": 2,
+      "target": 1,
+      "guard": 1,
+      "requests": 19,
+      "first_input": 6474,
+      "uncached": 26411,
+      "output": 4256,
+      "tools": 27,
+      "batched_requests": 9,
+      "poll_only": 0,
+      "usd": 0.0070931499999999995,
+      "unobserved_proposals": 0,
+      "verified": 2,
+      "delivered": 2,
+      "first_cached": 3260,
+      "first_writes": 3208,
+      "later_uncached": 23197,
+      "cached": 166605,
+      "cache_writes": 26320,
+      "usd_if_first_hits_written": 0.0074680499999999995
+    },
+    "pi": {
+      "eligible": 2,
+      "target": 1,
+      "guard": 1,
+      "requests": 18,
+      "first_input": 5372,
+      "uncached": 21083,
+      "output": 3313,
+      "tools": 26,
+      "batched_requests": 7,
+      "poll_only": 0,
+      "usd": 0.005451405,
+      "unobserved_proposals": 0,
+      "verified": 2,
+      "delivered": 2,
+      "first_cached": 0,
+      "first_writes": 5366,
+      "later_uncached": 15711,
+      "cached": 116088,
+      "cache_writes": 21029,
+      "usd_if_first_hits_written": 0.005451405
+    },
+    "orch": {
+      "eligible": 2,
+      "target": 1,
+      "guard": 1,
+      "requests": 17,
+      "first_input": 6474,
+      "uncached": 40875,
+      "output": 4209,
+      "tools": 24,
+      "batched_requests": 6,
+      "poll_only": 1,
+      "usd": 0.00847378,
+      "unobserved_proposals": 0,
+      "verified": 2,
+      "delivered": 2,
+      "first_cached": 3208,
+      "first_writes": 3260,
+      "later_uncached": 37609,
+      "cached": 126118,
+      "cache_writes": 40824,
+      "usd_if_first_hits_written": 0.0088427
+    },
+    "opencode": {
+      "eligible": 1,
+      "target": 1,
+      "guard": 1,
+      "requests": 24,
+      "first_input": 10470,
+      "uncached": 41978,
+      "output": 5176,
+      "tools": 34,
+      "batched_requests": 8,
+      "poll_only": 0,
+      "usd": 0.0102888,
+      "unobserved_proposals": 1,
+      "verified": 2,
+      "delivered": 1,
+      "first_cached": 0,
+      "first_writes": 10464,
+      "later_uncached": 31508,
+      "cached": 245535,
+      "cache_writes": 41906,
+      "usd_if_first_hits_written": 0.0102888
+    }
+  },
+  "trials": [
+    {
+      "task": "retry-error-classification",
+      "repetition": 1,
+      "arm": "baseline",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 7,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 1,
+        "guard": 1,
+        "requests": 9,
+        "first_input": 3211,
+        "uncached": 10783,
+        "output": 1067,
+        "tools": 12,
+        "batched_requests": 4,
+        "poll_only": 0,
+        "usd": 0.00236221,
+        "unobserved_proposals": 0,
+        "verified": 1,
+        "delivered": 1,
+        "first_cached": 0,
+        "first_writes": 3208,
+        "later_uncached": 7572,
+        "cached": 48236,
+        "cache_writes": 10722,
+        "usd_if_first_hits_written": 0.00236221
+      },
+      "calls": {
+        "exec_command": 7,
+        "text_search": 3,
+        "file_read": 1,
+        "file_edit": 1
+      },
+      "result": "05a9a7194569ca2267db1d51153c1ea2b520d656d877a8a6af8406ad2cc45d0c",
+      "turns": [
+        {
+          "meter": "01c22c3aaaae86114742e52a9ce379c854c513fb48b6bef1ea90a42cff8f4707",
+          "stdout": "f18eac866ec673bc2de7d4728bb1aa8b504a5bd5b342bf3d9c8b116eaa31e2cc",
+          "elapsed_ms": 101095,
+          "requests": [
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command",
+                "exec_command"
+              ],
+              "input": 3211,
+              "cached": 0
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "text_search",
+                "text_search"
+              ],
+              "input": 4264,
+              "cached": 3208
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "text_search"
+              ],
+              "input": 5495,
+              "cached": 4261
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "file_read"
+              ],
+              "input": 5724,
+              "cached": 5492
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "file_edit"
+              ],
+              "input": 6249,
+              "cached": 5721
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command",
+                "exec_command"
+              ],
+              "input": 6465,
+              "cached": 6246
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command",
+                "exec_command"
+              ],
+              "input": 8264,
+              "cached": 6462
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command"
+              ],
+              "input": 8588,
+              "cached": 8261
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [],
+              "input": 10759,
+              "cached": 8585
+            }
+          ]
+        }
+      ],
+      "post_edit": {
+        "success": 1,
+        "changed": 1,
+        "with_lines": 0,
+        "command": 5,
+        "starts_cargo": 3,
+        "starts_git": 2
+      }
+    },
+    {
+      "task": "retry-error-classification",
+      "repetition": 1,
+      "arm": "pi",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 1,
+        "guard": 1,
+        "requests": 8,
+        "first_input": 2660,
+        "uncached": 6796,
+        "output": 676,
+        "tools": 9,
+        "batched_requests": 2,
+        "poll_only": 0,
+        "usd": 0.0015298900000000001,
+        "unobserved_proposals": 0,
+        "verified": 1,
+        "delivered": 1,
+        "first_cached": 0,
+        "first_writes": 2657,
+        "later_uncached": 4136,
+        "cached": 34299,
+        "cache_writes": 6772,
+        "usd_if_first_hits_written": 0.0015298900000000001
+      },
+      "calls": {
+        "bash": 6,
+        "read": 2,
+        "edit": 1
+      },
+      "result": "2ed9534c93b3546724a1b673bab2e024de49e19b8c6a4b9ada75717d51ea8cc2",
+      "turns": [
+        {
+          "meter": "ccb33ea9e7906d91fc912f29ac0c52e46173f2e76d4b8a625e191a412801fc91",
+          "stdout": "055aec89d66d6d35012510e69d88a543f70ec4ee0cfa3cbec52d8c2e1c9f97fe",
+          "elapsed_ms": 54361,
+          "requests": [
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "bash",
+                "read"
+              ],
+              "input": 2660,
+              "cached": 0
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "bash"
+              ],
+              "input": 3607,
+              "cached": 2657
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "read"
+              ],
+              "input": 3957,
+              "cached": 3604
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "bash"
+              ],
+              "input": 5212,
+              "cached": 3954
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "edit"
+              ],
+              "input": 6108,
+              "cached": 5209
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "bash"
+              ],
+              "input": 6272,
+              "cached": 6105
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "bash",
+                "bash"
+              ],
+              "input": 6504,
+              "cached": 6269
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [],
+              "input": 6775,
+              "cached": 6501
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "retry-error-classification",
+      "repetition": 1,
+      "arm": "orch",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 3,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 1,
+        "guard": 1,
+        "requests": 7,
+        "first_input": 3211,
+        "uncached": 7516,
+        "output": 867,
+        "tools": 8,
+        "batched_requests": 1,
+        "poll_only": 0,
+        "usd": 0.0017744650000000002,
+        "unobserved_proposals": 0,
+        "verified": 1,
+        "delivered": 1,
+        "first_cached": 3208,
+        "first_writes": 0,
+        "later_uncached": 7513,
+        "cached": 40199,
+        "cache_writes": 7495,
+        "usd_if_first_hits_written": 0.0021433850000000003
+      },
+      "calls": {
+        "file_read": 1,
+        "text_search": 3,
+        "exec_command": 3,
+        "file_edit": 1
+      },
+      "result": "078e9570bd88aa2fe07596f8aed7d0f22a75afef822cefac8f8ab23c231b1bf5",
+      "turns": [
+        {
+          "meter": "70ba9e56ebae37b0125e8f022fee56dd02fd46e6c8cd084bce34601e7bea8bef",
+          "stdout": "4ea5f1be159a1af825ec969228a83a99b09e14d55334909112966fe0bda4138f",
+          "elapsed_ms": 92657,
+          "requests": [
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "file_read"
+              ],
+              "input": 3211,
+              "cached": 3208
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "text_search",
+                "text_search",
+                "text_search"
+              ],
+              "input": 4241,
+              "cached": 3208
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command"
+              ],
+              "input": 5947,
+              "cached": 4238
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "file_edit"
+              ],
+              "input": 6517,
+              "cached": 5944
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command"
+              ],
+              "input": 6667,
+              "cached": 6514
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command"
+              ],
+              "input": 10426,
+              "cached": 6664
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [],
+              "input": 10706,
+              "cached": 10423
+            }
+          ]
+        }
+      ],
+      "post_edit": {
+        "success": 1,
+        "changed": 1,
+        "with_lines": 1,
+        "command": 2,
+        "starts_cargo": 1,
+        "starts_git": 1
+      }
+    },
+    {
+      "task": "retry-error-classification",
+      "repetition": 1,
+      "arm": "opencode",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 1,
+        "guard": 1,
+        "requests": 11,
+        "first_input": 5208,
+        "uncached": 11082,
+        "output": 1505,
+        "tools": 15,
+        "batched_requests": 4,
+        "poll_only": 0,
+        "usd": 0.003011855,
+        "unobserved_proposals": 0,
+        "verified": 1,
+        "delivered": 1,
+        "first_cached": 0,
+        "first_writes": 5205,
+        "later_uncached": 5874,
+        "cached": 87493,
+        "cache_writes": 11049,
+        "usd_if_first_hits_written": 0.003011855
+      },
+      "calls": {
+        "todowrite": 4,
+        "bash": 6,
+        "read": 3,
+        "grep": 1,
+        "apply_patch": 1
+      },
+      "result": "09f926896116e2a01214a240565237b17686f25d9fcf32cc58a15d67ab8a667c",
+      "turns": [
+        {
+          "meter": "b7adf8c29fbf8ff739ea2cc88749020b8003ff4706ba8e49bd62fad0f14707a3",
+          "stdout": "2893c33742244f3c6e197c1c9294052a64636dbd3bf664b9979af555fa21742c",
+          "elapsed_ms": 71023,
+          "requests": [
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "todowrite"
+              ],
+              "input": 5208,
+              "cached": 0
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "bash",
+                "read",
+                "grep"
+              ],
+              "input": 5466,
+              "cached": 5205
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "read",
+                "bash"
+              ],
+              "input": 8043,
+              "cached": 5463
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "todowrite"
+              ],
+              "input": 8998,
+              "cached": 8040
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "apply_patch"
+              ],
+              "input": 9306,
+              "cached": 8995
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "todowrite"
+              ],
+              "input": 9432,
+              "cached": 9303
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "read"
+              ],
+              "input": 9638,
+              "cached": 9429
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "bash",
+                "bash"
+              ],
+              "input": 10120,
+              "cached": 9635
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "bash",
+                "bash"
+              ],
+              "input": 10499,
+              "cached": 10117
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "todowrite"
+              ],
+              "input": 10813,
+              "cached": 10496
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [],
+              "input": 11052,
+              "cached": 10810
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "instruction-budget-contract",
+      "repetition": 1,
+      "arm": "pi",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 0,
+        "guard": 0,
+        "requests": 10,
+        "first_input": 2712,
+        "uncached": 14287,
+        "output": 2637,
+        "tools": 17,
+        "batched_requests": 5,
+        "poll_only": 0,
+        "usd": 0.003921515,
+        "unobserved_proposals": 0,
+        "verified": 1,
+        "delivered": 1,
+        "first_cached": 0,
+        "first_writes": 2709,
+        "later_uncached": 11575,
+        "cached": 81789,
+        "cache_writes": 14257,
+        "usd_if_first_hits_written": 0.003921515
+      },
+      "calls": {
+        "bash": 9,
+        "read": 5,
+        "edit": 3
+      },
+      "result": "8faa03a570905ce126e038c184cfbe38839c20735f93430830c7cf967a6d496a",
+      "turns": [
+        {
+          "meter": "c7186088aaf9bddbf6089a0834527378799a93e80b60b0ba65960a749d9b53f1",
+          "stdout": "f1a84190fc3266b1e731080ea75e2f0f1d3df6ff39162868fbb21bdc9e6d48ca",
+          "elapsed_ms": 22835,
+          "requests": [
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "bash",
+                "read",
+                "read"
+              ],
+              "input": 2712,
+              "cached": 0
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "bash",
+                "bash"
+              ],
+              "input": 4477,
+              "cached": 2709
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "read",
+                "read",
+                "read",
+                "bash"
+              ],
+              "input": 7124,
+              "cached": 4474
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [],
+              "input": 9837,
+              "cached": 7121
+            }
+          ]
+        },
+        {
+          "meter": "7abe13f549bd5e2b8a2272facca0051b5af66f99da4a5d08e0bf467feeff1378",
+          "stdout": "4ac0190a92f446559a03d8c14ef8a06898f580d905a003d7b35f876e07350efb",
+          "elapsed_ms": 65945,
+          "requests": [
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "edit"
+              ],
+              "input": 10478,
+              "cached": 9834
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "edit"
+              ],
+              "input": 11022,
+              "cached": 10475
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "edit"
+              ],
+              "input": 11126,
+              "cached": 11019
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "bash",
+                "bash"
+              ],
+              "input": 11298,
+              "cached": 11123
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [
+                "bash",
+                "bash",
+                "bash"
+              ],
+              "input": 13742,
+              "cached": 11295
+            },
+            {
+              "tool_bytes": 2900,
+              "calls": [],
+              "input": 14260,
+              "cached": 13739
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "instruction-budget-contract",
+      "repetition": 1,
+      "arm": "orch",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 7,
+        "running_after_launch": 1,
+        "wait_only_exchanges": 1,
+        "completed_wait_calls": 1,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 0,
+        "guard": 0,
+        "requests": 10,
+        "first_input": 3263,
+        "uncached": 33359,
+        "output": 3342,
+        "tools": 16,
+        "batched_requests": 5,
+        "poll_only": 1,
+        "usd": 0.006699315,
+        "unobserved_proposals": 0,
+        "verified": 1,
+        "delivered": 1,
+        "first_cached": 0,
+        "first_writes": 3260,
+        "later_uncached": 30096,
+        "cached": 85919,
+        "cache_writes": 33329,
+        "usd_if_first_hits_written": 0.006699315
+      },
+      "calls": {
+        "exec_command": 7,
+        "file_read": 5,
+        "text_search": 2,
+        "apply_patch": 1,
+        "write_stdin": 1
+      },
+      "result": "504d834fb1a62e28ee04d6f72da7caf23a1b66a137ffd0a5804e28716c7ba147",
+      "turns": [
+        {
+          "meter": "1f40e5ff5f39213d084667a3a2f8052575e81b2b402d5bd499dc473622f7d385",
+          "stdout": "451c17da35fa8080c97f21b70f0352cb700468bcfb1d8e236c009c3e66158ef2",
+          "elapsed_ms": 39601,
+          "requests": [
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command",
+                "file_read",
+                "file_read"
+              ],
+              "input": 3263,
+              "cached": 0
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "text_search",
+                "text_search",
+                "exec_command"
+              ],
+              "input": 5369,
+              "cached": 3260
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "file_read",
+                "file_read",
+                "file_read"
+              ],
+              "input": 7609,
+              "cached": 5366
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [],
+              "input": 10178,
+              "cached": 7606
+            }
+          ]
+        },
+        {
+          "meter": "c9bbc0ead6b77b25afba79ec2c40ad1b734f2ee85d2fcda916bdce0cf75f4d46",
+          "stdout": "88f6ac0f0ac8b58559474ce0f17e8a61c91189d32312ee5dc7fd546ef5313edf",
+          "elapsed_ms": 147131,
+          "requests": [
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "apply_patch"
+              ],
+              "input": 10775,
+              "cached": 10175
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command",
+                "exec_command"
+              ],
+              "input": 11654,
+              "cached": 10772
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command"
+              ],
+              "input": 13836,
+              "cached": 11651
+            },
+            {
+              "tool_bytes": 7831,
+              "calls": [
+                "write_stdin"
+              ],
+              "input": 18205,
+              "cached": 0
+            },
+            {
+              "tool_bytes": 7831,
+              "calls": [
+                "exec_command",
+                "exec_command"
+              ],
+              "input": 18890,
+              "cached": 18202
+            },
+            {
+              "tool_bytes": 7831,
+              "calls": [],
+              "input": 19499,
+              "cached": 18887
+            }
+          ]
+        }
+      ],
+      "post_edit": {}
+    },
+    {
+      "task": "instruction-budget-contract",
+      "repetition": 1,
+      "arm": "opencode",
+      "delivered": false,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": false,
+      "unobserved_at_timeout": [
+        "bash"
+      ],
+      "status": "timeout",
+      "metrics": {
+        "eligible": 0,
+        "target": 0,
+        "guard": 0,
+        "requests": 13,
+        "first_input": 5262,
+        "uncached": 30896,
+        "output": 3671,
+        "tools": 19,
+        "batched_requests": 4,
+        "poll_only": 0,
+        "usd": 0.007276945,
+        "unobserved_proposals": 1,
+        "verified": 1,
+        "delivered": 0,
+        "first_cached": 0,
+        "first_writes": 5259,
+        "later_uncached": 25634,
+        "cached": 158042,
+        "cache_writes": 30857,
+        "usd_if_first_hits_written": 0.007276945
+      },
+      "calls": {
+        "read": 7,
+        "bash": 4,
+        "grep": 2,
+        "todowrite": 3,
+        "apply_patch": 2,
+        "glob": 1
+      },
+      "result": "5f9912ea5d6e6e8b15ac4eeace1a425696a69e01b7f31c261a286f39e2021bdc",
+      "turns": [
+        {
+          "meter": "fa45f23c28329c8f71f5f6b883dd59ad2f96cc9f411492427e3530b9844054e6",
+          "stdout": "fe51ec8693618df25aa3de928dc2e98a9d14d035ac51eb635bad63fb8916a04f",
+          "elapsed_ms": 24887,
+          "requests": [
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "read",
+                "read",
+                "bash"
+              ],
+              "input": 5262,
+              "cached": 0
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "grep",
+                "bash"
+              ],
+              "input": 7647,
+              "cached": 5259
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [],
+              "input": 8536,
+              "cached": 7644
+            }
+          ]
+        },
+        {
+          "meter": "c7aaad1b881be74c8a3ba268a3b26075c7546bb034e8972475eb87400bbf1c93",
+          "stdout": "f27443a73df3073395726e757fb3a7df3a9540d607dc3a9ed6a0813bfcd74e8e",
+          "elapsed_ms": 165016,
+          "requests": [
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "todowrite"
+              ],
+              "input": 9005,
+              "cached": 0
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "read",
+                "read",
+                "grep"
+              ],
+              "input": 9681,
+              "cached": 9002
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "todowrite"
+              ],
+              "input": 16288,
+              "cached": 9678
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "apply_patch"
+              ],
+              "input": 16750,
+              "cached": 16285
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "apply_patch"
+              ],
+              "input": 16945,
+              "cached": 16747
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "read",
+                "read",
+                "read",
+                "bash"
+              ],
+              "input": 17168,
+              "cached": 16942
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "glob"
+              ],
+              "input": 19522,
+              "cached": 17165
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "todowrite"
+              ],
+              "input": 19764,
+              "cached": 19519
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "bash"
+              ],
+              "input": 20043,
+              "cached": 19761
+            },
+            {
+              "tool_bytes": 13195,
+              "calls": [
+                "bash"
+              ],
+              "input": 22327,
+              "cached": 20040
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": "instruction-budget-contract",
+      "repetition": 1,
+      "arm": "baseline",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 7,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 0,
+        "guard": 0,
+        "requests": 10,
+        "first_input": 3263,
+        "uncached": 15628,
+        "output": 3189,
+        "tools": 15,
+        "batched_requests": 5,
+        "poll_only": 0,
+        "usd": 0.0047309399999999995,
+        "unobserved_proposals": 0,
+        "verified": 1,
+        "delivered": 1,
+        "first_cached": 3260,
+        "first_writes": 0,
+        "later_uncached": 15625,
+        "cached": 118369,
+        "cache_writes": 15598,
+        "usd_if_first_hits_written": 0.0051058399999999995
+      },
+      "calls": {
+        "file_read": 4,
+        "exec_command": 7,
+        "text_search": 2,
+        "apply_patch": 1,
+        "file_edit": 1
+      },
+      "result": "63a86675ae56f126cd5752bab2dffc6b38d45cc069f4459a57674806b45eb4d2",
+      "turns": [
+        {
+          "meter": "1b6ba5cf07de0eb7301ea545b0c6bb99505a20f564b57b473979923c339982ff",
+          "stdout": "4dc26a56bdfac8f0289e1cd087c5b0465d620ff7a0fddfa184cdf3a466e50b85",
+          "elapsed_ms": 20652,
+          "requests": [
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "file_read",
+                "file_read",
+                "exec_command"
+              ],
+              "input": 3263,
+              "cached": 3260
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "text_search",
+                "text_search"
+              ],
+              "input": 5387,
+              "cached": 3260
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [],
+              "input": 12095,
+              "cached": 5384
+            }
+          ]
+        },
+        {
+          "meter": "1ff9cdae81c9b7de650152b43144332f511a894e2bb936a60a1e924868b3d6ad",
+          "stdout": "c762eb6c1c5c851dae38e37e50eff791a26b635729c67bf109d3ede25a261d20",
+          "elapsed_ms": 81519,
+          "requests": [
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "file_read",
+                "file_read",
+                "exec_command"
+              ],
+              "input": 12684,
+              "cached": 12092
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "apply_patch"
+              ],
+              "input": 15173,
+              "cached": 12681
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command",
+                "exec_command"
+              ],
+              "input": 15488,
+              "cached": 15170
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "file_edit"
+              ],
+              "input": 16233,
+              "cached": 15485
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command",
+                "exec_command"
+              ],
+              "input": 16440,
+              "cached": 16230
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [
+                "exec_command"
+              ],
+              "input": 18373,
+              "cached": 16437
+            },
+            {
+              "tool_bytes": 6955,
+              "calls": [],
+              "input": 18861,
+              "cached": 18370
+            }
+          ]
+        }
+      ],
+      "post_edit": {
+        "success": 1,
+        "changed": 1,
+        "with_lines": 0,
+        "command": 3,
+        "starts_cargo": 2,
+        "starts_git": 1
+      }
+    }
+  ]
+}
