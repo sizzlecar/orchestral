@@ -1,8 +1,110 @@
 //! Compact, atomic receipts for the Artifact page output contract.
 
 use super::*;
+use std::ops::RangeInclusive;
 
-pub(super) fn artifact_page_observation(group: &SessionCompactionGroup) -> Option<String> {
+// Separate the range of journal records from the byte cursor. A lookup,
+// an empty page or a different tool must never extend a sequential read.
+struct Page {
+    tool: String,
+    reference: String,
+    digest: Option<String>,
+    size: u64,
+    offset: u64,
+    next: u64,
+}
+
+impl Page {
+    fn follows(&self, prior: &Self) -> bool {
+        self.tool == prior.tool
+            && self.reference == prior.reference
+            && self.digest == prior.digest
+            && self.size == prior.size
+            && self.offset == prior.next
+    }
+}
+
+pub(super) struct Observation {
+    source: SessionSourceRange,
+    receipts: Vec<String>,
+    standalone: bool,
+    page: Option<Page>,
+}
+
+impl Observation {
+    pub(super) fn render(&self) -> String {
+        self.render_from(self.source.first_session_seq)
+    }
+
+    fn render_from(&self, first: u64) -> String {
+        self.receipts
+            .iter()
+            .map(|receipt| {
+                format!(
+                    "session_seq={first}..{} {receipt}",
+                    self.source.last_session_seq
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    fn follows(&self, prior: &Self) -> bool {
+        self.source.first_session_seq.checked_sub(1) == Some(prior.source.last_session_seq)
+            && self
+                .page
+                .as_ref()
+                .zip(prior.page.as_ref())
+                .is_some_and(|(next, prev)| next.follows(prev))
+    }
+}
+
+/// Reserve the latest cursor once, with the full source range for recall.
+/// Skip mixed exchanges, which must stay together in the inspection index.
+pub(super) fn reservations(
+    candidates: &[ExtractiveCandidate],
+) -> Vec<(RangeInclusive<usize>, String)> {
+    let mut runs = Vec::new();
+    let mut pages = candidates.iter().enumerate().rev().peekable();
+    while let Some((end, candidate)) = pages.next() {
+        let Some(latest) = candidate
+            .continuation_observation
+            .as_ref()
+            .filter(|p| p.standalone)
+        else {
+            continue;
+        };
+        let mut first = latest;
+        let mut start = end;
+        while let Some((index, earlier)) = pages.peek() {
+            let Some(prior) = earlier
+                .continuation_observation
+                .as_ref()
+                .filter(|p| p.standalone && first.follows(p))
+            else {
+                break;
+            };
+            first = prior;
+            start = *index;
+            pages.next();
+        }
+        runs.push((
+            start..=end,
+            latest.render_from(first.source.first_session_seq),
+        ));
+    }
+    runs
+}
+
+pub(super) fn artifact_page_observation(group: &SessionCompactionGroup) -> Option<Observation> {
+    let standalone = group
+        .messages
+        .iter()
+        .flat_map(|m| &m.content)
+        .filter(|item| matches!(item, ModelContent::ToolCall { .. }))
+        .count()
+        == 1;
+    let mut page = None;
     // A receipt for a successful page must not displace an error from the
     // same atomic exchange. Keep the general outcome renderer in that case.
     if group
@@ -40,7 +142,7 @@ pub(super) fn artifact_page_observation(group: &SessionCompactionGroup) -> Optio
             {
                 return None;
             }
-            let name = group
+            let (name, arguments) = group
                 .messages
                 .iter()
                 .flat_map(|message| &message.content)
@@ -48,8 +150,9 @@ pub(super) fn artifact_page_observation(group: &SessionCompactionGroup) -> Optio
                     ModelContent::ToolCall {
                         call_id: candidate,
                         name,
+                        arguments,
                         ..
-                    } if candidate == call_id => Some(name),
+                    } if candidate == call_id => Some((name, arguments)),
                     _ => None,
                 })?;
             let mut continuation = serde_json::json!({"artifact_ref":artifact_ref,"next_offset":next,"complete":complete});
@@ -59,16 +162,31 @@ pub(super) fn artifact_page_observation(group: &SessionCompactionGroup) -> Optio
                 }
                 continuation["match_found"] = matched.clone();
                 continuation["offset"] = offset.into();
+            } else if standalone && bytes > 0 && arguments.get("find").is_none() {
+                let digest = result.get("digest").or_else(|| arguments.get("digest"));
+                if digest.is_none_or(|value| value.is_string()) {
+                    page = Some(Page {
+                        tool: name.clone(),
+                        reference: artifact_ref.to_owned(),
+                        digest: digest.and_then(|v| v.as_str()).map(str::to_owned),
+                        size,
+                        offset,
+                        next,
+                    });
+                }
             }
             receipts.push(format!(
-                "session_seq={}..{} {name} status=succeeded {}",
-                group.source.first_session_seq,
-                group.source.last_session_seq,
+                "{name} status=succeeded {}",
                 canonical_summary_json(&continuation).ok()?,
             ));
         }
     }
-    (!receipts.is_empty()).then(|| receipts.join("\n"))
+    (!receipts.is_empty()).then(|| Observation {
+        source: group.source.clone(),
+        standalone: standalone && receipts.len() == 1,
+        receipts,
+        page,
+    })
 }
 
 #[cfg(test)]

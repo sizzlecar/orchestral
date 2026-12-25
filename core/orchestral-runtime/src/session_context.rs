@@ -1452,7 +1452,7 @@ impl DeterministicExtractiveSessionSummarizer {
             ));
         }
         let config = serde_json::json!({
-            "contract": "deterministic-extractive-session-summary/v8",
+            "contract": "deterministic-extractive-session-summary/v9",
             "max_summary_chars": max_summary_chars,
         });
         let bytes = serde_jcs::to_vec(&config).map_err(|error| {
@@ -1465,7 +1465,7 @@ impl DeterministicExtractiveSessionSummarizer {
             descriptor: SessionSummarizerDescriptor {
                 strategy: "deterministic-extractive".to_owned(),
                 model: None,
-                version: "8".to_owned(),
+                version: "9".to_owned(),
                 config_digest: Digest::sha256(bytes),
             },
         })
@@ -1485,7 +1485,7 @@ struct ExtractiveCandidate {
     failed: bool,
     latest_tool_exchange: bool,
     tool_observation: Option<(String, String)>,
-    continuation_observation: Option<String>,
+    continuation_observation: Option<summary_continuation::Observation>,
 }
 
 #[async_trait]
@@ -1606,37 +1606,17 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
         let mut remaining = self
             .max_summary_chars
             .saturating_sub(header.chars().count());
-        // A single Artifact page has a smaller, already validated continuation
-        // receipt. Reserve that complete receipt before the more detailed JSON
-        // index, but only if all other inspections remain represented or have
-        // an explicit retrievable omission. Mixed exchanges stay in the index.
+        // Reserve one complete cursor per contiguous page sequence. Mixed
+        // exchanges stay in the index. Never drop another inspection unless
+        // the index can still point back to its original journal records.
         let mut observations = Vec::new();
         let mut continuation_groups = BTreeSet::new();
-        for candidate in candidates.iter().rev() {
-            let Some(continuation) = &candidate.continuation_observation else {
-                continue;
-            };
-            let contents = input.groups[candidate.index]
-                .messages
-                .iter()
-                .flat_map(|message| &message.content);
-            if contents
-                .clone()
-                .filter(|content| matches!(content, ModelContent::ToolCall { .. }))
-                .count()
-                != 1
-                || contents
-                    .filter(|content| matches!(content, ModelContent::ToolResult { .. }))
-                    .count()
-                    != 1
-            {
-                continue;
-            }
+        for (range, continuation) in summary_continuation::reservations(&candidates) {
             let chars = continuation.chars().count() + 2;
             let Some(after) = remaining.checked_sub(chars) else {
                 continue;
             };
-            continuation_groups.insert(candidate.index);
+            continuation_groups.extend(range.clone());
             let budget = if after < 512 { after } else { after / 2 };
             let others = input
                 .groups
@@ -1645,10 +1625,12 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
                 .filter(|(index, _)| !continuation_groups.contains(index))
                 .map(|(_, group)| group);
             if inspection_receipts::inspection_receipts(others, budget.saturating_sub(2)).is_err() {
-                continuation_groups.remove(&candidate.index);
+                for index in range {
+                    continuation_groups.remove(&index);
+                }
                 continue;
             }
-            observations.push(continuation.clone());
+            observations.push(continuation);
             remaining = after;
         }
         // File and remaining Artifact observations keep atomic JSON. Omissions
@@ -1694,7 +1676,7 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
             // A small summary must preserve a usable continuation instead of
             // fragmenting the reference or cursor among transcript excerpts.
             let observation = if let Some(continuation) = &candidate.continuation_observation {
-                continuation
+                &continuation.render()
             } else {
                 observation
             };

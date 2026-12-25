@@ -129,7 +129,7 @@ fn artifact_receipts_keep_exact_references_and_valid_page_cursors() {
     }
     let continuation =
         super::super::summary_continuation::artifact_page_observation(&lookup).unwrap();
-    assert!(continuation.contains(r#""match_found":false"#));
+    assert!(continuation.render().contains(r#""match_found":false"#));
     let separate = block(&[first_page.clone(), lookup], 4096);
     let observations = separate["artifact_observations_v1"].as_array().unwrap();
     assert_eq!(observations.len(), 2);
@@ -311,4 +311,123 @@ fn rebuilding_from_original_groups_is_stable_and_does_not_parse_past_prose() {
         messages: vec![ModelMessage::text(ModelRole::Assistant, first.unwrap())],
     };
     assert!(inspection_receipts(&[prose], 4096).unwrap().is_none());
+}
+
+fn artifact_page(seq: u64, byte: u64) -> SessionCompactionGroup {
+    group(
+        seq,
+        vec![ModelContent::ToolCall {
+            call_id: ModelToolCallId::new("read"),
+            name: "artifact_read".into(),
+            arguments: json!({"artifact_ref":"snapshot", "offset":byte}),
+            extensions: Default::default(),
+        }],
+        vec![ModelContent::ToolResult {
+            call_id: ModelToolCallId::new("read"),
+            result: json!({"artifact_ref":"snapshot","offset":byte,"next_offset":byte+6,
+            "bytes_read":6,"total_bytes":120,"complete":false,"content":"你好"}),
+            is_error: false,
+        }],
+    )
+}
+
+async fn summarize(groups: Vec<SessionCompactionGroup>, budget: usize) -> String {
+    use super::super::{
+        AgentSessionId, AgentSessionSummarizer, DeterministicExtractiveSessionSummarizer,
+        SessionCompactionInput,
+    };
+    let response = DeterministicExtractiveSessionSummarizer::new(budget)
+        .unwrap()
+        .summarize(SessionCompactionInput {
+            session_id: AgentSessionId::new("s"),
+            source: SessionSourceRange {
+                first_session_seq: 1,
+                last_session_seq: groups.last().unwrap().source.last_session_seq,
+            },
+            groups,
+            focus_messages: Vec::new(),
+        })
+        .await
+        .unwrap();
+    let ModelContent::Text { text } = &response.content[0] else {
+        panic!("text summary")
+    };
+    assert!(text.chars().count() <= budget);
+    text.clone()
+}
+
+#[tokio::test]
+async fn sequential_artifact_pages_leave_room_for_the_latest_file_cursor() {
+    let mut groups = (1..=6)
+        .map(|seq| artifact_page(seq, (seq - 1) * 6))
+        .collect::<Vec<_>>();
+    groups.push(page(7, "docs/manual.txt", "snapshot-1", 25, 32, false));
+    let text = summarize(groups, 1024).await;
+    let receipts: Value = serde_json::from_str(text.split("\n\n").nth(1).unwrap()).unwrap();
+    assert_eq!(
+        receipts["file_inspections_v1"][0]["next_offset"], 33,
+        "{text}"
+    );
+    assert!(text.contains(r#""next_offset":36"#), "{text}");
+    assert!(
+        text.contains("session_seq=1..6 artifact_read status=succeeded"),
+        "{text}"
+    );
+}
+
+#[tokio::test]
+async fn artifact_cursor_ranges_never_cross_unrelated_reads_or_journal_gaps() {
+    for change in [
+        "gap",
+        "seek",
+        "repeat",
+        "lookup",
+        "digest",
+        "size",
+        "reference",
+        "tool",
+        "failure",
+        "mixed",
+    ] {
+        let mut second = artifact_page(2, 6);
+        let ModelContent::ToolResult {
+            result, is_error, ..
+        } = &mut second.messages[1].content[0]
+        else {
+            unreachable!()
+        };
+        match change {
+            "gap" => second.source = super::super::single_range(3),
+            "seek" => second = artifact_page(2, 42),
+            "repeat" => second = artifact_page(2, 0),
+            "lookup" => result["match_found"] = json!(true),
+            "digest" => result["digest"] = json!("another-revision"),
+            "size" => result["total_bytes"] = json!(140),
+            "reference" => result["artifact_ref"] = json!("another-artifact"),
+            "tool" => {
+                if let ModelContent::ToolCall { name, .. } = &mut second.messages[0].content[0] {
+                    *name = "other_reader".into()
+                }
+            }
+            "failure" => *is_error = true,
+            "mixed" => {
+                second.messages[0].content.push(call("other", "other.rs"));
+                second.messages[1]
+                    .content
+                    .push(self::result("other", "other.rs", "v1", 1, 2, true));
+            }
+            _ => unreachable!(),
+        }
+        let text = summarize(vec![artifact_page(1, 0), second], 2048).await;
+        assert!(
+            text.contains("session_seq=1..1 artifact_read status=succeeded"),
+            "{change}: {text}"
+        );
+        if change == "failure" {
+            assert!(text.contains("status=failed"));
+        }
+        if change == "mixed" {
+            assert!(text.contains("other.rs"));
+        }
+    }
 }
