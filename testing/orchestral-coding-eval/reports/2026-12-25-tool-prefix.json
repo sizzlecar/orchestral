@@ -1,0 +1,322 @@
+{
+  "plan": {
+    "scope": "Synthetic continuation, same user text, no tool calls. Seed with eight tools, compare same eight vs append write_stdin. Alternate continuation order. No task or universal pricing claim.",
+    "primary": "Flag lost reuse only if all five stable continuations hit at least 90% of seed tokens and all five changed continuations hit less than 10% of seed tokens.",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "output": 2048,
+    "usd_cap": 0.4,
+    "route": "loopback-connect",
+    "driver": "d4ddef1e128d8e744b7eef289f49eae5c4700562f7ad3b27adbb6193fa18e8a8",
+    "binaries": [
+      "479b4429e1e5d9b496ebf7e86c483a3f007fb26e216bfdddbc5e2a62382393d3",
+      "d4489a44e39a4545f7d9303a8b2af81e6e3aeadbcfb8470c7ae2fb241f7193aa"
+    ],
+    "order": [
+      [
+        "prefix1",
+        1,
+        "seed"
+      ],
+      [
+        "prefix1",
+        1,
+        "same"
+      ],
+      [
+        "prefix1",
+        1,
+        "append"
+      ],
+      [
+        "prefix2",
+        2,
+        "seed"
+      ],
+      [
+        "prefix2",
+        2,
+        "append"
+      ],
+      [
+        "prefix2",
+        2,
+        "same"
+      ],
+      [
+        "prefix3",
+        3,
+        "seed"
+      ],
+      [
+        "prefix3",
+        3,
+        "same"
+      ],
+      [
+        "prefix3",
+        3,
+        "append"
+      ],
+      [
+        "prefix4",
+        4,
+        "seed"
+      ],
+      [
+        "prefix4",
+        4,
+        "append"
+      ],
+      [
+        "prefix4",
+        4,
+        "same"
+      ],
+      [
+        "prefix5",
+        5,
+        "seed"
+      ],
+      [
+        "prefix5",
+        5,
+        "same"
+      ],
+      [
+        "prefix5",
+        5,
+        "append"
+      ]
+    ],
+    "requests": {
+      "prefix1-seed": "b874d2b5a93a007e08ace99db1ef46efec733001ec67ccf062a42bc8f06a4816",
+      "prefix1-same": "08323a7d11a146add8f2885df3673672717585ac1d50a45a1ae1ead73ab088b2",
+      "prefix1-append": "1a1ca5f3e43038675e2f75dde2f3605024c1574f69fb1369032f10d2fb102356",
+      "prefix2-seed": "ddd91f4a0b3cbfb34252dc5ed5f4dc050aa811fd73bfc0c351806754feaed7c8",
+      "prefix2-same": "08cd1f87fe459de5762d0e1c381b37c71403dfe835dccb89bd24982d454fde21",
+      "prefix2-append": "e0319f3fff71129ecf03e4c8669ce9c21cfc304e6834139449e7ca365b2cc44d",
+      "prefix3-seed": "6587e90e82b2a419b37e9c579c6492751eb75d15787baf90b266a7d88cbcbb66",
+      "prefix3-same": "024da76594d487a79cea8f283d7bc1f98080d1bee8abd84a642c71ffdd810f4e",
+      "prefix3-append": "e218970616e71c22d3e896510ceceea57b236d463bcee92347cedd653779592a",
+      "prefix4-seed": "1525131a879976df12181f809937100d18d47a6375c59b4934511c64ecbc5d87",
+      "prefix4-same": "f298e6b1c163d007b14d276bd8c0b8127f64066748719c3211fa1dac84009eb8",
+      "prefix4-append": "1b0d147568443220ddd7be5848029fd8124e909fba363f453c4726d3be266a0e",
+      "prefix5-seed": "3943fec388b22320ab8347b7d48257ff6de42ad1a74b744070e62b609d62152c",
+      "prefix5-same": "a95a09bd6564d9b21fd42290a23df9612d8bd7a266286ee7a1feb7a8468b672b",
+      "prefix5-append": "66aee4fd4af4ed19ea36dea6595c61d5b3a15d4c54b6c99c51b92d3cea78e491"
+    }
+  },
+  "continuation": {
+    "scope": "Resume unstarted prefixes 4-5. No replacement for failed seed 3 or its dependent requests. Original total limit includes unsettled reservation.",
+    "primary": "Flag lost reuse only if all five stable continuations hit at least 90% of seed tokens and all five changed continuations hit less than 10% of seed tokens.",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "output": 2048,
+    "usd_cap": 0.4,
+    "route": "loopback-connect",
+    "driver": "d4ddef1e128d8e744b7eef289f49eae5c4700562f7ad3b27adbb6193fa18e8a8",
+    "binaries": [
+      "479b4429e1e5d9b496ebf7e86c483a3f007fb26e216bfdddbc5e2a62382393d3",
+      "d4489a44e39a4545f7d9303a8b2af81e6e3aeadbcfb8470c7ae2fb241f7193aa"
+    ],
+    "order": [
+      [
+        "prefix4",
+        4,
+        "seed"
+      ],
+      [
+        "prefix4",
+        4,
+        "append"
+      ],
+      [
+        "prefix4",
+        4,
+        "same"
+      ],
+      [
+        "prefix5",
+        5,
+        "seed"
+      ],
+      [
+        "prefix5",
+        5,
+        "same"
+      ],
+      [
+        "prefix5",
+        5,
+        "append"
+      ]
+    ],
+    "requests": {
+      "prefix1-seed": "b874d2b5a93a007e08ace99db1ef46efec733001ec67ccf062a42bc8f06a4816",
+      "prefix1-same": "08323a7d11a146add8f2885df3673672717585ac1d50a45a1ae1ead73ab088b2",
+      "prefix1-append": "1a1ca5f3e43038675e2f75dde2f3605024c1574f69fb1369032f10d2fb102356",
+      "prefix2-seed": "ddd91f4a0b3cbfb34252dc5ed5f4dc050aa811fd73bfc0c351806754feaed7c8",
+      "prefix2-same": "08cd1f87fe459de5762d0e1c381b37c71403dfe835dccb89bd24982d454fde21",
+      "prefix2-append": "e0319f3fff71129ecf03e4c8669ce9c21cfc304e6834139449e7ca365b2cc44d",
+      "prefix3-seed": "6587e90e82b2a419b37e9c579c6492751eb75d15787baf90b266a7d88cbcbb66",
+      "prefix3-same": "024da76594d487a79cea8f283d7bc1f98080d1bee8abd84a642c71ffdd810f4e",
+      "prefix3-append": "e218970616e71c22d3e896510ceceea57b236d463bcee92347cedd653779592a",
+      "prefix4-seed": "1525131a879976df12181f809937100d18d47a6375c59b4934511c64ecbc5d87",
+      "prefix4-same": "f298e6b1c163d007b14d276bd8c0b8127f64066748719c3211fa1dac84009eb8",
+      "prefix4-append": "1b0d147568443220ddd7be5848029fd8124e909fba363f453c4726d3be266a0e",
+      "prefix5-seed": "3943fec388b22320ab8347b7d48257ff6de42ad1a74b744070e62b609d62152c",
+      "prefix5-same": "a95a09bd6564d9b21fd42290a23df9612d8bd7a266286ee7a1feb7a8468b672b",
+      "prefix5-append": "66aee4fd4af4ed19ea36dea6595c61d5b3a15d4c54b6c99c51b92d3cea78e491"
+    },
+    "registration": "7e0a40c5559ced5fbcc8b46dd427e00edcf0cf42e490d9cd344321633b119e84",
+    "prior_ledger": "89abf638e48ed6becb8e71c351ed59be49bc226db3032e156a62bfef4f3d2190"
+  },
+  "complete_pairs": 4,
+  "missing": {
+    "prefix3": "SSLEOFError on seed. No usage, no comparison requests, no replacement.",
+    "reservation_usd": 0.035024
+  },
+  "estimated_usd": null,
+  "known_usd": 0.01222123,
+  "arm_usd": {
+    "seed": 0.005718,
+    "same": 0.00057664,
+    "append": 0.00592659
+  },
+  "primary_met": false,
+  "trials": [
+    {
+      "case": "prefix1",
+      "repetition": 1,
+      "arm": "seed",
+      "choice": "measured",
+      "details": {},
+      "input": 12716,
+      "output": 5,
+      "cached": 1425,
+      "usd": 0.00142625
+    },
+    {
+      "case": "prefix1",
+      "repetition": 1,
+      "arm": "same",
+      "choice": "measured",
+      "details": {},
+      "input": 12731,
+      "output": 17,
+      "cached": 12641,
+      "usd": 0.000144285
+    },
+    {
+      "case": "prefix1",
+      "repetition": 1,
+      "arm": "append",
+      "choice": "measured",
+      "details": {},
+      "input": 12884,
+      "output": 21,
+      "cached": 0,
+      "usd": 0.001619125
+    },
+    {
+      "case": "prefix2",
+      "repetition": 2,
+      "arm": "seed",
+      "choice": "measured",
+      "details": {},
+      "input": 12716,
+      "output": 5,
+      "cached": 1425,
+      "usd": 0.00142625
+    },
+    {
+      "case": "prefix2",
+      "repetition": 2,
+      "arm": "append",
+      "choice": "measured",
+      "details": {},
+      "input": 12884,
+      "output": 15,
+      "cached": 1578,
+      "usd": 0.001434655
+    },
+    {
+      "case": "prefix2",
+      "repetition": 2,
+      "arm": "same",
+      "choice": "measured",
+      "details": {},
+      "input": 12731,
+      "output": 15,
+      "cached": 12641,
+      "usd": 0.000143285
+    },
+    {
+      "case": "prefix4",
+      "repetition": 4,
+      "arm": "seed",
+      "choice": "measured",
+      "details": {},
+      "input": 12716,
+      "output": 18,
+      "cached": 1425,
+      "usd": 0.00143275
+    },
+    {
+      "case": "prefix4",
+      "repetition": 4,
+      "arm": "append",
+      "choice": "measured",
+      "details": {},
+      "input": 12884,
+      "output": 17,
+      "cached": 1578,
+      "usd": 0.0014356549999999999
+    },
+    {
+      "case": "prefix4",
+      "repetition": 4,
+      "arm": "same",
+      "choice": "measured",
+      "details": {},
+      "input": 12731,
+      "output": 17,
+      "cached": 12641,
+      "usd": 0.000144285
+    },
+    {
+      "case": "prefix5",
+      "repetition": 5,
+      "arm": "seed",
+      "choice": "measured",
+      "details": {},
+      "input": 12716,
+      "output": 18,
+      "cached": 1425,
+      "usd": 0.00143275
+    },
+    {
+      "case": "prefix5",
+      "repetition": 5,
+      "arm": "same",
+      "choice": "measured",
+      "details": {},
+      "input": 12731,
+      "output": 18,
+      "cached": 12641,
+      "usd": 0.000144785
+    },
+    {
+      "case": "prefix5",
+      "repetition": 5,
+      "arm": "append",
+      "choice": "measured",
+      "details": {},
+      "input": 12884,
+      "output": 20,
+      "cached": 1578,
+      "usd": 0.001437155
+    }
+  ]
+}
