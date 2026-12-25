@@ -1,0 +1,43 @@
+{
+  "scope": "Apple Silicon candidate. Offline CLI scenarios with a loopback model fixture only. No live task or peer score, CI conclusion, notarization or release.",
+  "revision": "6269c473fa71c12498094254930062af4f175d36",
+  "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+  "sha256": "0ca8600384c14b88e1aa265ee95b316dc9738e0b9540571d4ce8d17586dd6f42",
+  "executable_sha256": "c900f2666051039f0704f9235215eb3936331729d0eb53dcd088785d0551e4df",
+  "embedded_files": 17,
+  "documents": 6,
+  "source_archive_sha256": "bd0e330212abf3614dcf4fe312dbccea8da1795dde4d18628be2323255220a06",
+  "branch": "candidate/v0.6.0",
+  "ci_url": "https://github.com/sizzlecar/orchestral/actions/runs/51833125861",
+  "prior_revision": "411735438f44b47aba99a3d203b5c1dfb06f7af4",
+  "unchanged_scenarios": {
+    "onboarding": {
+      "passed": 20,
+      "log_sha256": "cd4f6013e13abbee602b5d4b7e61acd140df50c20b0d58304ac9a13797e3d10c"
+    },
+    "verify": {
+      "passed": 6,
+      "log_sha256": "ac0abed5e7ab24df879b05f8b207436091c8f8f13276936e482b28e467fad4ef"
+    },
+    "replay": {
+      "passed": 1,
+      "log_sha256": "b102e32c071e7538948823e70644e7570d684751ae6fb621f00e24d70e893129"
+    },
+    "reports": {
+      "passed": 1,
+      "log_sha256": "c903e89409b34805c6c73ffb1694d6028dd89b0c41a6ea48a46f796b6e677195"
+    }
+  },
+  "diagnostics_scenarios_per_build": 6,
+  "diagnostics": {
+    "candidate": "c900f2666051039f0704f9235215eb3936331729d0eb53dcd088785d0551e4df",
+    "baseline": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4",
+    "session_ids": 2,
+    "observed_exit": 1,
+    "recovered_failures": 2,
+    "success_control": 1,
+    "intact_archives": 3,
+    "preserved_prefixes": 3
+  },
+  "diagnostics_script_sha256": "43c951e2506ceed12daa78c60688b235f234df9096d2a8cd272f20b49eed832a"
+}

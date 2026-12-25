@@ -2,7 +2,13 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**当前候选为 [0.6.0 · 4117354](https://github.com/sizzlecar/orchestral/commit/411735438f44b47aba99a3d203b5c1dfb06f7af4)。[6 项 CI](https://github.com/sizzlecar/orchestral/actions/runs/51819103751) 均通过，固定响应回放 60/60，终端回归 10/10。v1.1 全面验收尚未完成。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
+**当前候选为 [0.6.0 · 6269c47](https://github.com/sizzlecar/orchestral/commit/6269c473fa71c12498094254930062af4f175d36)。** Apple Silicon 包通过 28 项既有检查和 6 项诊断场景。[本版 CI](https://github.com/sizzlecar/orchestral/actions/runs/51833125861) 单独跟踪。上一版 `4117354` 的 [6 项 CI](https://github.com/sizzlecar/orchestral/actions/runs/51819103751)、固定响应回放 60/60、终端回归 10/10 与在线代表题仅计入上一版。v1.1 全面验收尚未完成。 [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
+
+## 12 月 26 日 · 候选包的命令状态和失败输出
+
+**`6269c47` 包含两处修复。** 在本机对照两个版本的解包程序。前台验证尚未结束及后台命令未收齐结果时，两版都阻止成功交付，新版在错误中给出对应的会话编号。显式等到前台验证退出后，两版均可交付。长输出分别位于标准输出和标准错误时，新版在原有预览后补回旧版漏掉的完整断言。成功命令的预览保持一致。每条归档命令仅执行一次，两版的三份归档均能读回，按原始输入逐字对照两个输出流，核对长度、退出码和摘要。
+
+[离线记录](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-diagnostics.json)包含两个程序的 SHA-256。用 `node testing/orchestral-coding-eval/agents/candidate_diagnostics.cjs <新版可执行文件> <旧版可执行文件>` 复核六个场景。另有首次使用 20 项、验证 6 项、脚本修复和报告压缩各 1 项，日志与上一版一致。核对 6 份文档和配置以及 17 个内嵌资源。未调用付费模型，未改动命令选择策略，未测得端到端提速。
 
 ## 12 月 26 日 · 跨进程修复共享预算
 
@@ -22,7 +28,7 @@
 
 ## 12 月 26 日 · 失败命令归档预览保留更多完整行
 
-**开发分支改动，候选包 `4117354` 未更新。** 标准输出与标准错误都有内容时，原预览各分一半空间。短的一侧只占一行，长的一侧仍可能截掉刚好位于尾部前的断言或失败测试名。现在非零退出时先保留原预览，再把能放入剩余空间的完整行附在结尾。截断计数仍保留，只能引用已经捕获的内容。执行器、命令等待、原始归档和验证判据均未改动。最终交给模型的 JSON 另受字节上限约束。
+**此项已进入后续候选包 `6269c47`。** 标准输出与标准错误都有内容时，原预览各分一半空间。短的一侧只占一行，长的一侧仍可能截掉刚好位于尾部前的断言或失败测试名。现在非零退出时先保留原预览，再把能放入剩余空间的完整行附在结尾。截断计数仍保留，只能引用已经捕获的内容。执行器、命令等待、原始归档和验证判据均未改动。最终交给模型的 JSON 另受字节上限约束。
 
 [离线回放](../../testing/orchestral-coding-eval/reports/2026-12-26-failure-preview.json)合并本机 `suite-observations` 的 151 份记录和 `command-tail-analysis` 的 63 份记录。相同输入在 `0abb72b` 和本次修改上各运行 `ORCH_EVAL_PREVIEW_DIR=<含 input.json 的目录> cargo test --offline --locked -p orchestral-runtime --lib replay_command_previews -- --ignored`。每份原始预览均为新版的完整前缀，198 份不变，16 份补出共 27 行，逐项核对均为原输出连续整行。新预览两次输出逐字节一致，每份不超过 512 字符。样本含原本可直接内联的短结果及重复观察，不能据此推断真实请求数下降。前面跨模块修复题的失败断言在首次修改前已经可见，该次超时仍保留。
 
