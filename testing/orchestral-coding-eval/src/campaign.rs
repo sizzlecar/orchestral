@@ -68,6 +68,28 @@ fn remaining_clients(
         .skip(completed)
 }
 
+pub(super) fn planned_attempts(
+    tasks: usize,
+    clients: usize,
+    repetitions: u32,
+    prefixes: &[usize],
+) -> Vec<usize> {
+    if prefixes.is_empty() {
+        return vec![tasks * repetitions as usize; clients.max(1)];
+    }
+    // A prefix may end within a repetition. Use the same rotating positions
+    // as admission so each report counts exactly the attempts it can receive.
+    let mut counts = vec![0; clients];
+    for (task, &prefix) in prefixes.iter().enumerate() {
+        for repetition in 1..=repetitions {
+            for (_, client) in remaining_clients(clients, task, repetition, prefix) {
+                counts[client] += 1;
+            }
+        }
+    }
+    counts
+}
+
 impl Campaign<'_> {
     pub fn run(&self, repositories: &[Repository], reports: Reports) -> Result<Outcome> {
         let state = Mutex::new(Outcome {
@@ -249,6 +271,16 @@ impl Campaign<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn supplement_reports_count_only_each_clients_remaining_positions() {
+        assert_eq!(planned_attempts(4, 4, 5, &[16, 20, 16, 20]), [2; 4]);
+        // The first position of task 1 rotates to client 1.
+        assert_eq!(planned_attempts(2, 3, 2, &[6, 1]), [2, 1, 2]);
+        assert_eq!(planned_attempts(1, 3, 1, &[2]), [0, 0, 1]);
+        assert_eq!(planned_attempts(4, 4, 5, &[]), [20; 4]);
+        assert_eq!(planned_attempts(4, 0, 0, &[]), [0]);
+    }
 
     #[test]
     fn every_supplement_is_the_exact_suffix_of_the_original_rotation() {

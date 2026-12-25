@@ -260,7 +260,13 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
         repositories.push(repository);
     }
     let mut reports = Vec::new();
-    for index in 0..agents.len().max(1) {
+    let planned = campaign::planned_attempts(
+        tasks.len(),
+        agents.len(),
+        repetitions,
+        &options.completed_prefixes,
+    );
+    for (index, planned_attempts) in planned.into_iter().enumerate() {
         let agent = agents.get(index);
         let directory = if agents.len() > 1 {
             let dir = output.join(format!("client-{index}"));
@@ -298,7 +304,7 @@ fn evaluate(suite: &Suite, mut options: Options, agents: &[Agent], repetitions: 
                 "warm_dependencies": options.warm_dependencies,
                 "cargo_config_digest": digest(include_bytes!("../agents/cargo-config.toml")),
             }),
-            planned_attempts: tasks.len() * repetitions as usize,
+            planned_attempts,
             attempts: Vec::new(),
             validations: Vec::new(),
         };
