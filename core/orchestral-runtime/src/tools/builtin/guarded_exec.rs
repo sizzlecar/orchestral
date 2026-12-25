@@ -1120,11 +1120,11 @@ fn build_exec_command_descriptor(
             "workdir": { "type": "string", "minLength": 1 },
             "session": {
                 "type":"object",
-                "description":"Only for background jobs, explicit early return or interaction. Keep cmd unchanged.",
+                "description":"Early return or interaction only. Keep cmd unchanged.",
                 "required":["kind"],
                 "properties":{
-                    "kind":{"type":"string","enum":["background","tty","pipe"],"description":"background closes stdin. tty opens a terminal. pipe keeps stdin open for later input."},
-                    "return_after_ms":{"type":"integer","minimum":1,"description":"Return a live session after this delay if still running."}
+                    "kind":{"type":"string","enum":["background","tty","pipe"],"description":"background closes stdin, tty opens a terminal, pipe keeps stdin open."},
+                    "return_after_ms":{"type":"integer","minimum":1,"description":"Return session if still running."}
                 },
                 "additionalProperties":false
             },
@@ -1174,9 +1174,8 @@ fn build_exec_command_descriptor(
                     ""
                 },
                 concat!(
-                    "Wait for exit (up to 60s). Omit session for foreground work. ",
-                    "Use write_stdin for a returned session_id. stdout/stderr share a budget, ",
-                    "keeping both ends. Avoid output filters that mask failures."
+                    "Omit session to wait up to 60s. Resume session_id via write_stdin. ",
+                    "Shared stdout/stderr limit keeps both ends. Avoid filters that hide failure."
                 )
             ),
             input_schema,
@@ -1210,9 +1209,8 @@ fn build_write_stdin_descriptor(mut restriction: ToolRestriction) -> ToolDescrip
         model_schema: ModelToolSchema {
             name: "write_stdin".to_owned(),
             description: concat!(
-                "Send chars to tty/pipe or omit for a poll. Returns new output and final status on exit. ",
-                "Non-TTY polls wait for completion (60s), TTY/input for output. ",
-                "Omit yield_time_ms to wait for exit. Input may be undelivered if already exited."
+                "Poll for new output and exit (up to 60s). ",
+                "TTY or input waits for output. Only live tty/pipe accept chars."
             )
             .to_owned(),
             input_schema: json!({
@@ -1841,7 +1839,7 @@ fn yield_time_schema() -> Value {
     json!({
         "type": "integer",
         "minimum": 1,
-        "description": "Optional early return for interaction or parallel work. Omit to wait."
+        "description": "Omit to wait. Set for early return."
     })
 }
 
@@ -1917,7 +1915,7 @@ fn wait_mode_schema() -> Value {
     json!({
         "type": "string",
         "enum": ["output", "completion"],
-        "description": "Wait for output pause or exit. Deadlines and Host input can yield without stopping the process."
+        "description": "Output pause or exit. Host may return early."
     })
 }
 

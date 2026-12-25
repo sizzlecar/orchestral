@@ -390,8 +390,8 @@ pub fn guarded_artifact_read_v2_descriptor(restriction: ToolRestriction) -> Tool
     let mut descriptor = guarded_artifact_read_descriptor(restriction);
     descriptor.tool_id = ToolId::new("orchestral/artifact_read/v2");
     descriptor.model_schema.description = concat!(
-        "Read stored tool output as canonical JSON by artifact_ref. Start at byte 0, ",
-        "follow next_offset until complete. For live processes use write_stdin to get new output."
+        "Read stored JSON from byte 0. Pages may be shorter. Follow next_offset until complete. ",
+        "For new process output use write_stdin."
     )
     .to_owned();
     descriptor.model_schema.input_schema["required"] = json!(["artifact_ref"]);
@@ -401,9 +401,15 @@ pub fn guarded_artifact_read_v2_descriptor(restriction: ToolRestriction) -> Tool
     for key in ["digest", "media_type", "byte_size"] {
         properties.remove(key);
     }
+    for key in ["offset", "max_bytes"] {
+        properties[key]
+            .as_object_mut()
+            .expect("Artifact page parameter")
+            .remove("description");
+    }
     properties.insert("find".into(), json!({
         "type": "string", "minLength": 1, "maxLength": MAX_FIND_CHARS,
-        "description": "Start at the first exact literal in the JSON at or after offset (512 bytes by default). No match returns match_found=false. Omit for full reads."
+        "description": "First literal at or after offset (512 bytes by default), else match_found=false. Omit for full reads."
     }));
     descriptor.output_schema["properties"]["match_found"] = json!({"type":"boolean"});
     descriptor

@@ -199,7 +199,7 @@ pub fn guarded_file_search_descriptor(restriction: ToolRestriction) -> ToolDescr
         tool_id: ToolId::new("orchestral/file_search/v1"),
         model_schema: ModelToolSchema {
             name: "file_search".to_owned(),
-            description: "Find workspace paths by glob. Respects .gitignore, includes hidden source files, skips build/dependency noise and never follows symlinks. Limited pages sample across directories."
+            description: "Case-sensitive glob over files, including hidden sources. Honors .gitignore. Skips builds, dependencies and symlinks. Samples across directories."
                 .to_owned(),
             input_schema: json!({
                 "type": "object",
@@ -207,7 +207,7 @@ pub fn guarded_file_search_descriptor(restriction: ToolRestriction) -> ToolDescr
                 "properties": {
                     "pattern": {
                         "type": "string",
-                        "description": "Glob against workspace-relative paths or basenames, e.g. `**/*.rs`."
+                        "description": "Workspace-relative glob or basename, e.g. `**/*.rs`."
                     },
                     "path": {
                         "type": "string",
@@ -218,18 +218,17 @@ pub fn guarded_file_search_descriptor(restriction: ToolRestriction) -> ToolDescr
                         "description": "Exact canonical Host workspace root; omit for primary."
                     },
                     "case_sensitive": {
-                        "type": "boolean",
-                        "description": "Case-sensitive glob matching (default true)."
+                        "type": "boolean"
                     },
                     "include_directories": {
                         "type": "boolean",
-                        "description": "Include directories with a trailing / (default false)."
+                        "description": "Also return directories ending in /."
                     },
                     "limit": {
                         "type": "integer",
                         "minimum": 1,
                         "maximum": MAX_FILE_SEARCH_LIMIT,
-                        "description": "Maximum paths (default 100)."
+                        "description": "Paths, default 100."
                     }
                 },
                 "additionalProperties": false
@@ -418,23 +417,20 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
         tool_id: ToolId::new("orchestral/text_search/v1"),
         model_schema: ModelToolSchema {
             name: "text_search".to_owned(),
-            description: "Search UTF-8 files one line at a time by Rust regex or literal. Respects .gitignore. Partial results sample files. Narrow the path for more hits."
+            description: "Search UTF-8 lines by case-sensitive Rust regex or set literal=true. Honors .gitignore. Narrow path for more hits on partial pages."
                 .to_owned(),
             input_schema: json!({
                 "type": "object",
                 "required": ["pattern"],
                 "properties": {
                     "pattern": {
-                        "type": "string",
-                        "description": "Rust regex, or exact text when literal=true."
+                        "type": "string"
                     },
                     "literal": {
-                        "type": "boolean",
-                        "description": "Treat pattern literally (default false)."
+                        "type": "boolean"
                     },
                     "case_sensitive": {
-                        "type": "boolean",
-                        "description": "Case-sensitive matching (default true)."
+                        "type": "boolean"
                     },
                     "path": {
                         "type": "string",
@@ -452,13 +448,13 @@ pub fn guarded_text_search_descriptor(restriction: ToolRestriction) -> ToolDescr
                         "type": "integer",
                         "minimum": 0,
                         "maximum": MAX_CONTEXT_LINES,
-                        "description": format!("Context lines on each side (default 0, max {MAX_CONTEXT_LINES}).")
+                        "description": "Lines per side, default 0."
                     },
                     "limit": {
                         "type": "integer",
                         "minimum": 1,
                         "maximum": MAX_TEXT_SEARCH_LIMIT,
-                        "description": "Maximum matching lines (default 50)."
+                        "description": "Matching lines, default 50."
                     }
                 },
                 "additionalProperties": false

@@ -473,7 +473,7 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
         tool_id: ToolId::new("orchestral/file_read/v3"),
         model_schema: ModelToolSchema {
             name: "file_read".to_owned(),
-            description: "Read a UTF-8 file by 1-indexed lines. Read known paths directly. If more content is needed and eof is false, continue at next_offset. Check explicit truncation reasons."
+            description: "Read known UTF-8 files directly. Check truncation. Continue at next_offset until eof if needed."
                 .to_owned(),
             input_schema: json!({
                 "type": "object",
@@ -481,7 +481,7 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
                 "properties": {
                     "path": {
                         "type": "string",
-                        "description": "Workspace-relative path; no absolute paths or parent traversal."
+                        "description": "Workspace-relative path without parent traversal."
                     },
                     "workspace": {
                         "type": "string",
@@ -490,13 +490,13 @@ pub fn guarded_file_read_descriptor(restriction: ToolRestriction) -> ToolDescrip
                     "offset": {
                         "type": "integer",
                         "minimum": 1,
-                        "description": "Starting line (1-indexed, default 1)."
+                        "description": "First line (1-based, default 1)."
                     },
                     "limit": {
                         "type": "integer",
                         "minimum": 1,
                         "maximum": MAX_FILE_READ_LINES,
-                        "description": "Maximum lines. If omitted, read 400 lines plus a final tail up to 1 KiB. Pages may be shorter. Continue at next_offset."
+                        "description": "Line cap. Default 400 plus final 1 KiB tail. Pages may be shorter."
                     }
                 },
                 "additionalProperties": false
