@@ -249,7 +249,8 @@ pub(super) async fn project_model_context(
         .min();
     let mut recovery_ceiling_fallback =
         input_limit.filter(|ceiling| active_input_limit.is_some_and(|target| target < *ceiling));
-    let mut system_message = system_message_for_run(&inner.config, run_skills);
+    let mut system_message =
+        system_message_for_run(&inner.config, run_skills, &request.run.spec.extensions);
     let mut trailing_system = None;
     if let Some(instruction) = budget.final_instruction {
         // Include this instruction before estimating and admitting input.

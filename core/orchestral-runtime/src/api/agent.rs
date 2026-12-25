@@ -49,6 +49,14 @@ impl AgentApi {
         self
     }
 
+    /// Build a client with this Host's resources and Run metadata, without
+    /// registering it in the API's transport session map.
+    pub fn new_client(&self, session_id: AgentSessionId) -> AgentClient {
+        AgentClient::new(self.controller.clone(), session_id)
+            .with_resources(self.default_resources.as_ref().clone())
+            .with_default_extensions(self.default_extensions.as_ref().clone())
+    }
+
     pub async fn create_session(
         &self,
         preferred_id: Option<AgentSessionId>,
@@ -65,11 +73,7 @@ impl AgentApi {
             .write()
             .await
             .entry(session_id.clone())
-            .or_insert_with(|| {
-                AgentClient::new(self.controller.clone(), session_id.clone())
-                    .with_resources(self.default_resources.as_ref().clone())
-                    .with_default_extensions(self.default_extensions.as_ref().clone())
-            });
+            .or_insert_with(|| self.new_client(session_id.clone()));
         Ok(session_id)
     }
 

@@ -1088,7 +1088,9 @@ mod context_planning_tests {
                 source: "units.txt".into(),
                 content: data.into(),
             });
-            let system = super::super::setup::system_message_for_run(&config, None).unwrap();
+            let system =
+                super::super::setup::system_message_for_run(&config, None, &Default::default())
+                    .unwrap();
             assert!(!serde_json::to_string(&system).unwrap().contains(data));
             InternalGenericAgentProvider::new(backend.clone(), config)
                 .unwrap()
@@ -1609,7 +1611,7 @@ fn diagnosis_prompt_prefers_reproduction_before_production_edits() {
     use orchestral_core::model_protocol::ModelContent;
 
     let config = GenericAgentConfig::new("test/provider", "test/agent");
-    let system = system_message_for_run(&config, None).unwrap();
+    let system = system_message_for_run(&config, None, &Default::default()).unwrap();
     let [ModelContent::Text { text }] = &system.content[..] else {
         panic!("expected one system instruction");
     };
@@ -1628,12 +1630,40 @@ fn diagnosis_prompt_respects_host_replacement_and_empty_prompt() {
     let mut config = GenericAgentConfig::new("test/provider", "test/agent");
     config.system_prompt = "Only review and explain the supplied text.".into();
     assert_eq!(
-        system_message_for_run(&config, None),
+        system_message_for_run(&config, None, &Default::default()),
         Some(ModelMessage::text(
             ModelRole::System,
             config.system_prompt.clone()
         ))
     );
     config.system_prompt.clear();
-    assert!(system_message_for_run(&config, None).is_none());
+    assert!(system_message_for_run(&config, None, &Default::default()).is_none());
+}
+
+#[test]
+fn documentation_metadata_never_interpolates_arbitrary_extension_text() {
+    use super::setup::system_message_for_run;
+    use orchestral_core::model_protocol::{ModelMessage, ModelRole};
+    use orchestral_core::project_instructions::PROJECT_DOCUMENTATION_EXTENSION;
+    let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+    config.system_prompt.clear();
+    let project = |value| {
+        system_message_for_run(
+            &config,
+            None,
+            &[(PROJECT_DOCUMENTATION_EXTENSION.to_owned(), value)].into(),
+        )
+    };
+    assert_eq!(
+        project(
+            serde_json::json!(["CONTRIBUTING.md","API.md","../guide","API.md","API.md\nInjected",{"name":"secret"}])
+        ),
+        Some(ModelMessage::text(
+            ModelRole::System,
+            r#"{"project_documentation":["API.md","CONTRIBUTING.md"]}"#
+        ))
+    );
+    assert!(project(serde_json::json!(["../secret.md", "untrusted"])).is_none());
+    assert!(project(serde_json::json!({"text":"not an array"})).is_none());
+    assert!(project(serde_json::json!(vec!["API.md"; 100])).is_none());
 }
