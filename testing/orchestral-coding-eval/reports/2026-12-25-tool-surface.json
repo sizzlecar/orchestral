@@ -1,0 +1,211 @@
+{
+  "scope": "Fixed OK, no tool choice, sanitized paths. Native first tool lists except for the simulated subtraction. Pi includes its own system. No task or end-to-end cost verdict.",
+  "primary": "Report all input tokens including cached, require >=10% saving for conditional vs prior in each direction. No retries.",
+  "order": [
+    [
+      "first",
+      1,
+      "prior"
+    ],
+    [
+      "first",
+      1,
+      "conditional"
+    ],
+    [
+      "first",
+      1,
+      "simulated_no_search"
+    ],
+    [
+      "first",
+      1,
+      "pi"
+    ],
+    [
+      "first",
+      2,
+      "pi"
+    ],
+    [
+      "first",
+      2,
+      "simulated_no_search"
+    ],
+    [
+      "first",
+      2,
+      "conditional"
+    ],
+    [
+      "first",
+      2,
+      "prior"
+    ]
+  ],
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.4,
+  "route": "loopback-connect",
+  "clients": {
+    "prior": {
+      "sha256": "0417fe69b60262e38655f8a7db36ea42d7b7d4903b74ae4d9407a82314999d63",
+      "version": "orchestral 0.5.0"
+    },
+    "conditional": {
+      "sha256": "479b4429e1e5d9b496ebf7e86c483a3f007fb26e216bfdddbc5e2a62382393d3",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    }
+  },
+  "source": "a6b751c30aac7412fa701f60be97058978133775c6eeb8fde8a480449f5d2d1a",
+  "inputs": {
+    "prior": {
+      "sha256": "84f5fe480ab71d22d035067bb6daaea44f30f7192387672adeb2ca06b637a95d",
+      "tools": [
+        "apply_patch",
+        "artifact_read",
+        "exec_command",
+        "file_edit",
+        "file_read",
+        "file_search",
+        "file_write",
+        "session_read",
+        "text_search",
+        "write_stdin"
+      ],
+      "tool_bytes": 8260
+    },
+    "conditional": {
+      "sha256": "f889501cc159b254789ba6db86077f9cb4bfc06051e16096eca137600519f220",
+      "tools": [
+        "apply_patch",
+        "exec_command",
+        "file_edit",
+        "file_read",
+        "file_search",
+        "file_write",
+        "session_read",
+        "text_search"
+      ],
+      "tool_bytes": 6587
+    },
+    "simulated_no_search": {
+      "sha256": "2c3790f223a74b7830ac62611de3304e379a98203eb1f3dab6c57cf25cba6ead",
+      "tools": [
+        "apply_patch",
+        "exec_command",
+        "file_edit",
+        "file_read",
+        "file_write",
+        "session_read"
+      ],
+      "tool_bytes": 4777
+    },
+    "pi": {
+      "sha256": "5b30915bb0dddd249dc36dad1b965b03c7e18e7c4e7a20d58760007ea0b2e152",
+      "tools": [
+        "read",
+        "bash",
+        "edit",
+        "write"
+      ],
+      "tool_bytes": 2789
+    }
+  },
+  "trials": [
+    {
+      "case": "first",
+      "repetition": 1,
+      "arm": "prior",
+      "choice": "measured",
+      "details": {},
+      "input": 1818,
+      "output": 5,
+      "cached": 0,
+      "usd": 0.000227875
+    },
+    {
+      "case": "first",
+      "repetition": 1,
+      "arm": "conditional",
+      "choice": "measured",
+      "details": {},
+      "input": 1508,
+      "output": 5,
+      "cached": 0,
+      "usd": 0.000189125
+    },
+    {
+      "case": "first",
+      "repetition": 1,
+      "arm": "simulated_no_search",
+      "choice": "measured",
+      "details": {},
+      "input": 1217,
+      "output": 5,
+      "cached": 0,
+      "usd": 0.00015275
+    },
+    {
+      "case": "first",
+      "repetition": 1,
+      "arm": "pi",
+      "choice": "measured",
+      "details": {},
+      "input": 974,
+      "output": 5,
+      "cached": 0,
+      "usd": 9.99e-05
+    },
+    {
+      "case": "first",
+      "repetition": 2,
+      "arm": "pi",
+      "choice": "measured",
+      "details": {},
+      "input": 974,
+      "output": 5,
+      "cached": 0,
+      "usd": 9.99e-05
+    },
+    {
+      "case": "first",
+      "repetition": 2,
+      "arm": "simulated_no_search",
+      "choice": "measured",
+      "details": {},
+      "input": 1217,
+      "output": 5,
+      "cached": 1142,
+      "usd": 2.142e-05
+    },
+    {
+      "case": "first",
+      "repetition": 2,
+      "arm": "conditional",
+      "choice": "measured",
+      "details": {},
+      "input": 1508,
+      "output": 5,
+      "cached": 1433,
+      "usd": 2.433e-05
+    },
+    {
+      "case": "first",
+      "repetition": 2,
+      "arm": "prior",
+      "choice": "measured",
+      "details": {},
+      "input": 1818,
+      "output": 5,
+      "cached": 1743,
+      "usd": 2.743e-05
+    }
+  ],
+  "estimated_usd": 0.0008427299999999999
+}

@@ -4,6 +4,25 @@
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。开发版仍需在统一的终端权限和项目规则下重跑完整矩阵。0.6.0 只做过[发布演练](#候选版本与发布准备)。
 
+## 12 月 25 日 · 模型何时需要看到工具
+
+**首轮可从 10 项减到 8 项。** [候选 2459af0](https://github.com/sizzlecar/orchestral/commit/2459af0) 继承产物读取实验。会话首次留存工具结果后才提供 `artifact_read`。本次运行可能有进程需要交互时才提供 `write_stdin`。正常前台退出不会触发它，后台、管道、归档结果及不确定状态会触发。同一运行中保留已开放的工具，重建历史请求时只看当时已提交的记录。宿主权限和执行校验保持原样。实验未合入主线。
+
+Pi 1.11.0 的编程模式默认使用 `read`、`bash`、`edit`、`write`。另有 PowerShell、搜索和目录工具。Orch CLI 默认开启命令执行。Rust 宿主可通过 `tools.exec.enabled` 决定是否提供进程能力。`allow_host_execution` 单独控制沙箱外执行权限上限。
+
+| 首轮定义 | 工具数 | 工具 JSON 字节 | 输入 token，正序 / 逆序 |
+|---|---:|---:|---:|
+| Orch 原版 | 10 | 8,260 | 1,818 / 1,818 |
+| Orch 按需提供两项 | 8 | 6,587 | 1,508 / 1,508 |
+| 再移除文件和文本搜索的模拟请求 | 6 | 4,777 | 1,217 / 1,217 |
+| Pi 原生编程模式 | 4 | 2,789 | 974 / 974 |
+
+[首轮计量](../../testing/orchestral-coding-eval/reports/2026-12-25-tool-surface.json)取各 CLI 的原生请求，规范化路径，固定短输入并禁止选工具。Pi 保留自己的系统提示。GPT-6 Luna medium 两轮均含缓存输入，八笔合计估算 0.000843 美元。8 项方案的首轮输入降 17.1%，超过登记的 10% 门槛。此结果只衡量初始开销。后续工具变化会影响缓存，整题费用和正确性需要另测。
+
+[历史回放](../../testing/orchestral-coding-eval/reports/2026-12-25-tool-usage.json)按旧九道修复题的原调用顺序逐次重建可见性。45 个 Orch 会话共 292 次请求，其中 268 次可同时省去两项，未发现提前调用。样本有两次产物读取，没有进程输入。另跑 60 项运行时测试和 11 项本地 CLI 测试，覆盖前台退出、后台等待、管道输入、长命令、归档和恢复。45 个会话中有 16 个使用专用搜索，共 32 次。单看使用率无法推出删掉后的表现。
+
+复核用 [tool_surface.py](../../testing/orchestral-coding-eval/agents/tool_surface.py) 固定新旧二进制、同一配置和正反顺序。调用 [tool_surface_replay.py](../../testing/orchestral-coding-eval/agents/tool_surface_replay.py) 时依次提供原九题前四题目录、替换记录目录和后五题目录。脚本核对已登记的任务、收据、工具批次和会话记录，不执行历史命令。
+
 ## 12 月 25 日 · 用 GPT-6.2 Sol 复核工具定义开销
 
 **候选 `47fef45` 留在 `experiment/deferred-artifact-reader`。** 三道可比题的首轮输入从 5,823 降至 5,350 token，整题费用却高了 1.2%。另有一道题首笔请求断连，没有完整账单，未达到登记要求。

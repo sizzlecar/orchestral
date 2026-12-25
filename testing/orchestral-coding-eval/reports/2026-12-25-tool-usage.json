@@ -1,0 +1,56 @@
+{
+  "calls": {
+    "orch": {
+      "apply_patch": 5,
+      "artifact_read": 2,
+      "exec_command": 224,
+      "file_edit": 52,
+      "file_read": 66,
+      "file_search": 3,
+      "text_search": 29
+    },
+    "pi": {
+      "bash": 211,
+      "edit": 54,
+      "read": 81
+    }
+  },
+  "calls_before_visible": {},
+  "receipt": "5ef3055b53291ea8c784ebc7041bcfcae32833bbfa972347fb3205030274decc",
+  "requests_deferring": {
+    "artifact_read": 268,
+    "write_stdin": 268
+  },
+  "scope": "Paired prior Orch and Pi arms on nine development repairs. Observed calls held fixed. Excludes the older baseline. No counterfactual task score.",
+  "sessions_using": {
+    "orch": {
+      "apply_patch": 4,
+      "artifact_read": 2,
+      "exec_command": 45,
+      "file_edit": 42,
+      "file_read": 37,
+      "file_search": 3,
+      "text_search": 14
+    },
+    "pi": {
+      "bash": 45,
+      "edit": 45,
+      "read": 44
+    }
+  },
+  "totals": {
+    "orch": {
+      "both_deferred": 268,
+      "requests": 292,
+      "search_requests": 20,
+      "search_sessions": 16,
+      "sessions": 45,
+      "turns": 50
+    },
+    "pi": {
+      "requests": 318,
+      "sessions": 45,
+      "turns": 50
+    }
+  }
+}
