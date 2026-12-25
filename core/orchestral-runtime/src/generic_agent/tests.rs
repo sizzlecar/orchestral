@@ -1079,6 +1079,28 @@ mod context_planning_tests {
     }
 
     #[test]
+    fn project_reference_changes_recovery_identity_without_becoming_system_text() {
+        use orchestral_core::project_instructions::ProjectReference;
+        let (_, _, backend) = fixture();
+        let identity = |data: &str| {
+            let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+            config.project_references.push(ProjectReference {
+                source: "units.txt".into(),
+                content: data.into(),
+            });
+            let system = super::super::setup::system_message_for_run(&config, None).unwrap();
+            assert!(!serde_json::to_string(&system).unwrap().contains(data));
+            InternalGenericAgentProvider::new(backend.clone(), config)
+                .unwrap()
+                .inner
+                .config_digest
+                .clone()
+        };
+        assert_eq!(identity("distance in mm"), identity("distance in mm"));
+        assert_ne!(identity("distance in mm"), identity("distance in cm"));
+    }
+
+    #[test]
     fn elastic_output_policy_changes_recovery_identity_only_when_enabled() {
         let (legacy, _, _) = fixture_with_budget(150, None);
         let (same_legacy, _, _) = fixture_with_budget(150, None);

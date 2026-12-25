@@ -172,6 +172,9 @@ pub struct GenericAgentConfig {
     pub input_requests_enabled: bool,
     /// Host-lifetime instruction snapshot, included in the recovery identity.
     pub project_instructions: Vec<ProjectInstruction>,
+    /// Immutable Host-provided data. Included in request costs and recovery
+    /// identity but never promoted to instructions or saved as conversation.
+    pub project_references: Vec<orchestral_core::project_instructions::ProjectReference>,
     /// Retries before model content or Finish; never replays tool execution.
     pub model_retry: ModelRetryPolicy,
     pub context_recovery: ContextRecoveryPolicy,
@@ -263,6 +266,7 @@ impl GenericAgentConfig {
             stream_buffer: 128,
             input_requests_enabled: true,
             project_instructions: Vec::new(),
+            project_references: Vec::new(),
             model_retry: ModelRetryPolicy::default(),
             context_recovery: ContextRecoveryPolicy::default(),
             continuation: ContinuationPolicy::default(),

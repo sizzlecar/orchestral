@@ -255,6 +255,16 @@ impl InternalGenericAgentProvider {
             .model_retry
             .validate()
             .map_err(model_protocol_error)?;
+        if config
+            .project_references
+            .iter()
+            .any(|doc| doc.source.trim().is_empty() || doc.content.trim().is_empty())
+        {
+            return Err(AgentProtocolError::new(
+                AgentProtocolErrorCode::InvalidSpec,
+                "project references require a source and nonempty content",
+            ));
+        }
         if config.project_instructions.iter().any(|document| {
             document.source.trim().is_empty()
                 || document.scope.trim().is_empty()
@@ -367,7 +377,8 @@ impl InternalGenericAgentProvider {
             has_approval,
             has_input_requests,
         )?;
-        let context_engine = AgentSessionContextEngine::new(session_journal.clone(), token_meter);
+        let context_engine = AgentSessionContextEngine::new(session_journal.clone(), token_meter)
+            .with_project_references(&config.project_references);
         Ok(Self {
             inner: Arc::new(GenericInner {
                 backend,

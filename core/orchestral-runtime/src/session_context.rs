@@ -163,6 +163,7 @@ impl SelectionCost {
 pub struct AgentSessionContextEngine {
     journal: Arc<dyn AgentSessionJournalStore>,
     token_meter: Arc<dyn ModelTokenMeter>,
+    project_references: Option<ModelMessage>,
     trailing_system: Option<ModelMessage>,
 }
 
@@ -174,8 +175,23 @@ impl AgentSessionContextEngine {
         Self {
             journal,
             token_meter,
+            project_references: None,
             trailing_system: None,
         }
+    }
+
+    /// Keep reference data separate from system instructions and journal events.
+    pub(crate) fn with_project_references(
+        mut self,
+        documents: &[orchestral_core::project_instructions::ProjectReference],
+    ) -> Self {
+        self.project_references = (!documents.is_empty()).then(|| {
+            ModelMessage::text(
+                ModelRole::User,
+                serde_json::json!({"project_references":documents}).to_string(),
+            )
+        });
+        self
     }
 
     /// A transient final system instruction participates in every candidate
@@ -192,6 +208,13 @@ impl AgentSessionContextEngine {
         selected: &BTreeSet<u64>,
     ) -> Vec<ModelMessage> {
         let mut messages = assemble_messages(&request.system_message, groups, selected);
+        if let Some(references) = &self.project_references {
+            let first = messages
+                .iter()
+                .take_while(|m| m.role == ModelRole::System)
+                .count();
+            messages.insert(first, references.clone());
+        }
         messages.extend(self.trailing_system.clone());
         messages
     }
@@ -2626,6 +2649,55 @@ mod tests {
     use orchestral_core::model_protocol::{ModelContent, ModelRequestId, ModelToolCallId};
     use orchestral_core::tool_protocol::ToolCallId;
     use serde_json::json;
+
+    #[tokio::test]
+    async fn project_references_are_metered_user_data_outside_history() {
+        let store = Arc::new(InMemoryAgentSessionJournalStore::default());
+        append_input(&store, 1, "current", "task".into()).await;
+        let meter = Arc::new(JsonSizeTokenMeter::default());
+        let engine = AgentSessionContextEngine::new(store.clone(), meter.clone());
+        let request = |limit| SessionContextRequest {
+            session_id: AgentSessionId::new("session-1"),
+            current_run_id: RunId::new("current"),
+            through_session_seq: None,
+            system_message: Some(ModelMessage::text(ModelRole::System, "policy")),
+            tools: Vec::new(),
+            history_limit: 1,
+            max_context_tokens: limit,
+            reserved_output_tokens: 1,
+            config_digest: Digest::sha256("cfg"),
+            allowed_skill_digests: BTreeMap::new(),
+        };
+        let plain = engine.project(request(1_000)).await.unwrap();
+        let engine = engine.with_project_references(&[
+            orchestral_core::project_instructions::ProjectReference {
+                source: "guide/units.txt".into(),
+                content: "Measurements use inches.".into(),
+            },
+        ]);
+        let full = engine.project(request(1_000)).await.unwrap();
+        assert_eq!(full.messages.len(), plain.messages.len() + 1);
+        assert_eq!(full.messages[0], plain.messages[0]);
+        assert_eq!(full.messages[1].role, ModelRole::User);
+        assert!(serde_json::to_string(&full.messages[1])
+            .unwrap()
+            .contains("Measurements use inches."));
+        assert_eq!(full.messages.last(), plain.messages.last());
+        assert!(full.used_input_tokens > plain.used_input_tokens);
+        assert_eq!(
+            full.used_input_tokens,
+            meter.count_request_input(&full.messages, &[]).unwrap()
+        );
+        assert!(engine
+            .project(request(full.used_input_tokens))
+            .await
+            .is_err());
+        let plain_again = AgentSessionContextEngine::new(store, meter)
+            .project(request(1_000))
+            .await
+            .unwrap();
+        assert_eq!(plain.messages, plain_again.messages);
+    }
 
     #[tokio::test]
     async fn trailing_system_is_pinned_metered_and_never_persisted() {
