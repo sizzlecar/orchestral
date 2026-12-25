@@ -22,7 +22,7 @@ class Handler(Fixture):
             pass
 
 
-def check(old, new, cfg, interrupt, pinned, *, discovery=False):
+def check(old, new, cfg, interrupt, pinned, *, discovery=False, incompatible=False):
     with (
         tempfile.TemporaryDirectory() as tmp,
         http.server.HTTPServer(("127.0.0.1", 0), Handler) as server,
@@ -37,7 +37,9 @@ def check(old, new, cfg, interrupt, pinned, *, discovery=False):
         config.write_text(yaml.safe_dump(settings))
         before, after = secrets.token_hex(8), secrets.token_hex(8)
         effects = root / "count"
-        restore_required = interrupt and not pinned and not discovery
+        restore_required = interrupt and (
+            incompatible or (not pinned and not discovery)
+        )
         marker = secrets.token_hex(18)
         if discovery:
             (root / "API.md").write_text(marker)
@@ -119,10 +121,12 @@ def check(old, new, cfg, interrupt, pinned, *, discovery=False):
             if server.error:
                 raise server.error
             assert effects.read_text() == "x"
+            first_exit = run.returncode
             if restore_required:
                 assert (
                     run.returncode == 1
                     and "RunIdConflict" in run.stderr
+                    and not run.stdout.strip()
                     and seen == [False, False]
                 )
                 restore = subprocess.run(
@@ -145,6 +149,7 @@ def check(old, new, cfg, interrupt, pinned, *, discovery=False):
             assert server.error is None
             return {
                 "interrupted": interrupt,
+                "first_exit": first_exit,
                 "pinned": pinned,
                 "restored_with_prior": restore_required,
                 "exit": run.returncode,
@@ -163,7 +168,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("old", "new", "config"):
         parser.add_argument(name, type=Path)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--incompatible",
+        action="store_true",
+        help="Require unfinished runs to fail closed even with a pinned output limit",
+    )
+    mode.add_argument(
         "--discovery",
         action="store_true",
         help="Compare versions with the same page limits and a new filename index",
@@ -174,11 +185,22 @@ if __name__ == "__main__":
         json.dumps(
             {
                 "discovery": args.discovery,
+                "incompatible": args.incompatible,
+                "driver": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                "base_config": hashlib.sha256(cfg.read_bytes()).hexdigest(),
                 "binaries": [
                     hashlib.sha256(b.read_bytes()).hexdigest() for b in (old, new)
                 ],
                 "rows": [
-                    check(old, new, cfg, v, k, discovery=args.discovery)
+                    check(
+                        old,
+                        new,
+                        cfg,
+                        v,
+                        k,
+                        discovery=args.discovery,
+                        incompatible=args.incompatible,
+                    )
                     for v, k in ((False, False), (True, False), (True, True))
                 ],
             },

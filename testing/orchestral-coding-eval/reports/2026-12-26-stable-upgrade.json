@@ -1,0 +1,225 @@
+{
+  "scope": "Local macOS CLI loopback. One completed and two interrupted sessions per repetition. No real session or credentials used. No stage credit.",
+  "source_tag": "v0.5.0",
+  "source_revision": "ea54b100c9ad113f2ce701be85ab1105a4ef59f2",
+  "archive": "orchestral-v0.5.0-aarch64-apple-darwin.tar.gz",
+  "sha256": "d6d1825d7cb6400d4ef95bfe787db4591829a3f1b1f24484524d8a2b5c91c0fe",
+  "candidate": {
+    "revision": "59a94d243bde036e5a6077062da8d257b540e2f6",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "04eb0df9ab0b4b0035b0699298d205bdbe2adaef91586cc991f5c7eaff100a9c",
+    "executable_sha256": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+    "embedded_files": 17,
+    "documents": 6
+  },
+  "repetitions": 5,
+  "official": {
+    "discovery": false,
+    "incompatible": true,
+    "driver": "9dbafe1b97c8e964e15ccf784bb5879a4e4af79e80307c04f1672e343662fe26",
+    "base_config": "14180142af594c95784e82f25eab8a816895ed0a56ef1a22208905d65ad95387",
+    "binaries": [
+      "bb4a863e0e558ac586c04d5aebdb1b0b939cd73882330d9f102832c2a94f41ee",
+      "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f"
+    ],
+    "rows": [
+      {
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": false,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": false,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "installed_control": {
+    "discovery": false,
+    "incompatible": true,
+    "driver": "9dbafe1b97c8e964e15ccf784bb5879a4e4af79e80307c04f1672e343662fe26",
+    "base_config": "14180142af594c95784e82f25eab8a816895ed0a56ef1a22208905d65ad95387",
+    "binaries": [
+      "8d69cd515d5451641282cf32fb11d0cfc3822cd2158da73c1d403cec5cfdc404",
+      "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f"
+    ],
+    "rows": [
+      {
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": false,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": false,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "page_control": {
+    "discovery": false,
+    "incompatible": false,
+    "driver": "9dbafe1b97c8e964e15ccf784bb5879a4e4af79e80307c04f1672e343662fe26",
+    "base_config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "binaries": [
+      "f5afc0c2e9347d04334b6dac46436afef69496e02da0e1e15ad2f4512826ced8",
+      "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f"
+    ],
+    "rows": [
+      {
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": false,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": false,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "discovery_control": {
+    "discovery": true,
+    "incompatible": false,
+    "driver": "9dbafe1b97c8e964e15ccf784bb5879a4e4af79e80307c04f1672e343662fe26",
+    "base_config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "binaries": [
+      "46b34ab95988b7ece6eaa7dead1068bfe30fd9e3fc470baf3f9b4a49ff2b8c49",
+      "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f"
+    ],
+    "rows": [
+      {
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": false,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "first_exit": 0,
+        "pinned": false,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "interrupted": true,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  }
+}
