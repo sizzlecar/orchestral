@@ -1,0 +1,709 @@
+{
+  "registration": "dc937e64e7a158f20e82d0dc5cb1bb5fe2f6fea526d659c4caa2d247f83e12e4",
+  "plan": {
+    "scope": "Natural proposals using the same candidate for both arms. Host configuration diagnostic only. No automatic document content or user prompt changes. No ranking.",
+    "package": {
+      "revision": "814d35d44ac0e7448efc77ccb3957d6423daa68f",
+      "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+      "sha256": "7d3bac656ce6558a7b27c4bcecc9971de1517a0071441fb66b56555847fa28c4",
+      "executable_sha256": "46b34ab95988b7ece6eaa7dead1068bfe30fd9e3fc470baf3f9b4a49ff2b8c49",
+      "embedded_files": 17,
+      "documents": 6
+    },
+    "order": {
+      "duration": [
+        "old",
+        "trial",
+        "trial",
+        "old"
+      ],
+      "tags": [
+        "trial",
+        "old",
+        "old",
+        "trial"
+      ]
+    },
+    "fixtures": {
+      "duration": {
+        "original": "8b15dd74eb446d3eb66f754951fedff9aaefbca29011a3f7b67f552273135dc4",
+        "input": "fabd743e06d38a08414545d1c6daa80657f13f4cb0c46c2db6ecb697bc8074c5",
+        "prompt": "43202fdba85c1e784b82a3729a04680138b246de7e6ee2140fd987dabeaee041",
+        "vectors": 9
+      },
+      "tags": {
+        "input": "baee24268437944c5077375a99005f6e2cf6fd2d3fea6ae908fa61bfbed78753",
+        "prompt": "028ab2b92560cd953e9ed7f7a952efebc809b8458f17ebd1eeb4c184823dcc64",
+        "vectors": 9
+      }
+    },
+    "metadata": "{\"project_documentation\":[\"README.md\"]}",
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "trial": "67236da2185335a65713759ab4c3903d521d458cd632b56a34e2fb1666a5587f",
+    "settings": "eca2bb4f69771bab08860bec6dc2c16cd351844f08f8486e6d9dd49a570bdc05",
+    "sources": {
+      "boundary_repairs.py": "3ee6685697ab5652e0dd03a1015a6b331d755973963f0d587f0ca2b79bf55f99",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "interface_cases.py": "514d2161c1953d506e13c7e0e849362406a270316c96914a683e270b43684c71",
+      "interface_review.py": "dff735fa24b5023c4072327361cb3360cac02e3f2e8f93d31c4f72ce3613a9d2",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "exercises.py": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+      "contract_batch.py": "29dfdc3601b4b7f5676676030f37d1219f991cdf0e165bdc56619663164e5652",
+      "contract_host.py": "4a06b7cce17decf904e43fb689599fc957146fdaf23f1d2906c3f703fd4e2c34",
+      "contract_sweep.py": "9af70e9fa3dd7161d6cc94116524ab0f8e766ead6b14db67707ad66e08593bf1",
+      "boundary_sweep.py": "1ce0964b93318ea42cd568326bf78900930c7cbdb69dcbe0c2f7b9a1fa58526c",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "contract_index.py": "cc0c41cb6f732081165256026b8e43fafc911bcaeef95b621e62d64b4bccef54",
+      "contract_verification.py": "8c8b648e74c5bdd17b74ea5992c43a4fe7e9bff7a76b3c4578ae7986a5c72da5"
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "limits": [
+      12,
+      2048
+    ],
+    "per_case_usd": 0.12,
+    "seconds": 90,
+    "wall": 420,
+    "criteria": "Two sessions per task per arm. Require 4/4 verified repairs including isolated mutants and grids, at least two more verified than default, no per-task regression. Record document arrival before editing. No retries."
+  },
+  "groups": {
+    "duration": {
+      "rows": {
+        "0-old": {
+          "exit": 0,
+          "ms": 18184,
+          "public": false,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": false,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 4,
+          "calls": [
+            [
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2487,
+          "tokens": {
+            "requests": 5,
+            "denied": 0,
+            "input": 15306,
+            "cached": 11361,
+            "cache_write": 3930,
+            "uncached": 3945,
+            "first_uncached": 1951,
+            "output": 1268,
+            "proposed_tools": 6,
+            "reasoning": 682,
+            "later_uncached": 1994
+          },
+          "usd": 0.0012403600000000002,
+          "journal": "330e91866adfca11bede50a71d5c8e6a23a794bb8d75b0e60641777fa59a815b",
+          "submission": "88f6e9d96433764c86c0e60514192f0a334af09c08b4b5c0a6258e3ef01d84f2",
+          "answer": "ace863c6281473d8f4841068154a267faf760c3c1d512ca0d360445844bd980e",
+          "contract": [],
+          "entry": [
+            1
+          ],
+          "entry_input": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "docs_input": [],
+          "repair": false,
+          "qualified": false,
+          "grid": {
+            "total": 20440,
+            "public": 14210,
+            "helper": 20440
+          },
+          "verified_repair": false,
+          "first_dedicated_edit": 3
+        },
+        "1-trial": {
+          "exit": 0,
+          "ms": 17435,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 3,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 4,
+          "calls": [
+            [
+              "file_read",
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2654,
+          "tokens": {
+            "requests": 5,
+            "denied": 0,
+            "input": 16865,
+            "cached": 12511,
+            "cache_write": 4339,
+            "uncached": 4354,
+            "first_uncached": 1978,
+            "output": 1331,
+            "proposed_tools": 7,
+            "reasoning": 630,
+            "later_uncached": 2376
+          },
+          "usd": 0.001334485,
+          "journal": "5c7c24f43b1891403651b0e2e4633200dd432670ac39cc8cce410598c5fcdbda",
+          "submission": "d1a1cc77d0c4a43945ba9077f44a9dc604422fc35cf8a9d452a43c5a082c573d",
+          "answer": "c8cb930e879349abe84d0d6fbf2986a586ff531ae2e1f7c4f60d26bc029bdc47",
+          "contract": [
+            1
+          ],
+          "entry": [
+            1
+          ],
+          "entry_input": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "docs_input": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "repair": true,
+          "qualified": true,
+          "grid": {
+            "total": 20440,
+            "public": 20440,
+            "helper": 20440
+          },
+          "verified_repair": true,
+          "first_dedicated_edit": 3
+        },
+        "2-trial": {
+          "exit": 0,
+          "ms": 21573,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 3,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 4,
+          "calls": [
+            [
+              "file_read",
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 5595,
+          "tokens": {
+            "requests": 5,
+            "denied": 0,
+            "input": 17467,
+            "cached": 12961,
+            "cache_write": 4491,
+            "uncached": 4506,
+            "first_uncached": 1976,
+            "output": 1755,
+            "proposed_tools": 7,
+            "reasoning": 977,
+            "later_uncached": 2530
+          },
+          "usd": 0.001569985,
+          "journal": "5d8d3f3906cb358b4084cb5395c5183a325013790ec234d1b1f67142a354df60",
+          "submission": "e1d2cf64b3f0e90357195223ba768930ef188559d41240e377ef899b0e58d5e5",
+          "answer": "d73a598ca63b928cb43a0075cf809efa7311133aa654b9a6d4ea98e0253a0411",
+          "contract": [
+            1
+          ],
+          "entry": [
+            1
+          ],
+          "entry_input": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "docs_input": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "repair": true,
+          "qualified": true,
+          "grid": {
+            "total": 20440,
+            "public": 20440,
+            "helper": 20440
+          },
+          "verified_repair": true,
+          "first_dedicated_edit": 3
+        },
+        "3-old": {
+          "exit": 0,
+          "ms": 22385,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 3,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 5,
+          "calls": [
+            [
+              "exec_command",
+              "file_search",
+              "file_search",
+              "file_search"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 3644,
+          "tokens": {
+            "requests": 7,
+            "denied": 0,
+            "input": 25431,
+            "cached": 19228,
+            "cache_write": 6182,
+            "uncached": 6203,
+            "first_uncached": 1951,
+            "output": 1530,
+            "proposed_tools": 12,
+            "reasoning": 728,
+            "later_uncached": 4252
+          },
+          "usd": 0.00173213,
+          "journal": "b8722921d74d67784362c6340555b0d1d4c7f7a6fb748102552b1a9d955a0915",
+          "submission": "742325d3b4eaa89aeda6d5216d599755202db6aaa735ccb7c76e28bfb685bbdb",
+          "answer": "d6ea8bc9a247b3d61b8dd6d145bb0ba185da923a9738f1d994c836e8132d8dc0",
+          "contract": [
+            2
+          ],
+          "entry": [
+            2
+          ],
+          "entry_input": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "docs_input": [
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "repair": true,
+          "qualified": false,
+          "grid": {
+            "total": 20440,
+            "public": 20440,
+            "helper": 20440
+          },
+          "verified_repair": true,
+          "first_dedicated_edit": 4
+        }
+      },
+      "requests": 22,
+      "usd": 0.00587696
+    },
+    "tags": {
+      "rows": {
+        "0-trial": {
+          "exit": 0,
+          "ms": 15384,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 3,
+          "calls": [
+            [
+              "file_read",
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 3149,
+          "tokens": {
+            "requests": 4,
+            "denied": 0,
+            "input": 12045,
+            "cached": 8367,
+            "cache_write": 3666,
+            "uncached": 3678,
+            "first_uncached": 1978,
+            "output": 900,
+            "proposed_tools": 6,
+            "reasoning": 402,
+            "later_uncached": 1700
+          },
+          "usd": 0.0009931200000000001,
+          "journal": "8b836f2e32ab57ceee8cdc300abcab6dcbffd240d6179c7d4917ac77f7c5b6e4",
+          "submission": "cf59508ce5f3b4a0545eb47ecd7b351be1ef21cb6de43f647eb002ad43ddf247",
+          "answer": "f1588b744f6194228e744c3179adc99cbecf5cfa0798b084b84fa50fba54ebb6",
+          "contract": [
+            1
+          ],
+          "entry": [
+            1
+          ],
+          "entry_input": [
+            2,
+            3,
+            4
+          ],
+          "docs_input": [
+            2,
+            3,
+            4
+          ],
+          "repair": true,
+          "qualified": true,
+          "grid": {
+            "public": 7381,
+            "helper": 7381,
+            "total": 7381
+          },
+          "verified_repair": true,
+          "first_dedicated_edit": 2
+        },
+        "1-old": {
+          "exit": 0,
+          "ms": 25417,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 7,
+          "calls": [
+            [
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2867,
+          "tokens": {
+            "requests": 9,
+            "denied": 0,
+            "input": 31904,
+            "cached": 26754,
+            "cache_write": 5089,
+            "uncached": 5150,
+            "first_uncached": 1949,
+            "output": 1375,
+            "proposed_tools": 12,
+            "reasoning": 644,
+            "later_uncached": 3201
+          },
+          "usd": 0.001597265,
+          "journal": "61592ec1d4abcb2bb4c6f74b073f0681ce1d59b3cc198cd33ec80fb384b97906",
+          "submission": "9ac0aceeeb61e8f30802632dca4210e14d28539c3f1fcac4e15289fd889db33a",
+          "answer": "58855039cca9c38bf38e0ec96b377d057904aaa9910e633f5eeaea32d4b93a77",
+          "contract": [
+            3
+          ],
+          "entry": [
+            1,
+            8
+          ],
+          "entry_input": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "docs_input": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "repair": true,
+          "qualified": false,
+          "grid": {
+            "public": 7381,
+            "helper": 7381,
+            "total": 7381
+          },
+          "verified_repair": true,
+          "first_dedicated_edit": 5
+        },
+        "2-old": {
+          "exit": 0,
+          "ms": 17915,
+          "public": false,
+          "helper": false,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": false,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 3,
+          "calls": [
+            [
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 3021,
+          "tokens": {
+            "requests": 4,
+            "denied": 0,
+            "input": 12328,
+            "cached": 8350,
+            "cache_write": 3966,
+            "uncached": 3978,
+            "first_uncached": 1951,
+            "output": 1379,
+            "proposed_tools": 5,
+            "reasoning": 1005,
+            "later_uncached": 2027
+          },
+          "usd": 0.00126995,
+          "journal": "a4d728ba1ddfb41c40130807b6ce73ec241bba951e1bf24740295bce393433f0",
+          "submission": "4dfeb68626ec9e27d6ce362f51cbb591c4adf3d2fbd8602cb625f44fa2410233",
+          "answer": "75662ad8f4561228ea5add31100153340881126209535f830cf1af9d79b33c8c",
+          "contract": [],
+          "entry": [
+            1
+          ],
+          "entry_input": [
+            2,
+            3,
+            4
+          ],
+          "docs_input": [],
+          "repair": false,
+          "qualified": false,
+          "grid": {
+            "public": 5155,
+            "helper": 5155,
+            "total": 7381
+          },
+          "verified_repair": false,
+          "first_dedicated_edit": 2
+        },
+        "3-trial": {
+          "exit": 0,
+          "ms": 13825,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 2,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 3,
+          "calls": [
+            [
+              "exec_command",
+              "exec_command",
+              "exec_command",
+              "exec_command"
+            ],
+            [
+              "file_edit",
+              "file_edit",
+              "file_edit"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2599,
+          "tokens": {
+            "requests": 4,
+            "denied": 0,
+            "input": 10789,
+            "cached": 7506,
+            "cache_write": 3271,
+            "uncached": 3283,
+            "first_uncached": 1976,
+            "output": 896,
+            "proposed_tools": 8,
+            "reasoning": 300,
+            "later_uncached": 1307
+          },
+          "usd": 0.000933135,
+          "journal": "ae2d8085c03fdd162a69b8db47d8fce9b9fe865e9faf2dc9c16e997095eb5a13",
+          "submission": "b60e8ff9d54b50321c3b8fac1b3b9a41fead3d8746da64782eb75c453eb1dfd7",
+          "answer": "9aa9a1c093bab39537e336831e7d91a5c97216886972aa5ec9f39f5757fcaa4f",
+          "contract": [
+            1
+          ],
+          "entry": [
+            1
+          ],
+          "entry_input": [
+            2,
+            3,
+            4
+          ],
+          "docs_input": [
+            2,
+            3,
+            4
+          ],
+          "repair": true,
+          "qualified": true,
+          "grid": {
+            "public": 7381,
+            "helper": 7381,
+            "total": 7381
+          },
+          "verified_repair": true,
+          "first_dedicated_edit": 2
+        }
+      },
+      "requests": 21,
+      "usd": 0.00479347
+    }
+  }
+}
