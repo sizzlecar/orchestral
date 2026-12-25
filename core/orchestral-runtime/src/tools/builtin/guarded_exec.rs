@@ -83,10 +83,11 @@ fn default_python_cache(
     {
         return;
     }
-    environment.insert(
-        PREFIX.to_owned(),
-        runtime_temp.join("pycache").to_string_lossy().into_owned(),
-    );
+    // CPython can accept stale bytecode after an equal-size edit within a
+    // single timestamp second. Give each launch its own lazy cache namespace
+    // under the Run temp directory, including overlapping commands.
+    let cache = runtime_temp.join(format!("pycache-{}", uuid::Uuid::new_v4().simple()));
+    environment.insert(PREFIX.to_owned(), cache.to_string_lossy().into_owned());
 }
 
 #[derive(Clone)]
@@ -340,7 +341,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
-            "contract": "orchestral.exec-command-operation-planner/v12",
+            "contract": "orchestral.exec-command-operation-planner/v13",
             "sandboxed_execution_enabled": self.sandboxed_execution_enabled,
             "shell": self.shell,
             "pipeline_exit_status": self.pipeline_exit_status,
@@ -2178,10 +2179,12 @@ mod tests {
         super::default_python_cache(&mut env, temp, true);
         assert!(env.is_empty());
         super::default_python_cache(&mut env, temp, false);
-        assert_eq!(
-            env["PYTHONPYCACHEPREFIX"],
-            temp.join("pycache").to_string_lossy()
-        );
+        let cache = std::path::Path::new(&env["PYTHONPYCACHEPREFIX"]);
+        assert_eq!(cache.parent(), Some(temp));
+        assert!(!cache.exists());
+        let mut next = std::collections::BTreeMap::new();
+        super::default_python_cache(&mut next, temp, false);
+        assert_ne!(env["PYTHONPYCACHEPREFIX"], next["PYTHONPYCACHEPREFIX"]);
         for value in ["configured", ""] {
             env.insert("PYTHONPYCACHEPREFIX".to_owned(), value.to_owned());
             super::default_python_cache(&mut env, temp, false);

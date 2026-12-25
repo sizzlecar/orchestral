@@ -26,6 +26,8 @@ With `--verify`, the built-in Agent must run the exact command in the primary wo
 
 When all reported Rust test suites are empty, `verification_empty` keeps the Run incomplete even if the command exited 0. Check the package, target and test filter. The built-in Host checks standard libtest text across foreground polls, including archived output, up to 64 KiB of combined output. It requires a complete capture. With `2>&1`, stdout may also include standard right-aligned Cargo progress and recognized compiler warnings before Cargo finishes building and starts the tests. Mixed suites, other output formats, truncated output and larger captures retain the exit-status check. To require a named test, choose a command that itself fails if the test is missing. Finish older in-progress Runs using `--verify` with their original version and settings before upgrading.
 
+Each sandboxed command gets a separate default Python bytecode cache path. A later verification command can read an equal-size source edit even when its timestamp is unchanged. Processes launched inside one compound command still share a cache path. The Host removes these directories with the Run's temporary storage. This default does not cover an explicitly supplied `PYTHONPYCACHEPREFIX`, interpreters that ignore the environment, or approved host execution. Finish pending Runs with the previous version before upgrading.
+
 ### Your own OpenAI-compatible server
 
 No YAML or placeholder key is needed for a server without authentication:
