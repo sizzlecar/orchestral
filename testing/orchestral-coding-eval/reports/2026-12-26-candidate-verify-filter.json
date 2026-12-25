@@ -1,0 +1,411 @@
+{
+  "scope": "Prescribed replies, real libtest outcomes. No model accuracy or task credit.",
+  "revision": "59a94d243bde036e5a6077062da8d257b540e2f6",
+  "cli": "1228aa59e41cd22521036a42207153eb2a89307191daa58f5a81dc10b1f1168f",
+  "driver": "9a025fb2fcf603f9b6f813d90ee68a51ce64fff9434e2106e551f3cb4f0fdbf5",
+  "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+  "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+  "named_example": "rc=0; out=$(./suite --color never --format pretty --exact present) || rc=$?; printf \"%s\\n\" \"$out\"; test \"$rc\" -eq 0 && printf \"%s\\n\" \"$out\" | grep -Fxq \"test present ... ok\"",
+  "rows": [
+    {
+      "filter": "absent",
+      "mode": "exit_only",
+      "command_exit": 0,
+      "tests_run": 0,
+      "notice_sent_to_model": true,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "present",
+      "mode": "exit_only",
+      "command_exit": 0,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "failing",
+      "mode": "exit_only",
+      "command_exit": 101,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "absent",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 0,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "present",
+      "mode": "named",
+      "command_exit": 0,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "failing",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "other",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "mixed",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 2,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "absent",
+      "mode": "exit_only",
+      "command_exit": 0,
+      "tests_run": 0,
+      "notice_sent_to_model": true,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "present",
+      "mode": "exit_only",
+      "command_exit": 0,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "failing",
+      "mode": "exit_only",
+      "command_exit": 101,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "absent",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 0,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "present",
+      "mode": "named",
+      "command_exit": 0,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "failing",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "other",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "mixed",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 2,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "absent",
+      "mode": "exit_only",
+      "command_exit": 0,
+      "tests_run": 0,
+      "notice_sent_to_model": true,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "present",
+      "mode": "exit_only",
+      "command_exit": 0,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "failing",
+      "mode": "exit_only",
+      "command_exit": 101,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "absent",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 0,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "present",
+      "mode": "named",
+      "command_exit": 0,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "failing",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "other",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "mixed",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 2,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "absent",
+      "mode": "exit_only",
+      "command_exit": 0,
+      "tests_run": 0,
+      "notice_sent_to_model": true,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "present",
+      "mode": "exit_only",
+      "command_exit": 0,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "failing",
+      "mode": "exit_only",
+      "command_exit": 101,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "absent",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 0,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "present",
+      "mode": "named",
+      "command_exit": 0,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "failing",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "other",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "mixed",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 2,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "absent",
+      "mode": "exit_only",
+      "command_exit": 0,
+      "tests_run": 0,
+      "notice_sent_to_model": true,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "present",
+      "mode": "exit_only",
+      "command_exit": 0,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "failing",
+      "mode": "exit_only",
+      "command_exit": 101,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "absent",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 0,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "present",
+      "mode": "named",
+      "command_exit": 0,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 0,
+      "forced_reply_printed": true,
+      "verification_failure": false
+    },
+    {
+      "filter": "failing",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "other",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 1,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    },
+    {
+      "filter": "mixed",
+      "mode": "named",
+      "command_exit": 1,
+      "tests_run": 2,
+      "notice_sent_to_model": false,
+      "cli_exit": 1,
+      "forced_reply_printed": false,
+      "verification_failure": true
+    }
+  ]
+}
