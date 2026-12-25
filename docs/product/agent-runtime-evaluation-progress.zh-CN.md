@@ -2,7 +2,15 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-**当前候选为 [0.6.0 · 4117354](https://github.com/sizzlecar/orchestral/commit/411735438f44b47aba99a3d203b5c1dfb06f7af4)。[6 项 CI](https://github.com/sizzlecar/orchestral/actions/runs/51819103751) 均通过，固定响应回放 35/35，终端回归 10/10。v1.1 全面验收尚未完成。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
+**当前候选为 [0.6.0 · 4117354](https://github.com/sizzlecar/orchestral/commit/411735438f44b47aba99a3d203b5c1dfb06f7af4)。[6 项 CI](https://github.com/sizzlecar/orchestral/actions/runs/51819103751) 均通过，固定响应回放 60/60，终端回归 10/10。v1.1 全面验收尚未完成。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。按 12 月 25 日调整后的优先级只运行代表题，当前开发版没有全量验收结论。0.6.0 已产出本地 Apple Silicon 候选包，未打标签或对外发布。
+
+## 12 月 26 日 · 候选版 C 组 60/60，补查了第 4 次派发
+
+**同一提交 `4117354` 下，12 项固定回放各 5 次，105 个单测进程全部通过。** [合并记录](../../testing/orchestral-coding-eval/reports/2026-12-26-candidate-c-replays.json)保留测试全名、逐次进程耗时、日志摘要与版本。[原有 35 次](../../testing/orchestral-coding-eval/reports/2026-12-26-terminal-candidate.json)未重跑。这次仅补 C02 管道与终端、C06 重复错误、C07 零测试、C10 压缩恢复与隔离、C11 改向与取消，共 25 次、65 个进程。CLI 题运行解压出的 Apple Silicon 发布候选程序，补充的测试程序按同一提交用 Cargo 离线构建。按既有清单核对每次仅运行一个指定测试，全部日志重新审计两次，报告摘要一致。
+
+**C06 补充实测。** 清单中的原单测直接调用重复错误判断。另用[本地响应脚本](../../testing/orchestral-coding-eval/agents/error_streak_replay.py)让打包程序连续读取不存在的同一文件，按工具日志核对准备、调用、观察和提交。第四次再请求同一路径时，5/5 只派发了 3 次，报 `tool_no_progress`，没有成功答复。第四次改为有效路径时，5/5 读到预期内容并正常答复。额外 10 个进程不计入固定回放分数。复查可在评测环境运行 `python3 -B testing/orchestral-coding-eval/agents/error_streak_replay.py <解压出的可执行文件> <候选版的 configs/orchestral.cli.yaml>`。
+
+**范围。** 未调用付费模型，未重跑对手。C06 只对不可重试的工具错误生效，测试命令执行完成且退出非零时仍可再次运行。C07 核对判分器和零测试提示，无法据此评估真实模型会否虚报。C10 由重启、授权及隔离的分项检查组成，历史[三方原生重启试验](../../testing/orchestral-coding-eval/reports/2026-12-24-c10-native-restart.json)使用旧版。当前 60/60 限于固定清单，不推导 A、B、D 成绩。
 
 ## 12 月 26 日 · 修复无效后，下一步有时只改格式
 
