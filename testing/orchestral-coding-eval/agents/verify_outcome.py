@@ -7,8 +7,11 @@ from collections import Counter
 from pathlib import Path
 
 from a_replacement import attempt_dir
+from action_trace import load
 from exercises import save, sha
-from score import quantile
+from repair_costs import decompose
+from response_rounds import matched
+from score import calls_in_order, quantile
 from verify_windows import (
     EXTRA,
     GROUPS,
@@ -19,6 +22,7 @@ from verify_windows import (
     read,
     windows,
 )
+from wait_origins import trace
 
 
 def differences(tasks, counts, client, bootstrap):
@@ -74,6 +78,37 @@ def usage(rows):
         "estimated_usd": round(cost, 10),
         "usd_per_eligible": round(cost / n, 10) if n else None,
     }
+
+
+def diagnostics(arm, rows, phases, plan):
+    samples = []
+    counts = Counter()
+    for row in rows:
+        task, n, client = row["order"]
+        if client != arm:
+            continue
+        d = attempt_dir(phases[row["window"]], plan, (task, n, client))
+        log = d / "meter/turn-1.jsonl"
+        if sha(log) != row["meter"] or sha(d / "turn-1/stdout.txt") != row["stdout"]:
+            raise ValueError("changed client evidence")
+        calls = calls_in_order(log)
+        samples.append(({"usage": row["usage"], "automated": row["eligible"]}, calls))
+        if arm in ("orch", "baseline"):
+            counts.update(trace(matched(calls, load(d, "orch", 1))))
+    detail = decompose(samples, plan["model"])["phases"]
+    result = {"by_first_edit_proposal": detail}
+    if counts:
+        result["orch_empty_waits"] = {
+            k: counts[k]
+            for k in (
+                "poll_requests",
+                "poll_calls",
+                "one_second_launch_calls",
+                "immediately_after_launch",
+                "received_exit",
+            )
+        }
+    return result
 
 
 def publish(prior, meter, extra, final, audit):
@@ -149,6 +184,7 @@ def publish(prior, meter, extra, final, audit):
             "total_usd": data["total_usd"],
         },
         "usage": {a: usage([r for k, r in rows.items() if k[2] == a]) for a in clients},
+        "diagnostic": {a: diagnostics(a, data["rows"], phases, plan) for a in clients},
         "task_columns": fields,
         "by_task": {
             t: {a: [counts[t][a][f] for f in fields] for a in clients} for t in tasks
