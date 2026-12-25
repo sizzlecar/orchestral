@@ -41,7 +41,7 @@ class Capture(http.server.BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
-def capture(settings, config, peer, goal, path, source, old, new):
+def capture(settings, config, peer, goal, path, source, old, new, *, instructions=None):
     opts = json.loads(settings.read_text())
     tools = {k: Path(v) for k, v in opts["tools"].items()}
     if sha(tools[peer]) != opts["identities"][peer]["sha256"]:
@@ -74,6 +74,8 @@ def capture(settings, config, peer, goal, path, source, old, new):
             cmd = sandbox(
                 cmd, home, root, port, tools, scratch, config.resolve().parent
             )
+        if instructions is not None:
+            (root / "AGENTS.md").write_text(instructions)
         file = root / path
         if file.resolve().is_relative_to(root) is False or source.count(old) != 1:
             raise ValueError("invalid fixture")
