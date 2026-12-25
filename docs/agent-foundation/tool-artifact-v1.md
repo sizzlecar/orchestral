@@ -63,6 +63,8 @@ CLI、TUI 和 `serve` 共用的 Host 根据模型声明及用户配置中较小�
 
 CLI、TUI 和 `serve` 共用的 `artifact_read` 使用 `orchestral/artifact_read/v2`。模型只需提供 `artifact_ref`，可选 `offset`、`max_bytes` 和 `find`，按 UTF-8 字节位置分块读取。Host 根据调用 Run 的已注册 Session，从该会话的已提交 Tool Exchange 和对应 Effect Journal 中取得原始 digest、media_type、byte_size，再验证实际存储字节。允许读取同一 Session 中先前 Run 的结果。其他 Session、未注册 Run、只有 JSON 外形或用户文本的引用不能授予读取权限。Blob 自报的摘要不能替代日志中的原始摘要，同一引用的已提交元数据冲突会拒绝读取。
 
+Generic Agent 在会话首次提交带留存产物的工具交换后，才向模型提供 v2 读取工具。后续 Run 继承此状态。重建已开始的模型请求时，只检查该请求所记录的会话前缀。是否提供工具不影响调用时的权限与完整性校验，SDK v1 的工具定义仍按原有方式提供。
+
 查看长日志时可传入 `find`。它在校验后的规范 JSON 文本中从 `offset` 起查找第一个完全匹配的字符串，区分大小写，按原文匹配转义字符，长度限 1 至 256 个 Unicode 标量。命中时返回 `match_found=true`，页起点为命中位置，默认读取 512 字节，受 Host 页预算和 UTF-8 边界约束。未命中时返回 `match_found=false` 和空正文，两个偏移均指向末尾。要继续阅读命中处之后的内容，使用 `next_offset` 并省略 `find`。保留 `find` 会从该偏移重新搜索，可能跳过上一页中的其他命中。
 
 普通读取和命中后的 `max_bytes` 都是正文的字节上限。末尾放不下完整字符时，页面在前一个 UTF-8 边界结束。起点的首个字符也放不下时返回 `artifact_byte_limit_too_small`，给出起点和所需字节数，不能擅自扩大用户指定的读取范围。空结果与到达末尾仍允许返回零字节。

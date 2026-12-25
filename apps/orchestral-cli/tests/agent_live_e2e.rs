@@ -565,7 +565,6 @@ fn local_cli_creates_and_verifies_a_file_with_exec_disabled() {
                 model_request_tool_names(&request.body),
                 vec![
                     "apply_patch",
-                    "artifact_read",
                     "file_edit",
                     "file_read",
                     "file_search",

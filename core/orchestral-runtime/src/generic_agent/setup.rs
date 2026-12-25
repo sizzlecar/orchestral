@@ -234,7 +234,7 @@ pub(super) fn generic_config_digest(
     input_requests_enabled: bool,
 ) -> Result<Digest, AgentProtocolError> {
     let tool_contract = tools.map(|tools| {
-        serde_json::json!({
+        let mut contract = serde_json::json!({
             "runtime_contract_digest": &tools.runtime_contract_digest,
             "run_grant": &tools.run_grant,
             "model_definitions": &tools.model_definitions,
@@ -242,7 +242,11 @@ pub(super) fn generic_config_digest(
                 .workflow
                 .as_ref()
                 .map(|workflow| workflow.recovery_contract()),
-        })
+        });
+        if session_reader_index(tools, &tools.model_definitions).is_some() {
+            contract["artifact_read_visibility"] = serde_json::json!("first-retained-exchange/v1");
+        }
+        contract
     });
     let mut value = serde_json::json!({
         "provider_id": config.provider_id,

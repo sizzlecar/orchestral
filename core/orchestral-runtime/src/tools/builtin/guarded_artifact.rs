@@ -25,6 +25,7 @@ const DEFAULT_READ_BYTES: u64 = 32 * 1024;
 const DEFAULT_MATCH_BYTES: u64 = 512;
 const MAX_FIND_CHARS: usize = 256;
 const HARD_MAX_READ_BYTES: u64 = 64 * 1024;
+pub(crate) const SESSION_ARTIFACT_READ_ID: &str = "orchestral/artifact_read/v2";
 
 #[derive(Clone)]
 pub struct GuardedArtifactReadExecutor {
@@ -388,7 +389,7 @@ pub fn guarded_artifact_read_descriptor(restriction: ToolRestriction) -> ToolDes
 /// Register with `GuardedArtifactReadExecutor::new_session_scoped`.
 pub fn guarded_artifact_read_v2_descriptor(restriction: ToolRestriction) -> ToolDescriptor {
     let mut descriptor = guarded_artifact_read_descriptor(restriction);
-    descriptor.tool_id = ToolId::new("orchestral/artifact_read/v2");
+    descriptor.tool_id = ToolId::new(SESSION_ARTIFACT_READ_ID);
     descriptor.model_schema.description = concat!(
         "Read stored tool output as canonical JSON by artifact_ref. Start at byte 0, ",
         "follow next_offset until complete. For live processes use write_stdin to get new output."
