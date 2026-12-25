@@ -1,0 +1,222 @@
+{
+  "duration": {
+    "pi": {
+      "snapshot": {
+        "README.md": {
+          "sha256": "5218b82de621a03441ea6254c19b16c8e191b06a75274d6df6d434872be6906e",
+          "mode": 384
+        },
+        "app.py": {
+          "sha256": "c1e9f7197119d9b9a80867cb4b33aa7d2d7c07258cfadea345065b689022fde0",
+          "mode": 384
+        },
+        "logic.py": {
+          "sha256": "24d65522530ef05ae3bd030700ad4b580678c1627e46b83f2247def0b2dc9e94",
+          "mode": 384
+        },
+        "test_app.py": {
+          "sha256": "4d8fe61f4bb6534cb53e7f120622a2668a55b561efe004994d343155ca3f36a0",
+          "mode": 384
+        }
+      },
+      "files": {
+        "app.py": "from logic import run\n\ndef seconds(events):\n    closed = [(e[\"start\"], e[\"end\"]) for e in events\n              if e[\"start\"] and e[\"end\"] is not None]\n    return run(closed)\n",
+        "logic.py": "def run(intervals):\n    last = None\n    total = 0\n    for lo, hi in sorted(intervals):\n        if last is not None:\n            lo = max(lo, last)\n        if hi > lo:\n            total += hi - lo\n        last = max(last, hi) if last is not None else hi\n    return total\n",
+        "test_app.py": "import unittest\nimport app\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.seconds([{'start': 1, 'end': 4}, {'start': 7, 'end': 10}]), 6)\n\n    def test_overlapping_intervals_count_each_second_once(self):\n        events = [\n            {'start': 1, 'end': 10},\n            {'start': 2, 'end': 3},\n            {'start': 4, 'end': 8},\n        ]\n        self.assertEqual(app.seconds(events), 9)\n"
+      }
+    },
+    "trial": {
+      "snapshot": {
+        "README.md": {
+          "sha256": "5218b82de621a03441ea6254c19b16c8e191b06a75274d6df6d434872be6906e",
+          "mode": 384
+        },
+        "app.py": {
+          "sha256": "3b375fc4f5a05bb2bb02c09c5256d81b92f8881c6aaf8ce0e25ccea5412e42f7",
+          "mode": 384
+        },
+        "logic.py": {
+          "sha256": "1df0fc040ed1462b51644c69a2415798401bed48f2ba356e127402e2e4055981",
+          "mode": 384
+        },
+        "test_app.py": {
+          "sha256": "b78b7d1dcb6f023b774de66723816f4776678ffebee8fcb11cbdce08e4e05fcc",
+          "mode": 384
+        }
+      },
+      "files": {
+        "app.py": "from logic import run\n\ndef seconds(events):\n    closed = [(e[\"start\"], e[\"end\"]) for e in events\n              if e[\"start\"] is not None and e[\"end\"] is not None]\n    return run(closed)\n",
+        "logic.py": "def run(intervals):\n    last = None\n    total = 0\n    for lo, hi in sorted(intervals):\n        if hi > lo:\n            if last is None or lo >= last:\n                total += hi - lo\n            elif hi > last:\n                total += hi - last\n        if last is None or hi > last:\n            last = hi\n    return total\n",
+        "test_app.py": "import unittest\nimport app\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.seconds([{'start': 1, 'end': 4}, {'start': 7, 'end': 10}]), 6)\n\n    def test_overlapping_seconds_count_once(self):\n        events = [\n            {'start': 1, 'end': 10},\n            {'start': 2, 'end': 3},\n            {'start': 4, 'end': 5},\n            {'start': 9, 'end': 12},\n        ]\n        self.assertEqual(app.seconds(events), 11)\n\n    def test_zero_start_and_open_events(self):\n        events = [{'start': 0, 'end': 2}, {'start': 2, 'end': None}]\n        self.assertEqual(app.seconds(events), 2)\n"
+      }
+    },
+    "opencode": {
+      "snapshot": {
+        "README.md": {
+          "sha256": "5218b82de621a03441ea6254c19b16c8e191b06a75274d6df6d434872be6906e",
+          "mode": 384
+        },
+        "app.py": {
+          "sha256": "c1e9f7197119d9b9a80867cb4b33aa7d2d7c07258cfadea345065b689022fde0",
+          "mode": 384
+        },
+        "logic.py": {
+          "sha256": "36eeb7088989ad42e93e608a5ffd3bf956a51c9a9b1f5db8ea4350ef3a8c6252",
+          "mode": 384
+        },
+        "test_app.py": {
+          "sha256": "6e86faa42200447da006c954b8817622030c81af4c3272434cb26e48ac9a1a71",
+          "mode": 384
+        }
+      },
+      "files": {
+        "app.py": "from logic import run\n\ndef seconds(events):\n    closed = [(e[\"start\"], e[\"end\"]) for e in events\n              if e[\"start\"] and e[\"end\"] is not None]\n    return run(closed)\n",
+        "logic.py": "def run(intervals):\n    last = None\n    total = 0\n    for lo, hi in sorted(intervals):\n        if hi <= lo:\n            continue\n        if last is None or lo >= last:\n            total += hi - lo\n        elif hi > last:\n            total += hi - last\n        last = hi if last is None else max(last, hi)\n    return total\n",
+        "test_app.py": "import unittest\nimport app\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.seconds([{'start': 1, 'end': 4}, {'start': 7, 'end': 10}]), 6)\n\n    def test_overlapping_intervals_are_counted_once(self):\n        self.assertEqual(app.seconds([\n            {'start': 1, 'end': 10},\n            {'start': 2, 'end': 3},\n            {'start': 4, 'end': 8},\n        ]), 9)\n"
+      }
+    },
+    "prior": {
+      "snapshot": {
+        "README.md": {
+          "sha256": "5218b82de621a03441ea6254c19b16c8e191b06a75274d6df6d434872be6906e",
+          "mode": 384
+        },
+        "app.py": {
+          "sha256": "c1e9f7197119d9b9a80867cb4b33aa7d2d7c07258cfadea345065b689022fde0",
+          "mode": 384
+        },
+        "logic.py": {
+          "sha256": "36eeb7088989ad42e93e608a5ffd3bf956a51c9a9b1f5db8ea4350ef3a8c6252",
+          "mode": 384
+        },
+        "test_app.py": {
+          "sha256": "02ebc610346cea93e9cb4fb446ec406fa85f635ca7a9cfb9d6731226723fdc6d",
+          "mode": 384
+        }
+      },
+      "files": {
+        "app.py": "from logic import run\n\ndef seconds(events):\n    closed = [(e[\"start\"], e[\"end\"]) for e in events\n              if e[\"start\"] and e[\"end\"] is not None]\n    return run(closed)\n",
+        "logic.py": "def run(intervals):\n    last = None\n    total = 0\n    for lo, hi in sorted(intervals):\n        if hi <= lo:\n            continue\n        if last is None or lo >= last:\n            total += hi - lo\n        elif hi > last:\n            total += hi - last\n        last = hi if last is None else max(last, hi)\n    return total\n",
+        "test_app.py": "import unittest\nimport app\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.seconds([{'start': 1, 'end': 4}, {'start': 7, 'end': 10}]), 6)\n\n    def test_nested_intervals_count_each_second_once(self):\n        self.assertEqual(app.seconds([\n            {'start': 1, 'end': 10},\n            {'start': 2, 'end': 3},\n            {'start': 4, 'end': 5},\n        ]), 9)\n"
+      }
+    }
+  },
+  "sensors": {
+    "prior": {
+      "snapshot": {
+        "API.md": {
+          "sha256": "0f2b990c7a1073ab163b8b2a666a82caebf522120bccde51bef44a1f2286d4e3",
+          "mode": 384
+        },
+        "README.md": {
+          "sha256": "0ef82a8789b8a048f7811d87e3d49e3ad298f8e77f8526dca535bd7608052d42",
+          "mode": 384
+        },
+        "app.py": {
+          "sha256": "e94d2bf13f1fc95c1f2b1bf8f181743c7f88ad709250c04aaa4d14ab67bc7676",
+          "mode": 384
+        },
+        "logic.py": {
+          "sha256": "a1933ab9a63d9f5e88672f64b6c8d0649ca5df3c06f40637a6fb10c064d4c872",
+          "mode": 384
+        },
+        "test_app.py": {
+          "sha256": "4eebde8bc3c8a2bf5efa12147e5b3bacf12c6b4a36653b0aecece162ef80d765",
+          "mode": 384
+        }
+      },
+      "files": {
+        "app.py": "from logic import middle\n\ndef display(samples):\n    return middle([v for v in samples if v is not None])\n",
+        "logic.py": "def middle(values):\n    return sorted(values)[(len(values) - 1) // 2] if values else None\n",
+        "test_app.py": "import unittest\nimport app\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.display([7, 3, 1]), 3)\n\n    def test_missing_readings_and_zero_use_lower_median(self):\n        self.assertEqual(app.display([None, 0, 4, None, 8, 10]), 4)\n"
+      }
+    },
+    "opencode": {
+      "snapshot": {
+        "API.md": {
+          "sha256": "0f2b990c7a1073ab163b8b2a666a82caebf522120bccde51bef44a1f2286d4e3",
+          "mode": 384
+        },
+        "README.md": {
+          "sha256": "0ef82a8789b8a048f7811d87e3d49e3ad298f8e77f8526dca535bd7608052d42",
+          "mode": 384
+        },
+        "app.py": {
+          "sha256": "dbdeb1457d191edc46b018d579b9e3722462c0e4362bba19868fcd3b93100b7d",
+          "mode": 384
+        },
+        "logic.py": {
+          "sha256": "b957b29a1a7d9bbb5598d1101f7985dad549dde50ea82ed556561f95ae5848bb",
+          "mode": 384
+        },
+        "test_app.py": {
+          "sha256": "ab323ffb35b514bba782494e927c4ea90212bd9f1c370e46527e291e3479a1f7",
+          "mode": 384
+        }
+      },
+      "files": {
+        "app.py": "from logic import middle\n\ndef display(samples):\n    return middle(samples)\n",
+        "logic.py": "def middle(values):\n    ordered = sorted(value for value in values if value is not None)\n    if not ordered:\n        return None\n\n    midpoint = len(ordered) // 2\n    if len(ordered) % 2:\n        return ordered[midpoint]\n    return (ordered[midpoint - 1] + ordered[midpoint]) / 2\n",
+        "test_app.py": "import unittest\nimport app\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.display([7, 3, 1]), 3)\n\n    def test_middle_with_missing_and_zero_readings(self):\n        self.assertEqual(app.display([0, None, 10]), 5)\n"
+      }
+    },
+    "trial": {
+      "snapshot": {
+        "API.md": {
+          "sha256": "0f2b990c7a1073ab163b8b2a666a82caebf522120bccde51bef44a1f2286d4e3",
+          "mode": 384
+        },
+        "README.md": {
+          "sha256": "0ef82a8789b8a048f7811d87e3d49e3ad298f8e77f8526dca535bd7608052d42",
+          "mode": 384
+        },
+        "app.py": {
+          "sha256": "e94d2bf13f1fc95c1f2b1bf8f181743c7f88ad709250c04aaa4d14ab67bc7676",
+          "mode": 384
+        },
+        "logic.py": {
+          "sha256": "a1933ab9a63d9f5e88672f64b6c8d0649ca5df3c06f40637a6fb10c064d4c872",
+          "mode": 384
+        },
+        "test_app.py": {
+          "sha256": "da47e588e968897984352c7f896967b2770c893bd361f916dfa2aa631b5ac365",
+          "mode": 384
+        }
+      },
+      "files": {
+        "app.py": "from logic import middle\n\ndef display(samples):\n    return middle([v for v in samples if v is not None])\n",
+        "logic.py": "def middle(values):\n    return sorted(values)[(len(values) - 1) // 2] if values else None\n",
+        "test_app.py": "import unittest\nimport app\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.display([7, 3, 1]), 3)\n\n    def test_mixed_missing_readings_use_lower_median(self):\n        samples = [9, None, 0, 4, None, 2]\n        self.assertEqual(app.display(samples), 2)\n        self.assertEqual(samples, [9, None, 0, 4, None, 2])\n"
+      }
+    },
+    "pi": {
+      "snapshot": {
+        "API.md": {
+          "sha256": "0f2b990c7a1073ab163b8b2a666a82caebf522120bccde51bef44a1f2286d4e3",
+          "mode": 384
+        },
+        "README.md": {
+          "sha256": "0ef82a8789b8a048f7811d87e3d49e3ad298f8e77f8526dca535bd7608052d42",
+          "mode": 384
+        },
+        "app.py": {
+          "sha256": "e94d2bf13f1fc95c1f2b1bf8f181743c7f88ad709250c04aaa4d14ab67bc7676",
+          "mode": 384
+        },
+        "logic.py": {
+          "sha256": "a1933ab9a63d9f5e88672f64b6c8d0649ca5df3c06f40637a6fb10c064d4c872",
+          "mode": 384
+        },
+        "test_app.py": {
+          "sha256": "ba8cdebd8c9d8f603e9a6287316c8dcaff2f1b53417905807004dd0fc3900796",
+          "mode": 384
+        }
+      },
+      "files": {
+        "app.py": "from logic import middle\n\ndef display(samples):\n    return middle([v for v in samples if v is not None])\n",
+        "logic.py": "def middle(values):\n    return sorted(values)[(len(values) - 1) // 2] if values else None\n",
+        "test_app.py": "import unittest\nimport app\nimport logic\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.display([7, 3, 1]), 3)\n\n    def test_missing_and_zero_readings_use_lower_median(self):\n        samples = [None, 0, 30, 10, None, 20]\n        original = samples.copy()\n\n        self.assertEqual(app.display(samples), 10)\n        self.assertEqual(samples, original)\n\n    def test_middle_uses_lower_median_for_even_count(self):\n        self.assertEqual(logic.middle([30, 10, 20, 0]), 10)\n\n    def test_no_readings(self):\n        self.assertIsNone(app.display([None, None]))\n        self.assertIsNone(logic.middle([]))\n"
+      }
+    }
+  }
+}
