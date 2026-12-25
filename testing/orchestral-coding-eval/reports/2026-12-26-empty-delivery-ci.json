@@ -1,0 +1,363 @@
+{
+  "scope": "Job status and execution of verification-related tests only. No repetition or live credit.",
+  "revision": "f63a5fb3a889ff0b958280b0e0c1c30692196513",
+  "run": 51854071539,
+  "jobs": [
+    {
+      "completed_at": "2026-12-25T21:59:07Z",
+      "conclusion": "success",
+      "head_sha": "f63a5fb3a889ff0b958280b0e0c1c30692196513",
+      "id": 160313456332,
+      "name": "harbor-adapter-checks",
+      "started_at": "2026-12-25T21:58:53Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T22:07:04Z",
+      "conclusion": "success",
+      "head_sha": "f63a5fb3a889ff0b958280b0e0c1c30692196513",
+      "id": 160313456610,
+      "name": "Rust (ubuntu-22.04)",
+      "started_at": "2026-12-25T21:58:55Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T22:08:16Z",
+      "conclusion": "success",
+      "head_sha": "f63a5fb3a889ff0b958280b0e0c1c30692196513",
+      "id": 160313456661,
+      "name": "Rust (windows-2022)",
+      "started_at": "2026-12-25T21:58:50Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T22:07:43Z",
+      "conclusion": "success",
+      "head_sha": "f63a5fb3a889ff0b958280b0e0c1c30692196513",
+      "id": 160313456677,
+      "name": "Rust (macos-15)",
+      "started_at": "2026-12-25T21:58:50Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T22:04:46Z",
+      "conclusion": "success",
+      "head_sha": "f63a5fb3a889ff0b958280b0e0c1c30692196513",
+      "id": 160313456707,
+      "name": "web-checks",
+      "started_at": "2026-12-25T21:58:50Z",
+      "status": "completed"
+    },
+    {
+      "completed_at": "2026-12-25T22:07:36Z",
+      "conclusion": "success",
+      "head_sha": "f63a5fb3a889ff0b958280b0e0c1c30692196513",
+      "id": 160315746332,
+      "name": "Verify crates.io packages",
+      "started_at": "2026-12-25T22:04:54Z",
+      "status": "completed"
+    }
+  ],
+  "observed": {
+    "Rust (ubuntu-22.04)": {
+      "log": "372090e6da91a9931717f16c9bd0d93a666e21b0c805d24c81ffa94a4bd9ace2",
+      "tests": {
+        "verification::observing_a_background_exit_does_not_make_it_a_verification": {
+          "case": "verification",
+          "line": 1161,
+          "status": "ok"
+        },
+        "verification::requested_output_budget_does_not_hide_live_poll_target_or_failure": {
+          "case": "verification",
+          "line": 1162,
+          "status": "ok"
+        },
+        "verification::spilled_running_command_exposes_poll_target_and_requires_real_exit_status": {
+          "case": "verification",
+          "line": 1163,
+          "status": "ok"
+        },
+        "verification::successful_poll_cannot_verify_a_write_after_launch": {
+          "case": "verification",
+          "line": 1164,
+          "status": "ok"
+        },
+        "verification::verification_arguments_follow_the_workspace_default_and_execute_at_the_primary_root": {
+          "case": "verification",
+          "line": 1165,
+          "status": "ok"
+        },
+        "verification::verification_failure_overrides_claim_but_preserves_partial_delivery": {
+          "case": "verification",
+          "line": 1166,
+          "status": "ok"
+        },
+        "verification::verification_identifies_an_outstanding_session_despite_a_passing_check": {
+          "case": "verification",
+          "line": 1167,
+          "status": "ok"
+        },
+        "verification::verification_preserves_a_real_test_before_an_empty_terminal_poll": {
+          "case": "verification",
+          "line": 1168,
+          "status": "ok"
+        },
+        "verification::verification_reads_exit_status_from_a_spilled_result": {
+          "case": "verification",
+          "line": 1169,
+          "status": "ok"
+        },
+        "verification::verification_requires_an_exact_command_in_the_workspace_after_changes": {
+          "case": "verification",
+          "line": 1170,
+          "status": "ok"
+        },
+        "verification::verification_requires_noninteractive_stdin_even_with_a_zero_exit": {
+          "case": "verification",
+          "line": 1171,
+          "status": "ok"
+        },
+        "verification::verification_requires_the_terminal_poll_for_a_running_command": {
+          "case": "verification",
+          "line": 1172,
+          "status": "ok"
+        },
+        "verification::verification_uses_latest_result_after_repair_and_ignores_prior_runs": {
+          "case": "verification",
+          "line": 1173,
+          "status": "ok"
+        },
+        "verification::verification_uses_only_the_latest_test_run_in_either_order": {
+          "case": "verification",
+          "line": 1174,
+          "status": "ok"
+        },
+        "verification::verification_withholds_delivery_for_complete_empty_test_reports": {
+          "case": "verification",
+          "line": 1175,
+          "status": "ok"
+        },
+        "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks": {
+          "case": "C07",
+          "line": 1214,
+          "status": "ok"
+        },
+        "tool_runtime::verification_capture::tests::never_infer_empty_tests_from_a_fragment_or_preview": {
+          "case": "capture",
+          "line": 1698,
+          "status": "ok"
+        },
+        "tool_runtime::verification_capture::tests::repeated_empty_reports_survive_all_poll_boundaries_and_redirection": {
+          "case": "capture",
+          "line": 1699,
+          "status": "ok"
+        },
+        "tool_runtime::verification_capture::tests::valid_suites_or_uncertain_evidence_rule_out_an_empty_report": {
+          "case": "capture",
+          "line": 1700,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture": {
+          "case": "C07",
+          "line": 1796,
+          "status": "ok"
+        }
+      }
+    },
+    "Rust (windows-2022)": {
+      "log": "95838c51c9002c895a6aa93de8b3f742c4e1f3445e73a4ed8baeaf1e16c362f2",
+      "tests": {
+        "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks": {
+          "case": "C07",
+          "line": 1080,
+          "status": "ok"
+        },
+        "tool_runtime::verification_capture::tests::never_infer_empty_tests_from_a_fragment_or_preview": {
+          "case": "capture",
+          "line": 1553,
+          "status": "ok"
+        },
+        "tool_runtime::verification_capture::tests::repeated_empty_reports_survive_all_poll_boundaries_and_redirection": {
+          "case": "capture",
+          "line": 1554,
+          "status": "ok"
+        },
+        "tool_runtime::verification_capture::tests::valid_suites_or_uncertain_evidence_rule_out_an_empty_report": {
+          "case": "capture",
+          "line": 1555,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture": {
+          "case": "C07",
+          "line": 1645,
+          "status": "ok"
+        },
+        "verification::observing_a_background_exit_does_not_make_it_a_verification": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::requested_output_budget_does_not_hide_live_poll_target_or_failure": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::spilled_running_command_exposes_poll_target_and_requires_real_exit_status": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::successful_poll_cannot_verify_a_write_after_launch": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::verification_arguments_follow_the_workspace_default_and_execute_at_the_primary_root": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::verification_failure_overrides_claim_but_preserves_partial_delivery": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::verification_identifies_an_outstanding_session_despite_a_passing_check": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::verification_preserves_a_real_test_before_an_empty_terminal_poll": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::verification_reads_exit_status_from_a_spilled_result": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::verification_requires_an_exact_command_in_the_workspace_after_changes": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::verification_requires_noninteractive_stdin_even_with_a_zero_exit": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::verification_requires_the_terminal_poll_for_a_running_command": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::verification_uses_latest_result_after_repair_and_ignores_prior_runs": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::verification_uses_only_the_latest_test_run_in_either_order": {
+          "case": "verification",
+          "status": "not_observed"
+        },
+        "verification::verification_withholds_delivery_for_complete_empty_test_reports": {
+          "case": "verification",
+          "status": "not_observed"
+        }
+      }
+    },
+    "Rust (macos-15)": {
+      "log": "9bc6c5acc261b328d4077078e0028ff255db40b104f952440d321967cc9a822c",
+      "tests": {
+        "verification::observing_a_background_exit_does_not_make_it_a_verification": {
+          "case": "verification",
+          "line": 1077,
+          "status": "ok"
+        },
+        "verification::requested_output_budget_does_not_hide_live_poll_target_or_failure": {
+          "case": "verification",
+          "line": 1078,
+          "status": "ok"
+        },
+        "verification::spilled_running_command_exposes_poll_target_and_requires_real_exit_status": {
+          "case": "verification",
+          "line": 1079,
+          "status": "ok"
+        },
+        "verification::successful_poll_cannot_verify_a_write_after_launch": {
+          "case": "verification",
+          "line": 1080,
+          "status": "ok"
+        },
+        "verification::verification_arguments_follow_the_workspace_default_and_execute_at_the_primary_root": {
+          "case": "verification",
+          "line": 1081,
+          "status": "ok"
+        },
+        "verification::verification_failure_overrides_claim_but_preserves_partial_delivery": {
+          "case": "verification",
+          "line": 1082,
+          "status": "ok"
+        },
+        "verification::verification_identifies_an_outstanding_session_despite_a_passing_check": {
+          "case": "verification",
+          "line": 1083,
+          "status": "ok"
+        },
+        "verification::verification_preserves_a_real_test_before_an_empty_terminal_poll": {
+          "case": "verification",
+          "line": 1084,
+          "status": "ok"
+        },
+        "verification::verification_reads_exit_status_from_a_spilled_result": {
+          "case": "verification",
+          "line": 1085,
+          "status": "ok"
+        },
+        "verification::verification_requires_an_exact_command_in_the_workspace_after_changes": {
+          "case": "verification",
+          "line": 1086,
+          "status": "ok"
+        },
+        "verification::verification_requires_noninteractive_stdin_even_with_a_zero_exit": {
+          "case": "verification",
+          "line": 1087,
+          "status": "ok"
+        },
+        "verification::verification_requires_the_terminal_poll_for_a_running_command": {
+          "case": "verification",
+          "line": 1088,
+          "status": "ok"
+        },
+        "verification::verification_uses_latest_result_after_repair_and_ignores_prior_runs": {
+          "case": "verification",
+          "line": 1089,
+          "status": "ok"
+        },
+        "verification::verification_uses_only_the_latest_test_run_in_either_order": {
+          "case": "verification",
+          "line": 1090,
+          "status": "ok"
+        },
+        "verification::verification_withholds_delivery_for_complete_empty_test_reports": {
+          "case": "verification",
+          "line": 1091,
+          "status": "ok"
+        },
+        "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks": {
+          "case": "C07",
+          "line": 1131,
+          "status": "ok"
+        },
+        "tool_runtime::verification_capture::tests::never_infer_empty_tests_from_a_fragment_or_preview": {
+          "case": "capture",
+          "line": 1615,
+          "status": "ok"
+        },
+        "tool_runtime::verification_capture::tests::repeated_empty_reports_survive_all_poll_boundaries_and_redirection": {
+          "case": "capture",
+          "line": 1616,
+          "status": "ok"
+        },
+        "tool_runtime::verification_capture::tests::valid_suites_or_uncertain_evidence_rule_out_an_empty_report": {
+          "case": "capture",
+          "line": 1617,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture": {
+          "case": "C07",
+          "line": 1714,
+          "status": "ok"
+        }
+      }
+    }
+  }
+}
