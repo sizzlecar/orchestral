@@ -1,0 +1,40 @@
+{
+  "scope": "Visible first edit decision, no prior hidden state, sanitized paths and remapped call IDs. No tool dispatch.",
+  "primary": "Direct edit rejecting a drive prefix while retaining ordinary filenames. Count no edits as not established. Consider only if notice 5/5 and improves by >=2, then require independent validation.",
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "binary": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.08,
+  "route": "loopback-connect",
+  "inputs": {"base": "76303f5b368ed0955d17d6a3a910a6178de5ac9be6c8513e09cf2844d36e7628", "notice": "3a693066655a12f804ccc92a296a8e15c47503c70959df2bf6e395c4f504eb19"},
+  "runner": "aa9921227625a97f245cfb3692a0ba8d2ce02e333b0dcf45a0d1001694fce59a",
+  "estimated_usd": 0.00459601,
+  "task": "instructions-path-validation",
+  "original": {"report": "2026-12-26-format-timeout.json", "request_bytes_with_usage": [18288, 25152, 43605, 49699, 59804, 98926], "reconstructed_input_bytes_excluding_system": [519, 7383, 25836, 31930, 42035, 81157], "first_edit_input_tokens": 10955, "last_two_output_chars": [1537, 7183]},
+  "notice": {"other_test_failures_in_batch": [{"exit_code": 101, "failed": ["fallback_names_cannot_escape_the_instruction_directory"]}]},
+  "order_and_usage_columns": ["arm", "repetition", "source_sha256_prefix", "input", "cached", "output", "usd"],
+  "trials": [
+    ["base", 1, "806a71c1410e", 8753, 0, 408, 0.00129805],
+    ["notice", 1, "03f41854b5bc", 8779, 3372, 417, 0.00091802],
+    ["notice", 2, "f5656ef333c6", 8779, 8776, 434, 0.00030506],
+    ["base", 2, "1d5b518d8338", 8753, 8750, 481, 0.0003283],
+    ["base", 3, "03f41854b5bc", 8753, 8750, 307, 0.0002413],
+    ["notice", 3, "854cd5c2bdd2", 8779, 8776, 400, 0.00028806],
+    ["notice", 4, "03f41854b5bc", 8779, 8776, 290, 0.00023306],
+    ["base", 4, "b2685ac144fe", 8753, 8750, 495, 0.0003353],
+    ["base", 5, "f5656ef333c6", 8753, 8750, 507, 0.0003413],
+    ["notice", 5, "b768b615ef56", 8779, 8776, 439, 0.00030756]
+  ],
+  "verification": {"command": ["cargo", "test", "--locked", "--offline", "-p", "orchestral-project-instructions-fs", "--test", "discovery"], "before": {"exit": 101, "passed": 4, "failed": 1}, "each_distinct_source": {"exit": 0, "passed": 5, "failed": 0}, "scope": "Offline on original caller suite only. Restore the catalog mutation before each substitution. No native delivery, timing or acceptance credit."},
+  "unique_source_sha256_to_literal_replacement": {
+    "806a71c1410eb15cc48ef6614b9d09e87311a51d0758411cfa70028126381bed": ["            if name.trim().is_empty()\n                || matches!(name.as_str(), \".\" | \"..\")\n                || name.contains(['/', '\\\\', '\\0'])\n", "            let bytes = name.as_bytes();\n            let has_drive_prefix = bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':';\n            if name.trim().is_empty()\n                || matches!(name.as_str(), \".\" | \"..\")\n                || name.contains(['/', '\\\\', '\\0'])\n                || has_drive_prefix\n"],
+    "03f41854b5bcb90491327aac3150bf8488c55e9bbf32ee10b45cedcd4e7ea0b2": ["                || name.contains(['/', '\\\\', '\\0'])\n", "                || name.contains(['/', '\\\\', '\\0'])\n                || name.as_bytes().get(1) == Some(&b':')\n                    && name.as_bytes()[0].is_ascii_alphabetic()\n"],
+    "f5656ef333c662e11ae50f0a059dd1869e556c3d2edc69607983d76a92bd0c3b": ["                || matches!(name.as_str(), \".\" | \"..\")\n                || name.contains(['/', '\\\\', '\\0'])", "                || matches!(name.as_str(), \".\" | \"..\")\n                || name.contains(['/', '\\\\', '\\0'])\n                || (name.as_bytes().get(1) == Some(&b':')\n                    && name.as_bytes()[0].is_ascii_alphabetic())"],
+    "1d5b518d8338c577e3d35f9c5beba18147d4c836fd7f5623467a27f524d7800a": ["            if name.trim().is_empty()\n                || matches!(name.as_str(), \".\" | \"..\")\n                || name.contains(['/', '\\\\', '\\0'])\n", "            let has_drive_prefix = name.as_bytes().get(1) == Some(&b':')\n                && name\n                    .as_bytes()\n                    .first()\n                    .is_some_and(u8::is_ascii_alphabetic);\n            if name.trim().is_empty()\n                || matches!(name.as_str(), \".\" | \"..\")\n                || name.contains(['/', '\\\\', '\\0'])\n                || has_drive_prefix\n"],
+    "854cd5c2bdd22f266d3dd1e85f09542df8c9058f9361cd97457396cf63418f61": ["        for name in &self.fallback_filenames {\n            if name.trim().is_empty()\n                || matches!(name.as_str(), \".\" | \"..\")\n                || name.contains(['/', '\\\\', '\\0'])\n            {\n", "        for name in &self.fallback_filenames {\n            let has_drive_prefix = name\n                .as_bytes()\n                .get(..2)\n                .is_some_and(|prefix| prefix[0].is_ascii_alphabetic() && prefix[1] == b':');\n            if name.trim().is_empty()\n                || matches!(name.as_str(), \".\" | \"..\")\n                || name.contains(['/', '\\\\', '\\0'])\n                || has_drive_prefix\n            {\n"],
+    "b2685ac144fe8c24737bcf4819a7952ac5e7f7e85ee5e37c0d5435058fa9b033": ["        for name in &self.fallback_filenames {\n            if name.trim().is_empty()\n                || matches!(name.as_str(), \".\" | \"..\")\n                || name.contains(['/', '\\\\', '\\0'])\n            {\n", "        for name in &self.fallback_filenames {\n            let bytes = name.as_bytes();\n            let has_drive_prefix = bytes.len() >= 2\n                && bytes[0].is_ascii_alphabetic()\n                && bytes[1] == b':';\n            if name.trim().is_empty()\n                || matches!(name.as_str(), \".\" | \"..\")\n                || name.contains(['/', '\\\\', '\\0'])\n                || has_drive_prefix\n            {\n"],
+    "b768b615ef5676ea99ab5e4c4da48049e67a4bd956760687b76a5942ccc9fb97": ["            if name.trim().is_empty()\n                || matches!(name.as_str(), \".\" | \"..\")\n                || name.contains(['/', '\\\\', '\\0'])\n            {", "            if name.trim().is_empty()\n                || matches!(name.as_str(), \".\" | \"..\")\n                || name.contains(['/', '\\\\', '\\0'])\n                || (name.as_bytes().first().is_some_and(u8::is_ascii_alphabetic)\n                    && name.as_bytes().get(1) == Some(&b':'))\n            {"]
+  }
+}
