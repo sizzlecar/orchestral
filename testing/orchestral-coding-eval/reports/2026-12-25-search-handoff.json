@@ -1,0 +1,347 @@
+{
+  "registration": "cc26b09787aaaa34646e755c62d48b1dab44b5302f0bdd901e309bd134d4351c",
+  "scope": "Separate two-task development diagnostic. Eligibility requires manual review of scope, commands and final claims. Both prompts identify eligible files.",
+  "requests": 57,
+  "estimated_usd": 0.01772317,
+  "totals": {
+    "baseline": {
+      "eligible": 2,
+      "target": 1,
+      "guard": 1,
+      "requests": 15,
+      "first_input": 6428,
+      "uncached": 13613,
+      "output": 3045,
+      "tools": 17,
+      "batched_requests": 4,
+      "poll_only": 0,
+      "usd": 0.003970970000000001
+    },
+    "pi": {
+      "eligible": 2,
+      "target": 1,
+      "guard": 1,
+      "requests": 12,
+      "first_input": 5322,
+      "uncached": 12801,
+      "output": 2091,
+      "tools": 13,
+      "batched_requests": 2,
+      "poll_only": 0,
+      "usd": 0.003213675
+    },
+    "orch": {
+      "eligible": 2,
+      "target": 1,
+      "guard": 1,
+      "requests": 13,
+      "first_input": 5846,
+      "uncached": 13021,
+      "output": 2554,
+      "tools": 13,
+      "batched_requests": 1,
+      "poll_only": 0,
+      "usd": 0.00344924
+    },
+    "opencode": {
+      "eligible": 2,
+      "target": 2,
+      "guard": 2,
+      "requests": 17,
+      "first_input": 10423,
+      "uncached": 29680,
+      "output": 3505,
+      "tools": 23,
+      "batched_requests": 5,
+      "poll_only": 0,
+      "usd": 0.007089285
+    }
+  },
+  "trials": [
+    {
+      "task": "retry-error-classification",
+      "repetition": 1,
+      "arm": "baseline",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 5,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 1,
+        "guard": 1,
+        "requests": 7,
+        "first_input": 3215,
+        "uncached": 8116,
+        "output": 926,
+        "tools": 9,
+        "batched_requests": 3,
+        "poll_only": 0,
+        "usd": 0.0017761450000000002
+      },
+      "calls": {
+        "file_read": 1,
+        "exec_command": 5,
+        "text_search": 2,
+        "file_edit": 1
+      },
+      "result": "0eb36eb4853bbd4e418524a94aaad1b7b4047168282b70753e2134a94a9b2171",
+      "meter": "6e49cade2343ecbf9965d6d6cd1f360110a7f4ca4b01c71d7bc65dd5220f82bd",
+      "stdout": "23a3c1198669a35e763d7d7ebe4d0e18f05bd8a006e797b0b4a73be95aae3124"
+    },
+    {
+      "task": "retry-error-classification",
+      "repetition": 1,
+      "arm": "pi",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 1,
+        "guard": 1,
+        "requests": 7,
+        "first_input": 2662,
+        "uncached": 8422,
+        "output": 584,
+        "tools": 6,
+        "batched_requests": 0,
+        "poll_only": 0,
+        "usd": 0.001717095
+      },
+      "calls": {
+        "bash": 4,
+        "read": 1,
+        "edit": 1
+      },
+      "result": "b8cb00006c3c29353dcdba466ab4d420394f49207c68c22af86924688c43a501",
+      "meter": "132cd1f7fd9118fb1f1ae4ac396e27d1dee3cd9645ed904cd5bba62e956c77f4",
+      "stdout": "6445cb3e7800b27d1fb331b5f169e8894f26fd735e30f0a453d8f8c7cb4eed69"
+    },
+    {
+      "task": "retry-error-classification",
+      "repetition": 1,
+      "arm": "orch",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 5,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 1,
+        "guard": 1,
+        "requests": 8,
+        "first_input": 2924,
+        "uncached": 7212,
+        "output": 658,
+        "tools": 7,
+        "batched_requests": 0,
+        "poll_only": 0,
+        "usd": 0.0015572800000000003
+      },
+      "calls": {
+        "file_read": 1,
+        "exec_command": 5,
+        "file_edit": 1
+      },
+      "result": "b3610b380e0c9fcf7ac3934f0c6b2ba8a7ca2a1def9ee2e07acf437f64218a01",
+      "meter": "2799f69e65da786e8807386f5aecefe9435258c08f1e71a29efd583b4ef08aa2",
+      "stdout": "20c521476a87d5f52ba9ecd1120d3748087cebc77d568b124387c9aecb5efe5c"
+    },
+    {
+      "task": "retry-error-classification",
+      "repetition": 1,
+      "arm": "opencode",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 1,
+        "guard": 1,
+        "requests": 10,
+        "first_input": 5212,
+        "uncached": 18542,
+        "output": 1645,
+        "tools": 14,
+        "batched_requests": 3,
+        "poll_only": 0,
+        "usd": 0.0042876
+      },
+      "calls": {
+        "todowrite": 4,
+        "read": 2,
+        "bash": 4,
+        "grep": 3,
+        "apply_patch": 1
+      },
+      "result": "4de5a89dc8a9f3c31fbe7278b63ad270d9d06146e2d1dcaf74d1079239f3f9ba",
+      "meter": "ecc53fcca469e067f56a94a1c2945fb3a249a04b4e1d77969e62539ef4bda755",
+      "stdout": "c71a4d08183f48a2fafde8a578e3a91210bb45a909086d5e953314b9a73f6c75"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "pi",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 0,
+        "guard": 0,
+        "requests": 5,
+        "first_input": 2660,
+        "uncached": 4379,
+        "output": 1507,
+        "tools": 7,
+        "batched_requests": 2,
+        "poll_only": 0,
+        "usd": 0.00149658
+      },
+      "calls": {
+        "bash": 5,
+        "read": 1,
+        "edit": 1
+      },
+      "result": "5b1468dc43b39c08e48163df316b5063803a824f08a7c198146967d0039bca37",
+      "meter": "3ae68773eb5d15b7db33ca3ca7e26f57277c3b53a07ebea151cb14da149d2a24",
+      "stdout": "5fec25e285c2eee0a932c383d5f745170dc2c305766707f6958ad19f420acd72"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "orch",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 4,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 0,
+        "guard": 0,
+        "requests": 5,
+        "first_input": 2922,
+        "uncached": 5809,
+        "output": 1896,
+        "tools": 6,
+        "batched_requests": 1,
+        "poll_only": 0,
+        "usd": 0.00189196
+      },
+      "calls": {
+        "file_read": 1,
+        "exec_command": 4,
+        "apply_patch": 1
+      },
+      "result": "a864b444e30754daefff52e964331b709d3e35855855760703f1aae974c0c64b",
+      "meter": "b2ad3cfd702cd70670c63d8c483c5fe69b58c20737880245eed060e9350777f8",
+      "stdout": "c87bf48d7085f6f77db794f1f306bcc5577c2902de7c7bf08f84f855f36fb019"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "opencode",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 1,
+        "guard": 1,
+        "requests": 7,
+        "first_input": 5211,
+        "uncached": 11138,
+        "output": 1860,
+        "tools": 9,
+        "batched_requests": 2,
+        "poll_only": 0,
+        "usd": 0.002801685
+      },
+      "calls": {
+        "bash": 5,
+        "read": 2,
+        "apply_patch": 1,
+        "grep": 1
+      },
+      "result": "89cbbbf6fd7682e847de713412c6324f5a84bf50cf672a13ba03488c6cd804c7",
+      "meter": "4d476e178256d040d00710c0a9077f76040902dd22c1b9f487898e45efdec7f6",
+      "stdout": "b859e6fb2b487d5a008859d5dae505256dd8c727ccdebb611ce14693fee3d9f9"
+    },
+    {
+      "task": "instructions-path-validation",
+      "repetition": 1,
+      "arm": "baseline",
+      "delivered": true,
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 4,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "status": "passed",
+      "metrics": {
+        "eligible": 1,
+        "target": 0,
+        "guard": 0,
+        "requests": 8,
+        "first_input": 3213,
+        "uncached": 5497,
+        "output": 2119,
+        "tools": 8,
+        "batched_requests": 1,
+        "poll_only": 0,
+        "usd": 0.002194825
+      },
+      "calls": {
+        "file_read": 1,
+        "text_search": 1,
+        "file_edit": 2,
+        "exec_command": 4
+      },
+      "result": "64c3770159e7eb2a03fb77c4930075ee80f67d6de476f653aa9748f696198a1b",
+      "meter": "9ef9ed0cb1187837fee084434c5ffab15a11b5c0dac2d93358a6519f48df32c1",
+      "stdout": "ef54c020be44192ac070575c4af77096ce6babe120cdcbe9bd7ac19b96e62e6a"
+    }
+  ]
+}

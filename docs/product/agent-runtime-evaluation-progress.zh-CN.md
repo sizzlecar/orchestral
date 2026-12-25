@@ -4,6 +4,38 @@
 
 **尚未达到发布条件。** [首轮](../../testing/orchestral-coding-eval/reports/2026-12-23-stage-freeze.json)使用 `155c29a`、Pi 1.11.0、OpenCode 1.19.6 和 GPT-6 Luna medium。64 题的 960 个位置均收到记录，含失败和待定。开发版仍需在统一的终端权限和项目规则下重跑完整矩阵。0.6.0 只做过[发布演练](#候选版本与发布准备)。
 
+## 12 月 25 日 · Shell 能否接替两项搜索
+
+**建议把 6 项作为普通编程模式的候选，暂不改默认值。** Pi 1.11.0 的 `createCodingToolDefinitions` 只提供读、命令、编辑、写入，系统提示明确建议用 Bash 运行 ls、rg 和 find。只读模式另配读、grep、find 和 ls。Orch 可以按当前宿主允许的操作选择工具，保留两项有独立用途的能力。
+
+| 模型何时看到 | 工具和理由 |
+|---|---|
+| 普通编程起步 | `file_read`、`file_edit`、`file_write`、`exec_command`。精确替换和整文件覆盖各有独立的校验。 |
+| 保留的额外能力 | `apply_patch` 可在同一补丁内增删改多份文件。`session_read` 可查会话记录，包含压缩过的历史。 |
+| 依赖前序结果 | 产生可读产物后提供 `artifact_read`。有进程可能需要接续时提供 `write_stdin`。 |
+| 搜索 | 6 项实验在启用 Shell 时省去 `file_search` 和 `text_search`。禁用进程时继续提供。主线和 8 项候选始终保留两项。 |
+
+[实验补丁](../../testing/orchestral-coding-eval/development/search-handoff.patch)基于 `2459af0`，只改变 CLI 内置搜索注册。固定请求核对过，其他定义和提示完全一致。只修改这一处便于观察影响。实验环境可以调用 rg，结果不外推到缺少命令行工具、命令需审批或多工作区等环境。
+
+### 同模型实测
+
+[登记](../../testing/orchestral-coding-eval/reports/2026-12-25-search-handoff-registered.json)与[逐次收据](../../testing/orchestral-coding-eval/reports/2026-12-25-search-handoff.json)中 `baseline` 为 8 项，`orch` 为 6 项。GPT-6 Luna medium，每题每组一次，串行轮换。每轮 165 秒、12 次请求、单次输出至多 2,048 token。两道已知开发题都给出了允许修改的文件。只计诊断，不计验收成绩。
+
+| 工具配置 | 重试分类请求 | 路径校验请求 | 独立修复通过 | 最后一次编辑后直接验证目标 | 工具调用 | 估算美元 |
+|---|---:|---:|---:|---:|---:|---:|
+| Orch 8 项 | 7 | 8 | 2/2 | 1/2 | 17 | 0.003971 |
+| Orch 6 项 | 8 | 5 | 2/2 | 1/2 | 13 | 0.003449 |
+| Pi | 7 | 5 | 2/2 | 1/2 | 13 | 0.003214 |
+| OpenCode | 10 | 7 | 2/2 | 2/2 | 23 | 0.007089 |
+
+6 项版在两题合计少 2 次请求，费用低 13.1%。重试分类题中两版都先复现再修复，8 项版在一轮内提交两次搜索，6 项版分两轮调用 rg。路径题里 8 项版在格式检查失败后多改了一次，6 项版只运行核心库测试。不能把全部节省归给工具数量。
+
+逐条复核了变更、命令、输出和答复。路径题的 `plugins/orchestral-project-instructions-fs/tests/discovery.rs` 第 84 行包含 `C:private`。8 项版找到了测试名并跑过 5 项集成测试，随后仅调整换行，又跑了格式检查。按登记口径，最后一次编辑后没有重新验证目标。搜索摘要没有展示该输入，答复却断言没有直接覆盖。Pi 把搜索限制在核心库，也误称没有直接测试。两次均有事实错误，未达到无错误声明的要求。6 项版说明自己没有单独验证该用例。OpenCode 在整个工作区搜索，读到测试源码，运行了对应集成测试。下一步优先验证搜索范围和答复依据，尤其要区分“我没有运行”和“项目里没有”。
+
+[补充定位题](../../testing/orchestral-coding-eval/reports/2026-12-25-search-discovery.json)只给三个类型名。四组都用 2 次模型请求，在 217 个 Rust 文件里精确返回三处声明的路径和行号，文件保持原样。6 项版和 Pi 使用一次 rg，8 项版同轮调用三次文本搜索，OpenCode 调用一次 grep。该题只覆盖明确符号定位。
+
+[修复复核脚本](../../testing/orchestral-coding-eval/agents/search_handoff.py)使用原始轮换目录和账单。[定位脚本](../../testing/orchestral-coding-eval/agents/search_discovery.py)接受两份原生配置、统一 CLI 配置和输出路径，首次仅生成登记，增加 `--live` 与登记路径后才调用模型。两题 57 笔、定位 8 笔和下节首轮计量 8 笔均已对账，合计估算 0.019966 美元。
+
 ## 12 月 25 日 · 模型何时需要看到工具
 
 **首轮可从 10 项减到 8 项。** [候选 2459af0](https://github.com/sizzlecar/orchestral/commit/2459af0) 继承产物读取实验。会话首次留存工具结果后才提供 `artifact_read`。本次运行可能有进程需要交互时才提供 `write_stdin`。正常前台退出不会触发它，后台、管道、归档结果及不确定状态会触发。同一运行中保留已开放的工具，重建历史请求时只看当时已提交的记录。宿主权限和执行校验保持原样。实验未合入主线。

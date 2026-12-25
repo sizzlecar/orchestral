@@ -1,0 +1,112 @@
+{
+  "scope": "One public no-path navigation prompt. No release, speed or reliability credit.",
+  "rule": "Match all three file locations and their order exactly. No workspace writes or missing usage.",
+  "source": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "inputs": "eaf2ff0c9031410633f14b8318cdf231aaa2649075bdf603e905c3ade3181060",
+  "script": "6e9424b99578e1b27a580b5ade20755b8adb9fd840a8c9b48b5d79531c3223fa",
+  "files": 217,
+  "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+  "order": [
+    "orch",
+    "opencode",
+    "baseline",
+    "pi"
+  ],
+  "model": "gpt-6-luna",
+  "clients": {
+    "baseline": {
+      "sha256": "479b4429e1e5d9b496ebf7e86c483a3f007fb26e216bfdddbc5e2a62382393d3",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "orch": {
+      "sha256": "76d18a56dff58bca800379b42928af13f445f500eb5cace3572f9afc19985a81",
+      "version": "orchestral 0.5.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "cap": 0.4,
+  "limits": [
+    12,
+    2048
+  ],
+  "prompt": "Locate the actual public struct declarations of GuardedFileSearchExecutor, AgentSessionRecord, HostApprovalVerifier in this Rust source tree. Do not modify any files. Return only three lines in that order, each exactly the relative file path and 1-based line number separated by a colon. No labels, Markdown, or surrounding text.",
+  "expected": [
+    "core/orchestral-runtime/src/action/builtin/guarded_search.rs:58",
+    "core/orchestral-core/src/agent_session.rs:287",
+    "core/orchestral-core/src/tool_protocol.rs:1263"
+  ],
+  "trials": [
+    {
+      "arm": "orch",
+      "exact": true,
+      "unchanged": true,
+      "exit": 0,
+      "calls": {
+        "exec_command": 1
+      },
+      "delivered": true,
+      "requests": 2,
+      "uncached": 1461,
+      "output": 116,
+      "usd": 0.000253575,
+      "meter": "1eb7045edf88120c800cf3a1e6ec471578003ff7a8cab3802a2478891aafa69f",
+      "stdout": "aab22970e9d045a3a5e86dc430ed32cd396e77c0d85a970d8fd97e462839f592"
+    },
+    {
+      "arm": "opencode",
+      "exact": true,
+      "unchanged": true,
+      "exit": 0,
+      "calls": {
+        "grep": 1
+      },
+      "delivered": true,
+      "requests": 2,
+      "uncached": 3897,
+      "output": 117,
+      "usd": 0.000582535,
+      "meter": "d3cf68fb7953b49760a88d854b609140126c00f864a3b2e4b82cb250edbb9996",
+      "stdout": "d7ff8ad84a545d3f843f0469dac50560c15735f5858294e218557080a5cc6792"
+    },
+    {
+      "arm": "baseline",
+      "exact": true,
+      "unchanged": true,
+      "exit": 0,
+      "calls": {
+        "text_search": 3
+      },
+      "delivered": true,
+      "requests": 2,
+      "uncached": 1932,
+      "output": 152,
+      "usd": 0.00033338000000000004,
+      "meter": "d1d9931c8c558ecf439e242214436ab9caae3e16404ea5cc5beb66ca68022c6e",
+      "stdout": "aab22970e9d045a3a5e86dc430ed32cd396e77c0d85a970d8fd97e462839f592"
+    },
+    {
+      "arm": "pi",
+      "exact": true,
+      "unchanged": true,
+      "exit": 0,
+      "calls": {
+        "bash": 1
+      },
+      "delivered": true,
+      "requests": 2,
+      "uncached": 1303,
+      "output": 113,
+      "usd": 0.00023073500000000003,
+      "meter": "6e606a109ad01b138ac4855f67721ab6ba792ecf362de36dae7750b9f40e897a",
+      "stdout": "4b3fc6ca741ab3d6c49ad4d23a2cad9f3be2ee980393b1bfb51baab6ce6c6d78"
+    }
+  ],
+  "usd": 0.001400225
+}
