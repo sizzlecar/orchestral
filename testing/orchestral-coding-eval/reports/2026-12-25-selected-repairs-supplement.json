@@ -1,0 +1,75 @@
+{
+  "scope": "Once-only development supplement. Only two unmeasured positions on one task. Separate windows and no stage or timing credit.",
+  "primary": "Check delivery with target and protection tests and inspect all final claims. No new correctness, validation or scope failure. Report directory errors, waits and estimated cost without generalizing the sample.",
+  "precondition": "693ef6c0c57672bfbaffde23a362fb264f8ed3ab0d71ea5d24f7f72797814de1",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    165,
+    12,
+    2048
+  ],
+  "native_step_limits": {
+    "baseline": 12,
+    "pi": null
+  },
+  "wall_seconds": 900,
+  "usd_cap": 1,
+  "max_requests": 48,
+  "turns": 4,
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "tasks": [
+    "instruction-budget-contract"
+  ],
+  "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+  "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+  "runner": "e5887494bfef0cc4bc642e7086b415570c0e61c33a775fab7d5ae9b35e8ad3d4",
+  "route": "loopback-connect",
+  "native": {
+    "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+    "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89",
+  "python": "695fc18cdb9a699c6b1ea88ce4027854782ed704eb34cc3200e6f8380155b6a8",
+  "clients": {
+    "baseline": {
+      "sha256": "eda0c5fbfc2577e99b183522ccb7368f61259a17c78453a96c21a1791d51f570",
+      "version": "orchestral 0.5.0"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    }
+  },
+  "order": [
+    [
+      "instruction-budget-contract",
+      1,
+      "baseline"
+    ],
+    [
+      "instruction-budget-contract",
+      1,
+      "pi"
+    ]
+  ],
+  "settings": {
+    "baseline": "ec473f9ad5e59161e630911e35e6559f3726ed6929a1db4f8f8fe5664e179355",
+    "pi": "ccaf8b76d2b6c693554988a377b2b43e140ee692bbb227cbe0ea50a574fcbb78"
+  },
+  "parent": "d03d37eb5aed4ea9590e115149bfe33c9e196d8a9118946d6f85025a8b2fd9a3",
+  "closed": {
+    "settled_requests": 86,
+    "settled_estimated_usd": 0.032801095,
+    "reserved_unsettled_usd": 0.035024,
+    "requests_recorded": 87,
+    "total_estimated_usd": null
+  },
+  "initial_ledger": "6bc24c7c8f5a7147d6974057ea542eb667f3ee4bb0d2c0e5d22a396a92577671",
+  "stop": "6a064a31d0409ae7710a839c2825a7ee4228fff6ff1c2251df416debe001732b"
+}
