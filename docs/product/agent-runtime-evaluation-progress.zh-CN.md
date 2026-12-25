@@ -25,6 +25,29 @@ python3 -B testing/orchestral-coding-eval/agents/upgrade_probe.py \
   "$old/orchestral" "$new/orchestral" "$old/configs/orchestral.cli.yaml" --incompatible
 ```
 
+## 12 月 26 日 · 发布包的命令等待和退出状态
+
+[当时的 113 笔纯状态查询](../../testing/orchestral-coding-eval/reports/2026-12-24-a2-wait-origins.json)来自 96 次尝试里的 163 个查询调用，均由明确要求 1 秒返回的启动引起。新包给模型的启动参数已不列 `yield_time_ms`，需要提前返回时可明确选择 `session`。旧参数仍可被执行。重放旧动作与让模型重新选择动作是两种检查。
+
+**固定动作。** [正式版与候选包](../../testing/orchestral-coding-eval/reports/2026-12-26-packaged-wait.json)各自执行四种情形，每种五次。40 次都保留完整输出和正确结束状态，计数文件各写入一次。
+
+| 命令与启动参数 | 0.5.0 每次查询数 | 59a94d2 每次查询数 |
+|---|---:|---:|
+| 36 秒后成功，默认等待 | 0 | 0 |
+| 36 秒后成功，要求 20 毫秒后交还控制 | 2 | 1 |
+| 3 秒后退出码 7，默认等待 | 0 | 0 |
+| 3 秒后退出码 7，要求 1 秒后交还控制 | 1 | 1 |
+
+在非交互会话里空输入查询的默认完成等待从 30 秒改为 60 秒，仍受 Host 限制。显式要求提前返回时，需要再取得退出状态。在 macOS 上可运行 `python3 -B testing/orchestral-coding-eval/agents/packaged_wait.py "$old/orchestral" "$new/orchestral"` 复核，不需要真实模型。
+
+**模型选择。** [0.5.0 的首次登记](../../testing/orchestral-coding-eval/reports/2026-12-26-packaged-handoff-unavailable.json)在首个客户端启动时因不支持 `-m` 中止，无上游请求。改用 `--model` 做本地诊断，旧包向同一基础地址追加了 `/chat/completions`，无法纳入这一 Responses 计量口径。保留缺测。
+
+[另行登记的八个位置](../../testing/orchestral-coding-eval/reports/2026-12-26-packaged-handoff.json)使用 `814d35d`、`59a94d2`、Pi 和 OpenCode，同一 GPT-6 Luna medium，每题各一次，要求原样运行指定命令一次并报告结束标记和成败。成功题延迟 2 秒，失败题延迟 4 秒。两个 Orch 包和 Pi 各通过 2/2。Orch 四次启动都只传了命令。OpenCode 成功题在首笔上游请求前报错，未计分也未重试，只在较短工作区路径继续余下四个位置。失败题命令退出码为 1，OpenCode 正确返回结束标记却答复 PASS，判失败。
+
+7 个有记录的位置均只有两笔模型请求，无纯查询，计 14 笔，估算 0.002680155 美元。两个候选包已有相同的前台等待设计。样本只能说明这几次实际行为，无法外推原题库的 113 笔查询现在能省掉多少。
+
+**独立核验。** 原脚本将评测器建立的 Cargo 目录算入工作区变化，保留原始 `unchanged=false`。沿用既有的 [intact 检查](../../testing/orchestral-coding-eval/agents/foreground_review.py)，逐项核对目录、配置、缓存链接、原文件、执行记录和工作区事件。原生启动器将提示保存在 `meter/prompts.json`，复核时在临时目录转换成判分器的单轮文件布局，原始会话中的提示摘要必须匹配。[合并复核](../../testing/orchestral-coding-eval/agents/packaged_handoff_review.py)核对两段登记、客户端、用量与调用身份，两次结果相同。保留了[续跑脚本原文](../../testing/orchestral-coding-eval/reports/2026-12-26-packaged-continuation.py.txt)和原始登记时的驱动版本 `2669202`。
+
 ## 12 月 26 日 · 59a94d2 解包程序实测
 
 **交付的程序两题均通过。** [冻结计划与八份结果](../../testing/orchestral-coding-eval/reports/2026-12-26-contract-package.json)直接核对前后两份 Apple Silicon 包的程序摘要。原题沿用漏算零值的时长解析，另一题首次使用，`README.md` 只写测试方法，`API.md` 定义缺测和中位数规则。仅作代表题复测，每个客户端每题一次。两题并行，题内依表中顺序串行，GPT-6 Luna medium，每次新会话限 90 秒、12 笔请求，每笔最多输出 2,048 token。使用同一评测配置，未设置额外系统提示或显式资料。
