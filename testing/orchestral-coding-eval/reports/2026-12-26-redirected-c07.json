@@ -1,0 +1,61 @@
+{
+  "revision": "4c4c5196f58bc9b1c3be81d2bb20404bdd01f6f3",
+  "binaries": {
+    "orchestral_runtime": "986d28d624cc6444146ac93631b63ed03ba9d260d2b8c573e3687a1e5c61e868",
+    "orchestral_coding_eval": "135e23ace94acab0ae0eed8696323c494c05221f8d9e158f7b7366090202af7e"
+  },
+  "scope": "C07 only, two frozen checks per repetition. Additional unit tests reported separately.",
+  "rows": [
+    {
+      "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+      "repetition": 1,
+      "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+      "repetition": 2,
+      "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+      "repetition": 3,
+      "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+      "repetition": 4,
+      "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "test": "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks",
+      "repetition": 5,
+      "output": "\nrunning 1 test\ntest verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+      "repetition": 1,
+      "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+      "repetition": 2,
+      "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+      "repetition": 3,
+      "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+      "repetition": 4,
+      "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 0.00s\n\n"
+    },
+    {
+      "test": "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture",
+      "repetition": 5,
+      "output": "\nrunning 1 test\ntest tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 315 filtered out; finished in 0.00s\n\n"
+    }
+  ],
+  "extra": "\nrunning 4 tests\ntest tool_runtime::verification_capture::tests::never_infer_empty_tests_from_a_fragment_or_preview ... ok\ntest tool_runtime::verification_capture::tests::valid_suites_or_uncertain_evidence_rule_out_an_empty_report ... ok\ntest tool_runtime::verification_capture::tests::redirected_cargo_progress_is_not_a_test_result ... ok\ntest tool_runtime::verification_capture::tests::repeated_empty_reports_survive_all_poll_boundaries_and_redirection ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 312 filtered out; finished in 0.00s\n\n"
+}

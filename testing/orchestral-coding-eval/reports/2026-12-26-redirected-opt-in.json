@@ -1,0 +1,114 @@
+{
+  "evidence": {
+    "C01-1.log": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.34s\n\n",
+    "C01-2.log": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.35s\n\n",
+    "C01-3.log": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.31s\n\n",
+    "C01-4.log": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.31s\n\n",
+    "C01-5.log": "\nrunning 1 test\ntest context_output::search_without_explicit_paths_reads_the_workspace_without_polling ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.31s\n\n",
+    "C03-1.log": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 35.37s\n\n",
+    "C03-2.log": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 35.41s\n\n",
+    "C03-3.log": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 35.40s\n\n",
+    "C03-4.log": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 35.41s\n\n",
+    "C03-5.log": "\nrunning 1 test\ntest context_output::long_command_completes_on_one_default_poll_without_restarting ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 168 filtered out; finished in 35.41s\n\n"
+  },
+  "scope": "C01 and C03 only. Fixed local responses, one CLI workspace per Rust process. No peer or task credit.",
+  "source": "4c4c5196f58bc9b1c3be81d2bb20404bdd01f6f3",
+  "source_archive": "0d8d115383213bb0d15ca32099d7336f745136c6645c70d449a26e08f51f4c04",
+  "package": "68cd8cdb93588f0f4c48cc78d78c0a2f4aee2e2f79aba6ea973e781e692c8cde",
+  "harness": "a19a12b3eb115ee338726799007d5fea1a765631db816090c32f2c9468b38205",
+  "replay": "a06204d57b241026b812f3e928009638ef9ccf56bcdccbd9fdf48e965016131f",
+  "driver": "3e31af848e47fcd1fd68d08f0c03ee736b47498898a015e42bf23ec5692ee718",
+  "rg": "789fbd9d32e2921dcfb8f49d3f8c2dbb8a4045aa5eae26da3cc311d553233c25",
+  "rows": [
+    {
+      "case": "C01",
+      "repetition": 1,
+      "verified": true,
+      "log": "32e19d5f3d8791c769e04e4e95bcc6d69c3e71f220f01ca1a5006c075e4b7dcb",
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 349
+    },
+    {
+      "case": "C01",
+      "repetition": 2,
+      "verified": true,
+      "log": "316a34ad2a66b3d9979f3957b51796ae0602f2ccaa635542f2d1d0691d46ac91",
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 365
+    },
+    {
+      "case": "C01",
+      "repetition": 3,
+      "verified": true,
+      "log": "792aefc2010621324499d7110ab9f2cc6fde0c70343f9393d5077edcf6245fb9",
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 318
+    },
+    {
+      "case": "C01",
+      "repetition": 4,
+      "verified": true,
+      "log": "792aefc2010621324499d7110ab9f2cc6fde0c70343f9393d5077edcf6245fb9",
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 323
+    },
+    {
+      "case": "C01",
+      "repetition": 5,
+      "verified": true,
+      "log": "792aefc2010621324499d7110ab9f2cc6fde0c70343f9393d5077edcf6245fb9",
+      "test": "context_output::search_without_explicit_paths_reads_the_workspace_without_polling",
+      "ok": true,
+      "ms": 316
+    },
+    {
+      "case": "C03",
+      "repetition": 1,
+      "verified": true,
+      "log": "dc9051f8f70c0e40b134bb012ed49532a3892b1703cd3e5025aedf589f09b53d",
+      "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+      "ok": true,
+      "ms": 35386
+    },
+    {
+      "case": "C03",
+      "repetition": 2,
+      "verified": true,
+      "log": "fba4a0441398d0e010b44333c6fd707954ba88aa185f38bc05d6fc95f9557169",
+      "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+      "ok": true,
+      "ms": 35416
+    },
+    {
+      "case": "C03",
+      "repetition": 3,
+      "verified": true,
+      "log": "38a818529f72ed2ebe185d8698449196e022bfffba37f931ea876b3a95e5ab02",
+      "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+      "ok": true,
+      "ms": 35403
+    },
+    {
+      "case": "C03",
+      "repetition": 4,
+      "verified": true,
+      "log": "fba4a0441398d0e010b44333c6fd707954ba88aa185f38bc05d6fc95f9557169",
+      "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+      "ok": true,
+      "ms": 35418
+    },
+    {
+      "case": "C03",
+      "repetition": 5,
+      "verified": true,
+      "log": "fba4a0441398d0e010b44333c6fd707954ba88aa185f38bc05d6fc95f9557169",
+      "test": "context_output::long_command_completes_on_one_default_poll_without_restarting",
+      "ok": true,
+      "ms": 35416
+    }
+  ]
+}

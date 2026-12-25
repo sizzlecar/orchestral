@@ -47,3 +47,70 @@ class EmptyDelivery(unittest.TestCase):
                 self.assertTrue(row["claim"])
             if row["arm"] == "orch-verify":
                 self.assertEqual(row["claim"], row["executed"])
+
+
+def confirmed_runs(package, opt, empty):
+    """Join repeats only after confirming each case's frozen set of checks."""
+    import hashlib
+
+    from c_replay_audit import DRIVER, confirm
+    from candidate_ci_coverage import names
+
+    app = package["verified"]
+    checks = names()
+    host = package["verification"]
+    assert host["revision"] == opt["source"] == empty["revision"] == app["revision"]
+    assert host["cli"] == app["executable_sha256"] == opt["package"]
+    assert opt["replay"] == sha(DRIVER)
+    rows = []
+    for line in opt["rows"]:
+        case, idx = line["case"], line["repetition"]
+        content = opt["evidence"][f"{case}-{idx}.log"]
+        assert hashlib.sha256(content.encode()).hexdigest() == line["log"]
+        assert line["verified"] and line["ok"]
+        rows.append((case, idx, line["test"], content))
+    for line in empty["rows"]:
+        rows.append(("C07", line["repetition"], line["test"], line["output"]))
+    for line in host["rows"]:
+        if line["case"]:
+            rows.append(
+                (line["case"], line["repetition"], line["test"], line["output"])
+            )
+    seen = {}
+    for case, idx, name, body in rows:
+        assert checks[name][0] == case and type(idx) is int and 1 <= idx <= 5
+        assert confirm(body, name)
+        got = seen.setdefault((case, idx), set())
+        assert name not in got
+        got.add(name)
+    return {
+        key
+        for key, found in seen.items()
+        if found == {n for n, (k, _) in checks.items() if k == key[0]}
+    }
+
+
+class SelectedRuntime(unittest.TestCase):
+    def setUp(self):
+        self.pkg, self.opt, self.empty = (
+            read(REPORTS / f"2026-12-26-redirected-{name}.json")
+            for name in ("package", "opt-in", "c07")
+        )
+
+    def test_count_c07_once_and_do_not_inherit_untested_cases(self):
+        expected = set(product(["C01", "C03", "C07", "C08", "C09"], range(1, 6)))
+        self.assertEqual(confirmed_runs(self.pkg, self.opt, self.empty), expected)
+        removed = self.empty["rows"].pop()
+        expected.remove(("C07", removed["repetition"]))
+        self.assertEqual(confirmed_runs(self.pkg, self.opt, self.empty), expected)
+
+    def test_reject_another_build_or_a_duplicate_or_an_empty_log(self):
+        with self.assertRaises(AssertionError):
+            confirmed_runs(self.pkg, dict(self.opt, package="other"), self.empty)
+        self.empty["rows"].append(self.empty["rows"][0])
+        with self.assertRaises(AssertionError):
+            confirmed_runs(self.pkg, self.opt, self.empty)
+        self.empty["rows"].pop()
+        self.empty["rows"][0]["output"] = "running 0 tests"
+        with self.assertRaises(AssertionError):
+            confirmed_runs(self.pkg, self.opt, self.empty)
