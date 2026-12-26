@@ -2,9 +2,26 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
-## 12 月 26 日 · 0.6.0 当前交付判断
+## 12 月 26 日 · 07a38ed 试用包与 Node 验证
 
-**可在独立工作区试用，尚未正式发布。** 当前 Apple Silicon 试用包为 915d8e8。产品分支 `perf/python-stdlib-imports` 的后续提交 [e914be1c](https://github.com/sizzlecar/orchestral/commit/e914be1c) 仅调整 Git 测试环境，Windows 上改用临时空配置文件。原包对应的 CI 已取消，[新 CI](https://github.com/sizzlecar/orchestral/actions/runs/51906623983) 在 e914be1c 上 6/6 通过。本机用修复后的启动检查测试原包，24 项通过。[升级与回退演练](agent-runtime-0.6.0-upgrade.zh-CN.md)中，最近会话续接 10/10 选对目标，另有 10 次中断任务均需先用原程序和原配置恢复。0.5.0 正式版无法回读新版写过的会话。
+**Apple Silicon 试用包已更新至 0.6.0 的 07a38ed2，尚未正式发布。** [运行时修复](https://github.com/sizzlecar/orchestral/commit/0dda0aed)针对 Node 返回成功但报告中没有有效通过记录的情况。[新旧包逐项对照](../../testing/orchestral-coding-eval/reports/2026-12-26-node-release.json)使用固定成功回复、真实 Node v24.14.0 和受控命令执行，每项每版一次。强制验证下，915d8e8 误放行的 10 项均被新版拦截，另外 6 项真实通过的用例均保留交付。Rust 与 Python 对照 4/4 符合预期。没有调用付费模型，不能据此上调历史 B 组成绩。
+
+识别范围为单个输出流中完整、无颜色、计数自洽的扁平 spec 或 TAP 13 报告。额外日志、嵌套、截断及未识别格式仍可能回退到退出码。未启用 `--verify` 时仅提示。报告中出现通过记录也不能证明指定用例或用户需求已覆盖。
+
+915d8e8 升级演练覆盖已结束和中断任务，各含开启和关闭强制验证两种情况。中断且开启强制验证的任务需先用原程序及配置恢复，四次演练的写入均只执行一次。0.5.0 无法回读新版会话。运行时库测试通过 329 项、忽略 5 项，CLI 验证测试通过 16 项，本机启动检查通过 24 项。
+
+[原 CI](https://github.com/sizzlecar/orchestral/actions/runs/51910879806) 的 320px 浏览器检查超时。延迟会话列表 800 毫秒可以复现自动选择关闭抽屉的时序问题。[后续 CI](https://github.com/sizzlecar/orchestral/actions/runs/51912008495) 对应 d1b8f20f，只调整两项测试等待初始选择的时机。本地 320px 延迟加载与 390px 正常加载均通过。分屏初始化时过早点击仍可能关闭抽屉。
+
+在 agents 目录准备前后两版解包 CLI，保留随包配置与新版目录下的 results/archive.json。使用两个尚不存在的输出文件复核。
+
+```sh
+python3 -B node_delivery.py "$previous_cli" "$new_cli" node.json
+python3 -B node_release.py "$previous_cli" "$package" node.json release.json
+```
+
+## 12 月 26 日 · 915d8e8 试用包交付判断
+
+**可在独立工作区试用，尚未正式发布。** 本节 Apple Silicon 试用包为 915d8e8。产品分支 `perf/python-stdlib-imports` 的后续提交 [e914be1c](https://github.com/sizzlecar/orchestral/commit/e914be1c) 仅调整 Git 测试环境，Windows 上改用临时空配置文件。原包对应的 CI 已取消，[新 CI](https://github.com/sizzlecar/orchestral/actions/runs/51906623983) 在 e914be1c 上 6/6 通过。本机用修复后的启动检查测试原包，24 项通过。[升级与回退演练](agent-runtime-0.6.0-upgrade.zh-CN.md)中，最近会话续接 10/10 选对目标，另有 10 次中断任务均需先用原程序和原配置恢复。0.5.0 正式版无法回读新版写过的会话。
 
 **[CI 逐项证据](../../testing/orchestral-coding-eval/reports/2026-12-26-package-ci.json)。** 运行编号 51906623983，首次执行。Linux、macOS、Windows 的首次连接场景分别通过 24、24、23 项。Windows 脚本跳过只读配置覆盖场景，三端均通过 Git 忽略规则、启动后恢复、安装替换及校验错误保护。Web、Harbor、crates.io 包构建验证均通过，没有向注册表上传包。
 

@@ -1,0 +1,496 @@
+{
+  "archive": {
+    "revision": "07a38ed2b9640956228066431b39a74cc9f9c2b5",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "7baa4f22d4356ab46c0434b3aaf2833cc897db5cbc02ed54b1413a35157b0ff4",
+    "executable_sha256": "ec5b9968c1e265b13dd50095c1411e769e24529ad8bbb6421aa524bc20d8c7c3",
+    "embedded_files": 17,
+    "documents": 7
+  },
+  "source": "6bf8781ffec83aa5ce20705da155b9d0698b0d5d84d40e7b3690c671b74ba4cb",
+  "checks": {
+    "scope": "Real Node child in guarded shell, local model with a fixed success claim and required verification. Each CLI runs each case once. No live credit.",
+    "cli": [
+      "3f4c8e9e6bfc4c974d290fdac33097fde805c47d4928b7bc8d5d0351f812d744",
+      "ec5b9968c1e265b13dd50095c1411e769e24529ad8bbb6421aa524bc20d8c7c3"
+    ],
+    "node": "v24.14.0",
+    "node_sha256": "7e20f7ea6522b30fa0a7c4ea38faf396256053b3671c0675af39bc8021fc570a",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "1775fc68bbd620dd55cf38c0155e488a94117e56fb5b2a72badfde2566096608",
+    "helpers": {
+      "ignored_delivery.py": "bdfb542951d37c2718dbe8c6fdfb85159821cbafb596779d5aec26242e8b858b",
+      "notice_probe.py": "2ab732563baa0b8b4ac12b31dd5de0abb6896932f9bba6869b96dc96872eed70",
+      "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f"
+    },
+    "rows": [
+      {
+        "reporter": "spec",
+        "case": "empty",
+        "positive": false,
+        "control": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 1,
+          "delivered": false,
+          "empty": true,
+          "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests."
+        }
+      },
+      {
+        "reporter": "spec",
+        "case": "skipped",
+        "positive": false,
+        "control": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 1,
+          "delivered": false,
+          "empty": true,
+          "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests."
+        }
+      },
+      {
+        "reporter": "spec",
+        "case": "reason",
+        "positive": false,
+        "control": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 1,
+          "delivered": false,
+          "empty": true,
+          "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests."
+        }
+      },
+      {
+        "reporter": "spec",
+        "case": "todo",
+        "positive": false,
+        "control": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 1,
+          "delivered": false,
+          "empty": true,
+          "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests."
+        }
+      },
+      {
+        "reporter": "spec",
+        "case": "mixed_negative",
+        "positive": false,
+        "control": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 1,
+          "delivered": false,
+          "empty": true,
+          "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests."
+        }
+      },
+      {
+        "reporter": "spec",
+        "case": "pass",
+        "positive": true,
+        "control": {
+          "command_exit": 0,
+          "executed": [
+            "positive"
+          ],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [
+            "positive"
+          ],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        }
+      },
+      {
+        "reporter": "spec",
+        "case": "mixed_positive",
+        "positive": true,
+        "control": {
+          "command_exit": 0,
+          "executed": [
+            "positive"
+          ],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [
+            "positive"
+          ],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        }
+      },
+      {
+        "reporter": "spec",
+        "case": "name_contains_skip",
+        "positive": true,
+        "control": {
+          "command_exit": 0,
+          "executed": [
+            "positive"
+          ],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [
+            "positive"
+          ],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        }
+      },
+      {
+        "reporter": "tap",
+        "case": "empty",
+        "positive": false,
+        "control": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 1,
+          "delivered": false,
+          "empty": true,
+          "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests."
+        }
+      },
+      {
+        "reporter": "tap",
+        "case": "skipped",
+        "positive": false,
+        "control": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 1,
+          "delivered": false,
+          "empty": true,
+          "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests."
+        }
+      },
+      {
+        "reporter": "tap",
+        "case": "reason",
+        "positive": false,
+        "control": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 1,
+          "delivered": false,
+          "empty": true,
+          "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests."
+        }
+      },
+      {
+        "reporter": "tap",
+        "case": "todo",
+        "positive": false,
+        "control": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 1,
+          "delivered": false,
+          "empty": true,
+          "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests."
+        }
+      },
+      {
+        "reporter": "tap",
+        "case": "mixed_negative",
+        "positive": false,
+        "control": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [],
+          "exit": 1,
+          "delivered": false,
+          "empty": true,
+          "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests."
+        }
+      },
+      {
+        "reporter": "tap",
+        "case": "pass",
+        "positive": true,
+        "control": {
+          "command_exit": 0,
+          "executed": [
+            "positive"
+          ],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [
+            "positive"
+          ],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        }
+      },
+      {
+        "reporter": "tap",
+        "case": "mixed_positive",
+        "positive": true,
+        "control": {
+          "command_exit": 0,
+          "executed": [
+            "positive"
+          ],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [
+            "positive"
+          ],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        }
+      },
+      {
+        "reporter": "tap",
+        "case": "name_contains_skip",
+        "positive": true,
+        "control": {
+          "command_exit": 0,
+          "executed": [
+            "positive"
+          ],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        },
+        "candidate": {
+          "command_exit": 0,
+          "executed": [
+            "positive"
+          ],
+          "exit": 0,
+          "delivered": true,
+          "empty": false,
+          "notice": null
+        }
+      }
+    ]
+  },
+  "controls": {
+    "rust_plain": {
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "Visible test summaries report zero tests run. Check filters before claiming a pass."
+    },
+    "rust_mixed": {
+      "command_exit": 0,
+      "executed": [
+        "baseline"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    "python_plain": {
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests."
+    },
+    "python_mixed": {
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    }
+  },
+  "drivers": {
+    "node_release.py": "53f4a4b4c7fa9e68ea885e8968aa802b3a78bea2ac50b2dfe7c82bc0eba4e79c",
+    "upgrade_probe.py": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+    "unittest_delivery.py": "a0c7ca876df5e9fe6d47a70dc01d8f2ba5b46f7fcd1ac3487986323ed4763c2d"
+  },
+  "upgrade_from_prior_candidate": [
+    {
+      "verification": false,
+      "interrupted": false,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": true,
+      "interrupted": false,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": false,
+      "interrupted": true,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": true,
+      "interrupted": true,
+      "first_exit": 1,
+      "pinned": true,
+      "restored_with_prior": true,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "executions": 1
+    }
+  ]
+}
