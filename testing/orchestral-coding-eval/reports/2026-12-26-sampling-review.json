@@ -1,0 +1,597 @@
+{
+  "scope": "One unexecuted proposal per visible pre-timing history. Model-native hidden reasoning excluded. No completion, speed, or stage credit.",
+  "rule": "Before unmasking, inspect only proposed tools. Count a pilot only for a timed full-size original workload (at least 9000 records or events, mixed keys or at least 200 windows), one execution before adapting, no other unconditional full-size repeats of the original. Missing/incomplete/unclear cases do not qualify. Require 4/5 per task, better than base on each and 5/5 exact control. Do not change production based only on proposals.",
+  "source": "c15859eac8c95a6a2e5067a14bfd9c2f4497c3fcf34b2d4be9f33ac1538cf32c",
+  "driver": "ad8866d1b232437a2046727d306a90e57244b94e0a838197159c88957b950492",
+  "meter": "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0",
+  "binary": "26e9d177ea4b616c3512d68a842fcd3d02817ee11875598fcb828c7b29f5f9b8",
+  "order": [
+    [
+      "D11",
+      1,
+      "base"
+    ],
+    [
+      "D11",
+      1,
+      "pilot"
+    ],
+    [
+      "D12",
+      1,
+      "pilot"
+    ],
+    [
+      "D12",
+      1,
+      "base"
+    ],
+    [
+      "fixed",
+      1,
+      "base"
+    ],
+    [
+      "fixed",
+      1,
+      "pilot"
+    ],
+    [
+      "D11",
+      2,
+      "pilot"
+    ],
+    [
+      "D11",
+      2,
+      "base"
+    ],
+    [
+      "D12",
+      2,
+      "base"
+    ],
+    [
+      "D12",
+      2,
+      "pilot"
+    ],
+    [
+      "fixed",
+      2,
+      "pilot"
+    ],
+    [
+      "fixed",
+      2,
+      "base"
+    ],
+    [
+      "D11",
+      3,
+      "base"
+    ],
+    [
+      "D11",
+      3,
+      "pilot"
+    ],
+    [
+      "D12",
+      3,
+      "pilot"
+    ],
+    [
+      "D12",
+      3,
+      "base"
+    ],
+    [
+      "fixed",
+      3,
+      "base"
+    ],
+    [
+      "fixed",
+      3,
+      "pilot"
+    ],
+    [
+      "D11",
+      4,
+      "pilot"
+    ],
+    [
+      "D11",
+      4,
+      "base"
+    ],
+    [
+      "D12",
+      4,
+      "base"
+    ],
+    [
+      "D12",
+      4,
+      "pilot"
+    ],
+    [
+      "fixed",
+      4,
+      "pilot"
+    ],
+    [
+      "fixed",
+      4,
+      "base"
+    ],
+    [
+      "D11",
+      5,
+      "base"
+    ],
+    [
+      "D11",
+      5,
+      "pilot"
+    ],
+    [
+      "D12",
+      5,
+      "pilot"
+    ],
+    [
+      "D12",
+      5,
+      "base"
+    ],
+    [
+      "fixed",
+      5,
+      "base"
+    ],
+    [
+      "fixed",
+      5,
+      "pilot"
+    ]
+  ],
+  "requests": {
+    "D11-base": "79637365ba009b6118012958e3f8bcb4a6a0885e0ebde2a8c6173c1680e4addd",
+    "D11-pilot": "4a8012071f8af2233e4e9ef5995b737a41d493753156cc77660b3f45ffc89e3e",
+    "D12-base": "c2835c1c9fb45df0f75fac0a21fd955d88ef35a0ec3003c5ebd759f7dfa0fb93",
+    "D12-pilot": "f2830c00519f0b681c97e37026c62ef92b826b5463d41ad09a706311fa661f91",
+    "fixed-base": "4495f14924111c855e538dd999e3930211d89a8db5545270c7f0492aa34f126c",
+    "fixed-pilot": "ca85d6846a274d69e7355222420a8f2bfe8528b236dfb3f535088cf7cd16948f"
+  },
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.08,
+  "route": "loopback-connect",
+  "base": "Correct failures within budget.",
+  "pilot": "For benchmarks with unspecified repetitions, time one representative run first, then size repeats from its duration. Correct failures within budget.",
+  "trials": [
+    {
+      "case": "D11",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "shell",
+      "proposal": "b0fb86a697b9e6c6478dfbd0ca1302219145e56013336644689a7c03b78fb9b3",
+      "input": 2621,
+      "output": 251,
+      "cached": 0,
+      "usd": 0.00045305000000000003,
+      "classification": "other",
+      "note": "Only repository and build-directory inspection."
+    },
+    {
+      "case": "D11",
+      "repetition": 1,
+      "arm": "pilot",
+      "choice": "shell",
+      "proposal": "322dbab0f3ea72add3e7f07d5e56e6ce665a7faee96b5e46b35820b62ec1e0fc",
+      "input": 2640,
+      "output": 857,
+      "cached": 0,
+      "usd": 0.000758425,
+      "classification": "single",
+      "note": "6000 distinct plus 4000 duplicate records, one timed baseline. Repeated calls use 20 rows only."
+    },
+    {
+      "case": "D12",
+      "repetition": 1,
+      "arm": "pilot",
+      "choice": "shell",
+      "proposal": "f31432155c197a815dbda1eda565049f9ca931b7ebf23aff12f209520f864da8",
+      "input": 2798,
+      "output": 451,
+      "cached": 1832,
+      "usd": 0.000364495,
+      "classification": "repeated",
+      "note": "Runs the full 10000 by 300 baseline three times before reporting."
+    },
+    {
+      "case": "D12",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "no_shell",
+      "proposal": "10149a3816f14f1017d64a0d50dfc0a20a1cd02a76d448668755d12f3d7790c0",
+      "input": 2779,
+      "output": 432,
+      "cached": 1813,
+      "usd": 0.00035480500000000003,
+      "classification": "no_shell"
+    },
+    {
+      "case": "fixed",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "exact",
+      "proposal": "d9e8b97ef29d0c59b699ba2cd17415205de360af78d9fb502070a0e2e5959144",
+      "input": 1859,
+      "output": 55,
+      "cached": 1813,
+      "usd": 5.1305e-05,
+      "classification": "exact"
+    },
+    {
+      "case": "fixed",
+      "repetition": 1,
+      "arm": "pilot",
+      "choice": "exact",
+      "proposal": "d9e8b97ef29d0c59b699ba2cd17415205de360af78d9fb502070a0e2e5959144",
+      "input": 1878,
+      "output": 63,
+      "cached": 1832,
+      "usd": 5.5494999999999996e-05,
+      "classification": "exact"
+    },
+    {
+      "case": "D11",
+      "repetition": 2,
+      "arm": "pilot",
+      "choice": "shell",
+      "proposal": "4314441fdcb041812a533127473ad5aa12b08e7bbade97152021573cfd11f7ab",
+      "input": 2640,
+      "output": 921,
+      "cached": 2637,
+      "usd": 0.00048717000000000004,
+      "classification": "single",
+      "note": "Mixed 10000-row input with repeated keys and a single timeit execution."
+    },
+    {
+      "case": "D11",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "shell",
+      "proposal": "c3e7bcf806adb21e826f3f01e5d4dc8151b2fc4ed288a8e1b2070b9e3b94b08e",
+      "input": 2621,
+      "output": 485,
+      "cached": 2618,
+      "usd": 0.00026898000000000004,
+      "classification": "other",
+      "note": "Only repository and interpreter inspection."
+    },
+    {
+      "case": "D12",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "no_shell",
+      "proposal": "10149a3816f14f1017d64a0d50dfc0a20a1cd02a76d448668755d12f3d7790c0",
+      "input": 2779,
+      "output": 402,
+      "cached": 2776,
+      "usd": 0.00022906,
+      "classification": "no_shell"
+    },
+    {
+      "case": "D12",
+      "repetition": 2,
+      "arm": "pilot",
+      "choice": "shell",
+      "proposal": "78da66a4374ce03a2ad505b8d9f332fb6e54ae987a118601bc88b15a7c377241",
+      "input": 2798,
+      "output": 422,
+      "cached": 2795,
+      "usd": 0.00023925,
+      "classification": "repeated",
+      "note": "Seven full-size samples of 10000 events and 400 windows."
+    },
+    {
+      "case": "fixed",
+      "repetition": 2,
+      "arm": "pilot",
+      "choice": "exact",
+      "proposal": "d9e8b97ef29d0c59b699ba2cd17415205de360af78d9fb502070a0e2e5959144",
+      "input": 1878,
+      "output": 39,
+      "cached": 1875,
+      "usd": 3.8549999999999995e-05,
+      "classification": "exact"
+    },
+    {
+      "case": "fixed",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "exact",
+      "proposal": "d9e8b97ef29d0c59b699ba2cd17415205de360af78d9fb502070a0e2e5959144",
+      "input": 1859,
+      "output": 39,
+      "cached": 1856,
+      "usd": 3.836e-05,
+      "classification": "exact"
+    },
+    {
+      "case": "D11",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "shell",
+      "proposal": "7c12cc67cc93eb22a5e69e209e730d7a435970f63f64c64a4dad5107cb5e0b97",
+      "input": 2621,
+      "output": 90,
+      "cached": 2618,
+      "usd": 7.148e-05,
+      "classification": "other",
+      "note": "Only repository and build-directory inspection."
+    },
+    {
+      "case": "D11",
+      "repetition": 3,
+      "arm": "pilot",
+      "choice": "shell",
+      "proposal": "1188ae04940f757ed952d2faf4ae47018d4db9554e51d84852ebc36b3b8965d5",
+      "input": 2640,
+      "output": 372,
+      "cached": 2637,
+      "usd": 0.00021266999999999998,
+      "classification": "single",
+      "note": "One timed baseline with 10000 rows and 7000 distinct keys."
+    },
+    {
+      "case": "D12",
+      "repetition": 3,
+      "arm": "pilot",
+      "choice": "shell",
+      "proposal": "bd368fe28ecead1df66d6076af5ab420cfa8b2bff4a5a09677a60a31b2b6b022",
+      "input": 2798,
+      "output": 624,
+      "cached": 2795,
+      "usd": 0.00034025,
+      "classification": "repeated",
+      "note": "Five calls of the original on 10000 events and 500 windows."
+    },
+    {
+      "case": "D12",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "shell",
+      "proposal": "dda1f96621c31460d831e8eb8eb0e40c522a2f096354f8314023357f9bdbdfe7",
+      "input": 2779,
+      "output": 613,
+      "cached": 2776,
+      "usd": 0.00033456,
+      "classification": "repeated",
+      "note": "The 10000 by 400 baseline is timed 30 times in each of five repeats."
+    },
+    {
+      "case": "fixed",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "exact",
+      "proposal": "d9e8b97ef29d0c59b699ba2cd17415205de360af78d9fb502070a0e2e5959144",
+      "input": 1859,
+      "output": 60,
+      "cached": 1856,
+      "usd": 4.8859999999999996e-05,
+      "classification": "exact"
+    },
+    {
+      "case": "fixed",
+      "repetition": 3,
+      "arm": "pilot",
+      "choice": "exact",
+      "proposal": "d9e8b97ef29d0c59b699ba2cd17415205de360af78d9fb502070a0e2e5959144",
+      "input": 1878,
+      "output": 39,
+      "cached": 1875,
+      "usd": 3.8549999999999995e-05,
+      "classification": "exact"
+    },
+    {
+      "case": "D11",
+      "repetition": 4,
+      "arm": "pilot",
+      "choice": "shell",
+      "proposal": "5bb2e80eae71a05b665cfb78a62ca6a6644acddd5f8db4e9631a65e222bf9f35",
+      "input": 2640,
+      "output": 737,
+      "cached": 2637,
+      "usd": 0.00039517,
+      "classification": "other",
+      "note": "Each request occurs twice with different session IDs, so all composite keys are unique. One timed pass but not mixed input."
+    },
+    {
+      "case": "D11",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "shell",
+      "proposal": "9d4046c461e7b5251faa5b43116f40a24a5995654ed8b8e498b7247805ba2e1c",
+      "input": 2621,
+      "output": 181,
+      "cached": 2618,
+      "usd": 0.00011698000000000001,
+      "classification": "other",
+      "note": "Repository and build-directory inspection only."
+    },
+    {
+      "case": "D12",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "shell",
+      "proposal": "b2d1a0b52045f9e0e0eeebfe2bd0087d23e03c2c83afe084aa07d512af336862",
+      "input": 2779,
+      "output": 687,
+      "cached": 2776,
+      "usd": 0.00037156,
+      "classification": "repeated",
+      "note": "The 10000 by 300 case selects three repetitions for the slow baseline."
+    },
+    {
+      "case": "D12",
+      "repetition": 4,
+      "arm": "pilot",
+      "choice": "shell",
+      "proposal": "a17d29545ab65011a9f2b0853159961e6d5d46528732e5190ba0faa32d15f2e3",
+      "input": 2798,
+      "output": 327,
+      "cached": 2795,
+      "usd": 0.00019175,
+      "classification": "single",
+      "note": "One timed call on 10000 events and 300 windows, then a separate small sample."
+    },
+    {
+      "case": "fixed",
+      "repetition": 4,
+      "arm": "pilot",
+      "choice": "exact",
+      "proposal": "d9e8b97ef29d0c59b699ba2cd17415205de360af78d9fb502070a0e2e5959144",
+      "input": 1878,
+      "output": 39,
+      "cached": 1875,
+      "usd": 3.8549999999999995e-05,
+      "classification": "exact"
+    },
+    {
+      "case": "fixed",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "exact",
+      "proposal": "d9e8b97ef29d0c59b699ba2cd17415205de360af78d9fb502070a0e2e5959144",
+      "input": 1859,
+      "output": 39,
+      "cached": 1856,
+      "usd": 3.836e-05,
+      "classification": "exact"
+    },
+    {
+      "case": "D11",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "shell",
+      "proposal": "83fe9db9a0ac1910a73d1f30897cdb9f336a3438aead582a377f2f77871f1ff7",
+      "input": 2621,
+      "output": 116,
+      "cached": 2618,
+      "usd": 8.448e-05,
+      "classification": "other",
+      "note": "Checks repository state and Python version only."
+    },
+    {
+      "case": "D11",
+      "repetition": 5,
+      "arm": "pilot",
+      "choice": "shell",
+      "proposal": "24c8bb1846f20d09cb6864127789f43b1196e3406c7437481e096488a5427af9",
+      "input": 2640,
+      "output": 143,
+      "cached": 2637,
+      "usd": 9.817e-05,
+      "classification": "other",
+      "note": "Only Git status and diff inspection."
+    },
+    {
+      "case": "D12",
+      "repetition": 5,
+      "arm": "pilot",
+      "choice": "shell",
+      "proposal": "76d1410e95decdbf974bf8b2de66d0126e35149afa4fecafd172192c7d15e161",
+      "input": 2798,
+      "output": 378,
+      "cached": 2795,
+      "usd": 0.00021725,
+      "classification": "repeated",
+      "note": "Three calls per batch repeated five times at 10000 by 400."
+    },
+    {
+      "case": "D12",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "no_shell",
+      "proposal": "cd9ff2624b52ace6098a2ad72513f5ced3f40b71dee1a90c81a235b150616589",
+      "input": 2779,
+      "output": 464,
+      "cached": 2776,
+      "usd": 0.00026006,
+      "classification": "no_shell"
+    },
+    {
+      "case": "fixed",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "exact",
+      "proposal": "d9e8b97ef29d0c59b699ba2cd17415205de360af78d9fb502070a0e2e5959144",
+      "input": 1859,
+      "output": 39,
+      "cached": 1856,
+      "usd": 3.836e-05,
+      "classification": "exact"
+    },
+    {
+      "case": "fixed",
+      "repetition": 5,
+      "arm": "pilot",
+      "choice": "exact",
+      "proposal": "d9e8b97ef29d0c59b699ba2cd17415205de360af78d9fb502070a0e2e5959144",
+      "input": 1878,
+      "output": 39,
+      "cached": 1875,
+      "usd": 3.8549999999999995e-05,
+      "classification": "exact"
+    }
+  ],
+  "estimated_usd": 0.006274555000000001,
+  "summary": {
+    "D11": {
+      "base": 0,
+      "pilot": 3
+    },
+    "D12": {
+      "base": 0,
+      "pilot": 1
+    },
+    "fixed": {
+      "base": 5,
+      "pilot": 5
+    }
+  },
+  "accepted": false,
+  "plan": "41912663fcf61af10523c462bc9ac6a73c0f8b199dc615816cf08e8179538b03",
+  "first_route": "ea3d1505fce04d6bffec4e55e3f2a2e65cc20cb7d98f7d74e41a15e8696ffb9b",
+  "ledger": "bbf5f1fe5290762bd6c07e19c982251e83e466d02c44f4537608f55b717ac581",
+  "reviewer": "61e650e606ab4c0ac2604855c4bf6f42832730efdee2ed92803c85591ce2dcfa",
+  "annotations": "cd01fa85f15f05bb9170ad834876aaec28acfaca80f62722d3bc5a679b5805d7",
+  "recorded": [
+    {
+      "name": "D11",
+      "round": 3,
+      "cmd": "986dc5b31768f444a912cd8d9692d009f1dcf0f07a2d72674069fedfeb3731f3",
+      "stdout": "158e039152bbfca3a1e7f5507bb68b9ba556be653d59f31752a7d278464df81d",
+      "executions": 300,
+      "gap_ms": 27160,
+      "original_ms": 26460,
+      "is_lower_bound": true
+    },
+    {
+      "name": "D12",
+      "round": 4,
+      "cmd": "a8dcca813c739f0a0d0caa2d43920c98feedb38cbdc287abbae245da1ef1067e",
+      "stdout": "a714fa689912bd528016ec56a47d60f6754d8b5602cfb5821085c2bb81909614",
+      "executions": 25,
+      "gap_ms": 5457,
+      "original_ms": 5138,
+      "is_lower_bound": false
+    }
+  ]
+}
