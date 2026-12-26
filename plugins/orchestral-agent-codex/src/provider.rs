@@ -2946,6 +2946,7 @@ async fn monitor_native_run(
     tokio::pin!(poll);
     let mut reconciliation: Option<BoxFuture<'_, Result<bool, AgentProtocolError>>> = None;
     let mut had_notification_gap = false;
+    let mut disconnected_poll = None;
     loop {
         // Native history can take seconds to read on a long session. Keep
         // draining live output/approvals while that read is pending, with at
@@ -2961,6 +2962,14 @@ async fn monitor_native_run(
                 match result {
                     Ok(true) => return,
                     Ok(false) => continue,
+                    // EOF fails outstanding RPCs after publishing the last frames.
+                    // Drain the queued session events in order before detaching.
+                    // A failed write may leave no disconnect event, so never
+                    // wait for another frame once this queue is empty.
+                    Err(error) if !rpc.is_connected() => {
+                        disconnected_poll = Some(error);
+                        continue;
+                    }
                     Err(error) => {
                         run.detached.store(true, Ordering::SeqCst);
                         let _ = run.critical_sender.send(Err(error));
@@ -2968,10 +2977,15 @@ async fn monitor_native_run(
                     }
                 }
             }
-            received = notifications.recv() => received,
-            _ = &mut poll, if reconciliation.is_none() => {
+            received = notifications.recv(), if disconnected_poll.is_none() || !notifications.is_empty() => received,
+            _ = &mut poll, if reconciliation.is_none() && disconnected_poll.is_none() => {
                 reconciliation = Some(Box::pin(reconcile_bound_direct_turn(&rpc, &run, &turn_id)));
                 continue;
+            }
+            else => {
+                run.detached.store(true, Ordering::SeqCst);
+                let _ = run.critical_sender.send(Err(disconnected_poll.unwrap()));
+                return;
             }
         };
         let message = match received {
@@ -2997,7 +3011,7 @@ async fn monitor_native_run(
                     "reconciling Codex Run after a notification gap"
                 );
                 // Multiple gaps during a read share the same reconciliation.
-                if reconciliation.is_none() {
+                if reconciliation.is_none() && disconnected_poll.is_none() {
                     reconciliation =
                         Some(Box::pin(reconcile_bound_direct_turn(&rpc, &run, &turn_id)));
                 }
@@ -7777,6 +7791,110 @@ mod tests {
             )
         }));
         server.await.unwrap();
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn direct_monitor_preserves_queued_turn_outcome_before_history_disconnect() {
+        use futures_util::FutureExt;
+        for status in ["interrupted", "completed", "missing"] {
+            let (client, server) = duplex(4096);
+            let (input, output) = tokio::io::split(client);
+            let (reader, mut writer) = tokio::io::split(server);
+            let rpc = CodexRpcClient::from_io(input, output, Duration::from_secs(10), 4096);
+            let run = test_run("thread", "run");
+            establish_turn(&run, "bound");
+            if status != "completed" {
+                *lock(&run.cancel_request) = Some((CommandId::new("cancel"), "stop".into()));
+            }
+            let notifications = rpc.subscribe_session("thread");
+            // An unrelated session sees only the final transport disconnect.
+            let mut eof = rpc.subscribe_session("idle");
+            let mut monitor = Box::pin(monitor_native_run(
+                rpc.clone(),
+                run.clone(),
+                "bound".into(),
+                notifications,
+            ));
+            assert!(monitor.as_mut().now_or_never().is_none());
+            tokio::time::advance(DIRECT_RUN_POLL_INTERVAL).await;
+            assert!(monitor.as_mut().now_or_never().is_none());
+            let mut requests = BufReader::new(reader).lines();
+            assert_eq!(
+                next_request(&mut requests).await["method"],
+                "thread/turns/list"
+            );
+
+            // Hold the monitor until both the unanswered poll and all final
+            // notifications are ready. A different turn cannot close this Run.
+            let messages = [
+                json!({"method":"turn/completed","params":{"threadId":"thread","turn":{"id":"other","status":"completed"}}}),
+                json!({"method":"item/agentMessage/delta","params":{"threadId":"thread","turnId":"bound","delta":"tail"}}),
+                json!({"method":"turn/completed","params":{"threadId":"thread","turn":{"id":"bound","status":status}}}),
+            ];
+            for message in messages
+                .iter()
+                .take(if status == "missing" { 2 } else { 3 })
+            {
+                writer
+                    .write_all(format!("{message}\n").as_bytes())
+                    .await
+                    .unwrap();
+            }
+            drop(requests);
+            drop(writer);
+            assert!(matches!(
+                timeout(Duration::from_secs(1), eof.recv()).await.unwrap(),
+                Ok(CodexTransportEvent::Disconnected { .. })
+            ));
+            timeout(Duration::from_secs(1), monitor).await.unwrap();
+
+            assert_eq!(
+                run.terminal.load(Ordering::SeqCst),
+                status != "missing",
+                "{status}"
+            );
+            assert_eq!(run.detached.load(Ordering::SeqCst), status == "missing");
+            assert_eq!(*lock(&run.final_response), "tail");
+            let durable = lock(&run.durable);
+            assert_eq!(
+                durable
+                    .iter()
+                    .filter(|event| matches!(event.payload, AgentEvent::RunCancelled { .. }))
+                    .count(),
+                usize::from(status == "interrupted")
+            );
+            assert_eq!(
+                durable
+                    .iter()
+                    .filter(|event| matches!(event.payload, AgentEvent::DeliveryCommitted { .. }))
+                    .count(),
+                usize::from(status == "completed")
+            );
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn direct_monitor_does_not_wait_for_a_disconnect_that_already_happened() {
+        let (client, server) = duplex(4096);
+        let (input, output) = tokio::io::split(client);
+        let rpc = CodexRpcClient::from_io(input, output, Duration::from_secs(10), 4096);
+        let mut eof = rpc.subscribe_session("idle");
+        drop(server);
+        assert!(matches!(
+            timeout(Duration::from_secs(1), eof.recv()).await.unwrap(),
+            Ok(CodexTransportEvent::Disconnected { .. })
+        ));
+        let run = test_run("thread", "run");
+        establish_turn(&run, "bound");
+        let notifications = rpc.subscribe_session("thread");
+        timeout(
+            DIRECT_RUN_POLL_INTERVAL * 2,
+            monitor_native_run(rpc.clone(), run.clone(), "bound".into(), notifications),
+        )
+        .await
+        .unwrap();
+        assert!(run.detached.load(Ordering::SeqCst));
+        assert!(!run.terminal.load(Ordering::SeqCst));
     }
 
     #[tokio::test]
