@@ -438,29 +438,24 @@ poll the same session with `write_stdin`, set `wait_mode: "completion"` and omit
 
 ### Overlapping independent slow checks
 
-In a batch of two `exec_command` calls, the second launch starts after the first tool call returns.
-For long checks that can safely run together, add this argument to each launch.
+The Generic Agent normally runs commands in the foreground. When several slow checks are
+independent and safe to run together, the default instructions ask the model to launch them in
+one response. Each `exec_command` call uses the following option.
 
 ```json
 {"session":{"kind":"background","return_after_ms":1}}
 ```
 
-The 1 ms limit applies to the initial wait. The process keeps running. Collect the exit status of each
-returned session before reporting results. Another model round trip can outweigh the savings on short
-commands. Keep short tasks, checks that share writable state, dependent steps and commands required
-by `--verify` in the foreground. If one step requires another to succeed, confirm exit code 0 first.
+The 1 ms limit applies to the first wait. Once the tool returns, the next launch can start while
+the previous process continues. The model can collect exit codes with a batch of `write_stdin`
+calls and keep waiting only for sessions that are still running. Sessions belong to one Run.
+The Host closes any remaining processes when that Run ends.
 
-Download the optional [instructions](../../examples/independent-checks.txt). From the target
-workspace, substitute the actual path to the file in this example.
-
-```sh
-instructions=$(cat /path/to/independent-checks.txt) &&
-  orchestral --system-prompt "$instructions" "Run both independent checks and report each result and exit code."
-```
-
-`--system-prompt` takes priority over extra instructions in your configuration or model profile.
-If you need to retain them, merge the text into the existing instructions. Host permissions,
-approval rules and default wait times remain unchanged.
+An extra model round trip can outweigh the savings on short commands. Run commands that share
+writable state or depend on each other in sequence. Confirm exit code 0 before taking a step that
+requires the previous one to succeed. With `--verify`, wait for all checks to finish, then run the
+required command separately in the foreground. Host permissions, approvals and default waits stay
+the same. Actual overlap depends on the calls the model chooses.
 
 ### Output allowance and execution order
 

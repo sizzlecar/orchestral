@@ -423,7 +423,7 @@ async fn build_agent_host_with_journals(
     if workspaces.additional.is_empty() && config.tools.exec.enabled {
         agent_config.system_prompt.push_str(concat!(
             "\nEvery command starts at the project root (the workspace root above). ",
-            "For that directory pass only cmd unless explicit options are required. ",
+            "Omit workdir for that directory. ",
             "Use a relative workdir for a subdirectory. Each workdir applies to one call. ",
             "Follow explicit command restrictions without extra commands."
         ));

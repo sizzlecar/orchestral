@@ -193,6 +193,14 @@ fn omitted_command_directory_does_not_inherit_the_previous_launch() {
                     system.contains("Follow explicit command restrictions"),
                     !additional
                 );
+                assert_eq!(
+                    system.contains("Omit workdir for that directory"),
+                    !additional
+                );
+                assert!(system.contains("Default to foreground with cmd alone"));
+                assert!(system.contains("independent slow checks safe to overlap"));
+                assert!(system.contains("batch write_stdin exit polls for all live checks"));
+                assert!(system.contains("Confirm success before dependent steps"));
                 let exec = request.body["tools"]
                     .as_array()
                     .unwrap()

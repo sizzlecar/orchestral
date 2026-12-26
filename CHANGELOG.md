@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Ask the model to overlap independent slow checks when safe, collect each
+  exit and keep dependent commands sequential. The default instructions have
+  changed. Resume interrupted runs with their original configuration.
+- Guard against repeating interrupted commands when a retry explicitly names
+  the default directory with `.`.
+
 - Check complete test reports up to 1 MiB across both streams and all polls,
   matching the default CLI output budget. This also changes command previews.
   Resume interrupted runs with their original binary before upgrading.
