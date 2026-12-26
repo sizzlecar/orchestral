@@ -136,7 +136,12 @@ API choice and schema encoding are bound into recovery identity. Retain the orig
 configuration when recovering an unfinished Run created with an earlier protocol.
 
 OpenAI-compatible tool results default to `text`: typed metadata followed by fenced multiline
-text in one string, preserving source indentation, tabs, and line endings. A model profile can
+text in one string. Complete lines in a `file_read` page can carry absolute line numbers
+before `|` so the model can cite source locations. Labels appear only in the model input.
+Indentation, tabs and line endings after the separator are unchanged. Clipped lines,
+inconsistent ranges and pages where labels would be too large retain plain text.
+The default text encoding changed in 0.6.0. Finish interrupted Runs with the original
+binary before upgrading. A model profile can
 explicitly select `config.tool_result_format: json`, `yaml`, or `text_parts`. The last option
 requires support for text-part arrays in the server's chat template. These encodings do not
 change canonical conversation history. Changing the encoding changes recovery identity for
