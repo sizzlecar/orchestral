@@ -1,0 +1,508 @@
+{
+  "scope": "Historical mechanical passes only. Last delivered request per turn includes provider and transport. Residual includes tools, overlap and startup. No causal estimate or current-build credit.",
+  "order": "Orch then peer, deltas Orch minus peer. Timings in ms. 95% task cluster percentile intervals for means, unstratified.",
+  "panel": "43cce3f28be9075eacb140880ee324094eb8ac9ac5850835d15cd7e3af9f28e3",
+  "registration": "63583af5b1848a8dee9a4e331e618d85bd11db57b20459ab3555c382f5755378",
+  "driver": "96134084102d21552f0373dca7165270e764898f0faf8352138b90a6c2604c37",
+  "seed": 20261226,
+  "draws": 10000,
+  "model": "gpt-6-luna",
+  "comparisons": {
+    "pi": {
+      "paired": 99,
+      "tasks": 20,
+      "metrics": {
+        "poll_only": {
+          "p50": [
+            1,
+            0
+          ],
+          "sum": [
+            119,
+            0
+          ],
+          "orch_higher": 99,
+          "paired_mean_delta": 1.202020202020202
+        },
+        "poll_ms": {
+          "p50": [
+            2132,
+            0
+          ],
+          "sum": [
+            254661,
+            0
+          ],
+          "orch_higher": 99,
+          "paired_mean_delta": 2572.3333333333335,
+          "mean_delta_cluster_interval": [
+            2362.040404040404,
+            2792.6428571428573
+          ]
+        },
+        "edit_batches": {
+          "p50": [
+            1,
+            1
+          ],
+          "sum": [
+            127,
+            114
+          ],
+          "orch_higher": 13,
+          "paired_mean_delta": 0.13131313131313133
+        },
+        "pre_edit": {
+          "p50": [
+            2,
+            2
+          ],
+          "sum": [
+            214,
+            240
+          ],
+          "orch_higher": 22,
+          "paired_mean_delta": -0.26262626262626265
+        },
+        "after_edit": {
+          "p50": [
+            2,
+            2
+          ],
+          "sum": [
+            272,
+            217
+          ],
+          "orch_higher": 41,
+          "paired_mean_delta": 0.5555555555555556
+        },
+        "wall_ms": {
+          "p50": [
+            48246,
+            43707
+          ],
+          "sum": [
+            5103883,
+            4372844
+          ],
+          "orch_higher": 74,
+          "paired_mean_delta": 7384.232323232323,
+          "mean_delta_cluster_interval": [
+            4493.43,
+            10185.387755102041
+          ]
+        },
+        "final_ms": {
+          "p50": [
+            3051,
+            2575
+          ],
+          "sum": [
+            383039,
+            341904
+          ],
+          "orch_higher": 62,
+          "paired_mean_delta": 415.5050505050505,
+          "mean_delta_cluster_interval": [
+            103.47,
+            718.3673469387755
+          ]
+        },
+        "other_requests_ms": {
+          "p50": [
+            18731,
+            13815
+          ],
+          "sum": [
+            2184550,
+            1596981
+          ],
+          "orch_higher": 77,
+          "paired_mean_delta": 5935.040404040404,
+          "mean_delta_cluster_interval": [
+            3805.21,
+            8205.9898989899
+          ]
+        },
+        "residual_ms": {
+          "p50": [
+            29787,
+            27019
+          ],
+          "sum": [
+            2536294,
+            2433959
+          ],
+          "orch_higher": 42,
+          "paired_mean_delta": 1033.6868686868686,
+          "mean_delta_cluster_interval": [
+            -923.1836734693877,
+            3351.08
+          ]
+        },
+        "final_output": {
+          "p50": [
+            192,
+            121
+          ],
+          "sum": [
+            28154,
+            22876
+          ],
+          "orch_higher": 61,
+          "paired_mean_delta": 53.313131313131315
+        },
+        "final_reasoning": {
+          "p50": [
+            78,
+            0
+          ],
+          "sum": [
+            13344,
+            9466
+          ],
+          "orch_higher": 46,
+          "paired_mean_delta": 39.17171717171717
+        },
+        "requests": {
+          "p50": [
+            8,
+            6
+          ],
+          "sum": [
+            841,
+            680
+          ],
+          "orch_higher": 64,
+          "paired_mean_delta": 1.6262626262626263
+        },
+        "turns": {
+          "p50": [
+            1,
+            1
+          ],
+          "sum": [
+            109,
+            109
+          ],
+          "orch_higher": 0,
+          "paired_mean_delta": 0.0
+        },
+        "count_component_ms": {
+          "paired_mean_delta": 4781.6349690243405,
+          "mean_delta_cluster_interval": [
+            2996.0688048487796,
+            6658.332021316102
+          ]
+        },
+        "duration_component_ms": {
+          "paired_mean_delta": 1153.4054350160636,
+          "mean_delta_cluster_interval": [
+            120.8843665733819,
+            2089.9989075099743
+          ]
+        }
+      },
+      "lead_reversed": 2
+    },
+    "opencode": {
+      "paired": 97,
+      "tasks": 20,
+      "metrics": {
+        "poll_only": {
+          "p50": [
+            1,
+            0
+          ],
+          "sum": [
+            116,
+            0
+          ],
+          "orch_higher": 97,
+          "paired_mean_delta": 1.1958762886597938
+        },
+        "poll_ms": {
+          "p50": [
+            2132,
+            0
+          ],
+          "sum": [
+            249155,
+            0
+          ],
+          "orch_higher": 97,
+          "paired_mean_delta": 2568.6082474226805,
+          "mean_delta_cluster_interval": [
+            2357.387755102041,
+            2794.2087912087914
+          ]
+        },
+        "edit_batches": {
+          "p50": [
+            1,
+            1
+          ],
+          "sum": [
+            125,
+            108
+          ],
+          "orch_higher": 17,
+          "paired_mean_delta": 0.17525773195876287
+        },
+        "pre_edit": {
+          "p50": [
+            2,
+            4
+          ],
+          "sum": [
+            211,
+            367
+          ],
+          "orch_higher": 5,
+          "paired_mean_delta": -1.6082474226804124
+        },
+        "after_edit": {
+          "p50": [
+            2,
+            5
+          ],
+          "sum": [
+            268,
+            441
+          ],
+          "orch_higher": 13,
+          "paired_mean_delta": -1.7835051546391754
+        },
+        "wall_ms": {
+          "p50": [
+            48246,
+            57820
+          ],
+          "sum": [
+            5011771,
+            5555576
+          ],
+          "orch_higher": 29,
+          "paired_mean_delta": -5606.237113402062,
+          "mean_delta_cluster_interval": [
+            -8409.144329896908,
+            -3048.3854166666665
+          ]
+        },
+        "final_ms": {
+          "p50": [
+            3052,
+            2439
+          ],
+          "sum": [
+            378696,
+            311003
+          ],
+          "orch_higher": 76,
+          "paired_mean_delta": 697.8659793814433,
+          "mean_delta_cluster_interval": [
+            453.6363636363636,
+            954.319587628866
+          ]
+        },
+        "other_requests_ms": {
+          "p50": [
+            18731,
+            25968
+          ],
+          "sum": [
+            2149583,
+            2697101
+          ],
+          "orch_higher": 20,
+          "paired_mean_delta": -5644.515463917526,
+          "mean_delta_cluster_interval": [
+            -7679.030927835051,
+            -3348.0833333333335
+          ]
+        },
+        "residual_ms": {
+          "p50": [
+            29795,
+            28463
+          ],
+          "sum": [
+            2483492,
+            2547472
+          ],
+          "orch_higher": 35,
+          "paired_mean_delta": -659.5876288659794,
+          "mean_delta_cluster_interval": [
+            -2632.814432989691,
+            1288.76
+          ]
+        },
+        "final_output": {
+          "p50": [
+            193,
+            117
+          ],
+          "sum": [
+            27975,
+            20127
+          ],
+          "orch_higher": 79,
+          "paired_mean_delta": 80.90721649484536
+        },
+        "final_reasoning": {
+          "p50": [
+            79,
+            0
+          ],
+          "sum": [
+            13344,
+            6565
+          ],
+          "orch_higher": 53,
+          "paired_mean_delta": 69.88659793814433
+        },
+        "requests": {
+          "p50": [
+            8,
+            11
+          ],
+          "sum": [
+            827,
+            1023
+          ],
+          "orch_higher": 16,
+          "paired_mean_delta": -2.020618556701031
+        },
+        "turns": {
+          "p50": [
+            1,
+            1
+          ],
+          "sum": [
+            107,
+            107
+          ],
+          "orch_higher": 0,
+          "paired_mean_delta": 0.0
+        },
+        "count_component_ms": {
+          "paired_mean_delta": -5468.222607805408,
+          "mean_delta_cluster_interval": [
+            -7516.408931953462,
+            -3075.140018496884
+          ]
+        },
+        "duration_component_ms": {
+          "paired_mean_delta": -176.29285611211753,
+          "mean_delta_cluster_interval": [
+            -991.9514125588541,
+            669.5413408521304
+          ]
+        }
+      },
+      "lead_reversed": 2
+    }
+  },
+  "attempts": [
+    {"task": "retry-backoff-cap", "rep": 1, "orch": {"poll_only": 1, "poll_ms": 2096, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 47699, "final_ms": 4537, "other_requests_ms": 13362, "residual_ms": 29800, "final_output": 183, "final_reasoning": 66, "requests": 6, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 54629, "final_ms": 2272, "other_requests_ms": 12956, "residual_ms": 39401, "final_output": 81, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 40342, "final_ms": 2804, "other_requests_ms": 21631, "residual_ms": 15907, "final_output": 97, "final_reasoning": 0, "requests": 10, "turns": 1}},
+    {"task": "retry-backoff-cap", "rep": 2, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 44618, "final_ms": 1893, "other_requests_ms": 9593, "residual_ms": 33132, "final_output": 87, "final_reasoning": 0, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 3, "wall_ms": 40155, "final_ms": 1906, "other_requests_ms": 22304, "residual_ms": 15945, "final_output": 92, "final_reasoning": 0, "requests": 9, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1695, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 49063, "final_ms": 3106, "other_requests_ms": 9833, "residual_ms": 36124, "final_output": 213, "final_reasoning": 115, "requests": 5, "turns": 1}},
+    {"task": "retry-backoff-cap", "rep": 3, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 65739, "final_ms": 3266, "other_requests_ms": 25576, "residual_ms": 36897, "final_output": 96, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 2, "poll_ms": 4670, "edit_batches": 1, "pre_edit": 3, "after_edit": 3, "wall_ms": 64512, "final_ms": 2495, "other_requests_ms": 28633, "residual_ms": 33384, "final_output": 99, "final_reasoning": 0, "requests": 10, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 48099, "final_ms": 2270, "other_requests_ms": 13815, "residual_ms": 32014, "final_output": 103, "final_reasoning": 0, "requests": 6, "turns": 1}},
+    {"task": "retry-backoff-cap", "rep": 4, "orch": {"poll_only": 1, "poll_ms": 1839, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 49838, "final_ms": 2096, "other_requests_ms": 14340, "residual_ms": 33402, "final_output": 103, "final_reasoning": 0, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 40499, "final_ms": 2490, "other_requests_ms": 6920, "residual_ms": 31089, "final_output": 206, "final_reasoning": 111, "requests": 4, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 6, "wall_ms": 64206, "final_ms": 3100, "other_requests_ms": 23623, "residual_ms": 37483, "final_output": 96, "final_reasoning": 0, "requests": 11, "turns": 1}},
+    {"task": "retry-backoff-cap", "rep": 5, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 1, "wall_ms": 20229, "final_ms": 2627, "other_requests_ms": 8831, "residual_ms": 8771, "final_output": 176, "final_reasoning": 89, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 5, "wall_ms": 63907, "final_ms": 2288, "other_requests_ms": 24707, "residual_ms": 36912, "final_output": 107, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2028, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 42344, "final_ms": 2698, "other_requests_ms": 10363, "residual_ms": 29283, "final_output": 203, "final_reasoning": 85, "requests": 5, "turns": 1}},
+    {"task": "retry-error-classification", "rep": 1, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 44493, "final_ms": 2278, "other_requests_ms": 9795, "residual_ms": 32420, "final_output": 99, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 6, "after_edit": 3, "wall_ms": 34742, "final_ms": 2043, "other_requests_ms": 22025, "residual_ms": 10674, "final_output": 98, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1765, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 67511, "final_ms": 5676, "other_requests_ms": 18246, "residual_ms": 43589, "final_output": 136, "final_reasoning": 0, "requests": 8, "turns": 1}},
+    {"task": "retry-error-classification", "rep": 2, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 5, "after_edit": 3, "wall_ms": 38759, "final_ms": 2194, "other_requests_ms": 25968, "residual_ms": 10597, "final_output": 96, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 2, "poll_ms": 3552, "edit_batches": 1, "pre_edit": 2, "after_edit": 3, "wall_ms": 39272, "final_ms": 2230, "other_requests_ms": 17685, "residual_ms": 19357, "final_output": 121, "final_reasoning": 0, "requests": 9, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 2, "wall_ms": 24832, "final_ms": 2070, "other_requests_ms": 13743, "residual_ms": 9019, "final_output": 102, "final_reasoning": 0, "requests": 8, "turns": 1}},
+    {"task": "retry-error-classification", "rep": 3, "orch": {"poll_only": 2, "poll_ms": 3987, "edit_batches": 1, "pre_edit": 3, "after_edit": 1, "wall_ms": 27108, "final_ms": 2276, "other_requests_ms": 15476, "residual_ms": 9356, "final_output": 139, "final_reasoning": 0, "requests": 8, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 18651, "final_ms": 1852, "other_requests_ms": 7890, "residual_ms": 8909, "final_output": 85, "final_reasoning": 0, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 5, "after_edit": 4, "wall_ms": 34217, "final_ms": 2121, "other_requests_ms": 21591, "residual_ms": 10505, "final_output": 114, "final_reasoning": 0, "requests": 11, "turns": 1}},
+    {"task": "retry-error-classification", "rep": 4, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 2, "wall_ms": 27616, "final_ms": 2266, "other_requests_ms": 15324, "residual_ms": 10026, "final_output": 109, "final_reasoning": 0, "requests": 8, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 5, "after_edit": 5, "wall_ms": 37441, "final_ms": 2267, "other_requests_ms": 24528, "residual_ms": 10646, "final_output": 91, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1992, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 24968, "final_ms": 2022, "other_requests_ms": 14542, "residual_ms": 8404, "final_output": 107, "final_reasoning": 0, "requests": 8, "turns": 1}},
+    {"task": "retry-error-classification", "rep": 5, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 5, "wall_ms": 61921, "final_ms": 2250, "other_requests_ms": 21377, "residual_ms": 38294, "final_output": 124, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1942, "edit_batches": 1, "pre_edit": 3, "after_edit": 1, "wall_ms": 46593, "final_ms": 2975, "other_requests_ms": 12398, "residual_ms": 31220, "final_output": 193, "final_reasoning": 71, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 24488, "final_ms": 1981, "other_requests_ms": 12125, "residual_ms": 10382, "final_output": 105, "final_reasoning": 0, "requests": 7, "turns": 1}},
+    {"task": "retry-invalid-configuration", "rep": 1, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 34148, "final_ms": 2269, "other_requests_ms": 21357, "residual_ms": 10522, "final_output": 96, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1720, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 45122, "final_ms": 3352, "other_requests_ms": 10209, "residual_ms": 31561, "final_output": 268, "final_reasoning": 160, "requests": 5, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 20977, "final_ms": 1858, "other_requests_ms": 10204, "residual_ms": 8915, "final_output": 83, "final_reasoning": 0, "requests": 6, "turns": 1}},
+    {"task": "retry-invalid-configuration", "rep": 2, "orch": {"poll_only": 1, "poll_ms": 1603, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 42684, "final_ms": 3079, "other_requests_ms": 8342, "residual_ms": 31263, "final_output": 210, "final_reasoning": 104, "requests": 5, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 42874, "final_ms": 1986, "other_requests_ms": 10119, "residual_ms": 30769, "final_output": 80, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 6, "wall_ms": 39429, "final_ms": 3218, "other_requests_ms": 25157, "residual_ms": 11054, "final_output": 109, "final_reasoning": 0, "requests": 11, "turns": 1}},
+    {"task": "retry-invalid-configuration", "rep": 3, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 17031, "final_ms": 1914, "other_requests_ms": 7747, "residual_ms": 7370, "final_output": 87, "final_reasoning": 0, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 6, "wall_ms": 62401, "final_ms": 1963, "other_requests_ms": 23528, "residual_ms": 36910, "final_output": 100, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1794, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 41050, "final_ms": 2687, "other_requests_ms": 8737, "residual_ms": 29626, "final_output": 155, "final_reasoning": 55, "requests": 5, "turns": 1}},
+    {"task": "retry-invalid-configuration", "rep": 4, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 22937, "final_ms": 2552, "other_requests_ms": 9690, "residual_ms": 10695, "final_output": 194, "final_reasoning": 98, "requests": 5, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1751, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 40093, "final_ms": 2432, "other_requests_ms": 7874, "residual_ms": 29787, "final_output": 90, "final_reasoning": 0, "requests": 5, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 20250, "final_ms": 2049, "other_requests_ms": 8532, "residual_ms": 9669, "final_output": 105, "final_reasoning": 23, "requests": 6, "turns": 1}},
+    {"task": "retry-invalid-configuration", "rep": 5, "orch": {"poll_only": 1, "poll_ms": 1737, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 43157, "final_ms": 2727, "other_requests_ms": 9123, "residual_ms": 31307, "final_output": 150, "final_reasoning": 37, "requests": 5, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 18357, "final_ms": 1895, "other_requests_ms": 7610, "residual_ms": 8852, "final_output": 81, "final_reasoning": 0, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 6, "wall_ms": 66777, "final_ms": 2714, "other_requests_ms": 26807, "residual_ms": 37256, "final_output": 82, "final_reasoning": 0, "requests": 11, "turns": 1}},
+    {"task": "instructions-path-validation", "rep": 1, "orch": {"poll_only": 1, "poll_ms": 1911, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 51497, "final_ms": 2801, "other_requests_ms": 17987, "residual_ms": 30709, "final_output": 218, "final_reasoning": 103, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 1, "wall_ms": 49884, "final_ms": 5316, "other_requests_ms": 12887, "residual_ms": 31681, "final_output": 314, "final_reasoning": 204, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 3, "after_edit": 6, "wall_ms": 72405, "final_ms": 2591, "other_requests_ms": 31054, "residual_ms": 38760, "final_output": 134, "final_reasoning": 0, "requests": 12, "turns": 1}},
+    {"task": "instructions-path-validation", "rep": 2, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 49570, "final_ms": 2463, "other_requests_ms": 15177, "residual_ms": 31930, "final_output": 104, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 4, "after_edit": 5, "wall_ms": 70495, "final_ms": 2664, "other_requests_ms": 33167, "residual_ms": 34664, "final_output": 132, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 2, "poll_ms": 5597, "edit_batches": 1, "pre_edit": 2, "after_edit": 3, "wall_ms": 61293, "final_ms": 2578, "other_requests_ms": 26112, "residual_ms": 32603, "final_output": 142, "final_reasoning": 0, "requests": 9, "turns": 1}},
+    {"task": "instructions-path-validation", "rep": 3, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 3, "after_edit": 5, "wall_ms": 92366, "final_ms": 2325, "other_requests_ms": 29765, "residual_ms": 60276, "final_output": 118, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": null, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 1, "wall_ms": 47541, "final_ms": 5020, "other_requests_ms": 11677, "residual_ms": 30844, "final_output": 412, "final_reasoning": 300, "requests": 5, "turns": 1}},
+    {"task": "instructions-path-validation", "rep": 4, "orch": {"poll_only": 1, "poll_ms": 1752, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 47387, "final_ms": 4906, "other_requests_ms": 13171, "residual_ms": 29310, "final_output": 403, "final_reasoning": 293, "requests": 5, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 3, "after_edit": 2, "wall_ms": 51561, "final_ms": 2793, "other_requests_ms": 17077, "residual_ms": 31691, "final_output": 215, "final_reasoning": 88, "requests": 8, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 3, "after_edit": 4, "wall_ms": 93161, "final_ms": 2562, "other_requests_ms": 30560, "residual_ms": 60039, "final_output": 120, "final_reasoning": 0, "requests": 10, "turns": 1}},
+    {"task": "instructions-path-validation", "rep": 5, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 47815, "final_ms": 2065, "other_requests_ms": 14518, "residual_ms": 31232, "final_output": 93, "final_reasoning": 0, "requests": 7, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 4, "wall_ms": 65061, "final_ms": 2512, "other_requests_ms": 28298, "residual_ms": 34251, "final_output": 121, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1893, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 52616, "final_ms": 3048, "other_requests_ms": 19314, "residual_ms": 30254, "final_output": 192, "final_reasoning": 78, "requests": 7, "turns": 1}},
+    {"task": "instructions-worktree-boundary", "rep": 1, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 30714, "final_ms": 3061, "other_requests_ms": 17415, "residual_ms": 10238, "final_output": 237, "final_reasoning": 119, "requests": 7, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 2, "wall_ms": 37122, "final_ms": 2181, "other_requests_ms": 23487, "residual_ms": 11454, "final_output": 122, "final_reasoning": 0, "requests": 8, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2531, "edit_batches": 2, "pre_edit": 3, "after_edit": 2, "wall_ms": 34954, "final_ms": 2930, "other_requests_ms": 23195, "residual_ms": 8829, "final_output": 146, "final_reasoning": 0, "requests": 9, "turns": 1}},
+    {"task": "instructions-worktree-boundary", "rep": 2, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 2, "wall_ms": 35253, "final_ms": 2222, "other_requests_ms": 22072, "residual_ms": 10959, "final_output": 104, "final_reasoning": 0, "requests": 8, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2146, "edit_batches": 1, "pre_edit": 2, "after_edit": 1, "wall_ms": 32286, "final_ms": 3403, "other_requests_ms": 20930, "residual_ms": 7953, "final_output": 264, "final_reasoning": 116, "requests": 6, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 2, "after_edit": 5, "wall_ms": 39145, "final_ms": 2373, "other_requests_ms": 25906, "residual_ms": 10866, "final_output": 133, "final_reasoning": 0, "requests": 10, "turns": 1}},
+    {"task": "instructions-worktree-boundary", "rep": 3, "orch": {"poll_only": 1, "poll_ms": 2100, "edit_batches": 2, "pre_edit": 3, "after_edit": 2, "wall_ms": 38158, "final_ms": 3370, "other_requests_ms": 26008, "residual_ms": 8780, "final_output": 278, "final_reasoning": 129, "requests": 9, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 4, "after_edit": 4, "wall_ms": 48960, "final_ms": 2241, "other_requests_ms": 35341, "residual_ms": 11378, "final_output": 121, "final_reasoning": 0, "requests": 11, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 2, "wall_ms": 41262, "final_ms": 2471, "other_requests_ms": 26924, "residual_ms": 11867, "final_output": 113, "final_reasoning": 0, "requests": 8, "turns": 1}},
+    {"task": "instructions-worktree-boundary", "rep": 4, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 2, "wall_ms": 34046, "final_ms": 2196, "other_requests_ms": 19753, "residual_ms": 12097, "final_output": 112, "final_reasoning": 0, "requests": 8, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 4, "wall_ms": 35901, "final_ms": 1937, "other_requests_ms": 22752, "residual_ms": 11212, "final_output": 122, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 3399, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 30540, "final_ms": 2210, "other_requests_ms": 21054, "residual_ms": 7276, "final_output": 124, "final_reasoning": 0, "requests": 8, "turns": 1}},
+    {"task": "instructions-worktree-boundary", "rep": 5, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 4, "wall_ms": 55078, "final_ms": 2684, "other_requests_ms": 40457, "residual_ms": 11937, "final_output": 131, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2163, "edit_batches": 1, "pre_edit": 3, "after_edit": 1, "wall_ms": 27627, "final_ms": 3052, "other_requests_ms": 16721, "residual_ms": 7854, "final_output": 226, "final_reasoning": 97, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 1, "wall_ms": 32341, "final_ms": 2704, "other_requests_ms": 20737, "residual_ms": 8900, "final_output": 180, "final_reasoning": 63, "requests": 6, "turns": 1}},
+    {"task": "instructions-non-git-scope", "rep": 1, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 6, "wall_ms": 39415, "final_ms": 2069, "other_requests_ms": 26319, "residual_ms": 11027, "final_output": 105, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1654, "edit_batches": 2, "pre_edit": 1, "after_edit": 3, "wall_ms": 26428, "final_ms": 2177, "other_requests_ms": 15679, "residual_ms": 8572, "final_output": 112, "final_reasoning": 0, "requests": 8, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 21213, "final_ms": 2887, "other_requests_ms": 7906, "residual_ms": 10420, "final_output": 108, "final_reasoning": 0, "requests": 5, "turns": 1}},
+    {"task": "instructions-non-git-scope", "rep": 2, "orch": {"poll_only": 1, "poll_ms": 2738, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 25404, "final_ms": 1998, "other_requests_ms": 15890, "residual_ms": 7516, "final_output": 90, "final_reasoning": 0, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 23440, "final_ms": 1953, "other_requests_ms": 12635, "residual_ms": 8852, "final_output": 96, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 3, "wall_ms": 32350, "final_ms": 2030, "other_requests_ms": 19602, "residual_ms": 10718, "final_output": 95, "final_reasoning": 0, "requests": 9, "turns": 1}},
+    {"task": "instructions-non-git-scope", "rep": 3, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 3, "wall_ms": 23331, "final_ms": 1958, "other_requests_ms": 11642, "residual_ms": 9731, "final_output": 95, "final_reasoning": 0, "requests": 7, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 4, "wall_ms": 33556, "final_ms": 2040, "other_requests_ms": 20403, "residual_ms": 11113, "final_output": 97, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2088, "edit_batches": 1, "pre_edit": 3, "after_edit": 1, "wall_ms": 26614, "final_ms": 3818, "other_requests_ms": 14496, "residual_ms": 8300, "final_output": 177, "final_reasoning": 63, "requests": 7, "turns": 1}},
+    {"task": "instructions-non-git-scope", "rep": 4, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 3, "wall_ms": 31776, "final_ms": 1964, "other_requests_ms": 19165, "residual_ms": 10647, "final_output": 87, "final_reasoning": 0, "requests": 9, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 3290, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 22428, "final_ms": 2815, "other_requests_ms": 12960, "residual_ms": 6653, "final_output": 180, "final_reasoning": 71, "requests": 5, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 23902, "final_ms": 2392, "other_requests_ms": 12208, "residual_ms": 9302, "final_output": 125, "final_reasoning": 0, "requests": 6, "turns": 1}},
+    {"task": "instructions-non-git-scope", "rep": 5, "orch": {"poll_only": 1, "poll_ms": 2604, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 33146, "final_ms": 3381, "other_requests_ms": 21770, "residual_ms": 7995, "final_output": 228, "final_reasoning": 113, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 2, "wall_ms": 25808, "final_ms": 1970, "other_requests_ms": 14869, "residual_ms": 8969, "final_output": 86, "final_reasoning": 0, "requests": 8, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 3, "wall_ms": 34373, "final_ms": 2303, "other_requests_ms": 19021, "residual_ms": 13049, "final_output": 107, "final_reasoning": 0, "requests": 9, "turns": 1}},
+    {"task": "instructions-empty-override", "rep": 1, "orch": {"poll_only": 1, "poll_ms": 1904, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 26572, "final_ms": 2647, "other_requests_ms": 15486, "residual_ms": 8439, "final_output": 190, "final_reasoning": 69, "requests": 6, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 21551, "final_ms": 1964, "other_requests_ms": 10619, "residual_ms": 8968, "final_output": 95, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 4, "wall_ms": 33736, "final_ms": 2193, "other_requests_ms": 20991, "residual_ms": 10552, "final_output": 96, "final_reasoning": 0, "requests": 10, "turns": 1}},
+    {"task": "instructions-empty-override", "rep": 2, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 3, "wall_ms": 26150, "final_ms": 2308, "other_requests_ms": 13727, "residual_ms": 10115, "final_output": 115, "final_reasoning": 0, "requests": 7, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 5, "after_edit": 3, "wall_ms": 32099, "final_ms": 2020, "other_requests_ms": 18987, "residual_ms": 11092, "final_output": 98, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2190, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 27886, "final_ms": 2448, "other_requests_ms": 17477, "residual_ms": 7961, "final_output": 161, "final_reasoning": 67, "requests": 8, "turns": 1}},
+    {"task": "instructions-empty-override", "rep": 3, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 5, "after_edit": 4, "wall_ms": 35218, "final_ms": 1990, "other_requests_ms": 21972, "residual_ms": 11256, "final_output": 87, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1790, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 19670, "final_ms": 3060, "other_requests_ms": 8993, "residual_ms": 7617, "final_output": 244, "final_reasoning": 117, "requests": 5, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 24505, "final_ms": 2271, "other_requests_ms": 12768, "residual_ms": 9466, "final_output": 87, "final_reasoning": 0, "requests": 7, "turns": 1}},
+    {"task": "instructions-empty-override", "rep": 4, "orch": {"poll_only": 1, "poll_ms": 2023, "edit_batches": 1, "pre_edit": 4, "after_edit": 1, "wall_ms": 28475, "final_ms": 2767, "other_requests_ms": 17564, "residual_ms": 8144, "final_output": 155, "final_reasoning": 54, "requests": 8, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 23237, "final_ms": 2108, "other_requests_ms": 10183, "residual_ms": 10946, "final_output": 98, "final_reasoning": 0, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 3, "wall_ms": 35133, "final_ms": 2667, "other_requests_ms": 21768, "residual_ms": 10698, "final_output": 100, "final_reasoning": 0, "requests": 9, "turns": 1}},
+    {"task": "instructions-empty-override", "rep": 5, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 2, "wall_ms": 26828, "final_ms": 2040, "other_requests_ms": 13655, "residual_ms": 11133, "final_output": 81, "final_reasoning": 0, "requests": 8, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 3, "wall_ms": 33131, "final_ms": 2271, "other_requests_ms": 20044, "residual_ms": 10816, "final_output": 88, "final_reasoning": 0, "requests": 9, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2235, "edit_batches": 2, "pre_edit": 4, "after_edit": 2, "wall_ms": 43664, "final_ms": 6943, "other_requests_ms": 28029, "residual_ms": 8692, "final_output": 757, "final_reasoning": 612, "requests": 10, "turns": 1}},
+    {"task": "instructions-overlap-dedup", "rep": 1, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 1, "wall_ms": 23763, "final_ms": 4251, "other_requests_ms": 10349, "residual_ms": 9163, "final_output": 357, "final_reasoning": 223, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 3, "pre_edit": 4, "after_edit": 4, "wall_ms": 50331, "final_ms": 2488, "other_requests_ms": 36525, "residual_ms": 11318, "final_output": 138, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1917, "edit_batches": 2, "pre_edit": 1, "after_edit": 3, "wall_ms": 30116, "final_ms": 2270, "other_requests_ms": 19373, "residual_ms": 8473, "final_output": 131, "final_reasoning": 0, "requests": 8, "turns": 1}},
+    {"task": "instructions-overlap-dedup", "rep": 2, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 4, "wall_ms": 39814, "final_ms": 2552, "other_requests_ms": 26051, "residual_ms": 11211, "final_output": 144, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2579, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 25347, "final_ms": 4659, "other_requests_ms": 12572, "residual_ms": 8116, "final_output": 457, "final_reasoning": 315, "requests": 5, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 34398, "final_ms": 2948, "other_requests_ms": 21421, "residual_ms": 10029, "final_output": 242, "final_reasoning": 115, "requests": 7, "turns": 1}},
+    {"task": "instructions-overlap-dedup", "rep": 3, "orch": {"poll_only": 1, "poll_ms": 1955, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 28037, "final_ms": 3857, "other_requests_ms": 16361, "residual_ms": 7819, "final_output": 327, "final_reasoning": 207, "requests": 6, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 26869, "final_ms": 2195, "other_requests_ms": 14553, "residual_ms": 10121, "final_output": 117, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 3, "wall_ms": 39647, "final_ms": 2064, "other_requests_ms": 26062, "residual_ms": 11521, "final_output": 119, "final_reasoning": 0, "requests": 9, "turns": 1}},
+    {"task": "instructions-overlap-dedup", "rep": 4, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 26057, "final_ms": 2210, "other_requests_ms": 13520, "residual_ms": 10327, "final_output": 131, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 4, "after_edit": 4, "wall_ms": 49419, "final_ms": 2601, "other_requests_ms": 35746, "residual_ms": 11072, "final_output": 149, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 3465, "edit_batches": 1, "pre_edit": 3, "after_edit": 1, "wall_ms": 29649, "final_ms": 4209, "other_requests_ms": 18464, "residual_ms": 6976, "final_output": 409, "final_reasoning": 271, "requests": 7, "turns": 1}},
+    {"task": "instructions-overlap-dedup", "rep": 5, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 5, "wall_ms": 38453, "final_ms": 2407, "other_requests_ms": 25034, "residual_ms": 11012, "final_output": 132, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 3015, "edit_batches": 3, "pre_edit": 1, "after_edit": 2, "wall_ms": 33961, "final_ms": 5968, "other_requests_ms": 20768, "residual_ms": 7225, "final_output": 412, "final_reasoning": 272, "requests": 8, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 25629, "final_ms": 2222, "other_requests_ms": 14389, "residual_ms": 9018, "final_output": 106, "final_reasoning": 0, "requests": 7, "turns": 1}},
+    {"task": "editor-grapheme-backspace", "rep": 1, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 6, "wall_ms": 61334, "final_ms": 2396, "other_requests_ms": 28367, "residual_ms": 30571, "final_output": 114, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2770, "edit_batches": 1, "pre_edit": 2, "after_edit": 1, "wall_ms": 46081, "final_ms": 3169, "other_requests_ms": 17062, "residual_ms": 25850, "final_output": 262, "final_reasoning": 123, "requests": 6, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 1, "wall_ms": 42980, "final_ms": 3798, "other_requests_ms": 12216, "residual_ms": 26966, "final_output": 302, "final_reasoning": 202, "requests": 5, "turns": 1}},
+    {"task": "editor-grapheme-backspace", "rep": 2, "orch": {"poll_only": 1, "poll_ms": 3315, "edit_batches": 1, "pre_edit": 1, "after_edit": 4, "wall_ms": 62051, "final_ms": 2979, "other_requests_ms": 26976, "residual_ms": 32096, "final_output": 185, "final_reasoning": 0, "requests": 8, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 41084, "final_ms": 3413, "other_requests_ms": 10419, "residual_ms": 27252, "final_output": 113, "final_reasoning": 0, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 3, "wall_ms": 67922, "final_ms": 2439, "other_requests_ms": 34703, "residual_ms": 30780, "final_output": 154, "final_reasoning": 0, "requests": 9, "turns": 1}},
+    {"task": "editor-grapheme-backspace", "rep": 3, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 1, "wall_ms": 40999, "final_ms": 4362, "other_requests_ms": 9305, "residual_ms": 27332, "final_output": 327, "final_reasoning": 226, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 6, "wall_ms": 59874, "final_ms": 3759, "other_requests_ms": 26523, "residual_ms": 29592, "final_output": 109, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1792, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 47017, "final_ms": 3051, "other_requests_ms": 18543, "residual_ms": 25423, "final_output": 207, "final_reasoning": 85, "requests": 7, "turns": 1}},
+    {"task": "editor-grapheme-backspace", "rep": 4, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 5, "wall_ms": 63952, "final_ms": 2460, "other_requests_ms": 32749, "residual_ms": 28743, "final_output": 139, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2123, "edit_batches": 5, "pre_edit": 1, "after_edit": 4, "wall_ms": 71213, "final_ms": 2864, "other_requests_ms": 31519, "residual_ms": 36830, "final_output": 175, "final_reasoning": 0, "requests": 12, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 43911, "final_ms": 1998, "other_requests_ms": 15457, "residual_ms": 26456, "final_output": 106, "final_reasoning": 0, "requests": 7, "turns": 1}},
+    {"task": "editor-grapheme-backspace", "rep": 5, "orch": {"poll_only": 1, "poll_ms": 1641, "edit_batches": 1, "pre_edit": 2, "after_edit": 7, "wall_ms": 65022, "final_ms": 4457, "other_requests_ms": 25265, "residual_ms": 35300, "final_output": 415, "final_reasoning": 246, "requests": 12, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 3, "wall_ms": 43396, "final_ms": 2020, "other_requests_ms": 12929, "residual_ms": 28447, "final_output": 100, "final_reasoning": 0, "requests": 7, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 7, "wall_ms": 65534, "final_ms": 2459, "other_requests_ms": 30908, "residual_ms": 32167, "final_output": 144, "final_reasoning": 0, "requests": 12, "turns": 1}},
+    {"task": "editor-grapheme-forward", "rep": 1, "orch": {"poll_only": 1, "poll_ms": 1916, "edit_batches": 1, "pre_edit": 2, "after_edit": 4, "wall_ms": 56804, "final_ms": 2567, "other_requests_ms": 21732, "residual_ms": 32505, "final_output": 165, "final_reasoning": 0, "requests": 9, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 42819, "final_ms": 3264, "other_requests_ms": 12033, "residual_ms": 27522, "final_output": 87, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 55785, "final_ms": 2541, "other_requests_ms": 24104, "residual_ms": 29140, "final_output": 112, "final_reasoning": 0, "requests": 10, "turns": 1}},
+    {"task": "editor-grapheme-forward", "rep": 2, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 44232, "final_ms": 2575, "other_requests_ms": 8745, "residual_ms": 32912, "final_output": 155, "final_reasoning": 0, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 7, "wall_ms": 55715, "final_ms": 2456, "other_requests_ms": 26407, "residual_ms": 26852, "final_output": 161, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2133, "edit_batches": 1, "pre_edit": 2, "after_edit": 4, "wall_ms": 53488, "final_ms": 3687, "other_requests_ms": 19887, "residual_ms": 29914, "final_output": 334, "final_reasoning": 198, "requests": 9, "turns": 1}},
+    {"task": "editor-grapheme-forward", "rep": 3, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 4, "wall_ms": 59331, "final_ms": 2717, "other_requests_ms": 22457, "residual_ms": 34157, "final_output": 174, "final_reasoning": 0, "requests": 9, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1740, "edit_batches": 1, "pre_edit": 1, "after_edit": 3, "wall_ms": 51738, "final_ms": 4277, "other_requests_ms": 16239, "residual_ms": 31222, "final_output": 309, "final_reasoning": 164, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 2, "after_edit": 3, "wall_ms": 49678, "final_ms": 2543, "other_requests_ms": 17604, "residual_ms": 29531, "final_output": 110, "final_reasoning": 0, "requests": 8, "turns": 1}},
+    {"task": "editor-grapheme-forward", "rep": 4, "orch": {"poll_only": 1, "poll_ms": 1866, "edit_batches": 1, "pre_edit": 2, "after_edit": 3, "wall_ms": 63023, "final_ms": 6104, "other_requests_ms": 25837, "residual_ms": 31082, "final_output": 524, "final_reasoning": 389, "requests": 8, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 40452, "final_ms": 2090, "other_requests_ms": 11585, "residual_ms": 26777, "final_output": 64, "final_reasoning": 0, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 6, "wall_ms": 56785, "final_ms": 2277, "other_requests_ms": 25850, "residual_ms": 28658, "final_output": 120, "final_reasoning": 0, "requests": 11, "turns": 1}},
+    {"task": "editor-grapheme-forward", "rep": 5, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 47813, "final_ms": 2154, "other_requests_ms": 18176, "residual_ms": 27483, "final_output": 88, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 73688, "final_ms": 2264, "other_requests_ms": 41920, "residual_ms": 29504, "final_output": 108, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2353, "edit_batches": 1, "pre_edit": 1, "after_edit": 3, "wall_ms": 48938, "final_ms": 3861, "other_requests_ms": 14980, "residual_ms": 30097, "final_output": 351, "final_reasoning": 200, "requests": 7, "turns": 1}},
+    {"task": "editor-line-local-delete", "rep": 1, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 44442, "final_ms": 3454, "other_requests_ms": 9022, "residual_ms": 31966, "final_output": 270, "final_reasoning": 109, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 46617, "final_ms": 2455, "other_requests_ms": 14506, "residual_ms": 29656, "final_output": 152, "final_reasoning": 55, "requests": 5, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1770, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 45621, "final_ms": 2152, "other_requests_ms": 17369, "residual_ms": 26100, "final_output": 116, "final_reasoning": 0, "requests": 7, "turns": 1}},
+    {"task": "editor-line-local-delete", "rep": 2, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 5, "after_edit": 3, "wall_ms": 55577, "final_ms": 1893, "other_requests_ms": 22695, "residual_ms": 30989, "final_output": 91, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1827, "edit_batches": 1, "pre_edit": 1, "after_edit": 4, "wall_ms": 51558, "final_ms": 2403, "other_requests_ms": 17205, "residual_ms": 31950, "final_output": 137, "final_reasoning": 0, "requests": 8, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 38812, "final_ms": 3138, "other_requests_ms": 7727, "residual_ms": 27947, "final_output": 210, "final_reasoning": 88, "requests": 4, "turns": 1}},
+    {"task": "editor-line-local-delete", "rep": 3, "orch": {"poll_only": 1, "poll_ms": 2230, "edit_batches": 2, "pre_edit": 2, "after_edit": 5, "wall_ms": 66152, "final_ms": 3054, "other_requests_ms": 30766, "residual_ms": 32332, "final_output": 226, "final_reasoning": 81, "requests": 11, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 1, "wall_ms": 40738, "final_ms": 2417, "other_requests_ms": 10458, "residual_ms": 27863, "final_output": 136, "final_reasoning": 38, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 54411, "final_ms": 2415, "other_requests_ms": 23253, "residual_ms": 28743, "final_output": 204, "final_reasoning": 111, "requests": 10, "turns": 1}},
+    {"task": "editor-line-local-delete", "rep": 4, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 49587, "final_ms": 3290, "other_requests_ms": 14825, "residual_ms": 31472, "final_output": 269, "final_reasoning": 120, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 3, "wall_ms": 54575, "final_ms": 2163, "other_requests_ms": 23706, "residual_ms": 28706, "final_output": 117, "final_reasoning": 0, "requests": 9, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1989, "edit_batches": 2, "pre_edit": 1, "after_edit": 4, "wall_ms": 53983, "final_ms": 3504, "other_requests_ms": 20184, "residual_ms": 30295, "final_output": 265, "final_reasoning": 104, "requests": 9, "turns": 1}},
+    {"task": "editor-line-local-delete", "rep": 5, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 56063, "final_ms": 2726, "other_requests_ms": 23024, "residual_ms": 30313, "final_output": 125, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1883, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 48014, "final_ms": 2019, "other_requests_ms": 20618, "residual_ms": 25377, "final_output": 92, "final_reasoning": 0, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 60145, "final_ms": 4497, "other_requests_ms": 24863, "residual_ms": 30785, "final_output": 251, "final_reasoning": 101, "requests": 7, "turns": 1}},
+    {"task": "editor-display-column", "rep": 1, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 56021, "final_ms": 2412, "other_requests_ms": 25948, "residual_ms": 27661, "final_output": 131, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1719, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 45385, "final_ms": 2913, "other_requests_ms": 15115, "residual_ms": 27357, "final_output": 214, "final_reasoning": 111, "requests": 6, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 3, "wall_ms": 47104, "final_ms": 2791, "other_requests_ms": 17716, "residual_ms": 26597, "final_output": 87, "final_reasoning": 0, "requests": 7, "turns": 1}},
+    {"task": "editor-display-column", "rep": 2, "orch": {"poll_only": 2, "poll_ms": 4454, "edit_batches": 1, "pre_edit": 2, "after_edit": 3, "wall_ms": 64611, "final_ms": 3791, "other_requests_ms": 24910, "residual_ms": 35910, "final_output": 341, "final_reasoning": 180, "requests": 9, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 43707, "final_ms": 2784, "other_requests_ms": 14009, "residual_ms": 26914, "final_output": 110, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 6, "wall_ms": 62749, "final_ms": 2110, "other_requests_ms": 33209, "residual_ms": 27430, "final_output": 112, "final_reasoning": 0, "requests": 11, "turns": 1}},
+    {"task": "editor-display-column", "rep": 3, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 4, "wall_ms": 52753, "final_ms": 4901, "other_requests_ms": 16426, "residual_ms": 31426, "final_output": 287, "final_reasoning": 123, "requests": 7, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 7, "wall_ms": 59643, "final_ms": 2147, "other_requests_ms": 29326, "residual_ms": 28170, "final_output": 99, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2187, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 40550, "final_ms": 2813, "other_requests_ms": 14388, "residual_ms": 23349, "final_output": 96, "final_reasoning": 0, "requests": 6, "turns": 1}},
+    {"task": "editor-display-column", "rep": 4, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 6, "wall_ms": 62163, "final_ms": 2469, "other_requests_ms": 27447, "residual_ms": 32247, "final_output": 140, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1915, "edit_batches": 1, "pre_edit": 2, "after_edit": 3, "wall_ms": 52111, "final_ms": 3323, "other_requests_ms": 18286, "residual_ms": 30502, "final_output": 300, "final_reasoning": 141, "requests": 8, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 3, "wall_ms": 42568, "final_ms": 2183, "other_requests_ms": 14327, "residual_ms": 26058, "final_output": 120, "final_reasoning": 0, "requests": 7, "turns": 1}},
+    {"task": "editor-display-column", "rep": 5, "orch": {"poll_only": 2, "poll_ms": 3846, "edit_batches": 1, "pre_edit": 1, "after_edit": 3, "wall_ms": 70598, "final_ms": 3544, "other_requests_ms": 34079, "residual_ms": 32975, "final_output": 321, "final_reasoning": 185, "requests": 8, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 44543, "final_ms": 2117, "other_requests_ms": 16246, "residual_ms": 26180, "final_output": 89, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 6, "after_edit": 3, "wall_ms": 61406, "final_ms": 3344, "other_requests_ms": 31040, "residual_ms": 27022, "final_output": 98, "final_reasoning": 0, "requests": 11, "turns": 1}},
+    {"task": "history-draft-cursor", "rep": 1, "orch": {"poll_only": 1, "poll_ms": 2527, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 38729, "final_ms": 2779, "other_requests_ms": 10755, "residual_ms": 25195, "final_output": 187, "final_reasoning": 88, "requests": 5, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 3, "wall_ms": 42050, "final_ms": 2177, "other_requests_ms": 12801, "residual_ms": 27072, "final_output": 94, "final_reasoning": 0, "requests": 7, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 55861, "final_ms": 3092, "other_requests_ms": 23741, "residual_ms": 29028, "final_output": 114, "final_reasoning": 0, "requests": 10, "turns": 1}},
+    {"task": "history-draft-cursor", "rep": 2, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 1, "wall_ms": 36301, "final_ms": 2642, "other_requests_ms": 7545, "residual_ms": 26114, "final_output": 86, "final_reasoning": 0, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 43308, "final_ms": 2080, "other_requests_ms": 11739, "residual_ms": 29489, "final_output": 86, "final_reasoning": 0, "requests": 6, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1652, "edit_batches": 1, "pre_edit": 1, "after_edit": 3, "wall_ms": 47256, "final_ms": 2240, "other_requests_ms": 14420, "residual_ms": 30596, "final_output": 126, "final_reasoning": 0, "requests": 7, "turns": 1}},
+    {"task": "history-draft-cursor", "rep": 3, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 51039, "final_ms": 2308, "other_requests_ms": 20742, "residual_ms": 27989, "final_output": 97, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1981, "edit_batches": 1, "pre_edit": 1, "after_edit": 3, "wall_ms": 47264, "final_ms": 3315, "other_requests_ms": 13087, "residual_ms": 30862, "final_output": 113, "final_reasoning": 0, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 42486, "final_ms": 2051, "other_requests_ms": 13416, "residual_ms": 27019, "final_output": 84, "final_reasoning": 0, "requests": 6, "turns": 1}},
+    {"task": "history-draft-cursor", "rep": 4, "orch": {"poll_only": 2, "poll_ms": 3700, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 45519, "final_ms": 3121, "other_requests_ms": 13635, "residual_ms": 28763, "final_output": 270, "final_reasoning": 142, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 48894, "final_ms": 4087, "other_requests_ms": 12819, "residual_ms": 31988, "final_output": 250, "final_reasoning": 111, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 5, "wall_ms": 54604, "final_ms": 3109, "other_requests_ms": 22461, "residual_ms": 29034, "final_output": 89, "final_reasoning": 0, "requests": 11, "turns": 1}},
+    {"task": "history-draft-cursor", "rep": 5, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 39753, "final_ms": 1805, "other_requests_ms": 10136, "residual_ms": 27812, "final_output": 89, "final_reasoning": 0, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 51413, "final_ms": 1981, "other_requests_ms": 21723, "residual_ms": 27709, "final_output": 78, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1585, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 36072, "final_ms": 2367, "other_requests_ms": 8612, "residual_ms": 25093, "final_output": 150, "final_reasoning": 63, "requests": 5, "turns": 1}},
+    {"task": "completion-match-ranking", "rep": 1, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 52864, "final_ms": 3621, "other_requests_ms": 17713, "residual_ms": 31530, "final_output": 301, "final_reasoning": 164, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 5, "wall_ms": 69718, "final_ms": 2382, "other_requests_ms": 37878, "residual_ms": 29458, "final_output": 126, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2216, "edit_batches": 2, "pre_edit": 2, "after_edit": 2, "wall_ms": 56571, "final_ms": 2367, "other_requests_ms": 26592, "residual_ms": 27612, "final_output": 90, "final_reasoning": 0, "requests": 8, "turns": 1}},
+    {"task": "completion-match-ranking", "rep": 2, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 6, "wall_ms": 66225, "final_ms": 2936, "other_requests_ms": 34369, "residual_ms": 28920, "final_output": 120, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2279, "edit_batches": 1, "pre_edit": 2, "after_edit": 5, "wall_ms": 66741, "final_ms": 3617, "other_requests_ms": 31960, "residual_ms": 31164, "final_output": 333, "final_reasoning": 189, "requests": 10, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 43231, "final_ms": 2492, "other_requests_ms": 14809, "residual_ms": 25930, "final_output": 109, "final_reasoning": 0, "requests": 6, "turns": 1}},
+    {"task": "completion-match-ranking", "rep": 3, "orch": {"poll_only": 1, "poll_ms": 3580, "edit_batches": 3, "pre_edit": 1, "after_edit": 2, "wall_ms": 54478, "final_ms": 2042, "other_requests_ms": 27288, "residual_ms": 25148, "final_output": 93, "final_reasoning": 0, "requests": 8, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 52886, "final_ms": 3624, "other_requests_ms": 17614, "residual_ms": 31648, "final_output": 238, "final_reasoning": 94, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 5, "wall_ms": 63495, "final_ms": 2222, "other_requests_ms": 32856, "residual_ms": 28417, "final_output": 88, "final_reasoning": 0, "requests": 11, "turns": 1}},
+    {"task": "completion-match-ranking", "rep": 4, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 1, "wall_ms": 41116, "final_ms": 3124, "other_requests_ms": 12023, "residual_ms": 25969, "final_output": 210, "final_reasoning": 99, "requests": 4, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 5, "wall_ms": 79216, "final_ms": 2594, "other_requests_ms": 48795, "residual_ms": 27827, "final_output": 95, "final_reasoning": 0, "requests": 11, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 3723, "edit_batches": 2, "pre_edit": 2, "after_edit": 6, "wall_ms": 67662, "final_ms": 2679, "other_requests_ms": 34791, "residual_ms": 30192, "final_output": 161, "final_reasoning": 0, "requests": 12, "turns": 1}},
+    {"task": "completion-match-ranking", "rep": 5, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 62033, "final_ms": 2539, "other_requests_ms": 29939, "residual_ms": 29555, "final_output": 158, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2048, "edit_batches": 2, "pre_edit": 2, "after_edit": 1, "wall_ms": 48246, "final_ms": 3124, "other_requests_ms": 20249, "residual_ms": 24873, "final_output": 197, "final_reasoning": 79, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 46603, "final_ms": 4562, "other_requests_ms": 16407, "residual_ms": 25634, "final_output": 443, "final_reasoning": 314, "requests": 6, "turns": 1}},
+    {"task": "transcript-reading-anchor", "rep": 1, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 6, "after_edit": 3, "wall_ms": 63360, "final_ms": 2338, "other_requests_ms": 33929, "residual_ms": 27093, "final_output": 105, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 2, "poll_ms": 3744, "edit_batches": 1, "pre_edit": 2, "after_edit": 6, "wall_ms": 77302, "final_ms": 5293, "other_requests_ms": 40356, "residual_ms": 31653, "final_output": 417, "final_reasoning": 225, "requests": 12, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 3, "after_edit": 2, "wall_ms": 55233, "final_ms": 2431, "other_requests_ms": 27764, "residual_ms": 25038, "final_output": 115, "final_reasoning": 0, "requests": 8, "turns": 1}},
+    {"task": "transcript-reading-anchor", "rep": 2, "orch": {"poll_only": 2, "poll_ms": 3787, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 41014, "final_ms": 1971, "other_requests_ms": 14181, "residual_ms": 24862, "final_output": 85, "final_reasoning": 0, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 3, "after_edit": 4, "wall_ms": 63009, "final_ms": 2326, "other_requests_ms": 30361, "residual_ms": 30322, "final_output": 118, "final_reasoning": 0, "requests": 10, "turns": 1}, "opencode": null},
+    {"task": "transcript-reading-anchor", "rep": 3, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 4, "after_edit": 4, "wall_ms": 84659, "final_ms": 3575, "other_requests_ms": 43027, "residual_ms": 38057, "final_output": 262, "final_reasoning": 115, "requests": 11, "turns": 1}, "opencode": null, "orch": {"poll_only": 1, "poll_ms": 1719, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 51098, "final_ms": 2372, "other_requests_ms": 20786, "residual_ms": 27940, "final_output": 94, "final_reasoning": 0, "requests": 7, "turns": 1}},
+    {"task": "transcript-reading-anchor", "rep": 4, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 2, "wall_ms": 63366, "final_ms": 2929, "other_requests_ms": 33927, "residual_ms": 26510, "final_output": 109, "final_reasoning": 0, "requests": 8, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2076, "edit_batches": 1, "pre_edit": 2, "after_edit": 5, "wall_ms": 61471, "final_ms": 3623, "other_requests_ms": 26747, "residual_ms": 31101, "final_output": 305, "final_reasoning": 154, "requests": 10, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 1, "wall_ms": 49954, "final_ms": 3924, "other_requests_ms": 20981, "residual_ms": 25049, "final_output": 297, "final_reasoning": 195, "requests": 6, "turns": 1}},
+    {"task": "transcript-reading-anchor", "rep": 5, "orch": {"poll_only": 2, "poll_ms": 3846, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 66820, "final_ms": 3047, "other_requests_ms": 33926, "residual_ms": 29847, "final_output": 156, "final_reasoning": 0, "requests": 12, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 49385, "final_ms": 3526, "other_requests_ms": 11831, "residual_ms": 34028, "final_output": 252, "final_reasoning": 102, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 6, "after_edit": 4, "wall_ms": 62635, "final_ms": 2335, "other_requests_ms": 31716, "residual_ms": 28584, "final_output": 106, "final_reasoning": 0, "requests": 12, "turns": 1}},
+    {"task": "terminal-control-sanitization", "rep": 1, "orch": {"poll_only": 1, "poll_ms": 1384, "edit_batches": 1, "pre_edit": 1, "after_edit": 8, "wall_ms": 62248, "final_ms": 2595, "other_requests_ms": 28001, "residual_ms": 31652, "final_output": 145, "final_reasoning": 0, "requests": 12, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 40085, "final_ms": 3177, "other_requests_ms": 10846, "residual_ms": 26062, "final_output": 257, "final_reasoning": 150, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 3, "wall_ms": 45708, "final_ms": 2245, "other_requests_ms": 16352, "residual_ms": 27111, "final_output": 121, "final_reasoning": 0, "requests": 6, "turns": 1}},
+    {"task": "terminal-control-sanitization", "rep": 2, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 3, "wall_ms": 48491, "final_ms": 2722, "other_requests_ms": 14768, "residual_ms": 31001, "final_output": 150, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 7, "wall_ms": 81851, "final_ms": 2755, "other_requests_ms": 47689, "residual_ms": 31407, "final_output": 160, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1752, "edit_batches": 1, "pre_edit": 1, "after_edit": 3, "wall_ms": 51259, "final_ms": 3415, "other_requests_ms": 17588, "residual_ms": 30256, "final_output": 325, "final_reasoning": 196, "requests": 7, "turns": 1}},
+    {"task": "terminal-control-sanitization", "rep": 3, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 7, "wall_ms": 58247, "final_ms": 2370, "other_requests_ms": 24862, "residual_ms": 31015, "final_output": 103, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 2, "poll_ms": 3450, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 64813, "final_ms": 2615, "other_requests_ms": 28608, "residual_ms": 33590, "final_output": 159, "final_reasoning": 0, "requests": 12, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 3, "wall_ms": 40218, "final_ms": 2426, "other_requests_ms": 12235, "residual_ms": 25557, "final_output": 114, "final_reasoning": 0, "requests": 6, "turns": 1}},
+    {"task": "terminal-control-sanitization", "rep": 4, "orch": {"poll_only": 1, "poll_ms": 2552, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 41606, "final_ms": 2488, "other_requests_ms": 14799, "residual_ms": 24319, "final_output": 133, "final_reasoning": 0, "requests": 6, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 48886, "final_ms": 3860, "other_requests_ms": 13838, "residual_ms": 31188, "final_output": 324, "final_reasoning": 164, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 3, "wall_ms": 44865, "final_ms": 2260, "other_requests_ms": 14626, "residual_ms": 27979, "final_output": 113, "final_reasoning": 0, "requests": 6, "turns": 1}},
+    {"task": "terminal-control-sanitization", "rep": 5, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 39779, "final_ms": 2019, "other_requests_ms": 10759, "residual_ms": 27001, "final_output": 103, "final_reasoning": 0, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 51797, "final_ms": 2403, "other_requests_ms": 22529, "residual_ms": 26865, "final_output": 103, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1663, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 47240, "final_ms": 3181, "other_requests_ms": 18731, "residual_ms": 25328, "final_output": 273, "final_reasoning": 123, "requests": 7, "turns": 1}},
+    {"task": "restored-draft-extra-enter", "rep": 1, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 8, "after_edit": 5, "wall_ms": 82677, "final_ms": 10626, "other_requests_ms": 37939, "residual_ms": 34112, "final_output": 710, "final_reasoning": 362, "requests": 16, "turns": 2}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 9, "wall_ms": 75450, "final_ms": 7887, "other_requests_ms": 33536, "residual_ms": 34027, "final_output": 740, "final_reasoning": 358, "requests": 14, "turns": 2}, "orch": {"poll_only": 1, "poll_ms": 2243, "edit_batches": 1, "pre_edit": 6, "after_edit": 6, "wall_ms": 81493, "final_ms": 11620, "other_requests_ms": 37806, "residual_ms": 32067, "final_output": 1303, "final_reasoning": 877, "requests": 16, "turns": 2}},
+    {"task": "restored-draft-extra-enter", "rep": 2, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 6, "after_edit": 6, "wall_ms": 95857, "final_ms": 11239, "other_requests_ms": 45529, "residual_ms": 39089, "final_output": 1224, "final_reasoning": 887, "requests": 15, "turns": 2}, "orch": {"poll_only": 1, "poll_ms": 4318, "edit_batches": 1, "pre_edit": 8, "after_edit": 7, "wall_ms": 113608, "final_ms": 12864, "other_requests_ms": 67665, "residual_ms": 33079, "final_output": 1252, "final_reasoning": 853, "requests": 19, "turns": 2}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 5, "after_edit": 4, "wall_ms": 66150, "final_ms": 8669, "other_requests_ms": 25641, "residual_ms": 31840, "final_output": 744, "final_reasoning": 384, "requests": 12, "turns": 2}},
+    {"task": "restored-draft-extra-enter", "rep": 3, "orch": {"poll_only": 1, "poll_ms": 2230, "edit_batches": 1, "pre_edit": 5, "after_edit": 7, "wall_ms": 87933, "final_ms": 10984, "other_requests_ms": 45178, "residual_ms": 31771, "final_output": 1077, "final_reasoning": 711, "requests": 16, "turns": 2}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 8, "after_edit": 2, "wall_ms": 66120, "final_ms": 8316, "other_requests_ms": 27171, "residual_ms": 30633, "final_output": 742, "final_reasoning": 422, "requests": 13, "turns": 2}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 3, "wall_ms": 57820, "final_ms": 7812, "other_requests_ms": 21345, "residual_ms": 28663, "final_output": 618, "final_reasoning": 327, "requests": 9, "turns": 2}},
+    {"task": "restored-draft-extra-enter", "rep": 4, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 4, "wall_ms": 64123, "final_ms": 12626, "other_requests_ms": 25499, "residual_ms": 25998, "final_output": 896, "final_reasoning": 593, "requests": 9, "turns": 2}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 6, "after_edit": 7, "wall_ms": 103796, "final_ms": 14074, "other_requests_ms": 55681, "residual_ms": 34041, "final_output": 1390, "final_reasoning": 1080, "requests": 16, "turns": 2}, "orch": {"poll_only": 1, "poll_ms": 2198, "edit_batches": 1, "pre_edit": 6, "after_edit": 2, "wall_ms": 62091, "final_ms": 8388, "other_requests_ms": 27553, "residual_ms": 26150, "final_output": 660, "final_reasoning": 362, "requests": 12, "turns": 2}},
+    {"task": "restored-draft-extra-enter", "rep": 5, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 6, "after_edit": 3, "wall_ms": 82925, "final_ms": 11992, "other_requests_ms": 42470, "residual_ms": 28463, "final_output": 1118, "final_reasoning": 833, "requests": 12, "turns": 2}, "orch": {"poll_only": 2, "poll_ms": 5599, "edit_batches": 1, "pre_edit": 5, "after_edit": 6, "wall_ms": 93537, "final_ms": 6976, "other_requests_ms": 58086, "residual_ms": 28475, "final_output": 501, "final_reasoning": 168, "requests": 16, "turns": 2}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 3, "wall_ms": 71797, "final_ms": 9360, "other_requests_ms": 24782, "residual_ms": 37655, "final_output": 889, "final_reasoning": 454, "requests": 9, "turns": 2}},
+    {"task": "approval-duplicate-submission", "rep": 1, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 6, "after_edit": 4, "wall_ms": 72276, "final_ms": 2907, "other_requests_ms": 38166, "residual_ms": 31203, "final_output": 180, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2076, "edit_batches": 1, "pre_edit": 5, "after_edit": 4, "wall_ms": 61389, "final_ms": 4815, "other_requests_ms": 27202, "residual_ms": 29372, "final_output": 467, "final_reasoning": 336, "requests": 12, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 2, "wall_ms": 50917, "final_ms": 2712, "other_requests_ms": 17146, "residual_ms": 31059, "final_output": 126, "final_reasoning": 0, "requests": 8, "turns": 1}},
+    {"task": "approval-duplicate-submission", "rep": 2, "orch": {"poll_only": 3, "poll_ms": 6395, "edit_batches": 1, "pre_edit": 3, "after_edit": 4, "wall_ms": 62724, "final_ms": 3333, "other_requests_ms": 29596, "residual_ms": 29795, "final_output": 149, "final_reasoning": 0, "requests": 12, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 2, "wall_ms": 46967, "final_ms": 2732, "other_requests_ms": 19839, "residual_ms": 24396, "final_output": 109, "final_reasoning": 0, "requests": 8, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 5, "after_edit": 4, "wall_ms": 55720, "final_ms": 2272, "other_requests_ms": 25905, "residual_ms": 27543, "final_output": 117, "final_reasoning": 0, "requests": 11, "turns": 1}},
+    {"task": "approval-duplicate-submission", "rep": 3, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 56595, "final_ms": 3716, "other_requests_ms": 22534, "residual_ms": 30345, "final_output": 314, "final_reasoning": 164, "requests": 7, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 6, "after_edit": 4, "wall_ms": 68356, "final_ms": 2726, "other_requests_ms": 38918, "residual_ms": 26712, "final_output": 139, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 2, "poll_ms": 4158, "edit_batches": 1, "pre_edit": 6, "after_edit": 2, "wall_ms": 61089, "final_ms": 2268, "other_requests_ms": 31250, "residual_ms": 27571, "final_output": 109, "final_reasoning": 0, "requests": 12, "turns": 1}},
+    {"task": "approval-duplicate-submission", "rep": 4, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 5, "after_edit": 5, "wall_ms": 65444, "final_ms": 2581, "other_requests_ms": 34640, "residual_ms": 28223, "final_output": 150, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2132, "edit_batches": 1, "pre_edit": 3, "after_edit": 4, "wall_ms": 70199, "final_ms": 9500, "other_requests_ms": 28374, "residual_ms": 32325, "final_output": 183, "final_reasoning": 0, "requests": 10, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 6, "after_edit": 2, "wall_ms": 74395, "final_ms": 3659, "other_requests_ms": 37101, "residual_ms": 33635, "final_output": 296, "final_reasoning": 141, "requests": 10, "turns": 1}},
+    {"task": "approval-duplicate-submission", "rep": 5, "orch": {"poll_only": 1, "poll_ms": 2952, "edit_batches": 1, "pre_edit": 4, "after_edit": 3, "wall_ms": 63170, "final_ms": 2738, "other_requests_ms": 28935, "residual_ms": 31497, "final_output": 167, "final_reasoning": 0, "requests": 10, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 5, "after_edit": 4, "wall_ms": 62370, "final_ms": 3299, "other_requests_ms": 27264, "residual_ms": 31807, "final_output": 234, "final_reasoning": 128, "requests": 11, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 6, "wall_ms": 67376, "final_ms": 3804, "other_requests_ms": 30747, "residual_ms": 32825, "final_output": 361, "final_reasoning": 195, "requests": 11, "turns": 1}},
+    {"task": "patch-final-newline", "rep": 1, "orch": {"poll_only": 1, "poll_ms": 1962, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 41295, "final_ms": 2041, "other_requests_ms": 17426, "residual_ms": 21828, "final_output": 110, "final_reasoning": 0, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 66107, "final_ms": 3019, "other_requests_ms": 13135, "residual_ms": 49953, "final_output": 235, "final_reasoning": 115, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 5, "wall_ms": 78537, "final_ms": 2370, "other_requests_ms": 24829, "residual_ms": 51338, "final_output": 141, "final_reasoning": 0, "requests": 10, "turns": 1}},
+    {"task": "patch-final-newline", "rep": 2, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 3, "wall_ms": 44179, "final_ms": 2338, "other_requests_ms": 16491, "residual_ms": 25350, "final_output": 157, "final_reasoning": 0, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 6, "wall_ms": 58683, "final_ms": 2332, "other_requests_ms": 29370, "residual_ms": 26981, "final_output": 155, "final_reasoning": 0, "requests": 12, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 2029, "edit_batches": 1, "pre_edit": 1, "after_edit": 4, "wall_ms": 44468, "final_ms": 2519, "other_requests_ms": 20059, "residual_ms": 21890, "final_output": 108, "final_reasoning": 0, "requests": 8, "turns": 1}},
+    {"task": "patch-final-newline", "rep": 3, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 4, "wall_ms": 51503, "final_ms": 2260, "other_requests_ms": 22764, "residual_ms": 26479, "final_output": 112, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 2, "poll_ms": 3657, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 64315, "final_ms": 2424, "other_requests_ms": 15251, "residual_ms": 46640, "final_output": 114, "final_reasoning": 0, "requests": 7, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 63287, "final_ms": 2582, "other_requests_ms": 11038, "residual_ms": 49667, "final_output": 116, "final_reasoning": 0, "requests": 6, "turns": 1}},
+    {"task": "patch-final-newline", "rep": 4, "orch": {"poll_only": 2, "poll_ms": 3556, "edit_batches": 1, "pre_edit": 1, "after_edit": 3, "wall_ms": 69507, "final_ms": 2734, "other_requests_ms": 18446, "residual_ms": 48327, "final_output": 133, "final_reasoning": 0, "requests": 8, "turns": 1}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 1, "after_edit": 2, "wall_ms": 64936, "final_ms": 2333, "other_requests_ms": 12873, "residual_ms": 49730, "final_output": 146, "final_reasoning": 0, "requests": 5, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 6, "wall_ms": 81387, "final_ms": 2436, "other_requests_ms": 28194, "residual_ms": 50757, "final_output": 139, "final_reasoning": 0, "requests": 11, "turns": 1}},
+    {"task": "patch-final-newline", "rep": 5, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 37584, "final_ms": 3166, "other_requests_ms": 12334, "residual_ms": 22084, "final_output": 233, "final_reasoning": 153, "requests": 6, "turns": 1}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 4, "wall_ms": 80984, "final_ms": 2503, "other_requests_ms": 27649, "residual_ms": 50832, "final_output": 155, "final_reasoning": 0, "requests": 10, "turns": 1}, "orch": {"poll_only": 1, "poll_ms": 1654, "edit_batches": 1, "pre_edit": 2, "after_edit": 2, "wall_ms": 42731, "final_ms": 2881, "other_requests_ms": 17335, "residual_ms": 22515, "final_output": 217, "final_reasoning": 125, "requests": 7, "turns": 1}},
+    {"task": "instruction-budget-contract", "rep": 1, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 3, "pre_edit": 3, "after_edit": 3, "wall_ms": 68420, "final_ms": 9893, "other_requests_ms": 26284, "residual_ms": 32243, "final_output": 970, "final_reasoning": 605, "requests": 11, "turns": 2}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 4, "after_edit": 8, "wall_ms": 112977, "final_ms": 10511, "other_requests_ms": 43870, "residual_ms": 58596, "final_output": 1064, "final_reasoning": 629, "requests": 16, "turns": 2}, "orch": {"poll_only": 2, "poll_ms": 3974, "edit_batches": 3, "pre_edit": 4, "after_edit": 3, "wall_ms": 89281, "final_ms": 8936, "other_requests_ms": 47531, "residual_ms": 32814, "final_output": 832, "final_reasoning": 490, "requests": 14, "turns": 2}},
+    {"task": "instruction-budget-contract", "rep": 2, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 6, "after_edit": 4, "wall_ms": 82779, "final_ms": 9216, "other_requests_ms": 38019, "residual_ms": 35544, "final_output": 1020, "final_reasoning": 700, "requests": 14, "turns": 2}, "orch": {"poll_only": 2, "poll_ms": 4209, "edit_batches": 3, "pre_edit": 3, "after_edit": 4, "wall_ms": 105721, "final_ms": 9532, "other_requests_ms": 42102, "residual_ms": 54087, "final_output": 919, "final_reasoning": 568, "requests": 14, "turns": 2}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 3, "pre_edit": 3, "after_edit": 1, "wall_ms": 65527, "final_ms": 13140, "other_requests_ms": 20437, "residual_ms": 31950, "final_output": 1276, "final_reasoning": 923, "requests": 9, "turns": 2}},
+    {"task": "instruction-budget-contract", "rep": 3, "orch": {"poll_only": 1, "poll_ms": 2445, "edit_batches": 3, "pre_edit": 4, "after_edit": 6, "wall_ms": 91318, "final_ms": 11235, "other_requests_ms": 46379, "residual_ms": 33704, "final_output": 1144, "final_reasoning": 799, "requests": 16, "turns": 2}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 3, "pre_edit": 3, "after_edit": 2, "wall_ms": 72651, "final_ms": 8322, "other_requests_ms": 25910, "residual_ms": 38419, "final_output": 723, "final_reasoning": 412, "requests": 10, "turns": 2}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 4, "after_edit": 4, "wall_ms": 75805, "final_ms": 7581, "other_requests_ms": 32757, "residual_ms": 35467, "final_output": 806, "final_reasoning": 423, "requests": 11, "turns": 2}},
+    {"task": "instruction-budget-contract", "rep": 4, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 1, "pre_edit": 3, "after_edit": 2, "wall_ms": 65132, "final_ms": 9294, "other_requests_ms": 20208, "residual_ms": 35630, "final_output": 853, "final_reasoning": 490, "requests": 8, "turns": 2}, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 4, "after_edit": 5, "wall_ms": 80570, "final_ms": 8237, "other_requests_ms": 34787, "residual_ms": 37546, "final_output": 707, "final_reasoning": 352, "requests": 13, "turns": 2}, "orch": {"poll_only": 2, "poll_ms": 4951, "edit_batches": 3, "pre_edit": 3, "after_edit": 3, "wall_ms": 76379, "final_ms": 8286, "other_requests_ms": 34486, "residual_ms": 33607, "final_output": 706, "final_reasoning": 384, "requests": 13, "turns": 2}},
+    {"task": "instruction-budget-contract", "rep": 5, "opencode": {"poll_only": 0, "poll_ms": 0, "edit_batches": 2, "pre_edit": 4, "after_edit": 5, "wall_ms": 78135, "final_ms": 9045, "other_requests_ms": 33580, "residual_ms": 35510, "final_output": 883, "final_reasoning": 517, "requests": 13, "turns": 2}, "orch": {"poll_only": 1, "poll_ms": 2080, "edit_batches": 3, "pre_edit": 2, "after_edit": 2, "wall_ms": 69499, "final_ms": 8479, "other_requests_ms": 28281, "residual_ms": 32739, "final_output": 763, "final_reasoning": 465, "requests": 10, "turns": 2}, "pi": {"poll_only": 0, "poll_ms": 0, "edit_batches": 3, "pre_edit": 7, "after_edit": 2, "wall_ms": 86904, "final_ms": 9552, "other_requests_ms": 39115, "residual_ms": 38237, "final_output": 893, "final_reasoning": 570, "requests": 14, "turns": 2}}
+  ]
+}
