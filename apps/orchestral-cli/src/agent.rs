@@ -1543,6 +1543,38 @@ fn build_cli_blob_store(config: &OrchestralConfig) -> anyhow::Result<Arc<dyn Blo
     }
 }
 
+// Cargo's build fingerprint depends on these scalar profile choices. Take
+// only known values from the Host. Paths, wrappers, flags and credentials
+// must never be discovered by forwarding an environment prefix.
+fn cargo_profile_settings(read: impl Fn(&str) -> Option<String>) -> BTreeMap<String, String> {
+    [
+        "CARGO_INCREMENTAL",
+        "CARGO_PROFILE_DEV_DEBUG",
+        "CARGO_PROFILE_TEST_DEBUG",
+    ]
+    .into_iter()
+    .filter_map(|name| {
+        let value = read(name)?;
+        let valid = match name {
+            "CARGO_INCREMENTAL" => matches!(value.as_str(), "0" | "1"),
+            _ => matches!(
+                value.as_str(),
+                "0" | "1"
+                    | "2"
+                    | "false"
+                    | "true"
+                    | "none"
+                    | "limited"
+                    | "full"
+                    | "line-tables-only"
+                    | "line-directives-only"
+            ),
+        };
+        valid.then(|| (name.to_owned(), value))
+    })
+    .collect()
+}
+
 fn configured_exec_host(config: &OrchestralConfig) -> anyhow::Result<Option<CliExecHost>> {
     if !config.tools.exec.enabled {
         return Ok(None);
@@ -1585,7 +1617,7 @@ fn configured_exec_host(config: &OrchestralConfig) -> anyhow::Result<Option<CliE
             .map(PathBuf::from)
             .context("no command shell is available; set tools.exec.shell")?
     };
-    let environment_names = [
+    let mut environment_names = [
         "PATH",
         "HOME",
         "USERPROFILE",
@@ -1620,12 +1652,20 @@ fn configured_exec_host(config: &OrchestralConfig) -> anyhow::Result<Option<CliE
     .into_iter()
     .map(str::to_owned)
     .collect::<BTreeSet<_>>();
+    // Use the values we validated, even if the environment changes during setup.
+    let mut values = cargo_profile_settings(|name| std::env::var(name).ok());
+    values.extend(
+        environment_names
+            .iter()
+            .filter_map(|name| std::env::var(name).ok().map(|value| (name.clone(), value))),
+    );
+    environment_names.extend(values.keys().cloned());
     Ok(Some(CliExecHost {
         allow_host_execution,
         runtime_readable_roots: exec_runtime_readable_roots(&shell),
         runtime_readable_files: exec_runtime_readable_files(),
         shell,
-        environment: CommandEnvironmentSnapshot::capture(environment_names.iter().cloned()),
+        environment: CommandEnvironmentSnapshot::from_values(values),
         environment_names,
         network_targets: config.tools.exec.network_targets.iter().cloned().collect(),
     }))
@@ -2791,6 +2831,40 @@ mod entry_mode_tests {
         assert_eq!(
             omitted_meter.meter_descriptor(),
             text_meter.meter_descriptor()
+        );
+    }
+
+    #[test]
+    fn cargo_profile_inheritance_is_limited_to_valid_scalars() {
+        let settings = super::cargo_profile_settings(|name| {
+            Some(
+                match name {
+                    "CARGO_INCREMENTAL" => "0",
+                    "CARGO_PROFILE_DEV_DEBUG" => "line-tables-only",
+                    "CARGO_PROFILE_TEST_DEBUG" => "1",
+                    other => panic!("unexpected host variable {other}"),
+                }
+                .to_owned(),
+            )
+        });
+        assert_eq!(settings.len(), 3);
+        assert_eq!(settings["CARGO_INCREMENTAL"], "0");
+        assert_eq!(settings["CARGO_PROFILE_DEV_DEBUG"], "line-tables-only");
+        assert_eq!(settings["CARGO_PROFILE_TEST_DEBUG"], "1");
+        for raw in [
+            "",
+            " 1",
+            "2 ",
+            "true\n",
+            "secret",
+            "-C link-arg=x",
+            "0; echo",
+        ] {
+            assert!(super::cargo_profile_settings(|_| Some(raw.into())).is_empty());
+        }
+        assert!(super::cargo_profile_settings(|_| None).is_empty());
+        assert!(
+            !super::cargo_profile_settings(|_| Some("2".into())).contains_key("CARGO_INCREMENTAL")
         );
     }
 
