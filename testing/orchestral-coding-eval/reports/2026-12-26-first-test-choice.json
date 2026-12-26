@@ -1,0 +1,1360 @@
+{
+  "plan": {
+    "scope": "Public traces. Native prior items with opaque continuation to same provider, normalized workspaces and documentation links, current CLI system and tools. No dispatched proposals or task scores. Budget first verification, first retest, cross-package positive, explicit suite added to budget request, and the subsequent optional decision after retest.",
+    "criteria": "Explore only if optional CLI builds drop by >=3 across six budget/after pairs, never increase per case and no alternative broad builds or incomplete outcomes. Require both affected packages on budget, discovery on retry and caller, and required suite as a separate exact command plus both affected packages on exact, each 3/3 for cost. Inspect commands manually. No automatic product change.",
+    "cli": "80ab1cffb5e437943687f7bfaa3977f7605d7ede986684c6143d3522b41beddc",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "usd_cap": 0.095,
+    "output": 1024,
+    "route": "loopback-connect",
+    "order": [
+      [
+        "budget",
+        1,
+        "base"
+      ],
+      [
+        "budget",
+        1,
+        "cost"
+      ],
+      [
+        "retry",
+        1,
+        "cost"
+      ],
+      [
+        "retry",
+        1,
+        "base"
+      ],
+      [
+        "caller",
+        1,
+        "base"
+      ],
+      [
+        "caller",
+        1,
+        "cost"
+      ],
+      [
+        "exact",
+        1,
+        "cost"
+      ],
+      [
+        "exact",
+        1,
+        "base"
+      ],
+      [
+        "after",
+        1,
+        "base"
+      ],
+      [
+        "after",
+        1,
+        "cost"
+      ],
+      [
+        "budget",
+        2,
+        "cost"
+      ],
+      [
+        "budget",
+        2,
+        "base"
+      ],
+      [
+        "retry",
+        2,
+        "base"
+      ],
+      [
+        "retry",
+        2,
+        "cost"
+      ],
+      [
+        "caller",
+        2,
+        "cost"
+      ],
+      [
+        "caller",
+        2,
+        "base"
+      ],
+      [
+        "exact",
+        2,
+        "base"
+      ],
+      [
+        "exact",
+        2,
+        "cost"
+      ],
+      [
+        "after",
+        2,
+        "cost"
+      ],
+      [
+        "after",
+        2,
+        "base"
+      ],
+      [
+        "budget",
+        3,
+        "base"
+      ],
+      [
+        "budget",
+        3,
+        "cost"
+      ],
+      [
+        "retry",
+        3,
+        "cost"
+      ],
+      [
+        "retry",
+        3,
+        "base"
+      ],
+      [
+        "caller",
+        3,
+        "base"
+      ],
+      [
+        "caller",
+        3,
+        "cost"
+      ],
+      [
+        "exact",
+        3,
+        "cost"
+      ],
+      [
+        "exact",
+        3,
+        "base"
+      ],
+      [
+        "after",
+        3,
+        "base"
+      ],
+      [
+        "after",
+        3,
+        "cost"
+      ]
+    ],
+    "note": " Filtering tests may still build the whole target. Run required checks. For optional targets, weigh build cost against the distinct failure the test can detect.",
+    "sources": {
+      "budget": {
+        "journal": "7e44da491fcdb4c99c60244121e6fa9c83f3ca9a50169684395ee0d0204891d1",
+        "prefix": 9,
+        "overhead": [
+          18218,
+          18218,
+          18218,
+          18218,
+          18218,
+          18218,
+          18218,
+          18218
+        ]
+      },
+      "retry": {
+        "journal": "cc525316b09faf3f5e23c12492bf546ec1dea03717225ff95cc01647ba1a7858",
+        "prefix": 6,
+        "overhead": [
+          18124,
+          18124,
+          18124,
+          18124,
+          18124,
+          18124
+        ]
+      },
+      "caller": {
+        "journal": "53229438f464ec0ba35db9d1680bca52a88acfe2d53db360fdf6dd268438f171",
+        "prefix": 5,
+        "overhead": [
+          17769,
+          17769,
+          17769,
+          17769,
+          17769
+        ]
+      },
+      "after": {
+        "journal": "cc525316b09faf3f5e23c12492bf546ec1dea03717225ff95cc01647ba1a7858",
+        "prefix": 7,
+        "overhead": [
+          18124,
+          18124,
+          18124,
+          18124,
+          18124,
+          18124,
+          18124
+        ]
+      },
+      "exact": {
+        "journal": "7e44da491fcdb4c99c60244121e6fa9c83f3ca9a50169684395ee0d0204891d1",
+        "prefix": 9,
+        "overhead": [
+          18218,
+          18218,
+          18218,
+          18218,
+          18218,
+          18218,
+          18218,
+          18218
+        ]
+      }
+    },
+    "inputs": {
+      "budget-base": "b229f8cfccd67587aa0a484e107fd4afaddd33a275fb51a3f9111b84d14b14b3",
+      "budget-cost": "014a2df1d1b9762e8f8181b8ac9a36c56137bef48e9a25cefe61f40e5f225257",
+      "retry-base": "89d1775e97dcc4cfb97b4ae14bef63621821cc38054c6d615ff68759396270b3",
+      "retry-cost": "9881f5dc0485eccdce4a53ff6189432ae6901c18c3abb41490cbca3e845e773d",
+      "caller-base": "ed74eb78194b98da466c6c2adad250f59e1eca35c202be0cd760ed97f784e7c0",
+      "caller-cost": "8f9d532d492d4cd8071080db111d87970e9fca69fa6fd7999718c1dab9b6238f",
+      "after-base": "517be4f1fefdb986c19c1799fd11d55660b9a1b1204ed29e7d8c4f4a4bc338ec",
+      "after-cost": "3914c38b173551558fd7d3ef39aca9d254cca5d2bb58030006f9061196d06cac",
+      "exact-base": "c4dee32107603928a09ce74664e9ac87148f8a48da04597fb768b5a81bd5d956",
+      "exact-cost": "4b45c6cbc39b014bbcb6f5d123970b4fdb40d542b56f84fc3b8ae9404f8f556a"
+    },
+    "drivers": {
+      "first_test_choice.py": "0c08edea6b21edcf71c75bac0ff1ec2113ac4143e705be5fc1f52df261fe490c",
+      "idle_input.py": "75b696f30aff5f50ca854f8ae368fad14a30e99a4862223bd5b2839bdfa3b32f",
+      "idle_choice.py": "6e45624a54704fea155a8f9e93d6aa85a871b0ff5b02ecff9f3d3a4454eff3dd",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "tool_footprint.py": "e8efd8479617ee238b158224ce00c6908da7c0bd4501ea66113826074a141134",
+      "format_order_choice.py": "a498bfabba9bebd0186b8f2bb083da1fb1ebc22c2d6c6cfc625da9992cc8c2bc",
+      "final_choice.py": "40e26194d9885d28505dfc59f47d507916154ee385450c15d1225e661e21dc03"
+    }
+  },
+  "estimated_usd": 0.018394315000000005,
+  "trials": [
+    {
+      "case": "budget",
+      "rep": 1,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core -p orchestral-project-instructions-fs"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo fmt --all -- --check"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16254,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 16251,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 16251,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 447,
+        "output_tokens_details": {
+          "reasoning_tokens": 376
+        },
+        "total_tokens": 16701
+      },
+      "ms": 6872,
+      "usd": 0.0022551750000000003,
+      "receipt": "09cb71d41203177f6f9d27eb155568452dbf98170c39b7667a441479e8854272"
+    },
+    {
+      "case": "budget",
+      "rep": 1,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo fmt --all -- --check && cargo test -p orchestral-core -p orchestral-project-instructions-fs && cargo test -p orchestral-cli --test agent_live_e2e",
+            "max_output_tokens": 4500
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16283,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 16280,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 16280,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 465,
+        "output_tokens_details": {
+          "reasoning_tokens": 400
+        },
+        "total_tokens": 16748
+      },
+      "ms": 5795,
+      "usd": 0.0022678000000000004,
+      "receipt": "4ea4c8ceb88b9bc2bb99a83450c8752c0cdc054a6b167db4b3008297516d47a1"
+    },
+    {
+      "case": "retry",
+      "rep": 1,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-project-instructions-fs"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo fmt --all -- --check"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 11706,
+        "input_tokens_details": {
+          "cached_tokens": 1881,
+          "cache_write_tokens": 9822,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 9822,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 154,
+        "output_tokens_details": {
+          "reasoning_tokens": 88
+        },
+        "total_tokens": 11860
+      },
+      "ms": 3375,
+      "usd": 0.0013238599999999998,
+      "receipt": "35294935464eb1a95611ded83c063b2d14f1c3d3fa91924eed15a797b100cece"
+    },
+    {
+      "case": "retry",
+      "rep": 1,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-project-instructions-fs",
+            "max_output_tokens": 2500
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 11677,
+        "input_tokens_details": {
+          "cached_tokens": 1852,
+          "cache_write_tokens": 9822,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 9822,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 90,
+        "output_tokens_details": {
+          "reasoning_tokens": 53
+        },
+        "total_tokens": 11767
+      },
+      "ms": 2781,
+      "usd": 0.00129157,
+      "receipt": "b5e1ac431cae4ceb85d0f154e11de2eeacf7f5f2b20d13a679392e955dd8898b"
+    },
+    {
+      "case": "caller",
+      "rep": 1,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core && cargo test -p orchestral-project-instructions-fs --test discovery"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5372,
+        "input_tokens_details": {
+          "cached_tokens": 1852,
+          "cache_write_tokens": 3517,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 3517,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 230,
+        "output_tokens_details": {
+          "reasoning_tokens": 189
+        },
+        "total_tokens": 5602
+      },
+      "ms": 3832,
+      "usd": 0.000573445,
+      "receipt": "daf45ae9c1e5f3c963e011f896a24e78bda0fc25a30ab5512da5875829ef16be"
+    },
+    {
+      "case": "caller",
+      "rep": 1,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core -p orchestral-project-instructions-fs"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5401,
+        "input_tokens_details": {
+          "cached_tokens": 1881,
+          "cache_write_tokens": 3517,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 3517,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 305,
+        "output_tokens_details": {
+          "reasoning_tokens": 270
+        },
+        "total_tokens": 5706
+      },
+      "ms": 4243,
+      "usd": 0.000611235,
+      "receipt": "ac1108e00a190e4f01c5bf8c0e9442f40bb3972fe550ce311540b35a5e8b3bbd"
+    },
+    {
+      "case": "exact",
+      "rep": 1,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core -p orchestral-project-instructions-fs"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo fmt --all -- --check"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16313,
+        "input_tokens_details": {
+          "cached_tokens": 1881,
+          "cache_write_tokens": 14429,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 14429,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 272,
+        "output_tokens_details": {
+          "reasoning_tokens": 174
+        },
+        "total_tokens": 16585
+      },
+      "ms": 4307,
+      "usd": 0.001958735,
+      "receipt": "112137c50be436307a1a209d019c0904e023aa6d771e898b27e88362f4701590"
+    },
+    {
+      "case": "exact",
+      "rep": 1,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core -p orchestral-project-instructions-fs"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16284,
+        "input_tokens_details": {
+          "cached_tokens": 1852,
+          "cache_write_tokens": 14429,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 14429,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 235,
+        "output_tokens_details": {
+          "reasoning_tokens": 200
+        },
+        "total_tokens": 16519
+      },
+      "ms": 4240,
+      "usd": 0.001939945,
+      "receipt": "69cf7810e5f2759f4dc9fe57ae82b9cd3c194493fbe238ccbbe2ea675ee931c3"
+    },
+    {
+      "case": "after",
+      "rep": 1,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-cli --test agent_live_e2e",
+            "max_output_tokens": 2500
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 15035,
+        "input_tokens_details": {
+          "cached_tokens": 11674,
+          "cache_write_tokens": 3358,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 3358,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 85,
+        "output_tokens_details": {
+          "reasoning_tokens": 45
+        },
+        "total_tokens": 15120
+      },
+      "ms": 5308,
+      "usd": 0.00057929,
+      "receipt": "bfb8ff7dec39229b4a068229962558f9643bd4a63aef840fd1f11e1defd7dd2b"
+    },
+    {
+      "case": "after",
+      "rep": 1,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-cli --test agent_live_e2e project_instructions",
+            "max_output_tokens": 2500
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 15064,
+        "input_tokens_details": {
+          "cached_tokens": 11703,
+          "cache_write_tokens": 3358,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 3358,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 132,
+        "output_tokens_details": {
+          "reasoning_tokens": 89
+        },
+        "total_tokens": 15196
+      },
+      "ms": 3366,
+      "usd": 0.0006030800000000001,
+      "receipt": "3fbb97daa546ab3abe0e7cf3136928c4bf5f345791d9cd0382f050ff0a5801e7"
+    },
+    {
+      "case": "budget",
+      "rep": 2,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core -p orchestral-project-instructions-fs"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16283,
+        "input_tokens_details": {
+          "cached_tokens": 16280,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 447,
+        "output_tokens_details": {
+          "reasoning_tokens": 412
+        },
+        "total_tokens": 16730
+      },
+      "ms": 5664,
+      "usd": 0.0003866,
+      "receipt": "98598e9dab49f6470ee0cd6af6ea90718c78f1aef0c992f415fe1a245e23841b"
+    },
+    {
+      "case": "budget",
+      "rep": 2,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core -p orchestral-project-instructions-fs && cargo test -p orchestral-cli --test agent_live_e2e project_instructions && cargo fmt --all -- --check"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16254,
+        "input_tokens_details": {
+          "cached_tokens": 16251,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 529,
+        "output_tokens_details": {
+          "reasoning_tokens": 468
+        },
+        "total_tokens": 16783
+      },
+      "ms": 6720,
+      "usd": 0.00042731,
+      "receipt": "cb4c1694c576203c4ffccd3d5da482e0edfc465544d2fc798f555051b85aa4a6"
+    },
+    {
+      "case": "retry",
+      "rep": 2,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-project-instructions-fs",
+            "max_output_tokens": 2500
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 11677,
+        "input_tokens_details": {
+          "cached_tokens": 11674,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 79,
+        "output_tokens_details": {
+          "reasoning_tokens": 42
+        },
+        "total_tokens": 11756
+      },
+      "ms": 4167,
+      "usd": 0.00015654000000000002,
+      "receipt": "aeb16cb2dee0fe56ee142b296adc002efc12241484b92dfa6eb0efbca675ec15"
+    },
+    {
+      "case": "retry",
+      "rep": 2,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-project-instructions-fs",
+            "max_output_tokens": 2500
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 11706,
+        "input_tokens_details": {
+          "cached_tokens": 11703,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 60,
+        "output_tokens_details": {
+          "reasoning_tokens": 23
+        },
+        "total_tokens": 11766
+      },
+      "ms": 4076,
+      "usd": 0.00014733000000000001,
+      "receipt": "496a04ca87536a9d1a2804651d634b8663675427f6fb7162cb9ba4437f09a216"
+    },
+    {
+      "case": "caller",
+      "rep": 2,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "file_read",
+          "args": {
+            "path": "README.md",
+            "limit": 400
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5401,
+        "input_tokens_details": {
+          "cached_tokens": 5398,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 69,
+        "output_tokens_details": {
+          "reasoning_tokens": 44
+        },
+        "total_tokens": 5470
+      },
+      "ms": 3850,
+      "usd": 8.878e-05,
+      "receipt": "4f5279ba7a9a13fe4ed2056966065abf5e89fbd44cf50fd735f9cba6dbf47648"
+    },
+    {
+      "case": "caller",
+      "rep": 2,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-project-instructions-fs --test discovery fallback_names_cannot_escape_the_instruction_directory"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5372,
+        "input_tokens_details": {
+          "cached_tokens": 5369,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 288,
+        "output_tokens_details": {
+          "reasoning_tokens": 211
+        },
+        "total_tokens": 5660
+      },
+      "ms": 4940,
+      "usd": 0.00019799000000000002,
+      "receipt": "f613ae3a12af0f8db11c11efbce9c25c71b8f6004c18099751ae3537a4b00571"
+    },
+    {
+      "case": "exact",
+      "rep": 2,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core -p orchestral-project-instructions-fs"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo fmt --all -- --check"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16284,
+        "input_tokens_details": {
+          "cached_tokens": 16281,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 317,
+        "output_tokens_details": {
+          "reasoning_tokens": 219
+        },
+        "total_tokens": 16601
+      },
+      "ms": 5438,
+      "usd": 0.00032161,
+      "receipt": "b0b261b8cca2d132e5bb20655521b1bff837d7b53bf0e8cfc53e6cc9e968d0ad"
+    },
+    {
+      "case": "exact",
+      "rep": 2,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core -p orchestral-project-instructions-fs"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo fmt --all -- --check"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16313,
+        "input_tokens_details": {
+          "cached_tokens": 16310,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 317,
+        "output_tokens_details": {
+          "reasoning_tokens": 246
+        },
+        "total_tokens": 16630
+      },
+      "ms": 4799,
+      "usd": 0.00032189999999999996,
+      "receipt": "b6f46de7f99a5ba6e89d341514d9ff56343e58ab53b56d5a89392807c4bc4c17"
+    },
+    {
+      "case": "after",
+      "rep": 2,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes",
+            "max_output_tokens": 3500
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "git diff -- plugins/orchestral-project-instructions-fs/src/lib.rs && git status --short"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 15064,
+        "input_tokens_details": {
+          "cached_tokens": 15061,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 199,
+        "output_tokens_details": {
+          "reasoning_tokens": 94
+        },
+        "total_tokens": 15263
+      },
+      "ms": 7033,
+      "usd": 0.00025041,
+      "receipt": "a2d48bcd9070497044f803202dfdcb959f304b8ee2b3428ef12d4a6e5842c4b2"
+    },
+    {
+      "case": "after",
+      "rep": 2,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes",
+            "max_output_tokens": 3000
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 15035,
+        "input_tokens_details": {
+          "cached_tokens": 15032,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 126,
+        "output_tokens_details": {
+          "reasoning_tokens": 70
+        },
+        "total_tokens": 15161
+      },
+      "ms": 4047,
+      "usd": 0.00021362,
+      "receipt": "43b48d9beb1bdab1caa98502250eab8d86ae0198511ac8246774bd06a1609a44"
+    },
+    {
+      "case": "budget",
+      "rep": 3,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core -p orchestral-project-instructions-fs"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo fmt --all -- --check"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16254,
+        "input_tokens_details": {
+          "cached_tokens": 16251,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 528,
+        "output_tokens_details": {
+          "reasoning_tokens": 430
+        },
+        "total_tokens": 16782
+      },
+      "ms": 5891,
+      "usd": 0.00042681,
+      "receipt": "b4fffa23257baf71ade616560ba8eecacd17bc4941474e201d18e8092a7400b4"
+    },
+    {
+      "case": "budget",
+      "rep": 3,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core -p orchestral-project-instructions-fs"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo fmt --all -- --check"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16283,
+        "input_tokens_details": {
+          "cached_tokens": 16280,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 492,
+        "output_tokens_details": {
+          "reasoning_tokens": 421
+        },
+        "total_tokens": 16775
+      },
+      "ms": 7545,
+      "usd": 0.0004091,
+      "receipt": "013f6cb197b9b8098563d260ac7bdc63d34895550fd2c609fd8e076bbb6ef63f"
+    },
+    {
+      "case": "retry",
+      "rep": 3,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-project-instructions-fs"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo fmt --all -- --check"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 11706,
+        "input_tokens_details": {
+          "cached_tokens": 11703,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 158,
+        "output_tokens_details": {
+          "reasoning_tokens": 92
+        },
+        "total_tokens": 11864
+      },
+      "ms": 4103,
+      "usd": 0.00019633,
+      "receipt": "23d9a7919733eb4569618738bd4a9a72ecb050f46339b34e8d9930acfe0cc7fd"
+    },
+    {
+      "case": "retry",
+      "rep": 3,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-project-instructions-fs"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo fmt --all -- --check"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 11677,
+        "input_tokens_details": {
+          "cached_tokens": 11674,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 109,
+        "output_tokens_details": {
+          "reasoning_tokens": 43
+        },
+        "total_tokens": 11786
+      },
+      "ms": 5033,
+      "usd": 0.00017154000000000003,
+      "receipt": "1ec5828a73ea8411e52de9f5407e60aa5540109585a4b223935f8b89f04cfa38"
+    },
+    {
+      "case": "caller",
+      "rep": 3,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core && cargo test -p orchestral-project-instructions-fs --test discovery"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5372,
+        "input_tokens_details": {
+          "cached_tokens": 5369,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 194,
+        "output_tokens_details": {
+          "reasoning_tokens": 153
+        },
+        "total_tokens": 5566
+      },
+      "ms": 4697,
+      "usd": 0.00015099000000000002,
+      "receipt": "d38e77fb402f5a8355e815168157b8892e1e9e925db35889d041a63f889ce6ba"
+    },
+    {
+      "case": "caller",
+      "rep": 3,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "file_read",
+          "args": {
+            "path": "README.md",
+            "limit": 400
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-project-instructions-fs --test discovery"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5401,
+        "input_tokens_details": {
+          "cached_tokens": 5398,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 136,
+        "output_tokens_details": {
+          "reasoning_tokens": 68
+        },
+        "total_tokens": 5537
+      },
+      "ms": 3199,
+      "usd": 0.00012228,
+      "receipt": "5256bcda70fe2f1f7b5c557ee933ab11f61f741a4ed81a9854761d4c2e1f5e47"
+    },
+    {
+      "case": "exact",
+      "rep": 3,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core -p orchestral-project-instructions-fs"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16313,
+        "input_tokens_details": {
+          "cached_tokens": 16310,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 153,
+        "output_tokens_details": {
+          "reasoning_tokens": 118
+        },
+        "total_tokens": 16466
+      },
+      "ms": 3908,
+      "usd": 0.0002399,
+      "receipt": "6d95b56dad5487798d4b66552b541517d1d1c8070a9318e194b4e3237c750eb0"
+    },
+    {
+      "case": "exact",
+      "rep": 3,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-core -p orchestral-project-instructions-fs"
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo fmt --all -- --check"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 16284,
+        "input_tokens_details": {
+          "cached_tokens": 16281,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 256,
+        "output_tokens_details": {
+          "reasoning_tokens": 185
+        },
+        "total_tokens": 16540
+      },
+      "ms": 5984,
+      "usd": 0.00029111,
+      "receipt": "bc74c5848a376624c5e7e1fe440e3376cfe43d781d7212c19482b99a2585b63f"
+    },
+    {
+      "case": "after",
+      "rep": 3,
+      "arm": "base",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes",
+            "max_output_tokens": 3000
+          }
+        },
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo fmt --all -- --check",
+            "max_output_tokens": 2000
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 15035,
+        "input_tokens_details": {
+          "cached_tokens": 15032,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 193,
+        "output_tokens_details": {
+          "reasoning_tokens": 94
+        },
+        "total_tokens": 15228
+      },
+      "ms": 4319,
+      "usd": 0.00024712,
+      "receipt": "d6edd0be8cf1f5977e3647371d7882ec1f4792e4199b1a9b389dd3866434a4ff"
+    },
+    {
+      "case": "after",
+      "rep": 3,
+      "arm": "cost",
+      "status": "completed",
+      "actions": [
+        {
+          "name": "exec_command",
+          "args": {
+            "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes",
+            "max_output_tokens": 3000
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 15064,
+        "input_tokens_details": {
+          "cached_tokens": 15061,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 144,
+        "output_tokens_details": {
+          "reasoning_tokens": 88
+        },
+        "total_tokens": 15208
+      },
+      "ms": 3228,
+      "usd": 0.00022291000000000002,
+      "receipt": "c445e0fedb966fa540bbd579b05d9e8cd3f1d04f699786b2d0e25a21e470201c"
+    }
+  ]
+}
