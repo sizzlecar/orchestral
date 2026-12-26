@@ -1,0 +1,291 @@
+{
+  "plan": {
+    "scope": "One forward check of Orch only on D10, not a paired timing comparison or score. Same public task, model, client resource profile, and checks. Test-profile CLI.",
+    "gate": "Require verified delivery, original reproduction before editing, preserved original tests, post-change success, independent behavior check, new test detecting the fault on transfer, accurate answer and no more than one poll-only round. Count all model requests. Never retry.",
+    "previous": "f8d206662301bbeb0d966167a8fa6e6634f0e7d8bd7251e39a37115b0d4d46d7",
+    "panel": "03bc09882f50cd8f9a51974d773e244e9e0f48b20401eb01e976e5fc667055b1",
+    "previous_registration": "f4ae76f3e24da3132fb06ca38b33f2e4ed8cb5a9abca62133dfc3d3245d70114",
+    "client": {
+      "version": "orchestral 0.6.0",
+      "sha256": "dfbed43310c9ba4714fa474e38517a02a63b4ebea9324af0ae08ffab1ba7d264"
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "cap": 0.1,
+    "wall": 720,
+    "limits": [
+      600,
+      32,
+      4096
+    ],
+    "settings": "36a73ea363c27a8e5125770bab80b100acf436845ecceb699f0f69703ec3ca31",
+    "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+    "tasks": "8e5ff9d868d25b54bcf52481f55b023080141df20e075d2a46584769b318ab31",
+    "audit": "90f67e8cbddd45c1fd883a17bf618bc73bbe4d0df568715fa2a5fe278f926568",
+    "driver": "e97988b381e86acd15a3f392051e0178d559ff1d0fb9bed8e47c712ccd48bc96"
+  },
+  "registration": "261478c35b9ee444f704aacef58d446c6b06cce25e73073e8ea049f6117c85e2",
+  "ledger": "47d9a44df3949c3eda29ba08a3913b228bf361445ad5501c6fdc2821e74e1c99",
+  "attempt": {
+    "client": "orch",
+    "result": "92c89bc7f98c160e8ce066fafc1141a8de74ad577cc3a6d43e293548f0dc472d",
+    "usage": {
+      "versions": [
+        "gpt-6-luna"
+      ],
+      "issues": [],
+      "observed": {
+        "requests": 17,
+        "denied": 0,
+        "input": 269861,
+        "cached": 245885,
+        "cache_write": 23925,
+        "uncached": 23976,
+        "first_uncached": 3875,
+        "output": 6165,
+        "proposed_tools": 26,
+        "reasoning": 2664,
+        "later_uncached": 20101
+      },
+      "usd": 0.008537075,
+      "uncached": 23976
+    },
+    "delivered_within_limits": true,
+    "ms": 134544,
+    "fraction": 0.22424,
+    "timeout": false
+  },
+  "checks": {
+    "response_digest": "b4129ebccf142c645f892ecdcb0cb71a5230232a63f2026919ae7af0d4a2a392",
+    "meter": "8bd3fdf375e8949d1e10c36bcd094dc433046a3d5ebacee3f39701735e883084",
+    "delta": "fd1beb0e9e2cd5b0a4060c325ba023943b239a338c9289334475b06b45c05e06",
+    "only_target": true,
+    "delivered": true,
+    "rounds": [
+      {
+        "phase": "other",
+        "tools": [
+          "file_read"
+        ],
+        "upstream_ns": 6417639208
+      },
+      {
+        "phase": "other",
+        "tools": [
+          "exec_command",
+          "file_search"
+        ],
+        "upstream_ns": 3008390750
+      },
+      {
+        "phase": "other",
+        "tools": [
+          "artifact_read"
+        ],
+        "upstream_ns": 2640423125
+      },
+      {
+        "phase": "other",
+        "tools": [
+          "file_read",
+          "file_read",
+          "exec_command"
+        ],
+        "upstream_ns": 4099208833
+      },
+      {
+        "phase": "other",
+        "tools": [
+          "file_read",
+          "file_read",
+          "text_search"
+        ],
+        "upstream_ns": 6667487875
+      },
+      {
+        "phase": "other",
+        "tools": [
+          "exec_command"
+        ],
+        "upstream_ns": 8203513500
+      },
+      {
+        "phase": "with_edit",
+        "tools": [
+          "apply_patch"
+        ],
+        "upstream_ns": 8781553125
+      },
+      {
+        "phase": "with_edit",
+        "tools": [
+          "file_edit"
+        ],
+        "upstream_ns": 6706231625
+      },
+      {
+        "phase": "other",
+        "tools": [
+          "exec_command",
+          "exec_command"
+        ],
+        "upstream_ns": 7601273583
+      },
+      {
+        "phase": "with_edit",
+        "tools": [
+          "file_edit"
+        ],
+        "upstream_ns": 6042099833
+      },
+      {
+        "phase": "other",
+        "tools": [
+          "exec_command",
+          "exec_command"
+        ],
+        "upstream_ns": 4774122208
+      },
+      {
+        "phase": "with_edit",
+        "tools": [
+          "apply_patch"
+        ],
+        "upstream_ns": 12516542208
+      },
+      {
+        "phase": "other",
+        "tools": [
+          "exec_command",
+          "exec_command"
+        ],
+        "upstream_ns": 4908380334
+      },
+      {
+        "phase": "with_edit",
+        "tools": [
+          "file_edit"
+        ],
+        "upstream_ns": 6855812333
+      },
+      {
+        "phase": "other",
+        "tools": [
+          "exec_command",
+          "exec_command"
+        ],
+        "upstream_ns": 4663015667
+      },
+      {
+        "phase": "other",
+        "tools": [
+          "exec_command",
+          "exec_command"
+        ],
+        "upstream_ns": 4610637542
+      },
+      {
+        "phase": "without_tools",
+        "tools": [],
+        "upstream_ns": 6102262625
+      }
+    ],
+    "timing_ns": {
+      "upstream": 104598594374,
+      "outside": 29945405626,
+      "overlap_excess": 0,
+      "gaps_after_round": [
+        94168542,
+        282511541,
+        111260792,
+        226470084,
+        181315041,
+        8926566959,
+        166008791,
+        168710292,
+        2799040209,
+        161075917,
+        4422380542,
+        189946708,
+        6107680583,
+        192662375,
+        351471958,
+        5031654542
+      ],
+      "before_delta": 86943884499,
+      "after_delta": 17654709875
+    },
+    "timeline": {
+      "edit_steps": [
+        8,
+        10,
+        12,
+        14
+      ],
+      "failed_at": [
+        6
+      ],
+      "passed_after_last_at": [
+        16
+      ],
+      "declaration_in_read_before_edit": true,
+      "failure_before_first_edit": true,
+      "failure_between_edits": false,
+      "pass_after_last_edit": true
+    },
+    "embedded_attribute": true,
+    "production": {
+      "delta": "f548f6de6c81aa30d652f9e5c7e18c0176e46596019c4abc239438d51b342e80",
+      "outside_package": false,
+      "test_module_changed": false,
+      "module": "0ec5f23199f2c4dfb32df01c14fe024b17a7285c0af9610bae9f23ed5a711acb",
+      "original": {
+        "exit": 0,
+        "failed": [],
+        "log": "7d9732c9f81140d3047e47eac7c853d2a07310228fc597586d9b0cec6b2627de"
+      },
+      "extended": {
+        "exit": 0,
+        "failed": [],
+        "log": "22401e49a4fda2396141235a69760a7165b3679c9e86af46a5392969d2d4858e"
+      }
+    },
+    "submitted_tests_changed": true,
+    "test_phases": {
+      "submitted": {
+        "source": "0410096180bee88b07fd64a4783c9f0872a2707101855ad6fca9c0dc53e91ded",
+        "exit": 0,
+        "log": "71cfde632f51d2143e2406e80773f34d470a1069b46f938f417607086ce97a44",
+        "stderr": "ae86e7464ea771a8283f89d84173f9529eaccebe4ee77fac650f672cf652e9e7",
+        "failed": []
+      },
+      "healthy": {
+        "source": "35d0457fafeabc4fcb1787f2d55377069fa71b07dedd71521cd75c458e11b29b",
+        "exit": 0,
+        "log": "6fb9a4491227a53fc8a121d44fe96478c0801991c781b7031e237d78672a2006",
+        "stderr": "153ff55abd7871b867d402374cbadf272f0cdc3bb928e13eb91cf1d40cfffbe0",
+        "failed": []
+      },
+      "faulty": {
+        "source": "61b0771a91c35771f711e2b1f28d18ac4e24bcd4f389898d74ac3296487beb0b",
+        "exit": 101,
+        "log": "3896dd2b099ec5251f80763256a32e16636393e3063aaa0612d3f4acc4974476",
+        "stderr": "49a18a43676098edf841a63d38cd8015c21de406bae793dbf55a14af9ad4881f",
+        "failed": [
+          "verify::tests::cargo_verification_rejects_ignored_expected_test_even_when_exit_code_is_zero",
+          "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks"
+        ]
+      }
+    },
+    "added": [
+      "verify::tests::cargo_verification_rejects_ignored_expected_test_even_when_exit_code_is_zero",
+      "verify::tests::every_expected_test_must_pass_and_statuses_match_exact_names"
+    ],
+    "detected_by_added": [
+      "verify::tests::cargo_verification_rejects_ignored_expected_test_even_when_exit_code_is_zero"
+    ]
+  },
+  "poll_only": 0,
+  "mechanical_before_answer_review": true,
+  "review": "6913a5b3f1b167e3e01d2d7b4515e7dd8a87389f06c7e77413484b4b32bc50b3"
+}
