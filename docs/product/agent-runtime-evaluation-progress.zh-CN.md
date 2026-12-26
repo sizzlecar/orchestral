@@ -2,6 +2,25 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 只剩预期失败时，显式验收仍能交付成功声明
+
+**[修复 9016888](https://github.com/sizzlecar/orchestral/commit/9016888aff0e3404ae69aadbf612aa64461cd16f) 已推送，Apple Silicon 试用包已重新构建。** [解包、实测和恢复记录](../../testing/orchestral-coding-eval/reports/2026-12-26-nonpassing-package.json)包含压缩包摘要 66a1668f、可执行文件摘要 62d3146b、22 项启动检查和以下结果。跨平台检查见 [CI](https://github.com/sizzlecar/orchestral/actions/runs/51902985189)。没有替换已安装程序、更新服务或发布标签。
+
+**复现。** 仅有 `@unittest.expectedFailure` 的方法按预期失败时，Python 返回 0，汇总为 `OK (expected failures=1)`。另外，方法带说明时，详细模式把跳过原因和方法名分到两行。旧版无法识别这两类报告。给本地固定模型同一条成功声明，要求命令必须通过，核对命令状态、实际执行标记、模型收到的提示和 CLI 最终是否交付。
+
+| 检查 | 样本数 | 3f5bb92 | 9016888 |
+|---|---:|---:|---:|
+| Python 3.9.6 和 3.13.9 真实报告回放，未观察到通过却交付 | 14 | 14 | 0 |
+| 同批报告有真实通过且交付 | 8 | 8 | 8 |
+| CLI 直接执行 Python 3.9.6，无通过却交付 | 7 | 7 | 0 |
+| 同批直接执行有真实通过且交付 | 4 | 4 | 4 |
+
+**计数口径。** 两种检查复用同一组 11 个场景，不能相加为独立题量。回放时另用实际测试事件和执行标记核对预期，再将原始 stderr 交给两版程序。直接执行组由 CLI 启动 Python，包含安静、紧凑、详细报告及混合成功对照。仅用本地固定响应，不能推断真实模型成功率。对缺失或无法解析的输出仍按退出码处理。
+
+**限制与升级。** 原有 15 个场景两版各执行一次，各有一例 Python 3.9 混合子测试被误拦截，可选用随包的 `examples/verify_unittest.py` 核对实际事件。升级前用原版完成中断任务。固定工具输出上限，分别启用和关闭必测命令，已结束的会话 2/2 可直接接续，中断的任务 2/2 在新版拒绝后由原版恢复，四次写入各发生一次。
+
+**复核。** Rust 15 项定向测试、格式与运行时库 Clippy 通过。在 agents 目录执行 `python3 -B -m unittest test_expected_failures test_fixture_counts test_notice_probe test_settings_package`，12 项通过。保留两版解包目录时，`expected_failures.py 旧程序 新程序 expected.json` 和 `notice_probe.py 旧程序 新程序 recovery.json` 可分别重做报告回放和原有场景，`nonpassing_package.py 构建目录 旧程序 结果文件` 会读取上述两个文件、archive.json 和 onboarding.log，再执行直接运行组。
+
 ## 12 月 26 日 · 修改前的两次慢速试测至少用掉 31.598 秒
 
 **保留 3f5bb92 的产品行为。** [原始计时复核及下一步选择盲评](../../testing/orchestral-coding-eval/reports/2026-12-26-sampling-review.json)显示，新加的一句系统提示未达到采用门槛。两道题各执行一次，以下只分析这两条轨迹。
