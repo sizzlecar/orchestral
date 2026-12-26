@@ -278,7 +278,11 @@ async fn follow_up(
     let messages = (0..44)
         .map(|i| ModelMessage::text(ModelRole::User, format!("history {i}")))
         .collect::<Vec<_>>();
-    let prior = anchor(&engine, &messages, &tools(), input);
+    let mut prior = anchor(&engine, &messages, &tools(), input);
+    let mut messages = messages;
+    if change == "history" {
+        messages[0] = ModelMessage::text(ModelRole::User, "replacement");
+    }
     let mut payloads = messages
         .into_iter()
         .map(|message| AgentSessionEvent::RunInputCommitted { message })
@@ -310,12 +314,24 @@ async fn follow_up(
             .await
             .unwrap();
     }
+    match change {
+        "wrong-run" => prior.run_id = RunId::new("other"),
+        "wrong-request" => prior.source_request_id = ModelRequestId::new("other"),
+        "wrong-usage" => prior.observed_input_tokens += 1,
+        _ => {}
+    }
+    let previous = |_: &AgentSessionRecord| recorded.then(|| prior.clone());
+    let source = match change {
+        "replay" | "no-cursor" => HistorySource::RecordedFull,
+        "partial" => HistorySource::Ordinary,
+        _ => HistorySource::Previous(&previous),
+    };
     engine
         .project_with_history(
             SessionContextRequest {
                 session_id,
                 current_run_id: RunId::new("next"),
-                through_session_seq: None,
+                through_session_seq: matches!(change, "replay" | "partial").then_some(46),
                 system_message: (change == "system")
                     .then(|| ModelMessage::text(ModelRole::System, "changed")),
                 tools: if change == "tools" { vec![] } else { tools() },
@@ -330,7 +346,7 @@ async fn follow_up(
                 allowed_skill_digests: BTreeMap::new(),
             },
             policy,
-            HistorySource::Previous(&|_| recorded.then(|| prior.clone())),
+            source,
         )
         .await
         .unwrap()
@@ -346,7 +362,17 @@ async fn completed_history_fits_with_bound_observation_only() {
     assert_eq!(new.messages.len(), 46);
     assert_eq!(new.used_input_tokens, 20_000);
     assert_eq!(new.context_estimate.unwrap().tokens, 5650);
-    for change in ["tools", "system", "limit", "capacity", "config"] {
+    for change in [
+        "tools",
+        "system",
+        "limit",
+        "capacity",
+        "config",
+        "history",
+        "wrong-run",
+        "wrong-request",
+        "wrong-usage",
+    ] {
         let fallback = follow_up(3500, 100, true, Planning, change).await;
         assert!(!fallback.deferred_ranges.is_empty(), "{change}");
     }
@@ -355,5 +381,21 @@ async fn completed_history_fits_with_bound_observation_only() {
             .await
             .deferred_ranges
             .is_empty());
+    }
+}
+
+#[tokio::test]
+async fn replay_reconstructs_full_or_partial_selection_without_prior_store() {
+    use ContextTokenPolicy::Planning;
+    let live = follow_up(3500, 100, true, Planning, "").await;
+    let replay = follow_up(3500, 100, false, Planning, "replay").await;
+    assert_eq!(live.messages, replay.messages);
+    assert_eq!(live.included_ranges, replay.included_ranges);
+    assert_eq!(live.context_estimate, replay.context_estimate);
+    let ordinary = follow_up(3500, 100, false, Planning, "").await;
+    for change in ["no-cursor", "partial"] {
+        let fallback = follow_up(3500, 100, true, Planning, change).await;
+        assert_eq!(ordinary.messages, fallback.messages);
+        assert_eq!(ordinary.deferred_ranges, fallback.deferred_ranges);
     }
 }

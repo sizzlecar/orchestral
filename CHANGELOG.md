@@ -51,6 +51,10 @@
   After a denied approval, limit the rest of that Run to dedicated read-only
   tools. Keep an unconfirmed MCP write pending for reconciliation if its reply
   is lost or invalid.
+- Keep completed turns together when the previous checkpoint confirms the
+  exact model input, configuration and tool definitions and the recorded usage
+  fits the history allowance. A session without that checkpoint still uses
+  ordinary selection. Hard token and cost limits are unchanged.
 - Preserve the latest user instruction when fitting history to the model's
   context. Reuse previously read lines only while the exact text from the same
   revision is visible. Partial reads identify where to continue.
