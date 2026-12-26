@@ -363,6 +363,28 @@ output 模式下，若还未取得退出状态，`output_wait_ms` 显示本次�
 输出停顿时，即使设置了较长的等待窗口，调用也可能提前返回。需要退出码时，用
 `write_stdin` 查询原会话，指定 `wait_mode: "completion"`，省略 `chars`。
 
+### 同时执行互不依赖的慢检查
+
+同一批次里的两次 `exec_command` 按顺序启动。第一条命令返回后才会启动第二条。
+如果两条检查都很慢，且可以安全地同时运行，可把下面的参数加到各自的调用里。
+
+```json
+{"session":{"kind":"background","return_after_ms":1}}
+```
+
+1 毫秒是首次等待上限。进程仍会继续执行。按返回的会话 ID 分别查询退出状态，再报告结果。
+额外的模型往返会抵消一部分收益。短命令、共享可写状态的检查、有先后依赖的步骤和
+`--verify` 指定的命令应保留前台执行。下一步依赖前一步成功时，先确认前一步退出 0。
+
+可选的[指令文件](../../examples/independent-checks.txt)适用于这类任务。下载到本地后，在目标工作区运行下面的命令，将路径替换为实际文件位置。
+
+```sh
+instructions=$(cat /path/to/independent-checks.txt) &&
+  orchestral --system-prompt "$instructions" "运行两项独立检查，分别报告结果和退出码"
+```
+
+`--system-prompt` 优先于配置文件及模型配置里的附加指令。需要保留已有指令时，把文件内容合并到原有指令里。Host 权限、审批流程和命令默认等待时间保持不变。
+
 ### 输出限额与执行顺序
 
 CLI、TUI 和 `serve` 共用 `tools.max_inline_output_bytes`。增大字节限额可减少 Artifact

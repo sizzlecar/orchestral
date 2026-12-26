@@ -436,6 +436,32 @@ In output mode, a result without exit status includes `output_wait_ms`, the elap
 for this observation. A pause in output can end even a long wait early. To check the exit code,
 poll the same session with `write_stdin`, set `wait_mode: "completion"` and omit `chars`.
 
+### Overlapping independent slow checks
+
+In a batch of two `exec_command` calls, the second launch starts after the first tool call returns.
+For long checks that can safely run together, add this argument to each launch.
+
+```json
+{"session":{"kind":"background","return_after_ms":1}}
+```
+
+The 1 ms limit applies to the initial wait. The process keeps running. Collect the exit status of each
+returned session before reporting results. Another model round trip can outweigh the savings on short
+commands. Keep short tasks, checks that share writable state, dependent steps and commands required
+by `--verify` in the foreground. If one step requires another to succeed, confirm exit code 0 first.
+
+Download the optional [instructions](../../examples/independent-checks.txt). From the target
+workspace, substitute the actual path to the file in this example.
+
+```sh
+instructions=$(cat /path/to/independent-checks.txt) &&
+  orchestral --system-prompt "$instructions" "Run both independent checks and report each result and exit code."
+```
+
+`--system-prompt` takes priority over extra instructions in your configuration or model profile.
+If you need to retain them, merge the text into the existing instructions. Host permissions,
+approval rules and default wait times remain unchanged.
+
 ### Output allowance and execution order
 
 The CLI, TUI, and `serve` share the `tools.max_inline_output_bytes` setting. A larger byte allowance
