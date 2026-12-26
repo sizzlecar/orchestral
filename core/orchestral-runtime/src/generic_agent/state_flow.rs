@@ -22,6 +22,25 @@ pub(super) fn model_tool_result(
     ))
 }
 
+// The journal contains no invocation for a pre-dispatch skip. The live
+// and recovered exchanges must have identical receipts, even if a file
+// appears between committing the exchange and restoring the loop boundary.
+pub(super) fn undispatched_outcome() -> ToolOutcome {
+    ToolOutcome::Rejected {
+        code: "batch_interrupted".into(),
+        message: "Host skipped this call before dispatch. Check earlier errors and change the approach if necessary.".into(),
+    }
+}
+
+pub(super) fn undispatched_call(call_id: ModelToolCallId) -> ModelContent {
+    let (result, is_error) = model_tool_result_envelope(undispatched_outcome());
+    ModelContent::ToolResult {
+        call_id,
+        result,
+        is_error,
+    }
+}
+
 fn model_tool_result_envelope(outcome: ToolOutcome) -> (serde_json::Value, bool) {
     match outcome {
         ToolOutcome::Completed {

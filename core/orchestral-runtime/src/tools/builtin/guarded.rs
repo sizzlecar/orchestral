@@ -12,8 +12,8 @@ use std::time::{Duration, UNIX_EPOCH};
 use async_trait::async_trait;
 use orchestral_core::agent_protocol::wire::{Digest, ToolActivityEvidence, ToolFileActivityKind};
 use orchestral_core::tool_protocol::{
-    ApprovalPolicy, EffectScope, ModelToolSchema, ToolConcurrency, ToolDescriptor, ToolId,
-    ToolIdempotency, ToolOutcome, ToolRestriction,
+    ApprovalPolicy, EffectScope, EffectiveToolPolicy, ModelToolSchema, ToolConcurrency,
+    ToolDescriptor, ToolId, ToolIdempotency, ToolInvocation, ToolOutcome, ToolRestriction,
 };
 use serde_json::{json, Value};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
@@ -26,7 +26,8 @@ use crate::tools::shell_sandbox::{sandbox_command, SandboxNetworkAccess, ShellSa
 
 use super::support::{
     build_allowlisted_env, canonical_roots, read_stream_limited, stderr_preview,
-    truncate_utf8_lossy, GuardedWorkspaceSet, WorkspacePathError,
+    truncate_utf8_lossy, AuthorizedWorkspacePath, GuardedWorkspace, GuardedWorkspaceSet,
+    WorkspacePathError,
 };
 
 pub const GUARDED_SHELL_SANDBOX_PROFILE: &str = "orchestral.shell.exec.v1";
@@ -197,10 +198,60 @@ impl GuardedFileReadExecutor {
         self.default_page_bytes = bytes;
         self
     }
+
+    fn resolve_target(
+        &self,
+        invocation: &ToolInvocation,
+        policy: &EffectiveToolPolicy,
+    ) -> Result<(&GuardedWorkspace, AuthorizedWorkspacePath), ToolOutcome> {
+        let roots = canonical_roots(&policy.bounds().filesystem.readable_roots)
+            .map_err(|message| rejected("filesystem_root_invalid", message))?;
+        if roots.is_empty() {
+            return Err(rejected(
+                "filesystem_root_denied",
+                "effective policy contains no readable filesystem root",
+            ));
+        }
+        let raw_path = invocation
+            .arguments
+            .get("path")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|path| !path.is_empty())
+            .ok_or_else(|| {
+                rejected(
+                    "file_path_missing",
+                    "file_read path must be a non-empty string",
+                )
+            })?;
+        let workspace = self
+            .workspaces
+            .select(
+                invocation
+                    .arguments
+                    .get("workspace")
+                    .and_then(Value::as_str),
+            )
+            .map_err(workspace_path_outcome)?;
+        let target = workspace
+            .resolve_existing(raw_path, &roots)
+            .map_err(workspace_path_outcome)?;
+        Ok((workspace, target))
+    }
 }
 
 #[async_trait]
 impl GuardedToolExecutor for GuardedFileReadExecutor {
+    fn failed_read_changed(
+        &self,
+        invocation: &ToolInvocation,
+        policy: &EffectiveToolPolicy,
+        failure_code: &str,
+    ) -> bool {
+        failure_code == "workspace_path_unavailable"
+            && self.resolve_target(invocation, policy).is_ok()
+    }
+
     fn inline_output_budget(
         &self,
         invocation: &orchestral_core::tool_protocol::ToolInvocation,
@@ -298,43 +349,11 @@ impl GuardedToolExecutor for GuardedFileReadExecutor {
             return ToolOutcome::Cancelled;
         }
         let bounds = execution.effective_policy.bounds();
-        let roots = match canonical_roots(&bounds.filesystem.readable_roots) {
-            Ok(roots) if !roots.is_empty() => roots,
-            Ok(_) => {
-                return rejected(
-                    "filesystem_root_denied",
-                    "effective policy contains no readable filesystem root",
-                )
-            }
-            Err(message) => return rejected("filesystem_root_invalid", message),
-        };
-        let Some(raw_path) = execution
-            .invocation
-            .arguments
-            .get("path")
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|path| !path.is_empty())
-        else {
-            return rejected(
-                "file_path_missing",
-                "file_read path must be a non-empty string",
-            );
-        };
-        let workspace = match self.workspaces.select(
-            execution
-                .invocation
-                .arguments
-                .get("workspace")
-                .and_then(Value::as_str),
-        ) {
-            Ok(workspace) => workspace,
-            Err(error) => return workspace_path_outcome(error),
-        };
-        let target = match workspace.resolve_existing(raw_path, &roots) {
-            Ok(target) => target,
-            Err(error) => return workspace_path_outcome(error),
-        };
+        let (workspace, target) =
+            match self.resolve_target(&execution.invocation, &execution.effective_policy) {
+                Ok(resolved) => resolved,
+                Err(error) => return error,
+            };
 
         let host_limit = usize::try_from(
             bounds

@@ -156,6 +156,18 @@ pub struct GuardedToolExecution {
 /// Explicit opt-in SPI for implementations that enforce Host Tool policy.
 #[async_trait]
 pub trait GuardedToolExecutor: Send + Sync {
+    /// Recheck a failed observation's prerequisite without opening the
+    /// resource or performing the operation. Only called for an authorized,
+    /// routine read. True permits normal dispatch, never substitutes for it.
+    fn failed_read_changed(
+        &self,
+        _invocation: &ToolInvocation,
+        _policy: &EffectiveToolPolicy,
+        _failure_code: &str,
+    ) -> bool {
+        false
+    }
+
     /// Whether this executor enforces workspace read-only isolation for this
     /// specific foreground process. At most one such process can accompany
     /// independent reads. This is not authority to bypass a concurrency gate.
@@ -649,6 +661,17 @@ pub struct ProcessObservation {
 /// reference-monitor state stay behind this Host-owned boundary.
 #[async_trait]
 pub trait AgentToolRuntime: Send + Sync {
+    /// Has a precondition for a previously failed read demonstrably changed?
+    /// No effects, content access or interactive approvals are allowed here.
+    async fn failed_read_changed(
+        &self,
+        _invocation: ToolInvocation,
+        _grant: &RunToolGrant,
+        _failure_code: &str,
+    ) -> bool {
+        false
+    }
+
     /// Plan an independent read without dispatching it. Dropping an unpolled
     /// future must have no effect. Only automatically authorized reads qualify.
     /// Implementations that cannot guarantee this stay serial.
@@ -1740,6 +1763,47 @@ impl<S: ApprovalCapabilityStore> GuardedToolRuntime<S> {
             .await
     }
 
+    async fn plan_independent_read(
+        &self,
+        invocation: ToolInvocation,
+        grant: &RunToolGrant,
+        allow_isolated_process: bool,
+    ) -> Option<DispatchPlan>
+    where
+        S: 'static,
+    {
+        if !self.permission_policy.allows_read_preflight() {
+            return None;
+        }
+        let tool = self.registered_tool(&invocation.tool_id).ok()??;
+        let descriptor = &tool.descriptor;
+        let read = descriptor.concurrency == ToolConcurrency::ParallelSafe
+            && self.observation_only(&descriptor.model_schema.name);
+        if (!read
+            && (!allow_isolated_process
+                || !descriptor.effect_scopes.contains(&EffectScope::Process)))
+            || tool.executor.requires_observed_arguments(&invocation)
+        {
+            return None;
+        }
+        let dispatch = self
+            .plan_dispatch(invocation, grant, &FrozenToolObservations::default())
+            .await
+            .ok()?;
+        let plan = &dispatch.planned;
+        if plan.permission != ToolPermissionDecision::Allow
+            || plan.operation.risk != ToolOperationRisk::Routine
+            || plan.argument_resolution.is_some()
+            || (!read
+                && !tool
+                    .executor
+                    .isolated_workspace_inspection(&dispatch.resolved_invocation, &plan.operation))
+        {
+            return None;
+        }
+        Some(dispatch)
+    }
+
     async fn plan_dispatch(
         &self,
         invocation: ToolInvocation,
@@ -2558,6 +2622,22 @@ where
         GuardedToolRuntime::project_model_output(self, invocation, output)
     }
 
+    async fn failed_read_changed(
+        &self,
+        invocation: ToolInvocation,
+        grant: &RunToolGrant,
+        failure_code: &str,
+    ) -> bool {
+        let Some(plan) = self.plan_independent_read(invocation, grant, false).await else {
+            return false;
+        };
+        plan.registered.executor.failed_read_changed(
+            &plan.resolved_invocation,
+            &plan.planned.effective_policy,
+            failure_code,
+        )
+    }
+
     async fn prepare_parallel_read<'a>(
         &'a self,
         invocation: ToolInvocation,
@@ -2565,33 +2645,7 @@ where
         cancellation: CancellationToken,
         yield_requested: CancellationToken,
     ) -> Option<futures_util::future::BoxFuture<'a, GuardedToolResult>> {
-        if !self.permission_policy.allows_read_preflight() {
-            return None;
-        }
-        let tool = self.registered_tool(&invocation.tool_id).ok()??;
-        let descriptor = &tool.descriptor;
-        let read = descriptor.concurrency == ToolConcurrency::ParallelSafe
-            && self.observation_only(&descriptor.model_schema.name);
-        if (!read && !descriptor.effect_scopes.contains(&EffectScope::Process))
-            || tool.executor.requires_observed_arguments(&invocation)
-        {
-            return None;
-        }
-        let dispatch = self
-            .plan_dispatch(invocation, grant, &FrozenToolObservations::default())
-            .await
-            .ok()?;
-        let plan = &dispatch.planned;
-        if plan.permission != ToolPermissionDecision::Allow
-            || plan.operation.risk != ToolOperationRisk::Routine
-            || plan.argument_resolution.is_some()
-            || (!read
-                && !tool
-                    .executor
-                    .isolated_workspace_inspection(&dispatch.resolved_invocation, &plan.operation))
-        {
-            return None;
-        }
+        let dispatch = self.plan_independent_read(invocation, grant, true).await?;
         Some(
             self.dispatch(dispatch, None, cancellation, yield_requested)
                 .boxed(),
