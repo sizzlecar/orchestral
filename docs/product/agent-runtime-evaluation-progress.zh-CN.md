@@ -4,6 +4,26 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · 让模型提醒和必测命令使用相同的 Python 证据
+
+[实验分支 96c9e04](https://github.com/sizzlecar/orchestral/commit/96c9e04) 基于 2a97a0f，未进入 6712fd3。旧版在 Python 通过、Rust 空套件分处两路输出时允许交付，却提醒模型没有执行测试。若提前读到的内容只有标准错误，最后一次轮询也可能给出错误提醒。两项新增回归在修改前失败。现在每个进程记录两路输出各自是否已读，之前返回过内容或丢过数据时，避免单凭最后一段提示空跑。完整的 Python 报告同时用于提醒与必测命令验收。没有新增执行或自动重试。
+
+[两份程序各 15 项](../../testing/orchestral-coding-eval/reports/2026-12-26-test-notices.json)使用真实 Python 3.9.6、相同配置和固定声称成功的本地响应。新增类初始化跳过的默认、详细、安静三种输出，均显示运行 0 项、跳过 1 项。旧版三项都误放行，新版均拦截。跨语言场景的 Python 测试真实执行，Rust 空套件为模拟输出。新版没有错误提醒。两版均有 1 项误拦，默认报告无法区分部分通过的子测试和整项跳过，仍保留失败记录。
+
+**不改用例的可选方案**　将[标准库示例](https://github.com/sizzlecar/orchestral/blob/96c9e04/examples/verify_unittest.py)复制到项目根目录，显式使用 `--verify 'python3 -B -m verify_unittest discover'`。根据测试事件和整套执行结果设置退出码。Python 3.9.6、3.13.9 各 11 项直接运行符合预期。[3.9.6 的 27 次 CLI 验证](../../testing/orchestral-coding-eval/reports/2026-12-26-unittest-events.json)中，部分通过、全部跳过、初始化跳过、已有子测试通过后再失败四项各 5/5，其余 7 项各一次。脚本未自动安装，无法证明某个指定用例已执行。没有付费模型实测，不计入三方成绩。
+
+**升级限制**　命令结果契约变化。四个恢复组合各写入一次。已完成的会话可以继续，两个中断场景都需原版恢复，包括未使用 `--verify` 的任务。第一轮运行时 82 项、CLI 16 项及额外两项管道测试通过。加入初始化跳过后重跑受影响的 49 项运行时和 17 项 CLI 测试，均通过。两轮均跳过 3 项依赖历史资料的回放。格式和定向 Clippy 通过。
+
+评测分支 agents 目录下，使用两份程序各自随附的同一份配置，复核命令如下。
+
+```sh
+python3 -B notice_probe.py "$previous" "$current" notices.json
+python3 -B unittest_events.py "$current" "$source/examples/verify_unittest.py" events.json
+python3 -B -m unittest test_notice_probe test_unittest_delivery test_ignored_receipts
+```
+
+最后一条包括 8 项通过和 1 项已知的预期失败，不能算作 9 项通过。
+
 ## 12 月 26 日 · 缓存隔离后的单题盲测
 
 [三方再次独立作答](../../testing/orchestral-coding-eval/reports/2026-12-26-isolated-repair.json)，[逐项时间和费用](agent-runtime-0.6.0-comparison.zh-CN.md#两道保留题的结果)。按原抽样重做一题，每家一次。原三份因文件范围被拒的结果保留。新尝试均无范围外文件，均通过独立行为验证。没有人工查看任务、补丁和回答。未扩大 B 组覆盖面，不用于产品调优或正式速度判定。
