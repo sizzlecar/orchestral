@@ -22,6 +22,10 @@ pub struct VerificationCapture {
 }
 
 impl VerificationCapture {
+    pub(crate) fn is_complete(&self) -> bool {
+        !self.incomplete
+    }
+
     pub(crate) fn unavailable(&mut self) {
         self.incomplete = true;
     }
@@ -58,6 +62,13 @@ impl VerificationCapture {
     #[cfg(test)]
     fn empty_tests(&self) -> bool {
         self.empty_tests_for("")
+    }
+
+    /// A script name alone does not identify a test run. This is only a
+    /// review trigger, never positive evidence that any tests passed.
+    pub(crate) fn has_unittest_summary(&self) -> bool {
+        !self.incomplete
+            && (unittest::has_summary(&self.stdout) || unittest::has_summary(&self.stderr))
     }
 
     pub(crate) fn empty_tests_for(&self, command: &str) -> bool {

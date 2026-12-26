@@ -106,6 +106,9 @@ pub struct GenericModelContextTrace {
     /// Replay the exact request even if the original artifact is no longer available.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub empty_test_reports: BTreeSet<ModelToolCallId>,
+    /// Terminal test calls that predate a workspace edit and have no matching rerun.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub stale_test_reports: BTreeSet<ModelToolCallId>,
     pub through_session_seq: u64,
     pub included_ranges: Vec<SessionSourceRange>,
     pub deferred_ranges: Vec<SessionSourceRange>,
@@ -1111,12 +1114,20 @@ fn replay_checkpoint(
                     && !observation.response.trim().is_empty()
                     && observation.tool_calls.is_empty())
                     || !started_context.as_ref().is_some_and(|(context, _)| {
-                        !context.empty_test_reports.is_empty()
-                            && context.empty_test_reports.iter().all(|id| !id.is_empty())
+                        (!context.empty_test_reports.is_empty()
+                            || !context.stale_test_reports.is_empty())
+                            && context
+                                .empty_test_reports
+                                .is_disjoint(&context.stale_test_reports)
+                            && context
+                                .empty_test_reports
+                                .iter()
+                                .chain(&context.stale_test_reports)
+                                .all(|id| !id.is_empty())
                     })
                 {
                     return Err(GenericCheckpointError::InvalidData(
-                        "draft review requires the preceding text answer and an empty test report"
+                        "draft review requires the preceding text answer and an empty or stale test report"
                             .to_owned(),
                     ));
                 }
@@ -1512,6 +1523,7 @@ mod tests {
     fn context_trace() -> GenericModelContextTrace {
         GenericModelContextTrace {
             empty_test_reports: Default::default(),
+            stale_test_reports: Default::default(),
             through_session_seq: 1,
             included_ranges: vec![SessionSourceRange {
                 first_session_seq: 1,
@@ -1718,6 +1730,28 @@ mod tests {
             let events: Vec<GenericCheckpointEvent> = serde_json::from_value(data).unwrap();
             assert!(review_phase(&events).is_err(), "{field}");
         }
+    }
+
+    #[test]
+    fn stale_test_review_requires_distinct_nonempty_call_ids() {
+        let mut events = review_events();
+        let update = |events: &mut [GenericCheckpointEvent], empty: bool, stale: &str| {
+            let GenericCheckpointEvent::ModelAttemptStarted { context, .. } = &mut events[1] else {
+                unreachable!()
+            };
+            if !empty {
+                context.empty_test_reports.clear();
+            }
+            context.stale_test_reports = BTreeSet::from([ModelToolCallId::new(stale)]);
+        };
+        update(&mut events, true, "poll");
+        assert!(review_phase(&events).is_err());
+        update(&mut events, true, "earlier");
+        assert!(review_phase(&events).is_ok());
+        update(&mut events, false, "earlier");
+        assert!(review_phase(&events).is_ok());
+        update(&mut events, false, "");
+        assert!(review_phase(&events).is_err());
     }
 
     fn review_events() -> Vec<GenericCheckpointEvent> {

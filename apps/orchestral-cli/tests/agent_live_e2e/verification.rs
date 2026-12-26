@@ -1043,6 +1043,57 @@ esac
 }
 
 #[test]
+fn default_review_withholds_stale_pass_without_rerunning_the_test() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("stale-review");
+    let script = ws.path("checks");
+    fs::write(&script, "#!/bin/sh\necho ran >> calls\ntest ! -e changed\n").unwrap();
+    fs::set_permissions(script, fs::Permissions::from_mode(0o700)).unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        tool(
+            "before",
+            "exec_command",
+            json!({"cmd":"./checks --exact selected"}),
+        ),
+        tool(
+            "change",
+            "file_write",
+            json!({"path":"changed","mode":"create","content":"after"}),
+        ),
+        Box::new(|_| openai_text_response("All tests passed.")),
+        Box::new(|_| openai_text_response("REJECT")),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&ws, "stale", "Test the final state", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 4, "{}", output.stderr_text());
+    assert_last_exit_zero(&requests[1].body);
+    let review = &requests[3].body;
+    assert!(review["tools"].is_null() || review["tools"] == json!([]));
+    let input: Value =
+        serde_json::from_str(review["messages"][1]["content"].as_str().unwrap()).unwrap();
+    let check = &input["receipts"][0];
+    assert_eq!(check["command"]["cmd"], "./checks --exact selected");
+    assert_eq!(check["exit"], 0);
+    assert_eq!(check["stale"], true);
+    assert!(check.get("no_pass").is_none());
+    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\n");
+    assert!(ws.path("changed").exists());
+    assert_incomplete(&output, "verification_stale");
+    assert!(output.stdout_text().is_empty());
+    assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
+    assert_eq!(
+        payload_count(&session_records(&ws), "run_output_unverified"),
+        1
+    );
+}
+
+#[test]
 fn default_test_review_withholds_unconfirmed_claims_and_never_runs_review_tools() {
     use TestReview::*;
     let _guard = local_e2e_guard();

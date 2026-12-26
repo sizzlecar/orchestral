@@ -1,5 +1,6 @@
 //! Exact local text edits using the existing guarded file transaction.
 
+use super::FILE_EDIT_ID;
 use super::*;
 use tokio_util::sync::CancellationToken;
 
@@ -521,7 +522,7 @@ fn finish_edit(
 /// Describes atomic exact edits; Host policy supplies all filesystem authority.
 pub fn guarded_file_edit_descriptor(restriction: ToolRestriction) -> ToolDescriptor {
     ToolDescriptor {
-        tool_id: ToolId::new("orchestral/file_edit/v1"),
+        tool_id: ToolId::new(FILE_EDIT_ID),
         model_schema: ModelToolSchema {
             name: "file_edit".to_owned(),
             description: concat!(
@@ -598,7 +599,7 @@ mod tests {
             let invocation = ToolInvocation {
                 run_id: RunId::new("prepare-run"),
                 call_id: ToolCallId::new("prepare-call"),
-                tool_id: ToolId::new("orchestral/file_edit/v1"),
+                tool_id: ToolId::new(FILE_EDIT_ID),
                 arguments: if batch {
                     json!({"path":"source.rs", "edits":[
                         {"old_text":"be", "new_text":"af"},

@@ -3,6 +3,10 @@
 //! The model supplies patch intent only. Workspace identity, filesystem roots,
 //! approval, effect journaling, and cancellation remain Host-owned.
 
+pub(crate) const APPLY_PATCH_ID: &str = "orchestral/apply_patch/v1";
+pub(crate) const FILE_WRITE_ID: &str = "orchestral/file_write/v1";
+pub(crate) const FILE_EDIT_ID: &str = "orchestral/file_edit/v1";
+
 mod file_edit;
 mod parents;
 pub use file_edit::{guarded_file_edit_descriptor, GuardedFileEditExecutor};
@@ -905,7 +909,7 @@ fn parsed_patch_summary(parsed: &ParsedPatch) -> String {
 
 pub fn guarded_apply_patch_descriptor(restriction: ToolRestriction) -> ToolDescriptor {
     ToolDescriptor {
-        tool_id: ToolId::new("orchestral/apply_patch/v1"),
+        tool_id: ToolId::new(APPLY_PATCH_ID),
         model_schema: ModelToolSchema {
             name: "apply_patch".to_owned(),
             description: concat!(
@@ -941,7 +945,7 @@ pub fn guarded_apply_patch_descriptor(restriction: ToolRestriction) -> ToolDescr
 
 pub fn guarded_file_write_descriptor(restriction: ToolRestriction) -> ToolDescriptor {
     ToolDescriptor {
-        tool_id: ToolId::new("orchestral/file_write/v1"),
+        tool_id: ToolId::new(FILE_WRITE_ID),
         model_schema: ModelToolSchema {
             name: "file_write".to_owned(),
             description: concat!(
@@ -1691,7 +1695,7 @@ mod tests {
         let invocation = ToolInvocation {
             run_id: RunId::new("run-evidence"),
             call_id: ToolCallId::new("call-evidence"),
-            tool_id: ToolId::new("orchestral/apply_patch/v1"),
+            tool_id: ToolId::new(super::APPLY_PATCH_ID),
             arguments: json!({
                 "patch": concat!(
                     "*** Begin Patch\n",

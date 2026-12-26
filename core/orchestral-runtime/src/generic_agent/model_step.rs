@@ -188,6 +188,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         let empty_test_reports = reports
             .as_ref()
             .map(test_reports::CommandEvidence::empty_reports);
+        let stale_test_reports = reports
+            .as_ref()
+            .map(test_reports::CommandEvidence::stale_reports);
         let project_fut = project_model_context(
             &inner,
             &request,
@@ -197,6 +200,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             None,
             ModelContextBudget {
                 empty_test_reports,
+                stale_tests: stale_test_reports.is_some_and(|ids| !ids.is_empty()),
                 final_instruction: round_tools.final_instruction.as_deref(),
                 step_notice: round_tools.step_notice,
                 remaining_input_tokens: remaining_input,
@@ -275,6 +279,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             &model_context,
             inner.config.history_limit,
             empty_test_reports,
+            stale_test_reports,
         );
         model_messages = model_context.messages;
         let model_request = round_tools.request(
@@ -668,6 +673,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 .as_ref()
                                 .filter(|e| verification_issue.is_none() && e.needs_review())
                             {
+                                let issue = draft_review::issue(evidence);
                                 let review = draft_review::Review {
                                     original: &model_request,
                                     reports: evidence,
@@ -708,15 +714,12 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 match verdict {
                                     Some(draft_review::Verdict::Allow) => {}
                                     Some(draft_review::Verdict::InvalidUsage(failure)) => {
-                                        verification_issue = Some(format!(
-                                            "{} ({})",
-                                            draft_review::ISSUE,
-                                            failure.code
-                                        ));
+                                        verification_issue =
+                                            Some(format!("{} ({})", issue, failure.code));
                                         review_failure = Some(failure);
                                     }
                                     Some(draft_review::Verdict::Reject) | None => {
-                                        verification_issue = Some(draft_review::ISSUE.to_owned());
+                                        verification_issue = Some(issue.to_owned());
                                     }
                                 }
                             }
