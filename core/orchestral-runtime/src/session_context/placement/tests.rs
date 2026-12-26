@@ -306,6 +306,9 @@ async fn assistant_summary_and_repeated_compaction_keep_the_original_history_pos
         .unwrap();
     assert_eq!(&projected.messages[..2], &before.messages[..2]);
     assert_eq!(projected.messages[2], saved_summary(&second));
+    let (input, following) = latest_user_turn(&projected.messages).unwrap();
+    assert_eq!(input, &before.messages[1]);
+    assert_eq!(following, &projected.messages[2..]);
     let restarted = fixture.restart().await;
     assert_eq!(
         restarted
@@ -746,4 +749,35 @@ async fn historical_artifacts_compact_with_older_history_while_bulky_recent_tail
         .await
         .unwrap();
     assert_eq!(replayed.messages, projected.messages);
+}
+
+#[test]
+fn draft_review_keeps_input_and_results_across_projected_summaries() {
+    let summary = project_summary(&ModelMessage::text(ModelRole::Assistant, "earlier output"));
+    // The user can quote the exact summary label. Only the typed marker distinguishes it.
+    let quoted = ModelMessage {
+        role: ModelRole::User,
+        content: vec![summary.content[1].clone()],
+    };
+    let result = ModelMessage {
+        role: ModelRole::Tool,
+        content: vec![ModelContent::ToolResult {
+            call_id: ModelToolCallId::new("retry"),
+            result: json!({"exit_code": 0, "stdout": "1 passed"}),
+            is_error: false,
+        }],
+    };
+    let messages = [
+        ModelMessage::text(ModelRole::User, "initial request"),
+        result.clone(),
+        quoted.clone(),
+        result.clone(),
+        summary.clone(),
+        ModelMessage::text(ModelRole::System, "last step"),
+    ];
+    let (input, following) = latest_user_turn(&messages).unwrap();
+    assert_eq!(input, &quoted);
+    assert_eq!(following.first(), Some(&result));
+    assert_eq!(following.len(), 3);
+    assert!(latest_user_turn(&[summary]).is_none());
 }
