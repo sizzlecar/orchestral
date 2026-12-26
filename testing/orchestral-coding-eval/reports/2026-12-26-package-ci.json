@@ -1,0 +1,623 @@
+{
+  "scope": "CI evidence only. Test-only commit on the package revision. No additional live attempts or five-repetition credit.",
+  "run": 51906623983,
+  "revision": "e914be1c3dae67a9d6f4e155d30da14e15e282b1",
+  "package": {
+    "revision": "915d8e84ebc4a086bccb921ff845e9a90cb5e4aa",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "2da66d221d32ad8016e3422d05118431f0d8bda0db4e70f47084d718c333d008",
+    "executable_sha256": "3f4c8e9e6bfc4c974d290fdac33097fde805c47d4928b7bc8d5d0351f812d744",
+    "embedded_files": 17,
+    "documents": 7
+  },
+  "changed": [
+    "scripts/onboarding_smoke.cjs"
+  ],
+  "jobs": {
+    "web-checks": {
+      "id": 160482174218,
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v4",
+        "Install repository Rust toolchain and WASM target",
+        "Run Swatinem/rust-cache@v2",
+        "Check browser target",
+        "Install pinned Dioxus CLI",
+        "Build embedded PWA",
+        "Run actions/setup-node@v4",
+        "Install browser test dependencies",
+        "Build and test public website",
+        "Test PWA and image input",
+        "Save tested PWA for release packaging",
+        "Post Run actions/setup-node@v4",
+        "Post Run Swatinem/rust-cache@v2",
+        "Post Run actions/checkout@v4",
+        "Complete job"
+      ]
+    },
+    "Rust (windows-2022)": {
+      "id": 160482174435,
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Checkout",
+        "Install Rust toolchain",
+        "Cache cargo",
+        "Check core production dependency boundaries",
+        "Agent surface hard-cut gate",
+        "Format check",
+        "Check workspace targets",
+        "Clippy",
+        "Diagnose native Windows execution",
+        "Test",
+        "Check SDK documentation examples",
+        "Run actions/setup-node@v4",
+        "Test first connection without paid model calls",
+        "Test installation and replacement",
+        "Post Run actions/setup-node@v4",
+        "Post Cache cargo",
+        "Post Checkout",
+        "Complete job"
+      ]
+    },
+    "Rust (ubuntu-22.04)": {
+      "id": 160482174555,
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Checkout",
+        "Install Rust toolchain",
+        "Install Linux sandbox backend",
+        "Cache cargo",
+        "Check core production dependency boundaries",
+        "Agent surface hard-cut gate",
+        "Format check",
+        "Check workspace targets",
+        "Clippy",
+        "Test",
+        "Check SDK documentation examples",
+        "Run actions/setup-node@v4",
+        "Test first connection without paid model calls",
+        "Test installation and replacement",
+        "Post Run actions/setup-node@v4",
+        "Post Cache cargo",
+        "Post Checkout",
+        "Complete job"
+      ]
+    },
+    "Rust (macos-15)": {
+      "id": 160482174627,
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Checkout",
+        "Install Rust toolchain",
+        "Cache cargo",
+        "Check core production dependency boundaries",
+        "Agent surface hard-cut gate",
+        "Format check",
+        "Check workspace targets",
+        "Clippy",
+        "Test",
+        "Check SDK documentation examples",
+        "Run actions/setup-node@v4",
+        "Test first connection without paid model calls",
+        "Test installation and replacement",
+        "Post Run actions/setup-node@v4",
+        "Post Cache cargo",
+        "Post Checkout",
+        "Complete job"
+      ]
+    },
+    "harbor-adapter-checks": {
+      "id": 160482174701,
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Checkout",
+        "Install uv",
+        "Test Harbor adapter without model calls",
+        "Post Install uv",
+        "Post Checkout",
+        "Complete job"
+      ]
+    },
+    "Verify crates.io packages": {
+      "id": 160484072366,
+      "conclusion": "success",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@v4",
+        "Run rustup show active-toolchain",
+        "Run Swatinem/rust-cache@v2",
+        "Replace workspace PWA with this run's tested bundle",
+        "Run actions/download-artifact@v4",
+        "Prepare self-contained package inputs",
+        "Build the actual crates.io packages without publishing",
+        "Retain verified crate bytes and their tested PWA",
+        "Run actions/upload-artifact@v4",
+        "Post Run Swatinem/rust-cache@v2",
+        "Post Run actions/checkout@v4",
+        "Complete job"
+      ]
+    }
+  },
+  "platforms": {
+    "Rust (windows-2022)": {
+      "log": "66c374ac6813c4837a232c9c05578d5cdd3d430ed64c3fc5faf528470167bd21",
+      "onboarding": [
+        "PASS connection overrides leave shared settings untouched",
+        "PASS URL only discovers a model",
+        "PASS full endpoint and explicit model discover capacity",
+        "PASS environment URL and model work without YAML",
+        "PASS explicit key is sent only when selected",
+        "PASS missing custom key never falls back to cloud key",
+        "PASS multiple produces an actionable error",
+        "PASS empty produces an actionable error",
+        "PASS unauthorized produces an actionable error",
+        "PASS missing models endpoint produces an actionable error",
+        "PASS invalid discovery JSON produces an actionable error",
+        "PASS interrupted discovery produces an actionable error",
+        "PASS explicit configuration never switches to another cloud provider",
+        "PASS doctor is read only and can check connection",
+        "PASS select a profile directly without creating a project config",
+        "PASS use existing project settings and resume from another directory",
+        "PASS checking a key by variable name leaves credentials private",
+        "PASS invalid project settings are diagnosed before writing or connecting",
+        "PASS backend selection and diagnostics use matching profiles",
+        "PASS Git keeps user files visible without staging local session state",
+        "PASS existing ignore rules remain user controlled",
+        "PASS local model executes a file tool and resumes the session",
+        "PASS serve starts with the embedded PWA and protected API",
+        "23 onboarding scenarios passed; no paid API calls.",
+        "PASS fresh installation in a path with spaces, apostrophe and Unicode",
+        "PASS repeat installation in a path with spaces, apostrophe and Unicode",
+        "PASS checksum failure preserves the existing executable and cleans temporary files"
+      ],
+      "counts": {
+        "ok": 12,
+        "not_observed": 9
+      },
+      "all_checks_observed_ok": [
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C10"
+      ],
+      "rows": {
+        "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work": {
+          "case": "C10",
+          "line": 2428,
+          "status": "ok"
+        },
+        "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit": {
+          "case": "C04",
+          "line": 2478,
+          "status": "ok"
+        },
+        "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission": {
+          "case": "C04",
+          "line": 2488,
+          "status": "ok"
+        },
+        "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings": {
+          "case": "C05",
+          "line": 2510,
+          "status": "ok"
+        },
+        "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks": {
+          "case": "C07",
+          "line": 2569,
+          "status": "ok"
+        },
+        "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches": {
+          "case": "C06",
+          "line": 2890,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture": {
+          "case": "C07",
+          "line": 3149,
+          "status": "ok"
+        },
+        "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch": {
+          "case": "C11",
+          "line": 3303,
+          "status": "ok"
+        },
+        "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof": {
+          "case": "C11",
+          "line": 3308,
+          "status": "ok"
+        },
+        "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay": {
+          "case": "C11",
+          "line": 3385,
+          "status": "ok"
+        },
+        "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access": {
+          "case": "C10",
+          "line": 3412,
+          "status": "ok"
+        },
+        "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart": {
+          "case": "C10",
+          "line": 3413,
+          "status": "ok"
+        },
+        "context_output::search_without_explicit_paths_reads_the_workspace_without_polling": {
+          "case": "C01",
+          "status": "not_observed"
+        },
+        "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input": {
+          "case": "C02",
+          "status": "not_observed"
+        },
+        "output_wait_returns_a_prompt_and_input_continues_the_same_process": {
+          "case": "C02",
+          "status": "not_observed"
+        },
+        "closing_a_run_reaps_pipe_and_pty_sessions": {
+          "case": "C02",
+          "status": "not_observed"
+        },
+        "context_output::long_command_completes_on_one_default_poll_without_restarting": {
+          "case": "C03",
+          "status": "not_observed"
+        },
+        "verification::verification_requires_an_exact_command_in_the_workspace_after_changes": {
+          "case": "C08",
+          "status": "not_observed"
+        },
+        "verification::verification_failure_overrides_claim_but_preserves_partial_delivery": {
+          "case": "C09",
+          "status": "not_observed"
+        },
+        "context_output::tui_steer_yields_the_running_command_without_restarting_it": {
+          "case": "C11",
+          "status": "not_observed"
+        },
+        "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart": {
+          "case": "C12",
+          "status": "not_observed"
+        }
+      }
+    },
+    "Rust (ubuntu-22.04)": {
+      "log": "49df531e6e7133be14af2752558c8ff16668dbf736c4b218265a687fa5a2b909",
+      "onboarding": [
+        "PASS connection overrides leave shared settings untouched",
+        "PASS read only configuration supports connection overrides",
+        "PASS URL only discovers a model",
+        "PASS full endpoint and explicit model discover capacity",
+        "PASS environment URL and model work without YAML",
+        "PASS explicit key is sent only when selected",
+        "PASS missing custom key never falls back to cloud key",
+        "PASS multiple produces an actionable error",
+        "PASS empty produces an actionable error",
+        "PASS unauthorized produces an actionable error",
+        "PASS missing models endpoint produces an actionable error",
+        "PASS invalid discovery JSON produces an actionable error",
+        "PASS interrupted discovery produces an actionable error",
+        "PASS explicit configuration never switches to another cloud provider",
+        "PASS doctor is read only and can check connection",
+        "PASS select a profile directly without creating a project config",
+        "PASS use existing project settings and resume from another directory",
+        "PASS checking a key by variable name leaves credentials private",
+        "PASS invalid project settings are diagnosed before writing or connecting",
+        "PASS backend selection and diagnostics use matching profiles",
+        "PASS Git keeps user files visible without staging local session state",
+        "PASS existing ignore rules remain user controlled",
+        "PASS local model executes a file tool and resumes the session",
+        "PASS serve starts with the embedded PWA and protected API",
+        "24 onboarding scenarios passed; no paid API calls.",
+        "PASS fresh installation in a path with spaces, apostrophe and Unicode",
+        "PASS repeat installation in a path with spaces, apostrophe and Unicode",
+        "PASS checksum failure preserves the existing executable and cleans temporary files"
+      ],
+      "counts": {
+        "ignored": 2,
+        "ok": 21
+      },
+      "all_checks_observed_ok": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "unix_python_cache"
+      ],
+      "rows": {
+        "context_output::long_command_completes_on_one_default_poll_without_restarting": {
+          "case": "C03",
+          "line": 1019,
+          "status": "ignored"
+        },
+        "context_output::search_without_explicit_paths_reads_the_workspace_without_polling": {
+          "case": "C01",
+          "line": 1024,
+          "status": "ignored"
+        },
+        "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input": {
+          "case": "C02",
+          "line": 1025,
+          "status": "ok"
+        },
+        "context_output::tui_steer_yields_the_running_command_without_restarting_it": {
+          "case": "C11",
+          "line": 1029,
+          "status": "ok"
+        },
+        "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work": {
+          "case": "C10",
+          "line": 1038,
+          "status": "ok"
+        },
+        "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit": {
+          "case": "C04",
+          "line": 1097,
+          "status": "ok"
+        },
+        "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission": {
+          "case": "C04",
+          "line": 1107,
+          "status": "ok"
+        },
+        "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart": {
+          "case": "C12",
+          "line": 1138,
+          "status": "ok"
+        },
+        "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings": {
+          "case": "C05",
+          "line": 1139,
+          "status": "ok"
+        },
+        "verification::verification_failure_overrides_claim_but_preserves_partial_delivery": {
+          "case": "C09",
+          "line": 1172,
+          "status": "ok"
+        },
+        "verification::verification_requires_an_exact_command_in_the_workspace_after_changes": {
+          "case": "C08",
+          "line": 1176,
+          "status": "ok"
+        },
+        "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks": {
+          "case": "C07",
+          "line": 1220,
+          "status": "ok"
+        },
+        "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches": {
+          "case": "C06",
+          "line": 1548,
+          "status": "ok"
+        },
+        "tools::builtin::guarded_exec::python_cache::tests::never_follow_an_existing_prefix_to_another_directory": {
+          "case": "unix_python_cache",
+          "line": 1727,
+          "status": "ok"
+        },
+        "tools::builtin::guarded_exec::python_cache::tests::only_a_disjoint_installed_library_can_supply_cache_entries": {
+          "case": "unix_python_cache",
+          "line": 1728,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture": {
+          "case": "C07",
+          "line": 1819,
+          "status": "ok"
+        },
+        "output_wait_returns_a_prompt_and_input_continues_the_same_process": {
+          "case": "C02",
+          "line": 1946,
+          "status": "ok"
+        },
+        "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch": {
+          "case": "C11",
+          "line": 1994,
+          "status": "ok"
+        },
+        "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof": {
+          "case": "C11",
+          "line": 1995,
+          "status": "ok"
+        },
+        "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay": {
+          "case": "C11",
+          "line": 2075,
+          "status": "ok"
+        },
+        "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access": {
+          "case": "C10",
+          "line": 2101,
+          "status": "ok"
+        },
+        "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart": {
+          "case": "C10",
+          "line": 2102,
+          "status": "ok"
+        },
+        "closing_a_run_reaps_pipe_and_pty_sessions": {
+          "case": "C02",
+          "line": 2245,
+          "status": "ok"
+        }
+      }
+    },
+    "Rust (macos-15)": {
+      "log": "377b93b8b469c8cf1e515f3b253d749de1f0da068a3646d712bfd4e9f496571c",
+      "onboarding": [
+        "PASS connection overrides leave shared settings untouched",
+        "PASS read only configuration supports connection overrides",
+        "PASS URL only discovers a model",
+        "PASS full endpoint and explicit model discover capacity",
+        "PASS environment URL and model work without YAML",
+        "PASS explicit key is sent only when selected",
+        "PASS missing custom key never falls back to cloud key",
+        "PASS multiple produces an actionable error",
+        "PASS empty produces an actionable error",
+        "PASS unauthorized produces an actionable error",
+        "PASS missing models endpoint produces an actionable error",
+        "PASS invalid discovery JSON produces an actionable error",
+        "PASS interrupted discovery produces an actionable error",
+        "PASS explicit configuration never switches to another cloud provider",
+        "PASS doctor is read only and can check connection",
+        "PASS select a profile directly without creating a project config",
+        "PASS use existing project settings and resume from another directory",
+        "PASS checking a key by variable name leaves credentials private",
+        "PASS invalid project settings are diagnosed before writing or connecting",
+        "PASS backend selection and diagnostics use matching profiles",
+        "PASS Git keeps user files visible without staging local session state",
+        "PASS existing ignore rules remain user controlled",
+        "PASS local model executes a file tool and resumes the session",
+        "PASS serve starts with the embedded PWA and protected API",
+        "24 onboarding scenarios passed; no paid API calls.",
+        "PASS fresh installation in a path with spaces, apostrophe and Unicode",
+        "PASS repeat installation in a path with spaces, apostrophe and Unicode",
+        "PASS checksum failure preserves the existing executable and cleans temporary files"
+      ],
+      "counts": {
+        "ignored": 2,
+        "ok": 21
+      },
+      "all_checks_observed_ok": [
+        "C02",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "unix_python_cache"
+      ],
+      "rows": {
+        "context_output::long_command_completes_on_one_default_poll_without_restarting": {
+          "case": "C03",
+          "line": 2304,
+          "status": "ignored"
+        },
+        "context_output::ordinary_commands_see_eof_but_explicit_pipes_accept_later_input": {
+          "case": "C02",
+          "line": 2308,
+          "status": "ok"
+        },
+        "context_output::search_without_explicit_paths_reads_the_workspace_without_polling": {
+          "case": "C01",
+          "line": 2309,
+          "status": "ignored"
+        },
+        "context_output::tui_steer_yields_the_running_command_without_restarting_it": {
+          "case": "C11",
+          "line": 2313,
+          "status": "ok"
+        },
+        "context_reliability::repeated_pressure_compaction_and_process_restart_recall_original_outcomes_without_repeating_work": {
+          "case": "C10",
+          "line": 2322,
+          "status": "ok"
+        },
+        "responses_api::interrupted_edit_leaves_the_file_untouched_until_one_corrected_edit": {
+          "case": "C04",
+          "line": 2382,
+          "status": "ok"
+        },
+        "responses_api::truncated_tool_batch_rejects_every_call_and_allows_a_fresh_submission": {
+          "case": "C04",
+          "line": 2392,
+          "status": "ok"
+        },
+        "session_history::unknown_effect_cannot_be_repeated_by_a_new_model_call_after_restart": {
+          "case": "C12",
+          "line": 2423,
+          "status": "ok"
+        },
+        "session_history::unknown_tool_allows_one_correction_without_dispatching_siblings": {
+          "case": "C05",
+          "line": 2424,
+          "status": "ok"
+        },
+        "verification::verification_failure_overrides_claim_but_preserves_partial_delivery": {
+          "case": "C09",
+          "line": 2457,
+          "status": "ok"
+        },
+        "verification::verification_requires_an_exact_command_in_the_workspace_after_changes": {
+          "case": "C08",
+          "line": 2461,
+          "status": "ok"
+        },
+        "verify::tests::zero_selected_tests_and_compile_errors_are_not_successful_checks": {
+          "case": "C07",
+          "line": 2506,
+          "status": "ok"
+        },
+        "generic_agent::batch_policy::tests::repeated_nonretryable_errors_stop_only_unchanged_batches": {
+          "case": "C06",
+          "line": 2837,
+          "status": "ok"
+        },
+        "tools::builtin::guarded_exec::python_cache::tests::never_follow_an_existing_prefix_to_another_directory": {
+          "case": "unix_python_cache",
+          "line": 3014,
+          "status": "ok"
+        },
+        "tools::builtin::guarded_exec::python_cache::tests::only_a_disjoint_installed_library_can_supply_cache_entries": {
+          "case": "unix_python_cache",
+          "line": 3015,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::zero_test_notice_is_advisory_and_skips_mixed_suites_and_partial_capture": {
+          "case": "C07",
+          "line": 3106,
+          "status": "ok"
+        },
+        "output_wait_returns_a_prompt_and_input_continues_the_same_process": {
+          "case": "C02",
+          "line": 3241,
+          "status": "ok"
+        },
+        "cancellation_race::accepted_cancel_during_tool_stops_the_batch_before_the_next_dispatch": {
+          "case": "C11",
+          "line": 3289,
+          "status": "ok"
+        },
+        "cancellation_race::accepted_host_cancel_wins_over_a_ready_model_error_or_eof": {
+          "case": "C11",
+          "line": 3293,
+          "status": "ok"
+        },
+        "steer_yields_a_dispatched_tool_and_commits_its_observation_without_replay": {
+          "case": "C11",
+          "line": 3374,
+          "status": "ok"
+        },
+        "file_write_precondition::artifact_pages::session_scope::compacting_artifact_context_preserves_authorization_after_restart": {
+          "case": "C10",
+          "line": 3399,
+          "status": "ok"
+        },
+        "file_write_precondition::artifact_pages::session_scope::copied_foreign_producer_does_not_grant_artifact_access": {
+          "case": "C10",
+          "line": 3400,
+          "status": "ok"
+        },
+        "closing_a_run_reaps_pipe_and_pty_sessions": {
+          "case": "C02",
+          "line": 3549,
+          "status": "ok"
+        }
+      }
+    }
+  }
+}
