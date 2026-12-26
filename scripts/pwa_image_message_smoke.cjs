@@ -160,6 +160,9 @@ const server = http.createServer(async (req, res) => {
   page.setDefaultTimeout(12000);
   try {
     await page.goto(`http://127.0.0.1:${server.address().port}/?layout=split`);
+    // The shell renders before the initial split-pane selection. Opening the
+    // drawer while that selection is pending races its automatic dismissal.
+    await pane.getByRole("heading", { name: summary().title, exact: true }).waitFor();
     const drawer = pane.getByRole("button", { name: "打开会话列表" });
     await drawer.click();
     await pane.locator(".thread-button").first().click();
