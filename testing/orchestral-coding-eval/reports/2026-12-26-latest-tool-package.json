@@ -1,0 +1,557 @@
+{
+  "control": {
+    "revision": "b8f9041fb54f9dd24d164c53a865f299dc39cfc5",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "eba69c75ef83e037f66eed0ccfbabd4a0a98e7b16f1e027c376c538d9e4f745a",
+    "executable_sha256": "e6aed3c548dfdb3c466375f4f7dd02254fbc4257f98e7d20ca615ada506d62dd",
+    "embedded_files": 17,
+    "documents": 8
+  },
+  "package": {
+    "revision": "5f47582f40d81e56b2eb61aa7dbbc529d401b544",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "28c74cde3ee3d96973b7ea8b16ba822846a06a0f04b1d3d5438270f18e18618a",
+    "executable_sha256": "1488bb18f5f9558ccb5714992f1a0d705c88b9c8a5d1c460cb1cb77748232432",
+    "embedded_files": 17,
+    "documents": 8
+  },
+  "distribution": {
+    "file": "Orchestral-0.6.0-5f47582f-macOS-arm64.tar.gz",
+    "sha256": "5e81c3beeb4b53079a756eff4ba279da70bdcbb187e1a57c099f8ecb76c07107",
+    "bytes": 39026289,
+    "source_sha256": "ef1c354a22cd8e20a4e9cbd722612d3af6beac6aaa4cb2f50491d4b48d0b149b",
+    "manifest": "e0f95c07927a8fc3a4c035fb573b77356a7b8cc03784b29c56b8d7154783b9c8",
+    "verified_entries": 21,
+    "codesign": "ad hoc, not notarized"
+  },
+  "checks": {
+    "runtime": {
+      "passed": 346,
+      "ignored": 6
+    },
+    "generic_agent": 94,
+    "clippy_runtime_lib_tests": true,
+    "fmt": true,
+    "onboarding": 24,
+    "onboarding_log_sha256": "be1e261554c10ac38cead6ab2ed1ed5dc9e95f3c3f01c0cb0bc1187bc88e54bc"
+  },
+  "source_replace": {
+    "binary": "1488bb18f5f9558ccb5714992f1a0d705c88b9c8a5d1c460cb1cb77748232432",
+    "driver": "dd0b5c7269e8bcc100ec5f6fe0959704dc8e03e15722b6aa6c262ab507281647",
+    "rows": [
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      }
+    ]
+  },
+  "upgrade": {
+    "cli": [
+      "e6aed3c548dfdb3c466375f4f7dd02254fbc4257f98e7d20ca615ada506d62dd",
+      "1488bb18f5f9558ccb5714992f1a0d705c88b9c8a5d1c460cb1cb77748232432"
+    ],
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+    "checks": [
+      {
+        "verification": false,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": false,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "visibility": {
+    "scope": "Local read visibility at a 12000 token limit with 1024 reserved. Five fixture seeds per combination. Each missing read was covered by a committed summary before the next action. Its group did not enter restart. No blind task, paid model, time or peer score.",
+    "driver": "5028f338736f0a709d438610ae6b2e95ca94c58f5c8905b79e460aa35e469e54",
+    "prior": {
+      "source": "d0676e7a76ec69a3572fb2fae013b768853fc0e24a66d30fa35a1f9c04430907",
+      "sha256": {
+        "binary": "e6aed3c548dfdb3c466375f4f7dd02254fbc4257f98e7d20ca615ada506d62dd",
+        "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+        "driver": "8915eb13f20608552c7f26fafbd4f3eada31cc50d049c6f4d611633b65ccf754",
+        "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f"
+      },
+      "totals": {
+        "cases": 45,
+        "passed": 25,
+        "continuity_completed": 25,
+        "reads": 360,
+        "missing_latest_pair": 80
+      },
+      "groups": [
+        {
+          "capacity": null,
+          "workspace_bytes": 32,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "deterministic-extractive/fallback:input_capacity_unknown": 35
+          }
+        },
+        {
+          "capacity": null,
+          "workspace_bytes": 118,
+          "checked_reads": 40,
+          "missing": 20,
+          "missing_by_request": {
+            "5": 5,
+            "6": 5,
+            "7": 5,
+            "8": 5
+          },
+          "restart_passes": 0,
+          "compactions": {
+            "deterministic-extractive/fallback:input_capacity_unknown": 30
+          }
+        },
+        {
+          "capacity": null,
+          "workspace_bytes": 150,
+          "checked_reads": 40,
+          "missing": 30,
+          "missing_by_request": {
+            "5": 5,
+            "6": 5,
+            "7": 5,
+            "8": 5,
+            "9": 5,
+            "10": 5
+          },
+          "restart_passes": 0,
+          "compactions": {
+            "deterministic-extractive/fallback:input_capacity_unknown": 35
+          }
+        },
+        {
+          "capacity": 32768,
+          "workspace_bytes": 32,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "model-assisted": 15,
+            "deterministic-extractive/fallback:input_capacity_exceeded": 20
+          }
+        },
+        {
+          "capacity": 32768,
+          "workspace_bytes": 118,
+          "checked_reads": 40,
+          "missing": 10,
+          "missing_by_request": {
+            "7": 5,
+            "8": 5
+          },
+          "restart_passes": 0,
+          "compactions": {
+            "model-assisted": 15,
+            "deterministic-extractive/fallback:input_capacity_exceeded": 15
+          }
+        },
+        {
+          "capacity": 32768,
+          "workspace_bytes": 150,
+          "checked_reads": 40,
+          "missing": 20,
+          "missing_by_request": {
+            "7": 5,
+            "8": 5,
+            "9": 5,
+            "10": 5
+          },
+          "restart_passes": 0,
+          "compactions": {
+            "model-assisted": 15,
+            "deterministic-extractive/fallback:input_capacity_exceeded": 20
+          }
+        },
+        {
+          "capacity": 131072,
+          "workspace_bytes": 32,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "model-assisted": 35
+          }
+        },
+        {
+          "capacity": 131072,
+          "workspace_bytes": 118,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "model-assisted": 35
+          }
+        },
+        {
+          "capacity": 131072,
+          "workspace_bytes": 150,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "model-assisted": 35
+          }
+        }
+      ]
+    },
+    "candidate": {
+      "source": "5a71e01bd6bd0bcda69149914b6afe1f6b965c5c52d0d58e47b1f88c5d585866",
+      "sha256": {
+        "binary": "1488bb18f5f9558ccb5714992f1a0d705c88b9c8a5d1c460cb1cb77748232432",
+        "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+        "driver": "8915eb13f20608552c7f26fafbd4f3eada31cc50d049c6f4d611633b65ccf754",
+        "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f"
+      },
+      "totals": {
+        "cases": 45,
+        "passed": 45,
+        "continuity_completed": 45,
+        "reads": 360,
+        "missing_latest_pair": 0
+      },
+      "groups": [
+        {
+          "capacity": null,
+          "workspace_bytes": 32,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "deterministic-extractive/fallback:input_capacity_unknown": 35
+          }
+        },
+        {
+          "capacity": null,
+          "workspace_bytes": 118,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "deterministic-extractive/fallback:input_capacity_unknown": 35
+          }
+        },
+        {
+          "capacity": null,
+          "workspace_bytes": 150,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "deterministic-extractive/fallback:input_capacity_unknown": 35
+          }
+        },
+        {
+          "capacity": 32768,
+          "workspace_bytes": 32,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "model-assisted": 15,
+            "deterministic-extractive/fallback:input_capacity_exceeded": 20
+          }
+        },
+        {
+          "capacity": 32768,
+          "workspace_bytes": 118,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "model-assisted": 20,
+            "deterministic-extractive/fallback:input_capacity_exceeded": 15
+          }
+        },
+        {
+          "capacity": 32768,
+          "workspace_bytes": 150,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "model-assisted": 20,
+            "deterministic-extractive/fallback:input_capacity_exceeded": 15
+          }
+        },
+        {
+          "capacity": 131072,
+          "workspace_bytes": 32,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "model-assisted": 35
+          }
+        },
+        {
+          "capacity": 131072,
+          "workspace_bytes": 118,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "model-assisted": 35
+          }
+        },
+        {
+          "capacity": 131072,
+          "workspace_bytes": 150,
+          "checked_reads": 40,
+          "missing": 0,
+          "missing_by_request": {},
+          "restart_passes": 5,
+          "compactions": {
+            "model-assisted": 35
+          }
+        }
+      ]
+    },
+    "regression_resolved": true
+  }
+}
