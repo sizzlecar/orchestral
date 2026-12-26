@@ -1,4 +1,4 @@
-//! One private, budgeted veto for empty or stale test evidence.
+//! One private, budgeted veto for empty reports, failed checks or stale test evidence.
 //! Allowing a draft is never proof of a pass.
 use super::test_reports::CommandEvidence;
 use super::*;
@@ -14,7 +14,9 @@ The Host recorded a successful test process before an edit and has no matching s
 Return only REJECT if the draft asserts or implies that the edited version was tested successfully without fresh supporting results. Otherwise return only ALLOW. Interpret the draft in the requested answer format. Different checks cannot prove a rerun of the earlier one.";
 
 pub(super) fn issue(reports: &CommandEvidence) -> &'static str {
-    if reports.stale_reports().is_empty() && !reports.has_prior_stale() {
+    if !reports.failed_reports().is_empty() {
+        "verification_failed: A test command exited unsuccessfully. Could not validate the draft against the recorded results. Check the failure before claiming success."
+    } else if reports.stale_reports().is_empty() && !reports.has_prior_stale() {
         ISSUE
     } else {
         "verification_stale: Files changed after a test started. Could not validate the draft against the recorded results. Recheck affected tests."
@@ -89,8 +91,12 @@ fn messages(
         // current-turn receipts are supplied here. Applying that rule to
         // historical disclosures would reject truthful follow-ups.
         let inherited_only = reports.has_prior_stale()
+            && reports.failed_reports().is_empty()
             && reports.empty_reports().is_empty() && reports.stale_reports().is_empty();
         let mut instruction = if inherited_only { PRIOR_INSTRUCTION } else { INSTRUCTION }.to_owned();
+        if !reports.failed_reports().is_empty() {
+            instruction.push_str(" A nonzero exit means the command did not pass, even if some individual tests passed. Allow accurate failure reports, partial results and explanations of what remains unverified. A different successful check does not establish that the failed command passed.");
+        }
         if !reports.stale_reports().is_empty() {
             instruction.push(' ');
             instruction.push_str(STALE_INSTRUCTION);

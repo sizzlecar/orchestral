@@ -964,8 +964,8 @@ esac
         steps.push(tool(filter, "exec_command", json!({"cmd":cmd})));
     }
     steps.push(Box::new(move |request| {
-        // Fail on the command receipt before waiting for a review that an
-        // unsuccessful launch cannot trigger.
+        // Check the fixture exit before the draft so a launch failure
+        // cannot masquerade as an empty-suite review.
         assert_last_exit_zero(&request.body);
         openai_text_response(draft)
     }));

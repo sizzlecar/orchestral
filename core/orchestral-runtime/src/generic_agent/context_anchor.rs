@@ -188,6 +188,7 @@ pub(super) async fn replay_started_context(
         inner.config.history_limit,
         Some(&trace.empty_test_reports),
         Some(&trace.stale_test_reports),
+        Some(&trace.failed_test_reports),
         trace.stale_test_commands.clone(),
     ) != *trace
         || rebuilt.request_id != *request_id

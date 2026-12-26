@@ -343,6 +343,7 @@ mod context_planning_tests {
             provider.inner.config.history_limit,
             None,
             None,
+            None,
             BTreeSet::new(),
         );
         assert_eq!(trace.context_estimate, projection.context_estimate);
@@ -1184,6 +1185,7 @@ mod context_planning_tests {
             provider.inner.config.history_limit,
             Some(&reports),
             None,
+            None,
             BTreeSet::new(),
         );
         trace.validate().unwrap();
@@ -1224,11 +1226,13 @@ mod context_planning_tests {
             128,
             None,
             None,
+            None,
             BTreeSet::new(),
         ))
         .unwrap();
         assert!(legacy.get("empty_test_reports").is_none());
         assert!(legacy.get("stale_test_reports").is_none());
+        assert!(legacy.get("failed_test_reports").is_none());
         assert!(legacy.get("stale_test_commands").is_none());
         assert!(serde_json::from_value::<GenericModelContextTrace>(legacy)
             .unwrap()
@@ -1333,11 +1337,13 @@ mod context_planning_tests {
                 provider.inner.config.history_limit,
                 None,
                 None,
+                None,
                 BTreeSet::new()
             ),
             model_context_trace(
                 &replay,
                 provider.inner.config.history_limit,
+                None,
                 None,
                 None,
                 BTreeSet::new()

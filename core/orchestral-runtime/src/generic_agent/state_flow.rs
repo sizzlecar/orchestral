@@ -521,11 +521,13 @@ pub(super) fn model_context_trace(
     history_limit: usize,
     empty_test_reports: Option<&BTreeSet<ModelToolCallId>>,
     stale_test_reports: Option<&BTreeSet<ModelToolCallId>>,
+    failed_test_reports: Option<&BTreeSet<ModelToolCallId>>,
     stale_test_commands: BTreeSet<Digest>,
 ) -> GenericModelContextTrace {
     GenericModelContextTrace {
         empty_test_reports: empty_test_reports.cloned().unwrap_or_default(),
         stale_test_reports: stale_test_reports.cloned().unwrap_or_default(),
+        failed_test_reports: failed_test_reports.cloned().unwrap_or_default(),
         stale_test_commands,
         through_session_seq: projection.through_session_seq,
         included_ranges: projection.included_ranges.clone(),

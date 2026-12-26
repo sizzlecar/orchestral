@@ -109,6 +109,9 @@ pub struct GenericModelContextTrace {
     /// Terminal test calls that predate a workspace edit and have no matching rerun.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub stale_test_reports: BTreeSet<ModelToolCallId>,
+    /// Nonzero test exits without a successful retry in this Run.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub failed_test_reports: BTreeSet<ModelToolCallId>,
     /// Unresolved test identities, including prior turns. No command text,
     /// output, process handles or cross-Run model call IDs.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
@@ -1125,19 +1128,27 @@ fn replay_checkpoint(
                     || !started_context.as_ref().is_some_and(|(context, _)| {
                         (!context.empty_test_reports.is_empty()
                             || !context.stale_test_reports.is_empty()
+                            || !context.failed_test_reports.is_empty()
                             || !context.stale_test_commands.is_empty())
                             && context
                                 .empty_test_reports
                                 .is_disjoint(&context.stale_test_reports)
                             && context
+                                .failed_test_reports
+                                .is_disjoint(&context.stale_test_reports)
+                            && context
+                                .failed_test_reports
+                                .is_disjoint(&context.empty_test_reports)
+                            && context
                                 .empty_test_reports
                                 .iter()
                                 .chain(&context.stale_test_reports)
+                                .chain(&context.failed_test_reports)
                                 .all(|id| !id.is_empty())
                     })
                 {
                     return Err(GenericCheckpointError::InvalidData(
-                        "draft review requires the preceding text answer and an empty or stale test report"
+                        "draft review requires the preceding text answer and an empty, failed or stale test report"
                             .to_owned(),
                     ));
                 }
@@ -1534,6 +1545,7 @@ mod tests {
         GenericModelContextTrace {
             empty_test_reports: Default::default(),
             stale_test_reports: Default::default(),
+            failed_test_reports: Default::default(),
             stale_test_commands: Default::default(),
             through_session_seq: 1,
             included_ranges: vec![SessionSourceRange {
@@ -1756,6 +1768,32 @@ mod tests {
             context.empty_test_reports.clear();
             context.stale_test_commands.insert(key);
             assert_eq!(review_phase(&events).is_ok(), valid);
+        }
+    }
+
+    #[test]
+    fn failed_test_review_requires_a_distinct_nonempty_receipt() {
+        for (id, empty, stale, ok) in [
+            ("failed", false, false, true),
+            ("", false, false, false),
+            ("poll", true, false, false),
+            ("failed", false, true, false),
+            ("failed", true, false, true),
+        ] {
+            let mut events = review_events();
+            let GenericCheckpointEvent::ModelAttemptStarted { context, .. } = &mut events[1] else {
+                unreachable!()
+            };
+            if !empty {
+                context.empty_test_reports.clear();
+            }
+            if stale {
+                context
+                    .stale_test_reports
+                    .insert(ModelToolCallId::new("failed"));
+            }
+            context.failed_test_reports.insert(ModelToolCallId::new(id));
+            assert_eq!(review_phase(&events).is_ok(), ok);
         }
     }
 
