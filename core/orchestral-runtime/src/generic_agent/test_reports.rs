@@ -18,6 +18,56 @@ const MAX_PENDING: usize = 8;
 // artifact wait allowance across all commands in the Run.
 const IO_BUDGET: Duration = Duration::from_millis(250);
 
+// Only narrow the review trigger. Command syntax cannot establish where
+// the report came from, whether a check passed or what the user requested.
+fn direct_test_command(command: &str) -> bool {
+    if command.contains(['\n', '\r', ';', '|', '&', '<', '>', '`', '$', '#', '(', ')']) {
+        return false;
+    }
+    let Ok(words) = shell_words::split(command) else {
+        return false;
+    };
+    let mut args = words.iter().map(String::as_str).peekable();
+    while args
+        .next_if(|s| matches!(*s, "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1" | "NO_COLOR=1"))
+        .is_some()
+    {}
+    let Some(program) = args.next() else {
+        return false;
+    };
+    if args.clone().any(|arg| {
+        matches!(
+            arg,
+            "--list" | "--no-run" | "--collect-only" | "--co" | "--help" | "--version"
+        )
+    }) {
+        return false;
+    }
+    let name = program.rsplit('/').next().unwrap_or_default();
+    match name {
+        "cargo" => {
+            args.next_if(|arg| arg.starts_with('+'));
+            args.next() == Some("test")
+        }
+        "pytest" | "py.test" => true,
+        "node" => args.next() == Some("--test"),
+        _ if matches!(name, "python" | "python3")
+            || name
+                .strip_prefix("python3.")
+                .is_some_and(|v| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit())) =>
+        {
+            args.next_if_eq(&"-B");
+            match args.next() {
+                Some("-m") => matches!(args.next(), Some("unittest" | "pytest")),
+                Some(script) => !script.is_empty() && !script.starts_with('-'),
+                None => false,
+            }
+        }
+        // A directly launched libtest binary can have any file name.
+        _ => program.contains('/') && args.take_while(|s| *s != "--").any(|s| s == "--exact"),
+    }
+}
+
 #[derive(Default)]
 pub(super) struct CommandEvidence {
     outstanding: BTreeSet<u64>,
@@ -29,6 +79,10 @@ pub(super) struct CommandEvidence {
     seen: BTreeSet<ToolCallId>,
     artifact_wait: Duration,
     empty: BTreeSet<ModelToolCallId>,
+    // Terminal call, original launch text (including across polls) and exit.
+    // Never recover a command from an earlier Run by model call ID alone.
+    tests: Vec<(ModelToolCallId, String, i64)>,
+    review: bool,
     metadata_only: bool,
 }
 
@@ -39,6 +93,14 @@ impl CommandEvidence {
 
     pub(super) fn empty_reports(&self) -> &BTreeSet<ModelToolCallId> {
         &self.empty
+    }
+
+    pub(super) fn needs_review(&self) -> bool {
+        self.review
+    }
+
+    pub(super) fn tests(&self) -> &[(ModelToolCallId, String, i64)] {
+        &self.tests
     }
 
     pub(super) fn unsettled(&self) -> bool {
@@ -181,11 +243,17 @@ impl CommandEvidence {
                 if let Some(id) = prior {
                     self.outstanding.remove(&id);
                 }
-                if code == 0 && report.is_some_and(|(cmd, capture)| capture.empty_tests_for(&cmd)) {
-                    // Keep the alert attached to the terminal observation. A sibling
-                    // can still have an independent report in flight.
-                    self.empty
-                        .insert(ModelToolCallId::new(invocation.call_id.as_str()));
+                if let Some((cmd, capture)) = report {
+                    let call = ModelToolCallId::new(invocation.call_id.as_str());
+                    let empty = code == 0 && capture.empty_tests_for(&cmd);
+                    if empty {
+                        self.empty.insert(call.clone());
+                    }
+                    // Success on a sibling isn't evidence for the empty suite.
+                    if required && direct_test_command(&cmd) {
+                        self.review |= empty;
+                        self.tests.push((call, cmd, code));
+                    }
                 }
             }
             _ => {}
@@ -353,6 +421,71 @@ mod tests {
         }
     }
 
+    #[test]
+    fn direct_test_commands_exclude_readers_and_compound_shells() {
+        for cmd in [
+            "./suite --exact selected",
+            "'/some dir/runner' selected --exact",
+            "cargo test -p lib",
+            "cargo +stable test",
+            ".venv/bin/pytest -q",
+            "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -B -m pytest -qq",
+            "python -m unittest discover",
+            "python3.12 -B 'a file'",
+            "node --test spec.js",
+        ] {
+            assert!(direct_test_command(cmd), "{cmd}");
+        }
+        for cmd in [
+            "cat tests.log",
+            "rg pytest output",
+            "printf 'cargo test'",
+            "cargo test && cat log",
+            "cargo test; true",
+            "pytest | tee report",
+            "sh -c 'cargo test'",
+            "python3 -c 'print(1)'",
+            "python -m unrelated",
+            "node script.js --test",
+            "pytest --collect-only",
+            "cargo test --no-run",
+            "./suite --list --exact name",
+            "./suite",
+            "pytest 'unterminated",
+        ] {
+            assert!(!direct_test_command(cmd), "{cmd}");
+        }
+    }
+
+    #[tokio::test]
+    async fn review_requires_a_complete_noninteractive_test_report() {
+        let rt = runtime();
+        let text = "\n----------------------------------------------------------------------\nRan 0 tests in 0.000s\n\nOK\n";
+        let cmd = "python3 -B 'some directory/arbitrary.py'";
+        for (args, review) in [
+            (json!({"cmd":cmd}), true),
+            (json!({"cmd":cmd,"session":{"kind":"pipe"}}), false),
+            (json!({"cmd":cmd,"session":{"kind":"tty"}}), false),
+            (json!({"cmd":"cat report.txt"}), false),
+        ] {
+            let mut evidence = CommandEvidence::default();
+            let launch = call("check", EXEC_COMMAND_ID, args);
+            evidence
+                .observe(&rt, &launch, &result(text, None, false))
+                .await;
+            assert_eq!(evidence.needs_review(), review);
+            assert_eq!(evidence.issue(), Some(EMPTY_TEST_REPORT_NOTICE));
+            assert_eq!(evidence.tests().len(), usize::from(review));
+        }
+        let mut evidence = CommandEvidence::default();
+        let launch = call("check", EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        evidence
+            .observe(&rt, &launch, &result(text, None, true))
+            .await;
+        assert!(!evidence.needs_review());
+        assert!(evidence.issue().is_none());
+    }
+
     #[tokio::test]
     async fn command_exits_outlive_full_captures_and_empty_suite_notices() {
         let rt = runtime();
@@ -421,7 +554,11 @@ mod tests {
     async fn interleaving_and_replaying_a_poll_preserves_the_complete_report() {
         let rt = runtime();
         let mut reports = CommandEvidence::default();
-        let start = call("start", EXEC_COMMAND_ID, json!({"cmd":"a"}));
+        let start = call(
+            "start",
+            EXEC_COMMAND_ID,
+            json!({"cmd":"./suite --exact name"}),
+        );
         reports
             .observe(&rt, &start, &result("", Some(1), false))
             .await;
@@ -436,6 +573,7 @@ mod tests {
             .observe(&rt, &other, &result("unrelated output", Some(2), false))
             .await;
         assert!(reports.issue().is_none());
+        assert!(!reports.needs_review());
         let last = call("end", WRITE_STDIN_ID, json!({"session_id":1,"chars":""}));
         reports.observe(&rt, &last, &result(END, None, false)).await;
         assert_eq!(reports.issue(), Some(EMPTY_TEST_REPORT_NOTICE));
@@ -445,6 +583,13 @@ mod tests {
             reports.empty_reports(),
             &BTreeSet::from([ModelToolCallId::new("end")])
         );
+        assert!(reports.needs_review());
+        let other_end = call("other-end", WRITE_STDIN_ID, json!({"session_id":2}));
+        reports
+            .observe(&rt, &other_end, &result("", None, false))
+            .await;
+        assert!(reports.needs_review());
+        assert!(!reports.unsettled());
     }
 
     #[tokio::test]

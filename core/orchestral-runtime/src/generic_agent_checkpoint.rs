@@ -10,7 +10,7 @@ use std::sync::RwLock;
 
 use crate::session_context::observed_prefix::{ContextPlanningTrace, ObservedPrefixAnchor};
 use orchestral_core::agent_protocol::wire::{
-    AgentAdmission, AgentCommandEnvelope, AgentEvent, AgentEventDraft, AgentEventId,
+    AgentAdmission, AgentCommand, AgentCommandEnvelope, AgentEvent, AgentEventDraft, AgentEventId,
     AgentExecutionRef, AgentStartRequest, CommandId, Digest, ProviderCommandOutcome, RunId,
 };
 use orchestral_core::agent_session::SessionSourceRange;
@@ -316,6 +316,24 @@ pub enum GenericCheckpointEvent {
         request_id: ModelRequestId,
         observation: GenericModelObservation,
     },
+    /// A single, tool-free check of the preceding draft. The original
+    /// observation owns the draft. Never replay this request on recovery.
+    DraftReviewStarted {
+        round: u64,
+        review_of: ModelRequestId,
+        request_id: ModelRequestId,
+        request_digest: Digest,
+        projected_input_tokens: u64,
+        max_output_tokens: u64,
+    },
+    /// Only the decision and usage belong in the review receipt.
+    DraftReviewObserved {
+        round: u64,
+        request_id: ModelRequestId,
+        allowed: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        usage: Option<ModelUsage>,
+    },
     /// A definite capacity rejection, before any model usage or content.
     /// This closes the attempt without executing tools and durably reserves
     /// a smaller input or output budget, including after restart.
@@ -458,6 +476,36 @@ impl GenericCheckpointEvent {
                     ));
                 }
                 observation.validate()?;
+            }
+            Self::DraftReviewStarted {
+                round,
+                review_of,
+                request_id,
+                request_digest,
+                projected_input_tokens,
+                max_output_tokens,
+            } => {
+                if *round < 2
+                    || review_of.is_empty()
+                    || request_id.is_empty()
+                    || review_of == request_id
+                    || !request_digest.is_sha256()
+                    || *projected_input_tokens == 0
+                    || *max_output_tokens == 0
+                {
+                    return Err(GenericCheckpointError::InvalidData(
+                        "draft review requires distinct request identities, digest and positive token budgets".to_owned(),
+                    ));
+                }
+            }
+            Self::DraftReviewObserved {
+                round, request_id, ..
+            } => {
+                if *round < 2 || request_id.is_empty() {
+                    return Err(GenericCheckpointError::InvalidData(
+                        "draft review observation requires a round and request identity".to_owned(),
+                    ));
+                }
             }
             Self::WorkflowAttemptStarted {
                 round,
@@ -686,6 +734,12 @@ pub enum GenericCheckpointPhase {
         request_digest: Digest,
         observation: GenericModelObservation,
     },
+    /// Neither the open request nor its decision authorizes a new action.
+    DraftReview {
+        round: u64,
+        request_id: ModelRequestId,
+        observed: bool,
+    },
     WorkflowAttemptOpen {
         boundary: GenericLoopBoundary,
         round: u64,
@@ -804,6 +858,8 @@ fn replay_checkpoint(
     let mut observed_prefix = None;
     let mut context_recovery: Option<GenericContextRecovery> = None;
     let mut started_context: Option<(GenericModelContextTrace, Option<u64>)> = None;
+    let mut review_allowed = false;
+    let mut review_steered = false;
 
     for (index, record) in run.records.iter().enumerate() {
         if index >= validated {
@@ -934,6 +990,11 @@ fn replay_checkpoint(
             } => {
                 match &phase {
                     GenericCheckpointPhase::Prepared if *next_model_round == 1 => {}
+                    GenericCheckpointPhase::DraftReview {
+                        round,
+                        observed: true,
+                        ..
+                    } if review_steered && round.checked_add(1) == Some(*next_model_round) => {}
                     GenericCheckpointPhase::ModelAttemptOpen { round, .. }
                     | GenericCheckpointPhase::ModelAttemptObserved { round, .. }
                     | GenericCheckpointPhase::WorkflowAttemptOpen { round, .. }
@@ -1034,6 +1095,60 @@ fn replay_checkpoint(
                     observation: observation.clone(),
                 };
             }
+            GenericCheckpointEvent::DraftReviewStarted {
+                round,
+                review_of,
+                request_id,
+                ..
+            } => {
+                // Control records may interleave without changing the model
+                // phase. Only the last completed draft can be reviewed.
+                if !matches!(&phase, GenericCheckpointPhase::ModelAttemptObserved {
+                    round: prior, request_id: candidate, observation, ..
+                } if prior.checked_add(1) == Some(*round)
+                    && candidate == review_of
+                    && observation.finish_reason == ModelFinishReason::Stop
+                    && !observation.response.trim().is_empty()
+                    && observation.tool_calls.is_empty())
+                    || !started_context.as_ref().is_some_and(|(context, _)| {
+                        !context.empty_test_reports.is_empty()
+                            && context.empty_test_reports.iter().all(|id| !id.is_empty())
+                    })
+                {
+                    return Err(GenericCheckpointError::InvalidData(
+                        "draft review requires the preceding text answer and an empty test report"
+                            .to_owned(),
+                    ));
+                }
+                review_allowed = false;
+                review_steered = false;
+                phase = GenericCheckpointPhase::DraftReview {
+                    round: *round,
+                    request_id: request_id.clone(),
+                    observed: false,
+                };
+            }
+            GenericCheckpointEvent::DraftReviewObserved {
+                round,
+                request_id,
+                allowed,
+                ..
+            } => {
+                if !matches!(&phase, GenericCheckpointPhase::DraftReview {
+                    round: open_round, request_id: open_id, observed: false
+                } if open_round == round && open_id == request_id)
+                {
+                    return Err(GenericCheckpointError::InvalidData(
+                        "review decision does not match an open draft review".to_owned(),
+                    ));
+                }
+                review_allowed = *allowed;
+                phase = GenericCheckpointPhase::DraftReview {
+                    round: *round,
+                    request_id: request_id.clone(),
+                    observed: true,
+                };
+            }
             GenericCheckpointEvent::WorkflowAttemptStarted {
                 round,
                 request_id,
@@ -1107,6 +1222,35 @@ fn replay_checkpoint(
             }
             GenericCheckpointEvent::ProviderEventsCommitted { events } => {
                 for event in events {
+                    if let GenericCheckpointPhase::DraftReview { observed, .. } = &phase {
+                        match &event.payload {
+                            AgentEvent::InputCommitted { content } if *observed => {
+                                let accepted = event
+                                    .causation_id
+                                    .as_ref()
+                                    .and_then(|id| commands.get(id))
+                                    .filter(|c| c.outcome == ProviderCommandOutcome::Accepted)
+                                    .map(|c| &c.command.payload);
+                                if !matches!(accepted, Some(AgentCommand::Steer { content: input }) if input == content)
+                                {
+                                    return Err(GenericCheckpointError::InvalidData(
+                                        "draft review requires an accepted Steer before continuing"
+                                            .to_owned(),
+                                    ));
+                                }
+                                review_steered = true;
+                            }
+                            AgentEvent::OutputCommitted { .. }
+                            | AgentEvent::DeliveryCommitted { .. }
+                                if !review_allowed || review_steered =>
+                            {
+                                return Err(GenericCheckpointError::InvalidData(
+                                    "draft review does not authorize this output".to_owned(),
+                                ));
+                            }
+                            _ => {}
+                        }
+                    }
                     let digest = event.computed_digest().map_err(invalid_data)?;
                     if let Some(existing) = provider_event_digests.get(&event.event_id) {
                         if existing != &digest {
@@ -1544,6 +1688,226 @@ mod tests {
             ended: false,
         });
         assert!(derive(&rejected).is_none());
+    }
+
+    #[test]
+    fn draft_review_requires_the_matching_text_only_stop_and_report() {
+        use serde_json::json;
+        // Re-seal each changed payload so a digest mismatch cannot satisfy
+        // the semantic checks.
+        for (field, value) in [
+            ("/1/context/empty_test_reports", json!([])),
+            ("/2/observation/response", json!("")),
+            ("/2/observation/finish_reason", json!("length")),
+            (
+                "/2/observation/tool_calls",
+                json!([{
+                    "call_id": "call", "name": "exec_command", "ended": true
+                }]),
+            ),
+            ("/3/review_of", json!("another-draft")),
+            ("/3/request_id", json!("draft")),
+            ("/3/round", json!(3)),
+            ("/3/max_output_tokens", json!(0)),
+            ("/3/projected_input_tokens", json!(0)),
+            ("/4/round", json!(3)),
+            ("/4/request_id", json!("another-review")),
+        ] {
+            let mut data = serde_json::to_value(review_events()).unwrap();
+            *data.pointer_mut(field).unwrap() = value;
+            let events: Vec<GenericCheckpointEvent> = serde_json::from_value(data).unwrap();
+            assert!(review_phase(&events).is_err(), "{field}");
+        }
+    }
+
+    fn review_events() -> Vec<GenericCheckpointEvent> {
+        let mut context = context_trace();
+        context
+            .empty_test_reports
+            .insert(ModelToolCallId::new("poll"));
+        vec![
+            boundary(registration().run_id(), 1).payload,
+            GenericCheckpointEvent::ModelAttemptStarted {
+                round: 1,
+                request_id: ModelRequestId::new("draft"),
+                request_digest: Digest::sha256("draft"),
+                max_output_tokens: None,
+                context,
+            },
+            GenericCheckpointEvent::ModelAttemptObserved {
+                round: 1,
+                request_id: ModelRequestId::new("draft"),
+                observation: GenericModelObservation {
+                    finish_reason: ModelFinishReason::Stop,
+                    response: "No tests ran.".into(),
+                    continuation: Default::default(),
+                    usage: None,
+                    tool_calls: Vec::new(),
+                },
+            },
+            GenericCheckpointEvent::DraftReviewStarted {
+                round: 2,
+                review_of: ModelRequestId::new("draft"),
+                request_id: ModelRequestId::new("review"),
+                request_digest: Digest::sha256("review"),
+                projected_input_tokens: 80,
+                max_output_tokens: 16,
+            },
+            GenericCheckpointEvent::DraftReviewObserved {
+                round: 2,
+                request_id: ModelRequestId::new("review"),
+                allowed: false,
+                usage: Some(ModelUsage {
+                    input_tokens: Some(50),
+                    output_tokens: Some(3),
+                }),
+            },
+        ]
+    }
+
+    fn review_phase(
+        events: &[GenericCheckpointEvent],
+    ) -> Result<GenericCheckpointPhase, GenericCheckpointError> {
+        let mut run = StoredGenericAgentRun {
+            registration: registration(),
+            records: vec![],
+        };
+        for (i, payload) in events.iter().enumerate() {
+            run.records.push(GenericCheckpointRecord::seal(
+                GenericCheckpointDraft {
+                    event_id: GenericCheckpointEventId::new(format!("event-{i}")),
+                    run_id: run.registration.run_id().clone(),
+                    payload: payload.clone(),
+                },
+                i as u64 + 1,
+            )?);
+        }
+        let restored: StoredGenericAgentRun =
+            serde_json::from_slice(&serde_json::to_vec(&run).unwrap()).unwrap();
+        assert_eq!(restored, run);
+        Ok(restored.validate()?.phase)
+    }
+
+    fn review_event(id: &str, payload: AgentEvent) -> GenericCheckpointEvent {
+        GenericCheckpointEvent::ProviderEventsCommitted {
+            events: vec![AgentEventDraft {
+                event_id: AgentEventId::new(id),
+                run_id: registration().run_id().clone(),
+                causation_id: matches!(payload, AgentEvent::InputCommitted { .. })
+                    .then(|| CommandId::new(id)),
+                source_fingerprint: None,
+                payload,
+            }],
+        }
+    }
+
+    #[test]
+    fn draft_review_is_single_use_and_stops_without_dispatch_or_publication() {
+        use orchestral_core::agent_protocol::wire::{IncompleteReason, OutputId};
+        use orchestral_core::model_protocol::{ModelError, ModelErrorCode};
+        let events = review_events();
+        for observed in [false, true] {
+            let mut prefix = events[..4 + usize::from(observed)].to_vec();
+            assert_eq!(
+                review_phase(&prefix).unwrap(),
+                GenericCheckpointPhase::DraftReview {
+                    round: 2,
+                    request_id: ModelRequestId::new("review"),
+                    observed,
+                }
+            );
+            for illegal in [
+                events[3].clone(),
+                boundary(registration().run_id(), 3).payload,
+                GenericCheckpointEvent::DraftReviewObserved {
+                    round: 2,
+                    request_id: ModelRequestId::new("other"),
+                    allowed: true,
+                    usage: None,
+                },
+                GenericCheckpointEvent::ModelRetryScheduled {
+                    round: 2,
+                    request_id: ModelRequestId::new("review"),
+                    retry_number: 1,
+                    delay_ms: 1,
+                    observed_usage: None,
+                    error: ModelError::new(ModelErrorCode::Unavailable, "busy")
+                        .with_retryable(true),
+                },
+                GenericCheckpointEvent::WorkflowAttemptStarted {
+                    round: 2,
+                    request_id: ModelRequestId::new("review"),
+                    call_id: ModelToolCallId::new("call"),
+                    arguments_digest: Digest::sha256("{}"),
+                },
+                review_event(
+                    "output",
+                    AgentEvent::OutputCommitted {
+                        output_id: OutputId::new("out"),
+                        content: vec![Content::text("draft")],
+                    },
+                ),
+            ] {
+                prefix.push(illegal);
+                assert!(review_phase(&prefix).is_err(), "{:?}", prefix.last());
+                prefix.pop();
+            }
+            if observed {
+                prefix.push(events[4].clone());
+                assert!(review_phase(&prefix).is_err());
+                prefix.pop();
+            }
+            prefix.push(review_event(
+                "interrupted",
+                AgentEvent::RunIncomplete {
+                    reason: IncompleteReason::Interrupted {
+                        reason: "restart".into(),
+                    },
+                    partial_delivery: None,
+                },
+            ));
+            assert_eq!(
+                review_phase(&prefix).unwrap(),
+                GenericCheckpointPhase::Terminal
+            );
+        }
+    }
+
+    #[test]
+    fn draft_review_can_continue_only_on_the_next_round_after_steer() {
+        let mut events = review_events();
+        if let GenericCheckpointEvent::DraftReviewObserved { allowed, .. } = &mut events[4] {
+            *allowed = true;
+        }
+        let content = vec![Content::text("continue")];
+        // Accepting a queued command does not change the model phase.
+        events.insert(
+            3,
+            GenericCheckpointEvent::CommandCommitted {
+                command: AgentCommandEnvelope::new(
+                    CommandId::new("steer"),
+                    registration().run_id().clone(),
+                    None,
+                    AgentCommand::Steer {
+                        content: content.clone(),
+                    },
+                )
+                .unwrap(),
+                outcome: ProviderCommandOutcome::Accepted,
+                approval_capability: None,
+            },
+        );
+        events.push(review_event(
+            "steer",
+            AgentEvent::InputCommitted { content },
+        ));
+        events.push(boundary(registration().run_id(), 4).payload);
+        assert!(review_phase(&events).is_err());
+        events.pop();
+        events.push(boundary(registration().run_id(), 3).payload);
+        assert!(review_phase(&events).unwrap().is_stable());
+        events.remove(3);
+        assert!(review_phase(&events).is_err());
     }
 
     #[test]

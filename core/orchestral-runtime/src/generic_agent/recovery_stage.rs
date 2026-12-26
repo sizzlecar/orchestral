@@ -27,6 +27,8 @@ pub(super) fn checkpoint_recovery_events(
             | GenericCheckpointEvent::ModelRetryScheduled { .. }
             | GenericCheckpointEvent::ModelContextRejected { .. }
             | GenericCheckpointEvent::ModelAttemptObserved { .. }
+            | GenericCheckpointEvent::DraftReviewStarted { .. }
+            | GenericCheckpointEvent::DraftReviewObserved { .. }
             | GenericCheckpointEvent::WorkflowAttemptStarted { .. } => {}
         }
     }
@@ -116,7 +118,7 @@ pub(super) fn stage_observed_recovery(
                 round,
                 request_id,
                 recovery_events,
-                Some((observation, Some(failure))),
+                InterruptedModel::Batch(Box::new((observation, Some(failure)))),
             );
         }
     }
@@ -166,7 +168,7 @@ pub(super) fn stage_observed_recovery(
                 round,
                 request_id,
                 recovery_events,
-                Some((observation, None)),
+                InterruptedModel::Batch(Box::new((observation, None))),
             );
         };
         control.clone()
