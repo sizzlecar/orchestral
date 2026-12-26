@@ -235,7 +235,7 @@ struct PriorTurn {
     tests: TestHistory,
 }
 
-/// Only carry negative evidence from the exact preceding turn. A compacted
+/// Only carry test identities from the exact preceding turn. A compacted
 /// transcript, a model assertion or a reused call ID is not a test receipt.
 pub(super) fn inherited_tests(
     inner: &GenericInner,

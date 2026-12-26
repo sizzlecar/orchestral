@@ -103,12 +103,14 @@ pub(super) struct TestReceipt {
     complete: bool,
 }
 
-// Only unresolved identities can outlive a Run. Never carry a receipt
+// Only command identities can outlive a Run. Never carry a receipt
 // (including its model call ID) into another Run's review.
 #[derive(Clone, Default)]
 pub(super) struct TestHistory {
     pub(super) stale: BTreeSet<Digest>,
     pub(super) failed: BTreeSet<Digest>,
+    // A possible future invalidation, never evidence that a test passed.
+    pub(super) fresh: BTreeSet<Digest>,
 }
 
 impl From<&GenericModelContextTrace> for TestHistory {
@@ -116,6 +118,7 @@ impl From<&GenericModelContextTrace> for TestHistory {
         Self {
             stale: trace.stale_test_commands.clone(),
             failed: trace.failed_test_commands.clone(),
+            fresh: trace.fresh_test_commands.clone(),
         }
     }
 }
@@ -181,15 +184,23 @@ impl CommandEvidence {
 
     pub(super) fn history(&self) -> TestHistory {
         let mut history = self.prior.clone();
-        if !self.stale.is_empty() || !self.failed.is_empty() {
-            for test in &self.tests {
-                if self.failed.contains(&test.call) {
-                    history.failed.insert(test.command.identity());
-                } else if self.stale.contains(&test.call) {
-                    history.stale.insert(test.command.identity());
-                }
+        for test in &self.tests {
+            if self.failed.contains(&test.call) {
+                history.failed.insert(test.command.identity());
+            } else if self.stale.contains(&test.call) {
+                history.stale.insert(test.command.identity());
+            } else if test.exit == 0
+                && test.complete
+                && !test.stale
+                && !self.empty.contains(&test.call)
+            {
+                history.fresh.insert(test.command.identity());
             }
         }
+        // A delayed poll of an older process can follow a newer failure.
+        history
+            .fresh
+            .retain(|key| !history.failed.contains(key) && !history.stale.contains(key));
         history
     }
 
@@ -198,6 +209,9 @@ impl CommandEvidence {
     }
 
     fn edited(&mut self) {
+        // Only an observed, successful built-in mutation can invalidate a
+        // previous turn. This Run's checks still use their own receipts.
+        self.prior.stale.append(&mut self.prior.fresh);
         for launch in self.pending.values_mut() {
             launch.changed = true;
         }
@@ -230,11 +244,10 @@ impl CommandEvidence {
                     self.stale.insert(test.call.clone());
                 }
             } else if test.complete {
-                if self.has_prior_stale() || self.has_prior_failure() {
-                    let key = test.command.identity();
-                    self.prior.stale.remove(&key);
-                    self.prior.failed.remove(&key);
-                }
+                let key = test.command.identity();
+                self.prior.stale.remove(&key);
+                self.prior.failed.remove(&key);
+                self.prior.fresh.remove(&key);
                 if !self.failed.is_empty() {
                     // Receiving the last chunk of an older process is not
                     // a retry. Only settle failures known at launch.
@@ -657,6 +670,46 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn invalidate_prior_zero_exits_only_after_successful_edits() {
+        let rt = runtime();
+        let run = |id, cmd| call(id, EXEC_COMMAND_ID, json!({"cmd":cmd}));
+        let pass = result("1 passed", None, false);
+        let mut first = CommandEvidence::default();
+        first.observe(&rt, &run("a", "cargo test a"), &pass).await;
+        first.observe(&rt, &run("b", "cargo test b"), &pass).await;
+        first
+            .observe(&rt, &run("c", "cargo test c"), &result("", None, true))
+            .await;
+        first
+            .observe(
+                &rt,
+                &run("d", "cargo test d"),
+                &result(&format!("{START}{END}"), None, false),
+            )
+            .await;
+        let history = first.history();
+        assert_eq!(history.fresh.len(), 2);
+        let mut next = CommandEvidence::continuing(history);
+        assert!(!next.needs_review());
+        next.observe(&rt, &run("a", "cargo test a"), &pass).await;
+        assert!(!next.needs_review());
+        next.observe(&rt, &call("patch", APPLY_PATCH_ID, json!({})), &pass)
+            .await;
+        assert!(next.history().fresh.is_empty());
+        assert_eq!(next.history().stale.len(), 2);
+        assert_eq!(next.stale_reports().len(), 1);
+        assert!(next.has_prior_stale());
+        next.observe(&rt, &run("retry", "cargo test b"), &pass)
+            .await;
+        assert!(!next.has_prior_stale());
+        assert!(next.needs_review());
+        next.observe(&rt, &run("again", "cargo test a"), &pass)
+            .await;
+        assert!(!next.needs_review());
+        assert_eq!(next.history().fresh.len(), 2);
+    }
+
+    #[tokio::test]
     async fn default_and_explicit_current_directory_share_test_identity() {
         let rt = runtime();
         let pass = result("1 passed", None, false);
@@ -877,6 +930,7 @@ mod tests {
         assert!(draft_review::issue(&evidence).starts_with("verification_failed:"));
         assert!(evidence.issue().is_none());
         assert!(evidence.history().stale.is_empty());
+        assert!(evidence.history().fresh.is_empty());
 
         for (id, args) in [
             ("other", json!({"cmd":"pytest -q -k other"})),

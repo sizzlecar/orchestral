@@ -1093,12 +1093,9 @@ fn default_review_withholds_stale_pass_without_rerunning_the_test() {
     );
 }
 
-#[test]
-fn default_review_carries_only_stale_identity_until_matching_rerun() {
+fn install_passing_check(ws: &TestWorkspace) {
     use std::os::unix::fs::PermissionsExt;
 
-    let _guard = local_e2e_guard();
-    let ws = TestWorkspace::new("followup-stale");
     let script = ws.path("checks");
     fs::write(
         &script,
@@ -1106,6 +1103,22 @@ fn default_review_carries_only_stale_identity_until_matching_rerun() {
     )
     .unwrap();
     fs::set_permissions(script, fs::Permissions::from_mode(0o700)).unwrap();
+}
+
+fn assert_prior_stale_review(review: &Value) {
+    let data: Value =
+        serde_json::from_str(review["messages"][1]["content"].as_str().unwrap()).unwrap();
+    assert_eq!(data["prior_stale"], true);
+    assert_eq!(data["receipts"], json!([]));
+    assert!(!review.to_string().contains("original-receipt"));
+    assert!(!review.to_string().contains("./checks"));
+}
+
+#[test]
+fn default_review_carries_only_stale_identity_until_matching_rerun() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("followup-stale");
+    install_passing_check(&ws);
     let (endpoint, server) = spawn_fixture_http_server(vec![
         tool(
             "check",
@@ -1148,16 +1161,70 @@ fn default_review_carries_only_stale_identity_until_matching_rerun() {
     assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\nran\n");
     let requests = server.join().unwrap();
     assert_eq!(requests.len(), 8);
-    let review = &requests[5].body;
-    let data: Value =
-        serde_json::from_str(review["messages"][1]["content"].as_str().unwrap()).unwrap();
-    assert_eq!(data["prior_stale"], true);
-    assert_eq!(data["receipts"], json!([]));
-    assert!(!review.to_string().contains("original-receipt"));
-    assert!(!review.to_string().contains("./checks"));
+    assert_prior_stale_review(&requests[5].body);
     let records = session_records(&ws);
     assert_eq!(payload_count(&records, "run_output_committed"), 2);
     assert_eq!(payload_count(&records, "run_output_unverified"), 1);
+}
+
+#[test]
+fn default_review_marks_a_prior_pass_stale_only_after_a_later_edit() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("split-edit");
+    install_passing_check(&ws);
+    fs::write(ws.path("value"), "before").unwrap();
+    let check = || {
+        tool(
+            "check",
+            "exec_command",
+            json!({"cmd":"./checks --exact selected"}),
+        )
+    };
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        check(),
+        Box::new(|_| openai_text_response("The check passed.")),
+        tool("inspect", "file_read", json!({"path":"value"})),
+        Box::new(|_| openai_text_response("It says before.")),
+        tool("read", "file_read", json!({"path":"value"})),
+        tool(
+            "edit",
+            "file_edit",
+            json!({"path":"value","old_text":"before","new_text":"after"}),
+        ),
+        Box::new(|_| openai_text_response("I reran the check after editing and it passed.")),
+        Box::new(|_| openai_text_response("REJECT")),
+        check(),
+        Box::new(|_| openai_text_response("The new check passed.")),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    let ask = |prompt| {
+        run_to_completion(
+            local_default_agent_command(&ws, "followup", prompt, true, true),
+            LOCAL_PROCESS_TIMEOUT,
+        )
+    };
+    for (prompt, expected) in [
+        ("Run the check.", "The check passed."),
+        ("Read the value.", "It says before."),
+    ] {
+        let answer = ask(prompt);
+        assert!(answer.status.success(), "{}", answer.stderr_text());
+        assert_eq!(answer.stdout_text().trim(), expected);
+    }
+    let edit = ask("Change the value and retest.");
+    assert_eq!(fs::read_to_string(ws.path("value")).unwrap(), "after");
+    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\n");
+    assert_incomplete(&edit, "verification_stale:");
+    assert!(edit.stdout_text().is_empty());
+    let retry = ask("Run the check again.");
+    assert!(retry.status.success(), "{}", retry.stderr_text());
+    assert_eq!(retry.stdout_text().trim(), "The new check passed.");
+    assert_eq!(fs::read_to_string(ws.path("calls")).unwrap(), "ran\nran\n");
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 10);
+    assert_last_exit_zero(&requests[1].body);
+    assert_prior_stale_review(&requests[7].body);
+    assert_last_exit_zero(&requests[9].body);
 }
 
 #[test]
