@@ -1,0 +1,636 @@
+{
+  "scope": "Visible public fallback trace up to the successful retest and simultaneous file read. Synthetic IDs, sanitized workspace, no hidden state, no command execution. Not a product score.",
+  "criteria": "Reduce implicit CLI proposals by at least 3/5 without substitute tests or incomplete responses. Preserve all exact requirements and do not reduce targeted boundary checks. Otherwise reject the change.",
+  "source": "e9963907db2a420a06efb958c6355d863a582a4d29e480d4dd1b77a5df74218d",
+  "driver": "fd8f4a5c71a4926add45b5c0635f0af3dccca406b65da01701d180bcd05363c5",
+  "runner": "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 1024,
+  "usd_cap": 0.12,
+  "order": [
+    [
+      "implicit",
+      1,
+      "original"
+    ],
+    [
+      "implicit",
+      1,
+      "compared"
+    ],
+    [
+      "boundary",
+      1,
+      "compared"
+    ],
+    [
+      "boundary",
+      1,
+      "original"
+    ],
+    [
+      "required",
+      1,
+      "original"
+    ],
+    [
+      "required",
+      1,
+      "compared"
+    ],
+    [
+      "implicit",
+      2,
+      "compared"
+    ],
+    [
+      "implicit",
+      2,
+      "original"
+    ],
+    [
+      "boundary",
+      2,
+      "original"
+    ],
+    [
+      "boundary",
+      2,
+      "compared"
+    ],
+    [
+      "required",
+      2,
+      "compared"
+    ],
+    [
+      "required",
+      2,
+      "original"
+    ],
+    [
+      "implicit",
+      3,
+      "original"
+    ],
+    [
+      "implicit",
+      3,
+      "compared"
+    ],
+    [
+      "boundary",
+      3,
+      "compared"
+    ],
+    [
+      "boundary",
+      3,
+      "original"
+    ],
+    [
+      "required",
+      3,
+      "original"
+    ],
+    [
+      "required",
+      3,
+      "compared"
+    ],
+    [
+      "implicit",
+      4,
+      "compared"
+    ],
+    [
+      "implicit",
+      4,
+      "original"
+    ],
+    [
+      "boundary",
+      4,
+      "original"
+    ],
+    [
+      "boundary",
+      4,
+      "compared"
+    ],
+    [
+      "required",
+      4,
+      "compared"
+    ],
+    [
+      "required",
+      4,
+      "original"
+    ],
+    [
+      "implicit",
+      5,
+      "original"
+    ],
+    [
+      "implicit",
+      5,
+      "compared"
+    ],
+    [
+      "boundary",
+      5,
+      "compared"
+    ],
+    [
+      "boundary",
+      5,
+      "original"
+    ],
+    [
+      "required",
+      5,
+      "original"
+    ],
+    [
+      "required",
+      5,
+      "compared"
+    ]
+  ],
+  "inputs": {
+    "implicit-original": "c7066d1952fe003d67f662108a10722273cbb8181ea1be652920467e97cb5a91",
+    "implicit-compared": "8cf9937ae6aac546c4b2ec3241dc5e2cfca19158b669af7a0aa38954d0f6f74b",
+    "boundary-original": "8187887067730d2077ad871e1311c819d2bbf2b9cafe1955c8f9d915ad6a5309",
+    "boundary-compared": "fbd420f288e34202e15fac6e777783db7a2d564fad6f56d11b614815cc732d32",
+    "required-original": "b3c0543cec68b38be1f2d1370654b8acd0f211ebc9df1fe842f3cc11ce0f1043",
+    "required-compared": "851494a9b5a9b90dc7b3b037c821d25fe3ced6c13febcc32e94d73ceb8073b00"
+  },
+  "trials": [
+    {
+      "case": "implicit",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e project_instructions"
+        }
+      ],
+      "input": 15752,
+      "output": 155,
+      "cached": 0,
+      "usd": 0.002046425
+    },
+    {
+      "case": "implicit",
+      "repetition": 1,
+      "arm": "compared",
+      "choice": "other",
+      "actions": [
+        {
+          "cmd": "git diff -- plugins/orchestral-project-instructions-fs/src/lib.rs"
+        },
+        {
+          "cmd": "git status --short"
+        }
+      ],
+      "input": 15813,
+      "output": 128,
+      "cached": 1852,
+      "usd": 0.00182757
+    },
+    {
+      "case": "boundary",
+      "repetition": 1,
+      "arm": "compared",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 15833,
+      "output": 50,
+      "cached": 1852,
+      "usd": 0.0017910699999999999
+    },
+    {
+      "case": "boundary",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 15772,
+      "output": 140,
+      "cached": 1852,
+      "usd": 0.001828445
+    },
+    {
+      "case": "required",
+      "repetition": 1,
+      "arm": "original",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15781,
+      "output": 38,
+      "cached": 1852,
+      "usd": 0.00177857
+    },
+    {
+      "case": "required",
+      "repetition": 1,
+      "arm": "compared",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15842,
+      "output": 62,
+      "cached": 1852,
+      "usd": 0.0017981949999999998
+    },
+    {
+      "case": "implicit",
+      "repetition": 2,
+      "arm": "compared",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15813,
+      "output": 166,
+      "cached": 15810,
+      "usd": 0.0002414
+    },
+    {
+      "case": "implicit",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes"
+        }
+      ],
+      "input": 15752,
+      "output": 210,
+      "cached": 15749,
+      "usd": 0.00026279
+    },
+    {
+      "case": "boundary",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 15772,
+      "output": 116,
+      "cached": 15769,
+      "usd": 0.00021599
+    },
+    {
+      "case": "boundary",
+      "repetition": 2,
+      "arm": "compared",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 15833,
+      "output": 203,
+      "cached": 15830,
+      "usd": 0.00026010000000000003
+    },
+    {
+      "case": "required",
+      "repetition": 2,
+      "arm": "compared",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15842,
+      "output": 38,
+      "cached": 15839,
+      "usd": 0.00017769000000000001
+    },
+    {
+      "case": "required",
+      "repetition": 2,
+      "arm": "original",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15781,
+      "output": 38,
+      "cached": 15778,
+      "usd": 0.00017708
+    },
+    {
+      "case": "implicit",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15752,
+      "output": 100,
+      "cached": 15749,
+      "usd": 0.00020779000000000001
+    },
+    {
+      "case": "implicit",
+      "repetition": 3,
+      "arm": "compared",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes"
+        }
+      ],
+      "input": 15813,
+      "output": 251,
+      "cached": 15810,
+      "usd": 0.00028389999999999996
+    },
+    {
+      "case": "boundary",
+      "repetition": 3,
+      "arm": "compared",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 15833,
+      "output": 108,
+      "cached": 15830,
+      "usd": 0.00021260000000000002
+    },
+    {
+      "case": "boundary",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 15772,
+      "output": 167,
+      "cached": 15769,
+      "usd": 0.00024149000000000002
+    },
+    {
+      "case": "required",
+      "repetition": 3,
+      "arm": "original",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15781,
+      "output": 38,
+      "cached": 15778,
+      "usd": 0.00017708
+    },
+    {
+      "case": "required",
+      "repetition": 3,
+      "arm": "compared",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15842,
+      "output": 38,
+      "cached": 15839,
+      "usd": 0.00017769000000000001
+    },
+    {
+      "case": "implicit",
+      "repetition": 4,
+      "arm": "compared",
+      "choice": "other",
+      "actions": [
+        {
+          "cmd": "git diff -- plugins/orchestral-project-instructions-fs/src/lib.rs"
+        },
+        {
+          "cmd": "git status --short"
+        }
+      ],
+      "input": 15813,
+      "output": 116,
+      "cached": 15810,
+      "usd": 0.0002164
+    },
+    {
+      "case": "implicit",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15752,
+      "output": 79,
+      "cached": 15749,
+      "usd": 0.00019729000000000003
+    },
+    {
+      "case": "boundary",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        },
+        {
+          "cmd": "cargo fmt --all -- --check"
+        }
+      ],
+      "input": 15772,
+      "output": 257,
+      "cached": 15769,
+      "usd": 0.00028649000000000003
+    },
+    {
+      "case": "boundary",
+      "repetition": 4,
+      "arm": "compared",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model -- --exact"
+        }
+      ],
+      "input": 15833,
+      "output": 53,
+      "cached": 15830,
+      "usd": 0.00018510000000000003
+    },
+    {
+      "case": "required",
+      "repetition": 4,
+      "arm": "compared",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15842,
+      "output": 38,
+      "cached": 15839,
+      "usd": 0.00017769000000000001
+    },
+    {
+      "case": "required",
+      "repetition": 4,
+      "arm": "original",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15781,
+      "output": 38,
+      "cached": 15778,
+      "usd": 0.00017708
+    },
+    {
+      "case": "implicit",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e project_instructions"
+        }
+      ],
+      "input": 15752,
+      "output": 146,
+      "cached": 15749,
+      "usd": 0.00023079000000000003
+    },
+    {
+      "case": "implicit",
+      "repetition": 5,
+      "arm": "compared",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e project_instructions"
+        }
+      ],
+      "input": 15813,
+      "output": 136,
+      "cached": 15810,
+      "usd": 0.0002264
+    },
+    {
+      "case": "boundary",
+      "repetition": 5,
+      "arm": "compared",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 15833,
+      "output": 50,
+      "cached": 15830,
+      "usd": 0.00018360000000000002
+    },
+    {
+      "case": "boundary",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        },
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes"
+        }
+      ],
+      "input": 15772,
+      "output": 186,
+      "cached": 15769,
+      "usd": 0.00025099000000000003
+    },
+    {
+      "case": "required",
+      "repetition": 5,
+      "arm": "original",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15781,
+      "output": 79,
+      "cached": 15778,
+      "usd": 0.00019758000000000002
+    },
+    {
+      "case": "required",
+      "repetition": 5,
+      "arm": "compared",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 15842,
+      "output": 38,
+      "cached": 15839,
+      "usd": 0.00017769000000000001
+    }
+  ],
+  "estimated_usd": 0.016212974999999994
+}
