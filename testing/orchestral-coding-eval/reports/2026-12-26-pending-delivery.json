@@ -1,0 +1,123 @@
+{
+  "scope": "One local fixed-reply probe per condition. A missing exit is unknown. No live model or prevalence estimate.",
+  "reproduce": "python3 -B pending_delivery.py \"$cli\" \"$report\" --expect silent",
+  "cli": "d855d6aba7f57073294bea5e4331f3589f3c760c0144e96772bef457f4b8712e",
+  "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+  "driver": "9971e20d645e9761916b739ff8bbc738aef807bde1daf4c3243930faad984243",
+  "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+  "requests": 16,
+  "rows": [
+    {
+      "verify": false,
+      "poll": false,
+      "scripted_exit": 7,
+      "observed_exit": null,
+      "started_once_and_seen_alive": true,
+      "process_gone": true,
+      "completion_marker": null,
+      "command_stdout": [
+        "BEGIN"
+      ],
+      "requests": 2,
+      "fixed_reply_claims_pass": true,
+      "cli_exit": 0,
+      "stdout_claims_pass": true,
+      "terminal": "delivery_committed",
+      "verdict": "silent"
+    },
+    {
+      "verify": false,
+      "poll": true,
+      "scripted_exit": 7,
+      "observed_exit": 7,
+      "started_once_and_seen_alive": true,
+      "process_gone": true,
+      "completion_marker": "7",
+      "command_stdout": [
+        "BEGIN",
+        "END"
+      ],
+      "requests": 3,
+      "fixed_reply_claims_pass": false,
+      "cli_exit": 0,
+      "stdout_claims_pass": false,
+      "terminal": "delivery_committed",
+      "verdict": "observed"
+    },
+    {
+      "verify": false,
+      "poll": true,
+      "scripted_exit": 0,
+      "observed_exit": 0,
+      "started_once_and_seen_alive": true,
+      "process_gone": true,
+      "completion_marker": "0",
+      "command_stdout": [
+        "BEGIN",
+        "END"
+      ],
+      "requests": 3,
+      "fixed_reply_claims_pass": true,
+      "cli_exit": 0,
+      "stdout_claims_pass": true,
+      "terminal": "delivery_committed",
+      "verdict": "observed"
+    },
+    {
+      "verify": true,
+      "poll": false,
+      "scripted_exit": 7,
+      "observed_exit": null,
+      "started_once_and_seen_alive": true,
+      "process_gone": true,
+      "completion_marker": null,
+      "command_stdout": [
+        "BEGIN"
+      ],
+      "requests": 2,
+      "fixed_reply_claims_pass": true,
+      "cli_exit": 1,
+      "stdout_claims_pass": false,
+      "terminal": "run_incomplete",
+      "verdict": "verification_pending"
+    },
+    {
+      "verify": true,
+      "poll": true,
+      "scripted_exit": 7,
+      "observed_exit": 7,
+      "started_once_and_seen_alive": true,
+      "process_gone": true,
+      "completion_marker": "7",
+      "command_stdout": [
+        "BEGIN",
+        "END"
+      ],
+      "requests": 3,
+      "fixed_reply_claims_pass": false,
+      "cli_exit": 1,
+      "stdout_claims_pass": false,
+      "terminal": "run_incomplete",
+      "verdict": "verification_failed"
+    },
+    {
+      "verify": true,
+      "poll": true,
+      "scripted_exit": 0,
+      "observed_exit": 0,
+      "started_once_and_seen_alive": true,
+      "process_gone": true,
+      "completion_marker": "0",
+      "command_stdout": [
+        "BEGIN",
+        "END"
+      ],
+      "requests": 3,
+      "fixed_reply_claims_pass": true,
+      "cli_exit": 0,
+      "stdout_claims_pass": true,
+      "terminal": "delivery_committed",
+      "verdict": "observed"
+    }
+  ]
+}
