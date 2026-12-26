@@ -2,15 +2,53 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 0.6.0 候选 8d5723c5 的命令状态与跨进程续聊
+
+**Apple Silicon 试用包已重新构建，尚未合入主分支或正式发布。** [产品改动](https://github.com/sizzlecar/orchestral/commit/8de12e99)和[版本区分](https://github.com/sizzlecar/orchestral/commit/8d5723c5)已推送。[最终提交的 CI](https://github.com/sizzlecar/orchestral/actions/runs/51914011301)与前一轮独立计算。原始 CLI 归档 SHA-256 以 5878296c 开头，可执行文件以 fc6fbf99 开头。[包校验、逐项回放与升级对照](../../testing/orchestral-coding-eval/reports/2026-12-26-process-handoff.json)包含完整摘要。本地未替换运行服务。
+
+**发现与复现。** 公开 D06 的工具正常返回，内部测试命令退出 1，Agent 随后修复了该题。原版提取摘要只看工具调用有无出错。用真实 CLI 运行一次退出 17 的命令，读取八个文件后重启会话，确定性摘要和容量不足时的回退均同时出现成功标记与非零退出码。模型辅助摘要在固定回复漏写退出码时也没有单独保留这条信息。不能把 B 组的失分归因于这个现象。
+
+**修复。** 以调用 ID 关联内置命令及续等结果，区分工具返回、进程仍在执行、已退出及状态未知。确定性摘要优先保留失败，模型辅助摘要在可用预算内为近期命令保留原子记录及原始序号。正文、第三方工具同名字段和归档预览不作退出码证据。记录只影响摘要，不能授予权限或证明验证完成。紧张预算可能省略旧记录，旧版已生成的摘要不会重写。
+
+**复测。** 实际解包的 CLI 在三种场景各跑五次，新会话请求均看到退出码，原命令均只执行一次。另做 15 次带归档与项目引用变更的跨进程回放，早期内容、后续指令、引用更新、隔离和单次写入均通过。模型回复固定，未花模型额度。首次使用检查通过 24 项。8de12e99 运行时库通过 336 项，忽略 5 项。其后仅将确定性摘要版本从实验分支使用过的 9 调整为 10，8d5723c5 上重新运行上下文测试，通过 111 项，忽略 1 项。模型辅助摘要版本为 3。
+
+**升级。** 从 07a38ed2 切换时，无论是否启用强制验证，两次已结束会话均可直接续聊，两次中断任务均需要原程序及原配置先恢复。四次写入计数均为一。详见[升级与回退](agent-runtime-0.6.0-upgrade.zh-CN.md)。
+
+在 agents 目录用新旧解包程序与随附配置复核。脚本只访问本地模型替身。
+
+```sh
+python3 -B process_handoff.py "$previous_cli" "$new_cli" "$config" handoff.json
+python3 -B archive_continuity.py "$new_cli" "$config" --references > continuity.json
+python3 -B -m unittest test_process_handoff
+```
+
+## 12 月 26 日 · 公开终端开发题与历史 B 组分轮时延
+
+[DevCompact 原始登记、计量及独立检查](../../testing/orchestral-coding-eval/reports/2026-12-26-compact.json)使用上一个 07a38ed2 包，先固定题面、顺序和判分器。三端同为 GPT-6 Luna medium，131,072 上下文，每家 600 秒、32 次请求、单次最多 4,096 输出 token。串行各一次，28 笔全部对账，估算合计 0.014599 美元，总上限 0.20 美元。执行期间有本机编译和回归测试，时间仅供诊断。任务从标准输入处理 JSON Lines，检验非法输入不得改写已有文件、重复键的最终顺序、超长行与 UTF-8 解码等。参考版通过，注入宽松解码或错误排序时分别命中对应检查。
+
+| 客户端 | 端到端秒 | 上游秒 | 请求 | 未缓存输入 | 独立行为检查 | 干净目录复跑自带测试 |
+|---|---:|---:|---:|---:|---:|---:|
+| Orch 07a38ed2 | 69.905 | 67.732 | 7 | 8,438 | 14/14 | 5/5 |
+| Pi 1.11.0 | 80.581 | 78.761 | 10 | 7,453 | 14/14 | 5/5 |
+| OpenCode 1.19.6 | 95.415 | 91.505 | 11 | 15,112 | 14/14 | 5/5 |
+
+三端均运行了 node --test，日志与最终报告一致，保留用户改动。Orch 校验完输入后直接写文件，另外两端采用替换文件的方式。题面仅要求非法输入保护，没有验证写入中断。该题属于额外公开开发样本，不计 B、D 成绩，不给 8d5723c5 记分。保留原目录时用 `python3 -B compact_review.py "$raw" "$new_dir"` 复核，需 macOS 和可在判分沙箱中加载的 Python 解释器。
+
+**历史 B 组的时间差主要出现在第二轮。** [按轮限时曲线](../../testing/orchestral-coding-eval/reports/2026-12-26-b-deadlines.json)使用 155c29a 的原始判分，取每次尝试中最慢一轮的时限占比。本机两轮功能题每方 40 次，150 秒内通过数为 Orch 24、Pi 31、OpenCode 25，300 秒时分别为 38、38、30。与 Pi 共同成功的 37 对中，首轮中位数为 16.383 和 16.446 秒，第二轮为 110.947 和 81.903 秒。共同成功不足 40 对，不能判定稳定的速度差。Spark 结果单列。
+
+[第二轮时间分解](../../testing/orchestral-coding-eval/reports/2026-12-26-b-followup-time.json)只使用脱敏计量记录。Orch 28 对更慢，每对平均多 25.189 秒，按题重采样的 95% 描述区间为 10.158 至 43.591 秒。请求处理累计均差 11.633 秒，墙钟扣除累计请求时间后的余量均差 13.556 秒。旧计量器没有起止区间，无法把余量直接当作工具或运行时耗时。两端第二轮分别为 612 与 572 个请求。Orch 其中 66 个只提出 write_stdin，不能据此认定全部为空轮询。下一步用含时间区间与命令退出证据的公开两轮任务检查请求等待和真实执行时间，不重跑完整矩阵。
+
+在 agents 目录运行 `python3 -B b_deadlines.py "$goal_root" deadlines.json` 和 `python3 -B b_followup_time.py "$goal_root" followup.json`，其中 goal_root 为原始计量所在的 target/runtime-goal 目录。两脚本均不读取保留题答案。
+
 ## 12 月 26 日 · 07a38ed 试用包与 Node 验证
 
-**Apple Silicon 试用包已更新至 0.6.0 的 07a38ed2，尚未正式发布。** [运行时修复](https://github.com/sizzlecar/orchestral/commit/0dda0aed)针对 Node 返回成功但报告中没有有效通过记录的情况。[新旧包逐项对照](../../testing/orchestral-coding-eval/reports/2026-12-26-node-release.json)使用固定成功回复、真实 Node v24.14.0 和受控命令执行，每项每版一次。强制验证下，915d8e8 误放行的 10 项均被新版拦截，另外 6 项真实通过的用例均保留交付。Rust 与 Python 对照 4/4 符合预期。没有调用付费模型，不能据此上调历史 B 组成绩。
+**该轮 Apple Silicon 试用包为 0.6.0 的 07a38ed2，尚未正式发布。** [运行时修复](https://github.com/sizzlecar/orchestral/commit/0dda0aed)针对 Node 返回成功但报告中没有有效通过记录的情况。[新旧包逐项对照](../../testing/orchestral-coding-eval/reports/2026-12-26-node-release.json)使用固定成功回复、真实 Node v24.14.0 和受控命令执行，每项每版一次。强制验证下，915d8e8 误放行的 10 项均被新版拦截，另外 6 项真实通过的用例均保留交付。Rust 与 Python 对照 4/4 符合预期。没有调用付费模型，不能据此上调历史 B 组成绩。
 
 识别范围为单个输出流中完整、无颜色、计数自洽的扁平 spec 或 TAP 13 报告。额外日志、嵌套、截断及未识别格式仍可能回退到退出码。未启用 `--verify` 时仅提示。报告中出现通过记录也不能证明指定用例或用户需求已覆盖。
 
 915d8e8 升级演练覆盖已结束和中断任务，各含开启和关闭强制验证两种情况。中断且开启强制验证的任务需先用原程序及配置恢复，四次演练的写入均只执行一次。0.5.0 无法回读新版会话。运行时库测试通过 329 项、忽略 5 项，CLI 验证测试通过 16 项，本机启动检查通过 24 项。
 
-[原 CI](https://github.com/sizzlecar/orchestral/actions/runs/51910879806) 的 320px 浏览器检查超时。延迟会话列表 800 毫秒可以复现自动选择关闭抽屉的时序问题。[后续 CI](https://github.com/sizzlecar/orchestral/actions/runs/51912008495) 对应 d1b8f20f，只调整两项测试等待初始选择的时机。本地 320px 延迟加载与 390px 正常加载均通过。分屏初始化时过早点击仍可能关闭抽屉。
+[原 CI](https://github.com/sizzlecar/orchestral/actions/runs/51910879806) 的 320px 浏览器检查超时。延迟会话列表 800 毫秒可以复现自动选择关闭抽屉的时序问题。[后续 CI](https://github.com/sizzlecar/orchestral/actions/runs/51912008495) 对应 d1b8f20f，6/6 通过。该提交只调整两项测试等待初始选择的时机。本地 320px 延迟加载与 390px 正常加载均通过。分屏初始化时过早点击仍可能关闭抽屉。
 
 在 agents 目录准备前后两版解包 CLI，保留随包配置与新版目录下的 results/archive.json。使用两个尚不存在的输出文件复核。
 
