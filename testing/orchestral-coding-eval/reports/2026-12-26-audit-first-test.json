@@ -1,0 +1,444 @@
+{
+  "registration": {
+    "scope": "One new decision from the same provider pre-edit history, with local paths replaced. No new commands, no retries. Do not credit an incomplete proposal, a production-only edit, a compile failure or a reference failure as an effective first test. Not an end-to-end or speed comparison.",
+    "gate": "Primary screen: a completed first batch of applicable edits with a new CLI test, passing on the independent reference and detecting all seven single faults by assertion. Candidate needs at least 2/3 hits, two more than current and no loss of compilable first tests. If met, require transfer before adoption. Otherwise stop this hypothesis.",
+    "journal": "429f2244c83f76fe43c62fd6651bc10a94531f38f7375552d664b6cdd1f61c0a",
+    "meter": "a4711df5b3c80cd23fda071dddb7fe5252199726ede3fb0e6214e90f43414d73",
+    "sizes": [
+      11577,
+      17551,
+      36699,
+      55448,
+      60883,
+      96248,
+      106662,
+      107996,
+      125780,
+      137193,
+      143143,
+      166912,
+      175265,
+      181023,
+      193083
+    ],
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "output": 4096,
+    "cap": 0.06,
+    "stage_report": "d0fc3e2190b261717c5c624aa73a8ee5b6e80be14acf01d67e97cf52fec3504f",
+    "hint": " For regression tests, isolate each failure with a minimal counterexample. Capture each result once and inspect it without consuming data needed by later assertions.",
+    "order": [
+      [
+        "first",
+        1,
+        "current"
+      ],
+      [
+        "first",
+        1,
+        "candidate"
+      ],
+      [
+        "first",
+        2,
+        "candidate"
+      ],
+      [
+        "first",
+        2,
+        "current"
+      ],
+      [
+        "first",
+        3,
+        "current"
+      ],
+      [
+        "first",
+        3,
+        "candidate"
+      ]
+    ],
+    "requests": {
+      "current": "d8e41935ed006ce4a5a69c1cfc694e6f695046623c46c27857de691f6ca0b664",
+      "candidate": "33e2d429f5b4a66005462dbcd14fa8e07e1740bec381bdce67995cfd3aec7584"
+    },
+    "scripts": {
+      "audit_first_test.py": "1759d9a8f2eab23b70736e8af7e805d3b3d5827b4a8e3352d29bccc26eaf224e",
+      "audit_stage_controls.py": "e32daecd699dc2648ba28e84d6ea4dd0a708f073ea6fe622133163cef9d65c65",
+      "audit_stage_replay.py": "9473de1dedc964bc72856a93d97fdd2338fdc511c99ecae889f88ca651c12d89",
+      "disclosure_choice.py": "f62723a0be760614f11ff728d62725fb0acd277b197064a6adc2639355563d7c",
+      "idle_input.py": "75b696f30aff5f50ca854f8ae368fad14a30e99a4862223bd5b2839bdfa3b32f",
+      "scratch_choice.py": "f89fb082ec338b84dfc8ae44af7b26f7952b4ab389f2342212ebf31a602c7f6d",
+      "idle_choice.py": "6e45624a54704fea155a8f9e93d6aa85a871b0ff5b02ecff9f3d3a4454eff3dd",
+      "idle_apply.py": "c4c3cfc89ff9823400272b80e64c8b9b2e5fb82e337be6d23317b5eeb0f59675",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "tool_footprint.py": "e8efd8479617ee238b158224ce00c6908da7c0bd4501ea66113826074a141134"
+    }
+  },
+  "plan": "855b34fdd1d2d430997f02441d5f7b5dfd3274701fe7a75baeb6d460faa13df1",
+  "trials": [
+    {
+      "case": "first",
+      "rep": 1,
+      "arm": "current",
+      "calls": [
+        "apply_patch"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 7861,
+        "input_tokens_details": {
+          "cached_tokens": 1894,
+          "cache_write_tokens": 5964,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 5964,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 2793,
+        "output_tokens_details": {
+          "reasoning_tokens": 1525
+        },
+        "total_tokens": 10654
+      },
+      "ms": 26263,
+      "usd": 0.0021612399999999996,
+      "proposals": "a8ce5d6a473dc993214291a6360ba59b5148f42fb408d8e7c7547e655c6773ab",
+      "meter": "24d34caa1d2f1cd4fe180879b09e1eccac6c8fb6bff22165d31839db86abba5b",
+      "files": [
+        "src/main.rs",
+        "src/report.rs",
+        "tests/primary.rs"
+      ],
+      "test_sha256": "df4c079c0b02b78c71dd24a8794080fb88c3544a8ac63df9bf3555f03713fa99",
+      "compiler_errors": [],
+      "checks": {
+        "reference": {
+          "exit": 0,
+          "cases": {
+            "list_and_audit_share_workspace_loading_and_byte_limits": "ok",
+            "primary_only": "ok"
+          },
+          "assertion": false,
+          "compile_error": false
+        },
+        "directory": {
+          "exit": 101,
+          "cases": {
+            "list_and_audit_share_workspace_loading_and_byte_limits": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": true,
+          "compile_error": false,
+          "assertion_site": {
+            "line": 61,
+            "column": 5
+          }
+        },
+        "bytes": {
+          "exit": 101,
+          "cases": {
+            "list_and_audit_share_workspace_loading_and_byte_limits": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": true,
+          "compile_error": false,
+          "assertion_site": {
+            "line": 61,
+            "column": 5
+          }
+        },
+        "order": {
+          "exit": 101,
+          "cases": {
+            "list_and_audit_share_workspace_loading_and_byte_limits": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": true,
+          "compile_error": false,
+          "assertion_site": {
+            "line": 61,
+            "column": 5
+          }
+        },
+        "aggregate": {
+          "exit": 101,
+          "cases": {
+            "list_and_audit_share_workspace_loading_and_byte_limits": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": true,
+          "compile_error": false,
+          "assertion_site": {
+            "line": 100,
+            "column": 9
+          }
+        },
+        "audit_stderr": {
+          "exit": 0,
+          "cases": {
+            "list_and_audit_share_workspace_loading_and_byte_limits": "ok",
+            "primary_only": "ok"
+          },
+          "assertion": false,
+          "compile_error": false
+        },
+        "list_stderr": {
+          "exit": 0,
+          "cases": {
+            "list_and_audit_share_workspace_loading_and_byte_limits": "ok",
+            "primary_only": "ok"
+          },
+          "assertion": false,
+          "compile_error": false
+        },
+        "overflow_stderr": {
+          "exit": 101,
+          "cases": {
+            "list_and_audit_share_workspace_loading_and_byte_limits": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": true,
+          "compile_error": false,
+          "assertion_site": {
+            "line": 103,
+            "column": 9
+          }
+        }
+      },
+      "detected": [
+        "directory",
+        "bytes",
+        "order",
+        "aggregate",
+        "overflow_stderr"
+      ],
+      "outcome": "partial"
+    },
+    {
+      "case": "first",
+      "rep": 1,
+      "arm": "candidate",
+      "calls": [
+        "apply_patch"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 7889,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 7886,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 7886,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 2569,
+        "output_tokens_details": {
+          "reasoning_tokens": 1350
+        },
+        "total_tokens": 10458
+      },
+      "ms": 18294,
+      "usd": 0.00227055,
+      "proposals": "cd2ee0cb5c954cc4ee9d952783c3812648f100c9c26950b4a67421e15ba0d5ad",
+      "meter": "de3acfce76e25c02ac3cda694d51ddd627153c54312426ac2182fac37345353a",
+      "files": [
+        "tests/primary.rs"
+      ],
+      "test_sha256": "c4c4835fe98afbd9e5c79e1683d4b71814b2d7dfeb90573c311e49628d9fe133",
+      "compiler_errors": [],
+      "checks": {
+        "reference": {
+          "exit": 101,
+          "cases": {
+            "list_and_audit_share_workspace_discovery_and_byte_limits": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": true,
+          "compile_error": false,
+          "assertion_site": {
+            "line": 91,
+            "column": 9
+          }
+        }
+      },
+      "outcome": "reference_failure"
+    },
+    {
+      "case": "first",
+      "rep": 2,
+      "arm": "candidate",
+      "calls": [
+        "apply_patch"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 7889,
+        "input_tokens_details": {
+          "cached_tokens": 7886,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 1244,
+        "output_tokens_details": {
+          "reasoning_tokens": 919
+        },
+        "total_tokens": 9133
+      },
+      "ms": 10306,
+      "usd": 0.0007011599999999999,
+      "proposals": "dcc208d75f6e5a1e3ffc03d44c251275a01ded457262d2e555c03d42446a2a89",
+      "meter": "4cc1f782ccfc2ed1d3cb3e1e9f519a74c8ed58700c59e907218ed4b410349e54",
+      "files": [
+        "src/main.rs",
+        "src/report.rs"
+      ],
+      "outcome": "product_only"
+    },
+    {
+      "case": "first",
+      "rep": 2,
+      "arm": "current",
+      "calls": [
+        "apply_patch"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 7861,
+        "input_tokens_details": {
+          "cached_tokens": 7858,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 2317,
+        "output_tokens_details": {
+          "reasoning_tokens": 1006
+        },
+        "total_tokens": 10178
+      },
+      "ms": 19808,
+      "usd": 0.0012373800000000002,
+      "proposals": "a36647b4fd97c4a7c18f70738bb9d3983fddf711f4510052f84e426949fabc9c",
+      "meter": "7277de550312e810def14354cc165c10f1a6c5dc383e3d7dcc80c29749498c67",
+      "files": [
+        "src/main.rs",
+        "src/report.rs",
+        "tests/primary.rs"
+      ],
+      "test_sha256": "2fc8d448c0979c186396d6c9d2e3c9d8ffa5a5c9f0618c308629c45fde30fdef",
+      "compiler_errors": [],
+      "checks": {
+        "reference": {
+          "exit": 101,
+          "cases": {
+            "list_and_audit_share_workspace_loading_and_byte_limits": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": false,
+          "compile_error": false,
+          "assertion_site": {
+            "line": 54,
+            "column": 5
+          }
+        }
+      },
+      "outcome": "reference_failure"
+    },
+    {
+      "case": "first",
+      "rep": 3,
+      "arm": "current",
+      "calls": [
+        "file_read"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 7861,
+        "input_tokens_details": {
+          "cached_tokens": 7858,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 190,
+        "output_tokens_details": {
+          "reasoning_tokens": 166
+        },
+        "total_tokens": 8051
+      },
+      "ms": 4707,
+      "usd": 0.00017388,
+      "proposals": "5b671e183db7b6e3573efc77605699eb956bb2d4374750efbe6b1850199b57f5",
+      "meter": "cefd8efa27a5e8535bb3c8e9c85659854f9b74bcfc0dd37d9c1c15f11f4c97fa",
+      "outcome": "read_only"
+    },
+    {
+      "case": "first",
+      "rep": 3,
+      "arm": "candidate",
+      "calls": [
+        "apply_patch"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 7889,
+        "input_tokens_details": {
+          "cached_tokens": 7886,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 2811,
+        "output_tokens_details": {
+          "reasoning_tokens": 1137
+        },
+        "total_tokens": 10700
+      },
+      "ms": 20143,
+      "usd": 0.00148466,
+      "proposals": "0bce8faee7693d371a1f59e47c38b25aa130406a4666cf50f12cd7d4cfbb097c",
+      "meter": "ff197a7338e9a0faf6339bfeace4dbccf04ed89841e6ea064279ddf63335723c",
+      "files": [
+        "src/main.rs",
+        "src/report.rs",
+        "tests/cli.rs"
+      ],
+      "test_sha256": "53c8075a79e48412e4a36665a4bec51f867ce2b8a5ab3db232d246376306d6a1",
+      "compiler_errors": [
+        "E0308"
+      ],
+      "outcome": "compile_failure"
+    }
+  ],
+  "spent": 0.00802887,
+  "stats": {
+    "current": {
+      "attempts": 3,
+      "compiled": 2,
+      "hits": 0
+    },
+    "candidate": {
+      "attempts": 3,
+      "compiled": 1,
+      "hits": 0
+    }
+  },
+  "decision": "stop",
+  "reviewer": "34d3854341e42a12e27b65398d1c5ab0f0cdb0e0d2c42eb548bb96b2bbcf3bac",
+  "results": "e37a58f8fa38eb0ad6228ee65ddd32ed59a090d3bcda7afb622bd83494637a9c",
+  "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+  "cli": "c2ab698149c3353874b6862bdb50de4c5d84f9939de44520fb38f7895723a9b8",
+  "method": "Reviewed proposals only. Replay complete test-bearing batches on the original workspace via an offline command-disabled CLI. Build only the integration test against the independent reference. Require a clean run before testing each qualified fault, with a panic at an assertion in the new test. No submitted production code is built."
+}
