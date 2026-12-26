@@ -1034,7 +1034,9 @@ fn encode_messages(
             .to_owned()
     };
     let mut encoded = Vec::new();
+    let mut reads = tool_result::PendingReads::default();
     for message in messages {
+        reads.observe(message);
         match message.role {
             ModelRole::System => {
                 encoded.push(json!({
@@ -1118,7 +1120,7 @@ fn encode_messages(
                     encoded.push(json!({
                         "role": "tool",
                         "tool_call_id": wire_call_id(call_id),
-                        "content": tool_result_format.encode(result, *is_error)?,
+                        "content": tool_result_format.encode(result, *is_error, reads.take(call_id.as_str()))?,
                     }));
                 }
             }

@@ -144,7 +144,9 @@ fn encode_input(
         }
     }
     let mut input = Vec::new();
+    let mut reads = tool_result::PendingReads::default();
     for message in messages {
+        reads.observe(message);
         match message.role {
             ModelRole::System => {
                 input.push(json!({"role": "system", "content": flatten_text(&message.content)?}))
@@ -215,7 +217,7 @@ fn encode_input(
                     input.push(json!({
                     "type": "function_call_output",
                     "call_id": native_ids.get(call_id.as_str()).copied().unwrap_or(call_id.as_str()),
-                    "output": tool_output(format, result, *is_error)?,
+                    "output": tool_output(format, result, *is_error, reads.take(call_id.as_str()))?,
                 }));
                 }
             }
@@ -234,8 +236,9 @@ fn tool_output(
     format: OpenAiToolResultFormat,
     result: &Value,
     is_error: bool,
+    file_read: bool,
 ) -> Result<Value, ModelError> {
-    let mut output = format.encode(result, is_error)?;
+    let mut output = format.encode(result, is_error, file_read)?;
     if let Value::Array(parts) = &mut output {
         for part in parts {
             // The codec emits Chat Completions text parts; Responses names

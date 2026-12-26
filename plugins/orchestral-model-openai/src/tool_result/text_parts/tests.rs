@@ -83,7 +83,7 @@ fn assert_round_trip(result: &Value, is_error: bool) -> Value {
         );
     }
     let text = OpenAiToolResultFormat::Text
-        .encode(result, is_error)
+        .encode(result, is_error, false)
         .unwrap();
     assert_eq!(
         restore_envelope(text.as_str().expect("text format uses a string")),
