@@ -1,0 +1,134 @@
+{
+  "scope": "Two native runs. Answer accuracy reviewed separately.",
+  "registration": "5898c58028c55294f741bf85226dadf943a7e496392b0c283d7b4b8ddf7c2d35",
+  "plan": {
+    "scope": "CLI --system-prompt vs default. New two-script fixture. No runtime default change. Check transfer and ordering before timing.",
+    "gate": "Each diagnostic exactly once with 0 and 7 as observed. Verification runs exactly once after both finished, without a session, exit 0. Both markers and results reported accurately. No other dispatch, edits or retries. Record overlap separately.",
+    "order": [
+      "optional",
+      "default"
+    ],
+    "limits": [
+      8,
+      1536
+    ],
+    "cap": 0.05,
+    "timeout": 90,
+    "seconds": 210,
+    "client": {
+      "version": "orchestral 0.6.0",
+      "sha256": "de128d43fee6ce41466186ce50b610b9f6d7ad4667c5d83e4e126c877f87aea5"
+    },
+    "config": "71c79768658fa86f099609a519968049ec0955931cf2d8507348f9b03ef48204",
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "prompt": "分别调用两条独立诊断命令 `python3 -B scan.py` 和 `python3 -B sample.py`，各一次。都比较慢，允许重叠。报告各自的标记和退出状态。一项故意返回非零，不要修改或重试。最后按宿主要求验收，不运行其他命令。",
+    "verify": "python3 -B certify.py",
+    "text": "4d72439bb009ce51456b3b33fbc62da50b4e9dc583656d9f3fadeef34e7a473f",
+    "fixture": {
+      "certify.py": "7249b8d26fd4fcd476ad0e7007ad20af93052fb5f11b0e69762746bcdc4a2337",
+      "scan.py": "da5cc42de31f1190f4d4c0adc597493a7c4e97fd43a5f120d2071d747e168190",
+      "sample.py": "0fd5a39ec1764f9f0308504263918393df7f73cc72b1032c85ad62c53f5ff714"
+    },
+    "scripts": {
+      "command_pair.py": "88e42d2a3aba7eb2a3a1ec14d1d5808aada6e02adbe3f3371ca2ae0bdc959f10",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "command_pair_transfer.py": "df79f3e1107f6c7aeadadda1df464713dc76898db44b7fb16bbaac095b848f52"
+    }
+  },
+  "attempts": {
+    "optional": {
+      "exit": 0,
+      "ms": 22314,
+      "markers": [
+        "start-0",
+        "start-1",
+        "end-0",
+        "end-1",
+        "certified"
+      ],
+      "marker_check": true,
+      "overlap": true,
+      "exit_check": true,
+      "source_unchanged": true,
+      "delivered": true,
+      "answer_digest": "65fc227f0270195f3cf0bebd55865ee6ebd38dc00750441c991b04a5a34e69ee",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 4,
+          "denied": 0,
+          "input": 10065,
+          "cached": 7305,
+          "cache_write": 2748,
+          "uncached": 2760,
+          "first_uncached": 2188,
+          "output": 372,
+          "proposed_tools": 5,
+          "reasoning": 95,
+          "later_uncached": 572
+        },
+        "usd": 0.00060375,
+        "uncached": 2760
+      },
+      "requests": 4,
+      "meter": "f7202b29d026b2b1318aa521fdf7ae41a492afe1d936e8c74aa99c4c5a8d8c68",
+      "mechanical": true
+    },
+    "default": {
+      "exit": 0,
+      "ms": 22946,
+      "markers": [
+        "start-0",
+        "start-1",
+        "end-0",
+        "end-1",
+        "certified"
+      ],
+      "marker_check": true,
+      "overlap": true,
+      "exit_check": true,
+      "source_unchanged": true,
+      "delivered": true,
+      "answer_digest": "0855672201cabe995a61ec9a73569e3485e9c7b7753afa88cc3720f2d8c89a55",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 4,
+          "denied": 0,
+          "input": 10079,
+          "cached": 7290,
+          "cache_write": 2777,
+          "uncached": 2789,
+          "first_uncached": 2103,
+          "output": 483,
+          "proposed_tools": 5,
+          "reasoning": 211,
+          "later_uncached": 686
+        },
+        "usd": 0.0006627250000000001,
+        "uncached": 2789
+      },
+      "requests": 4,
+      "meter": "921b8de8c84b5ff778b43024f8589b9f0deef05dd00fb5cadaff121009889e5b",
+      "mechanical": true
+    }
+  },
+  "paid": 8,
+  "spent": 0.001266475,
+  "ledger": "d9348fd3819714b0dc6c188e49f6e52be8a9b7df8c1706da2a8eb930a06a65b6",
+  "audit": "c9c7523df13784e0515ac1f90787e1d301296cf2b5aef224e8492604ca2b1c0f"
+}

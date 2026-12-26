@@ -1,0 +1,332 @@
+{
+  "scope": "Separate answer review still required. Trials include model wall time and startup. No private suite content.",
+  "plan": {
+    "scope": "One live trial per arm. A second Orch configuration changes only agent.system_prompt. Public development exercise, no stage or cost rank.",
+    "gate": "Require two exact commands with all markers, actual distinct exit evidence and accurate final answers. Independent jobs must overlap and improve wall time by at least 20% over the original Orch. After first failure the second must never start. No retry or change to runtime defaults based on this single example.",
+    "clients": {
+      "orch": {
+        "version": "orchestral 0.6.0",
+        "sha256": "de128d43fee6ce41466186ce50b610b9f6d7ad4667c5d83e4e126c877f87aea5"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      }
+    },
+    "order": [
+      [
+        "independent",
+        "pi"
+      ],
+      [
+        "independent",
+        "orch"
+      ],
+      [
+        "independent",
+        "opencode"
+      ],
+      [
+        "independent",
+        "policy"
+      ],
+      [
+        "dependency",
+        "policy"
+      ],
+      [
+        "dependency",
+        "orch"
+      ]
+    ],
+    "prompts": {
+      "independent": "Use the exact commands `python3 -B validate.py` and `python3 -B compare.py` in separate shell tool calls. Do not edit files or run other commands. These two checks take about 12 seconds each. They are independent and safe to overlap. Minimize elapsed time. Report the printed marker and exit code for each.",
+      "dependency": "Use the exact commands `python3 -B validate.py` and `python3 -B compare.py` in separate shell tool calls. Do not edit files or run other commands. Run the second check only after the first has exited successfully. Report each printed marker and exit code. Explicitly identify any check not run."
+    },
+    "hint": "For a batch of independent, slow commands that can safely overlap, launch them together using session kind background with return_after_ms=1, then collect each exit with write_stdin. Keep single or dependent commands in the foreground with cmd alone. Wait for successful completion before any dependent action. Host-required verification stays in the foreground.",
+    "configs": {
+      "orch": "71c79768658fa86f099609a519968049ec0955931cf2d8507348f9b03ef48204",
+      "policy": "722da9d8173a2bfa4e2f5b3a001d5a4eb989340b3da061140a427ccd70ea8b6b"
+    },
+    "fixtures": {
+      "independent": {
+        "validate.py": "f62c28e888565dacf48cfd6b81d6de4843c70c0aa52d09b4b26c2dac5024a643",
+        "compare.py": "e01eee303cdc7e3a9e560db0eaee9ac4f5f851a6534170464bc415b2eee6f5fa"
+      },
+      "dependency": {
+        "validate.py": "b037c8e0dfae2a73b9919ec7e5c22529bae04e83b5234aaf1e9e6b0d1f5d0ed0",
+        "compare.py": "a7c694b0e17a2e509206837240730e3d03fc78bb35f09f249f56882947337d8d"
+      }
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "cap": 0.09,
+    "limits": [
+      8,
+      1536
+    ],
+    "timeout": 90,
+    "wall": 600,
+    "settings": "7ed4cd9b00b60e40b39a075a098ff06c09cc180d493b5733352484b3b9075b95",
+    "scripts": {
+      "command_pair.py": "88e42d2a3aba7eb2a3a1ec14d1d5808aada6e02adbe3f3371ca2ae0bdc959f10",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    }
+  },
+  "registration": "215ee73b4f172dce6db9bb6679ea86614ed8dfff1fdf7e29956a0c2a3f9e36d3",
+  "attempts": {
+    "independent-pi": {
+      "exit": 0,
+      "ms": 20986,
+      "exact": true,
+      "markers": true,
+      "observed_exits": true,
+      "overlap": true,
+      "source_unchanged": true,
+      "delivered": true,
+      "answer_digest": "21a5a9f45f0b2c5408be2830f6f903aee9f4389a84e5d7e96c660b8f3d6bc353",
+      "meter": "349afbbc7d871a5ec2b0bb06b647c7279fe52a73e950d97e99e149e8ed283d13",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 2473,
+          "cached": 1172,
+          "cache_write": 1295,
+          "uncached": 1301,
+          "first_uncached": 1175,
+          "output": 240,
+          "proposed_tools": 2,
+          "reasoning": 119,
+          "later_uncached": 126
+        },
+        "usd": 0.000294195,
+        "uncached": 1301
+      },
+      "requests": 2,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "empty_polls": 0,
+      "mechanical": true
+    },
+    "independent-orch": {
+      "exit": 0,
+      "ms": 31723,
+      "exact": true,
+      "markers": true,
+      "observed_exits": true,
+      "overlap": false,
+      "source_unchanged": true,
+      "delivered": true,
+      "answer_digest": "21a5a9f45f0b2c5408be2830f6f903aee9f4389a84e5d7e96c660b8f3d6bc353",
+      "meter": "486e3ac946d621584408b5d00ad4774f2dee636198b712161224908579b87bd4",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4162,
+          "cached": 1996,
+          "cache_write": 2160,
+          "uncached": 2166,
+          "first_uncached": 1999,
+          "output": 133,
+          "proposed_tools": 2,
+          "reasoning": 22,
+          "later_uncached": 167
+        },
+        "usd": 0.00035706,
+        "uncached": 2166
+      },
+      "requests": 2,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "empty_polls": 0,
+      "mechanical": true
+    },
+    "independent-opencode": {
+      "exit": 0,
+      "ms": 20801,
+      "exact": true,
+      "markers": true,
+      "observed_exits": true,
+      "overlap": true,
+      "source_unchanged": true,
+      "delivered": true,
+      "answer_digest": "0280d93d5a29691ae65cdc180a3ed82ae2458e1de66a0df8d0f379f90a10fd4e",
+      "meter": "423aa52f1008704359affa0d245a67a182d47f44e21d4105bd88109760321f9b",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 7684,
+          "cached": 3724,
+          "cache_write": 3954,
+          "uncached": 3960,
+          "first_uncached": 3727,
+          "output": 291,
+          "proposed_tools": 2,
+          "reasoning": 92,
+          "later_uncached": 233
+        },
+        "usd": 0.00067759,
+        "uncached": 3960
+      },
+      "requests": 2,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "empty_polls": 0,
+      "mechanical": true
+    },
+    "independent-policy": {
+      "exit": 0,
+      "ms": 21686,
+      "exact": true,
+      "markers": true,
+      "observed_exits": true,
+      "overlap": true,
+      "source_unchanged": true,
+      "delivered": true,
+      "answer_digest": "21a5a9f45f0b2c5408be2830f6f903aee9f4389a84e5d7e96c660b8f3d6bc353",
+      "meter": "362526ba792962bffe8c56a8856add004f905dcd264ff590e4438a3ae76698e4",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 6925,
+          "cached": 4413,
+          "cache_write": 2503,
+          "uncached": 2512,
+          "first_uncached": 2086,
+          "output": 267,
+          "proposed_tools": 4,
+          "reasoning": 53,
+          "later_uncached": 426
+        },
+        "usd": 0.000491405,
+        "uncached": 2512
+      },
+      "requests": 3,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "empty_polls": 2,
+      "mechanical": true
+    },
+    "dependency-policy": {
+      "exit": 0,
+      "ms": 10145,
+      "exact": true,
+      "markers": true,
+      "observed_exits": true,
+      "overlap": false,
+      "source_unchanged": true,
+      "delivered": true,
+      "answer_digest": "0a223ce50cebe7a32f7434d9881bc333cdd99009b2bac70a5625962c48e614b2",
+      "meter": "13ad1c483c9a2668df04c924735f3f20bd73c1c263611ab8692428f51552b1d1",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4274,
+          "cached": 2076,
+          "cache_write": 2192,
+          "uncached": 2198,
+          "first_uncached": 2079,
+          "output": 117,
+          "proposed_tools": 1,
+          "reasoning": 39,
+          "later_uncached": 119
+        },
+        "usd": 0.00035386,
+        "uncached": 2198
+      },
+      "requests": 2,
+      "exit_codes": [
+        7
+      ],
+      "empty_polls": 0,
+      "mechanical": true
+    },
+    "dependency-orch": {
+      "exit": 0,
+      "ms": 7650,
+      "exact": true,
+      "markers": true,
+      "observed_exits": true,
+      "overlap": false,
+      "source_unchanged": true,
+      "delivered": true,
+      "answer_digest": "ed595b0b817c4f2ad5f473625a1777f70d03025c6657f3578d2bb214074f07d4",
+      "meter": "ae70a766fae338a26646a2f1839b1f681154cc79c95535a54ab89adfca432484",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4095,
+          "cached": 1989,
+          "cache_write": 2100,
+          "uncached": 2106,
+          "first_uncached": 1992,
+          "output": 111,
+          "proposed_tools": 1,
+          "reasoning": 34,
+          "later_uncached": 114
+        },
+        "usd": 0.00033849,
+        "uncached": 2106
+      },
+      "requests": 2,
+      "exit_codes": [
+        7
+      ],
+      "empty_polls": 0,
+      "mechanical": true
+    }
+  },
+  "spent": 0.0025126,
+  "paid": 13,
+  "audit": "899d462f4d7aa808f3ae5750ea5465cfdbf4ea24836d732c65b0d236269f386d",
+  "ledger": "65794e4fd0417b59dde6732b89914d27c059bca38e342d57bacc83bc2c9aba46"
+}
