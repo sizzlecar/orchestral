@@ -132,8 +132,10 @@ os.close(b)
         tools = dict.fromkeys(
             ("pi", "opencode", "rustbin", "node", "rg"), self.root / "bin"
         )
+        # The sandbox cannot load a uv interpreter's libraries under the user's home.
+        # Use the system Python available on the isolated client's PATH.
         args = [
-            str(Path(sys.executable).resolve()),
+            "/usr/bin/python3",
             "-I",
             "-B",
             "-c",
