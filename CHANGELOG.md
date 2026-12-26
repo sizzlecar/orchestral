@@ -90,6 +90,10 @@
 
 ### SDK and recovery
 
+- Back up local session data before upgrading. The official 0.5.0 CLI
+  rejects new session origin fields after a built-in Agent conversation is
+  written by 0.6.0. Use 0.6.0 to reopen these sessions after a rollback.
+
 - Update Rust struct literals for `GenericAgentConfig` with `verification`
   and for `SessionOrigin` with `backend`, `model_profile`, `reasoning` and
   `permissions`. Set optional fields to `None` when unused.

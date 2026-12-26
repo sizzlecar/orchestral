@@ -23,6 +23,10 @@ running tests concurrently.
 Ferrum is an optional local model server for this example, not an Orchestral
 dependency. Orchestral also connects to other OpenAI-compatible providers.
 
+**Upgrading to 0.6.0**
+
+Finish pending tasks with the original executable and configuration. Keep a backup of the workspace and session data. The official 0.5.0 CLI cannot resume built-in Agent sessions after 0.6.0 writes to them. If you switch back, use a new session or one untouched by 0.6.0. Reopen newer sessions with 0.6.0.
+
 On macOS (Apple Silicon) or Linux (x86_64), install the latest releases:
 
 ```sh

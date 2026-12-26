@@ -22,6 +22,10 @@ Agents are the new processes. Orchestral is the runtime.
 Ferrum 只是这个示例可选的本地模型服务，不是 Orchestral 的依赖。
 Orchestral 也可以连接其他 OpenAI 兼容服务。
 
+**升级到 0.6.0 前**
+
+请用原程序和原配置完成未结束的任务，备份工作区与会话数据。0.6.0 写入过的内置 Agent 会话，正式版 0.5.0 无法再续接。回退后请新开会话，或选择未被 0.6.0 写入的会话。需要继续新版会话时，请用 0.6.0 打开。
+
 在 macOS（Apple Silicon）或 Linux（x86_64）上安装最新版本：
 
 ```sh
