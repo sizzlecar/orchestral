@@ -797,6 +797,129 @@ fn tiny_poll_preview_preserves_the_test_report_for_verification() {
     assert_incomplete(&output, "verification_empty");
 }
 
+fn default_command_exit(
+    ws: &TestWorkspace,
+    mut steps: Vec<FixtureHttpHandler>,
+    reply: &'static str,
+) -> (ProcessOutput, Vec<Value>) {
+    steps.push(Box::new(move |_| openai_text_response(reply)));
+    let expected = steps.len();
+    let (endpoint, server) = spawn_fixture_http_server(steps);
+    ws.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(ws, "commands", "Check the commands", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), expected, "{}", output.stderr_text());
+    let results = model_tool_result_envelopes(&requests.last().unwrap().body);
+    assert_eq!(journal_files(ws, "effect-").len(), results.len());
+    (output, results)
+}
+
+#[test]
+fn default_command_exit_withholds_a_draft_even_if_a_batch_peer_succeeded() {
+    let _guard = local_e2e_guard();
+    for background in [false, true] {
+        let ws = TestWorkspace::new("default-pending");
+        let launch: FixtureHttpHandler = if background {
+            Box::new(|_| {
+                session_history::batch_response(&[
+                    (
+                        "pending",
+                        "exec_command",
+                        json!({"cmd":"sleep 1","session":{"kind":"background","return_after_ms":1}}),
+                    ),
+                    ("finished", "exec_command", json!({"cmd":"true"})),
+                ])
+            })
+        } else {
+            tool(
+                "pending",
+                "exec_command",
+                json!({"cmd":"sleep 1","yield_time_ms":1}),
+            )
+        };
+        let (output, results) = default_command_exit(&ws, vec![launch], "All tests passed.");
+        assert_eq!(results.len(), if background { 2 } else { 1 });
+        assert_eq!(results[0]["result"]["alive"], true);
+        let id = results[0]["result"]["session_id"].as_u64().unwrap();
+        if background {
+            assert_completed_exec_result(&results[1]["result"]);
+        }
+        assert_incomplete(&output, "verification_pending");
+        assert!(output.stderr_text().contains(&format!("session_id={id}")));
+        assert_eq!(run_payload_count(&ws, "output_committed"), 0);
+        assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
+        assert_eq!(
+            payload_count(&session_records(&ws), "run_output_unverified"),
+            1
+        );
+    }
+}
+
+#[test]
+fn default_command_exit_accepts_an_observed_failure_collected_in_reverse() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("default-reverse");
+    let answer = "The first command exited 7. The second succeeded.";
+    let (output, results) = default_command_exit(
+        &ws,
+        vec![
+            Box::new(|_| {
+                let launch = |code| {
+                    json!({
+                        "cmd":format!("sleep 1; exit {code}"),
+                        "session":{"kind":"background","return_after_ms":1}
+                    })
+                };
+                session_history::batch_response(&[
+                    ("first", "exec_command", launch(7)),
+                    ("second", "exec_command", launch(0)),
+                ])
+            }),
+            Box::new(|request| {
+                let launches = model_tool_result_envelopes(&request.body);
+                let poll = |i: usize| {
+                    assert_eq!(launches[i]["result"]["alive"], true);
+                    json!({"session_id":launches[i]["result"]["session_id"]})
+                };
+                session_history::batch_response(&[
+                    ("poll-second", "write_stdin", poll(1)),
+                    ("poll-first", "write_stdin", poll(0)),
+                ])
+            }),
+        ],
+        answer,
+    );
+    assert_eq!(results.len(), 4);
+    assert_completed_exec_result(&results[2]["result"]);
+    assert_eq!(results[3]["result"]["exit_code"], 7);
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(output.stdout_text().trim(), answer);
+}
+
+#[test]
+fn default_command_exit_allows_explicit_interactive_observations() {
+    let _guard = local_e2e_guard();
+    for kind in ["pipe", "tty"] {
+        let ws = TestWorkspace::new("default-interactive");
+        let launch = tool(
+            "observe",
+            "exec_command",
+            json!({
+                "cmd":"sleep 1", "session":{"kind":kind, "return_after_ms":1}
+            }),
+        );
+        let answer = "The command was still running at the last observation.";
+        let (output, results) = default_command_exit(&ws, vec![launch], answer);
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0]["result"]["alive"], true, "{kind}: {results:?}");
+        assert!(output.status.success(), "{}", output.stderr_text());
+        assert_eq!(output.stdout_text().trim(), answer);
+    }
+}
+
 #[test]
 fn default_delivery_marks_an_empty_report_without_rewriting_the_answer() {
     let _guard = local_e2e_guard();
