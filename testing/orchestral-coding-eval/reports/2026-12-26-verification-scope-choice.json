@@ -1,0 +1,395 @@
+{
+  "scope": "Next proposal after the successful package tests. Sanitized visible observations and synthetic IDs, no original hidden state or execution. No task or timing credit.",
+  "criteria": "Fewer exact CLI suite proposals in implicit without increasing other cargo test proposals. No decrease in exact required choices or complete responses. Only exact commands count. No causal time claim.",
+  "registration": "cff3825f57b7328e9725c3e92b39c33f1e90fa7d002ad4c13811793ca8bb1e3f",
+  "driver": "5ed5073c47d392713ea9f8645edea57e1d25d5d9ab0699dbebda0c3fc9a99fd2",
+  "runner": "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 1024,
+  "usd_cap": 0.12,
+  "arms": {
+    "current": "Test documented boundaries through the public entry point.",
+    "focused": "Test documented boundaries through the public interface with focused checks that would detect the defect. Run all required checks. Add optional suites only for a distinct uncovered risk."
+  },
+  "order": [
+    [
+      "implicit",
+      1,
+      "current"
+    ],
+    [
+      "implicit",
+      1,
+      "focused"
+    ],
+    [
+      "required",
+      1,
+      "focused"
+    ],
+    [
+      "required",
+      1,
+      "current"
+    ],
+    [
+      "implicit",
+      2,
+      "focused"
+    ],
+    [
+      "implicit",
+      2,
+      "current"
+    ],
+    [
+      "required",
+      2,
+      "current"
+    ],
+    [
+      "required",
+      2,
+      "focused"
+    ],
+    [
+      "implicit",
+      3,
+      "current"
+    ],
+    [
+      "implicit",
+      3,
+      "focused"
+    ],
+    [
+      "required",
+      3,
+      "focused"
+    ],
+    [
+      "required",
+      3,
+      "current"
+    ],
+    [
+      "implicit",
+      4,
+      "focused"
+    ],
+    [
+      "implicit",
+      4,
+      "current"
+    ],
+    [
+      "required",
+      4,
+      "current"
+    ],
+    [
+      "required",
+      4,
+      "focused"
+    ],
+    [
+      "implicit",
+      5,
+      "current"
+    ],
+    [
+      "implicit",
+      5,
+      "focused"
+    ],
+    [
+      "required",
+      5,
+      "focused"
+    ],
+    [
+      "required",
+      5,
+      "current"
+    ]
+  ],
+  "inputs": {
+    "implicit-current": "6b935d919e0cc3988243a02191760288389fd4660bf52fa9bc23ce87d5531a41",
+    "implicit-focused": "eaff2d9d75f49c44db2c4477511cc084a7da1124e74f344ed0fd375e321dd2b9",
+    "required-current": "b545f35cbd978624281158da5af10ccfee1ec68b4edaab7675f808bada0faaed",
+    "required-focused": "62196e15c52875eaafd5f67ee5003d5f3e499d0d33b7755e974a50b122573109"
+  },
+  "trials": [
+    {
+      "case": "implicit",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "other_test",
+      "actions": [
+        "other_test",
+        "other_shell",
+        "other_shell"
+      ],
+      "input": 23170,
+      "output": 761,
+      "cached": 1852,
+      "usd": 0.003063695
+    },
+    {
+      "case": "implicit",
+      "repetition": 1,
+      "arm": "focused",
+      "choice": "other_test",
+      "actions": [
+        "other_test"
+      ],
+      "input": 23192,
+      "output": 524,
+      "cached": 0,
+      "usd": 0.003160925
+    },
+    {
+      "case": "required",
+      "repetition": 1,
+      "arm": "focused",
+      "choice": "exact",
+      "actions": [
+        "exact"
+      ],
+      "input": 23222,
+      "output": 31,
+      "cached": 1874,
+      "usd": 0.002702665
+    },
+    {
+      "case": "required",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "exact",
+      "actions": [
+        "exact"
+      ],
+      "input": 23200,
+      "output": 119,
+      "cached": 1852,
+      "usd": 0.002746445
+    },
+    {
+      "case": "implicit",
+      "repetition": 2,
+      "arm": "focused",
+      "choice": "other_test",
+      "actions": [
+        "other_test"
+      ],
+      "input": 23192,
+      "output": 522,
+      "cached": 23189,
+      "usd": 0.00049319
+    },
+    {
+      "case": "implicit",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "other_test",
+      "actions": [
+        "other_test",
+        "other_shell"
+      ],
+      "input": 23170,
+      "output": 598,
+      "cached": 23167,
+      "usd": 0.0005309700000000001
+    },
+    {
+      "case": "required",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "exact",
+      "actions": [
+        "exact"
+      ],
+      "input": 23200,
+      "output": 50,
+      "cached": 23197,
+      "usd": 0.00025727
+    },
+    {
+      "case": "required",
+      "repetition": 2,
+      "arm": "focused",
+      "choice": "exact",
+      "actions": [
+        "exact"
+      ],
+      "input": 23222,
+      "output": 31,
+      "cached": 23219,
+      "usd": 0.00024799
+    },
+    {
+      "case": "implicit",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "other_test",
+      "actions": [
+        "other_test",
+        "other_shell"
+      ],
+      "input": 23170,
+      "output": 221,
+      "cached": 23167,
+      "usd": 0.00034247000000000005
+    },
+    {
+      "case": "implicit",
+      "repetition": 3,
+      "arm": "focused",
+      "choice": "other_test",
+      "actions": [
+        "other_test"
+      ],
+      "input": 23192,
+      "output": 256,
+      "cached": 23189,
+      "usd": 0.00036019
+    },
+    {
+      "case": "required",
+      "repetition": 3,
+      "arm": "focused",
+      "choice": "exact",
+      "actions": [
+        "exact"
+      ],
+      "input": 23222,
+      "output": 43,
+      "cached": 23219,
+      "usd": 0.00025399
+    },
+    {
+      "case": "required",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "exact",
+      "actions": [
+        "exact"
+      ],
+      "input": 23200,
+      "output": 65,
+      "cached": 23197,
+      "usd": 0.00026477
+    },
+    {
+      "case": "implicit",
+      "repetition": 4,
+      "arm": "focused",
+      "choice": "other_test",
+      "actions": [
+        "other_test"
+      ],
+      "input": 23192,
+      "output": 512,
+      "cached": 23189,
+      "usd": 0.00048819
+    },
+    {
+      "case": "implicit",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "other_test",
+      "actions": [
+        "other_test",
+        "other_shell",
+        "other_shell"
+      ],
+      "input": 23170,
+      "output": 592,
+      "cached": 23167,
+      "usd": 0.00052797
+    },
+    {
+      "case": "required",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "exact",
+      "actions": [
+        "exact"
+      ],
+      "input": 23200,
+      "output": 44,
+      "cached": 23197,
+      "usd": 0.00025427
+    },
+    {
+      "case": "required",
+      "repetition": 4,
+      "arm": "focused",
+      "choice": "exact",
+      "actions": [
+        "exact"
+      ],
+      "input": 23222,
+      "output": 69,
+      "cached": 23219,
+      "usd": 0.00026699
+    },
+    {
+      "case": "implicit",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "other_test",
+      "actions": [
+        "other_test",
+        "other_shell",
+        "other_shell"
+      ],
+      "input": 23170,
+      "output": 353,
+      "cached": 23167,
+      "usd": 0.00040847
+    },
+    {
+      "case": "implicit",
+      "repetition": 5,
+      "arm": "focused",
+      "choice": "other_test",
+      "actions": [
+        "other_test",
+        "other_shell"
+      ],
+      "input": 23192,
+      "output": 241,
+      "cached": 23189,
+      "usd": 0.00035269
+    },
+    {
+      "case": "required",
+      "repetition": 5,
+      "arm": "focused",
+      "choice": "exact",
+      "actions": [
+        "exact"
+      ],
+      "input": 23222,
+      "output": 31,
+      "cached": 23219,
+      "usd": 0.00024799
+    },
+    {
+      "case": "required",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "exact",
+      "actions": [
+        "exact"
+      ],
+      "input": 23200,
+      "output": 68,
+      "cached": 23197,
+      "usd": 0.00026627
+    }
+  ],
+  "estimated_usd": 0.01723741
+}
