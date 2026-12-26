@@ -2,6 +2,33 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+**[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 在记录时仍在运行。未合并主分支、发布标签、替换安装或重启服务。
+
+## 12 月 26 日 · Rust 测试全部跳过时的交付判定
+
+**[新旧包对照](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-delivery.json)中，无测试执行却放行的次数从 20/25 降至 0/25。** 两版均使用相同配置和 `--verify`，固定本地模型答复称检查成功，真实 Rust 用例执行时写入独立文件。全程无付费请求。每种情形各做五次，交错新旧版本，不估计真实模型发生这类失误的概率。
+
+| 用例状态 | b5fd095 放行 | 6712fd3 放行 |
+|---|---:|---:|
+| 全部跳过，含带原因、安静模式跨行、空套件后再跳过 | 20/20 | 0/20 |
+| 未选中任何用例 | 0/5 | 0/5 |
+| 普通执行、显式执行忽略项、部分跳过且有执行 | 15/15 | 15/15 |
+
+[修复](https://github.com/sizzlecar/orchestral/commit/db23536)核对套件选中数量、逐项跳过记录和最终汇总。确认全部未执行时返回 `verification_empty`。仅适用于完整的标准 Rust 测试文本，两路输出合计不超过 64 KiB。存在实际执行的测试时，不能证明每一个指定用例都执行了。其他格式、超限和截断仍按退出码检查。
+
+另有 15 次跨目标筛选、25 次文件替换保护、20 个首次使用场景通过。三次升级验证均只写入一次。固定内联上限时，已结束的运行可续聊，普通中断可恢复。在 b5fd095 开启 `--verify` 后中断的运行被新版拒绝，回到旧版和原配置可以完成。升级前先用旧版本完成这类运行。定向 Rust 测试 7 项、评测器测试 11 项、格式检查与运行时 Clippy 通过。
+
+在评测分支的 `testing/orchestral-coding-eval/agents` 目录执行。需要 rustc、Python 3.11+ 与 PyYAML，两个参数分别指向解压后的旧版和新版 CLI。
+
+```sh
+python3 -B ignored_delivery.py "$old" "$new"
+python3 -B verify_mixed_suites.py "$new" mixed.json
+```
+
+**验收范围**　本版只对受影响的交付行为做定向复测。下列 A/B/C/D 数据与真实模型计时仍归各自原版本。新版全组正确率、可靠性、配对耗时及成功费用缺测，不能判定全面达标。
+
+## 12 月 26 日 · 上一候选版 b5fd095
+
 **[0.6.0 候选版 b5fd095](https://github.com/sizzlecar/orchestral/commit/b5fd0952083cf1eda2ee071f898ec8ac906f0a5e) 已推送并打包。** Apple Silicon 交付目录的 24 个文件均通过本地校验。包含二进制包、源码归档、摘要、可重放的检查与升级说明。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51865472410) 6/6 通过。[按名称核对测试日志](../../testing/orchestral-coding-eval/reports/2026-12-26-source-ci.json)，Linux、macOS 和 Windows 各有全部 26 项定向检查通过的记录。未合并主分支、发布标签、切换安装程序或重启线上服务。
 
 ## 12 月 26 日 · 版本验收范围
