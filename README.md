@@ -198,7 +198,15 @@ orchestral --verify 'cargo test -p my_crate' "Fix the failing test"
 
 The Agent uses the existing tools and approvals. The Agent must start the exact command in the primary workspace after the last potentially mutating action in this Run, with TTY and interactive stdin disabled. It must then observe exit code 0. A missing, pending, failed or stale check leaves a partial reply in the journal and a nonzero exit status in one-shot mode. The CLI never dispatches an extra command automatically. Keep secrets out of the command as it is sent to the model and logged. Repeat the same flag when resuming an unfinished Run.
 
-A complete report without a confirmed passing test can also leave the Run incomplete with `verification_empty`. This covers empty or entirely ignored standard Rust suites and Python `unittest` reports with zero tests or matching skip progress for every test. Python 3.9 can report a mix of passed and skipped subtests as a skipped method. If this leaves the Run incomplete, put the required check in a separate test method. A quiet skip count by itself is ambiguous. A partial log, an unfamiliar format, or more than 64 KiB of combined output falls back to exit status. To require a specific case, make your command fail if that case is missing or skipped. Finish interrupted `--verify` runs with the binary that started them before upgrading.
+A complete report without a confirmed passing test can also leave the Run incomplete with `verification_empty`. This covers empty or entirely ignored standard Rust suites and Python `unittest` reports with zero tests or matching skip progress for every test. Python 3.9 can report a mix of passed and skipped subtests as a skipped method. If this leaves the Run incomplete, put the required check in a separate test method. A quiet skip count by itself is ambiguous. A partial log, an unfamiliar format, or more than 64 KiB of combined output falls back to exit status. To require a specific case, make your command fail if that case is missing or skipped. Finish interrupted runs with the binary that started them before upgrading. This also applies to runs without `--verify` because command output now tracks earlier stderr.
+
+For Python suites that use subtests, copy [verify_unittest.py](examples/verify_unittest.py) from the source tree to your project root and run the following from that directory.
+
+```bash
+orchestral --verify 'python3 -B -m verify_unittest discover' "Fix the failing test"
+```
+
+This optional standard-library runner requires a successful suite and at least one passing test or subtest. A later failure still fails verification. It cannot establish that a particular test ran. Review project code before running tests.
 
 If the TUI shows `unknown`, Run continuity needs reconciliation. Your draft is
 preserved; use `/resume` to reattach, or Ctrl+C / `/quit` to exit. A lost connection

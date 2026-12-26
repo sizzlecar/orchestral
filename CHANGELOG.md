@@ -33,7 +33,11 @@
   progress also withhold delivery. Python 3.9 can display a mix of passed
   and skipped subtests as one skipped method.
   For a specific test, use a command that fails when the test is missing or skipped.
-  Finish open Runs using `--verify` with their original version before upgrading.
+  The optional source example `examples/verify_unittest.py` checks passing
+  test and subtest events directly.
+- Track earlier stderr in command polls and account for Python reports
+  before warning about empty Rust tests. Finish interrupted Runs with
+  their original version before upgrading, including those without `--verify`.
 - Close standard input for ordinary commands. Explicit input pipes and
   interactive terminals remain available. Running commands now return guidance
   for waiting until exit. Failed commands surface recurring diagnostics alongside
