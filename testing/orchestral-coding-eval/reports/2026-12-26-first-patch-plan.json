@@ -1,0 +1,110 @@
+{
+  "scope": "Public Rust budget repair. Two different first-turn histories of the same task, all options available. Same-provider opaque continuation retained, paths and links redacted. Single next batch at turn 2. Length checks do not prove the original bodies were identical. No task credit.",
+  "criterion": "Only consider another task if the candidate's first batch applies with the packaged tools and restores both reference files in >=5/6 and >=2 more than control, no decline on either history and more batches include the consuming statement as context. Count alternative fixes separately. Missing data prevents selection. A first edit is not final task success.",
+  "cli": "e6aed3c548dfdb3c466375f4f7dd02254fbc4257f98e7d20ca615ada506d62dd",
+  "order": [
+    [
+      "compiled",
+      1,
+      "base"
+    ],
+    [
+      "compiled",
+      1,
+      "context"
+    ],
+    [
+      "corrected",
+      1,
+      "context"
+    ],
+    [
+      "corrected",
+      1,
+      "base"
+    ],
+    [
+      "compiled",
+      2,
+      "context"
+    ],
+    [
+      "compiled",
+      2,
+      "base"
+    ],
+    [
+      "corrected",
+      2,
+      "base"
+    ],
+    [
+      "corrected",
+      2,
+      "context"
+    ],
+    [
+      "compiled",
+      3,
+      "base"
+    ],
+    [
+      "compiled",
+      3,
+      "context"
+    ],
+    [
+      "corrected",
+      3,
+      "context"
+    ],
+    [
+      "corrected",
+      3,
+      "base"
+    ]
+  ],
+  "hint": " When changing how a value is used, include nearby lines that define or transform it as context in the hunk.",
+  "sources": {
+    "compiled": {
+      "journal": "a8e031cde6632a25ca1de87d0e088c699a2f6c5ca36c4ec4b2af2ad7ff754fa1",
+      "original_envelope_bytes": [
+        18016,
+        18016,
+        18016,
+        18016,
+        18016
+      ]
+    },
+    "corrected": {
+      "journal": "7e44da491fcdb4c99c60244121e6fa9c83f3ca9a50169684395ee0d0204891d1",
+      "original_envelope_bytes": [
+        18218,
+        18218,
+        18218,
+        18218,
+        18218
+      ]
+    }
+  },
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.08,
+  "route": "loopback-connect",
+  "request_sha256": {
+    "compiled-base": "8c338afeca134a5237a0344a05c521ad6dbc8c91b827a00d65718581c194b408",
+    "compiled-context": "566398f2e41ea5c3c8570415a0b2a67d3291832291c2e945df0c50d1e5e96845",
+    "corrected-base": "35337ff99ac2aa2f9d6df9bf533b7efb15015e93a128c54d867076d7c1fc7943",
+    "corrected-context": "f6a10a1a53b306b6d714fe4871823bfaca544e268ad043232ac1fabfa5581856"
+  },
+  "drivers": {
+    "first_patch_context.py": "ba71e005d299130ab0665d0942b27db3a66e211974f62f5338b8e7473426643d",
+    "edit_context_choice.py": "b750dd0fbc1462ea4463b670362766a52488b7485a878b4a1ca484da15afed97",
+    "first_test_choice.py": "0c08edea6b21edcf71c75bac0ff1ec2113ac4143e705be5fc1f52df261fe490c",
+    "idle_choice.py": "6e45624a54704fea155a8f9e93d6aa85a871b0ff5b02ecff9f3d3a4454eff3dd",
+    "idle_input.py": "75b696f30aff5f50ca854f8ae368fad14a30e99a4862223bd5b2839bdfa3b32f",
+    "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+    "tool_footprint.py": "e8efd8479617ee238b158224ce00c6908da7c0bd4501ea66113826074a141134"
+  }
+}
