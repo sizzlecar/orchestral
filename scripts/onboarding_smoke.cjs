@@ -238,9 +238,12 @@ function run(args, cwd, extraEnv = {}) {
     assert.equal(requests.length, 0);
   });
   await scenario('Git keeps user files visible without staging local session state', async cwd => {
+    // Git for Windows rejects Node's device path for the global config.
+    const emptyConfig = path.join(scratch, 'empty.gitconfig');
+    fs.writeFileSync(emptyConfig, '', { flag: 'wx' });
     const git = (...args) => execFileSync('git', args, {
       cwd, encoding: 'utf8',
-      env: { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' },
+      env: { ...process.env, GIT_CONFIG_GLOBAL: emptyConfig, GIT_CONFIG_NOSYSTEM: '1' },
     });
     git('init', '--quiet');
     fs.mkdirSync(path.join(cwd, '.orchestral'));
