@@ -530,6 +530,7 @@ pub(super) fn model_context_trace(
         failed_test_reports: failed_test_reports.cloned().unwrap_or_default(),
         stale_test_commands: tests.stale,
         failed_test_commands: tests.failed,
+        fresh_test_commands: tests.fresh,
         through_session_seq: projection.through_session_seq,
         included_ranges: projection.included_ranges.clone(),
         deferred_ranges: projection.deferred_ranges.clone(),

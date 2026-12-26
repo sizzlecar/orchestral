@@ -120,6 +120,10 @@ pub struct GenericModelContextTrace {
     /// including prior turns. Stored separately from Run-local call IDs.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub failed_test_commands: BTreeSet<Digest>,
+    /// Complete zero exits eligible for invalidation by a later edit. These
+    /// identities cannot satisfy verification or trigger review on their own.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub fresh_test_commands: BTreeSet<Digest>,
     pub through_session_seq: u64,
     pub included_ranges: Vec<SessionSourceRange>,
     pub deferred_ranges: Vec<SessionSourceRange>,
@@ -143,6 +147,18 @@ impl GenericModelContextTrace {
         if self.failed_test_commands.iter().any(|key| !key.is_sha256()) {
             return Err(GenericCheckpointError::InvalidData(
                 "invalid failed test identity".to_owned(),
+            ));
+        }
+        if self.fresh_test_commands.iter().any(|key| !key.is_sha256())
+            || !self
+                .fresh_test_commands
+                .is_disjoint(&self.failed_test_commands)
+            || !self
+                .fresh_test_commands
+                .is_disjoint(&self.stale_test_commands)
+        {
+            return Err(GenericCheckpointError::InvalidData(
+                "invalid or conflicting fresh test identity".to_owned(),
             ));
         }
         if self.planning.as_ref().is_some_and(|planning| {
@@ -1558,6 +1574,7 @@ mod tests {
             failed_test_reports: Default::default(),
             stale_test_commands: Default::default(),
             failed_test_commands: Default::default(),
+            fresh_test_commands: Default::default(),
             through_session_seq: 1,
             included_ranges: vec![SessionSourceRange {
                 first_session_seq: 1,
@@ -1786,6 +1803,28 @@ mod tests {
             context.failed_test_commands.insert(key);
             assert_eq!(review_phase(&events).is_ok(), valid);
         }
+    }
+
+    #[test]
+    fn fresh_test_identity_cannot_trigger_review_or_mask_a_negative_receipt() {
+        let mut events = review_events();
+        let GenericCheckpointEvent::ModelAttemptStarted { context, .. } = &mut events[1] else {
+            unreachable!()
+        };
+        context.empty_test_reports.clear();
+        let key = Digest::sha256("test");
+        context.fresh_test_commands.insert(key.clone());
+        assert!(context.validate().is_ok());
+        let mut invalid = context.clone();
+        invalid.fresh_test_commands.insert(Digest::new("call"));
+        assert!(invalid.validate().is_err());
+        let mut failed = context.clone();
+        failed.failed_test_commands.insert(key.clone());
+        assert!(failed.validate().is_err());
+        let mut stale = context.clone();
+        stale.stale_test_commands.insert(key);
+        assert!(stale.validate().is_err());
+        assert!(review_phase(&events).is_err());
     }
 
     #[test]
