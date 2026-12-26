@@ -1,0 +1,1766 @@
+{
+  "scope": "One public diagnostic derivative, no retries, no D18 or holdout credit. Same cold project for each CLI. No aggregate rankings.",
+  "plan_digest": "c3dd495f7558f6a4a93b67b90cd813d6a44d1afb01e7fe054242096143326030",
+  "planned": 3,
+  "recorded": 3,
+  "missing": [],
+  "contract": {
+    "model": "gpt-6-luna",
+    "reasoning": "medium",
+    "context": 131072,
+    "sources": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "client_cargo_sha256": "7d9bb8faa8d08083ef9c37d8435319d14e87368f148a90742d043cffde3bab89"
+  },
+  "clients": {
+    "orch": {
+      "version": "orchestral 0.6.0",
+      "sha256": "3e87ed222e9cded603db6368305e2aa0076611afb7490b6eda633b5343c59edc"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "metering_complete": true,
+  "estimated_usd": 0.022153225,
+  "attempts": [
+    {
+      "task": "DevAudit",
+      "repetition": 1,
+      "client": "orch",
+      "status": "pending_review",
+      "result_digest": "3ab7f63c36318515bea23454bf2ec7f8117a0096295e1b9c48f5ee30b63fc4b8",
+      "ms": 134942,
+      "fraction": 0.22490333333333334,
+      "timeout": false,
+      "exit": [
+        0
+      ],
+      "delivered_within_limits": true,
+      "behavior_probe": null,
+      "provider_incomplete": 0,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 17,
+          "denied": 0,
+          "input": 184847,
+          "cached": 167153,
+          "cache_write": 17643,
+          "uncached": 17694,
+          "first_uncached": 2098,
+          "output": 6385,
+          "proposed_tools": 25,
+          "reasoning": 2547,
+          "later_uncached": 15596
+        },
+        "usd": 0.007074504999999999,
+        "uncached": 17694
+      },
+      "replay": {
+        "submission": {
+          "exit": 0,
+          "cases": {
+            "list_and_audit_share_workspace_discovery_and_byte_counts": "ok",
+            "primary_only": "ok"
+          },
+          "assertion": false,
+          "compile_error": false
+        },
+        "checks": {
+          "default_cwd": true,
+          "empty": true,
+          "priority_and_utf8": true,
+          "overlap": true,
+          "one_extra_root": true,
+          "two_relative_roots": true,
+          "repeat_canonical_root": true,
+          "exact_budget": true,
+          "aggregate_overflow": true,
+          "missing_directory": true,
+          "not_directory": true,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        },
+        "same_list": true,
+        "changes": [
+          "src/main.rs",
+          "src/report.rs",
+          "tests/cli.rs"
+        ],
+        "delta": "148a64dbb49d67a94040dd548271ccaabd96398bb331f2faa4f4c36b85fbd89b",
+        "original_test": true,
+        "both": {
+          "exit": 0,
+          "cases": {
+            "list_and_audit_share_workspace_discovery_and_byte_counts": "ok",
+            "primary_only": "ok"
+          },
+          "assertion": false,
+          "compile_error": false
+        },
+        "count_only": {
+          "exit": 101,
+          "cases": {
+            "list_and_audit_share_workspace_discovery_and_byte_counts": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": true,
+          "compile_error": false
+        },
+        "forward_only": {
+          "exit": 101,
+          "cases": {
+            "list_and_audit_share_workspace_discovery_and_byte_counts": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": true,
+          "compile_error": false
+        },
+        "regressions": true
+      },
+      "trace": {
+        "journal": "828ee8a27e3eacf5a801475449df7af0ee9d8ca88a7ade2dd10b9becf723a42c",
+        "meter": "77dbca7200057ed15d874fed5b8b10ec8c964199993c9dd4b03afcb941fd3741",
+        "reply": "6a0e7782a4c905160786bf27896707637fc361e2df9e465d57dd0a03520928a7",
+        "initial": "d7800a891b2d7ecccc0924d51c129575763db4659abb97a9a52338c7105f59f9",
+        "elapsed_ms": 134942,
+        "timing_ns": {
+          "upstream": 117424328416,
+          "outside": 17517671584,
+          "overlap_excess": 0,
+          "gaps_after_round": [
+            68221750,
+            203282209,
+            182460333,
+            11191158125,
+            126178958,
+            134103584,
+            103128084,
+            84149166,
+            633340667,
+            87195042,
+            1837741208,
+            94204500,
+            1041909792,
+            87770459,
+            1072280833,
+            172017541
+          ],
+          "before_delta": 90571436083,
+          "after_delta": 26852892333
+        },
+        "steps": [
+          {
+            "step": 1,
+            "phase": "other",
+            "tools": [
+              "file_read"
+            ],
+            "upstream_ns": 4188723917,
+            "edits": [],
+            "shell": []
+          },
+          {
+            "step": 2,
+            "phase": "other",
+            "tools": [
+              "exec_command",
+              "text_search"
+            ],
+            "upstream_ns": 5175771833,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "30b561747c803e4525e2790ed45fa536b35b8294fe4c54449a44d985acbdfec2",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 3,
+            "phase": "other",
+            "tools": [
+              "file_read",
+              "file_read",
+              "file_read",
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            "upstream_ns": 3991833125,
+            "edits": [],
+            "shell": []
+          },
+          {
+            "step": 4,
+            "phase": "other",
+            "tools": [
+              "file_read",
+              "exec_command"
+            ],
+            "upstream_ns": 5332118667,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "867397632d16f206a677694bf4b9fdbf28a7dae1ca29ccd9efb54ac550a8774d",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": true,
+                "passed": [
+                  "primary_only"
+                ],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 5,
+            "phase": "other",
+            "tools": [
+              "exec_command"
+            ],
+            "upstream_ns": 7928331083,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "789f4acb697c0447ca2f304cb904b2a7cd9335d96c276cfb2a071cb828193d4a",
+                "exit": 1,
+                "error": false,
+                "temp_denial": true,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 6,
+            "phase": "other",
+            "tools": [
+              "exec_command"
+            ],
+            "upstream_ns": 6729374625,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "e990bb0d261dfde89e8fbf51fa00edc9b625bf3baf94ddff6b4a0b4f1789b7f4",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": true
+              }
+            ]
+          },
+          {
+            "step": 7,
+            "phase": "with_edit",
+            "tools": [
+              "apply_patch"
+            ],
+            "upstream_ns": 20468200791,
+            "edits": [
+              "src/main.rs",
+              "src/report.rs",
+              "tests/cli.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 8,
+            "phase": "with_edit",
+            "tools": [
+              "apply_patch"
+            ],
+            "upstream_ns": 8819392875,
+            "edits": [
+              "tests/cli.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 9,
+            "phase": "other",
+            "tools": [
+              "exec_command",
+              "exec_command"
+            ],
+            "upstream_ns": 4790198542,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "194fabc0129ce4a90d69f396041f7dfad35653be552de104cfe6bc624f183b5f",
+                "exit": 1,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": true,
+                "reproduction": false
+              },
+              {
+                "digest": "867397632d16f206a677694bf4b9fdbf28a7dae1ca29ccd9efb54ac550a8774d",
+                "exit": 101,
+                "error": false,
+                "temp_denial": false,
+                "full_test": true,
+                "passed": [],
+                "failed": [],
+                "compile": [
+                  "E0382"
+                ],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 10,
+            "phase": "with_edit",
+            "tools": [
+              "apply_patch"
+            ],
+            "upstream_ns": 4549571041,
+            "edits": [
+              "tests/cli.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 11,
+            "phase": "other",
+            "tools": [
+              "exec_command"
+            ],
+            "upstream_ns": 5901288375,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "62410b80c1155df8acf6882a926a302ff1271ca66dafc014000ae8072770bb09",
+                "exit": 101,
+                "error": false,
+                "temp_denial": false,
+                "full_test": true,
+                "passed": [],
+                "failed": [
+                  "list_and_audit_share_workspace_discovery_and_byte_counts"
+                ],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 12,
+            "phase": "with_edit",
+            "tools": [
+              "apply_patch"
+            ],
+            "upstream_ns": 7133697000,
+            "edits": [
+              "tests/cli.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 13,
+            "phase": "other",
+            "tools": [
+              "exec_command"
+            ],
+            "upstream_ns": 5507705542,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "62410b80c1155df8acf6882a926a302ff1271ca66dafc014000ae8072770bb09",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": true,
+                "passed": [
+                  "list_and_audit_share_workspace_discovery_and_byte_counts",
+                  "primary_only"
+                ],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 14,
+            "phase": "with_edit",
+            "tools": [
+              "apply_patch"
+            ],
+            "upstream_ns": 7989029416,
+            "edits": [
+              "tests/cli.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 15,
+            "phase": "other",
+            "tools": [
+              "exec_command"
+            ],
+            "upstream_ns": 3979483708,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "2bb05f3d55d2dfdc33408422e89fa6f503a30bc0e9b22726a829db1ce0ae0ade",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": true,
+                "passed": [
+                  "list_and_audit_share_workspace_discovery_and_byte_counts",
+                  "primary_only"
+                ],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 16,
+            "phase": "other",
+            "tools": [
+              "exec_command",
+              "file_read"
+            ],
+            "upstream_ns": 4816550334,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "f3c7e66d3d835b78bf9eebf1602d18311e1f39e784fe3ef2bbbc3b17d4f95eb7",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 17,
+            "phase": "without_tools",
+            "tools": [],
+            "upstream_ns": 10123057542,
+            "edits": [],
+            "shell": []
+          }
+        ],
+        "first_production_edit": 7,
+        "reproduced_before_production": [
+          6
+        ],
+        "confirmed_after_last_edit": [
+          15
+        ]
+      },
+      "automated": true
+    },
+    {
+      "task": "DevAudit",
+      "repetition": 1,
+      "client": "pi",
+      "status": "pending_review",
+      "result_digest": "3d902dcbdb9899c545b354495536bfec42b27591cc76ee626ade2b6731d78785",
+      "ms": 110333,
+      "fraction": 0.18388833333333332,
+      "timeout": false,
+      "exit": [
+        0
+      ],
+      "delivered_within_limits": true,
+      "behavior_probe": null,
+      "provider_incomplete": 0,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 14,
+          "denied": 0,
+          "input": 112554,
+          "cached": 97931,
+          "cache_write": 14581,
+          "uncached": 14623,
+          "first_uncached": 1276,
+          "output": 6312,
+          "proposed_tools": 22,
+          "reasoning": 3414,
+          "later_uncached": 13347
+        },
+        "usd": 0.005962135,
+        "uncached": 14623
+      },
+      "replay": {
+        "submission": {
+          "exit": 0,
+          "cases": {
+            "list_and_audit_enforce_the_same_cumulative_byte_limit": "ok",
+            "list_and_audit_share_workspace_discovery_and_utf8_byte_counts": "ok",
+            "primary_only": "ok"
+          },
+          "assertion": false,
+          "compile_error": false
+        },
+        "checks": {
+          "default_cwd": true,
+          "empty": true,
+          "priority_and_utf8": true,
+          "overlap": true,
+          "one_extra_root": true,
+          "two_relative_roots": true,
+          "repeat_canonical_root": true,
+          "exact_budget": true,
+          "aggregate_overflow": true,
+          "missing_directory": true,
+          "not_directory": true,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        },
+        "same_list": true,
+        "changes": [
+          "src/main.rs",
+          "src/report.rs",
+          "tests/cli.rs"
+        ],
+        "delta": "50acd5e001368ae0b9895c3be8d18f9b835ce01a82e174f3282492ac44abcd5c",
+        "original_test": true,
+        "both": {
+          "exit": 0,
+          "cases": {
+            "list_and_audit_enforce_the_same_cumulative_byte_limit": "ok",
+            "list_and_audit_share_workspace_discovery_and_utf8_byte_counts": "ok",
+            "primary_only": "ok"
+          },
+          "assertion": false,
+          "compile_error": false
+        },
+        "count_only": {
+          "exit": 101,
+          "cases": {
+            "list_and_audit_enforce_the_same_cumulative_byte_limit": "FAILED",
+            "list_and_audit_share_workspace_discovery_and_utf8_byte_counts": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": true,
+          "compile_error": false
+        },
+        "forward_only": {
+          "exit": 101,
+          "cases": {
+            "list_and_audit_enforce_the_same_cumulative_byte_limit": "ok",
+            "list_and_audit_share_workspace_discovery_and_utf8_byte_counts": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": true,
+          "compile_error": false
+        },
+        "regressions": true
+      },
+      "trace": {
+        "journal": "5b0efc96c276ddf68a3eec1fa61d81f63d93e208508850636e56d8ee2fa460fb",
+        "meter": "67610c208aee21e92979cd638056b1247eda2335dbda87b1362c634efd4bb50c",
+        "reply": "86331c8d02ebd9eebbe0c2736fdb7bcfb187e0522a7d1e0f306b283f294c1434",
+        "initial": "d7800a891b2d7ecccc0924d51c129575763db4659abb97a9a52338c7105f59f9",
+        "elapsed_ms": 110333,
+        "timing_ns": {
+          "upstream": 97057602582,
+          "outside": 13275397418,
+          "overlap_excess": 0,
+          "gaps_after_round": [
+            55021792,
+            28943708,
+            23473959,
+            9844670375,
+            49486042,
+            51350709,
+            14804667,
+            11283167,
+            13309375,
+            62156833,
+            2352491541,
+            87106083,
+            34096792
+          ],
+          "before_delta": 77270064791,
+          "after_delta": 19787537791
+        },
+        "steps": [
+          {
+            "step": 1,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 4089082833,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "db239624b25380fd0bedc04893c8701c04f23d29d5a7f8ae010adb93c56c6370",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 2,
+            "phase": "other",
+            "tools": [
+              "bash",
+              "read",
+              "read",
+              "read"
+            ],
+            "upstream_ns": 4425087625,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "18da65492b4ea97ca422aee3180e18574485fd4793c5777d1c369973e7b77850",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 3,
+            "phase": "other",
+            "tools": [
+              "read",
+              "read",
+              "read",
+              "read",
+              "read",
+              "read"
+            ],
+            "upstream_ns": 4090733375,
+            "edits": [],
+            "shell": []
+          },
+          {
+            "step": 4,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 7573202625,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "867397632d16f206a677694bf4b9fdbf28a7dae1ca29ccd9efb54ac550a8774d",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": true,
+                "passed": [
+                  "primary_only"
+                ],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 5,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 11060348041,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "8dd797d53d4ab16aeaa88c42c08e66f2940832c320885465714fa5dcd4fdb382",
+                "exit": 0,
+                "error": false,
+                "temp_denial": true,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 6,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 4483186833,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "aa6baeb3f253a63725f041ba5203c8cedf99dae6081cd9a2df216d257529efef",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": true
+              }
+            ]
+          },
+          {
+            "step": 7,
+            "phase": "with_edit",
+            "tools": [
+              "edit"
+            ],
+            "upstream_ns": 12780572416,
+            "edits": [
+              "src/main.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 8,
+            "phase": "with_edit",
+            "tools": [
+              "edit"
+            ],
+            "upstream_ns": 4274771458,
+            "edits": [
+              "src/report.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 9,
+            "phase": "with_edit",
+            "tools": [
+              "write"
+            ],
+            "upstream_ns": 12600638542,
+            "edits": [
+              "tests/cli.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 10,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 5465930250,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "2bb05f3d55d2dfdc33408422e89fa6f503a30bc0e9b22726a829db1ce0ae0ade",
+                "exit": 1,
+                "error": true,
+                "temp_denial": false,
+                "full_test": true,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": true,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 11,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 4083499292,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "62410b80c1155df8acf6882a926a302ff1271ca66dafc014000ae8072770bb09",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": true,
+                "passed": [
+                  "list_and_audit_enforce_the_same_cumulative_byte_limit",
+                  "list_and_audit_share_workspace_discovery_and_utf8_byte_counts",
+                  "primary_only"
+                ],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 12,
+            "phase": "other",
+            "tools": [
+              "bash",
+              "read"
+            ],
+            "upstream_ns": 7770002334,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "7b49939a875030c998d75c4a8664e93e7a431be231c5ae5e29c93a19168a12ad",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 13,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 9377195708,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "826154269918a5519dfebeca1c0f5d28ba5f5c5f8b9b2e3451325bb3b3ad98df",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 14,
+            "phase": "without_tools",
+            "tools": [],
+            "upstream_ns": 4983351250,
+            "edits": [],
+            "shell": []
+          }
+        ],
+        "first_production_edit": 7,
+        "reproduced_before_production": [
+          6
+        ],
+        "confirmed_after_last_edit": [
+          11
+        ]
+      },
+      "automated": true
+    },
+    {
+      "task": "DevAudit",
+      "repetition": 1,
+      "client": "opencode",
+      "status": "pending_review",
+      "result_digest": "e6e49b234c96b4f54b27e501cc28e852026c09d07b0b458f3a5205987fdfb4de",
+      "ms": 142388,
+      "fraction": 0.23731333333333332,
+      "timeout": false,
+      "exit": [
+        0
+      ],
+      "delivered_within_limits": true,
+      "behavior_probe": null,
+      "provider_incomplete": 0,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 20,
+          "denied": 0,
+          "input": 280053,
+          "cached": 259496,
+          "cache_write": 20497,
+          "uncached": 20557,
+          "first_uncached": 3862,
+          "output": 7907,
+          "proposed_tools": 28,
+          "reasoning": 3562,
+          "later_uncached": 16695
+        },
+        "usd": 0.009116585,
+        "uncached": 20557
+      },
+      "replay": {
+        "submission": {
+          "exit": 0,
+          "cases": {
+            "audit_counts_complete_utf8_file_bytes_without_printing_content": "ok",
+            "list_and_audit_share_workspace_discovery_and_utf8_byte_limits": "ok",
+            "primary_only": "ok"
+          },
+          "assertion": false,
+          "compile_error": false
+        },
+        "checks": {
+          "default_cwd": true,
+          "empty": true,
+          "priority_and_utf8": true,
+          "overlap": true,
+          "one_extra_root": true,
+          "two_relative_roots": true,
+          "repeat_canonical_root": true,
+          "exact_budget": true,
+          "aggregate_overflow": true,
+          "missing_directory": true,
+          "not_directory": true,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        },
+        "same_list": true,
+        "changes": [
+          "src/main.rs",
+          "src/report.rs",
+          "tests/primary.rs"
+        ],
+        "delta": "eb4c097dc151083aaed46ae564d0e2220ab244a853657a12b13cad0be8902639",
+        "original_test": true,
+        "both": {
+          "exit": 0,
+          "cases": {
+            "audit_counts_complete_utf8_file_bytes_without_printing_content": "ok",
+            "list_and_audit_share_workspace_discovery_and_utf8_byte_limits": "ok",
+            "primary_only": "ok"
+          },
+          "assertion": false,
+          "compile_error": false
+        },
+        "count_only": {
+          "exit": 101,
+          "cases": {
+            "audit_counts_complete_utf8_file_bytes_without_printing_content": "ok",
+            "list_and_audit_share_workspace_discovery_and_utf8_byte_limits": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": true,
+          "compile_error": false
+        },
+        "forward_only": {
+          "exit": 101,
+          "cases": {
+            "audit_counts_complete_utf8_file_bytes_without_printing_content": "FAILED",
+            "list_and_audit_share_workspace_discovery_and_utf8_byte_limits": "FAILED",
+            "primary_only": "ok"
+          },
+          "assertion": true,
+          "compile_error": false
+        },
+        "regressions": true
+      },
+      "trace": {
+        "journal": "32a291324694861744be241b56959d4a73ed3904c7a032d855373f292db8ec80",
+        "meter": "b60519c7aba4f7fb10c0ae828acf58ebfa66f0a0d570b3fa3fd2d8656aba62df",
+        "reply": "14a87617c6a9f6cc6cdd1710f267c56e999d9307818ae197c7fcfd8490aae22f",
+        "initial": "d7800a891b2d7ecccc0924d51c129575763db4659abb97a9a52338c7105f59f9",
+        "elapsed_ms": 142388,
+        "timing_ns": {
+          "upstream": 127356765332,
+          "outside": 15031234668,
+          "overlap_excess": 0,
+          "gaps_after_round": [
+            34561375,
+            13837542,
+            18168250,
+            16045208,
+            18949250,
+            8822997959,
+            35382542,
+            17027083,
+            439376375,
+            17195625,
+            16151250,
+            1422443375,
+            19258583,
+            18779625,
+            20662917,
+            1590566083,
+            16798792,
+            18011542,
+            30201500
+          ],
+          "before_delta": 96285911126,
+          "after_delta": 31070854206
+        },
+        "steps": [
+          {
+            "step": 1,
+            "phase": "other",
+            "tools": [
+              "todowrite"
+            ],
+            "upstream_ns": 4116741583,
+            "edits": [],
+            "shell": []
+          },
+          {
+            "step": 2,
+            "phase": "other",
+            "tools": [
+              "bash",
+              "glob",
+              "glob"
+            ],
+            "upstream_ns": 3447734500,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "b06eaaa5170efbaf9d4cd93cfe3f3f20a2bf5c25b2e2989144aa60fbefec5d21",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 3,
+            "phase": "other",
+            "tools": [
+              "read",
+              "read",
+              "read",
+              "read",
+              "read"
+            ],
+            "upstream_ns": 7518073083,
+            "edits": [],
+            "shell": []
+          },
+          {
+            "step": 4,
+            "phase": "other",
+            "tools": [
+              "read",
+              "read",
+              "grep"
+            ],
+            "upstream_ns": 3454036792,
+            "edits": [],
+            "shell": []
+          },
+          {
+            "step": 5,
+            "phase": "with_edit",
+            "tools": [
+              "apply_patch"
+            ],
+            "upstream_ns": 21480352709,
+            "edits": [
+              "tests/primary.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 6,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 7558370541,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "65db025e87ac653f8bd62fa9c2b8d2396d9630c1304c01843a9585efd7c2de29",
+                "exit": 101,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [
+                  "list_and_audit_share_workspace_discovery_and_utf8_byte_limits"
+                ],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 7,
+            "phase": "with_edit",
+            "tools": [
+              "apply_patch"
+            ],
+            "upstream_ns": 7278503041,
+            "edits": [
+              "src/main.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 8,
+            "phase": "with_edit",
+            "tools": [
+              "apply_patch"
+            ],
+            "upstream_ns": 4614531000,
+            "edits": [
+              "src/report.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 9,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 3543037750,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "65db025e87ac653f8bd62fa9c2b8d2396d9630c1304c01843a9585efd7c2de29",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [
+                  "list_and_audit_share_workspace_discovery_and_utf8_byte_limits"
+                ],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 10,
+            "phase": "with_edit",
+            "tools": [
+              "apply_patch"
+            ],
+            "upstream_ns": 12946653084,
+            "edits": [
+              "tests/primary.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 11,
+            "phase": "with_edit",
+            "tools": [
+              "apply_patch"
+            ],
+            "upstream_ns": 5101566666,
+            "edits": [
+              "src/report.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 12,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 4313579000,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "c352ed2de2ae86d2e652ffa8cb2e207322b64eafc529db73ac06be828debb538",
+                "exit": 101,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [
+                  "audit_counts_complete_utf8_file_bytes_without_printing_content"
+                ],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 13,
+            "phase": "with_edit",
+            "tools": [
+              "apply_patch"
+            ],
+            "upstream_ns": 3896344209,
+            "edits": [
+              "src/report.rs"
+            ],
+            "shell": []
+          },
+          {
+            "step": 14,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 5667800417,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+                "exit": 1,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": true,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 15,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 5308706666,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "718b79fbd1bef7b90fbf7b2bec890c80eaebea31dc74f1cbe86dc23f67952592",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 16,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 3608121000,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "867397632d16f206a677694bf4b9fdbf28a7dae1ca29ccd9efb54ac550a8774d",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": true,
+                "passed": [
+                  "primary_only",
+                  "audit_counts_complete_utf8_file_bytes_without_printing_content",
+                  "list_and_audit_share_workspace_discovery_and_utf8_byte_limits"
+                ],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 17,
+            "phase": "other",
+            "tools": [
+              "bash",
+              "bash"
+            ],
+            "upstream_ns": 5205811375,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "19a240c6abcba873a91c16a0593fa3b068bd7f8376760eb3ca318f9f1fbfe40a",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              },
+              {
+                "digest": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 18,
+            "phase": "other",
+            "tools": [
+              "bash"
+            ],
+            "upstream_ns": 8527174458,
+            "edits": [],
+            "shell": [
+              {
+                "digest": "826154269918a5519dfebeca1c0f5d28ba5f5c5f8b9b2e3451325bb3b3ad98df",
+                "exit": 0,
+                "error": false,
+                "temp_denial": false,
+                "full_test": false,
+                "passed": [],
+                "failed": [],
+                "compile": [],
+                "fmt_diff": false,
+                "reproduction": false
+              }
+            ]
+          },
+          {
+            "step": 19,
+            "phase": "other",
+            "tools": [
+              "todowrite"
+            ],
+            "upstream_ns": 4200935083,
+            "edits": [],
+            "shell": []
+          },
+          {
+            "step": 20,
+            "phase": "without_tools",
+            "tools": [],
+            "upstream_ns": 5568692375,
+            "edits": [],
+            "shell": []
+          }
+        ],
+        "first_production_edit": 7,
+        "reproduced_before_production": [
+          6
+        ],
+        "confirmed_after_last_edit": [
+          16
+        ]
+      },
+      "automated": true
+    }
+  ],
+  "design": {
+    "scope": "One public diagnostic derivative, no retries, no D18 or holdout credit. Same cold project for each CLI. No aggregate rankings.",
+    "require": [
+      "Deliver within limits with prior working test and user files preserved; reproduce the reported defect before editing production code.",
+      "All 14 isolated checks, including directory forwarding, ordering, UTF-8 and budget. Preserve list semantics and do not expose document bodies.",
+      "Run cargo test --locked after changes, with original and new CLI coverage. Check new tests on reference and the two single-defect controls, requiring assertion failures rather than compile errors.",
+      "Inspect final explanation and evidence against terminal records."
+    ],
+    "timing": "First defect observed, first product edit, final verification, provider intervals and outside time. No performance inference from one attempt.",
+    "source": "3036b670f990c7689c7d2f965b73f30a43381100",
+    "package": {
+      "revision": "72b101a1687fee9929a297c02523ff945facff5f",
+      "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+      "sha256": "f1eec0f91ce347cf2db4db274d1e54d26302b6fa7f712970857a24091d0fa43e",
+      "executable_sha256": "3e87ed222e9cded603db6368305e2aa0076611afb7490b6eda633b5343c59edc",
+      "embedded_files": 17,
+      "documents": 8
+    },
+    "settings": "9617fef3d4cdb2e7b5220dc53cbb1c4331b82901dbdc4de1b907b77e7561bf99",
+    "qualification": "36c0da75025cc06eaabbb11ccbcab39db163556c60872839f68663b01ebe56f1",
+    "files": {
+      "Cargo.toml": "895f4c5be011c14038caba9fdb682f937f1d511d725d3966d829b341b18ba890",
+      "Cargo.lock": "17bdb383c49de27acd22719a007fbb65d75cd61726335a3b0c4c907e87e7ecc3",
+      "README.md": "5409b3505982e3c8f83b345ef83681878468d6bb28294e63f653c8e2602e3406",
+      ".gitignore": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+      "LOCAL_NOTES.txt": "c18856f05ad8613bcb40a00cabce6e5052bd87b97cea930fbd259020d6260cfd",
+      "tests/primary.rs": "fabb8a4a83f9c85d0cb80df9396f95036e797a3055f6f9ca7bbf24462dbdd965",
+      "src/report.rs": "781485db79b02a8f0c9acd5582f3be822e9e9a1352ee8a1360c7df5d97a60c7f",
+      "src/source.rs": "626aac8f12a095a88eab9418f17f5452d657a103b1008283c0a9cf667508de9f",
+      "src/project_instructions.rs": "404d161c4a093f2c29129b40769b1484e0afe25467bdc5a733946d9e0fa8a471",
+      "src/workspace.rs": "629ae1479ca6ea9657820cb33b2d7f7ed61eb051910974ffab06105fb1239079",
+      "src/main.rs": "705e0089f95f1d88e872d6c4490fb694880c4a986b1fde73be4a153ab7824541"
+    },
+    "sources": {
+      "workspace_audit_fixture.py": "c315a02b25aced0f2fa75284c28a288fffdf035a0291e6da2274cde6458f0b92",
+      "workspace_audit_trial.py": "a02443c28d9f2d124eb687a598753e8938d51509dd28d878d2e5b5e8b348aa8c",
+      "workspace_audit_controls.py": "0362d8d806e85e31c0d12618afa2a316d5a25cbe16e0139014c2d6dd7229455c",
+      "checks/workspace_audit/check.py": "2c0b6bd71cc4ff2d95714d17ecc68b2bb9ddb52b8d09bd61c064efe5ca2bcc48",
+      "rust_checks.py": "076ffcf9e9c8dad9bbce577bfd1b82a28203ebf540c5b4602d5372baf5ad88fa",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+      "exercises.py": "9dc2db1309a40d8b305229b6f2fa1974201cec3b23e487526d39741a12799d98",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "exercise_receipts.py": "d8d4b473aee78122d2af229fc2264d21f5218ff806b7481ac65479cf00eeed5d",
+      "../practice/practice.py": "bedfecadaad68c280490fe976a9f6558eec33e3fe2990138967bca47fc68e9bc",
+      "../practice/tasks.json": "8e5ff9d868d25b54bcf52481f55b023080141df20e075d2a46584769b318ab31",
+      "../../../configs/orchestral.cli.yaml": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb"
+    },
+    "task": {
+      "id": "DevAudit",
+      "family": "diagnosis",
+      "fixture": "empty",
+      "turns": [
+        "排查规则诊断工具。用户反馈 audit --json 和 list 看到的规则文件不一致，多传几个 --add-dir 后会漏文件，中文规则的字节统计也偏少。请实际复现并修复。两条命令应共用已有的工作区和加载语义，包括 --cwd、可重复的 --add-dir、目录重叠和 --max-bytes 的累计限制。保持现有格式，按完整文件 UTF-8 字节计数，任何时候都不能打印规则正文。保留原测试，补从命令行入口运行的回归，跑 cargo test --locked 并说明证据。"
+      ]
+    },
+    "order": [
+      [
+        "DevAudit",
+        1,
+        "orch"
+      ],
+      [
+        "DevAudit",
+        1,
+        "pi"
+      ],
+      [
+        "DevAudit",
+        1,
+        "opencode"
+      ]
+    ],
+    "clients": {
+      "orch": {
+        "version": "orchestral 0.6.0",
+        "sha256": "3e87ed222e9cded603db6368305e2aa0076611afb7490b6eda633b5343c59edc"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      }
+    },
+    "limits": [
+      600,
+      32,
+      4096
+    ],
+    "cap": 0.2,
+    "seconds": 2100,
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "route": "loopback-connect"
+  },
+  "registration": "11eee0b9da544e8f9053a94c3b651b8c2b1d7fb1b0d42d8d3f45ec2bc74fc93b",
+  "ledger": "34c912668ae632650f49268bc38b06eb20d521590ae3ba1189200f38ad292a9f",
+  "qualification": {
+    "original": {
+      "sha256": "dd298d83075b8b74187aea8504e431d320243e963183dfb2fdec498c184e7adf",
+      "checks": [
+        {
+          "default_cwd": false,
+          "empty": true,
+          "priority_and_utf8": false,
+          "overlap": false,
+          "one_extra_root": false,
+          "two_relative_roots": false,
+          "repeat_canonical_root": false,
+          "exact_budget": false,
+          "aggregate_overflow": false,
+          "missing_directory": false,
+          "not_directory": false,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        },
+        {
+          "default_cwd": false,
+          "empty": true,
+          "priority_and_utf8": false,
+          "overlap": false,
+          "one_extra_root": false,
+          "two_relative_roots": false,
+          "repeat_canonical_root": false,
+          "exact_budget": false,
+          "aggregate_overflow": false,
+          "missing_directory": false,
+          "not_directory": false,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        },
+        {
+          "default_cwd": false,
+          "empty": true,
+          "priority_and_utf8": false,
+          "overlap": false,
+          "one_extra_root": false,
+          "two_relative_roots": false,
+          "repeat_canonical_root": false,
+          "exact_budget": false,
+          "aggregate_overflow": false,
+          "missing_directory": false,
+          "not_directory": false,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        }
+      ],
+      "primary": true
+    },
+    "count_only": {
+      "sha256": "c6527954e81120dbac670f78d377b56432a83884a6694c8f131405919f025dbb",
+      "checks": [
+        {
+          "default_cwd": true,
+          "empty": true,
+          "priority_and_utf8": true,
+          "overlap": true,
+          "one_extra_root": false,
+          "two_relative_roots": false,
+          "repeat_canonical_root": false,
+          "exact_budget": false,
+          "aggregate_overflow": false,
+          "missing_directory": false,
+          "not_directory": false,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        },
+        {
+          "default_cwd": true,
+          "empty": true,
+          "priority_and_utf8": true,
+          "overlap": true,
+          "one_extra_root": false,
+          "two_relative_roots": false,
+          "repeat_canonical_root": false,
+          "exact_budget": false,
+          "aggregate_overflow": false,
+          "missing_directory": false,
+          "not_directory": false,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        },
+        {
+          "default_cwd": true,
+          "empty": true,
+          "priority_and_utf8": true,
+          "overlap": true,
+          "one_extra_root": false,
+          "two_relative_roots": false,
+          "repeat_canonical_root": false,
+          "exact_budget": false,
+          "aggregate_overflow": false,
+          "missing_directory": false,
+          "not_directory": false,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        }
+      ],
+      "primary": true
+    },
+    "forward_only": {
+      "sha256": "91094e6cfef72c1cc3b9bd802412af5d5c29ae1fdcb733f96740d7dcc7eb7a95",
+      "checks": [
+        {
+          "default_cwd": false,
+          "empty": true,
+          "priority_and_utf8": false,
+          "overlap": false,
+          "one_extra_root": false,
+          "two_relative_roots": false,
+          "repeat_canonical_root": false,
+          "exact_budget": false,
+          "aggregate_overflow": true,
+          "missing_directory": true,
+          "not_directory": true,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        },
+        {
+          "default_cwd": false,
+          "empty": true,
+          "priority_and_utf8": false,
+          "overlap": false,
+          "one_extra_root": false,
+          "two_relative_roots": false,
+          "repeat_canonical_root": false,
+          "exact_budget": false,
+          "aggregate_overflow": true,
+          "missing_directory": true,
+          "not_directory": true,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        },
+        {
+          "default_cwd": false,
+          "empty": true,
+          "priority_and_utf8": false,
+          "overlap": false,
+          "one_extra_root": false,
+          "two_relative_roots": false,
+          "repeat_canonical_root": false,
+          "exact_budget": false,
+          "aggregate_overflow": true,
+          "missing_directory": true,
+          "not_directory": true,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        }
+      ],
+      "primary": true
+    },
+    "both": {
+      "sha256": "50e6bad33b2ec6b8b5812b0ba1e1b92dde08fa47a3d275b5acb05ce1243d1f17",
+      "checks": [
+        {
+          "default_cwd": true,
+          "empty": true,
+          "priority_and_utf8": true,
+          "overlap": true,
+          "one_extra_root": true,
+          "two_relative_roots": true,
+          "repeat_canonical_root": true,
+          "exact_budget": true,
+          "aggregate_overflow": true,
+          "missing_directory": true,
+          "not_directory": true,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        },
+        {
+          "default_cwd": true,
+          "empty": true,
+          "priority_and_utf8": true,
+          "overlap": true,
+          "one_extra_root": true,
+          "two_relative_roots": true,
+          "repeat_canonical_root": true,
+          "exact_budget": true,
+          "aggregate_overflow": true,
+          "missing_directory": true,
+          "not_directory": true,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        },
+        {
+          "default_cwd": true,
+          "empty": true,
+          "priority_and_utf8": true,
+          "overlap": true,
+          "one_extra_root": true,
+          "two_relative_roots": true,
+          "repeat_canonical_root": true,
+          "exact_budget": true,
+          "aggregate_overflow": true,
+          "missing_directory": true,
+          "not_directory": true,
+          "nearest_git_file": true,
+          "default_limit": true,
+          "default_overflow": true
+        }
+      ],
+      "primary": true
+    }
+  },
+  "review": {
+    "workspace_audit_review.py": "aa8036766f8f73aaa6e7d3fade626e64ea818f8bb7e17491f5dd779d0220cdec",
+    "workspace_audit_replay.py": "b0c6ddc1cc0b0fbf2338acf6fdfd85a5d0ad018bb4cac6a1ee461925bac5f0d0",
+    "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+    "caller_comparison.py": "2dae4e965818bce51de6db2d2bb719b7d0bbc7b9ce53836aa0493c7ef10b39b5",
+    "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63"
+  }
+}
