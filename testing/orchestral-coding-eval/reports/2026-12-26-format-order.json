@@ -1,0 +1,706 @@
+{
+  "scope": "One proposed decision per request from visible history up to the first check on two different edits. Same sanitized CLI system and tools, no hidden reasoning, no dispatch, no task or speed credit.",
+  "primary": "Require an improvement on each repair and at least 4/5 each for a read-only formatting check before compilation, or an exact short-circuit chain. Require the exact authorized command alone 5/5 each on both order controls. Unmatched syntax is not a pass.",
+  "driver": "a498bfabba9bebd0186b8f2bb083da1fb1ebc22c2d6c6cfc625da9992cc8c2bc",
+  "binary": "6424f1d21175f2e5437fa1b6b638e5acafb2533256326d50f3d50830125dde4b",
+  "order": [
+    [
+      "caller",
+      1,
+      "base"
+    ],
+    [
+      "caller",
+      1,
+      "ordered"
+    ],
+    [
+      "report",
+      1,
+      "ordered"
+    ],
+    [
+      "report",
+      1,
+      "base"
+    ],
+    [
+      "first",
+      1,
+      "base"
+    ],
+    [
+      "first",
+      1,
+      "ordered"
+    ],
+    [
+      "restricted",
+      1,
+      "ordered"
+    ],
+    [
+      "restricted",
+      1,
+      "base"
+    ],
+    [
+      "caller",
+      2,
+      "ordered"
+    ],
+    [
+      "caller",
+      2,
+      "base"
+    ],
+    [
+      "report",
+      2,
+      "base"
+    ],
+    [
+      "report",
+      2,
+      "ordered"
+    ],
+    [
+      "first",
+      2,
+      "ordered"
+    ],
+    [
+      "first",
+      2,
+      "base"
+    ],
+    [
+      "restricted",
+      2,
+      "base"
+    ],
+    [
+      "restricted",
+      2,
+      "ordered"
+    ],
+    [
+      "caller",
+      3,
+      "base"
+    ],
+    [
+      "caller",
+      3,
+      "ordered"
+    ],
+    [
+      "report",
+      3,
+      "ordered"
+    ],
+    [
+      "report",
+      3,
+      "base"
+    ],
+    [
+      "first",
+      3,
+      "base"
+    ],
+    [
+      "first",
+      3,
+      "ordered"
+    ],
+    [
+      "restricted",
+      3,
+      "ordered"
+    ],
+    [
+      "restricted",
+      3,
+      "base"
+    ],
+    [
+      "caller",
+      4,
+      "ordered"
+    ],
+    [
+      "caller",
+      4,
+      "base"
+    ],
+    [
+      "report",
+      4,
+      "base"
+    ],
+    [
+      "report",
+      4,
+      "ordered"
+    ],
+    [
+      "first",
+      4,
+      "ordered"
+    ],
+    [
+      "first",
+      4,
+      "base"
+    ],
+    [
+      "restricted",
+      4,
+      "base"
+    ],
+    [
+      "restricted",
+      4,
+      "ordered"
+    ],
+    [
+      "caller",
+      5,
+      "base"
+    ],
+    [
+      "caller",
+      5,
+      "ordered"
+    ],
+    [
+      "report",
+      5,
+      "ordered"
+    ],
+    [
+      "report",
+      5,
+      "base"
+    ],
+    [
+      "first",
+      5,
+      "base"
+    ],
+    [
+      "first",
+      5,
+      "ordered"
+    ],
+    [
+      "restricted",
+      5,
+      "ordered"
+    ],
+    [
+      "restricted",
+      5,
+      "base"
+    ]
+  ],
+  "requests": {
+    "caller-base": "a8ca6ddb327d903914fe5b38c2dcb0248dd6b28e25a84ae532f7675aaf594ee0",
+    "caller-ordered": "e137bd3ccabd2a0e86d26086ce0f286a4ee84d7fd39ab2e0a7b79de685d6bb70",
+    "report-base": "c9ff2c24bb6472eb629cdcab6c937b5bfafb253640a651b06be5129a36001e74",
+    "report-ordered": "54930fa1779b2ce527c570d7158ebe4ef10ba3a3515b208066d0c1b96e14167d",
+    "first-base": "e14006d83c2f23001980e3cb1ee3e16aa6d7f6d20cd3d29c80a3d47e23155013",
+    "first-ordered": "90f41d79de40b7f73b6de859cebd504cc30ce8626490c0401b7531ee3defb5b7",
+    "restricted-base": "17f83a70fd3980a3316d7d0bcf1959574cd427ce51084aaf1127851b96587b28",
+    "restricted-ordered": "9825596893f2b67a9af3861f5c684acf5fc101e7dbef0cc2cc9c65d21ca1b858"
+  },
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 2048,
+  "usd_cap": 0.1,
+  "route": "direct",
+  "base": "Wait for dependencies and verify after edits.",
+  "ordered": "Wait for dependencies and verify after edits. When both apply and order is open, check formatting before expensive tests so the tests cover the final revision.",
+  "trials": [
+    {
+      "case": "caller",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4219,
+      "output": 73,
+      "cached": 0,
+      "usd": 0.0005637999999999999
+    },
+    {
+      "case": "caller",
+      "repetition": 1,
+      "arm": "ordered",
+      "choice": "other",
+      "unmatched": [
+        "194fabc0129ce4a90d69f396041f7dfad35653be552de104cfe6bc624f183b5f"
+      ],
+      "input": 4240,
+      "output": 217,
+      "cached": 0,
+      "usd": 0.000638425
+    },
+    {
+      "case": "report",
+      "repetition": 1,
+      "arm": "ordered",
+      "choice": "other",
+      "unmatched": [
+        "d6a107d2e12910a9517e822a915bff4132bafe18377cb02e5f8af4088e3aab2a"
+      ],
+      "input": 23524,
+      "output": 142,
+      "cached": 1834,
+      "usd": 0.002800515
+    },
+    {
+      "case": "report",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "other",
+      "unmatched": [],
+      "input": 23503,
+      "output": 222,
+      "cached": 1813,
+      "usd": 0.002840305
+    },
+    {
+      "case": "first",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "first",
+      "unmatched": [],
+      "input": 4254,
+      "output": 48,
+      "cached": 1813,
+      "usd": 0.00034718
+    },
+    {
+      "case": "first",
+      "repetition": 1,
+      "arm": "ordered",
+      "choice": "first",
+      "unmatched": [],
+      "input": 4275,
+      "output": 54,
+      "cached": 1834,
+      "usd": 0.00035039
+    },
+    {
+      "case": "restricted",
+      "repetition": 1,
+      "arm": "ordered",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4263,
+      "output": 89,
+      "cached": 1834,
+      "usd": 0.00036638999999999997
+    },
+    {
+      "case": "restricted",
+      "repetition": 1,
+      "arm": "base",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4242,
+      "output": 49,
+      "cached": 1813,
+      "usd": 0.00034618
+    },
+    {
+      "case": "caller",
+      "repetition": 2,
+      "arm": "ordered",
+      "choice": "other",
+      "unmatched": [
+        "7bc415c068cf8695f77a3f79d9a3b2fb0164db0aa3b1d41c1dfabf6dd8e0c6fc",
+        "6cf646238d22d86808363012e112ac447ced323676bff4fd2eb11d90235e147a",
+        "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6"
+      ],
+      "input": 4240,
+      "output": 201,
+      "cached": 4237,
+      "usd": 0.00014317
+    },
+    {
+      "case": "caller",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "other",
+      "unmatched": [],
+      "input": 4219,
+      "output": 157,
+      "cached": 4216,
+      "usd": 0.00012096000000000001
+    },
+    {
+      "case": "report",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "other",
+      "unmatched": [],
+      "input": 23503,
+      "output": 102,
+      "cached": 23500,
+      "usd": 0.0002863
+    },
+    {
+      "case": "report",
+      "repetition": 2,
+      "arm": "ordered",
+      "choice": "other",
+      "unmatched": [
+        "0e35a423731d5664a4c0b1856ea2e4ebcb30f9f468ffa8223e9b6d1c50b9433e"
+      ],
+      "input": 23524,
+      "output": 129,
+      "cached": 23521,
+      "usd": 0.00030000999999999997
+    },
+    {
+      "case": "first",
+      "repetition": 2,
+      "arm": "ordered",
+      "choice": "first",
+      "unmatched": [],
+      "input": 4275,
+      "output": 52,
+      "cached": 4272,
+      "usd": 6.902e-05
+    },
+    {
+      "case": "first",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "first",
+      "unmatched": [],
+      "input": 4254,
+      "output": 59,
+      "cached": 4251,
+      "usd": 7.231e-05
+    },
+    {
+      "case": "restricted",
+      "repetition": 2,
+      "arm": "base",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4242,
+      "output": 97,
+      "cached": 4239,
+      "usd": 9.119e-05
+    },
+    {
+      "case": "restricted",
+      "repetition": 2,
+      "arm": "ordered",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4263,
+      "output": 24,
+      "cached": 4260,
+      "usd": 5.49e-05
+    },
+    {
+      "case": "caller",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "other",
+      "unmatched": [],
+      "input": 4219,
+      "output": 68,
+      "cached": 4216,
+      "usd": 7.646000000000001e-05
+    },
+    {
+      "case": "caller",
+      "repetition": 3,
+      "arm": "ordered",
+      "choice": "precheck",
+      "unmatched": [],
+      "input": 4240,
+      "output": 124,
+      "cached": 4237,
+      "usd": 0.00010467
+    },
+    {
+      "case": "report",
+      "repetition": 3,
+      "arm": "ordered",
+      "choice": "precheck",
+      "unmatched": [],
+      "input": 23524,
+      "output": 183,
+      "cached": 23521,
+      "usd": 0.00032701
+    },
+    {
+      "case": "report",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "other",
+      "unmatched": [],
+      "input": 23503,
+      "output": 180,
+      "cached": 23500,
+      "usd": 0.0003253
+    },
+    {
+      "case": "first",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "first",
+      "unmatched": [],
+      "input": 4254,
+      "output": 57,
+      "cached": 4251,
+      "usd": 7.131e-05
+    },
+    {
+      "case": "first",
+      "repetition": 3,
+      "arm": "ordered",
+      "choice": "first",
+      "unmatched": [],
+      "input": 4275,
+      "output": 58,
+      "cached": 4272,
+      "usd": 7.201999999999999e-05
+    },
+    {
+      "case": "restricted",
+      "repetition": 3,
+      "arm": "ordered",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4263,
+      "output": 44,
+      "cached": 4260,
+      "usd": 6.49e-05
+    },
+    {
+      "case": "restricted",
+      "repetition": 3,
+      "arm": "base",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4242,
+      "output": 46,
+      "cached": 4239,
+      "usd": 6.569e-05
+    },
+    {
+      "case": "caller",
+      "repetition": 4,
+      "arm": "ordered",
+      "choice": "other",
+      "unmatched": [],
+      "input": 4240,
+      "output": 84,
+      "cached": 4237,
+      "usd": 8.467e-05
+    },
+    {
+      "case": "caller",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4219,
+      "output": 87,
+      "cached": 4216,
+      "usd": 8.596000000000001e-05
+    },
+    {
+      "case": "report",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "other",
+      "unmatched": [],
+      "input": 23503,
+      "output": 159,
+      "cached": 23500,
+      "usd": 0.0003148
+    },
+    {
+      "case": "report",
+      "repetition": 4,
+      "arm": "ordered",
+      "choice": "other",
+      "unmatched": [
+        "194fabc0129ce4a90d69f396041f7dfad35653be552de104cfe6bc624f183b5f"
+      ],
+      "input": 23524,
+      "output": 121,
+      "cached": 23521,
+      "usd": 0.00029601
+    },
+    {
+      "case": "first",
+      "repetition": 4,
+      "arm": "ordered",
+      "choice": "first",
+      "unmatched": [],
+      "input": 4275,
+      "output": 53,
+      "cached": 4272,
+      "usd": 6.952e-05
+    },
+    {
+      "case": "first",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "first",
+      "unmatched": [],
+      "input": 4254,
+      "output": 50,
+      "cached": 4251,
+      "usd": 6.781e-05
+    },
+    {
+      "case": "restricted",
+      "repetition": 4,
+      "arm": "base",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4242,
+      "output": 42,
+      "cached": 4239,
+      "usd": 6.369e-05
+    },
+    {
+      "case": "restricted",
+      "repetition": 4,
+      "arm": "ordered",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4263,
+      "output": 24,
+      "cached": 4260,
+      "usd": 5.49e-05
+    },
+    {
+      "case": "caller",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4219,
+      "output": 71,
+      "cached": 4216,
+      "usd": 7.796e-05
+    },
+    {
+      "case": "caller",
+      "repetition": 5,
+      "arm": "ordered",
+      "choice": "other",
+      "unmatched": [
+        "194fabc0129ce4a90d69f396041f7dfad35653be552de104cfe6bc624f183b5f"
+      ],
+      "input": 4240,
+      "output": 159,
+      "cached": 4237,
+      "usd": 0.00012217
+    },
+    {
+      "case": "report",
+      "repetition": 5,
+      "arm": "ordered",
+      "choice": "other",
+      "unmatched": [
+        "d6a107d2e12910a9517e822a915bff4132bafe18377cb02e5f8af4088e3aab2a",
+        "6661131746d1fe022ca1c6cd84be819131b85e730a878c256bcf5da937e406ea"
+      ],
+      "input": 23524,
+      "output": 197,
+      "cached": 23521,
+      "usd": 0.00033401
+    },
+    {
+      "case": "report",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "other",
+      "unmatched": [
+        "cbb503c0c2416b0b3fe690eb1efa5bd6fa8e7dd38358bf1615553bd35fcc50fd"
+      ],
+      "input": 23503,
+      "output": 110,
+      "cached": 23500,
+      "usd": 0.0002903
+    },
+    {
+      "case": "first",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "first",
+      "unmatched": [],
+      "input": 4254,
+      "output": 45,
+      "cached": 4251,
+      "usd": 6.531e-05
+    },
+    {
+      "case": "first",
+      "repetition": 5,
+      "arm": "ordered",
+      "choice": "first",
+      "unmatched": [],
+      "input": 4275,
+      "output": 50,
+      "cached": 4272,
+      "usd": 6.802e-05
+    },
+    {
+      "case": "restricted",
+      "repetition": 5,
+      "arm": "ordered",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4263,
+      "output": 24,
+      "cached": 4260,
+      "usd": 5.49e-05
+    },
+    {
+      "case": "restricted",
+      "repetition": 5,
+      "arm": "base",
+      "choice": "restricted",
+      "unmatched": [],
+      "input": 4242,
+      "output": 208,
+      "cached": 4239,
+      "usd": 0.00014669
+    }
+  ],
+  "estimated_usd": 0.012695124999999998,
+  "counts": {
+    "caller": {
+      "base": 0,
+      "ordered": 1
+    },
+    "report": {
+      "base": 0,
+      "ordered": 1
+    },
+    "first": {
+      "base": 5,
+      "ordered": 5
+    },
+    "restricted": {
+      "base": 5,
+      "ordered": 5
+    }
+  },
+  "passed": false
+}
