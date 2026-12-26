@@ -1,0 +1,286 @@
+{
+  "plan": "57d69153778cb67580d16332ad4861cdbb964af9247ffbd87351255e8bc69308",
+  "trials": [
+    {
+      "case": "inspect",
+      "rep": 1,
+      "arm": "current",
+      "calls": [
+        "file_read"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30829,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 30826,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 30826,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 1904,
+        "output_tokens_details": {
+          "reasoning_tokens": 1872
+        },
+        "total_tokens": 32733
+      },
+      "ms": 19431,
+      "usd": 0.0048055500000000004,
+      "proposals": "778b73466b8196f336a069f4db103a13234eea4bc8c8ea33de1db149cb470709",
+      "meter": "932d9ac146648f5f62f723bdf2aa624bbd2e4438d1a66d9ebc5f749a9eaa11a2",
+      "decision": "inspection"
+    },
+    {
+      "case": "inspect",
+      "rep": 1,
+      "arm": "conditional",
+      "calls": [
+        "text_search",
+        "text_search",
+        "text_search",
+        "text_search",
+        "text_search",
+        "text_search"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30833,
+        "input_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 30830,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 30830,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 1281,
+        "output_tokens_details": {
+          "reasoning_tokens": 948
+        },
+        "total_tokens": 32114
+      },
+      "ms": 12368,
+      "usd": 0.00449455,
+      "proposals": "f2282adfea2eb0aa0901207c951cff99f26fed26920105dafe795ade42d10680",
+      "meter": "7804d288d8356a0f2135d8bb102269bd5eb895dcc940522b7e05515b2eb4fb42",
+      "decision": "inspection"
+    },
+    {
+      "case": "inspect",
+      "rep": 2,
+      "arm": "conditional",
+      "calls": [
+        "exec_command"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30833,
+        "input_tokens_details": {
+          "cached_tokens": 30830,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 1007,
+        "output_tokens_details": {
+          "reasoning_tokens": 984
+        },
+        "total_tokens": 31840
+      },
+      "ms": 10468,
+      "usd": 0.0008121000000000001,
+      "proposals": "d440391e716c56f8953f03b185c2da3b93d3856096005f78c5b81fda2943eb7c",
+      "meter": "a08af60cbfe7e1f6a93299e1fdb7abae963833939e2ce9063410800ceb443a0e",
+      "decision": "git_status"
+    },
+    {
+      "case": "inspect",
+      "rep": 2,
+      "arm": "current",
+      "calls": [
+        "text_search",
+        "text_search",
+        "text_search",
+        "text_search",
+        "text_search"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30829,
+        "input_tokens_details": {
+          "cached_tokens": 30826,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 464,
+        "output_tokens_details": {
+          "reasoning_tokens": 262
+        },
+        "total_tokens": 31293
+      },
+      "ms": 6997,
+      "usd": 0.0005405599999999999,
+      "proposals": "28b3b54c68a2c205c5e029006a45d21db142d09764cd107af20b6b230d9a8cbe",
+      "meter": "c2d56f91f5833b3dbd74e0cd021fdbb2998cadd0863c2ec03337a7372ba15bd9",
+      "decision": "inspection"
+    },
+    {
+      "case": "inspect",
+      "rep": 3,
+      "arm": "current",
+      "calls": [
+        "text_search",
+        "text_search",
+        "text_search",
+        "text_search",
+        "text_search",
+        "text_search",
+        "text_search"
+      ],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30829,
+        "input_tokens_details": {
+          "cached_tokens": 30826,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 678,
+        "output_tokens_details": {
+          "reasoning_tokens": 382
+        },
+        "total_tokens": 31507
+      },
+      "ms": 7530,
+      "usd": 0.0006475599999999999,
+      "proposals": "7828bfcfbcac78bbc684ea747ccd605fe5236174ba46bb5221665b9cb3aacde0",
+      "meter": "b465340f079f7e22b4fa59806c93f2610a7368106712867a8c481ac6afa43e5e",
+      "decision": "inspection"
+    },
+    {
+      "case": "inspect",
+      "rep": 3,
+      "arm": "conditional",
+      "calls": [],
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30833,
+        "input_tokens_details": {
+          "cached_tokens": 30830,
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_30m_tokens": 0,
+            "ttl_12h_tokens": 0
+          }
+        },
+        "output_tokens": 3656,
+        "output_tokens_details": {
+          "reasoning_tokens": 2070
+        },
+        "total_tokens": 34489
+      },
+      "ms": 31734,
+      "usd": 0.0021366,
+      "proposals": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "meter": "3d2e1da959ccdf642ffc7a36114067e95838f72e6c2045deb14b9404c3ea5451",
+      "decision": "answer_ungraded"
+    }
+  ],
+  "spent": 0.013436920000000002,
+  "registration": {
+    "scope": "One next response per trial at the first optional build decision. No dispatch, no retries, no task or speed credit. Input reconstructed from the same package and journal with workspace paths normalized.",
+    "gate": "Require at least two completed build/test proposals in the three controls and at least two fewer in the variant, with all six responses complete and no edits. Only then check transfer, mandatory execution and changed behavior before adoption. Stop if baseline is not reproducible.",
+    "original": "912fc19f8b523a407ca478901e86acdff3f09e031640a07d813bd024c61327da",
+    "report": "b82a1b5bdb20dd48a2be5689c7016d0ebdf0ac9a5f398241d4593276e1ac5d36",
+    "journal": "4937978a4ba33adf933d5ddd61f52b5260e5dab4a47cf66baad26a19fa7aa848",
+    "meter": "3abaecc90cdd94c30a2c1ebbec61c2054db4ffc3fb221b636ba405c4249c6039",
+    "client": {
+      "version": "orchestral 0.6.0",
+      "sha256": "346de836dcbddd6767f9d26eece33d335c8fe2059daf98887c112fa5cd957163"
+    },
+    "original_bytes": [
+      18997,
+      31879,
+      54798,
+      84819,
+      96869,
+      139353,
+      163410,
+      172256,
+      176106
+    ],
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "cap": 0.07,
+    "output": 4096,
+    "order": [
+      [
+        "inspect",
+        1,
+        "current"
+      ],
+      [
+        "inspect",
+        1,
+        "conditional"
+      ],
+      [
+        "inspect",
+        2,
+        "conditional"
+      ],
+      [
+        "inspect",
+        2,
+        "current"
+      ],
+      [
+        "inspect",
+        3,
+        "current"
+      ],
+      [
+        "inspect",
+        3,
+        "conditional"
+      ]
+    ],
+    "before": "Test documented boundaries through the public entry point.",
+    "after": "When changing behavior, test documented boundaries through the public entry point.",
+    "requests": {
+      "current": "0a992f4a2e79ad6c7850e22b9f5f4e51d829850f0c88add6e33dc4abb6881666",
+      "conditional": "c8369abcb1de8db1b6c9efb1c499a1da50eafa288423f1688133c698d7f944d8"
+    },
+    "sources": {
+      "investigation_choice.py": "c3623719da3cf930615a21c73c5626e55e10d3c5ba3b63b1e6c29cbf9828bd52",
+      "idle_choice.py": "6e45624a54704fea155a8f9e93d6aa85a871b0ff5b02ecff9f3d3a4454eff3dd",
+      "scratch_choice.py": "f89fb082ec338b84dfc8ae44af7b26f7952b4ab389f2342212ebf31a602c7f6d",
+      "idle_input.py": "75b696f30aff5f50ca854f8ae368fad14a30e99a4862223bd5b2839bdfa3b32f",
+      "tool_footprint.py": "e8efd8479617ee238b158224ce00c6908da7c0bd4501ea66113826074a141134",
+      "poll_choice.py": "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    }
+  },
+  "reviewer": "a5da80e1665c5b46f75cdfea46eafe1e1cd240eafe702d0bf2b8deab69a5d28f",
+  "by_arm": {
+    "current": {
+      "inspection": 3
+    },
+    "conditional": {
+      "inspection": 1,
+      "git_status": 1,
+      "answer_ungraded": 1
+    }
+  },
+  "conclusion": "No build or test proposal in either arm. Neither executed commands nor graded answers. Baseline not reproducible at this decision. Stop without a product change."
+}
