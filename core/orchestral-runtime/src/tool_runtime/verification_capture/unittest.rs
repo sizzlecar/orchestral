@@ -25,59 +25,129 @@ fn diagnostic(line: &str) -> bool {
 
 // Python 3.9 can collapse passing and skipped subtests into the same
 // output as a skipped method. Only a top-level pass is distinguishable.
+#[derive(Default)]
+struct Progress {
+    compact: bool,
+    skipped: usize,
+    fixtures: usize,
+    expected_failures: usize,
+}
+
+impl Progress {
+    fn read<'a>(lines: &mut impl Iterator<Item = &'a str>) -> Option<Self> {
+        let mut progress = Self::default();
+        let mut line = lines.next()?;
+        if line == SEPARATOR {
+            return Some(progress);
+        }
+        if line.bytes().all(|c| matches!(c, b's' | b'x')) {
+            progress.compact = true;
+            progress.skipped = line.bytes().filter(|&c| c == b's').count();
+            progress.expected_failures = line.len() - progress.skipped;
+            return (lines.next()? == SEPARATOR).then_some(progress);
+        }
+        let mut named = true;
+        while line != SEPARATOR {
+            if setup_skip(line) {
+                progress.skipped += 1;
+                progress.fixtures += 1;
+                named &= !line.starts_with("skipped ");
+            } else {
+                // With a docstring, TextTestRunner prints the method ID on
+                // its own line and appends the outcome to the description.
+                let (id, outcome) = if let Some(pair) = line.split_once(" ... ") {
+                    pair
+                } else if method_id(line) {
+                    let (description, outcome) = lines.next()?.rsplit_once(" ... ")?;
+                    if description.is_empty() || method_id(description) {
+                        return None;
+                    }
+                    (line, outcome)
+                } else {
+                    return None;
+                };
+                if !method_id(id) {
+                    return None;
+                }
+                if outcome == "expected failure" {
+                    progress.expected_failures += 1;
+                } else if outcome
+                    .strip_prefix("skipped ")
+                    .is_some_and(|reason| !reason.is_empty())
+                {
+                    progress.skipped += 1;
+                    named &= qualified_method(id);
+                } else {
+                    return None;
+                }
+            }
+            line = lines.next()?;
+        }
+        // Legacy verbose runners can print a skipped subtest just like
+        // a method skip or unnamed setup skip. Don't mix those counts.
+        if progress.fixtures > 0 && progress.fixtures < progress.skipped && !named {
+            return None;
+        }
+        Some(progress)
+    }
+
+    fn matches(&self, ran: usize, status: &str) -> bool {
+        let Self {
+            compact,
+            skipped,
+            fixtures,
+            expected_failures,
+        } = *self;
+        if skipped == 0 && expected_failures == 0 {
+            // Quiet mode has no progress. Expected failures count methods
+            // exactly once, whereas skip counts can include subtests.
+            if ran > 0 {
+                return status == format!("OK (expected failures={ran})");
+            }
+            return status == "OK"
+                || status
+                    .strip_prefix("OK (skipped=")
+                    .and_then(|s| s.strip_suffix(')'))
+                    .is_some_and(|n| digits(n) && !n.starts_with('0'));
+        }
+        // Compact output can contain only fixture skips and zero methods.
+        if ran != skipped - fixtures + expected_failures
+            && !(compact && ran == 0 && expected_failures == 0)
+        {
+            return false;
+        }
+        match (skipped, expected_failures) {
+            (0, n) => status == format!("OK (expected failures={n})"),
+            (n, 0) => status == format!("OK (skipped={n})"),
+            (s, x) => status == format!("OK (skipped={s}, expected failures={x})"),
+        }
+    }
+}
+
 pub(super) fn no_confirmed_pass(stream: &str) -> bool {
     let mut lines = stream.lines().filter(|s| !s.is_empty()).peekable();
     let mut seen = false;
     while lines.peek().is_some() {
         while lines.next_if(|line| diagnostic(line)).is_some() {}
-        let mut methods = None;
-        let skipped = match lines.next() {
-            Some(SEPARATOR) => 0,
-            Some(marks) if marks.bytes().all(|c| c == b's') => {
-                if lines.next() != Some(SEPARATOR) {
-                    return false;
-                }
-                marks.len()
-            }
-            Some(line) if setup_skip(line) || verbose_skip(line) => {
-                let mut count = 0;
-                let mut fixtures = 0;
-                let mut named = true;
-                let skips = std::iter::once(line).chain(std::iter::from_fn(|| {
-                    lines.next_if(|s| setup_skip(s) || verbose_skip(s))
-                }));
-                for record in skips {
-                    count += 1;
-                    if setup_skip(record) {
-                        fixtures += 1;
-                        named &= !record.starts_with("skipped ");
-                    } else {
-                        named &= qualified_method(record);
-                    }
-                }
-                // A fixture skip increases the skip total but never starts a
-                // test method. Older runners can print a skipped subtest in
-                // exactly the same form as a method or unnamed setup skip.
-                if (fixtures > 0 && fixtures < count && !named) || lines.next() != Some(SEPARATOR) {
-                    return false;
-                }
-                methods = Some(count - fixtures);
-                count
-            }
-            _ => return false,
-        };
-        // In quiet mode a skip count can include skipped subtests or a
-        // class fixture alongside a real pass. Require progress for n > 0.
-        let Some(ran) = lines.next() else {
+        let Some(progress) = Progress::read(&mut lines) else {
             return false;
         };
-        // A skipped class or module setup contributes a skip but starts
-        // no test methods. Even quiet mode still reports zero methods.
-        let zero = ran.starts_with("Ran 0 tests in ");
-        let count = methods.unwrap_or(if zero { 0 } else { skipped });
-        let unit = if count == 1 { "test" } else { "tests" };
-        let Some(seconds) = ran
-            .strip_prefix(&format!("Ran {count} {unit} in "))
+        let Some((number, timing)) = lines
+            .next()
+            .and_then(|s| s.strip_prefix("Ran "))
+            .and_then(|s| s.split_once(' '))
+        else {
+            return false;
+        };
+        let Ok(count) = number.parse::<usize>() else {
+            return false;
+        };
+        if number != count.to_string() {
+            return false;
+        }
+        let unit = if count == 1 { "test in " } else { "tests in " };
+        let Some(seconds) = timing
+            .strip_prefix(unit)
             .and_then(|s| s.strip_suffix('s'))
             .and_then(|s| s.split_once('.'))
         else {
@@ -86,26 +156,11 @@ pub(super) fn no_confirmed_pass(stream: &str) -> bool {
         if !digits(seconds.0) || seconds.1.len() != 3 || !digits(seconds.1) {
             return false;
         }
-        let Some(status) = lines.next() else {
+        if !lines
+            .next()
+            .is_some_and(|status| progress.matches(count, status))
+        {
             return false;
-        };
-        if status == "OK" {
-            if skipped != 0 {
-                return false;
-            }
-        } else {
-            let Some(total) = status
-                .strip_prefix("OK (skipped=")
-                .and_then(|s| s.strip_suffix(')'))
-            else {
-                return false;
-            };
-            if !digits(total)
-                || total.starts_with('0')
-                || (skipped > 0 && total != skipped.to_string())
-            {
-                return false;
-            }
         }
         seen = true;
     }
@@ -116,10 +171,11 @@ fn digits(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit())
 }
 
-fn qualified_method(record: &str) -> bool {
-    let Some((id, _)) = record.split_once(" ... skipped ") else {
-        return false;
-    };
+fn method_id(id: &str) -> bool {
+    !id.starts_with(char::is_whitespace) && id.contains(" (") && id.ends_with(')')
+}
+
+fn qualified_method(id: &str) -> bool {
     let Some((method, path)) = id.split_once(" (") else {
         return false;
     };
@@ -155,6 +211,54 @@ fn verbose_skip(line: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn expected_failures_require_matching_counts_and_no_other_success() {
+        let mixed = format!(
+            "sx\n{SEPARATOR}\nRan 2 tests in 0.003s\n\nOK (skipped=1, expected failures=1)\n"
+        );
+        let quiet = format!("{SEPARATOR}\nRan 1 test in 0.001s\n\nOK (expected failures=1)\n");
+        let verbose = mixed.replace("sx\n", "test_s (m.C.test_s)\nCheck storage ... skipped 'offline'\ntest_x (m.C.test_x) ... expected failure\n");
+        for report in [
+            quiet.clone(),
+            format!("x\n{quiet}"),
+            mixed.clone(),
+            verbose.clone(),
+            format!("{mixed}{quiet}"),
+            verbose.replace(
+                "test_x (m.C.test_x) ...",
+                "test_x (m.C.test_x)\nKnown bug ...",
+            ),
+            verbose
+                .replace("test_s (m.C.test_s)\nCheck storage", "setUpClass (m.Other)")
+                .replace("2 tests", "1 test"),
+        ] {
+            assert!(no_confirmed_pass(&report), "{report}");
+        }
+        for ambiguous in [
+            quiet.replace("1 test", "2 tests"),
+            quiet.replace("failures=1", "failures=01"),
+            quiet.replace("1 test", "01 test"),
+            mixed.replace("sx", "s."),
+            mixed.replace("sx", "s"),
+            mixed.replace("sx", "ss"),
+            mixed.replace("sx", "s.x").replace("2 tests", "3 tests"),
+            mixed.replace("sx\n", ""),
+            mixed.replace("skipped=1", "skipped=2"),
+            mixed.replace("2 tests", "0 tests"),
+            mixed.replace("expected failures", "unexpected successes"),
+            verbose.replace("Check storage", "test_b (m.C.test_b)"),
+            verbose.replace("expected failure\n", "ok\n"),
+            verbose.replace("test_x (m.C.test_x)", "  test_x (m.C.test_x)"),
+            verbose.replace(
+                "Check storage ... skipped 'offline'",
+                "Check storage ... ok",
+            ),
+            format!("{quiet}.\n{SEPARATOR}\nRan 1 test in 0.001s\n\nOK\n"),
+        ] {
+            assert!(!no_confirmed_pass(&ambiguous), "{ambiguous}");
+        }
+    }
 
     #[test]
     fn verbose_fixture_skips_do_not_increment_the_method_count() {

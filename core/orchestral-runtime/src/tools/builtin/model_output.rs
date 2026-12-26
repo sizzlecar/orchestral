@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 17,
+        "exec" => 18,
         "text-search" => 10,
         "file-read" => 6,
         "file-search" | "mutation" | "patch-with-parents" => 2,
@@ -252,7 +252,7 @@ fn test_notice(output: &Value) -> Option<&'static str> {
         crate::tool_runtime::VerificationCapture::unittest_evidence(stdout, stderr)
     {
         return (no_pass && !prior_stderr).then_some(
-            "No confirmed passing test in the visible reports. Check filters, skips and subtests.",
+            "No confirmed passing test in the visible reports. Check filters, skips, expected failures and subtests.",
         );
     }
     for line in stdout.lines().chain(stderr.lines()) {

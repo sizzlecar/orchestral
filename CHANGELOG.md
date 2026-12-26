@@ -34,8 +34,10 @@
   action. Missing, stale and failed checks leave a partial answer and a nonzero
   exit in one-shot mode. Complete standard Rust test reports with
   only empty or entirely ignored suites also leave the Run incomplete (`verification_empty`).
-  Python `unittest` reports with zero tests or matching per-test skip
-  progress also withhold delivery. Verbose reports can include both named
+  Python `unittest` reports with zero tests or only skips and expected
+  failures also withhold delivery when progress agrees with the summary.
+  This includes verbose method descriptions and quiet reports in which
+  every test is an expected failure. Verbose reports can include both named
   setup skips and skipped methods. Python 3.9 can display a mix of passed
   and skipped subtests as one skipped method.
   For a specific test, use a command that fails when the test is missing or skipped.

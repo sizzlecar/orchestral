@@ -262,6 +262,7 @@ mod tests {
             format!("runner: warning: cache unavailable\n{PY_ZERO}"),
             format!("driver3.2: error: access denied\n{PY_SKIP}"),
             PY_SKIP.to_owned(),
+            PY_SKIP.replace("ss\n", "sx\n").replace("skipped=2", "skipped=1, expected failures=1"),
             PY_SKIP.replace("ss\n", "test_a (suite.Tests) ... skipped 'offline'\ntest_b (suite.Tests.test_b) ... skipped 'no fixture'\n\n"),
             PY_SKIP.replace("ss\n", "s\n").replace("2 tests", "1 test").replace("skipped=2", "skipped=1"),
             PY_SKIP.replace('\n', "\r\n"),
