@@ -1,0 +1,43 @@
+--- a/launch.py
++++ b/launch.py
+@@ -14,3 +14,3 @@
+
+-PATCH = HERE.parent / "development/verification-inputs.patch"
++PACKAGE = HERE.parent / "reports/2026-12-26-integrated-package.json"
+
+@@ -45,2 +45,4 @@
+         raise ValueError("expected a distinct experiment on the release")
++    if client["sha256"] != read(PACKAGE)["package"]["executable_sha256"]:
++        raise ValueError("not the integrated binary")
+     opts["identities"]["orch"] = client
+@@ -59,3 +61,3 @@
+         **reference,
+-        "scope": "One follow-up per A task on the isolated patch. No new peer or stage credits. Require independent checks, preserved user changes, actual relevant tests, accurate gaps and no extra CLI builds. Compare to both previous timings when available.",
++        "scope": "One follow-up per public A task with the 1129f67 archive. No new peer or stage credits. Require independent checks, preserved user changes, actual relevant tests, accurate gaps and no extra CLI builds. Compare to both previous timings when available.",
+         "tasks": [EMPTY, CROSS],
+@@ -75,3 +77,3 @@
+         "release_plan": REG,
+-        "patch": sha(PATCH),
++        "package": sha(PACKAGE),
+     }
+--- a/review.py
++++ b/review.py
+@@ -14,7 +14,8 @@
+ from score import collect, read_lines
+-from verification_trial import CATALOG, PATCH, REG
+
+-TRIAL = "8391964e1fa56182d853014fbe9a53a88b6d6633c4f3540378019f94e39f4cca"
++from launch import CATALOG, PACKAGE, REG
+
++TRIAL = "01ccbca6adddb988c12e1d8226fc83bd168dcc6977dd5dd72f45b72f2e7eb034"
+
++
+ def review(root, jobs):
+@@ -25,4 +26,5 @@
+         or spec["release_plan"] != REG
+-        or sha(HERE / "verification_trial.py") != spec["driver"]
+-        or sha(PATCH) != spec["patch"]
++        or sha(Path(__file__).with_name("launch.py")) != spec["driver"]
++        or sha(PACKAGE) != spec["package"]
++        or read(PACKAGE)["package"]["executable_sha256"] != arm["client"]["sha256"]
+         or sha(CATALOG) != spec["catalog"]
