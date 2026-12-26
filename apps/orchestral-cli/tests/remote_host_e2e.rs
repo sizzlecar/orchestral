@@ -307,12 +307,25 @@ async fn gateway_model_controls_are_session_scoped_and_recover_from_run_provenan
                     assert_eq!(request["model"], "alternate-model");
                     assert_eq!(request["reasoning_effort"], "xhigh");
                 }
+                if calls == 1 {
+                    let tool = request["messages"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .find(|message| message["role"] == "tool")
+                        .expect("approved command result");
+                    let content = tool["content"].as_str().unwrap();
+                    let envelope: Value =
+                        serde_json::from_str(content.lines().next().unwrap()).unwrap();
+                    assert_eq!(envelope["result"]["exit_code"], 0, "{content}");
+                    assert!(content.contains("model-approval-ok"), "{content}");
+                }
                 if calls == 3 {
                     assert!(request["messages"].to_string().contains("answer-1"));
                     assert!(!request["messages"].to_string().contains("answer-2"));
                 }
                 let response = if calls == 0 {
-                    json!({"choices":[{"delta":{"tool_calls":[{"index":0,"id":"model-approval","function":{"name":"exec_command","arguments":json!({"cmd":"echo model-approval-ok","sandbox_permissions":"require_escalated","justification":"Run the requested local fixture","wait_mode":"completion","yield_time_ms":1}).to_string()}}]},"finish_reason":"tool_calls"}]})
+                    json!({"choices":[{"delta":{"tool_calls":[{"index":0,"id":"model-approval","function":{"name":"exec_command","arguments":json!({"cmd":"echo model-approval-ok","sandbox_permissions":"require_escalated","justification":"Run the requested local fixture","wait_mode":"completion"}).to_string()}}]},"finish_reason":"tool_calls"}]})
                 } else {
                     json!({"choices":[{"delta":{"content":format!("answer-{calls}")},"finish_reason":"stop"}],"usage":{"prompt_tokens":100,"completion_tokens":4}})
                 };
