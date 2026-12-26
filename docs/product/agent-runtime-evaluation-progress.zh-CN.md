@@ -21,6 +21,10 @@
 
 固定本地模型响应将首次等待设为 250 毫秒，后续仅按会话 ID 空输入续等。正式包 5 次都需续等两次，第一次没有新输出。候选包 5 次均只需续等一次，每次省去一次模型请求。该参数在候选包已不向模型展示，回放验证运行时对短等待的处理，无法预测真实模型会选择何种命令。复现时在 agents 目录执行 `python3 -B packaged_wait.py "$stable_cli" "$candidate_cli" --long-failure`。运行 `python3 -B -m unittest test_release_rollback` 核对结果。
 
+**[三方默认等待对照](../../testing/orchestral-coding-eval/reports/2026-12-26-peer-wait.json)。** 相同的 34 秒命令，去掉首次等待参数。使用与 D06 相同的三份可执行文件，每家 5 个独立工作区，固定本机 Responses 回复，各调用一次原生命令工具。15 次均只写入一次，首次工具结果均包含完整的 `startedfinished`，无需续等。Orch 的结构化结果包含 `exit_code=7`，Pi 返回文字说明退出码 7，OpenCode 发给模型的 `function_call_output.output` 只有命令标准输出。三方最终回复由脚本指定，均以 0 退出。客户端退出码和工具退出码各自记录，只比较可见结果，不评模型对失败的判断。Pi 和 OpenCode 的阻塞式命令工具没有等价的首次等待参数，前一项 250 毫秒测试对两者记为不适用。
+
+在 agents 目录运行 `python3 -B peer_wait.py "$settings" "$candidate_cli" result.json`。settings 为包含三端工具路径的本机评测配置。运行前会核对三端程序摘要，Pi 和 OpenCode 使用外层 macOS 沙箱，Orch 使用内置沙箱。并发执行的时间只用于确认命令走完，不参与时延排名。
+
 ## 12 月 26 日 · D06 同模型交付 HTTP 服务
 
 [逐次记录和执行前约定](../../testing/orchestral-coding-eval/reports/2026-12-26-service.json)覆盖 GPT-6 Luna medium、131,072 上下文、每家 600 秒和 32 次请求，每次最多输出 4,096 token。按表中次序各一次，43 次请求均能对账，估算合计 0.019491 美元。Pi 执行期间本机另有约 28 秒 Rust 编译重叠，耗时只用于诊断，不作速度排名。

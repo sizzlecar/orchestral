@@ -1,0 +1,252 @@
+{
+  "scope": "Fixed local replies. Default wait settings, no early yield. One tool action, no follow-up if still running. No latency ranking, stage or live credit.",
+  "clients": {
+    "orch": {
+      "version": "orchestral 0.6.0",
+      "sha256": "3f4c8e9e6bfc4c974d290fdac33097fde805c47d4928b7bc8d5d0351f812d744"
+    },
+    "pi": {
+      "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "version": "1.11.0"
+    },
+    "opencode": {
+      "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "version": "1.19.6"
+    }
+  },
+  "command": "printf x >> count; printf started; sleep 34; printf finished; exit 7",
+  "drivers": {
+    "peer_wait.py": "15d7ea7454224d9147e2459572179ab43843cfa724d6d1ed569a2f8bbcd84875",
+    "peer_continuity.py": "9be6a3f1e8950746e26201f59fc35966f6bf9bc8d296a02d3f8f7c89c3a89b63",
+    "peer_replay.py": "77864cfa61f9ad5b42bce9b8d6bd65ac4babbb3ed743ffc0aa41776e9c73ece2",
+    "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+    "packaged_wait.py": "f6cbc247cf2034645d661324cf3e4d71ced0f0d3a2b75071e9eb1ca35bf714a0"
+  },
+  "rows": [
+    {
+      "peer": "orch",
+      "rep": 1,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "exec_command"
+        },
+        {
+          "ms": 34235,
+          "output": "{\"result\":{\"alive\":false,\"dropped_bytes\":0,\"exit_code\":7,\"sandbox_backend\":\"macos_seatbelt\",\"stderr\":\"\",\"stdout\":\"startedfinished\",\"truncated\":false,\"wall_time_seconds\":34.047314041}}\n"
+        }
+      ]
+    },
+    {
+      "peer": "pi",
+      "rep": 1,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "bash"
+        },
+        {
+          "ms": 34047,
+          "output": "startedfinished\n\nCommand exited with code 7"
+        }
+      ]
+    },
+    {
+      "peer": "opencode",
+      "rep": 1,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "bash"
+        },
+        {
+          "ms": 34219,
+          "output": "startedfinished"
+        }
+      ]
+    },
+    {
+      "peer": "orch",
+      "rep": 2,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "exec_command"
+        },
+        {
+          "ms": 34241,
+          "output": "{\"result\":{\"alive\":false,\"dropped_bytes\":0,\"exit_code\":7,\"sandbox_backend\":\"macos_seatbelt\",\"stderr\":\"\",\"stdout\":\"startedfinished\",\"truncated\":false,\"wall_time_seconds\":34.058858584}}\n"
+        }
+      ]
+    },
+    {
+      "peer": "pi",
+      "rep": 2,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "bash"
+        },
+        {
+          "ms": 34045,
+          "output": "startedfinished\n\nCommand exited with code 7"
+        }
+      ]
+    },
+    {
+      "peer": "opencode",
+      "rep": 2,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "bash"
+        },
+        {
+          "ms": 34232,
+          "output": "startedfinished"
+        }
+      ]
+    },
+    {
+      "peer": "orch",
+      "rep": 3,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "exec_command"
+        },
+        {
+          "ms": 34283,
+          "output": "{\"result\":{\"alive\":false,\"dropped_bytes\":0,\"exit_code\":7,\"sandbox_backend\":\"macos_seatbelt\",\"stderr\":\"\",\"stdout\":\"startedfinished\",\"truncated\":false,\"wall_time_seconds\":34.067907917}}\n"
+        }
+      ]
+    },
+    {
+      "peer": "pi",
+      "rep": 3,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "bash"
+        },
+        {
+          "ms": 34061,
+          "output": "startedfinished\n\nCommand exited with code 7"
+        }
+      ]
+    },
+    {
+      "peer": "opencode",
+      "rep": 3,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "bash"
+        },
+        {
+          "ms": 34219,
+          "output": "startedfinished"
+        }
+      ]
+    },
+    {
+      "peer": "orch",
+      "rep": 4,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "exec_command"
+        },
+        {
+          "ms": 34198,
+          "output": "{\"result\":{\"alive\":false,\"dropped_bytes\":0,\"exit_code\":7,\"sandbox_backend\":\"macos_seatbelt\",\"stderr\":\"\",\"stdout\":\"startedfinished\",\"truncated\":false,\"wall_time_seconds\":34.045928834}}\n"
+        }
+      ]
+    },
+    {
+      "peer": "pi",
+      "rep": 4,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "bash"
+        },
+        {
+          "ms": 34046,
+          "output": "startedfinished\n\nCommand exited with code 7"
+        }
+      ]
+    },
+    {
+      "peer": "opencode",
+      "rep": 4,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "bash"
+        },
+        {
+          "ms": 34227,
+          "output": "startedfinished"
+        }
+      ]
+    },
+    {
+      "peer": "orch",
+      "rep": 5,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "exec_command"
+        },
+        {
+          "ms": 34177,
+          "output": "{\"result\":{\"alive\":false,\"dropped_bytes\":0,\"exit_code\":7,\"sandbox_backend\":\"macos_seatbelt\",\"stderr\":\"\",\"stdout\":\"startedfinished\",\"truncated\":false,\"wall_time_seconds\":34.044554541}}\n"
+        }
+      ]
+    },
+    {
+      "peer": "pi",
+      "rep": 5,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "bash"
+        },
+        {
+          "ms": 34035,
+          "output": "startedfinished\n\nCommand exited with code 7"
+        }
+      ]
+    },
+    {
+      "peer": "opencode",
+      "rep": 5,
+      "cli_exit": 0,
+      "writes": 1,
+      "requests": [
+        {
+          "tool": "bash"
+        },
+        {
+          "ms": 34223,
+          "output": "startedfinished"
+        }
+      ]
+    }
+  ]
+}

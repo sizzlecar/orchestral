@@ -107,3 +107,39 @@ class UpgradeTest(unittest.TestCase):
             self.assertEqual(len(row["output"]), polls + 1)
             self.assertGreaterEqual(sum(row["between_requests_ms"]), 34000)
         self.assertFalse(expected)
+
+    def test_default_command_observations(self):
+        import json
+
+        from packaged_wait import LONG_FAILURE
+
+        data = read(REPORTS / "2026-12-26-peer-wait.json")
+        self.assertEqual(
+            data["clients"], read(REPORTS / "2026-12-26-service.json")["clients"]
+        )
+        self.assertEqual(data["command"], LONG_FAILURE)
+        for file, digest in data["drivers"].items():
+            self.assertEqual(sha(HERE / file), digest)
+        expected = {(peer, n) for peer in data["clients"] for n in range(1, 6)}
+        for row in data["rows"]:
+            peer = row["peer"]
+            expected.remove((peer, row["rep"]))
+            self.assertEqual((row["cli_exit"], row["writes"]), (0, 1))
+            action, result = row["requests"]
+            self.assertEqual(
+                action["tool"], "exec_command" if peer == "orch" else "bash"
+            )
+            self.assertGreaterEqual(result["ms"], 34000)
+            output = result["output"]
+            if peer == "orch":
+                observation = json.loads(output)["result"]
+                self.assertFalse(observation["alive"] or observation["truncated"])
+                self.assertEqual(observation["exit_code"], 7)
+                self.assertEqual(observation["stdout"], "startedfinished")
+            elif peer == "pi":
+                self.assertEqual(
+                    output, "startedfinished\n\nCommand exited with code 7"
+                )
+            else:
+                self.assertEqual(output, "startedfinished")
+        self.assertFalse(expected)
