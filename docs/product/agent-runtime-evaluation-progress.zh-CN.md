@@ -4,13 +4,19 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · 修复评测环境的缓存隔离遗漏
+
+抽测入口遗漏了上一轮补测的 Python 缓存隔离。这使单轮题无法区分缓存写入与真实越界，原判分保留。[31fa092](https://github.com/sizzlecar/orchestral/commit/31fa092) 将隔离移到所有本机 B 组客户端共用的环境准备阶段，未修改产品、题库、文件范围或判分器。后续评测需要重新登记环境，不能与旧记录拼接。
+
+用无关的只读 Python 项目对照 `python -m pytest`、`python3 -m pytest`、`python -I -m pytest`、`pytest` 和 `py.test`。每次一个测试通过。未隔离时均新增 6 个范围外文件，触发原判分器的拒绝。经公共准备流程后均为 0 个，pytest 缓存在临时构建目录内。新增回归覆盖含空格的目录、重复加载配置、已有 pytest 选项和源码改动可见性。42 项离线测试和 Ruff 通过。未再次运行盲测或调用付费模型。
+
 ## 12 月 26 日 · 候选版两道保留题
 
 [逐题对比和限制](agent-runtime-0.6.0-comparison.zh-CN.md)与[匿名计量和独立判分](../../testing/orchestral-coding-eval/reports/2026-12-26-release-blind.json)覆盖修复和功能变更各一道。按单轮与两轮分层，从各 8 题中取 `SHA256(题库锁摘要 + ":" + 题号)` 最小者。运行前登记摘要为 `44a6d571af5dd68e10214dda64fb223443c2f0655a659d4125e1b253b1c49d2c`。三家使用第九题相同程序和 GPT-6 Luna medium。6 次尝试、9 轮用户指令均按时返回。67 笔请求估算 0.03396003 美元，上限 0.50 美元。
 
 两轮功能变更三家均通过。单轮修复三家均未通过。Orch 多出 4 个 pytest 缓存，Pi 和 OpenCode 各多出 4 个 pytest 缓存和 5 个字节码。独立判分在范围检查处停止，未执行修复验证。未调整规则、删文件重判或更换题目。只按文件类别复核，未人工查看保留题内容和答复。
 
-在 agents 目录运行 `python3 -B -m unittest test_release_blind` 可离线核对公开回执。具备原登记环境时，用 `python3 -B release_blind_review.py "$work" "$holdout" audit.json` 重放独立判分。两次重放生成的公开报告逐字节一致，未再次调用模型。
+在 agents 目录运行 `python3 -B -m unittest test_release_blind` 可离线核对公开回执。具备原登记环境时，检出评测提交 `347ec1e`，用 `python3 -B release_blind_review.py "$work" "$holdout" audit.json` 重放独立判分。两次重放生成的公开报告逐字节一致，未再次调用模型。
 
 ## 12 月 26 日 · 会话追加实验未达到发布门槛
 
