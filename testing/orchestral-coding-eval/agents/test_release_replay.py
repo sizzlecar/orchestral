@@ -1,0 +1,53 @@
+"""Reject incomplete or ambiguous C07–12 release evidence."""
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from release_replay import audit, inventory
+
+
+class ReleaseReplayTest(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.logs = Path(d.name)
+        self.receipt = {"rows": [], "harnesses": {}}
+        for name, (case, target) in inventory().items():
+            self.receipt["harnesses"][target] = "0" * 64
+            for rep in range(1, 6):
+                self.receipt["rows"].append(
+                    {"case": case, "rep": rep, "test": name, "ms": 1, "ok": True}
+                )
+                path = self.logs / f"{case}-{rep}-{name.split('::')[-1]}.log"
+                path.write_text(
+                    f"running 1 test\ntest {name} ... ok\ntest result: ok. 1 passed; "
+                    "0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.02s\n"
+                )
+
+    def test_complete_inventory(self):
+        self.assertEqual(len(audit(self.logs, self.receipt)["rows"]), 60)
+
+    def test_duplicate_cannot_replace_missing(self):
+        rows = self.receipt["rows"]
+        rows[0] = rows[1]
+        with self.assertRaises(KeyError):
+            audit(self.logs, self.receipt)
+
+    def test_zero_or_ignored_or_mismatched_test_cannot_count(self):
+        path = next(self.logs.iterdir())
+        text = path.read_text()
+        for bad in (
+            "running 0 tests\n",
+            text.replace(" ... ok", " ... ignored"),
+            text.replace("test ", "test other::"),
+            text + text,
+        ):
+            path.write_text(bad)
+            with self.assertRaises(AssertionError):
+                audit(self.logs, self.receipt)
+
+    def test_extra_attempt_cannot_be_silently_discarded(self):
+        (self.logs / "another.log").touch()
+        with self.assertRaises(AssertionError):
+            audit(self.logs, self.receipt)
