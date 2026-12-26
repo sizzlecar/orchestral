@@ -298,6 +298,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
             inner.config.history_limit,
             empty_test_reports,
             stale_test_reports,
+            reports
+                .as_ref()
+                .map(test_reports::CommandEvidence::failed_reports),
             stale_test_commands,
         );
         model_messages = model_context.messages;

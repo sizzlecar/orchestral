@@ -92,6 +92,7 @@ struct PendingCommand {
     command: TestCommand,
     capture: VerificationCapture,
     changed: bool,
+    receipts_at_launch: usize,
 }
 
 pub(super) struct TestReceipt {
@@ -116,6 +117,8 @@ pub(super) struct CommandEvidence {
     // Terminal call, original launch text (including across polls) and exit.
     // Never recover a command from an earlier Run by model call ID alone.
     tests: Vec<TestReceipt>,
+    // Nonzero exits without a subsequent matching successful run.
+    failed: BTreeSet<ModelToolCallId>,
     // Successful exits before a write that lack a matching later rerun.
     stale: BTreeSet<ModelToolCallId>,
     prior_stale: BTreeSet<Digest>,
@@ -133,7 +136,11 @@ impl CommandEvidence {
     }
 
     pub(super) fn needs_review(&self) -> bool {
-        self.review || !self.stale.is_empty() || self.has_prior_stale()
+        self.review || !self.failed.is_empty() || !self.stale.is_empty() || self.has_prior_stale()
+    }
+
+    pub(super) fn failed_reports(&self) -> &BTreeSet<ModelToolCallId> {
+        &self.failed
     }
 
     pub(super) fn continuing(prior_stale: BTreeSet<Digest>) -> Self {
@@ -176,11 +183,13 @@ impl CommandEvidence {
         }
     }
 
-    fn record_test(&mut self, test: TestReceipt) {
+    fn record_test(&mut self, test: TestReceipt, receipts_at_launch: usize) {
         // Polls can arrive in either order. Only a complete matching
         // execution launched after the latest write can supersede one
         // that began before it. Keep both observations for other reviews.
-        if test.exit == 0 && !self.empty.contains(&test.call) {
+        if test.exit != 0 {
+            self.failed.insert(test.call.clone());
+        } else if !self.empty.contains(&test.call) {
             let mut matching = self
                 .tests
                 .iter()
@@ -197,6 +206,15 @@ impl CommandEvidence {
             } else if test.complete {
                 if self.has_prior_stale() {
                     self.prior_stale.remove(&test.command.identity());
+                }
+                if !self.failed.is_empty() {
+                    // Receiving the last chunk of an older process is not
+                    // a retry. Only settle failures known at launch.
+                    for earlier in self.tests.iter().take(receipts_at_launch) {
+                        if earlier.command == test.command {
+                            self.failed.remove(&earlier.call);
+                        }
+                    }
                 }
                 if !self.stale.is_empty() {
                     for other in matching {
@@ -331,6 +349,7 @@ impl CommandEvidence {
                 },
                 capture: VerificationCapture::default(),
                 changed: false,
+                receipts_at_launch: self.tests.len(),
             }),
             None => None,
         };
@@ -391,6 +410,7 @@ impl CommandEvidence {
                     command,
                     capture,
                     changed,
+                    receipts_at_launch,
                 }) = report
                 {
                     let call = ModelToolCallId::new(invocation.call_id.as_str());
@@ -406,13 +426,16 @@ impl CommandEvidence {
                         )
                     {
                         self.review |= empty;
-                        self.record_test(TestReceipt {
-                            call,
-                            command,
-                            exit: code,
-                            stale: changed && code == 0 && !empty,
-                            complete: capture.is_complete(),
-                        });
+                        self.record_test(
+                            TestReceipt {
+                                call,
+                                command,
+                                exit: code,
+                                stale: changed && code == 0 && !empty,
+                                complete: capture.is_complete(),
+                            },
+                            receipts_at_launch,
+                        );
                     }
                 }
             }
@@ -795,6 +818,77 @@ mod tests {
         evidence
             .observe(&rt, &call("repeat", EXEC_COMMAND_ID, original), &pass)
             .await;
+        assert!(!evidence.needs_review());
+    }
+
+    #[tokio::test]
+    async fn failed_check_needs_a_complete_matching_retry_started_after_failure() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let run = |id| call(id, EXEC_COMMAND_ID, json!({"cmd":"pytest -q"}));
+        let poll = |id, session: u64| call(id, WRITE_STDIN_ID, json!({"session_id":session}));
+        let pass = result("1 passed in 0.01s", None, false);
+        let failed = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":1,"stdout":"1 failed","stderr":"","dropped_bytes":0,"truncated":false
+            })),
+        };
+        for (name, id) in [("early", 1), ("later", 2)] {
+            evidence
+                .observe(&rt, &run(name), &result("", Some(id), false))
+                .await;
+        }
+        evidence.observe(&rt, &poll("failed", 2), &failed).await;
+        evidence.observe(&rt, &poll("old", 1), &pass).await;
+        assert!(evidence.needs_review());
+        assert_eq!(
+            evidence.failed_reports(),
+            &BTreeSet::from([ModelToolCallId::new("failed")])
+        );
+        assert!(draft_review::issue(&evidence).starts_with("verification_failed:"));
+        assert!(evidence.issue().is_none());
+        assert!(evidence.stale_commands().is_empty());
+
+        for (id, args) in [
+            ("other", json!({"cmd":"pytest -q -k other"})),
+            ("dir", json!({"cmd":"pytest -q","workdir":"sub"})),
+            (
+                "escalated",
+                json!({"cmd":"pytest -q","sandbox_permissions":"require_escalated"}),
+            ),
+        ] {
+            evidence
+                .observe(&rt, &call(id, EXEC_COMMAND_ID, args), &pass)
+                .await;
+            assert!(evidence.needs_review());
+        }
+        evidence
+            .observe(&rt, &run("short"), &result("", None, true))
+            .await;
+        assert!(evidence.needs_review());
+        evidence.observe(&rt, &run("retry"), &pass).await;
+        assert!(!evidence.needs_review());
+    }
+
+    #[tokio::test]
+    async fn ordinary_nonzero_commands_do_not_trigger_test_review() {
+        let rt = runtime();
+        let mut evidence = CommandEvidence::default();
+        let failed = ToolOutcome::Completed {
+            output: ToolOutput::inline(json!({
+                "alive":false,"exit_code":1,"stdout":"","stderr":"","dropped_bytes":0,"truncated":false
+            })),
+        };
+        for cmd in ["rg miss", "python3 build.py", "cargo test --no-run"] {
+            evidence
+                .observe(
+                    &rt,
+                    &call(cmd, EXEC_COMMAND_ID, json!({"cmd":cmd})),
+                    &failed,
+                )
+                .await;
+        }
+        assert!(evidence.tests().is_empty());
         assert!(!evidence.needs_review());
     }
 

@@ -100,6 +100,7 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
     let passed = "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n";
     for (explicit, exit, stdout, expected_issue, calls) in [
         (true, 7, "", Some("verification_failed:"), 2),
+        (false, 7, "", Some("verification_failed:"), 3),
         (true, 0, empty, Some("verification_empty:"), 2),
         (true, 0, passed, None, 2),
         (false, 0, empty, Some("verification_empty:"), 3),

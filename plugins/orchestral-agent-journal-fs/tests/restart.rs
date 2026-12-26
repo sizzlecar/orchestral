@@ -272,6 +272,7 @@ fn checkpoint_fixture() -> (
             context: GenericModelContextTrace {
                 empty_test_reports: Default::default(),
                 stale_test_reports: Default::default(),
+                failed_test_reports: Default::default(),
                 stale_test_commands: Default::default(),
                 through_session_seq: 1,
                 included_ranges: vec![SessionSourceRange {
