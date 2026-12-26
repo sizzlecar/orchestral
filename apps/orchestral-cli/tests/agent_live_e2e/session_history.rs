@@ -1138,19 +1138,25 @@ fn check_unresolved_retry(explicit_closed: bool, change_docs: bool) {
 #[cfg(unix)]
 #[test]
 fn host_death_terminates_a_live_command_and_guards_its_effect_after_restart() {
-    check_interrupted_launch(ProcessOutput::Inline);
+    check_interrupted_launch(ProcessOutput::Inline, None);
+}
+
+#[cfg(unix)]
+#[test]
+fn explicit_current_workdir_cannot_repeat_a_live_command_after_restart() {
+    check_interrupted_launch(ProcessOutput::Archived, Some("."));
 }
 
 #[cfg(unix)]
 #[test]
 fn archived_running_command_cannot_repeat_after_restart() {
-    check_interrupted_launch(ProcessOutput::Archived);
+    check_interrupted_launch(ProcessOutput::Archived, None);
 }
 
 #[cfg(unix)]
 #[test]
 fn archived_unreadable_launch_cannot_repeat_after_restart() {
-    check_interrupted_launch(ProcessOutput::Corrupt);
+    check_interrupted_launch(ProcessOutput::Corrupt, None);
 }
 
 #[cfg(unix)]
@@ -1177,7 +1183,7 @@ fn corrupt_process_output(workspace: &TestWorkspace) {
 }
 
 #[cfg(unix)]
-fn check_interrupted_launch(mode: ProcessOutput) {
+fn check_interrupted_launch(mode: ProcessOutput, retry_workdir: Option<&str>) {
     let archive = mode != ProcessOutput::Inline;
     let _guard = local_e2e_guard();
     let workspace = TestWorkspace::new("live-process-restart");
@@ -1188,7 +1194,7 @@ fn check_interrupted_launch(mode: ProcessOutput) {
         .unwrap();
     });
     let marker = workspace.path("entered.txt");
-    let args = if archive {
+    let mut args = if archive {
         fs::write(workspace.path("log.txt"), "abcde".repeat(1600)).unwrap();
         // Wait for the log itself, not a short deadline that can precede
         // sandbox startup on a busy Host. Hold the command open until killed.
@@ -1200,6 +1206,9 @@ fn check_interrupted_launch(mode: ProcessOutput) {
         json!({"cmd":"echo once >> counter.txt; sleep 1; echo late > orphan.txt","yield_time_ms":100})
     };
     let original = args.clone();
+    if let Some(workdir) = retry_workdir {
+        args["workdir"] = json!(workdir);
+    }
     let (endpoint, server) = spawn_fixture_http_server(vec![
         Box::new(move |_| openai_tool_response("initial", "exec_command", original.clone())),
         Box::new(move |request| {

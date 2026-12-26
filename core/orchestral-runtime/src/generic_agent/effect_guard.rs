@@ -105,7 +105,7 @@ impl UnresolvedEffects {
     }
 }
 
-/// Only the comparison used to prevent retries may ignore observation options.
+/// Only the retry comparison normalizes defaults and ignores observation options.
 /// The original invocation remains intact for approval and effect replay.
 pub(super) fn same_effect(
     tool_id: &str,
@@ -113,6 +113,8 @@ pub(super) fn same_effect(
     next: &serde_json::Value,
 ) -> bool {
     use crate::tools::{EXEC_COMMAND_ID, WRITE_STDIN_ID};
+    use std::path::Path;
+
     if !matches!(tool_id, EXEC_COMMAND_ID | WRITE_STDIN_ID) {
         return prior == next;
     }
@@ -132,6 +134,15 @@ pub(super) fn same_effect(
             }
             if tool_id == EXEC_COMMAND_ID {
                 map.remove("justification");
+                // Both forms require the same default workspace. Compare only
+                // dot components, without resolving links or parent paths.
+                if map
+                    .get("workdir")
+                    .and_then(|value| value.as_str())
+                    .is_some_and(|dir| Path::new(dir) == Path::new("."))
+                {
+                    map.remove("workdir");
+                }
                 map.entry("tty").or_insert(false.into());
                 // A PTY supplies its own input. For a pipe the default is closed.
                 if map.get("tty") == Some(&serde_json::Value::Bool(true)) {
@@ -267,6 +278,25 @@ mod tests {
                 same_effect(EXEC_COMMAND_ID, &launch, &closed),
                 kind == "background"
             );
+        }
+    }
+
+    #[test]
+    fn exec_retry_recognizes_only_dot_paths_as_the_default_workdir() {
+        use crate::tools::EXEC_COMMAND_ID;
+
+        let implicit = json!({"cmd":"run"});
+        for dir in [".", "./", "././", ".//."] {
+            let explicit = json!({"cmd":"run", "workdir":dir});
+            assert!(same_effect(EXEC_COMMAND_ID, &implicit, &explicit), "{dir}");
+            assert!(same_effect(EXEC_COMMAND_ID, &explicit, &implicit), "{dir}");
+            assert!(!same_effect("other", &implicit, &explicit));
+        }
+        for dir in [
+            "", ". ", "..", "./..", "link/..", "subdir/.", "/.", "/other",
+        ] {
+            let explicit = json!({"cmd":"run", "workdir":dir});
+            assert!(!same_effect(EXEC_COMMAND_ID, &implicit, &explicit), "{dir}");
         }
     }
 
