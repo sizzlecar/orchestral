@@ -1289,3 +1289,25 @@ fn prior_stderr_fragment_only_allows_an_independent_rust_summary() {
         assert!(exec(&ambiguous).get("test_notice").is_none(), "{ambiguous}");
     }
 }
+
+#[test]
+fn node_empty_report_warns_only_on_an_intact_successful_command() {
+    let text="TAP version 13\n1..0\n# tests 0\n# suites 0\n# pass 0\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 12.1\n";
+    let output = completed_command(text);
+    assert!(exec(&output)["test_notice"]
+        .as_str()
+        .unwrap()
+        .contains("No confirmed"));
+    assert!(exec_summary(&output, 512).unwrap().contains("No confirmed"));
+    for (key, value) in [
+        ("truncated", json!(true)),
+        ("dropped_bytes", json!(1)),
+        ("stdout_continued", json!(true)),
+        ("exit_code", json!(1)),
+        ("stderr", json!("other results")),
+    ] {
+        let mut incomplete = output.clone();
+        incomplete[key] = value;
+        assert!(exec(&incomplete).get("test_notice").is_none());
+    }
+}

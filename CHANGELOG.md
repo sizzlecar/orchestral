@@ -38,6 +38,9 @@
   action. Missing, stale and failed checks leave a partial answer and a nonzero
   exit in one-shot mode. Complete standard Rust test reports with
   only empty or entirely ignored suites also leave the Run incomplete (`verification_empty`).
+  Complete, flat Node.js spec and TAP 13 reports with zero tests or only
+  skips and passing TODO entries also withhold verification when individual
+  results and totals agree.
   Python `unittest` reports with zero tests or only skips and expected
   failures also withhold delivery when progress agrees with the summary.
   This includes verbose method descriptions and quiet reports in which

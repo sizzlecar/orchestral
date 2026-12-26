@@ -248,11 +248,10 @@ fn test_notice(output: &Value) -> Option<&'static str> {
     if prior_stderr && (output["prior_stderr_fragment_only"] != true || !stderr.is_empty()) {
         return None;
     }
-    if let Some(no_pass) =
-        crate::tool_runtime::VerificationCapture::unittest_evidence(stdout, stderr)
+    if let Some(no_pass) = crate::tool_runtime::VerificationCapture::runner_evidence(stdout, stderr)
     {
-        return (no_pass && !prior_stderr).then_some(
-            "No confirmed passing test in the visible reports. Check filters, skips, expected failures and subtests.",
+        return (no_pass && !prior_stderr && output["dropped_bytes"] == 0).then_some(
+            "No confirmed passing test in the visible reports. Check filters, skips, TODOs, expected failures and subtests.",
         );
     }
     for line in stdout.lines().chain(stderr.lines()) {

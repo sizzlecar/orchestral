@@ -3,6 +3,7 @@
 
 use serde_json::Value;
 
+mod node;
 mod unittest;
 
 const LIMIT: usize = 64 * 1024;
@@ -54,15 +55,26 @@ impl VerificationCapture {
         if self.incomplete {
             return false;
         }
-        Self::unittest_evidence(&self.stdout, &self.stderr).unwrap_or_else(|| {
+        Self::runner_evidence(&self.stdout, &self.stderr).unwrap_or_else(|| {
             Self::no_pass([(&self.stdout, false, false), (&self.stderr, false, true)])
         })
     }
 
-    /// None means there is no Python summary. Once a summary is present,
-    /// only a complete negative report from both streams supports a warning.
-    /// Some(false) never establishes success.
-    pub(crate) fn unittest_evidence(stdout: &str, stderr: &str) -> Option<bool> {
+    /// Once a Python or Node report is visible, don't fall back to guessing
+    /// from individual Rust summary lines. Only a complete negative report
+    /// may withhold credit. A non-match never establishes success.
+    pub(crate) fn runner_evidence(stdout: &str, stderr: &str) -> Option<bool> {
+        if stdout
+            .lines()
+            .chain(stderr.lines())
+            .any(|line| line == "TAP version 13" || line.starts_with("ℹ tests "))
+        {
+            return Some(
+                stdout.len().saturating_add(stderr.len()) <= LIMIT
+                    && ((stderr.is_empty() && node::no_pass(stdout))
+                        || (stdout.is_empty() && node::no_pass(stderr))),
+            );
+        }
         let out = unittest::has_summary(stdout);
         let err = unittest::has_summary(stderr);
         if !out && !err {
@@ -254,6 +266,46 @@ mod tests {
     const PY_SKIP: &str = "ss\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nOK (skipped=2)\n";
     const PY_PASS: &str = ".\n----------------------------------------------------------------------\nRan 1 test in 0.021s\n\nOK\n";
     const PY_ZERO: &str = "\n----------------------------------------------------------------------\nRan 0 tests in 0.000s\n\nOK\n";
+
+    const NODE_SPEC: &str = "﹣ offline (0.5ms) # missing\n✔ pending (1ms) # TODO\nℹ tests 2\nℹ suites 0\nℹ pass 0\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 1\nℹ duration_ms 12.04\n";
+    const NODE_TAP: &str = "TAP version 13\n# Subtest: offline\nok 1 - offline # SKIP missing\n  ---\n  duration_ms: 1.2\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 0\n# cancelled 0\n# skipped 1\n# todo 0\n# duration_ms 120.2\n";
+
+    #[test]
+    fn node_reports_require_matching_progress_counts_and_a_complete_capture() {
+        for report in [NODE_SPEC, NODE_TAP] {
+            for (split, _) in report.char_indices() {
+                let mut capture = VerificationCapture::default();
+                capture.observe(&output(&report[..split], ""));
+                capture.observe(&output(&report[split..], ""));
+                assert!(capture.empty_tests(), "split={split}");
+            }
+            let mut redirected = VerificationCapture::default();
+            redirected.observe_artifact(
+                &serde_json::to_vec(&output("", &report.replace('\n', "\r\n"))).unwrap(),
+            );
+            assert!(redirected.empty_tests());
+            for value in [
+                output(&report.replace("pass 0", "pass 1"), ""),
+                output(&report.replace("skipped 1", "skipped 0"), ""),
+                output(&report.replace("duration_ms ", "bad "), ""),
+                output(&format!("unrelated results\n{report}"), ""),
+                output(&format!("{report}{PASS}"), ""),
+                output(report, PY_PASS),
+                output(PASS, report),
+                output(&format!("{report}{}", "x".repeat(LIMIT)), ""),
+                output(
+                    &report
+                        .replace("1..1", "1..2")
+                        .replace("﹣ offline", "✔ offline"),
+                    "",
+                ),
+            ] {
+                let mut capture = VerificationCapture::default();
+                capture.observe(&value);
+                assert!(!capture.empty_tests(), "{value:.250}");
+            }
+        }
+    }
 
     #[test]
     fn unittest_no_pass_requires_complete_progress_and_counts() {
