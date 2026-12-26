@@ -27,6 +27,46 @@ const OUTPUT_CAP: u64 = 512;
 const INPUT_BYTES: usize = 32768;
 pub(super) const ISSUE: &str = "verification_empty: A test report showed no confirmed passes. Could not validate the draft against the recorded results. Check test selection and skips.";
 
+// Preserve the exact packet when it fits. Otherwise reduce only visible
+// process streams. Keep distinct ends so no new line can be manufactured by
+// splicing a partial diagnostic to a status message.
+fn bounded_packet(packet: serde_json::Value) -> Option<(String, bool)> {
+    let input = serde_json::to_string(&packet).ok()?;
+    if input.len() <= INPUT_BYTES {
+        return Some((input, false));
+    }
+    drop(input);
+
+    let receipts = packet.get("receipts")?.as_array()?;
+    let mut smaller = packet.clone();
+    // Apply the same allowance to every stream. Recheck the encoded byte
+    // count because JSON escaping can cost more than the UTF-8 source.
+    for limit in [4096, 2048, 1024, 512, 256] {
+        for (index, receipt) in receipts.iter().enumerate() {
+            for field in ["stdout", "stderr"] {
+                let Some(text) = receipt["observation"][field].as_str() else {
+                    continue;
+                };
+                if text.len() <= limit {
+                    continue;
+                }
+                let left = text.floor_char_boundary(limit / 2);
+                let right = text.ceil_char_boundary(text.len() - limit / 2);
+                smaller["receipts"][index]["observation"][field] = json!({
+                    "prefix": &text[..left],
+                    "suffix": &text[right..],
+                    "omitted_bytes": right - left,
+                });
+            }
+        }
+        let encoded = serde_json::to_string(&smaller).ok()?;
+        if encoded.len() <= INPUT_BYTES {
+            return Some((encoded, true));
+        }
+    }
+    None
+}
+
 // Only reuse data already visible to this model. Don't copy provider state,
 // system instructions, unrelated file contents or hidden artifact bodies.
 fn messages(
@@ -85,15 +125,24 @@ fn messages(
     if reports.has_prior_stale() {
         packet["prior_stale"] = json!(true);
     }
-    let input = serde_json::to_string(&packet).ok()?;
-    (input.len() <= INPUT_BYTES).then(|| {
+    let (input, shortened) = bounded_packet(packet)?;
+    Some({
         // The usual rule requires receipts for every reported pass. Only
         // current-turn receipts are supplied here. Applying that rule to
         // historical disclosures would reject truthful follow-ups.
         let inherited_only = reports.has_prior_stale()
             && reports.failed_reports().is_empty()
-            && reports.empty_reports().is_empty() && reports.stale_reports().is_empty();
-        let mut instruction = if inherited_only { PRIOR_INSTRUCTION } else { INSTRUCTION }.to_owned();
+            && reports.empty_reports().is_empty()
+            && reports.stale_reports().is_empty();
+        let mut instruction = if inherited_only {
+            PRIOR_INSTRUCTION
+        } else {
+            INSTRUCTION
+        }
+        .to_owned();
+        if shortened {
+            instruction.push_str(" Some process streams show only a prefix and suffix separated by omitted_bytes. Treat them as separate excerpts. Missing text is not evidence of a pass. Require visible support for each claimed success.");
+        }
         if !reports.failed_reports().is_empty() {
             instruction.push_str(" A nonzero exit means the command did not pass, even if some individual tests passed. Allow accurate failure reports, partial results and explanations of what remains unverified. A different successful check does not establish that the failed command passed.");
         }
@@ -289,4 +338,68 @@ async fn collect(
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ordinary_packet_is_byte_identical() {
+        let packet = json!({"task":["run"],"receipts":[{"command":{"cmd":"cargo test"},"exit":0,"observation":{"stderr":"x".repeat(8192)}}],"draft":"done"});
+        let original = serde_json::to_string(&packet).unwrap();
+        assert_eq!(bounded_packet(packet), Some((original, false)));
+    }
+
+    #[test]
+    fn long_streams_keep_distinct_ends_without_changing_status_or_draft() {
+        let output = format!("begin{}tail", "a\\\"\n中文🧰".repeat(4000));
+        let packet = json!({"task":["run"],"receipts":[
+            {"command":{"cmd":"cargo test"},"exit":1,"observation":{"stderr":output,"stdout":"short","truncated":false}},
+            {"command":{"cmd":"pytest"},"exit":0,"stale":true,"observation":{"stdout":output}},
+            {"command":{"cmd":"node --test"},"exit":0,"no_pass":true}],
+            "prior_stale":true,"draft":"only the older result passed"});
+        let (text, cut) = bounded_packet(packet.clone()).unwrap();
+        assert!(cut && text.len() <= INPUT_BYTES);
+        let mut parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
+        for (i, field) in [(0, "stderr"), (1, "stdout")] {
+            let part = &mut parsed["receipts"][i]["observation"][field];
+            let start = part["prefix"].as_str().unwrap();
+            let end = part["suffix"].as_str().unwrap();
+            assert!(start.starts_with("begin") && output.starts_with(start));
+            assert!(end.ends_with("tail") && output.ends_with(end));
+            let omitted = part["omitted_bytes"].as_u64().unwrap() as usize;
+            assert_eq!(start.len() + omitted + end.len(), output.len());
+            *part = json!(output);
+        }
+        assert_eq!(parsed, packet);
+    }
+
+    #[test]
+    fn many_noisy_checks_are_bounded_after_json_escaping() {
+        let receipts = vec![json!({"exit":1,"observation":{"stdout":"\u{0}".repeat(6000)}}); 12];
+        let (text, cut) =
+            bounded_packet(json!({"receipts":receipts,"task":["test"],"draft":"failed"})).unwrap();
+        assert!(cut && text.len() <= INPUT_BYTES);
+        let parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(parsed["receipts"].as_array().unwrap().len(), 12);
+        assert!(
+            parsed["receipts"][0]["observation"]["stdout"]["omitted_bytes"]
+                .as_u64()
+                .unwrap()
+                > 0
+        );
+    }
+
+    #[test]
+    fn oversized_instructions_drafts_and_unknown_data_fail_closed() {
+        for item in [
+            json!({"task":["t".repeat(INPUT_BYTES)]}),
+            json!({"draft":"d".repeat(INPUT_BYTES)}),
+            json!({"receipts":[{"command":{"cmd":"c".repeat(INPUT_BYTES)},"observation":{"stdout":"x".repeat(INPUT_BYTES)}}]}),
+            json!({"receipts":[{"observation":{"other":"x".repeat(INPUT_BYTES)}}]}),
+        ] {
+            assert!(bounded_packet(item).is_none());
+        }
+    }
 }
