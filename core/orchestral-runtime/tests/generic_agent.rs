@@ -89,6 +89,9 @@ mod parallel_reads;
 #[path = "generic_agent/verification.rs"]
 mod verification;
 
+#[path = "generic_agent/draft_review_recovery.rs"]
+mod draft_review_recovery;
+
 struct ScriptedModel;
 
 struct BlockingModel;
@@ -295,6 +298,7 @@ struct AckLostAfterModelObservationCheckpointStore {
     acknowledgement_lost: AtomicBool,
     unavailable: AtomicBool,
     target_round: Option<u64>,
+    review_cut: Option<draft_review_recovery::Cut>,
 }
 
 #[derive(Default)]
@@ -627,11 +631,21 @@ impl GenericAgentCheckpointStore for AckLostAfterModelObservationCheckpointStore
                 "simulated Provider process loss after durable model observation".to_owned(),
             ));
         }
-        let loses_acknowledgement = matches!(
-            &draft.payload,
-            GenericCheckpointEvent::ModelAttemptObserved { round, .. }
-                if self.target_round.is_none_or(|target| target == *round)
-        );
+        let loses_acknowledgement = match self.review_cut {
+            Some(draft_review_recovery::Cut::Started) => matches!(
+                &draft.payload,
+                GenericCheckpointEvent::DraftReviewStarted { .. }
+            ),
+            Some(draft_review_recovery::Cut::Observed) => matches!(
+                &draft.payload,
+                GenericCheckpointEvent::DraftReviewObserved { .. }
+            ),
+            None => matches!(
+                &draft.payload,
+                GenericCheckpointEvent::ModelAttemptObserved { round, .. }
+                    if self.target_round.is_none_or(|target| target == *round)
+            ),
+        };
         let outcome = self.inner.append(run_id, expected_previous, draft)?;
         if loses_acknowledgement && !self.acknowledgement_lost.swap(true, Ordering::SeqCst) {
             self.unavailable.store(true, Ordering::SeqCst);
@@ -2468,7 +2482,7 @@ fn recovery_identity_tool_descriptor(restriction_bounds: ToolPolicyBounds) -> To
 fn recovery_identity_tool_runtime_with_descriptor(
     host_bounds: ToolPolicyBounds,
     descriptor: ToolDescriptor,
-    executor: Arc<EchoTool>,
+    executor: Arc<dyn GuardedToolExecutor>,
 ) -> Arc<GuardedToolRuntime<InMemoryApprovalCapabilityStore>> {
     let verifier = HostApprovalVerifier::new(
         b"0123456789abcdef0123456789abcdef",

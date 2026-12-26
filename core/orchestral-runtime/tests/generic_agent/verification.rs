@@ -17,7 +17,7 @@ impl ModelBackend for VerificationModel {
         _: CancellationToken,
     ) -> Result<ModelStream, ModelError> {
         let call_id = ModelToolCallId::new("check");
-        let events = if request.messages.iter().any(|m| m.role == ModelRole::Tool) {
+        let mut events = if request.messages.iter().any(|m| m.role == ModelRole::Tool) {
             // The same two deltas are correct only in the positive control.
             vec![
                 ModelEvent::TextDelta {
@@ -25,6 +25,20 @@ impl ModelBackend for VerificationModel {
                 },
                 ModelEvent::TextDelta {
                     delta: "passed.".into(),
+                },
+                ModelEvent::Finish {
+                    reason: ModelFinishReason::Stop,
+                },
+            ]
+        } else if request.tools.is_empty() {
+            assert!(request.max_output_tokens.is_some_and(|cap| cap <= 512));
+            assert_eq!(request.messages.len(), 2);
+            vec![
+                ModelEvent::ReasoningSummaryDelta {
+                    delta: "private verdict".into(),
+                },
+                ModelEvent::TextDelta {
+                    delta: "REJECT".into(),
                 },
                 ModelEvent::Finish {
                     reason: ModelFinishReason::Stop,
@@ -39,7 +53,7 @@ impl ModelBackend for VerificationModel {
                 },
                 ModelEvent::ToolCallArgumentsDelta {
                     call_id: call_id.clone(),
-                    delta: json!({"cmd":"check"}).to_string(),
+                    delta: json!({"cmd":"cargo test"}).to_string(),
                 },
                 ModelEvent::ToolCallEnd { call_id },
                 ModelEvent::Finish {
@@ -47,6 +61,15 @@ impl ModelBackend for VerificationModel {
                 },
             ]
         };
+        events.insert(
+            events.len() - 1,
+            ModelEvent::Usage {
+                usage: ModelUsage {
+                    input_tokens: Some(11),
+                    output_tokens: Some(4),
+                },
+            },
+        );
         Ok(
             stream::iter(events.into_iter().enumerate().map(move |(i, payload)| {
                 Ok(ModelStreamEvent {
@@ -65,10 +88,12 @@ impl ModelBackend for VerificationModel {
 async fn explicit_verification_withholds_unverified_stream_and_commits_only_success() {
     let empty = "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
     let passed = "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n";
-    for (exit, stdout, expected_issue) in [
-        (7, "", Some("verification_failed:")),
-        (0, empty, Some("verification_empty:")),
-        (0, passed, None),
+    for (explicit, exit, stdout, expected_issue, calls) in [
+        (true, 7, "", Some("verification_failed:"), 2),
+        (true, 0, empty, Some("verification_empty:"), 2),
+        (true, 0, passed, None, 2),
+        (false, 0, empty, Some("verification_empty:"), 3),
+        (false, 0, passed, None, 2),
     ] {
         // Use the real command contract and effect journal without launching a shell.
         let descriptor = workspace_exec_command_descriptor(ToolRestriction {
@@ -106,8 +131,8 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
         });
         runtime.register(descriptor, tool.clone()).unwrap();
         let mut config = GenericAgentConfig::new("verified-provider", "verified-agent");
-        config.verification = Some(CommandVerification {
-            command: "check".into(),
+        config.verification = explicit.then(|| CommandVerification {
+            command: "cargo test".into(),
             workdir: std::env::current_dir().unwrap().display().to_string(),
             allow_default_workdir: true,
         });
@@ -142,6 +167,7 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                 .unwrap();
             match item {
                 AgentProviderStreamItem::Telemetry(event) => {
+                    assert!(orchestral_core::agent_protocol::wire::ReasoningSummaryDelta::from_telemetry(&event.payload).is_none());
                     assert!(
                         expected_issue.is_none()
                             || !matches!(event.payload, AgentTelemetry::OutputDelta { .. }),
@@ -156,12 +182,18 @@ async fn explicit_verification_withholds_unverified_stream_and_commits_only_succ
                     } => {
                         assert!(reason.starts_with(expected_issue.unwrap()), "{reason}");
                         assert!(outputs.is_empty());
+                        let usage = partial.usage.unwrap();
+                        assert_eq!(usage.input_tokens, Some(calls * 11));
+                        assert_eq!(usage.output_tokens, Some(calls * 4));
                         assert_eq!(partial.response, Some(reply));
                         assert_eq!(partial.unresolved_issues, [reason]);
                         break;
                     }
                     AgentEvent::DeliveryCommitted { delivery } => {
                         assert!(expected_issue.is_none());
+                        let usage = delivery.usage.unwrap();
+                        assert_eq!(usage.input_tokens, Some(calls * 11));
+                        assert_eq!(usage.output_tokens, Some(calls * 4));
                         assert_eq!(delivery.final_response, reply);
                         assert_eq!(outputs, [vec![reply]]);
                         break;
