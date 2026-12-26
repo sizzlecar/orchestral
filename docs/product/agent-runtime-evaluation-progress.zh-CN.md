@@ -2,11 +2,17 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 修复版 6660a30 的打包验证
+
+[Apple Silicon 试用包记录](../../testing/orchestral-coding-eval/reports/2026-12-26-fragment-package.json)对应解包后程序 `4d05afe1`。20 项首次使用检查、7 个随附文件和 17 个嵌入资源通过。对照 1129f67，使用真实 Rust 测试程序、管道和本地固定响应，各 5 次。仅有一段无数字无换行的构建进度时，新包正确提示后续 Rust 运行了 0 项。此前在任一流中已有测试通过时均不误报。前段有数字或换行时仍保守处理。Python 默认验收各 15 项，仍误拦 1 个混合子测试。可选脚本新包 27 项符合预期。中断后恢复保留原程序要求。未将旧包成绩计入。
+
+[可选验证的下一步对照](../../testing/orchestral-coding-eval/reports/2026-12-26-transition-choice.json)沿用 1129f67 公开回退题前六批动作和可见结果。工作区和调用标识已替换，系统指令相同，仅实验组在通过的回执内展示同一命令下由失败变成通过的用例名及保持通过的数量。提议追加 CLI 从 5/5 到 3/5，其余两次提议查看 Git 差异和状态。要求检查边界、要求原样运行命令时，两组均 5/5 提议所需命令。未达到至少减少 3 次的预设标准，放弃该改动。GPT-6 Luna medium，30 次共估算 0.016213 美元。没有执行提议的命令，无法据此说明耗时或完成率改善。
+
 ## 12 月 26 日 · 集成版两题复测和跨平台回归
 
-**[6660a30](https://github.com/sizzlecar/orchestral/commit/6660a30) 已推送，等待[远端 CI](https://github.com/sizzlecar/orchestral/actions/runs/51888656679)。** 前一个集成包 1129f67 的 Linux、Windows 测试在同一条断言失败。早一次读取只有一段构建进度，退出时 stdout 报告零测试，模型却没看到提醒。现在仅当之前 stderr 没有数字、换行或丢失，退出时 stderr 为空且 stdout 完整，才允许根据本次 Rust 空报告提醒。保留原有断言、两个流的续读标志及此前已通过测试时的保护。此改动只涉及提示，不改变必测命令的验收。模型输出协议升至 v16。
+**[6660a30](https://github.com/sizzlecar/orchestral/commit/6660a30) 已推送，[远端 CI](https://github.com/sizzlecar/orchestral/actions/runs/51888656679) 6/6 通过。** 前一个集成包 1129f67 的 Linux、Windows 测试在同一条断言失败。早一次读取只有一段构建进度，退出时 stdout 报告零测试，模型却没看到提醒。现在仅当之前 stderr 没有数字、换行或丢失，退出时 stderr 为空且 stdout 完整，才允许根据本次 Rust 空报告提醒。保留原有断言、两个流的续读标志及此前已通过测试时的保护。此改动只涉及提示，不改变必测命令的验收。模型输出协议升至 v16。
 
-本机运行 3 项 CLI 测试和 40 项运行时测试，全部通过，另有 3 项历史回放跳过。格式和运行时 Clippy 通过。[使用本机构建的调试版再测](../../testing/orchestral-coding-eval/reports/2026-12-26-fragment-notices.json)，与 1129f67 各跑 15 项真实 Python 检查，两版都仅误拦混合子测试。升级恢复四组各执行一次写入，两个中断任务需要旧程序完成。没有替换试用包或发布。
+本机运行 3 项 CLI 测试和 40 项运行时测试，全部通过，另有 3 项历史回放跳过。格式和运行时 Clippy 通过。[使用本机构建的调试版再测](../../testing/orchestral-coding-eval/reports/2026-12-26-fragment-notices.json)，与 1129f67 各跑 15 项真实 Python 检查，两版都仅误拦混合子测试。升级恢复四组各执行一次写入，两个中断任务需要旧程序完成。保留此前版本，另行打包试用，未发标签或替换安装。
 
 **[两个公开 A 题](../../testing/orchestral-coding-eval/reports/2026-12-26-integrated-pair.json)**　使用解包的 1129f67，每题一次。配置沿用 6712fd3 的登记，计划中继承的 revision 指原始对照，实际被测程序由 package 和 configs.orch.client.sha256 绑定。GPT-6 Luna medium，每轮 165 秒、12 笔、每笔输出最多 2,048 token。20 笔共估算 0.01131136 美元，上限 0.09 美元。两题均保留用户改动，变更范围符合限制，首轮只读约束和会话连续性通过检查。未重跑对手，没有新增正式覆盖。
 
