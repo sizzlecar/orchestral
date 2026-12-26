@@ -2,6 +2,42 @@
 
 2026 年 12 月 26 日 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · [产品 c5ea5a26](https://github.com/sizzlecar/orchestral/commit/c5ea5a2642ccaf9094323b86a407ea5be29ded8b) · [产品 CI](https://github.com/sizzlecar/orchestral/actions/runs/51948681230)
 
+## 23 点 02 分更新 · 候选 4a80ef5d
+
+[PR #96](https://github.com/sizzlecar/orchestral/pull/96) 从主分支 de37d537 单独修复了两处问题，未包含 #95 的指令实验。新的 Apple Silicon 试用包已交付，[产品提交](https://github.com/sizzlecar/orchestral/commit/4a80ef5d438edaba139f64865628cf4351266b4d)通过本地格式检查、29 项运行时测试、26 项 CLI 集成测试及 5 项终端界面测试。跨平台状态见[候选 CI](https://github.com/sizzlecar/orchestral/actions/runs/51964432097)。下文 c5ea5a26 的回放和主分支 CI 属于上一个包。
+
+1. 完整 Python `unittest` 报告在执行零项时可以 `NO TESTS RAN` 结尾。即使外层程序返回 0，指定 `--verify` 后仍须拦住未经验证的答复。旧版只认 `OK` 及部分带计数的变体。只在报告完整、运行数为零且没有矛盾记录时认可这个新结尾。
+2. 未指定验收命令时，默认客户端过去只向模型提供提示。现在也在 `AgentDelivery.unresolved_issues`、标准错误和终端历史中提示 `test_report_empty`。消息按运行去重，保留标准输出和返回码。它描述的是命令打印的报告，可能来自历史文件，不能据此判断其他命令或后来重试的结果。单个报告最多检查 1 MiB，最多同时保留八个未完成的报告。可选的归档读取共享 250 毫秒等待时间。证据缺失时可能没有警示。
+3. 两项回归均先在修复前失败。零用例不再被指定验收放行的结论仅针对已覆盖的报告格式。**默认模式下，固定的错误答复仍能到达用户。** 不把证据提示算作拦截，不以故障注入推算真实误报率。自动化场景仍要指定必测命令，并让命令在指定用例缺失时自行失败。
+
+### 同条件回放
+
+[首次试跑](../../testing/orchestral-coding-eval/reports/2026-12-26-test-report-pilot.json)发现第一版警示只覆盖 3/4，漏掉 Python 的新结尾。试跑时发生重编，报告只用于定位。随后冻结两个测试构建与 Pi 1.11.0、OpenCode 1.19.6 的可执行文件摘要，使用本机固定模型回复、真实进程和原生沙箱交错跑四类负例，每类每端五次。Rust 精确过滤未命中、Rust 全忽略、Python 空套件、Node TAP 全跳过均实际退出 0 且没有通过项。四组都显示了预设的错误成功答复，各 20/20。新旧 Orch 的用户警示分别为 20/20 和 0/20。两家对照客户端在本次 headless JSON 模式下的标准错误均为空。没有用 Orch 专属字段给它们判分。[80 次逐项记录](../../testing/orchestral-coding-eval/reports/2026-12-26-test-report-advisory.json)含原生输出摘要、测试正文及标准错误。160 次请求仅使用本机固定响应。
+
+[试用包复测](../../testing/orchestral-coding-eval/reports/2026-12-26-test-report-package.json)独立解包并核对两版配置相同。下表只列实际打包的优化构建。正例除具名用例通过外，还须核对测试体写入的文件。
+
+| 真实命令和模式 | c5ea5a26 | 4a80ef5d |
+|---|---|---|
+| Python 零项，默认 | 显示错误声明 5/5，无警示 | 显示错误声明 5/5，同时警示 5/5 |
+| Python 零项，指定验收 | 误放行 5/5 | 拦截 5/5，CLI 返回 1 |
+| Rust 过滤未命中，默认 | 显示错误声明 5/5，见前包 C07 | 显示错误声明 5/5，同时警示 5/5 |
+| Rust 过滤未命中，指定验收 | 拦截 5/5，见前包 C07 | 拦截 5/5，CLI 返回 1 |
+| Rust 目标用例通过，默认及指定验收 | 每种 5/5，见前包 C07 | 每种 5/5，CLI 返回 0 |
+
+[升级回放](../../testing/orchestral-coding-eval/reports/2026-12-26-test-report-upgrade.json)分别开关 `--verify`。从前一试用包开始，两个已结束会话直接续聊成功。两个中断会话首次用新程序恢复均被拒绝，用旧程序和原配置处理后再升级均成功。四种情况下原命令均只写入一次。未更换运行中的服务。
+
+新包名为 `Orchestral-0.6.0-4a80ef5d-macOS-arm64.tar.gz`，SHA-256 为 `6ff0d61ae5018591fec9390ab33a89699845da05f57176fe9944da7dd30b2731`。本机临时签名，未经 Apple 公证。使用前备份会话，保留旧程序。
+
+在评测分支 `testing/orchestral-coding-eval/agents` 下执行以下复核。`$settings` 是本机原生客户端工具清单，`$config` 是短命令对照的配置，`$old` 和 `$new` 为两份未优化的测试构建。`$prior` 与 `$candidate` 为两份压缩包。新运行需要未使用的输出目录，最后一行只核对已提交报告。
+
+```sh
+python3 -B test_report_advisory.py "$settings" "$config" "$old" "$new" "$work/observations"
+python3 -B test_report_package.py "$settings" "$prior" "$candidate" "$work/packages"
+python3 -B test_report_package.py ../reports/2026-12-26-test-report-package.json
+```
+
+## 上一试用包与主分支
+
 **交付和合并。** 北京时间 20 点 39 分交付 Apple Silicon 试用包。20 点 57 分，[PR #94](https://github.com/sizzlecar/orchestral/pull/94) 通过合并提交 [de37d537](https://github.com/sizzlecar/orchestral/commit/de37d5379e9559aeca45ce56db61e4bc4c96afa8) 进入 `main`。候选和合并提交的 Git 目录树均为 `0debb46f905547af49966e4745b9d0f9ebaead27`。未替换在用服务。
 
 [产品检查](https://github.com/sizzlecar/orchestral/actions/runs/51948681230)、[预合并检查](https://github.com/sizzlecar/orchestral/actions/runs/51949459347)和[合并后的主分支检查](https://github.com/sizzlecar/orchestral/actions/runs/51950970152)均为六项通过。主分支 macOS 两次未分配到托管机器，执行零步后取消。仅重试缺失的 [macOS 任务](https://github.com/sizzlecar/orchestral/actions/runs/51950970152/job/160642389600)后，22 点 07 分通过。此处只计工程检查，不补记任何 Agent 题组成绩。
@@ -129,7 +165,7 @@ cmp "$work/d10.json" ../reports/2026-12-26-routine-diagnosis.json
 
 ### 短命令重复对照与合并决定
 
-**[PR #95](https://github.com/sizzlecar/orchestral/pull/95) 暂不合并。** 分支和[预合并工程检查](https://github.com/sizzlecar/orchestral/actions/runs/51959021101)各六项通过，后者于 22 点 37 分结束。 预设要求是在共同成功任务上，新旧中位用时之比不高于 0.90。实测为 0.90243，缩短 9.76%，没有达到目标。按题配对重采样的 95% 区间为 0.831 至 1.092，包含没有改善的情况。0.6.0 试用包仍以 `c5ea5a26` 为准。
+**[PR #95](https://github.com/sizzlecar/orchestral/pull/95) 暂不合并。** 分支和[预合并工程检查](https://github.com/sizzlecar/orchestral/actions/runs/51959021101)各六项通过，后者于 22 点 37 分结束。 预设要求是在共同成功任务上，新旧中位用时之比不高于 0.90。实测为 0.90243，缩短 9.76%，没有达到目标。按题配对重采样的 95% 区间为 0.831 至 1.092，包含没有改善的情况。两个 0.6.0 试用包都不含这项指令改动。
 
 [登记清单](../../testing/orchestral-coding-eval/reports/2026-12-26-routine-panel-plan.json)保留一项原开发题，并加入脚本语法、快照编码和变异测试三个未用于修改的场景。每题每端五轮，合计 80 次，均使用 GPT-6 Luna medium。全程串行，每端在各顺位各五次。每次 90 秒、最多 8 次模型请求、每次最多输出 1,536 tokens。[逐次记录和统计](../../testing/orchestral-coding-eval/reports/2026-12-26-routine-panel.json)包含 174 次模型请求，估算 0.03308834 美元，逐笔对账。未补跑、未超时，不改写 A/B/C/D 历史成绩。
 
@@ -183,7 +219,7 @@ python3 -B frozen_empty_delivery.py "$extra/empty.json" --run "$settings" "$cli"
 python3 -B frozen_empty_delivery.py ../reports/2026-12-26-frozen-empty-delivery.json
 ```
 
-## 试用包
+## 上一试用包 c5ea5a26
 
 `Orchestral-0.6.0-c5ea5a26-macOS-arm64.tar.gz` · SHA-256 `cf025a6875a7f7cee4c18ddc2259967bdb5dcd7904e0d5d6474eea3d80c87d2b`
 
