@@ -28,13 +28,17 @@ pub(super) struct CommandEvidence {
     pending: BTreeMap<u64, (String, VerificationCapture)>,
     seen: BTreeSet<ToolCallId>,
     artifact_wait: Duration,
-    empty: bool,
+    empty: BTreeSet<ModelToolCallId>,
     metadata_only: bool,
 }
 
 impl CommandEvidence {
     pub(super) fn issue(&self) -> Option<&'static str> {
-        self.empty.then_some(EMPTY_TEST_REPORT_NOTICE)
+        (!self.empty.is_empty()).then_some(EMPTY_TEST_REPORT_NOTICE)
+    }
+
+    pub(super) fn empty_reports(&self) -> &BTreeSet<ModelToolCallId> {
+        &self.empty
     }
 
     pub(super) fn unsettled(&self) -> bool {
@@ -122,7 +126,7 @@ impl CommandEvidence {
                 .pending
                 .remove(&id)
                 .filter(|_| args.get("chars").is_none_or(|s| s == "")),
-            None if !self.empty && !self.metadata_only => args["cmd"]
+            None if !self.metadata_only => args["cmd"]
                 .as_str()
                 .map(|cmd| (cmd.to_owned(), VerificationCapture::default())),
             None => None,
@@ -178,8 +182,10 @@ impl CommandEvidence {
                     self.outstanding.remove(&id);
                 }
                 if code == 0 && report.is_some_and(|(cmd, capture)| capture.empty_tests_for(&cmd)) {
-                    self.empty = true;
-                    self.pending.clear();
+                    // Keep the alert attached to the terminal observation. A sibling
+                    // can still have an independent report in flight.
+                    self.empty
+                        .insert(ModelToolCallId::new(invocation.call_id.as_str()));
                 }
             }
             _ => {}
@@ -368,7 +374,7 @@ mod tests {
             .observe(&rt, &empty, &result(&format!("{START}{END}"), None, false))
             .await;
         assert_eq!(evidence.issue(), Some(EMPTY_TEST_REPORT_NOTICE));
-        assert!(evidence.pending.is_empty());
+        assert_eq!(evidence.pending.len(), MAX_PENDING);
         for id in 1..last {
             let poll = call(
                 &format!("poll-{id}"),
@@ -433,7 +439,12 @@ mod tests {
         let last = call("end", WRITE_STDIN_ID, json!({"session_id":1,"chars":""}));
         reports.observe(&rt, &last, &result(END, None, false)).await;
         assert_eq!(reports.issue(), Some(EMPTY_TEST_REPORT_NOTICE));
-        assert!(reports.pending.is_empty());
+        assert_eq!(reports.pending.len(), 1);
+        assert!(reports.pending.contains_key(&2));
+        assert_eq!(
+            reports.empty_reports(),
+            &BTreeSet::from([ModelToolCallId::new("end")])
+        );
     }
 
     #[tokio::test]

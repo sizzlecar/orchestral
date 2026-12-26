@@ -338,7 +338,7 @@ mod context_planning_tests {
                 accounting: ModelTokenAccounting::Estimated,
             })
         );
-        let trace = model_context_trace(&projection, provider.inner.config.history_limit);
+        let trace = model_context_trace(&projection, provider.inner.config.history_limit, None);
         assert_eq!(trace.context_estimate, projection.context_estimate);
         assert_eq!(trace.used_input_tokens, 900);
 
@@ -1124,6 +1124,132 @@ mod context_planning_tests {
     }
 
     #[tokio::test]
+    async fn empty_test_notice_is_part_of_the_measured_request_and_replays_without_tool_io() {
+        let journal = Arc::new(InMemoryAgentSessionJournalStore::default());
+        let backend = Arc::new(PlanningModel {
+            starts: AtomicU64::new(0),
+            requests: Mutex::new(Vec::new()),
+            max_context_tokens: 16_384,
+        });
+        let mut config = GenericAgentConfig::new("test/provider", "test/agent");
+        config.max_context_tokens = 16_384;
+        config.reserved_output_tokens = 4_096;
+        let meter = Arc::new(JsonSizeTokenMeter::default());
+        let provider = InternalGenericAgentProvider::new_with_session_journal(
+            backend,
+            config,
+            journal.clone(),
+            meter.clone(),
+        )
+        .unwrap();
+        let request = request(&provider, RunLimits::default());
+        initial_projection(&provider, &request).await.unwrap();
+        append_observation(
+            &journal,
+            &request,
+            serde_json::json!({"content":"a".repeat(2000)}),
+        )
+        .await;
+        let original = append_named_observation(
+            &journal,
+            &request,
+            "terminal",
+            "write_stdin",
+            serde_json::json!({"session_id": 4, "chars": ""}),
+            serde_json::json!({"exit_code": 0, "stdout": "sts", "stderr": "", "stdout_continued": true}),
+        ).await;
+        let session = &request.run.spec.session_id;
+        let before = journal.load_session(session).await.unwrap();
+        let reports = BTreeSet::from([ModelToolCallId::new("terminal-call")]);
+        let project = |cursor, budget| {
+            project_model_context(&provider.inner, &request, &[], None, None, cursor, budget)
+        };
+        let budget = ModelContextBudget {
+            empty_test_reports: Some(&reports),
+            ..Default::default()
+        };
+        let projection = project(None, budget).await.unwrap();
+        let annotated = projection.messages.last().unwrap();
+        assert!(
+            matches!(&annotated.content[..], [ModelContent::ToolResult {result,..}] if result["test_notice"].is_string() && result["stdout"]=="sts")
+        );
+        let trace = model_context_trace(
+            &projection,
+            provider.inner.config.history_limit,
+            Some(&reports),
+        );
+        trace.validate().unwrap();
+        let trace: GenericModelContextTrace =
+            serde_json::from_value(serde_json::to_value(trace).unwrap()).unwrap();
+        let replay = project(
+            Some(trace.through_session_seq),
+            ModelContextBudget {
+                empty_test_reports: Some(&trace.empty_test_reports),
+                ..Default::default()
+            },
+        )
+        .await
+        .unwrap();
+        assert_eq!(projection.messages, replay.messages);
+        let plain = project(None, ModelContextBudget::default()).await.unwrap();
+        assert_eq!(plain.messages.last(), Some(&original));
+        assert!(projection.used_input_tokens > plain.used_input_tokens);
+        assert_eq!(
+            meter
+                .count_request_input(&projection.messages, &[])
+                .unwrap(),
+            projection.used_input_tokens
+        );
+        assert!(matches!(
+            project(
+                None,
+                ModelContextBudget {
+                    remaining_input_tokens: Some(plain.used_input_tokens),
+                    ..budget
+                }
+            )
+            .await,
+            Err(SessionContextError::ContextOverflow { .. })
+        ));
+        let legacy = serde_json::to_value(model_context_trace(&plain, 128, None)).unwrap();
+        assert!(legacy.get("empty_test_reports").is_none());
+        assert!(serde_json::from_value::<GenericModelContextTrace>(legacy)
+            .unwrap()
+            .empty_test_reports
+            .is_empty());
+        assert_eq!(before, journal.load_session(session).await.unwrap());
+
+        // Only the additional notice crosses the boundary. It must also
+        // be counted when deciding whether there is anything to compact.
+        let provider = provider
+            .with_session_compaction(
+                Arc::new(crate::DeterministicExtractiveSessionSummarizer::new(512).unwrap()),
+                SessionCompactionPolicy {
+                    minimum_source_records: 1,
+                    keep_recent_records: 1,
+                },
+            )
+            .unwrap();
+        let compacted = project_model_context(
+            &provider.inner,
+            &request,
+            &[],
+            None,
+            None,
+            None,
+            ModelContextBudget {
+                remaining_input_tokens: Some(plain.used_input_tokens),
+                ..budget
+            },
+        )
+        .await
+        .unwrap();
+        assert!(compacted.used_input_tokens <= plain.used_input_tokens);
+        assert_eq!(compacted.messages.last(), Some(annotated));
+        assert!(journal.load_session(session).await.unwrap().len() > before.len());
+    }
+
+    #[tokio::test]
     async fn context_planning_cursor_replay_preserves_request_without_new_compaction() {
         let (provider, journal, _) = fixture();
         let policy = SessionCompactionPolicy {
@@ -1185,8 +1311,8 @@ mod context_planning_tests {
             model_request_digest(&replay_request).unwrap()
         );
         assert_eq!(
-            model_context_trace(&projection, provider.inner.config.history_limit),
-            model_context_trace(&replay, provider.inner.config.history_limit),
+            model_context_trace(&projection, provider.inner.config.history_limit, None),
+            model_context_trace(&replay, provider.inner.config.history_limit, None),
         );
         assert_eq!(
             before,

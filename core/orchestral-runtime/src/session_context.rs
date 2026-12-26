@@ -29,7 +29,7 @@ use orchestral_core::agent_session::{
 };
 use orchestral_core::model_protocol::{
     ModelContent, ModelContextEstimate, ModelError, ModelMessage, ModelRole, ModelTokenAccounting,
-    ModelTokenMeter, ModelTokenMeterDescriptor, ModelToolDefinition,
+    ModelTokenMeter, ModelTokenMeterDescriptor, ModelToolCallId, ModelToolDefinition,
 };
 use orchestral_core::skill_protocol::SkillId;
 use serde::{Deserialize, Serialize};
@@ -166,6 +166,7 @@ pub struct AgentSessionContextEngine {
     token_meter: Arc<dyn ModelTokenMeter>,
     project_references: Option<ModelMessage>,
     trailing_system: Option<ModelMessage>,
+    empty_test_reports: BTreeSet<ModelToolCallId>,
 }
 
 impl AgentSessionContextEngine {
@@ -178,6 +179,7 @@ impl AgentSessionContextEngine {
             token_meter,
             project_references: None,
             trailing_system: None,
+            empty_test_reports: BTreeSet::new(),
         }
     }
 
@@ -200,6 +202,39 @@ impl AgentSessionContextEngine {
     pub(crate) fn with_trailing_system(mut self, text: Option<String>) -> Self {
         self.trailing_system = text.map(|text| ModelMessage::text(ModelRole::System, text));
         self
+    }
+
+    pub(crate) fn with_empty_test_reports(
+        mut self,
+        reports: Option<&BTreeSet<ModelToolCallId>>,
+    ) -> Self {
+        self.empty_test_reports = reports.cloned().unwrap_or_default();
+        self
+    }
+
+    fn request_groups(
+        &self,
+        records: &[AgentSessionRecord],
+        request: &SessionContextRequest,
+    ) -> Result<BTreeMap<u64, MessageGroup>, SessionContextError> {
+        let mut groups = replay_groups(
+            records,
+            &request.current_run_id,
+            &request.allowed_skill_digests,
+        )?;
+        // Apply only to this Run's visible exchanges and before measuring any
+        // candidate. Never edit durable effects, Session records, or summaries.
+        if !self.empty_test_reports.is_empty() {
+            for group in groups
+                .values_mut()
+                .filter(|g| g.pinned && g.active_compactable)
+            {
+                if let [assistant, tool] = group.messages.as_mut_slice() {
+                    test_output::attach_notices(assistant, tool, &self.empty_test_reports);
+                }
+            }
+        }
+        Ok(groups)
     }
 
     fn assemble(
@@ -259,11 +294,7 @@ impl AgentSessionContextEngine {
             Some(through) => &records[..through as usize],
             None => records.as_slice(),
         };
-        let mut groups = replay_groups(
-            records,
-            &request.current_run_id,
-            &request.allowed_skill_digests,
-        )?;
+        let mut groups = self.request_groups(records, &request)?;
         repeated_reads::compact(&mut groups);
         let input_budget = request
             .max_context_tokens

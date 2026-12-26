@@ -73,11 +73,7 @@ impl AgentSessionCompactor {
             .journal
             .load_checked_session(&request.session_id)
             .await?;
-        let groups = replay_groups(
-            &records,
-            &request.current_run_id,
-            &request.allowed_skill_digests,
-        )?;
+        let groups = engine.request_groups(&records, &request)?;
         let measure = |groups: &BTreeMap<u64, MessageGroup>| {
             let selected = groups
                 .values()

@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Report empty suites to the model even when the report spans multiple
+  command results or is stored as an artifact. The optional checkpoint field
+  `GenericModelContextTrace.empty_test_reports` preserves the request during
+  recovery. Existing records default to an empty set. Rust callers creating a
+  trace directly can initialize the field with `Default::default()`.
+
 - Recognize Python unittest's `NO TESTS RAN` result for a complete report
   with zero tests. Resume interrupted runs on their original binary before
   upgrading because command previews and verification have changed.
