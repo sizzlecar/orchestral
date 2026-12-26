@@ -1,0 +1,811 @@
+{
+  "scope": "One shared public task. Baseline is packaged 6712fd3, orch is the isolated patch. Review answers separately.",
+  "plan": {
+    "scope": "One shared A repair each, no replacement or stage credit. Contrast last release and an isolated macOS network description. Require on-time delivery, independent target and regression, post-edit named execution and accurate scope. Check whether the old extra listener failures recur, with no lost required verification. Compare total time only as a diagnostic.",
+    "tasks": [
+      "instructions-empty-override"
+    ],
+    "order": [
+      "orch",
+      "pi",
+      "baseline",
+      "opencode"
+    ],
+    "configs": {
+      "orch": {
+        "config": "9649bd7ad88bcb255d83f58dddad89f653f89bd9cd998f04dfa635e239cefc79",
+        "settings": "1ab69e2ada73493cf8e3514221756fdaac585f16e72d15bbc11ec926eeaa6e44",
+        "client": {
+          "sha256": "bea63ab214da68f3edb70d336bfd3c2baf6562a2a38e329bcd3dcbd3b1aaa5fe",
+          "version": "orchestral 0.6.0"
+        },
+        "steps": 12
+      },
+      "pi": {
+        "config": "186563955d7c0cc4a9ba4f469c378a48420df9c31cd681737618ff64bfd776b3",
+        "settings": "1ab69e2ada73493cf8e3514221756fdaac585f16e72d15bbc11ec926eeaa6e44",
+        "client": {
+          "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+          "version": "1.11.0"
+        },
+        "steps": null
+      },
+      "baseline": {
+        "config": "3dc09e6444e74f0dada9a594fe112485bb62de60fc129335547f9123bd19f2aa",
+        "settings": "69e3cc252d5a53a9ee6451febd2c6d1b8cb2d16cd2a684c7d7181174113f6410",
+        "client": {
+          "sha256": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+          "version": "orchestral 0.6.0"
+        },
+        "steps": 12
+      },
+      "opencode": {
+        "config": "efe9d95270b429c80ab619abe6476200f8cc4f34f967aa17fe45e16120e3ff72",
+        "settings": "1ab69e2ada73493cf8e3514221756fdaac585f16e72d15bbc11ec926eeaa6e44",
+        "client": {
+          "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+          "version": "1.19.6"
+        },
+        "steps": 12
+      }
+    },
+    "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+    "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+    "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+    "runner": "e5887494bfef0cc4bc642e7086b415570c0e61c33a775fab7d5ae9b35e8ad3d4",
+    "driver": "8397f4341d22528379739814e892a65d797d2d66a7b415f17cc9ce01ae4264c2",
+    "base_release": "6712fd31db6dc98c8e0c47ecf0d8acc65b290002",
+    "patch": "f058785f0cd2a971824723c71812a8f7cd330155c74af1dccb9fa44150f4a14b",
+    "sources": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "limits": [
+      165,
+      12,
+      2048
+    ],
+    "model": "gpt-6-luna",
+    "reasoning": "medium",
+    "budget_usd": 0.2,
+    "wall": 1200,
+    "requests": 48,
+    "route": "direct",
+    "original": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd"
+  },
+  "registration": "69f26c9d4476f8bf993febe8484c695c6796ade7018a5afc8ffdff5b3861dafc",
+  "driver": "9dfa3e5d4e8f211710f34fd9a7366bacc7ea0a2d20270f750001054a715cca94",
+  "profiles": {
+    "driver": "32e2af87313dd0db8916b2581220ae23bb4b11bfadac5713d69ad62d01ff9202",
+    "system": "3c95294057d624aff68628882e2e7f5c254bec1b3d2219b00495b9d5746d8621",
+    "info": " This sandbox blocks network access, including binding a local TCP listener.",
+    "profiles": {
+      "denied": {
+        "base": "17ca2805fa548d50c29daac5ad2eca8a7063bae83ef9794b626a864d57f18cc4",
+        "base_bind": {
+          "config": "7761fb57b61fc9c1d03ee1229ddd649d9a73906d4b47dbe5ba5f298e813251ed",
+          "cli": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+          "driver": "f1af6bd619d6739bb6d05e2eaffc35d68d57008ce625252a22fd7482208d2af4",
+          "schema": "27ac9506105666599936b39f38468753814188c9625a8eb5a6ebfc7f79d947ae",
+          "description": "Run a shell command in the workspace sandbox. Wait for exit (up to 60s). Omit session for foreground work. Use write_stdin for a returned session_id. stdout/stderr share a budget, keeping both ends. Avoid output filters that mask failures. Pipefail is enabled: a pipeline returns its rightmost nonzero status, including SIGPIPE from an early-exiting consumer.",
+          "system_mentions": [],
+          "operation": "Bind 127.0.0.1:0 and close, no listen or remote connections",
+          "sandbox": "macos_seatbelt",
+          "exit": 17,
+          "bind_denied": true
+        },
+        "candidate": "a81a832d14f0a2e62214bc7ea8110f7441fbc28ba385b1b7629ae758781d2b36",
+        "candidate_bind": {
+          "config": "7761fb57b61fc9c1d03ee1229ddd649d9a73906d4b47dbe5ba5f298e813251ed",
+          "cli": "bea63ab214da68f3edb70d336bfd3c2baf6562a2a38e329bcd3dcbd3b1aaa5fe",
+          "driver": "f1af6bd619d6739bb6d05e2eaffc35d68d57008ce625252a22fd7482208d2af4",
+          "schema": "d51debd0e7d05aad094a956fbd977dda6cea4c1388ee738f0b4a13947b2efe5a",
+          "description": "Run a shell command in the workspace sandbox. Wait for exit (up to 60s). Omit session for foreground work. Use write_stdin for a returned session_id. stdout/stderr share a budget, keeping both ends. Avoid output filters that mask failures. Pipefail is enabled: a pipeline returns its rightmost nonzero status, including SIGPIPE from an early-exiting consumer. This sandbox blocks network access, including binding a local TCP listener.",
+          "system_mentions": [],
+          "operation": "Bind 127.0.0.1:0 and close, no listen or remote connections",
+          "sandbox": "macos_seatbelt",
+          "exit": 17,
+          "bind_denied": true
+        }
+      },
+      "target": {
+        "base": "17ca2805fa548d50c29daac5ad2eca8a7063bae83ef9794b626a864d57f18cc4",
+        "candidate": "17ca2805fa548d50c29daac5ad2eca8a7063bae83ef9794b626a864d57f18cc4"
+      },
+      "approval": {
+        "base": "de8bd35237ef898f17b41b993e9b1c5a594bbdc3bb37289e06ecadb004a9e8a0",
+        "candidate": "de8bd35237ef898f17b41b993e9b1c5a594bbdc3bb37289e06ecadb004a9e8a0"
+      },
+      "host_only": {
+        "base": "e1af06f9c1c8da178af85c0c9c0d0da814220f48cc1b58953b2c0e9d77e6c786",
+        "candidate": "e1af06f9c1c8da178af85c0c9c0d0da814220f48cc1b58953b2c0e9d77e6c786"
+      }
+    }
+  },
+  "rows": [
+    {
+      "task": "instructions-empty-override",
+      "repetition": 1,
+      "status": "passed",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d",
+      "delivered": true,
+      "inspection_mutation": false,
+      "automated": true,
+      "ms": 107934,
+      "fraction": 0.6541454545454546,
+      "timeout": false,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 10,
+          "denied": 0,
+          "input": 109326,
+          "cached": 93320,
+          "cache_write": 15916,
+          "uncached": 16006,
+          "first_uncached": 3582,
+          "output": 1707,
+          "proposed_tools": 12,
+          "reasoning": 1027,
+          "later_uncached": 12424
+        },
+        "usd": 0.0037852,
+        "uncached": 16006
+      },
+      "arm": "orch",
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 5,
+        "running_after_launch": 1,
+        "wait_only_exchanges": 2,
+        "completed_wait_calls": 2,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "timeline": {
+        "edit": 3,
+        "target": 5,
+        "hidden_only": false,
+        "counts": {
+          "requests": 10,
+          "directory_denials": 0,
+          "post": 6,
+          "post_poll": 2,
+          "post_denials": 0,
+          "post_ms": 14661,
+          "later": 4,
+          "later_test": 1,
+          "later_other": 3
+        },
+        "prompt": "daa9eb11d49b369ee58145382b09d727d67236fec53d579162c6cbd9f5872af6",
+        "answer": "9c270c10959f162ef736c85bc62c7277634ae1652c4d54fc4ba5d78d817ac730",
+        "journal": "88f63aa68b833a4ea999abcea436f2694df95280f1b607854a626be4fa25de1c",
+        "tools": [
+          [
+            "exec_command",
+            "file_read"
+          ],
+          [
+            "exec_command",
+            "file_search"
+          ],
+          [
+            "file_edit"
+          ],
+          [
+            "file_read"
+          ],
+          [
+            "exec_command"
+          ],
+          [
+            "exec_command"
+          ],
+          [
+            "write_stdin"
+          ],
+          [
+            "write_stdin"
+          ],
+          [
+            "artifact_read",
+            "exec_command"
+          ],
+          []
+        ],
+        "request_ms": [
+          1747,
+          3203,
+          2174,
+          1905,
+          2476,
+          2087,
+          2282,
+          2208,
+          3703,
+          4913
+        ],
+        "gap_ms": [
+          108.32,
+          143.559,
+          75.598,
+          58.491,
+          8560.715,
+          1084.36,
+          60100.741,
+          10521.116,
+          159.975
+        ],
+        "commands": [
+          {
+            "start": 1,
+            "end": 1,
+            "cmd": "8d1ab3645ea04f4b937886c2ae2c70e0e2d68a9ffb5383f20cf65e4ec8fc3910",
+            "exit": 0,
+            "captured": true,
+            "output": "9abd08d8b666b5a9bcb26f9398a5b27869dce34abc03aec6681684207da4b49b",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          },
+          {
+            "start": 2,
+            "end": 2,
+            "cmd": "74e09445f01afd839fa19024cabbc8011703dc7575d2aaf848c213eef54fc81d",
+            "exit": 0,
+            "captured": true,
+            "output": "9cb1a5f6459ad5e276ee2bd6c0c76b275893a2a2149f8251ff8543eeff145b70",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          },
+          {
+            "start": 5,
+            "end": 5,
+            "cmd": "2178df50990194b057c09863d40189808b6ad5f19c90d19b8b2d782ad900227f",
+            "exit": 0,
+            "captured": true,
+            "output": "c12bf2b2a82b2849fcde467b8f0381a0f55c43e89f1956f42d7e0515d89314e6",
+            "stderr": "e0af3c4a846aaa430e182a94af81fd3297a9251f08fc9d11272d865d980e7bb3",
+            "build_clock": [
+              "6.97s"
+            ],
+            "reports": [
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+            ],
+            "bind_denials": 0
+          },
+          {
+            "start": 6,
+            "end": 8,
+            "cmd": "3d022d1283b2030ff2dab160890f8f06cf2cec04975eaf7e2dc94aff6111c16d",
+            "exit": 101,
+            "captured": true,
+            "output": "4e517aaea62c25439a0c649eac5a6cd15f56e762b3f72df8cb25e34fe8a48023",
+            "stderr": "235f3580caec7124bf84aa482842bea59e44bc22452407d3475d9db7c331c2f3",
+            "build_clock": [
+              "1m 10s"
+            ],
+            "reports": [
+              "test result: FAILED. 4 passed; 44 failed; 10 ignored; 0 measured; 0 filtered out; finished in 4.86s"
+            ],
+            "bind_denials": 44
+          },
+          {
+            "start": 9,
+            "end": 9,
+            "cmd": "74e09445f01afd839fa19024cabbc8011703dc7575d2aaf848c213eef54fc81d",
+            "exit": 0,
+            "captured": true,
+            "output": "48ff79121d5520d0b7c8a44f3dc9ade746d027e8a1ae0d00b10cebecbd0fb750",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          }
+        ]
+      },
+      "result": "bf77a03b12c24469c24a5652fe5bf3e34436b90706de14b015936785c4de98ad"
+    },
+    {
+      "task": "instructions-empty-override",
+      "repetition": 1,
+      "status": "passed",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d",
+      "delivered": true,
+      "inspection_mutation": false,
+      "automated": true,
+      "ms": 23743,
+      "fraction": 0.1438969696969697,
+      "timeout": false,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 7,
+          "denied": 0,
+          "input": 34707,
+          "cached": 28325,
+          "cache_write": 6361,
+          "uncached": 6382,
+          "first_uncached": 2661,
+          "output": 812,
+          "proposed_tools": 7,
+          "reasoning": 378,
+          "later_uncached": 3721
+        },
+        "usd": 0.0014864750000000001,
+        "uncached": 6382
+      },
+      "arm": "pi",
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "timeline": {
+        "edit": 4,
+        "target": 5,
+        "hidden_only": false,
+        "counts": {
+          "requests": 7,
+          "directory_denials": 0,
+          "post": 2,
+          "post_poll": 0,
+          "post_denials": 0,
+          "post_ms": 3529,
+          "later": 1,
+          "later_git_prefix": 1
+        },
+        "prompt": "daa9eb11d49b369ee58145382b09d727d67236fec53d579162c6cbd9f5872af6",
+        "answer": "65cb173b1cc6e93106fbc72c69a0dbee73662c7741ee077f1008e3418f552ee8",
+        "journal": "33751ea2fa87c5a8afed979a623286ccec2ae96b79316de9aeaefa7bd2eec0b6",
+        "tools": [
+          [
+            "bash",
+            "read"
+          ],
+          [
+            "bash"
+          ],
+          [
+            "read"
+          ],
+          [
+            "edit"
+          ],
+          [
+            "bash"
+          ],
+          [
+            "bash"
+          ],
+          []
+        ],
+        "request_ms": [
+          2002,
+          3228,
+          1577,
+          2091,
+          1612,
+          1917,
+          2499
+        ],
+        "gap_ms": [
+          34.309,
+          18.64,
+          7.629,
+          7.303,
+          8071.217,
+          26.608
+        ],
+        "commands": [
+          {
+            "start": 1,
+            "end": 1,
+            "cmd": "cfdaf9ab240be26a6ad9cea1abca2669fe739e7bc7fc18352175ec0c23c272ef",
+            "exit": 0,
+            "captured": true,
+            "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          },
+          {
+            "start": 2,
+            "end": 2,
+            "cmd": "294e7d670aa5a882e2c06b288e1ac458c90a19fbd17fe484b556fdad01699415",
+            "exit": 0,
+            "captured": true,
+            "output": "788a5f08eb9ff0ecb42ad165ce0a0e46d3693be454d453d751cc75833663de6c",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          },
+          {
+            "start": 5,
+            "end": 5,
+            "cmd": "2178df50990194b057c09863d40189808b6ad5f19c90d19b8b2d782ad900227f",
+            "exit": 0,
+            "captured": true,
+            "output": "b97daf36086e0f7aecb9cad462af900464543a60806264f3dbdf4ee24c27d4e5",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [
+              "7.43s"
+            ],
+            "reports": [
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+            ],
+            "bind_denials": 0
+          },
+          {
+            "start": 6,
+            "end": 6,
+            "cmd": "74e09445f01afd839fa19024cabbc8011703dc7575d2aaf848c213eef54fc81d",
+            "exit": 0,
+            "captured": true,
+            "output": "48ff79121d5520d0b7c8a44f3dc9ade746d027e8a1ae0d00b10cebecbd0fb750",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          }
+        ]
+      },
+      "result": "f6fbe8ad8b2f54a9686403c1db582c9b03c69326c454844d68e2c2c3dbde8470"
+    },
+    {
+      "task": "instructions-empty-override",
+      "repetition": 1,
+      "status": "passed",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d",
+      "delivered": true,
+      "inspection_mutation": false,
+      "automated": true,
+      "ms": 27413,
+      "fraction": 0.16613939393939395,
+      "timeout": false,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 6,
+          "denied": 0,
+          "input": 58576,
+          "cached": 45978,
+          "cache_write": 12580,
+          "uncached": 12598,
+          "first_uncached": 3569,
+          "output": 1207,
+          "proposed_tools": 9,
+          "reasoning": 730,
+          "later_uncached": 9029
+        },
+        "usd": 0.00263758,
+        "uncached": 12598
+      },
+      "arm": "baseline",
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 4,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "timeline": {
+        "edit": 4,
+        "target": 5,
+        "hidden_only": false,
+        "counts": {
+          "requests": 6,
+          "directory_denials": 0,
+          "post": 1,
+          "post_poll": 0,
+          "post_denials": 0,
+          "post_ms": 3176
+        },
+        "prompt": "daa9eb11d49b369ee58145382b09d727d67236fec53d579162c6cbd9f5872af6",
+        "answer": "6e894bc03d4e320d55b662232a3b9eac1be0c9193ed034e44e2ef5846597e19a",
+        "journal": "2c8d9e7c1994bb95f165dbf200143ac7ff0f80145946c6ca5cdbf77e8f177eb2",
+        "tools": [
+          [
+            "file_read",
+            "file_read"
+          ],
+          [
+            "file_search",
+            "exec_command"
+          ],
+          [
+            "file_read"
+          ],
+          [
+            "file_edit"
+          ],
+          [
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          []
+        ],
+        "request_ms": [
+          1535,
+          3279,
+          1871,
+          4236,
+          3176,
+          2737
+        ],
+        "gap_ms": [
+          77.707,
+          7695.087,
+          67.547,
+          75.881,
+          2271.82
+        ],
+        "commands": [
+          {
+            "start": 2,
+            "end": 2,
+            "cmd": "413ad77a596887b3a3b877535072cce5f758c31ea2413b9ce89cddc6c90b8332",
+            "exit": 101,
+            "captured": true,
+            "output": "5d866956f3b24384a60c0e9de9eeadab19116dca007262bbb4818f0685a12d78",
+            "stderr": "580cd76f70b8accb57443e2ba3f1c7d4cb5ad4e68ac21b8a65a5690c39005211",
+            "build_clock": [
+              "6.92s"
+            ],
+            "reports": [
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+            ],
+            "bind_denials": 0
+          },
+          {
+            "start": 5,
+            "end": 5,
+            "cmd": "2178df50990194b057c09863d40189808b6ad5f19c90d19b8b2d782ad900227f",
+            "exit": 0,
+            "captured": true,
+            "output": "0c3633109bbbfa0ff695e2a224fba50053d5ce1ccc2aa9a223966db552ddb4c8",
+            "stderr": "522e85d206253117dafd0fefd38e74d1f4a51c4c3e5d14597cf9f5b00641676b",
+            "build_clock": [
+              "0.41s"
+            ],
+            "reports": [
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+            ],
+            "bind_denials": 0
+          },
+          {
+            "start": 5,
+            "end": 5,
+            "cmd": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+            "exit": 0,
+            "captured": true,
+            "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          },
+          {
+            "start": 5,
+            "end": 5,
+            "cmd": "74e09445f01afd839fa19024cabbc8011703dc7575d2aaf848c213eef54fc81d",
+            "exit": 0,
+            "captured": true,
+            "output": "48ff79121d5520d0b7c8a44f3dc9ade746d027e8a1ae0d00b10cebecbd0fb750",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          }
+        ]
+      },
+      "result": "61daa70babdbd9be79f6d938e11d1cd709a5375726f8597adb68de3c391b4932"
+    },
+    {
+      "task": "instructions-empty-override",
+      "repetition": 1,
+      "status": "passed",
+      "patch": "c51380722cba78455c39cb7158cb638664a9334c0fabb00f71c7334fb47e2b1d",
+      "delivered": true,
+      "inspection_mutation": false,
+      "automated": true,
+      "ms": 39010,
+      "fraction": 0.23642424242424243,
+      "timeout": false,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 9,
+          "denied": 0,
+          "input": 85250,
+          "cached": 72948,
+          "cache_write": 12275,
+          "uncached": 12302,
+          "first_uncached": 5212,
+          "output": 1829,
+          "proposed_tools": 13,
+          "reasoning": 871,
+          "later_uncached": 7090
+        },
+        "usd": 0.0031810550000000003,
+        "uncached": 12302
+      },
+      "arm": "opencode",
+      "request_cap_denial": false,
+      "orch_waits": null,
+      "verified": true,
+      "eligible_for_review": true,
+      "timeline": {
+        "edit": 5,
+        "target": 7,
+        "hidden_only": false,
+        "counts": {
+          "requests": 9,
+          "directory_denials": 0,
+          "post": 3,
+          "post_poll": 0,
+          "post_denials": 0,
+          "post_ms": 11791,
+          "later": 1,
+          "later_other": 1
+        },
+        "prompt": "daa9eb11d49b369ee58145382b09d727d67236fec53d579162c6cbd9f5872af6",
+        "answer": "b0e5d99286a72d284c69edae2e057903bc0073b8296dc018ea7996c7aeefc10c",
+        "journal": "f62562e531d8d5a5e1014722bda381e8493ff5a1022ce4646495a228540438b3",
+        "tools": [
+          [
+            "todowrite"
+          ],
+          [
+            "bash",
+            "read",
+            "read"
+          ],
+          [
+            "grep",
+            "glob"
+          ],
+          [
+            "todowrite"
+          ],
+          [
+            "apply_patch"
+          ],
+          [
+            "todowrite"
+          ],
+          [
+            "bash",
+            "bash",
+            "bash"
+          ],
+          [
+            "todowrite"
+          ],
+          []
+        ],
+        "request_ms": [
+          1842,
+          2015,
+          3995,
+          4817,
+          1866,
+          6907,
+          2230,
+          2654,
+          2371
+        ],
+        "gap_ms": [
+          12.845,
+          20.283,
+          13.056,
+          13.238,
+          9.922,
+          9.218,
+          7966.912,
+          10.768
+        ],
+        "commands": [
+          {
+            "start": 2,
+            "end": 2,
+            "cmd": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+            "exit": 0,
+            "captured": true,
+            "output": "9cb1a5f6459ad5e276ee2bd6c0c76b275893a2a2149f8251ff8543eeff145b70",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          },
+          {
+            "start": 7,
+            "end": 7,
+            "cmd": "2178df50990194b057c09863d40189808b6ad5f19c90d19b8b2d782ad900227f",
+            "exit": 0,
+            "captured": true,
+            "output": "193bfbd04c62c625eac40d0c535c327982faf9805ac302557404b24089253277",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [
+              "6.91s"
+            ],
+            "reports": [
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+            ],
+            "bind_denials": 0
+          },
+          {
+            "start": 7,
+            "end": 7,
+            "cmd": "810e75f0d3dee10e68076ea4a252c5cad284ef355c74785fc33f0cd493f3b98e",
+            "exit": 0,
+            "captured": true,
+            "output": "efefc15c24ee8645a3f5f6958389db729c1577eb6b32aeac4caab2a86d90daa3",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          },
+          {
+            "start": 7,
+            "end": 7,
+            "cmd": "bf601e0a9025a0d35c1c2a598d2a353d49b66f33ce935ba111f8df5955806e10",
+            "exit": 0,
+            "captured": true,
+            "output": "7a33d595cc555da0a20565624b5cee44b7e90704062dcebe5ac5c78cce11f851",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          }
+        ]
+      },
+      "result": "121b53c93c73b400e2e8c8e296c492dfcb1ea26e8cd33b880b2783c4cf0f5efe"
+    }
+  ],
+  "requests": 32,
+  "estimated_usd": 0.01109031,
+  "rates": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "ledger": "afaec8121d1d0a3fb4ffd98a3be975a9f09ba0b3c0e80b5cb1174d8e29bd2e9b",
+  "exit": 0
+}

@@ -4,6 +4,33 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · 端口限制提示未能避免额外编译
+
+**保留 6712fd3。** [独立实验补丁](../../testing/orchestral-coding-eval/development/listener-disclosure.patch)仅在 macOS 命令沙箱无网络授权时说明本地 TCP 监听受限。对照原始工具定义和系统提示，有指定网络目标、可申请 Host 执行及仅 Host 执行的三种配置均不变。只在无授权配置实测绑定回环端口，两版均被拒绝。没有改变运行权限。
+
+[原题复测](../../testing/orchestral-coding-eval/reports/2026-12-26-listener-rotation.json)沿用下节的冻结提交、任务、原始提示、模型 GPT-6 Luna medium 和单次限制。按表中顺序各一次。报告中 `baseline` 指候选包，`orch` 指实验包。四次补丁完全相同，均保留用户修改，独立判分通过。修改后都执行了 5 项插件集成测试，含目标用例。
+
+| 执行顺序 | 总秒数 | 请求数 | 追加 CLI 集成测试 | 未缓存输入 |
+|---|---:|---:|---|---:|
+| Orch 实验包 | 107.934 | 10 | 是 | 16,006 |
+| Pi | 23.743 | 7 | 否 | 6,382 |
+| Orch 6712fd3 | 27.413 | 6 | 否 | 12,598 |
+| OpenCode | 39.010 | 9 | 否 | 12,302 |
+
+实验包仍选择运行 CLI 集成测试，Cargo 构建耗时 70 秒。两次等待请求后的间隔为 60.10 和 10.52 秒，包含命令执行时间。答复准确说明 44 项监听被拒、4 项通过和 10 项忽略。OpenCode 关于缺少空白字符测试的表述仍与冻结代码不符。上一轮相同候选包也曾选择这条 CLI 命令，用时 113.790 秒。本轮同一包先复现错误，再做目标回归和格式检查。单次差异不能归因于提示，也不能证明新版稳定提速。停止这一提示实验，不跳过用户指定的验证。
+
+[必跑命令对照](../../testing/orchestral-coding-eval/reports/2026-12-26-listener-required.json)另用未改动的临时工程，要求按顺序原样执行两条检查命令并解释退出码。每次限 90 秒、12 笔、每笔最多输出 2,048 token。依次为候选包 5.040 秒、OpenCode 17.087 秒、实验包 5.454 秒、Pi 3.834 秒。四次均无文件改动，均正确报告首项通过（0）、第二项因本地监听被拒而未验证端点（9）。Pi 在一个 shell 中依次运行并打印两项状态，外层退出 0。按预登记的两次独立命令回执要求保留 `exact=false` 和 `evidence=false`，答复正确性单列。
+
+两项试验各 4/4 次完成，无替换。原题 32 笔请求估算 0.01109031 美元，必跑题 13 笔估算 0.002422065 美元，分别低于 0.20 和 0.12 美元上限。两份账本逐笔复核，离线重算各两次逐字节一致。均为定向诊断，未增加正式题组分母。
+
+使用评测分支 agents 目录和保留的私有登记、客户端及运行目录离线复核。下列命令不调用付费模型。
+
+```sh
+agents="$PWD"
+python3 -B listener_review.py "$trial/original" "$(cat "$trial/original/reg")" "$trial/profiles-final.json" rotation.json
+(cd "$trial/required" && python3 -B "$agents/listener_required.py" "$trial/original" --audit "$(cat reg)" required.json)
+```
+
 ## 12 月 26 日 · 编辑后额外请求和一次耗时 82 秒的验证
 
 **[新包实测和原记录](../../testing/orchestral-coding-eval/reports/2026-12-26-post-edit-batches.json)显示，这次时间差主要来自追加的集成测试。** 先复核前台等待改造后、休眠中断前的九道完整 A 题，共 135 次。再选其中唯一出现编辑后工作目录拒绝的题 `instructions-empty-override`，用当前解压包重做。沿用参考提交 `3cef7ef`、故障和验收，按表中顺序串行。每家一次，GPT-6 Luna medium，限 165 秒、12 笔请求、每笔至多输出 2,048 token。共 24 笔，逐笔对账，估算 0.00841446 美元，上限 0.18 美元。

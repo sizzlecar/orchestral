@@ -69,6 +69,8 @@ python3 -B "$suite/agents/turn_budget_replay.py" "$settings" "$original_config" 
 
 在 macOS 上，Orch 的工具沙箱可创建伪终端。Pi 和 OpenCode 使用相同的外层评测配置，允许向 `/dev/ptmx` 和新出现的数字编号 `/dev/ttys*` 写数据。生成配置时已存在的编号终端单独拒绝写入。该快照无法判断随后新建终端的所有者，应在专用评测环境中串行运行，避免同时开启无关终端。网络、监听和普通文件的写入规则不变。可用 `python3 -B -m unittest test_meter.MeterTest.test_peer_can_use_a_new_pty_but_cannot_write_an_existing_one_or_bind` 在 agents 目录检查。旧沙箱采集的受影响结果单列，不与新配置合并。
 
+在上述无监听权限的评测环境中，绑定 `127.0.0.1` 随机端口也会被拒绝。依赖本地 HTTP 服务的集成测试可能在建立夹具时终止。请分别核对命令退出码、目标用例是否执行和失败阶段，保留原始失败回执。macOS 权限探针使用系统 Python，以免沙箱因无法加载用户目录下的解释器动态库，在检查权限前就退出。
+
 ```bash
 umask 077
 python3 -B "$suite/agents/native.py" configure "$trial/clients" \
