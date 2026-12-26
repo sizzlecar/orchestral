@@ -313,7 +313,7 @@ pub(super) fn generic_config_digest(
     });
     if let Some(requirement) = &config.verification {
         value["command_verification"] = serde_json::json!({
-            "contract": "guarded-exit-status/v3",
+            "contract": "guarded-exit-status/v4",
             "requirement": requirement,
         });
     }

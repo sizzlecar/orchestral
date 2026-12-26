@@ -84,8 +84,8 @@ impl VerificationCapture {
                 }
             }
             while let Some(line) = lines.next() {
-                if line == "running 0 tests" {
-                    if !lines.next().is_some_and(empty_summary) {
+                if line.starts_with("running ") {
+                    if !unexecuted_suite(line, &mut lines) {
                         return false;
                     }
                     empty = true;
@@ -129,9 +129,76 @@ fn cargo_progress(line: &str) -> bool {
         && !detail.trim().is_empty()
 }
 
-fn empty_summary(line: &str) -> bool {
+// A selected test may be ignored. Require every selected name or terse
+// marker and the final counts to agree before withholding verification.
+fn unexecuted_suite<'a>(heading: &str, lines: &mut impl Iterator<Item = &'a str>) -> bool {
+    let selected = match heading {
+        "running 0 tests" => 0,
+        "running 1 test" => 1,
+        _ => {
+            let Some(n) = heading
+                .strip_prefix("running ")
+                .and_then(|s| s.strip_suffix(" tests"))
+                .filter(|s| !s.starts_with('0') && s.bytes().all(|b| b.is_ascii_digit()))
+                .and_then(|s| s.parse::<usize>().ok())
+                .filter(|&n| n >= 2)
+            else {
+                return false;
+            };
+            n
+        }
+    };
+
+    let mut ignored = 0;
+    let mut terse = None;
+    while ignored < selected {
+        let Some(line) = lines.next() else {
+            return false;
+        };
+        let markers = line.starts_with('i');
+        if *terse.get_or_insert(markers) != markers {
+            return false;
+        }
+        if markers {
+            // libtest appends cumulative progress on wrapped --quiet lines.
+            let (marks, progress) = line
+                .split_once(' ')
+                .map_or((line, None), |(m, p)| (m, Some(p)));
+            if !marks.bytes().all(|b| b == b'i') || marks.len() > selected - ignored {
+                return false;
+            }
+            ignored += marks.len();
+            if let Some(progress) = progress {
+                if progress != format!("{ignored}/{selected}") {
+                    return false;
+                }
+            } else if ignored != selected {
+                return false;
+            }
+        } else {
+            let Some((name, suffix)) = line
+                .strip_prefix("test ")
+                .and_then(|s| s.split_once(" ... ignored"))
+            else {
+                return false;
+            };
+            if name.trim().is_empty() || !(suffix.is_empty() || suffix.starts_with(", ")) {
+                return false;
+            }
+            ignored += 1;
+        }
+    }
+    lines
+        .next()
+        .is_some_and(|line| empty_summary(line, ignored))
+}
+
+fn empty_summary(line: &str, ignored: usize) -> bool {
     let Some((count, time)) = line
-        .strip_prefix("test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; ")
+        .strip_prefix(
+            format!("test result: ok. 0 passed; 0 failed; {ignored} ignored; 0 measured; ")
+                .as_str(),
+        )
         .and_then(|summary| summary.strip_suffix('s'))
         .and_then(|summary| summary.split_once(" filtered out; finished in "))
     else {
@@ -151,6 +218,68 @@ mod tests {
 
     const EMPTY: &str = "\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.01s\n\n";
     const PASS: &str = "running 1 test\ntest named ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n";
+
+    const SKIPPED: &str = "running 1 test\ntest service::ready ... ignored, needs credentials\n\ntest result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 2 filtered out; finished in 0.00s\n";
+    const TERSE: &str = "running 2 tests\nii\ntest result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 1 filtered out; finished in 0.00s\n";
+
+    #[test]
+    fn ignored_tests_only_are_not_evidence_of_execution() {
+        let reports = format!("{EMPTY}{SKIPPED}{TERSE}");
+        for split in 0..=reports.len() {
+            let mut capture = VerificationCapture::default();
+            capture.observe(&output(&reports[..split], ""));
+            capture.observe_artifact(&serde_json::to_vec(&output(&reports[split..], "")).unwrap());
+            assert!(capture.empty_tests(), "split at {split}");
+        }
+        let mut capture = VerificationCapture::default();
+        capture.observe(&output(
+            "",
+            &SKIPPED
+                .replace(", needs credentials", "")
+                .replace('\n', "\r\n"),
+        ));
+        assert!(capture.empty_tests());
+    }
+
+    #[test]
+    fn terse_progress_must_match_the_number_of_ignored_tests() {
+        let wrapped = TERSE.replace("ii\n", "i 1/2\ni 2/2\n");
+        for (body, expected) in [
+            (wrapped.clone(), true),
+            (wrapped.replace("1/2", "1/3"), false),
+            (wrapped.replace("2/2", "1/2"), false),
+            (wrapped.replace("i 2/2", "test named ... ignored"), false),
+        ] {
+            let mut capture = VerificationCapture::default();
+            capture.observe(&output(&body, ""));
+            assert_eq!(capture.empty_tests(), expected);
+        }
+    }
+
+    #[test]
+    fn ignored_tests_must_account_for_the_whole_suite() {
+        for body in [
+            format!("{PASS}{SKIPPED}"),
+            format!("{SKIPPED}{PASS}"),
+            SKIPPED.replace("1 ignored", "0 ignored"),
+            SKIPPED.replace("1 test", "2 tests"),
+            SKIPPED.replace("0 measured", "1 measured"),
+            SKIPPED.replace(
+                "test service::ready ... ignored, needs credentials",
+                "test some ... ok",
+            ),
+            SKIPPED.replace("test service::ready", "other runner"),
+            SKIPPED.replace("running 1 test", "running 999999999999999999999 tests"),
+            TERSE.replace("ii\n", "i.\n"),
+            TERSE.replace("ii\n", "i\n"),
+            TERSE.replace("ii\n", "iii\n"),
+            TERSE.replace("ii\n", ""),
+        ] {
+            let mut capture = VerificationCapture::default();
+            capture.observe(&output(&body, EMPTY));
+            assert!(!capture.empty_tests(), "{body}");
+        }
+    }
 
     fn output(stdout: &str, stderr: &str) -> Value {
         json!({"stdout":stdout,"stderr":stderr,"truncated":false,"dropped_bytes":0})

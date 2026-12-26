@@ -50,7 +50,7 @@ impl CommandVerification {
         format!(
             "Host verification required for this Run. After your last change or other command, \
              run exec_command non-interactively with these exact arguments: {args}. \
-             Wait for exit code 0. Empty test suites alone do not verify a change. If still running, poll its session with write_stdin and empty chars. \
+             Wait for exit code 0. Empty or entirely ignored test suites do not verify a change. If still running, poll its session with write_stdin and empty chars. \
              Investigate failures, fix and rerun within budget. If blocked, explain the blocker. \
              All Host permissions and approvals still apply."
         )
@@ -95,7 +95,7 @@ impl Evidence {
                     .into()
             }
             Self::EmptyTests => {
-                "verification_empty: command exited 0 but test reports show zero tests run. Check the test filter and target".into()
+                "verification_empty: command exited 0 but test reports show zero tests run. Check the filter, target and ignored tests".into()
             }
             Self::Failed(code) => {
                 format!("verification_failed: verification command exited with code {code}")
