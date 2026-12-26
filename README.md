@@ -184,6 +184,8 @@ orchestral "Find the bug, fix it, and run the relevant tests."
 orchestral resume --last
 ```
 
+Sandboxed commands use a separate Python bytecode cache per launch and suppress automatic writes by default. On Unix, a direct Python command may reuse the installed cache for top-level standard library modules through a temporary link. Only runtime directories already readable outside the workspace qualify. Commands that explicitly compile a module and then regenerate it should recheck it in a separate launch. Finish interrupted runs with the original binary before upgrading.
+
 The local CLI creates per-directory Git ignore rules for generated files in `.orchestral/agent-journal` and `.orchestral/artifacts`. Existing ignore files are left alone. Review your own rules and any already tracked history before committing. Ignore rules do not protect files that Git already tracks.
 
 Run `orchestral doctor` to inspect the active configuration and available profiles. Start with `orchestral --profile deepseek-chat` for a one-off selection, or use `/model` within a conversation. See the [usage guide](docs/guide/usage.md).

@@ -24,6 +24,9 @@ use crate::tools::shell_sandbox::{sandbox_command, SandboxNetworkAccess, ShellSa
 
 use super::support::canonical_roots;
 
+#[cfg(unix)]
+mod python_cache;
+
 pub(crate) const EXEC_COMMAND_ID: &str = "orchestral/exec_command/v2";
 pub(crate) const WRITE_STDIN_ID: &str = "orchestral/write_stdin/v2";
 pub const GUARDED_EXEC_SANDBOX_PROFILE: &str = "orchestral.exec_command.v1";
@@ -347,7 +350,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
-            "contract": "orchestral.exec-command-operation-planner/v14",
+            "contract": "orchestral.exec-command-operation-planner/v15",
             "sandboxed_execution_enabled": self.sandboxed_execution_enabled,
             "shell": self.shell,
             "pipeline_exit_status": self.pipeline_exit_status,
@@ -754,6 +757,29 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                 "planned command risk no longer matches the executable sandbox profile",
             );
         }
+        let mut environment = if execution
+            .lease
+            .granted()
+            .requires(EffectScope::EnvironmentRead)
+        {
+            self.environment
+                .filtered(&bounds.environment.allowed_variables)
+        } else {
+            BTreeMap::new()
+        };
+        #[cfg(unix)]
+        let stdlib = if host_execution {
+            None
+        } else {
+            python_cache::library(
+                cmd,
+                &environment,
+                &self.runtime_readable_roots,
+                &readable_roots,
+                &writable_roots,
+                self.manager.runtime_temp_root(),
+            )
+        };
         let (program, args, sandbox_environment, backend_starts_new_session, backend) =
             if host_execution {
                 (
@@ -805,18 +831,14 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
                     sandboxed.backend.to_owned(),
                 )
             };
-        let mut environment = if execution
-            .lease
-            .granted()
-            .requires(EffectScope::EnvironmentRead)
-        {
-            self.environment
-                .filtered(&bounds.environment.allowed_variables)
-        } else {
-            BTreeMap::new()
-        };
         environment.extend(sandbox_environment);
+        #[cfg(unix)]
+        let stdlib = stdlib.filter(|_| python_cache::use_defaults(&environment));
         default_python_cache(&mut environment, &runtime_temp, host_execution);
+        #[cfg(unix)]
+        if let Some(stdlib) = stdlib {
+            python_cache::reuse_stdlib(&stdlib, &environment, &runtime_temp);
+        }
         let runtime_temp = runtime_temp.to_string_lossy().into_owned();
         for name in ["TMPDIR", "TMP", "TEMP"] {
             environment.insert(name.to_owned(), runtime_temp.clone());

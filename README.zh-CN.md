@@ -176,6 +176,8 @@ orchestral "定位并修复这个问题，运行相关测试。"
 orchestral resume --last
 ```
 
+沙箱命令默认按次隔离 Python 字节码缓存，关闭自动写入。Unix 上直接执行 Python 时，如果标准库位于工作区之外、已获运行时读取授权，程序可通过临时链接复用顶层标准库模块的缓存。显式编译后又重新生成了同名模块时，请另起命令复测。升级前先用原程序恢复并完成中断任务。
+
 本地 CLI 会在默认的 `.orchestral/agent-journal` 和 `.orchestral/artifacts` 目录内为生成文件创建 Git 忽略规则。已有的忽略文件会保留。提交前请检查自定义规则和已纳入版本管理的历史文件，Git 忽略规则对已跟踪文件无效。
 
 用 `orchestral doctor` 查看当前配置、模型和可选预设。临时选择模型可直接运行 `orchestral --profile deepseek-chat`，进入会话后用 `/model` 切换。更多示例见[使用指南](docs/guide/usage.zh-CN.md)。

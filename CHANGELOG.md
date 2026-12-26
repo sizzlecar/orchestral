@@ -11,6 +11,10 @@
 - Disable automatic Python bytecode writes and isolate explicit compilation
   by default in sandboxed commands. Separate imports inside one build script
   now see equal-size source updates with unchanged timestamps.
+  Direct Python launches in Unix sandboxes can reuse the installed cache for
+  top-level standard library modules when the library is outside workspaces
+  and already readable as a runtime dependency. This uses a temporary link,
+  grants no additional access and leaves workspace imports isolated.
   Complete pending Runs with the previous version before upgrading because
   the command planning contract changed.
 
