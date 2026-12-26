@@ -963,7 +963,12 @@ esac
         let cmd = format!("./checks --exact {filter}");
         steps.push(tool(filter, "exec_command", json!({"cmd":cmd})));
     }
-    steps.push(Box::new(move |_| openai_text_response(draft)));
+    steps.push(Box::new(move |request| {
+        // Fail on the command receipt before waiting for a review that an
+        // unsuccessful launch cannot trigger.
+        assert_last_exit_zero(&request.body);
+        openai_text_response(draft)
+    }));
     match review {
         Verdict(text) => steps.push(Box::new(move |_| openai_text_response(text))),
         ToolCall => steps.push(tool(
