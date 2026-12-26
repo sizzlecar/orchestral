@@ -270,6 +270,78 @@ fn observing_a_background_exit_does_not_make_it_a_verification() {
 }
 
 #[test]
+fn verification_requires_every_background_exit_even_when_collected_in_reverse() {
+    let _guard = local_e2e_guard();
+    for collect_both in [true, false] {
+        let ws = TestWorkspace::new("verification-background-batch");
+        let first = ws.path("release-first");
+        let second = ws.path("release-second");
+        let (output, requests) = run_verification(
+            &ws,
+            "true",
+            vec![
+                Box::new(|_| {
+                    let launch = |gate: &str, code: u8| {
+                        json!({
+                            "cmd":format!("while [ ! -f {gate} ]; do sleep 0.05; done; exit {code}"),
+                            "session":{"kind":"background","return_after_ms":1}
+                        })
+                    };
+                    session_history::batch_response(&[
+                        ("first", "exec_command", launch("release-first", 7)),
+                        ("second", "exec_command", launch("release-second", 0)),
+                    ])
+                }),
+                Box::new(move |request| {
+                    let launches = model_tool_result_envelopes(&request.body);
+                    assert_eq!(launches.len(), 2);
+                    let session = |index: usize| {
+                        let result = &launches[index]["result"];
+                        assert_eq!(result["alive"], true, "{result}");
+                        result["session_id"].as_u64().unwrap()
+                    };
+                    let (first_id, second_id) = (session(0), session(1));
+                    assert_ne!(first_id, second_id);
+                    // Release only after both launches have returned live sessions.
+                    fs::write(&second, "").unwrap();
+                    let mut polls = vec![(
+                        "poll-second",
+                        "write_stdin",
+                        json!({"session_id":second_id}),
+                    )];
+                    if collect_both {
+                        fs::write(&first, "").unwrap();
+                        polls.push(("poll-first", "write_stdin", json!({"session_id":first_id})));
+                    }
+                    session_history::batch_response(&polls)
+                }),
+                tool("check", "exec_command", json!({"cmd":"true"})),
+                Box::new(|_| openai_text_response("Reported the command results.")),
+            ],
+        );
+        assert_eq!(requests.len(), 4, "{}", output.stderr_text());
+        let polls = model_tool_result_envelopes(&requests[2].body);
+        assert_eq!(polls.len(), if collect_both { 4 } else { 3 });
+        assert_completed_exec_result(&polls[2]["result"]);
+        let verified = model_tool_result_envelopes(&requests[3].body);
+        assert_eq!(verified.len(), polls.len() + 1);
+        assert_completed_exec_result(&verified.last().unwrap()["result"]);
+        if collect_both {
+            assert_eq!(polls[3]["result"]["exit_code"], 7);
+            assert!(output.status.success(), "{}", output.stderr_text());
+            assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
+        } else {
+            let outstanding = polls[0]["result"]["session_id"].as_u64().unwrap();
+            assert_incomplete(&output, "verification_stale");
+            assert!(output
+                .stderr_text()
+                .contains(&format!("session_id={outstanding}")));
+            assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
+        }
+    }
+}
+
+#[test]
 fn successful_poll_cannot_verify_a_write_after_launch() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("verification-after-launch");
