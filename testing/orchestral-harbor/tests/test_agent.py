@@ -223,6 +223,62 @@ class AdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(context.cost_usd)
         self.assertEqual(context.metadata["model_requests"], 2)
 
+    def test_unverified_output_counts_once_across_flat_and_sharded_journals(self):
+        journal = self.agent.logs_dir / "journal"
+        shard = journal / "sessions" / "one"
+        shard.mkdir(parents=True)
+        record = {
+            "session_id": "s",
+            "run_id": "r",
+            "payload": {
+                "type": "run_output_unverified",
+                "request_id": "final",
+                "issue": "verification_failed",
+                "usage": {"input_tokens": 7, "output_tokens": 3},
+            },
+        }
+        retry = {
+            "run_id": "r",
+            "payload": {
+                "type": "model_retry_scheduled",
+                "request_id": "final",
+                "retry_number": 1,
+                "observed_usage": {"input_tokens": 5, "output_tokens": 2},
+            },
+        }
+        (shard / "session-one.json").write_text(json.dumps([record, record]))
+        (shard / "generic-checkpoint-one.json").write_text(json.dumps({"records": [retry]}))
+        context = AgentContext()
+        self.agent.populate_context_post_run(context)
+        self.assertEqual(context.n_input_tokens, 12)
+        self.assertEqual(context.n_output_tokens, 5)
+        self.assertEqual(context.metadata["model_requests"], 2)
+        self.assertEqual(context.metadata["committed_model_requests"], 1)
+        self.assertEqual(context.metadata["retried_model_requests"], 1)
+
+        record["payload"]["usage"].pop("output_tokens")
+        for root in (journal, shard):
+            (root / "session-one.json").write_text(json.dumps([record]))
+        context = AgentContext()
+        self.agent.populate_context_post_run(context)
+        self.assertEqual(context.n_input_tokens, 12)
+        self.assertIsNone(context.n_output_tokens)
+        self.assertEqual(context.metadata["model_requests"], 2)
+
+    def test_usage_ignores_links_and_nested_files_in_journal_shards(self):
+        journal = self.agent.logs_dir / "journal"
+        shard = journal / "sessions" / "one"
+        nested = shard / "nested"
+        nested.mkdir(parents=True)
+        invalid = nested / "session-extra.json"
+        invalid.write_text("invalid")
+        (journal / "sessions" / "other").symlink_to(nested, target_is_directory=True)
+        (shard / "session-link.json").symlink_to(invalid)
+        (journal / "generic-checkpoint-link.json").symlink_to(invalid)
+        context = AgentContext()
+        self.agent.populate_context_post_run(context)
+        self.assertEqual(context.metadata["model_requests"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
