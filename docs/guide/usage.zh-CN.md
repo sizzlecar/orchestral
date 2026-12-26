@@ -326,13 +326,15 @@ orchestral "修复当前 workspace 中失败的项目，运行测试，并报告
 ```
 
 内置文件 Tool 包括 `file_read`、有界路径查找 `file_search` 和内容查找 `text_search`。
-修改时，`file_edit` 替换精确且唯一的文本。同一文件的多处已知修改可放入
+当 `file_read` 返回的这一页含有 CRLF 时，Agent 会在原文旁收到编辑提示。
+同一文件的其他部分可能使用不同的换行符。`file_edit` 要求精确且唯一的文本匹配，
+包括每处换行符。同一文件的多处已知修改可放入
 `edits: [{old_text, new_text}, ...]`，所有匹配均以原文件为准，重叠匹配会被拒绝，
 全部检查通过后才一次提交。原有单处 `old_text`/`new_text` 写法继续支持，不能与
 `edits` 混用。`apply_patch` 处理结构化的 Add/Update/Delete。更新文件时，LF 与 CRLF
 视为相同的行边界，原有缩进和空格仍须精确匹配。若只有换行符不同的多处文本都能匹配，
 请补充上下文。工具保留原行的换行风格和文件末尾的换行状态。
-升级前请先用原版本完成中断的任务，补丁定位规则变化可能使旧任务无法在新版本中恢复。
+升级前请先用原版本完成中断的任务，工具返回内容或补丁定位规则变化可能使旧任务无法在新版本中恢复。
 `file_write` 在相应版本前提下创建或替换完整文件。workspace 选择器只指向 Host 提供的工作区。
 文件 Tool、`exec_command` / `write_stdin`、Artifact/Session 读取和 MCP 调用均继续经过
 Host policy 与 Effect Journal。
