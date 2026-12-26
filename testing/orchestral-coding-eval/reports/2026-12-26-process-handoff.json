@@ -1,0 +1,636 @@
+{
+  "archive": {
+    "revision": "8d5723c55f856666db6c278996ddfd56844a1f06",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "5878296ccf46cc4f739a6936106cf9bac5dbf559bf429369df0386e431da0aa1",
+    "executable_sha256": "fc6fbf9986ee387f75756ef1f02b4439b452d3220e6ebba53f03a1184249b8db",
+    "embedded_files": 17,
+    "documents": 7
+  },
+  "process": {
+    "scope": "Offline scripted replies. One command and eight reads across two CLI processes. Summarizer deliberately omits the command outcome. No task or live credit.",
+    "cli": [
+      "ec5b9968c1e265b13dd50095c1411e769e24529ad8bbb6421aa524bc20d8c7c3",
+      "fc6fbf9986ee387f75756ef1f02b4439b452d3220e6ebba53f03a1184249b8db"
+    ],
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "75d32922c70abc43b0a80dbfd281ce1d6cfc2b329842eb8f7c068c7b7ca5213d",
+    "helpers": {
+      "upgrade_probe.py": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+      "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f"
+    },
+    "scenarios": [
+      {
+        "before": {
+          "strategy": "model_assisted",
+          "versions": {
+            "model-assisted": "2"
+          },
+          "capacity": 131072,
+          "assisted": true,
+          "exit": 17,
+          "summary_requests": 7,
+          "executions": 1,
+          "contradictory": false,
+          "retained": false,
+          "source_link": false,
+          "dispatch_returned": false
+        },
+        "after": [
+          {
+            "strategy": "model_assisted",
+            "versions": {
+              "model-assisted": "3"
+            },
+            "capacity": 131072,
+            "assisted": true,
+            "exit": 17,
+            "summary_requests": 7,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": true,
+            "dispatch_returned": false
+          },
+          {
+            "strategy": "model_assisted",
+            "versions": {
+              "model-assisted": "3"
+            },
+            "capacity": 131072,
+            "assisted": true,
+            "exit": 17,
+            "summary_requests": 7,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": true,
+            "dispatch_returned": false
+          },
+          {
+            "strategy": "model_assisted",
+            "versions": {
+              "model-assisted": "3"
+            },
+            "capacity": 131072,
+            "assisted": true,
+            "exit": 17,
+            "summary_requests": 7,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": true,
+            "dispatch_returned": false
+          },
+          {
+            "strategy": "model_assisted",
+            "versions": {
+              "model-assisted": "3"
+            },
+            "capacity": 131072,
+            "assisted": true,
+            "exit": 17,
+            "summary_requests": 7,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": true,
+            "dispatch_returned": false
+          },
+          {
+            "strategy": "model_assisted",
+            "versions": {
+              "model-assisted": "3"
+            },
+            "capacity": 131072,
+            "assisted": true,
+            "exit": 17,
+            "summary_requests": 7,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": true,
+            "dispatch_returned": false
+          }
+        ]
+      },
+      {
+        "before": {
+          "strategy": "model_assisted",
+          "versions": {
+            "deterministic-extractive": "8",
+            "model-assisted": "2"
+          },
+          "capacity": 32768,
+          "assisted": false,
+          "exit": 17,
+          "summary_requests": 3,
+          "executions": 1,
+          "contradictory": true,
+          "retained": false,
+          "source_link": false,
+          "dispatch_returned": false
+        },
+        "after": [
+          {
+            "strategy": "model_assisted",
+            "versions": {
+              "deterministic-extractive": "10",
+              "model-assisted": "3"
+            },
+            "capacity": 32768,
+            "assisted": false,
+            "exit": 17,
+            "summary_requests": 3,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": false,
+            "dispatch_returned": true
+          },
+          {
+            "strategy": "model_assisted",
+            "versions": {
+              "deterministic-extractive": "10",
+              "model-assisted": "3"
+            },
+            "capacity": 32768,
+            "assisted": false,
+            "exit": 17,
+            "summary_requests": 3,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": false,
+            "dispatch_returned": true
+          },
+          {
+            "strategy": "model_assisted",
+            "versions": {
+              "deterministic-extractive": "10",
+              "model-assisted": "3"
+            },
+            "capacity": 32768,
+            "assisted": false,
+            "exit": 17,
+            "summary_requests": 3,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": false,
+            "dispatch_returned": true
+          },
+          {
+            "strategy": "model_assisted",
+            "versions": {
+              "deterministic-extractive": "10",
+              "model-assisted": "3"
+            },
+            "capacity": 32768,
+            "assisted": false,
+            "exit": 17,
+            "summary_requests": 3,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": false,
+            "dispatch_returned": true
+          },
+          {
+            "strategy": "model_assisted",
+            "versions": {
+              "deterministic-extractive": "10",
+              "model-assisted": "3"
+            },
+            "capacity": 32768,
+            "assisted": false,
+            "exit": 17,
+            "summary_requests": 3,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": false,
+            "dispatch_returned": true
+          }
+        ]
+      },
+      {
+        "before": {
+          "strategy": "deterministic_extractive",
+          "versions": {
+            "deterministic-extractive": "8"
+          },
+          "capacity": 32768,
+          "assisted": false,
+          "exit": 17,
+          "summary_requests": 0,
+          "executions": 1,
+          "contradictory": true,
+          "retained": false,
+          "source_link": false,
+          "dispatch_returned": false
+        },
+        "after": [
+          {
+            "strategy": "deterministic_extractive",
+            "versions": {
+              "deterministic-extractive": "10"
+            },
+            "capacity": 32768,
+            "assisted": false,
+            "exit": 17,
+            "summary_requests": 0,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": false,
+            "dispatch_returned": true
+          },
+          {
+            "strategy": "deterministic_extractive",
+            "versions": {
+              "deterministic-extractive": "10"
+            },
+            "capacity": 32768,
+            "assisted": false,
+            "exit": 17,
+            "summary_requests": 0,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": false,
+            "dispatch_returned": true
+          },
+          {
+            "strategy": "deterministic_extractive",
+            "versions": {
+              "deterministic-extractive": "10"
+            },
+            "capacity": 32768,
+            "assisted": false,
+            "exit": 17,
+            "summary_requests": 0,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": false,
+            "dispatch_returned": true
+          },
+          {
+            "strategy": "deterministic_extractive",
+            "versions": {
+              "deterministic-extractive": "10"
+            },
+            "capacity": 32768,
+            "assisted": false,
+            "exit": 17,
+            "summary_requests": 0,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": false,
+            "dispatch_returned": true
+          },
+          {
+            "strategy": "deterministic_extractive",
+            "versions": {
+              "deterministic-extractive": "10"
+            },
+            "capacity": 32768,
+            "assisted": false,
+            "exit": 17,
+            "summary_requests": 0,
+            "executions": 1,
+            "contradictory": false,
+            "retained": true,
+            "source_link": false,
+            "dispatch_returned": true
+          }
+        ]
+      }
+    ],
+    "upgrade": [
+      {
+        "verification": false,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": false,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "continuity": {
+    "scope": "Offline supplemental C10. Fixed replies with unknown, limited and sufficient summary capacity. No peer or live-model credit.",
+    "binary": "fc6fbf9986ee387f75756ef1f02b4439b452d3220e6ebba53f03a1184249b8db",
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "references": true,
+    "discovery": false,
+    "rows": [
+      {
+        "repetition": 1,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 0
+      },
+      {
+        "repetition": 1,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 3
+      },
+      {
+        "repetition": 1,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6194,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 7
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 3
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 7
+      },
+      {
+        "repetition": 2,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 0
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 7
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 0
+      },
+      {
+        "repetition": 3,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6194,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 3
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 0
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 3
+      },
+      {
+        "repetition": 4,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 7
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": 32768,
+        "strategies": {
+          "model-assisted": 3,
+          "deterministic-extractive/fallback:input_capacity_exceeded": 4
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 3
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": 131072,
+        "strategies": {
+          "model-assisted": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6196,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 7
+      },
+      {
+        "repetition": 5,
+        "advertised_tokens": null,
+        "strategies": {
+          "deterministic-extractive/fallback:input_capacity_unknown": 7
+        },
+        "denial": "artifact_reference_invalid",
+        "archived_bytes": 6195,
+        "executions": 1,
+        "processes": 4,
+        "labels_and_hidden_line_restored": true,
+        "foreign_content_visible": false,
+        "initial_snapshot_requests": 10,
+        "refreshed_snapshot_requests": 4,
+        "summary_requests_without_references": 0
+      }
+    ]
+  },
+  "source": "324a70f7806e306112ccf6e3bf8ff2d40710b9a7e3cb019400312eb3500c3cd2",
+  "onboarding": "be1e261554c10ac38cead6ab2ed1ed5dc9e95f3c3f01c0cb0bc1187bc88e54bc",
+  "onboarding_passed": 24
+}
