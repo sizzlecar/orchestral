@@ -1,0 +1,188 @@
+{
+  "scope": "Offline unoptimized test binaries, synthetic hot lookup and missing checkpoint. No user task, provider or release-speed credit. Other workloads overlapped. Each block excludes one warm-up.",
+  "fingerprint": "Messages, included/deferred ranges, input counts and estimate, budget, cursor, configuration.",
+  "revisions": {
+    "baseline": "8d5723c55f856666db6c278996ddfd56844a1f06",
+    "next": "969e90d3fe8b2b8f330a36cde5b118a3d5207a17"
+  },
+  "driver": "aae0b5ed9aed5befc8e6cf1d896a205c220e8572713812855340a603da9ff746",
+  "order": [
+    "baseline",
+    "next",
+    "next",
+    "baseline"
+  ],
+  "test": "session_context::observed_prefix::follow_up::measure_follow_up_selection",
+  "log_sha256": [
+    "548c2e965cf27c67c0c3daa7610f6caebe170369c8f96940dd87e1672b8c2c38",
+    "db10a52c10638139b20c13e1bf1bec5bef168a5c1e4f616c613a5e91deaedc7b",
+    "4cbdf69b3eb8bae27a3ad318a551c59ea3a9c5a5554d5cc40fa8828548e2b58b",
+    "52e7c81ef3da40c398ae71458e76cb2ee1567a5e425a83865dbac42dfa4a1413"
+  ],
+  "binaries": {
+    "baseline": "00c94ad33471fc25b5185cc833093bd553a3e0f386dca19292ec278ffb28287c",
+    "next": "c9bbcdc3f58d1fc4a7e6b93b3cd97ff52f4b2f407beebc44f7361195707c86d2"
+  },
+  "results": [
+    {
+      "tool_exchanges": 20,
+      "anchor": true,
+      "projection": "b694f2b5aa0762ed2a55a9ac229a5087f03bd7767fee77504bffc65018b14546",
+      "baseline": {
+        "estimates": 24,
+        "hard_counts": 1,
+        "ns": [
+          39200583,
+          38502833,
+          37958833,
+          38549250,
+          38488417,
+          38513500,
+          38099917,
+          38063917,
+          38736750,
+          38346167
+        ],
+        "median_ns": 38495625.0
+      },
+      "next": {
+        "estimates": 3,
+        "hard_counts": 1,
+        "ns": [
+          16766416,
+          16731666,
+          17040292,
+          16587333,
+          17632583,
+          16851792,
+          17068417,
+          16708208,
+          16463709,
+          16932750
+        ],
+        "median_ns": 16809104.0
+      },
+      "median_ratio": 0.43664972318282924
+    },
+    {
+      "tool_exchanges": 20,
+      "anchor": false,
+      "projection": "e553fd93a05c6c52e49ecf6c311ab7eff2c686a19ab1bf475ec1333671f76b12",
+      "baseline": {
+        "estimates": 23,
+        "hard_counts": 1,
+        "ns": [
+          29824417,
+          30164208,
+          30088667,
+          30995334,
+          29401334,
+          29634167,
+          30237959,
+          29855458,
+          29986542,
+          29840792
+        ],
+        "median_ns": 29921000.0
+      },
+      "next": {
+        "estimates": 23,
+        "hard_counts": 1,
+        "ns": [
+          30128750,
+          30558291,
+          29444500,
+          30245792,
+          29451125,
+          29732708,
+          29776000,
+          29438500,
+          30372125,
+          29961167
+        ],
+        "median_ns": 29868583.5
+      },
+      "median_ratio": 0.9982481701814779
+    },
+    {
+      "tool_exchanges": 80,
+      "anchor": true,
+      "projection": "69ea5fe8751fd5d88410c2c862826458a1b10db812b37068505b1382e7abb5be",
+      "baseline": {
+        "estimates": 84,
+        "hard_counts": 1,
+        "ns": [
+          116562417,
+          116844250,
+          117065792,
+          116957625,
+          119451208,
+          116838125,
+          126810917,
+          117392833,
+          118093209,
+          119302750
+        ],
+        "median_ns": 117229312.5
+      },
+      "next": {
+        "estimates": 3,
+        "hard_counts": 1,
+        "ns": [
+          23634958,
+          23302792,
+          24444250,
+          23570959,
+          23777875,
+          24057667,
+          23517875,
+          23597791,
+          23469333,
+          24146250
+        ],
+        "median_ns": 23616374.5
+      },
+      "median_ratio": 0.20145451676175274
+    },
+    {
+      "tool_exchanges": 80,
+      "anchor": false,
+      "projection": "bc0ee884e1977bbadf3f44cd6a34e0c0f99748ed423f93b56bdf33b6f64ea72b",
+      "baseline": {
+        "estimates": 83,
+        "hard_counts": 1,
+        "ns": [
+          106283583,
+          106073166,
+          106115167,
+          105851042,
+          105678084,
+          108040916,
+          105257334,
+          106271292,
+          105515500,
+          106209708
+        ],
+        "median_ns": 106094166.5
+      },
+      "next": {
+        "estimates": 83,
+        "hard_counts": 1,
+        "ns": [
+          105630792,
+          104908000,
+          106154958,
+          105790542,
+          105013708,
+          105774792,
+          106276375,
+          106113875,
+          105736416,
+          106095166
+        ],
+        "median_ns": 105782667.0
+      },
+      "median_ratio": 0.9970639337649163
+    }
+  ]
+}
