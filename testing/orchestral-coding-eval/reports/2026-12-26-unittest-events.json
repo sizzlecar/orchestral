@@ -1,0 +1,198 @@
+{
+  "scope": "Real CLI, real Python, fixed model reply. No live scoring.",
+  "binary": "3cf8593e5b17920096166b524b981a08d87cbe6fbabc1f5efe5c0fa2c0806aed",
+  "helper": "88883178e30a14cea3da7cf6adb1f00580be30f2a43fee6c66b437b77111f6b9",
+  "driver": "1d708900a3fcfca44a47bbe4e784aac5ffb1e8f575847487d80f65ee452e2f56",
+  "python": "Python 3.9.6",
+  "rows": [
+    {
+      "case": "partial",
+      "command_exit": 0,
+      "marker": true,
+      "delivered": true,
+      "exit": 0
+    },
+    {
+      "case": "skipped",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "setup",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "ordinary",
+      "command_exit": 0,
+      "marker": true,
+      "delivered": true,
+      "exit": 0
+    },
+    {
+      "case": "missing",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "sub_skip",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "later_failure",
+      "command_exit": 1,
+      "marker": true,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "expected_failure",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "error",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "mixed",
+      "command_exit": 0,
+      "marker": true,
+      "delivered": true,
+      "exit": 0
+    },
+    {
+      "case": "discovery",
+      "command_exit": 1,
+      "marker": true,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "partial",
+      "command_exit": 0,
+      "marker": true,
+      "delivered": true,
+      "exit": 0
+    },
+    {
+      "case": "skipped",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "setup",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "later_failure",
+      "command_exit": 1,
+      "marker": true,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "partial",
+      "command_exit": 0,
+      "marker": true,
+      "delivered": true,
+      "exit": 0
+    },
+    {
+      "case": "skipped",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "setup",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "later_failure",
+      "command_exit": 1,
+      "marker": true,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "partial",
+      "command_exit": 0,
+      "marker": true,
+      "delivered": true,
+      "exit": 0
+    },
+    {
+      "case": "skipped",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "setup",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "later_failure",
+      "command_exit": 1,
+      "marker": true,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "partial",
+      "command_exit": 0,
+      "marker": true,
+      "delivered": true,
+      "exit": 0
+    },
+    {
+      "case": "skipped",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "setup",
+      "command_exit": 1,
+      "marker": false,
+      "delivered": false,
+      "exit": 1
+    },
+    {
+      "case": "later_failure",
+      "command_exit": 1,
+      "marker": true,
+      "delivered": false,
+      "exit": 1
+    }
+  ]
+}
