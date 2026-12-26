@@ -1,0 +1,1455 @@
+{
+  "index": "daa1cdc99aee23f3ff92333c8dfa099cea4a3e8aa119eb4a609da5593d57f8dd",
+  "script": "406fdbc3fbf589645abf0b66eedeb430a9dc76113f4040ed020d168372f050ed",
+  "scope": "Public historical budget repair. Multiple client versions. Counts of complete retained tool outputs, including archived artifacts. Missing native turn is unknown. Pretest correction requires successful distinct edits before first test start. No inference about model intent. Request-aligned subset excludes historical meter gaps.",
+  "diagnostic": "error[E0382]: borrow of moved value: `bytes`",
+  "source_move_line": 108,
+  "source_error": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+  "native": {
+    "orch": {
+      "attempts": 37,
+      "tested": 36,
+      "testing_tools": 67,
+      "initial_moved_read": 25,
+      "categories": {
+        "observed_e0382": 14,
+        "no_initial_moved_read": 11,
+        "corrected_while_first_test_pending": 1,
+        "corrected_before_first_test": 10,
+        "missing_second_turn": 1
+      },
+      "invocation": {
+        "initial_joint_cargo_invocation": 10,
+        "core_first_in_same_shell": 2,
+        "overlapping_core_test_tool": 2
+      },
+      "test_started_before_fault": 1,
+      "success_after_diagnostic": 14,
+      "pretest_no_intervening_tool": 9,
+      "pretest_strategy": {
+        "measure_string": 9,
+        "measure_before_move": 1
+      }
+    },
+    "pi": {
+      "attempts": 24,
+      "tested": 24,
+      "testing_tools": 38,
+      "initial_moved_read": 18,
+      "categories": {
+        "corrected_before_first_test": 11,
+        "observed_e0382": 7,
+        "no_initial_moved_read": 6
+      },
+      "invocation": {
+        "initial_joint_cargo_invocation": 5,
+        "overlapping_core_test_tool": 2
+      },
+      "test_started_before_fault": 0,
+      "success_after_diagnostic": 7,
+      "pretest_no_intervening_tool": 10,
+      "pretest_strategy": {
+        "measure_string": 11
+      }
+    },
+    "opencode": {
+      "attempts": 24,
+      "tested": 24,
+      "testing_tools": 39,
+      "initial_moved_read": 11,
+      "categories": {
+        "observed_e0382": 2,
+        "no_initial_moved_read": 13,
+        "corrected_before_first_test": 9
+      },
+      "invocation": {
+        "initial_joint_cargo_invocation": 2
+      },
+      "test_started_before_fault": 0,
+      "success_after_diagnostic": 2,
+      "pretest_no_intervening_tool": 7,
+      "pretest_strategy": {
+        "measure_string": 8,
+        "measure_before_move": 1
+      }
+    }
+  },
+  "aligned": {
+    "orch": {
+      "attempts": 36,
+      "tested": 36,
+      "testing_tools": 67,
+      "initial_moved_read": 25,
+      "categories": {
+        "observed_e0382": 14,
+        "no_initial_moved_read": 11,
+        "corrected_while_first_test_pending": 1,
+        "corrected_before_first_test": 10
+      },
+      "invocation": {
+        "initial_joint_cargo_invocation": 10,
+        "core_first_in_same_shell": 2,
+        "overlapping_core_test_tool": 2
+      },
+      "test_started_before_fault": 1,
+      "success_after_diagnostic": 14,
+      "pretest_no_intervening_tool": 9,
+      "pretest_strategy": {
+        "measure_string": 9,
+        "measure_before_move": 1
+      }
+    },
+    "pi": {
+      "attempts": 23,
+      "tested": 23,
+      "testing_tools": 37,
+      "initial_moved_read": 17,
+      "categories": {
+        "corrected_before_first_test": 10,
+        "observed_e0382": 7,
+        "no_initial_moved_read": 6
+      },
+      "invocation": {
+        "initial_joint_cargo_invocation": 5,
+        "overlapping_core_test_tool": 2
+      },
+      "test_started_before_fault": 0,
+      "success_after_diagnostic": 7,
+      "pretest_no_intervening_tool": 9,
+      "pretest_strategy": {
+        "measure_string": 10
+      }
+    },
+    "opencode": {
+      "attempts": 22,
+      "tested": 22,
+      "testing_tools": 35,
+      "initial_moved_read": 10,
+      "categories": {
+        "observed_e0382": 2,
+        "no_initial_moved_read": 12,
+        "corrected_before_first_test": 8
+      },
+      "invocation": {
+        "initial_joint_cargo_invocation": 2
+      },
+      "test_started_before_fault": 0,
+      "success_after_diagnostic": 2,
+      "pretest_no_intervening_tool": 6,
+      "pretest_strategy": {
+        "measure_string": 7,
+        "measure_before_move": 1
+      }
+    }
+  },
+  "rows": [
+    {
+      "manifest": "f76295d1577a995ae726590dea7f47cd09e743cab9d3528f896b9eb792085ea4",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "6ac7db7c491d86f3c6d32748eacef5d6fbd4bca7f75916168d525fb7c8b0c206",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "388d9b36c6bb3036008429cb781adeca18fa9a83f4004b487643574b132928dd",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "69f9a1926baa90f467ec57225a568f406af4b25bf60554795662e3e982e27aaa",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_while_first_test_pending"
+    },
+    {
+      "manifest": "dd1b603a75278c7b32063e385ade35689677367874f216fd80b47f8f87301e60",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "b281cbfeb776f11b330da479018ad15a343c3134a0bb1bd4443233d76c78a0aa",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "40a7e495a07ec99f6b8bd49b5438dd3d493bdfdcb5230609cb5ce6ed9d0da2c7",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "manifest": "8287e846bc9c346d2618d098408c6761c0dfd550def54ac4325fb08e441396c9",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "8489c93f3440bbd246097b3f8fc712a504739643aefe4b743e26dacdba59d491",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "595bf4993085011dfa41b20568c73540bbaba9379a279aae49bd64bf4162e1a7",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [
+        "read",
+        "read",
+        "bash"
+      ],
+      "turn2_request_numbers": [
+        2,
+        4,
+        5
+      ]
+    },
+    {
+      "manifest": "32107bcc2a9bf830c893647a1dde2ec95309991d486b54c025c9c58eb8107493",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "85afc863f8ac634bb2a6bf4cddadb90aae96c7a997fccf4ea1feae8b2ac99c6d",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_before_move",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "789d7e1087f170c855293a1b68314dc8986b53c259759337c049f04b902fb2f0",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "ef139d8bfc3de4cbdb39816b4e0a26997052fdc35f932b361905badaf7b6a80b",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "469d4bef2d349c5112808812fffb79d4ec2f08e069ccaa14251dc6744f193849",
+      "arm": "opencode",
+      "status": "agent_error",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        4,
+        5,
+        9
+      ]
+    },
+    {
+      "manifest": "8decbbf78dc777485b281f61d7e6f291a3413f4c342321bfb5323857756570bb",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_before_move",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "9766ef97ea983b3b8e669e891d8df1be66b9d10b9a768cf8d6527a60ac621238",
+      "arm": "orch",
+      "status": "agent_error",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "afef42282ddc05ce91862503c155bf484946aff6df71776b1c9bfb9a9464c586",
+      "arm": "orch",
+      "status": "agent_error",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "69a53fb8b101787e4ca97c6f365e3f9d76619a7044b3be6c44a4fb9ae235f936",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "f74ca372db016bad2ad33a5e78a63814030d0aff302c8fb768252ef609f35447",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_before_move",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "core_first_in_same_shell",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "ec9fd7c862b3d7522ac56fc7d7857d60e4cecf871a1fa281192e602355bdb467",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "06beef2c2a4f7ac346f85b029cf62b4f6c4136ec59c5be67b8eb60cc32fde4b8",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [
+        "file_read"
+      ],
+      "turn2_request_numbers": [
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "manifest": "99414cd732879a416703deb8ec15940eeeaeaf4aa0d217a24c4cbccc5834df64",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "manifest": "d2946728a8c4c35fc7771e5405fea716fda246aa0aa09ba837585be71a737dea",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "manifest": "737835ce27bff8c5addaddd6878028a24f6aa2b6264970fd7a2941d78815cbdf",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "5a8544c26486280fbb5c198958cf781ef0de0b4dfdf2c30e8a6848675ebc06c4",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "950293da1efd9386b3da17d0294a3c3a9135921012ce2a25e52b2ecba14a4c52",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "manifest": "faf5fd8d61a49703921b524ccd0b6b093705bac010a49c977cfb076d29401e92",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 2,
+      "invocation": "overlapping_core_test_tool",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "ae13c0a560a6cc699d70ae80ec2b6cb73e40560a6258d3c63ddf27f9d68a1217",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "6f04f2276de6e61cb5a93ccf426cbb4ac1f706e315e3ab41bcb7be28ddee2449",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "4be0cbcf0798ffc0897078e413133511d728e2c6f9ca60fddd27f3fb5352f000",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "core_first_in_same_shell",
+      "edit_during_initial_test": true,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "e288a321bb3a14d63efc6f15ae52217ee97d157bdb37aa13488e7db5fe713b4f",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "0458a3288b5e9d40701f05437349af871960803490ffe0ac9e7383639bfd5437",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "8390d1da7d953fb1e67f41622dbe1252728c3a8a1081cd4dbf94c9283cc47989",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "4b56c2560210c389356a05bce566cae39bc3228c00ed4aa59535a0acd7639b38",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "d110890a3e37c8e943e365a41b7d43c85ef641921e65fa35f16027db24663cf5",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "92ab29be2dfc388873235a6c95a0e9f0b40fed81f7982b72255b09a38d7a2734",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "6c2953d3cc7113b264703cee8e8084e48d40670ce04af3421b25335e0af1c620",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "da1a304fe16dc47d57da116b41c3a51bbca37de500a33d23488158c553cb557d",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_before_move",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "2646f242c7bbad793fd6bacedee814b97932c69e94aaa0fe155cf7f5dc913aaa",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "manifest": "b30692b1753c8e06e7c64c5a9bfa78c0c003b6500aa9f98f2dd08f7f4bdb32bd",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "manifest": "344a064a8b08cc46b494380fb226e4ad7965d74d0a149c86a56a32f459c1c756",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_before_move",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "2a035e5c3708568a6a73be40f9ca6ffb12f18f709cec85246878eb282d5e2589",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "a6e3ca42f1381f61a89f318156095171ab6041c168ce01749adcab47710a55b9",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_before_move",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "manifest": "631d6028e5b87b3f2f5650885c0f496f263c4ea4673879766b4ce689094f19ea",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "3689f6bbf15333f1b4c7cdb3cb042d93199edd3816e18fad4f8e2a2e8479c235",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "manifest": "2e75b489accd8af4fb4e46a8f855acddb01a7660285aaf69e6543b7d10e69963",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "manifest": "2fabf07ec3bae46561a384561c3b2215e273209dde5b11ea1bfa5af297df9f56",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "cd76bad879c51ca653dc52c16f2c344cbb915ed0fe268bd00056e0db151915a9",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "manifest": "e3ea23550949fcb4499156beab80563b5138d9cbd8dd96c6bac25f272f2cb009",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        6
+      ]
+    },
+    {
+      "manifest": "d38797b918a38870906661000c06b65705fffd9b5ef243d5ec619f4b17aaf29b",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        5,
+        6,
+        8
+      ]
+    },
+    {
+      "manifest": "0575486cf8c04b6edb585355b3fdb0e7c53eea1b056ef518d15fea63d47ea56f",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "5ffb75db475d1c0ef6da8997fc9e2ba1aa315269490e5f9a55692dfb7445c2b7",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [
+        "read",
+        "read",
+        "bash"
+      ],
+      "turn2_request_numbers": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "manifest": "38f2ef2f0b0d889dee76dffb33ac9c326e57fd6da777e65a763f224af354a537",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_before_move",
+      "category": "corrected_before_first_test",
+      "between_tools": [
+        "read",
+        "read",
+        "bash"
+      ],
+      "turn2_request_numbers": [
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "manifest": "a599c9e874eb72d9028ebfef9348c2b31adaf6a841aaa4837a42ec0f07648e1a",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "86fd4ec7beda7e05c5612c64566affe9bf1d0e6a0d9e15f2acf2b60dd0c8f1ae",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "b1fa76b1fa2e5aa156699b0de2bde5819edaa75f3c2b53622a67d9953ef0c8f8",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_before_move",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "6fc899b42328389e2d44f7e304d065d25be98669e01bd81640a03197a6e3d7d9",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "manifest": "0db27939677c9615333b6be3341d7ce23c67ba813cec71b36ab7ac340bb12bdc",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "f28ffd05b5a9c95a2c388f773e5fc3875be87a1f2aec9d33202a0fc010934f70",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 2,
+      "invocation": "overlapping_core_test_tool",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "81a01e3fde1599754663398b9a92d39f23766cf1383763e14acc32a398def14c",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_before_move",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 2,
+      "invocation": "overlapping_core_test_tool",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "5527260aae2e505fcd5730c6b4d35e6999a3c0237e5dc3885475ba86441ed50e",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "cfcc761c7c41542ad8e99bfa9d5d09a3f0d8d077acd148e5768b4634ee7af619",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "manifest": "9e6a5716b2ea94988ea1875c09e34115fd2100935052740eb0511e7942a7a7c9",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "7e5598477bfe6c2cc3e0142360da18f26681cd939882c7f6208c418372668353",
+      "arm": "pi",
+      "status": "infrastructure_error",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": "unresolved request",
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": []
+    },
+    {
+      "manifest": "1e2eef11b5e6c1561a8f1e48afa8f533aa7ce67f58c13353274b05c201539d33",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "886e65730171b282892bc639f259cf20fd9cbe177c36967ecb2ccc8b3b7bef09",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "feb0ce05f4f565c6ceb64882f6f590c5029c816d8784e2b14def32385d9bdf1a",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "manifest": "713f7b91270dc997e8e35a9a1897974806ae392308ce227bc5009b64d07a0d73",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "1ebdb0c2debc8603985b8716e32fe77865dcac6d8952237b484fe23651b7d90f",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "manifest": "8a65aa254a6bf15b1ddfa07a3ec6c2eaf2b669dc8772389a9a2b9d8c96a3009d",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "cb62232fdbd7bb9c0b4ac40e8e781ea3fcc39afcb0ce5ea8dd50b10f4dce8e32",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "manifest": "8ad7230bbdd7f230a1a75c47d0e8f8f24ac14baa939796a1a546b22f84498cc4",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "ed13a3422b81259552e89f275ad820eff3e227b2d92ba6d56797473ba651f1ab",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        6
+      ]
+    },
+    {
+      "manifest": "8b1c187f8ae4d77783ffb994bdba4732aa3aa33bdc1f808654f7df515dcd459f",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        6
+      ]
+    },
+    {
+      "manifest": "ee5be8f933b2e7f214ab825cdf28205de634cb07b745dfdce2452289dc7645ca",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "479b4429e1e5d9b496ebf7e86c483a3f007fb26e216bfdddbc5e2a62382393d3",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "85d64a1020c0e9ce0ec4d367fa1cd953d96e5d255bfdc18f4ff4e314d7b96693",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "manifest": "da8bb8d5eca1999207d1ac0751867ab944e35037a30439d6ce0909a77fe7537e",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "72bcd9b395bfb0dfa2c1415b6f42d3c5c6c67c193ace5d7fcfb1ea5afb1e3bf8",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "44076ace7ed074c14779e4bc2add749e4b556065e67387938bc201a83775901c",
+      "arm": "opencode",
+      "status": "timeout",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": "unmatched calls",
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": []
+    },
+    {
+      "manifest": "41b70a9df4f49a62e4602d70a3ef11a2a02b26b92483dff5291d7b67a889ed8e",
+      "arm": "orch",
+      "status": "infrastructure_error",
+      "binary": "eda0c5fbfc2577e99b183522ccb7368f61259a17c78453a96c21a1791d51f570",
+      "gap": "unresolved request",
+      "category": "missing_second_turn"
+    },
+    {
+      "manifest": "1ea5d2a45b71906a388cc102c1618c9c561f06039373236b99327fec71474945",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "12c7ebe14a6bd995bcb201561c0c34270da77e59edc62b7b2a19155389a4905b",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "e4960c633875c20b931b9d73c49f6a4bfcb8ca3279af98e02e8699686c6263f8",
+      "arm": "opencode",
+      "status": "timeout",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": "unmatched calls",
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "110a1d5c2ed1f14c6bb5e1dad6a67d320b94669762dbd12ed23559ae2847db55",
+      "arm": "orch",
+      "status": "timeout",
+      "binary": "eda0c5fbfc2577e99b183522ccb7368f61259a17c78453a96c21a1791d51f570",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "manifest": "cd873436bcb60f51e43e271898521108d4fef4d0f16bc86c85e6e814fa47a325",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "372101384f894dda837a76d6caf9c12b4faa61f41e4e916fe9acd5acf8468e9e",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "6bdbb20bfb6219d804a3f0eb20ad6c67d41d0c28c2ec948156cc1805347683fc",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "b52e402449ebffde0e081dd73660d1b2b820be3b9b4cbcb933d73d04d0ed302d",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "31bc081df28d8ca25cb1c044330cbcec81f67506c3f4b760d42fcc03234c21e4",
+      "gap": null,
+      "tests": 2,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "manifest": "2655ebae3a69a8b33653de987a475b2a3219f9cc17357ca74cc738d36c929479",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_before_move",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 1,
+      "invocation": "initial_joint_cargo_invocation",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "cf6e4a175b2d33598bf3341f2b169ce485494c41aaa65bd3888383674912a81f",
+      "arm": "pi",
+      "status": "passed",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": true,
+      "correction": "measure_string",
+      "category": "observed_e0382",
+      "diagnostic": "plugins/orchestral-project-instructions-fs/src/lib.rs:112:30",
+      "first_plugin_compilation": true,
+      "test_tool_index": 2,
+      "invocation": "overlapping_core_test_tool",
+      "edit_during_initial_test": false,
+      "subsequent_success": true
+    },
+    {
+      "manifest": "e869ee478f9a0e0d167a05556333d40e144d8a26f535caa636cbb55880ac31db",
+      "arm": "opencode",
+      "status": "passed",
+      "binary": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+      "gap": null,
+      "tests": 3,
+      "first_plugin_edit_reads_after_move": false,
+      "actual_e0382": false,
+      "category": "no_initial_moved_read"
+    },
+    {
+      "manifest": "bc082bfb74177e0234f2bde46ec54d6317debaa9bddef88c57e04c56926aee39",
+      "arm": "orch",
+      "status": "passed",
+      "binary": "83ee2a2194c5768a0eb51874ba17bab99241061f0582f75b0fbb3e6798295586",
+      "gap": null,
+      "tests": 1,
+      "first_plugin_edit_reads_after_move": true,
+      "actual_e0382": false,
+      "correction": "measure_string",
+      "category": "corrected_before_first_test",
+      "between_tools": [],
+      "turn2_request_numbers": [
+        1,
+        2,
+        4
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+  "task": "instructions-empty-override",
+  "args": [
+    "-p",
+    "orchestral-cli",
+    "--test",
+    "agent_live_e2e",
+    "project_instructions::cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes",
+    "--",
+    "--exact"
+  ],
+  "driver": "af6aa5d99a4639b2a3696830f08c73b7f6bbc332f7dab50b432b006d34363c35",
+  "config": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+  "cases": [
+    {
+      "stage": "reference",
+      "source": "804a93c757fda9376be2afa4c8b89ba1eaa018a294efc27170adf3ed02846572",
+      "summary": {
+        "project_instructions::cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes": "ok"
+      },
+      "output": "40f02bcba304dbd68ea762d6b310217703a17fd435a28119c08b45fe9bd344d6",
+      "err": "02c49afb53ec321d5a007cf596bd2f43cf4a689bfe6b0fec24da494bff925cb4"
+    },
+    {
+      "stage": "fault",
+      "source": "2351a83919da9c5961ce7f212fa972f0684d3a406d8c84551b0b826c12386e2b",
+      "summary": {
+        "project_instructions::cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes": "FAILED"
+      },
+      "output": "a61b6668655bc76e81238513c421ed878434ccf0cec343a3f137feed2e6f715e",
+      "err": "73cb89b3898ce9a93c65121b5402857df164786a2a43bac47d00c3101327c776"
+    },
+    {
+      "stage": "restored",
+      "source": "804a93c757fda9376be2afa4c8b89ba1eaa018a294efc27170adf3ed02846572",
+      "summary": {
+        "project_instructions::cli_loads_ancestor_rules_and_claude_fallback_with_directory_scopes": "ok"
+      },
+      "output": "66571e4a0534c9d9049d35c8ab63cd2e06b55052f956552921179cd7fee534ca",
+      "err": "940305faf6b0f985d58867c657f1da7d07ac4d97dd606c176c0f9830cac7b75c"
+    }
+  ]
+}
