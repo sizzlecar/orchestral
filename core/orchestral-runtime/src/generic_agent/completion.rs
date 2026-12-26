@@ -13,16 +13,25 @@ pub(super) fn model_output_id(run_id: &RunId, round: u64) -> OutputId {
     OutputId::new(format!("generic-{}-response-{round}", run_id.as_str()))
 }
 
-pub(super) async fn try_emit_delivery(
+pub(super) struct DeliveryCandidate {
+    pub(super) response: String,
+    pub(super) verification_issue: Option<String>,
+}
+
+pub(super) fn try_emit_delivery(
     inner: &GenericInner,
     request: &AgentStartRequest,
     round: u64,
-    response: String,
+    candidate: DeliveryCandidate,
     usage: Option<ModelUsage>,
     tool_calls: u64,
     mut supporting_event_ids: Vec<AgentEventId>,
 ) -> DeliveryCommit {
     let run_id = &request.run.spec.run_id;
+    let DeliveryCandidate {
+        response,
+        verification_issue,
+    } = candidate;
     let output_event_id = AgentEventId::new(format!("generic-{}-output-{round}", run_id.as_str()));
     let output = AgentEventDraft {
         event_id: output_event_id.clone(),
@@ -35,10 +44,9 @@ pub(super) async fn try_emit_delivery(
         },
     };
     supporting_event_ids.push(output_event_id);
-    let issue = verification::issue(inner, request).await;
     let usage = agent_usage(inner, usage, tool_calls);
     let provenance = provenance(inner, supporting_event_ids);
-    let (suffix, payload) = if let Some(reason) = issue {
+    let (suffix, payload) = if let Some(reason) = verification_issue {
         (
             "incomplete",
             AgentEvent::RunIncomplete {

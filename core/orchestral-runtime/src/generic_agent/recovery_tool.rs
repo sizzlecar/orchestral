@@ -381,6 +381,9 @@ fn recovered_tool_exchange_record_from(
             AgentSessionEvent::ToolExchangeCommitted {
                 request_id: actual, ..
             }
+            | AgentSessionEvent::RunOutputUnverified {
+                request_id: actual, ..
+            }
             | AgentSessionEvent::RunOutputCommitted {
                 request_id: actual, ..
             } => actual == request_id,

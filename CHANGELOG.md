@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- Record a rejected verification draft and its Host verdict together. Follow-up
+  turns and summary inputs use the verdict. Keep the original answer available
+  for inspection. Back up sessions before upgrading because older versions
+  cannot read the new `run_output_unverified` record.
+
 - Preserve command exits separately from tool dispatch in compacted sessions.
   Model-assisted handoffs retain recent process observations with source
   ranges even when the generated text omits them, within the available budget.

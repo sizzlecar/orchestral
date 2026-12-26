@@ -136,6 +136,46 @@ fn verification_failure_overrides_claim_but_preserves_partial_delivery() {
 }
 
 #[test]
+fn verification_failure_survives_cli_restart_without_replaying_the_rejected_claim() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("unverified-followup");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| openai_text_response("All tests passed.")),
+        Box::new(|_| openai_text_response("No verification recorded.")),
+    ]);
+    ws.configure_local_openai(&endpoint);
+    let mut first = local_default_agent_command(&ws, "same", "Check the change.", true, true);
+    first.args(["--verify", "exit 0"]);
+    assert_incomplete(
+        &run_to_completion(first, LOCAL_PROCESS_TIMEOUT),
+        "verification_missing",
+    );
+    let second = local_default_agent_command(&ws, "same", "Report the outcome.", true, true);
+    let result = run_to_completion(second, LOCAL_PROCESS_TIMEOUT);
+    assert!(result.status.success(), "{}", result.stderr_text());
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 2);
+    let messages = requests[1].body["messages"].as_array().unwrap();
+    assert!(messages.iter().any(|m| m["role"] == "assistant"
+        && m["content"]
+            .as_str()
+            .is_some_and(|s| s.contains("verification_missing"))));
+    assert!(!requests[1].body.to_string().contains("All tests passed."));
+    let records = session_records(&ws);
+    assert_eq!(payload_count(&records, "run_output_unverified"), 1);
+    assert_eq!(payload_count(&records, "run_output_committed"), 1);
+    let draft = &records
+        .iter()
+        .find(|r| r["payload"]["type"] == "run_output_unverified")
+        .unwrap()["payload"];
+    assert!(draft["issue"]
+        .as_str()
+        .unwrap()
+        .contains("verification_missing"));
+    assert!(draft["message"].to_string().contains("All tests passed."));
+}
+
+#[test]
 fn verification_uses_latest_result_after_repair_and_ignores_prior_runs() {
     let _guard = local_e2e_guard();
     let ws = TestWorkspace::new("verified-repair");

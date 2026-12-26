@@ -46,6 +46,7 @@ impl ReadableRecord {
         };
         match &record.payload {
             AgentSessionEvent::RunInputCommitted { message }
+            | AgentSessionEvent::RunOutputUnverified { message, .. }
             | AgentSessionEvent::RunOutputCommitted { message, .. } => project(message, "message"),
             AgentSessionEvent::ToolExchangeCommitted {
                 assistant, tool, ..

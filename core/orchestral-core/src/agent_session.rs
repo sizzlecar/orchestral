@@ -104,6 +104,16 @@ pub enum AgentSessionEvent {
         #[serde(default)]
         usage: Option<ModelUsage>,
     },
+    /// The model produced an answer but the Host could not verify the required
+    /// command at this point. Preserve the original for audit and presentation.
+    /// A later turn must not replay it as an accepted Assistant answer.
+    RunOutputUnverified {
+        request_id: ModelRequestId,
+        message: ModelMessage,
+        #[serde(default)]
+        usage: Option<ModelUsage>,
+        issue: String,
+    },
     /// A Skill is context data, not a Tool exchange. Persisting the immutable
     /// package makes replay independent from a mutable filesystem.
     SkillLoaded {
@@ -148,7 +158,17 @@ impl AgentSessionEvent {
                     ));
                 }
             }
-            Self::RunOutputCommitted {
+            Self::RunOutputUnverified { issue, .. } if issue.trim().is_empty() => {
+                return Err(AgentSessionError::InvalidEvent(
+                    "Unverified output requires a Host verification issue".to_owned(),
+                ));
+            }
+            Self::RunOutputUnverified {
+                request_id,
+                message,
+                ..
+            }
+            | Self::RunOutputCommitted {
                 request_id,
                 message,
                 ..

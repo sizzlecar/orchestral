@@ -605,6 +605,15 @@ impl AgentSessionContextEngine {
     }
 }
 
+/// The raw draft and its opaque provider continuation belong to the journal.
+/// Ordinary history, queued input and compaction see the same Host observation.
+pub(crate) fn unverified_output(issue: &str) -> ModelMessage {
+    ModelMessage::text(
+        ModelRole::Assistant,
+        format!("[Host verification at this turn: {issue}. The unverified draft was withheld.]"),
+    )
+}
+
 #[derive(Clone)]
 struct MessageGroup {
     key: u64,
@@ -732,7 +741,14 @@ fn replay_groups(
                     },
                 );
             }
-            AgentSessionEvent::RunOutputCommitted { message, .. } => {
+            AgentSessionEvent::RunOutputCommitted { message, .. }
+            | AgentSessionEvent::RunOutputUnverified { message, .. } => {
+                let projected = match &record.payload {
+                    AgentSessionEvent::RunOutputUnverified { issue, .. } => {
+                        unverified_output(issue)
+                    }
+                    _ => message.clone(),
+                };
                 groups.insert(
                     record.session_seq,
                     MessageGroup {
@@ -740,7 +756,7 @@ fn replay_groups(
                         producer_seq: record.session_seq,
                         source_ranges: vec![single_range(record.session_seq)],
                         logical_source: single_range(record.session_seq),
-                        messages: vec![message.clone()],
+                        messages: vec![projected],
                         pinned: record.run_id == *current_run_id,
                         active_compactable: false,
                     },
@@ -1087,6 +1103,7 @@ const COMPACTION_SOURCE_VOLUME_BYTES: usize = 64 * 1024;
 
 fn record_payload_bytes(record: &AgentSessionRecord) -> usize {
     match &record.payload {
+        AgentSessionEvent::RunOutputUnverified { issue, .. } => issue.len(),
         AgentSessionEvent::RunInputCommitted { message }
         | AgentSessionEvent::RunOutputCommitted { message, .. }
         | AgentSessionEvent::CompactionCommitted {
@@ -2423,6 +2440,7 @@ fn original_compaction_groups(
             }
             AgentSessionEvent::RunInputCommitted { message }
             | AgentSessionEvent::RunOutputCommitted { message, .. } => vec![message.clone()],
+            AgentSessionEvent::RunOutputUnverified { issue, .. } => vec![unverified_output(issue)],
             AgentSessionEvent::ToolExchangeCommitted {
                 assistant, tool, ..
             } => vec![assistant.clone(), tool.clone()],
@@ -2972,6 +2990,70 @@ mod tests {
             )
             .unwrap(),
         );
+    }
+
+    #[tokio::test]
+    async fn unverified_output_keeps_the_verdict_through_replay_and_compaction() {
+        let session = AgentSessionId::new("session");
+        let run = RunId::new("original");
+        let issue = "verification_failed: verification command exited with code 7";
+        let mut records = Vec::new();
+        push_session_record(
+            &mut records,
+            &session,
+            &run,
+            1,
+            AgentSessionEvent::RunInputCommitted {
+                message: ModelMessage::text(ModelRole::User, "Check this change."),
+            },
+        );
+        let draft = ModelMessage {
+            role: ModelRole::Assistant,
+            content: vec![
+                ModelContent::Text {
+                    text: "false-success".into(),
+                },
+                ModelContent::Continuation {
+                    namespace: "example/v1".into(),
+                    value: json!({"output": "opaque-draft"}),
+                },
+            ],
+        };
+        let output = |issue: &str| AgentSessionEvent::RunOutputUnverified {
+            request_id: ModelRequestId::new("answer"),
+            message: draft.clone(),
+            usage: None,
+            issue: issue.into(),
+        };
+        assert!(output(" ").validate().is_err());
+        push_session_record(&mut records, &session, &run, 2, output(issue));
+        let bytes = serde_json::to_vec(&records).unwrap();
+        let reloaded: Vec<AgentSessionRecord> = serde_json::from_slice(&bytes).unwrap();
+        validate_session_trace(&session, &reloaded).unwrap();
+        assert_eq!(reloaded[1].payload, output(issue));
+        for current in [&run, &RunId::new("follow-up")] {
+            let projected = replay_groups(&reloaded, current, &BTreeMap::new()).unwrap();
+            assert_eq!(projected[&2].messages, [unverified_output(issue)]);
+        }
+        let source = SessionSourceRange {
+            first_session_seq: 1,
+            last_session_seq: 2,
+        };
+        let groups = original_compaction_groups(&reloaded, &source).unwrap();
+        assert_eq!(groups[1].messages, [unverified_output(issue)]);
+        let summary = DeterministicExtractiveSessionSummarizer::new(2048)
+            .unwrap()
+            .summarize(SessionCompactionInput {
+                session_id: session,
+                source,
+                groups,
+                focus_messages: vec![],
+            })
+            .await
+            .unwrap();
+        let text = serde_json::to_string(&summary).unwrap();
+        assert!(text.contains(issue), "{text}");
+        assert!(!text.contains("false-success") && !text.contains("opaque-draft"));
     }
 
     #[tokio::test]

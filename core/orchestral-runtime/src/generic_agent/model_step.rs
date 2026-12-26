@@ -629,6 +629,23 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         ModelFinishReason::Stop
                             if tool_calls.is_empty() && !response.is_empty() =>
                         {
+                            // Bind the draft and the verification result in a single
+                            // Session record before either can enter a later request.
+                            let verification_issue = verification::issue(&inner, &request).await;
+                            let request_id = model_request.request_id.clone();
+                            let payload = match &verification_issue {
+                                Some(issue) => AgentSessionEvent::RunOutputUnverified {
+                                    request_id,
+                                    message: assistant_message.clone(),
+                                    usage: committed_usage,
+                                    issue: issue.clone(),
+                                },
+                                None => AgentSessionEvent::RunOutputCommitted {
+                                    request_id,
+                                    message: assistant_message.clone(),
+                                    usage: committed_usage,
+                                },
+                            };
                             if let Err(failure) = append_session_event(
                                 &inner,
                                 AgentSessionEventDraft {
@@ -638,11 +655,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                     )),
                                     session_id: request.run.spec.session_id.clone(),
                                     run_id: run_id.clone(),
-                                    payload: AgentSessionEvent::RunOutputCommitted {
-                                        request_id: model_request.request_id.clone(),
-                                        message: assistant_message.clone(),
-                                        usage: committed_usage,
-                                    },
+                                    payload,
                                 },
                             )
                             .await
@@ -654,13 +667,14 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                 &inner,
                                 &request,
                                 round,
-                                response.clone(),
+                                DeliveryCandidate {
+                                    response: response.clone(),
+                                    verification_issue: verification_issue.clone(),
+                                },
                                 has_usage.then_some(total_usage.clone()),
                                 tool_call_count,
                                 supporting_event_ids.clone(),
-                            )
-                            .await
-                            {
+                            ) {
                                 DeliveryCommit::Committed => {
                                     finish_session(&inner, &request);
                                     return;
@@ -688,7 +702,12 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                         return;
                                     }
                                     last_response = response.clone();
-                                    model_messages.push(assistant_message);
+                                    model_messages.push(match &verification_issue {
+                                        Some(issue) => {
+                                            crate::session_context::unverified_output(issue)
+                                        }
+                                        None => assistant_message,
+                                    });
                                     if let Err(failure) =
                                         commit_queued_steers(&inner, &request, &mut model_messages)
                                             .await
