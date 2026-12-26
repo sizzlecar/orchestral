@@ -4,6 +4,14 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · 候选版两道保留题
+
+[逐题对比和限制](agent-runtime-0.6.0-comparison.zh-CN.md)与[匿名计量和独立判分](../../testing/orchestral-coding-eval/reports/2026-12-26-release-blind.json)覆盖修复和功能变更各一道。按单轮与两轮分层，从各 8 题中取 `SHA256(题库锁摘要 + ":" + 题号)` 最小者。运行前登记摘要为 `44a6d571af5dd68e10214dda64fb223443c2f0655a659d4125e1b253b1c49d2c`。三家使用第九题相同程序和 GPT-6 Luna medium。6 次尝试、9 轮用户指令均按时返回。67 笔请求估算 0.03396003 美元，上限 0.50 美元。
+
+两轮功能变更三家均通过。单轮修复三家均未通过。Orch 多出 4 个 pytest 缓存，Pi 和 OpenCode 各多出 4 个 pytest 缓存和 5 个字节码。独立判分在范围检查处停止，未执行修复验证。未调整规则、删文件重判或更换题目。只按文件类别复核，未人工查看保留题内容和答复。
+
+在 agents 目录运行 `python3 -B -m unittest test_release_blind` 可离线核对公开回执。具备原登记环境时，用 `python3 -B release_blind_review.py "$work" "$holdout" audit.json` 重放独立判分。两次重放生成的公开报告逐字节一致，未再次调用模型。
+
 ## 12 月 26 日 · 会话追加实验未达到发布门槛
 
 [实验代码](https://github.com/sizzlecar/orchestral/commit/046f04a)独立保留，候选包仍为 6712fd3。[三轮离线原始计时](../../testing/orchestral-coding-eval/reports/2026-12-26-session-stream.json)使用同一个基线程序。固定三份公开任务的真实会话，按顺序为本次两轮指令预算、空白项目指令复测和历史恢复草稿首轮，分别 15、7、16 条记录。每次在独立目录逐条追加，核对每次回执和落盘字节，并重新加载最终历史。每对先后顺序交替，首对预热，保留其余十对。按三份会话共 38 次追加的总耗时取中位数，含文件和目录同步，不计额外读取和断言。
