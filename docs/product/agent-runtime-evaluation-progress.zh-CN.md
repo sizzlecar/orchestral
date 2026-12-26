@@ -4,6 +4,12 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · 同一候选程序的速度和正确性
+
+[三方实测汇总及验收缺口](agent-runtime-0.6.0-comparison.zh-CN.md)和[逐次结果](../../testing/orchestral-coding-eval/reports/2026-12-26-release-comparison.json)覆盖 8 道题，每家 9 次执行。Orch 相对 Pi 累计多用 123.487 秒，其中 111.060 秒来自首次空白项目指令修复和时间分桶。保留慢执行和所有缺失的验证证据。按二进制摘要排除两个不同构建的实验结果。[汇总脚本](../../testing/orchestral-coding-eval/agents/release_comparison.py)与四个回归测试均可离线运行。
+
+**[验证后是否追加 Git 命令](../../testing/orchestral-coding-eval/reports/2026-12-26-git-observation-choice.json)** 使用两道跨模块题的验证后记录，替换工作区路径和调用标识，重建可见消息，复用候选包工具定义。对照仅改变系统提示是否说明启动时未发现 Git 仓库标记。两题各做五次配对，双方均为 0/10 主动追加。另加用户明确要求的对照，双方均 5/5 原样提出指定命令。只观察下一步选择，未执行工具，无法复现原轨迹的多余检查。GPT-6 Luna medium 共 30 笔，输入 128,850、输出 2,187 token，估算 0.00449598 美元。没有证据支持修改产品提示词，停止该实验。
+
 ## 12 月 26 日 · 不在请求中指定待改文件的跨模块修复
 
 **[两道公开开发题的提示、提交、答复和判分](../../testing/orchestral-coding-eval/reports/2026-12-26-entry-repair.json)中，三家都修好了两个接口。** 旧版在[历史匿名统计](../../testing/orchestral-coding-eval/reports/2026-12-25-b-edit-coverage.json)中出现过本地测试通过、独立判分仍失败的情况。此次未读取或重跑封存题。新题仅给现象、要求保持文档约定和补回归，在工作区提供两个接口的契约，用户消息中不指定改动路径。四种正反控制中，原有默认测试均通过，但仅修入口、仅修内部逻辑或都不修均未通过独立的端到端检查。
