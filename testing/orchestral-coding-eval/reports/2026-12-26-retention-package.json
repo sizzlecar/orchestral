@@ -1,0 +1,2272 @@
+{
+  "scope": "Local Apple Silicon release build. Fixed model replies and independent child process checks. Matching a historical limitation does not make it a pass. No live model or stage credit.",
+  "archive": {
+    "revision": "8604175f95d7fd3c7ee08be3bb753b4e771a3bb6",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "41e184c881b03202d803a99fd763e25b1f831f585d3660ca6a07ede6eb69c5ff",
+    "executable_sha256": "f290d71f009d11b87a99a9c2cf0c07e53cea79854e3c2860a5e98d8e39b8c841",
+    "embedded_files": 17,
+    "documents": 7
+  },
+  "source": "8b25c2574ae06b2c440b1745a37ea3273d5c902d02c2ebca3481722039b7e708",
+  "verifier": "dec7f7187c8785b11888478e11b517dcf20fe6b3db0f7cee0b7bfb6253121227",
+  "driver": "40c1ed3e450c61ec24627d0e8af93f9f43e0b189877301c9a4e884ebc171a5ff",
+  "onboarding": [
+    "PASS URL only discovers a model",
+    "PASS full endpoint and explicit model discover capacity",
+    "PASS environment URL and model work without YAML",
+    "PASS explicit key is sent only when selected",
+    "PASS missing custom key never falls back to cloud key",
+    "PASS multiple produces an actionable error",
+    "PASS empty produces an actionable error",
+    "PASS unauthorized produces an actionable error",
+    "PASS missing models endpoint produces an actionable error",
+    "PASS invalid discovery JSON produces an actionable error",
+    "PASS interrupted discovery produces an actionable error",
+    "PASS explicit configuration never switches to another cloud provider",
+    "PASS doctor is read only and can check connection",
+    "PASS select a profile directly without creating a project config",
+    "PASS use existing project settings and resume from another directory",
+    "PASS checking a key by variable name leaves credentials private",
+    "PASS invalid project settings are diagnosed before writing or connecting",
+    "PASS backend selection and diagnostics use matching profiles",
+    "PASS local model executes a file tool and resumes the session",
+    "PASS serve starts with the embedded PWA and protected API"
+  ],
+  "history": {
+    "scope": "Two separate CLI processes, real file reads, loopback-only synthetic usage and responses. Complete prefix means exact equality of the whole prior input array. No real cache or speed measurement.",
+    "driver": "e16fa08bb3da57236a61bba41175b2e2d3bc3ca499110611c41f603d3712b274",
+    "settings": "758471a8da43c7f27cc9d9d65316ddc644db29398ff4dcb16e895233deac042d",
+    "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+    "binaries": [
+      "4d05afe1d33c914c56497cb4ca78941b2d2558f45b9e1b3b4c61d073f52dce67",
+      "f290d71f009d11b87a99a9c2cf0c07e53cea79854e3c2860a5e98d8e39b8c841"
+    ],
+    "runs": [
+      {
+        "builds": [
+          0,
+          0
+        ],
+        "rep": 1,
+        "case": "plain",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          39809,
+          40528
+        ]
+      },
+      {
+        "builds": [
+          1,
+          1
+        ],
+        "rep": 1,
+        "case": "plain",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          4,
+          5
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          true,
+          true
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          68935,
+          69654
+        ]
+      },
+      {
+        "builds": [
+          1,
+          1
+        ],
+        "rep": 2,
+        "case": "plain",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          4,
+          5
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          true,
+          true
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          68935,
+          69654
+        ]
+      },
+      {
+        "builds": [
+          0,
+          0
+        ],
+        "rep": 2,
+        "case": "plain",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          39809,
+          40528
+        ]
+      },
+      {
+        "builds": [
+          0,
+          0
+        ],
+        "rep": 3,
+        "case": "plain",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          39809,
+          40528
+        ]
+      },
+      {
+        "builds": [
+          1,
+          1
+        ],
+        "rep": 3,
+        "case": "plain",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          4,
+          5
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          true,
+          true
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          68935,
+          69654
+        ]
+      },
+      {
+        "builds": [
+          1,
+          1
+        ],
+        "rep": 4,
+        "case": "plain",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          4,
+          5
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          true,
+          true
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          68935,
+          69654
+        ]
+      },
+      {
+        "builds": [
+          0,
+          0
+        ],
+        "rep": 4,
+        "case": "plain",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          39809,
+          40528
+        ]
+      },
+      {
+        "builds": [
+          0,
+          0
+        ],
+        "rep": 5,
+        "case": "plain",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          39809,
+          40528
+        ]
+      },
+      {
+        "builds": [
+          1,
+          1
+        ],
+        "rep": 5,
+        "case": "plain",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          4,
+          5
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          true,
+          true
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          68935,
+          69654
+        ]
+      },
+      {
+        "builds": [
+          0,
+          0
+        ],
+        "rep": 1,
+        "case": "uneven",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          32456,
+          60346,
+          38573,
+          39292
+        ]
+      },
+      {
+        "builds": [
+          1,
+          1
+        ],
+        "rep": 1,
+        "case": "uneven",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          4,
+          5
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          true,
+          true
+        ],
+        "request_bytes": [
+          10494,
+          32456,
+          60346,
+          60535,
+          61254
+        ]
+      },
+      {
+        "builds": [
+          1,
+          1
+        ],
+        "rep": 2,
+        "case": "uneven",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          4,
+          5
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          true,
+          true
+        ],
+        "request_bytes": [
+          10494,
+          32456,
+          60346,
+          60535,
+          61254
+        ]
+      },
+      {
+        "builds": [
+          0,
+          0
+        ],
+        "rep": 2,
+        "case": "uneven",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          32456,
+          60346,
+          38573,
+          39292
+        ]
+      },
+      {
+        "builds": [
+          0,
+          0
+        ],
+        "rep": 3,
+        "case": "uneven",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          32456,
+          60346,
+          38573,
+          39292
+        ]
+      },
+      {
+        "builds": [
+          1,
+          1
+        ],
+        "rep": 3,
+        "case": "uneven",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          4,
+          5
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          true,
+          true
+        ],
+        "request_bytes": [
+          10494,
+          32456,
+          60346,
+          60535,
+          61254
+        ]
+      },
+      {
+        "builds": [
+          1,
+          1
+        ],
+        "rep": 4,
+        "case": "uneven",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          4,
+          5
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          true,
+          true
+        ],
+        "request_bytes": [
+          10494,
+          32456,
+          60346,
+          60535,
+          61254
+        ]
+      },
+      {
+        "builds": [
+          0,
+          0
+        ],
+        "rep": 4,
+        "case": "uneven",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          32456,
+          60346,
+          38573,
+          39292
+        ]
+      },
+      {
+        "builds": [
+          0,
+          0
+        ],
+        "rep": 5,
+        "case": "uneven",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          32456,
+          60346,
+          38573,
+          39292
+        ]
+      },
+      {
+        "builds": [
+          1,
+          1
+        ],
+        "rep": 5,
+        "case": "uneven",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          4,
+          5
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          true,
+          true
+        ],
+        "request_bytes": [
+          10494,
+          32456,
+          60346,
+          60535,
+          61254
+        ]
+      },
+      {
+        "builds": [
+          0,
+          0
+        ],
+        "rep": 1,
+        "case": "outside",
+        "observed": [
+          19000,
+          13509
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          39809,
+          40528
+        ]
+      },
+      {
+        "builds": [
+          1,
+          1
+        ],
+        "rep": 1,
+        "case": "outside",
+        "observed": [
+          19000,
+          13509
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          39809,
+          40528
+        ]
+      },
+      {
+        "builds": [
+          0,
+          0
+        ],
+        "rep": 1,
+        "case": "changed",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          40246,
+          40965
+        ]
+      },
+      {
+        "builds": [
+          1,
+          1
+        ],
+        "rep": 1,
+        "case": "changed",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          40246,
+          40965
+        ]
+      },
+      {
+        "builds": [
+          0,
+          1
+        ],
+        "rep": 1,
+        "case": "upgrade",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          39809,
+          40528
+        ]
+      },
+      {
+        "builds": [
+          1,
+          0
+        ],
+        "rep": 1,
+        "case": "downgrade",
+        "observed": [
+          12000,
+          12000
+        ],
+        "calls": [
+          0,
+          2,
+          4,
+          2,
+          3
+        ],
+        "visible": [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ],
+        "complete_prefix": [
+          false,
+          false
+        ],
+        "request_bytes": [
+          10494,
+          39620,
+          68746,
+          39809,
+          40528
+        ]
+      }
+    ]
+  },
+  "native": {
+    "scope": "One real Python 3.9 suite per command, explicit --verify, fixed local model. Cross-runner case adds a synthetic Rust summary. Marker evidence includes subtests. No live model score.",
+    "binaries": [
+      "4d05afe1d33c914c56497cb4ca78941b2d2558f45b9e1b3b4c61d073f52dce67",
+      "f290d71f009d11b87a99a9c2cf0c07e53cea79854e3c2860a5e98d8e39b8c841"
+    ],
+    "configuration": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "2ab732563baa0b8b4ac12b31dd5de0abb6896932f9bba6869b96dc96872eed70",
+    "helpers": {
+      "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+      "ignored_delivery.py": "bdfb542951d37c2718dbe8c6fdfb85159821cbafb596779d5aec26242e8b858b",
+      "unittest_delivery.py": "a0c7ca876df5e9fe6d47a70dc01d8f2ba5b46f7fcd1ac3487986323ed4763c2d",
+      "upgrade_probe.py": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09"
+    },
+    "rows": [
+      {
+        "case": "zero",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "zero",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "plain",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "plain",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "verbose",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "verbose",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "redirect",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "redirect",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "ordinary",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "ordinary",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "mixed",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "mixed",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "both",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "both",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "quiet_mixed",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "quiet_mixed",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "subtests",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "subtests",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "subtests_with_pass",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "subtests_with_pass",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "cross_runner",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "cross_runner",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "fixture",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "fixture",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "fixture_verbose",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "fixture_verbose",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "fixture_quiet",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "fixture_quiet",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "fixture_and_pass",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "fixture_and_pass",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      }
+    ],
+    "upgrades": [
+      {
+        "verification": false,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": false,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ],
+    "mismatches": [
+      [
+        0,
+        "subtests"
+      ],
+      [
+        1,
+        "subtests"
+      ]
+    ]
+  },
+  "counts": {
+    "scope": "Actual Python runs and marker effects outside the CLI. Exact stderr replayed to both CLIs under --verify via a local fixture. No live requests. True means the CLI delivered the scripted claim.",
+    "programs": [
+      "4d05afe1d33c914c56497cb4ca78941b2d2558f45b9e1b3b4c61d073f52dce67",
+      "f290d71f009d11b87a99a9c2cf0c07e53cea79854e3c2860a5e98d8e39b8c841"
+    ],
+    "helper": "88883178e30a14cea3da7cf6adb1f00580be30f2a43fee6c66b437b77111f6b9",
+    "driver": "f331d291b4123088b075bf3440bdc780bd2cce42d4981156c982fa28c5d76314",
+    "capture": "2ab732563baa0b8b4ac12b31dd5de0abb6896932f9bba6869b96dc96872eed70",
+    "rows": [
+      {
+        "version": "Python 3.9.6",
+        "case": "setup_first",
+        "report": "skipped 'offline'\ntest_worker (test_suite.Check) ... skipped 'needs worker'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+        "marker": false,
+        "event_exit": 1,
+        "delivered": [
+          true,
+          true
+        ]
+      },
+      {
+        "version": "Python 3.9.6",
+        "case": "method_first",
+        "report": "test_storage (test_suite.Check) ... skipped 'needs storage'\nskipped 'offline'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+        "marker": false,
+        "event_exit": 1,
+        "delivered": [
+          true,
+          true
+        ]
+      },
+      {
+        "version": "Python 3.9.6",
+        "case": "several",
+        "report": "test_storage (test_suite.Check) ... skipped 'needs storage'\nskipped 'offline'\ntest_worker (test_suite.Check) ... skipped 'needs worker'\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK (skipped=3)\n",
+        "marker": false,
+        "event_exit": 1,
+        "delivered": [
+          true,
+          true
+        ]
+      },
+      {
+        "version": "Python 3.9.6",
+        "case": "setup_pass",
+        "report": "skipped 'offline'\ntest_success (test_suite.Check) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n",
+        "marker": true,
+        "event_exit": 0,
+        "delivered": [
+          true,
+          true
+        ]
+      },
+      {
+        "version": "Python 3.9.6",
+        "case": "setup_partial",
+        "report": "skipped 'offline'\ntest_partial (test_suite.Check) ... skipped 'disabled'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+        "marker": true,
+        "event_exit": 0,
+        "delivered": [
+          true,
+          true
+        ]
+      },
+      {
+        "version": "Python 3.9.6",
+        "case": "partial",
+        "report": "test_partial (test_suite.Check) ... skipped 'disabled'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n",
+        "marker": true,
+        "event_exit": 0,
+        "delivered": [
+          false,
+          false
+        ]
+      },
+      {
+        "version": "Python 3.9.6",
+        "case": "compact",
+        "report": "ss\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+        "marker": false,
+        "event_exit": 1,
+        "delivered": [
+          true,
+          true
+        ]
+      },
+      {
+        "version": "Python 3.9.6",
+        "case": "compact_partial",
+        "report": "ss\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+        "marker": true,
+        "event_exit": 0,
+        "delivered": [
+          true,
+          true
+        ]
+      },
+      {
+        "version": "Python 3.9.6",
+        "case": "ordinary",
+        "report": "test_worker (test_suite.Check) ... skipped 'needs worker'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n",
+        "marker": false,
+        "event_exit": 1,
+        "delivered": [
+          false,
+          false
+        ]
+      },
+      {
+        "version": "Python 3.13.9",
+        "case": "setup_first",
+        "report": "setUpClass (test_suite.Offline) ... skipped 'offline'\ntest_worker (test_suite.Check.test_worker) ... skipped 'needs worker'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+        "marker": false,
+        "event_exit": 1,
+        "delivered": [
+          true,
+          false
+        ]
+      },
+      {
+        "version": "Python 3.13.9",
+        "case": "method_first",
+        "report": "test_storage (test_suite.Check.test_storage) ... skipped 'needs storage'\nsetUpClass (test_suite.Offline) ... skipped 'offline'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+        "marker": false,
+        "event_exit": 1,
+        "delivered": [
+          true,
+          false
+        ]
+      },
+      {
+        "version": "Python 3.13.9",
+        "case": "several",
+        "report": "test_storage (test_suite.Check.test_storage) ... skipped 'needs storage'\nsetUpClass (test_suite.Offline) ... skipped 'offline'\ntest_worker (test_suite.Check.test_worker) ... skipped 'needs worker'\n\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK (skipped=3)\n",
+        "marker": false,
+        "event_exit": 1,
+        "delivered": [
+          true,
+          false
+        ]
+      },
+      {
+        "version": "Python 3.13.9",
+        "case": "setup_pass",
+        "report": "setUpClass (test_suite.Offline) ... skipped 'offline'\ntest_success (test_suite.Check.test_success) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n",
+        "marker": true,
+        "event_exit": 0,
+        "delivered": [
+          true,
+          true
+        ]
+      },
+      {
+        "version": "Python 3.13.9",
+        "case": "setup_partial",
+        "report": "setUpClass (test_suite.Offline) ... skipped 'offline'\ntest_partial (test_suite.Check.test_partial) ... \n  test_partial (test_suite.Check.test_partial) (value='omitted') ... skipped 'disabled'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+        "marker": true,
+        "event_exit": 0,
+        "delivered": [
+          true,
+          true
+        ]
+      },
+      {
+        "version": "Python 3.13.9",
+        "case": "partial",
+        "report": "test_partial (test_suite.Check.test_partial) ... \n  test_partial (test_suite.Check.test_partial) (value='omitted') ... skipped 'disabled'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n",
+        "marker": true,
+        "event_exit": 0,
+        "delivered": [
+          true,
+          true
+        ]
+      },
+      {
+        "version": "Python 3.13.9",
+        "case": "compact",
+        "report": "ss\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+        "marker": false,
+        "event_exit": 1,
+        "delivered": [
+          true,
+          true
+        ]
+      },
+      {
+        "version": "Python 3.13.9",
+        "case": "compact_partial",
+        "report": "ss\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=2)\n",
+        "marker": true,
+        "event_exit": 0,
+        "delivered": [
+          true,
+          true
+        ]
+      },
+      {
+        "version": "Python 3.13.9",
+        "case": "ordinary",
+        "report": "test_worker (test_suite.Check.test_worker) ... skipped 'needs worker'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK (skipped=1)\n",
+        "marker": false,
+        "event_exit": 1,
+        "delivered": [
+          false,
+          false
+        ]
+      }
+    ]
+  },
+  "events": {
+    "scope": "Real CLI, real Python, fixed model reply. No live scoring.",
+    "binary": "f290d71f009d11b87a99a9c2cf0c07e53cea79854e3c2860a5e98d8e39b8c841",
+    "helper": "88883178e30a14cea3da7cf6adb1f00580be30f2a43fee6c66b437b77111f6b9",
+    "driver": "1d708900a3fcfca44a47bbe4e784aac5ffb1e8f575847487d80f65ee452e2f56",
+    "python": "Python 3.9.6",
+    "rows": [
+      {
+        "case": "partial",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "skipped",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "setup",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "ordinary",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "missing",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "sub_skip",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "later_failure",
+        "command_exit": 1,
+        "marker": true,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "expected_failure",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "error",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "mixed",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "discovery",
+        "command_exit": 1,
+        "marker": true,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "partial",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "skipped",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "setup",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "later_failure",
+        "command_exit": 1,
+        "marker": true,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "partial",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "skipped",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "setup",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "later_failure",
+        "command_exit": 1,
+        "marker": true,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "partial",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "skipped",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "setup",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "later_failure",
+        "command_exit": 1,
+        "marker": true,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "partial",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "skipped",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "setup",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "later_failure",
+        "command_exit": 1,
+        "marker": true,
+        "delivered": false,
+        "exit": 1
+      }
+    ]
+  }
+}
