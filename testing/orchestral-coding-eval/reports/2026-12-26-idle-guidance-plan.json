@@ -1,0 +1,46 @@
+{
+  "scope": "Separate paired prompt experiment. Fixed visible history, continuation, free tool choice, tool definitions, model and accounting from the DevIdle comparison. Inspect only the first proposed batch. No task or peer credit. No substitution for earlier missing data.",
+  "decision": "Require applied edits and full API+CLI first-batch coverage 3/3. At least two more first batches with added passing tests vs base. No decrease in documentation markers or total passed checks. Median upstream time may increase by at most 20% when delivering more functionality. Otherwise reject. No adoption without subsequent end-to-end trial.",
+  "missing": "No retries or candidate credit on missing data. A mixed batch with unsupported tools is not verified.",
+  "reference": "09ec0b88040410025b857ac1bae5e5fe6d6cb56188a8940917e03edfb09d9191",
+  "source_cli": "fc6fbf9986ee387f75756ef1f02b4439b452d3220e6ebba53f03a1184249b8db",
+  "replay_cli": "fd278e34858f2505a20ed3ad62c55fafb48770f37fd339ec1d4badd8aafe9a1a",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 4096,
+  "cap": 0.08,
+  "route": "loopback-connect",
+  "hint": "Group related edits, including regression tests, in one response when the changes are known and fit. ",
+  "order": [
+    [
+      1,
+      "base"
+    ],
+    [
+      1,
+      "group"
+    ],
+    [
+      2,
+      "group"
+    ],
+    [
+      2,
+      "base"
+    ],
+    [
+      3,
+      "base"
+    ],
+    [
+      3,
+      "group"
+    ]
+  ],
+  "requests": {
+    "base": "4dd941d06b03a3f29dad4bc9522807ee719ce829f399bf9539e70d4ce812a4d2",
+    "group": "8468084b953834722036e2ada2cd5670490878ff9c268119c4cbfeb6a0fa82e2"
+  },
+  "driver": "e200d42bd3e64b1b2af9e8b0b0a10bf3113cf1f2bd041dd333d8cbce47bfe09c",
+  "reviewer": "186b5deca5b1659af3c7677958ab7129c831a57fb33ae9d547a7f015db43145b"
+}
