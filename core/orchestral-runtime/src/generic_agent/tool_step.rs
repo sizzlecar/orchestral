@@ -1,6 +1,7 @@
 use super::*;
 
-pub(super) struct ToolBatchRequest {
+pub(super) struct ToolBatchRequest<'a> {
+    pub(super) reports: Option<&'a mut test_reports::TestReports>,
     pub(super) inner: Arc<GenericInner>,
     pub(super) request: AgentStartRequest,
     pub(super) user_message: ModelMessage,
@@ -32,7 +33,9 @@ pub(super) enum ToolBatchExecution {
 
 // Keep control, approval, write, and over-budget batches on the unchanged
 // serial path. Never start a prefix while deciding whether the rest qualifies.
-async fn dispatch_independent_reads(request: &ToolBatchRequest) -> Option<Vec<GuardedToolResult>> {
+async fn dispatch_independent_reads(
+    request: &ToolBatchRequest<'_>,
+) -> Option<Vec<GuardedToolResult>> {
     const MAX_READS: usize = 4;
     let calls = &request.parsed_calls;
     if !(2..=MAX_READS).contains(&calls.len()) {
@@ -110,7 +113,7 @@ async fn dispatch_independent_reads(request: &ToolBatchRequest) -> Option<Vec<Gu
     Some(futures_util::future::join_all(plans).await)
 }
 
-pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchExecution {
+pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBatchExecution {
     let mut completed_reads = if request.observations.is_none() {
         dispatch_independent_reads(&request)
             .await
@@ -119,6 +122,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
         None
     };
     let ToolBatchRequest {
+        mut reports,
         inner,
         request,
         user_message,
@@ -675,6 +679,14 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest) -> ToolBatchEx
                 break;
             }
             GuardedToolResult::Outcome { outcome, .. } => {
+                if let Some(reports) = reports.as_deref_mut() {
+                    tokio::select! {
+                        biased;
+                        _ = reports.observe(tools.runtime.as_ref(), &invocation, &outcome) => {},
+                        _ = cancellation.cancelled() => {},
+                        _ = yield_requested.cancelled() => {},
+                    }
+                }
                 for artifact in retained_artifacts_for_outcome(&outcome) {
                     retained_artifacts.insert(artifact.artifact_ref.as_str().to_owned(), artifact);
                 }
