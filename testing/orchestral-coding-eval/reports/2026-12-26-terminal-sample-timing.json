@@ -1,0 +1,59 @@
+{
+  "scope": "Spark process elapsed time, local meter upstream-to-EOF and other relay intervals, gaps between successive requests. Intervals do not include startup or final handoff. Gaps are not attributable solely to tools.",
+  "registration": "4de2447681eab6ff776eb92fe669bfb824af5e75cb85a901453efcb35cf1750c",
+  "source": "1725f49bddcb5dfb0817c928e6f125880a652b1b292e6450383bab5c6beedd3a",
+  "driver": "99410f6b01a52814e58242e650387a41faa078c5077e96c81cf26bd9bc0e809b",
+  "meter_timing": "206a73dcd09ea77295f762a1cae24c5f89d1ecbcd330d4cc536a514bb4c0e95a",
+  "rows": [
+    {
+      "client": "pi",
+      "elapsed_ms": 100823,
+      "meter": "977c875ddb8afb52cde0b7217baeb89fb5f55680e351859efdb4dfbe04fafb42",
+      "upstream_ms": 41795,
+      "other_relay_ms": 92,
+      "between_requests_ms": 58609,
+      "longest_gap_ms": 29990,
+      "requests": 7,
+      "tools": {
+        "bash": 4,
+        "write": 1,
+        "read": 1,
+        "edit": 1
+      },
+      "bytes": 347813
+    },
+    {
+      "client": "opencode",
+      "elapsed_ms": 64630,
+      "meter": "82f09ef6e5c976a001622c0f1f1564b938adb09776f20138482561a512b8350a",
+      "upstream_ms": 37454,
+      "other_relay_ms": 104,
+      "between_requests_ms": 24964,
+      "longest_gap_ms": 23694,
+      "requests": 7,
+      "tools": {
+        "todowrite": 3,
+        "read": 3,
+        "bash": 2,
+        "apply_patch": 1
+      },
+      "bytes": 379639
+    },
+    {
+      "client": "orch",
+      "elapsed_ms": 58438,
+      "meter": "43e78870b37f62ea5bb026b455a93cc9fc9afddbf0cb0286f030a1761e12d05b",
+      "upstream_ms": 28000,
+      "other_relay_ms": 72,
+      "between_requests_ms": 30024,
+      "longest_gap_ms": 29207,
+      "requests": 6,
+      "tools": {
+        "file_read": 3,
+        "exec_command": 3,
+        "file_write": 1
+      },
+      "bytes": 254458
+    }
+  ]
+}

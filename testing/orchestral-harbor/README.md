@@ -360,3 +360,62 @@ averages each endpoint across problems. These limits describe uncertainty from
 missing verdicts. They provide neither a sampling confidence interval nor credit
 for any missing check. A missing receipt, inconsistent charge or duplicated trial
 still stops reconciliation.
+
+### Recheck a single terminal triplet
+
+`terminal_sample.py` uses the frozen ARM64 inventory with the qualified verifier
+cache. It chooses the lowest SHA-256 of the qualification digest, a colon and
+the original slot name. Only the three positions in the first repetition of
+that slot run. They keep their original order, per-client limits, task image,
+network policy and verifier. The full order in the registration preserves
+the original indices. Use the sample driver for this plan. The general matrix
+runner would schedule the other positions too.
+
+Use a fresh private directory on each host. On the worker, copy the original
+client tree, replace only the Orch executable and retain the existing absolute
+task and verifier-cache paths. Check the original tree and images with
+`terminal_controls.check_environment` before replacing the executable.
+Both hosts need matching Harbor and harness versions. From the worker root,
+save the following output as `client.json` in the local sample directory.
+
+```sh
+PYTHONPATH=testing/orchestral-harbor .venv/bin/python -B - <<'PY'
+import json
+from pathlib import Path
+from terminal_schedule import fingerprint, sha256
+from client_smoke import BINARIES
+root = Path("peers")
+print(json.dumps({
+    "client_tree": fingerprint(root),
+    "clients": {k: sha256(root / v) for k, v in BINARIES.items()},
+}))
+PY
+```
+
+On the metering host, use the Harbor virtual environment and the retained
+qualified replacement plan as `PARENT`. `BINARY` is the local copy of the
+Linux executable. The commands below perform offline startup and plan checks.
+
+```sh
+cd testing/orchestral-harbor
+.venv/bin/python -B terminal_probe.py "$HOST" "$REMOTE" "$SAMPLE/offline" --no-network
+.venv/bin/python -B terminal_sample.py "$SAMPLE" "$PARENT" "$BINARY" "$ORIGINAL_TASK_ROOT"
+```
+
+Copy the plan to `$REMOTE/plan-$KEY.json` with the printed SHA-256 as `KEY`.
+When authorized for live evaluation, append
+`--key "$KEY" --live --host "$HOST" --remote "$REMOTE"` to the last command.
+The spending limit applies to the three attempts combined. A verifier failure
+or a partial triplet does not authorize a replacement.
+
+For offline review, export `terminal_incidents.inventory(Path.cwd(), key, True)`
+from the worker root to `$SAMPLE/proof.json` as JSON. Run the following
+commands on the metering host. Use fresh output paths. The review preserves
+the independent verifier outcome and the native delivery outcome separately.
+Request gaps include client and transport work.
+
+```sh
+.venv/bin/python -B terminal_sample.py "$SAMPLE" "$PARENT" "$BINARY" "$ORIGINAL_TASK_ROOT" \
+  --key "$KEY" --review "$SAMPLE/receipt.json"
+.venv/bin/python -B terminal_sample_timing.py "$SAMPLE" "$SAMPLE/timing.json"
+```

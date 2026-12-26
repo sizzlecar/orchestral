@@ -1,0 +1,246 @@
+{
+  "scope": "One qualified terminal task on Spark ARM64, one attempt per client. Automated delivery and original verifier only. Answer and constraint review pending. No stage credit.",
+  "registration": "4de2447681eab6ff776eb92fe669bfb824af5e75cb85a901453efcb35cf1750c",
+  "sample": {
+    "scope": "Single public terminal task, first repetition, three clients, serial. No replacements, no other positions and no stage credit.",
+    "parent": "9cfa261a7620850d571b6e4d7f6d6b1262062109af28ea4153d4d4637fcbb883",
+    "driver": "dbc5d339b25381b728cdc8f65a0098c3bbf290b3f65c0cd80d47d88b4b684c34",
+    "positions": [
+      12,
+      13,
+      14
+    ],
+    "request_cap": 288
+  },
+  "harness": {
+    "harbor": "0.22.0",
+    "terminal_trials.py": "2d66eea2ee288d161628741780dc4369ee6c951def5f4418d411ce35b75be719",
+    "terminal_transport.py": "2ca3532548d2a2289bb507e90cbbea3dc67d8dfe7fdbbaf58f34ad0635548470",
+    "terminal_schedule.py": "87ff18b8b4814d06f5b38241f2ca61ff56953012eb74bd905112db871d900871",
+    "terminal_probe.py": "ed98ade3ee9bd3dfe27e00d387858253aab932d5e5a0d664d8bfe2ca302e7e15",
+    "client_smoke.py": "8b4e44f852b325cef3f2316938ac3b0b6155757ccecacddff07a2089d475b150",
+    "metered_agent.py": "4a79b91508a695b5d4c84de3932fb537e4c6c0ec6f756302c78c3946d7f6c532",
+    "meter_bridge.py": "da91311d903435fd218a1824f0a689584e946e566465b39844788ed58923ba9c",
+    "phase_network.py": "f14b5781e5653cd0b9a622cc044ac4ffd4491b68e459124d2ca988f63748b924",
+    "phase_report.py": "f19728ecb4c0266d98ef6e08f1d1ca4746c918b2d93e7ff570a1e8708fe4be6d",
+    "qualify_terminal.py": "e557cec55151924e0ee1d406330616e888ea64aac03a98750eaf1ea4fa7cc9ac",
+    "qualification_report.py": "10b0630366e98c07a812658342df9f2854a3b9f8150a467910f95315cdb65d0f",
+    "verifier_cache.py": "12140530ec2972992986a0f4d906abb94f1e5334e1046bc9a6f5c29b60487b16",
+    "verifier_evidence.py": "55e93d2f85afcc6aec78da2536786fccedf60c91acdc5dfc1c8b7bb061026f74",
+    "src/orchestral_harbor/agent.py": "02030b2072e88b293b4514eca8caa42e841c91b819fd343ad90061b928ed0772",
+    "src/orchestral_harbor/process.py": "413d90c30ed9b6f454f70f70fa6e031b7c11b34a0e2cdde37310d7e62994f615",
+    "terminal-tasks.json": "0c1c5982963ad37fdcd067272dbe6614ff5afa291f35dd1cd10c331566ad7096",
+    "terminal-reserve.json": "297a4f89b2326d5b0fcf3ce91c77e5c5444f8e69a31cffa989807d772b4e2bf1",
+    "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+    "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+    "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+    "peer_replay.py": "77864cfa61f9ad5b42bce9b8d6bd65ac4babbb3ed743ffc0aa41776e9c73ece2",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb"
+  },
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "limits": [
+    96,
+    4096
+  ],
+  "seconds": 1200.0,
+  "test_count": 5,
+  "test_digest": "2a5e9d2b4ffdff483493aaa7b458a1294d842ae1303f08546ea7afe6ea0fdc0a",
+  "image": "sha256:363c841642130906351e588da28f0212e423a6f33dd3f26a4fe7ae944a08e382",
+  "task_tree": "3541eee314275e4c87238d75bcda363556bd3b72f947e0ba83740287005fe56a",
+  "instruction_sha256": "2746a16369b28b2e368ca168bc85222811cbe570f3b315f1b1c432afad07ddc8",
+  "network": {
+    "network_mode": "no-network"
+  },
+  "cost_limit": 0.45,
+  "requests": 20,
+  "estimated_usd": 0.008825475,
+  "rows": [
+    {
+      "position": 12,
+      "client": "pi",
+      "version": "1.11.0",
+      "binary": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+      "tests": {
+        "tests": 5,
+        "identities": "2a5e9d2b4ffdff483493aaa7b458a1294d842ae1303f08546ea7afe6ea0fdc0a",
+        "ctrf": "6675c7e09569bbfa8e47e469b1b616a9f24f146a9473af6a5394a11e7b24d234",
+        "stdout": "a6a0631b83c9196157300533b480a4cbc4dfbea9db511afdb70f938c7297dc70"
+      },
+      "verifier": "tests",
+      "answer_digest": "7c805b5ebaba7f741a68f4e3a3a4925263e7feb7df74767ebc864a3319f43e93",
+      "proof": {
+        "receipt": "bd5b6a9f73bfa99dd3957f385c08e0fbe36ac877551edde90d052002c3bdb6e2",
+        "lock": "882fd93ad04e45f5b204f60a3445c4a44b3f0300f24a2aeecec8718f2033c816",
+        "script": "e5edb6fcd43d7e638ffcf64522c11185a8355afb5daf6ad805cdfedd47e9ceb3",
+        "ctrf": "6675c7e09569bbfa8e47e469b1b616a9f24f146a9473af6a5394a11e7b24d234",
+        "log": "a6a0631b83c9196157300533b480a4cbc4dfbea9db511afdb70f938c7297dc70",
+        "exception": null,
+        "reward": {
+          "reward": 1.0
+        },
+        "classification": "tests",
+        "installation_controls": null,
+        "last_write_fraction": null,
+        "packages_installed": true
+      },
+      "receipt": "bd5b6a9f73bfa99dd3957f385c08e0fbe36ac877551edde90d052002c3bdb6e2",
+      "delivery": true,
+      "verification": true,
+      "elapsed_ms": 100823,
+      "exit_code": 0,
+      "exception": null,
+      "handoff_processes": 0,
+      "requests": 7,
+      "estimated_usd": 0.003175185,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 7,
+          "denied": 0,
+          "input": 29937,
+          "cached": 23521,
+          "cache_write": 6395,
+          "uncached": 6416,
+          "first_uncached": 1318,
+          "output": 4277,
+          "proposed_tools": 7,
+          "reasoning": 3446,
+          "later_uncached": 5098
+        },
+        "usd": 0.003175185,
+        "uncached": 6416
+      },
+      "review": "pending"
+    },
+    {
+      "position": 13,
+      "client": "opencode",
+      "version": "1.19.6",
+      "binary": "0dc19cfbfaa07fbde5a8b574aab2319e898e2215a138618d7a7bd41ae7dee567",
+      "tests": {
+        "tests": 5,
+        "identities": "2a5e9d2b4ffdff483493aaa7b458a1294d842ae1303f08546ea7afe6ea0fdc0a",
+        "ctrf": "7645e422dbc6f1198ccb0b2ae45e84673235a6375f16ba4c1dfc4325064e808e",
+        "stdout": "5c1e9c6ec6672fb1bd1b026d33293591122c3caaeb627d41172f5b51c35f2d89"
+      },
+      "verifier": "tests",
+      "answer_digest": "b2dad83131a4d830055444e4c6553dfba3bdb672f1fbf33edb0a855d3c5dbbd8",
+      "proof": {
+        "receipt": "40a1cf28686e58ac9d005f0002b014da9d5955f1381d031b1b3ee3ac68597344",
+        "lock": "a5b0801c3cc12f62dd24ca382a47216d5220fa3b102880e3f5cde788414c9b9b",
+        "script": "e5edb6fcd43d7e638ffcf64522c11185a8355afb5daf6ad805cdfedd47e9ceb3",
+        "ctrf": "7645e422dbc6f1198ccb0b2ae45e84673235a6375f16ba4c1dfc4325064e808e",
+        "log": "5c1e9c6ec6672fb1bd1b026d33293591122c3caaeb627d41172f5b51c35f2d89",
+        "exception": null,
+        "reward": {
+          "reward": 1.0
+        },
+        "classification": "tests",
+        "installation_controls": null,
+        "last_write_fraction": null,
+        "packages_installed": true
+      },
+      "receipt": "40a1cf28686e58ac9d005f0002b014da9d5955f1381d031b1b3ee3ac68597344",
+      "delivery": true,
+      "verification": true,
+      "elapsed_ms": 64630,
+      "exit_code": 0,
+      "exception": null,
+      "handoff_processes": 0,
+      "requests": 7,
+      "estimated_usd": 0.003339315,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 7,
+          "denied": 0,
+          "input": 43810,
+          "cached": 35034,
+          "cache_write": 8755,
+          "uncached": 8776,
+          "first_uncached": 3900,
+          "output": 3785,
+          "proposed_tools": 9,
+          "reasoning": 3002,
+          "later_uncached": 4876
+        },
+        "usd": 0.003339315,
+        "uncached": 8776
+      },
+      "review": "pending"
+    },
+    {
+      "position": 14,
+      "client": "orch",
+      "version": "orchestral 0.6.0",
+      "binary": "e774b87716af21c7a09a37f19b873ddc05abe17b832eca18d9706245a6dda16e",
+      "tests": {
+        "tests": 5,
+        "identities": "2a5e9d2b4ffdff483493aaa7b458a1294d842ae1303f08546ea7afe6ea0fdc0a",
+        "ctrf": "3d4acdf5ed72c7867f69b89876da8da2ea9a4dc27d31aea1ece238cee3a414c2",
+        "stdout": "bb97bdfeb81fe330ff7300f1d4a34c614d7b85bbaaa3d850d97ecaa69373261c"
+      },
+      "verifier": "tests",
+      "answer_digest": "655337e566dd7bd3bb0fba1f2a264990c4cbd6a672587038cfc3292737a05a03",
+      "proof": {
+        "receipt": "adcd57e8eb837ac12c4a48ead78c6903e6d198f617384fb81da2517f783245ac",
+        "lock": "a606946c850fb62058e8859162a95d5a9b1ba6e1830be9c2ef2ce1ec002432e4",
+        "script": "e5edb6fcd43d7e638ffcf64522c11185a8355afb5daf6ad805cdfedd47e9ceb3",
+        "ctrf": "3d4acdf5ed72c7867f69b89876da8da2ea9a4dc27d31aea1ece238cee3a414c2",
+        "log": "bb97bdfeb81fe330ff7300f1d4a34c614d7b85bbaaa3d850d97ecaa69373261c",
+        "exception": null,
+        "reward": {
+          "reward": 1.0
+        },
+        "classification": "tests",
+        "installation_controls": null,
+        "last_write_fraction": null,
+        "packages_installed": true
+      },
+      "receipt": "adcd57e8eb837ac12c4a48ead78c6903e6d198f617384fb81da2517f783245ac",
+      "delivery": true,
+      "verification": true,
+      "elapsed_ms": 58438,
+      "exit_code": 0,
+      "exception": null,
+      "handoff_processes": 0,
+      "requests": 6,
+      "estimated_usd": 0.002310975,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 6,
+          "denied": 0,
+          "input": 28302,
+          "cached": 22455,
+          "cache_write": 5829,
+          "uncached": 5847,
+          "first_uncached": 2700,
+          "output": 2712,
+          "proposed_tools": 7,
+          "reasoning": 2140,
+          "later_uncached": 3147
+        },
+        "usd": 0.002310975,
+        "uncached": 5847
+      },
+      "review": "pending"
+    }
+  ],
+  "ledger": "226fc25ee4ae93c0e925aa46af9c440e1dd8609c65c14c92ee9bc2247cd12595",
+  "proof": "d8045a5d48323533e9ec766f49050f2682869a4f381b457b889d793fce532b88",
+  "audit": "ff2a5fa53eac3e069bda262d1f2257611cc9a31bac61c6b271211e3f3a5b014d"
+}
