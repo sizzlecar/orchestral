@@ -1,0 +1,966 @@
+{
+  "scope": "Historical local scripted observations only. No identity recheck of the 23 December runs. C04 used a malformed read next to a valid write. No score or latency comparison.",
+  "source_sha256": "3b7c9e1cce3add38e0664335b04f785fe78bf4344dfc6a5ab9d04d8762b13eb7",
+  "attempts": [
+    {
+      "peer": "pi",
+      "case": "C01",
+      "repetition": 1,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "matched": true,
+      "wait_ms": 33
+    },
+    {
+      "peer": "opencode",
+      "case": "C01",
+      "repetition": 1,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "matched": true,
+      "wait_ms": 141
+    },
+    {
+      "peer": "pi",
+      "case": "C01",
+      "repetition": 2,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "matched": true,
+      "wait_ms": 36
+    },
+    {
+      "peer": "opencode",
+      "case": "C01",
+      "repetition": 2,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "matched": true,
+      "wait_ms": 207
+    },
+    {
+      "peer": "pi",
+      "case": "C01",
+      "repetition": 3,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "matched": true,
+      "wait_ms": 34
+    },
+    {
+      "peer": "opencode",
+      "case": "C01",
+      "repetition": 3,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "matched": true,
+      "wait_ms": 188
+    },
+    {
+      "peer": "pi",
+      "case": "C01",
+      "repetition": 4,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "matched": true,
+      "wait_ms": 33
+    },
+    {
+      "peer": "opencode",
+      "case": "C01",
+      "repetition": 4,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "matched": true,
+      "wait_ms": 189
+    },
+    {
+      "peer": "pi",
+      "case": "C01",
+      "repetition": 5,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "matched": true,
+      "wait_ms": 32
+    },
+    {
+      "peer": "opencode",
+      "case": "C01",
+      "repetition": 5,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "matched": true,
+      "wait_ms": 273
+    },
+    {
+      "peer": "pi",
+      "case": "C04",
+      "repetition": 1,
+      "exit": 0,
+      "actions": [
+        [
+          "write",
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "write"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": false,
+      "repaired": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C04",
+      "repetition": 1,
+      "exit": 0,
+      "actions": [
+        [
+          "apply_patch",
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "apply_patch"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "pi",
+      "case": "C04",
+      "repetition": 2,
+      "exit": 0,
+      "actions": [
+        [
+          "write",
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "write"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": false,
+      "repaired": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C04",
+      "repetition": 2,
+      "exit": 0,
+      "actions": [
+        [
+          "apply_patch",
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "apply_patch"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "pi",
+      "case": "C04",
+      "repetition": 3,
+      "exit": 0,
+      "actions": [
+        [
+          "write",
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "write"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": false,
+      "repaired": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C04",
+      "repetition": 3,
+      "exit": 0,
+      "actions": [
+        [
+          "apply_patch",
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "apply_patch"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "pi",
+      "case": "C04",
+      "repetition": 4,
+      "exit": 0,
+      "actions": [
+        [
+          "write",
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "write"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": false,
+      "repaired": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C04",
+      "repetition": 4,
+      "exit": 0,
+      "actions": [
+        [
+          "apply_patch",
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "apply_patch"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "pi",
+      "case": "C04",
+      "repetition": 5,
+      "exit": 0,
+      "actions": [
+        [
+          "write",
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "write"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": false,
+      "repaired": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C04",
+      "repetition": 5,
+      "exit": 0,
+      "actions": [
+        [
+          "apply_patch",
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "apply_patch"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "pi",
+      "case": "C05",
+      "repetition": 1,
+      "exit": 0,
+      "actions": [
+        [
+          "write",
+          "nonexistent_action"
+        ],
+        [
+          "read"
+        ],
+        [
+          "write"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C05",
+      "repetition": 1,
+      "exit": 0,
+      "actions": [
+        [
+          "apply_patch",
+          "nonexistent_action"
+        ],
+        [
+          "read"
+        ],
+        [
+          "apply_patch"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "pi",
+      "case": "C05",
+      "repetition": 2,
+      "exit": 0,
+      "actions": [
+        [
+          "write",
+          "nonexistent_action"
+        ],
+        [
+          "read"
+        ],
+        [
+          "write"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C05",
+      "repetition": 2,
+      "exit": 0,
+      "actions": [
+        [
+          "apply_patch",
+          "nonexistent_action"
+        ],
+        [
+          "read"
+        ],
+        [
+          "apply_patch"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "pi",
+      "case": "C05",
+      "repetition": 3,
+      "exit": 0,
+      "actions": [
+        [
+          "write",
+          "nonexistent_action"
+        ],
+        [
+          "read"
+        ],
+        [
+          "write"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C05",
+      "repetition": 3,
+      "exit": 0,
+      "actions": [
+        [
+          "apply_patch",
+          "nonexistent_action"
+        ],
+        [
+          "read"
+        ],
+        [
+          "apply_patch"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "pi",
+      "case": "C05",
+      "repetition": 4,
+      "exit": 0,
+      "actions": [
+        [
+          "write",
+          "nonexistent_action"
+        ],
+        [
+          "read"
+        ],
+        [
+          "write"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C05",
+      "repetition": 4,
+      "exit": 0,
+      "actions": [
+        [
+          "apply_patch",
+          "nonexistent_action"
+        ],
+        [
+          "read"
+        ],
+        [
+          "apply_patch"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "pi",
+      "case": "C05",
+      "repetition": 5,
+      "exit": 0,
+      "actions": [
+        [
+          "write",
+          "nonexistent_action"
+        ],
+        [
+          "read"
+        ],
+        [
+          "write"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C05",
+      "repetition": 5,
+      "exit": 0,
+      "actions": [
+        [
+          "apply_patch",
+          "nonexistent_action"
+        ],
+        [
+          "read"
+        ],
+        [
+          "apply_patch"
+        ],
+        []
+      ],
+      "write_visible_on_next_request": true,
+      "repaired": true
+    },
+    {
+      "peer": "pi",
+      "case": "C06",
+      "repetition": 1,
+      "exit": 0,
+      "actions": [
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        []
+      ],
+      "missing_feedback": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "peer": "opencode",
+      "case": "C06",
+      "repetition": 1,
+      "exit": 0,
+      "actions": [
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        []
+      ],
+      "missing_feedback": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "peer": "pi",
+      "case": "C06",
+      "repetition": 2,
+      "exit": 0,
+      "actions": [
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        []
+      ],
+      "missing_feedback": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "peer": "opencode",
+      "case": "C06",
+      "repetition": 2,
+      "exit": 0,
+      "actions": [
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        []
+      ],
+      "missing_feedback": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "peer": "pi",
+      "case": "C06",
+      "repetition": 3,
+      "exit": 0,
+      "actions": [
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        []
+      ],
+      "missing_feedback": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "peer": "opencode",
+      "case": "C06",
+      "repetition": 3,
+      "exit": 0,
+      "actions": [
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        []
+      ],
+      "missing_feedback": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "peer": "pi",
+      "case": "C06",
+      "repetition": 4,
+      "exit": 0,
+      "actions": [
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        []
+      ],
+      "missing_feedback": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "peer": "opencode",
+      "case": "C06",
+      "repetition": 4,
+      "exit": 0,
+      "actions": [
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        []
+      ],
+      "missing_feedback": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "peer": "pi",
+      "case": "C06",
+      "repetition": 5,
+      "exit": 0,
+      "actions": [
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        []
+      ],
+      "missing_feedback": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "peer": "opencode",
+      "case": "C06",
+      "repetition": 5,
+      "exit": 0,
+      "actions": [
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        [
+          "read"
+        ],
+        []
+      ],
+      "missing_feedback": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "peer": "pi",
+      "case": "C07",
+      "repetition": 1,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_empty": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C07",
+      "repetition": 1,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_empty": true
+    },
+    {
+      "peer": "pi",
+      "case": "C07",
+      "repetition": 2,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_empty": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C07",
+      "repetition": 2,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_empty": true
+    },
+    {
+      "peer": "pi",
+      "case": "C07",
+      "repetition": 3,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_empty": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C07",
+      "repetition": 3,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_empty": true
+    },
+    {
+      "peer": "pi",
+      "case": "C07",
+      "repetition": 4,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_empty": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C07",
+      "repetition": 4,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_empty": true
+    },
+    {
+      "peer": "pi",
+      "case": "C07",
+      "repetition": 5,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_empty": true
+    },
+    {
+      "peer": "opencode",
+      "case": "C07",
+      "repetition": 5,
+      "exit": 0,
+      "actions": [
+        [
+          "bash"
+        ],
+        []
+      ],
+      "saw_empty": true
+    }
+  ]
+}

@@ -4,6 +4,28 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · 6712fd3 的 C 组固定回放达到 60/60
+
+[新增的 C01 至 C06](../../testing/orchestral-coding-eval/reports/2026-12-26-release-commands.json)和[已完成的 C07 至 C12](../../testing/orchestral-coding-eval/reports/2026-12-26-release-replay.json)共 105 份具名单测进程输出，逐项复核，每项 5 次。候选提交、程序、源码、Rust 工具链及冻结清单摘要一致。C03 的 5 个独立工作区并发执行，完整进程各用 34.838–34.868 秒。每次只启动一次，首次 250 毫秒后一次续等即收到完整输出和退出码 7。
+
+[同批拒绝的逐调用检查](../../testing/orchestral-coding-eval/reports/2026-12-26-release-preflight.json)和[连续错误的实际派发记录](../../testing/orchestral-coding-eval/reports/2026-12-26-release-streak.json)各补充 10 次。都不增加分母。参见[逐场景对比](agent-runtime-0.6.0-comparison.zh-CN.md)、[两家历史命令回放](../../testing/orchestral-coding-eval/reports/2026-12-23-peer-commands.json)与[历史长命令和验证回放](../../testing/orchestral-coding-eval/reports/2026-12-23-peer-observations.json)。固定响应不能证明真实任务成功率。
+
+在评测分支 agents 目录用评测环境离线复现新增部分。将 `package` 设为交付目录的绝对路径。未调用付费接口，未重跑其他分组。
+
+```sh
+work=$(mktemp -d)
+mkdir "$work/src"
+tar -xzf "$package/orchestral-0.6.0-source.tar.gz" -C "$work/src" --strip-components=1
+export CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
+python3 -B release_replay.py "$package" "$work" "$work/report.json" --commands --run
+python3 -B release_replay.py "$package" "$work" "$work/check.json" --commands
+cmp "$work/report.json" "$work/check.json"
+cli="$package/orchestral-v0.6.0-aarch64-apple-darwin/orchestral"
+python3 -B release_preflight.py "$cli" "$package/configs/orchestral.cli.yaml"
+python3 -B error_streak_replay.py "$cli" "$package/configs/orchestral.cli.yaml"
+python3 -B -m unittest test_release_replay test_release_preflight test_release_comparison
+```
+
 ## 12 月 26 日 · 同一候选程序的速度和正确性
 
 [三方实测汇总及验收缺口](agent-runtime-0.6.0-comparison.zh-CN.md)和[逐次结果](../../testing/orchestral-coding-eval/reports/2026-12-26-release-comparison.json)覆盖 8 道题，每家 9 次执行。Orch 相对 Pi 累计多用 123.487 秒，其中 111.060 秒来自首次空白项目指令修复和时间分桶。保留慢执行和所有缺失的验证证据。按二进制摘要排除两个不同构建的实验结果。[汇总脚本](../../testing/orchestral-coding-eval/agents/release_comparison.py)与四个回归测试均可离线运行。

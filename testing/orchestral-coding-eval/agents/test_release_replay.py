@@ -57,12 +57,15 @@ class PublishedReleaseTest(unittest.TestCase):
     def test_published_receipts_match_frozen_inventory_and_package(self):
         from release_replay import REPORTS, read
 
+        baseline = read(REPORTS / "2026-12-26-release-replay.json")
         for groups, file, count in (
             (GROUPS, "release-replay", 60),
             (COMMANDS, "release-commands", 45),
         ):
             with self.subTest(report=file):
                 report = read(REPORTS / f"2026-12-26-{file}.json")
+                for key in ("revision", "cli", "source", "driver", "rustc"):
+                    self.assertEqual(report[key], baseline[key])
                 self.assertEqual(len(report["rows"]), count)
                 self.verify_report(groups, report)
         self.assertFalse(set(inventory(COMMANDS)) & set(inventory(GROUPS)))
