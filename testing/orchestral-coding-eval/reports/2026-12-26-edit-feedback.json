@@ -1,0 +1,98 @@
+{
+  "scope": "First successful plugin edit on one public Rust repair. Check tool reply text and batches up to the corrective edit. Native metadata is counted separately. No claim about model attention or provider retention.",
+  "driver": "c33314615cc1f54c3a7f89861ca82425aaaea7fdbe5d3f92babd580cdb494596",
+  "index": "4ff95816bb98fe57f5b1043f97a91136c0137281b74118fc8dea5bfefbe3bb82",
+  "visibility": "ad3437fb4ac3fa7bd405c0ec8c31020b7dbf8b4f1f939ef73d52305e19958c54",
+  "clients": {
+    "orch": {
+      "observed_e0382": {
+        "total": 14,
+        "same_request": 0,
+        "next_request": 0,
+        "move": 14,
+        "both": 14,
+        "bad": 14,
+        "compiler": 14,
+        "git_diff": 3
+      },
+      "no_initial_moved_read": {
+        "total": 11,
+        "call_includes_move": 4
+      },
+      "corrected_while_first_test_pending": {
+        "total": 1,
+        "same_request": 0,
+        "next_request": 0,
+        "git_diff": 1,
+        "bad": 1
+      },
+      "corrected_before_first_test": {
+        "total": 10,
+        "same_request": 0,
+        "next_request": 9,
+        "move": 1,
+        "both": 1,
+        "bad": 1,
+        "read": 1,
+        "edit_only": 9
+      }
+    },
+    "pi": {
+      "corrected_before_first_test": {
+        "total": 11,
+        "metadata_diff_move": 11,
+        "same_request": 0,
+        "next_request": 10,
+        "edit_only": 10,
+        "git_diff": 1,
+        "bad": 1
+      },
+      "observed_e0382": {
+        "total": 7,
+        "metadata_diff_move": 7,
+        "same_request": 0,
+        "next_request": 0,
+        "git_diff": 4,
+        "move": 7,
+        "both": 7,
+        "bad": 7,
+        "compiler": 7
+      },
+      "no_initial_moved_read": {
+        "total": 6,
+        "metadata_diff_move": 6,
+        "call_includes_move": 2
+      }
+    },
+    "opencode": {
+      "observed_e0382": {
+        "total": 2,
+        "lsp_off": 2,
+        "metadata_diff_move": 2,
+        "same_request": 0,
+        "next_request": 0,
+        "move": 2,
+        "both": 2,
+        "bad": 2,
+        "compiler": 2,
+        "git_diff": 1
+      },
+      "no_initial_moved_read": {
+        "total": 13,
+        "lsp_off": 13,
+        "call_includes_move": 9,
+        "metadata_diff_move": 13
+      },
+      "corrected_before_first_test": {
+        "total": 9,
+        "lsp_off": 9,
+        "metadata_diff_move": 9,
+        "same_request": 0,
+        "next_request": 7,
+        "edit_only": 7,
+        "git_diff": 2,
+        "bad": 2
+      }
+    }
+  }
+}
