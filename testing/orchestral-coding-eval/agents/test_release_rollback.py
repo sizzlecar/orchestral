@@ -78,3 +78,32 @@ class UpgradeTest(unittest.TestCase):
                 self.assertEqual(
                     (t["first_exit"], t["exit"], t["executions"]), (1, 0, 1)
                 )
+
+    def test_long_command_takes_one_followup_on_the_current_package(self):
+        from packaged_wait import ARMS, LONG_FAILURE
+
+        data = read(REPORTS / "2026-12-26-package-long-wait.json")
+        self.assertEqual(
+            data["binaries"],
+            [
+                read(STABLE)["official"]["binaries"][0],
+                read(REPORTS / "2026-12-26-stdlib-imports.json")["archive"][
+                    "executable_sha256"
+                ],
+            ],
+        )
+        self.assertEqual(data["driver"], sha(HERE / "packaged_wait.py"))
+        self.assertEqual(data["fixture"], sha(HERE / "archive_continuity.py"))
+        self.assertEqual(data["failure"], LONG_FAILURE)
+        expected = {(arm, i) for arm in ARMS for i in range(1, 6)}
+        for row in data["rows"]:
+            expected.remove((row["arm"], row["repetition"]))
+            polls = 1 if row["arm"] == "0.6.0" else 2
+            self.assertEqual(row["mode"], "failure_250ms")
+            self.assertEqual(row["polls"], polls)
+            self.assertEqual(row["requests"], polls + 2)
+            self.assertEqual((row["writes"], row["exit"]), (1, 7))
+            self.assertEqual("".join(row["output"]), "startedfinished")
+            self.assertEqual(len(row["output"]), polls + 1)
+            self.assertGreaterEqual(sum(row["between_requests_ms"]), 34000)
+        self.assertFalse(expected)

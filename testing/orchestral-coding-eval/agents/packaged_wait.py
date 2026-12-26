@@ -16,6 +16,7 @@ from archive_continuity import Fixture, last
 
 COMMAND = "printf x >> count; printf started; sleep 36; printf finished"
 FAILURE = "printf x >> count; printf started; sleep 3; printf finished; exit 7"
+LONG_FAILURE = "printf x >> count; printf started; sleep 34; printf finished; exit 7"
 ARMS = ("0.5.0", "0.6.0")
 
 
@@ -48,6 +49,8 @@ def exercise(job):
                 ]
                 schema.update(tool["parameters"]["properties"])
                 args = {"cmd": FAILURE if failure else COMMAND}
+                if mode == "failure_250ms":
+                    args.update(cmd=LONG_FAILURE, yield_time_ms=250)
                 if mode == "failure_1s":
                     args["yield_time_ms"] = 1000
                 if mode == "early":
@@ -130,6 +133,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("old", type=Path)
     parser.add_argument("new", type=Path)
+    parser.add_argument(
+        "--long-failure",
+        action="store_true",
+        help="Run only the 34 second command with 250 ms initial wait and exit 7",
+    )
     args = parser.parse_args()
     binaries = [p.resolve(strict=True) for p in (args.old, args.new)]
     for version, binary in zip(ARMS, binaries, strict=True):
@@ -137,9 +145,14 @@ def main():
             subprocess.check_output([binary, "--version"], text=True).strip()
             == f"orchestral {version}"
         )
+    modes = (
+        ("failure_250ms",)
+        if args.long_failure
+        else ("failure_default", "failure_1s", "default", "early")
+    )
     jobs = [
         (arm, binary, mode, rep)
-        for mode in ("failure_default", "failure_1s", "default", "early")
+        for mode in modes
         for rep in range(1, 6)
         for arm, binary in zip(ARMS, binaries, strict=True)
     ]
@@ -148,19 +161,28 @@ def main():
     print(
         json.dumps(
             {
-                "scope": "Fixed replies, 36 s command, early return at 20 ms or default, plus a 3 s nonzero exit at 1000 ms or default. Empty polls. No claim about live model choices.",
+                "scope": "C03 supplement. Fixed replies, 34 s command, early return at 250 ms, exit 7. No live model or peer credit."
+                if args.long_failure
+                else "Fixed replies, 36 s command, early return at 20 ms or default, plus a 3 s nonzero exit at 1000 ms or default. Empty polls. No claim about live model choices.",
                 "binaries": list(map(sha, binaries)),
                 "driver": sha(Path(__file__)),
                 "fixture": sha(Path(__file__).with_name("archive_continuity.py")),
-                "command": COMMAND,
-                "failure": FAILURE,
+                **(
+                    {"failure": LONG_FAILURE}
+                    if args.long_failure
+                    else {"command": COMMAND, "failure": FAILURE}
+                ),
                 "rows": rows,
             },
             indent=2,
         )
     )
     for row in rows:
-        expected = (2 if row["arm"] == ARMS[0] else 1) if row["mode"] == "early" else 0
+        expected = (
+            (2 if row["arm"] == ARMS[0] else 1)
+            if row["mode"] in ("early", "failure_250ms")
+            else 0
+        )
         if row["mode"] == "failure_1s":
             expected = 1
         if row["arm"] == ARMS[0]:

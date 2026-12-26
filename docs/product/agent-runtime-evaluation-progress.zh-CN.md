@@ -15,6 +15,12 @@
 
 在 agents 目录运行 `python3 -B -m unittest test_release_replay test_stdlib_imports test_service_review` 可核对公开记录。重跑定向检查时，将源码归档解压至全新目录的 src 子目录，执行 `python3 -B packaged_controls.py "$package" ../reports/2026-12-26-stdlib-imports.json "$work" "$output" --run`。跨进程补测使用 `archive_continuity.exercise(cli, config, base, 32768, references=True)`，每次使用新的临时目录和解包版默认配置。
 
+## 12 月 26 日 · 34 秒命令的退出状态和等待次数
+
+[安装包对照记录](../../testing/orchestral-coding-eval/reports/2026-12-26-package-long-wait.json)补测 CI 默认忽略的 C03 行为。0.5.0 正式包与 915d8e8 各用 5 个独立工作区并行运行同一条命令。两者均只启动一次，记录开始、等待 34 秒、记录结束并以 7 退出。每次写入计数文件均只有一个字符，两段输出拼接完整，退出码均正确。
+
+固定本地模型响应将首次等待设为 250 毫秒，后续仅按会话 ID 空输入续等。正式包 5 次都需续等两次，第一次没有新输出。候选包 5 次均只需续等一次，每次省去一次模型请求。该参数在候选包已不向模型展示，回放验证运行时对短等待的处理，无法预测真实模型会选择何种命令。复现时在 agents 目录执行 `python3 -B packaged_wait.py "$stable_cli" "$candidate_cli" --long-failure`。运行 `python3 -B -m unittest test_release_rollback` 核对结果。
+
 ## 12 月 26 日 · D06 同模型交付 HTTP 服务
 
 [逐次记录和执行前约定](../../testing/orchestral-coding-eval/reports/2026-12-26-service.json)覆盖 GPT-6 Luna medium、131,072 上下文、每家 600 秒和 32 次请求，每次最多输出 4,096 token。按表中次序各一次，43 次请求均能对账，估算合计 0.019491 美元。Pi 执行期间本机另有约 28 秒 Rust 编译重叠，耗时只用于诊断，不作速度排名。

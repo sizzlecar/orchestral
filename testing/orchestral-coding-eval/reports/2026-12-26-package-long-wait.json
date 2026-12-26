@@ -1,0 +1,282 @@
+{
+  "scope": "C03 supplement. Fixed replies, 34 s command, early return at 250 ms, exit 7. No live model or peer credit.",
+  "binaries": [
+    "bb4a863e0e558ac586c04d5aebdb1b0b939cd73882330d9f102832c2a94f41ee",
+    "3f4c8e9e6bfc4c974d290fdac33097fde805c47d4928b7bc8d5d0351f812d744"
+  ],
+  "driver": "f6cbc247cf2034645d661324cf3e4d71ced0f0d3a2b75071e9eb1ca35bf714a0",
+  "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+  "failure": "printf x >> count; printf started; sleep 34; printf finished; exit 7",
+  "rows": [
+    {
+      "arm": "0.5.0",
+      "mode": "failure_250ms",
+      "repetition": 1,
+      "requests": 4,
+      "polls": 2,
+      "between_requests_ms": [
+        742,
+        30279,
+        3539
+      ],
+      "output": [
+        "started",
+        "",
+        "finished"
+      ],
+      "exit": 7,
+      "launch_fields": [
+        "cmd",
+        "justification",
+        "max_output_tokens",
+        "sandbox_permissions",
+        "tty",
+        "wait_mode",
+        "workdir",
+        "yield_time_ms"
+      ],
+      "writes": 1
+    },
+    {
+      "arm": "0.6.0",
+      "mode": "failure_250ms",
+      "repetition": 1,
+      "requests": 3,
+      "polls": 1,
+      "between_requests_ms": [
+        525,
+        33813
+      ],
+      "output": [
+        "started",
+        "finished"
+      ],
+      "exit": 7,
+      "launch_fields": [
+        "cmd",
+        "justification",
+        "max_output_tokens",
+        "sandbox_permissions",
+        "session",
+        "workdir"
+      ],
+      "writes": 1
+    },
+    {
+      "arm": "0.5.0",
+      "mode": "failure_250ms",
+      "repetition": 2,
+      "requests": 4,
+      "polls": 2,
+      "between_requests_ms": [
+        715,
+        30301,
+        3537
+      ],
+      "output": [
+        "started",
+        "",
+        "finished"
+      ],
+      "exit": 7,
+      "launch_fields": [
+        "cmd",
+        "justification",
+        "max_output_tokens",
+        "sandbox_permissions",
+        "tty",
+        "wait_mode",
+        "workdir",
+        "yield_time_ms"
+      ],
+      "writes": 1
+    },
+    {
+      "arm": "0.6.0",
+      "mode": "failure_250ms",
+      "repetition": 2,
+      "requests": 3,
+      "polls": 1,
+      "between_requests_ms": [
+        637,
+        33782
+      ],
+      "output": [
+        "started",
+        "finished"
+      ],
+      "exit": 7,
+      "launch_fields": [
+        "cmd",
+        "justification",
+        "max_output_tokens",
+        "sandbox_permissions",
+        "session",
+        "workdir"
+      ],
+      "writes": 1
+    },
+    {
+      "arm": "0.5.0",
+      "mode": "failure_250ms",
+      "repetition": 3,
+      "requests": 4,
+      "polls": 2,
+      "between_requests_ms": [
+        693,
+        30278,
+        3517
+      ],
+      "output": [
+        "started",
+        "",
+        "finished"
+      ],
+      "exit": 7,
+      "launch_fields": [
+        "cmd",
+        "justification",
+        "max_output_tokens",
+        "sandbox_permissions",
+        "tty",
+        "wait_mode",
+        "workdir",
+        "yield_time_ms"
+      ],
+      "writes": 1
+    },
+    {
+      "arm": "0.6.0",
+      "mode": "failure_250ms",
+      "repetition": 3,
+      "requests": 3,
+      "polls": 1,
+      "between_requests_ms": [
+        639,
+        33763
+      ],
+      "output": [
+        "started",
+        "finished"
+      ],
+      "exit": 7,
+      "launch_fields": [
+        "cmd",
+        "justification",
+        "max_output_tokens",
+        "sandbox_permissions",
+        "session",
+        "workdir"
+      ],
+      "writes": 1
+    },
+    {
+      "arm": "0.5.0",
+      "mode": "failure_250ms",
+      "repetition": 4,
+      "requests": 4,
+      "polls": 2,
+      "between_requests_ms": [
+        707,
+        30235,
+        3563
+      ],
+      "output": [
+        "started",
+        "",
+        "finished"
+      ],
+      "exit": 7,
+      "launch_fields": [
+        "cmd",
+        "justification",
+        "max_output_tokens",
+        "sandbox_permissions",
+        "tty",
+        "wait_mode",
+        "workdir",
+        "yield_time_ms"
+      ],
+      "writes": 1
+    },
+    {
+      "arm": "0.6.0",
+      "mode": "failure_250ms",
+      "repetition": 4,
+      "requests": 3,
+      "polls": 1,
+      "between_requests_ms": [
+        656,
+        33801
+      ],
+      "output": [
+        "started",
+        "finished"
+      ],
+      "exit": 7,
+      "launch_fields": [
+        "cmd",
+        "justification",
+        "max_output_tokens",
+        "sandbox_permissions",
+        "session",
+        "workdir"
+      ],
+      "writes": 1
+    },
+    {
+      "arm": "0.5.0",
+      "mode": "failure_250ms",
+      "repetition": 5,
+      "requests": 4,
+      "polls": 2,
+      "between_requests_ms": [
+        719,
+        30300,
+        3544
+      ],
+      "output": [
+        "started",
+        "",
+        "finished"
+      ],
+      "exit": 7,
+      "launch_fields": [
+        "cmd",
+        "justification",
+        "max_output_tokens",
+        "sandbox_permissions",
+        "tty",
+        "wait_mode",
+        "workdir",
+        "yield_time_ms"
+      ],
+      "writes": 1
+    },
+    {
+      "arm": "0.6.0",
+      "mode": "failure_250ms",
+      "repetition": 5,
+      "requests": 3,
+      "polls": 1,
+      "between_requests_ms": [
+        505,
+        33829
+      ],
+      "output": [
+        "started",
+        "finished"
+      ],
+      "exit": 7,
+      "launch_fields": [
+        "cmd",
+        "justification",
+        "max_output_tokens",
+        "sandbox_permissions",
+        "session",
+        "workdir"
+      ],
+      "writes": 1
+    }
+  ]
+}
