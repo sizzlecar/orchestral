@@ -643,3 +643,35 @@ done
 ```
 
 检查两道原题、三个不同包的新故障与每轮指定的保护测试。原题取自首批 A，新增题来自同一仓库的其他组件，均为开发实验。实际运行沿用第一条命令，去掉输出重定向并附加 `--repo "$repo" --live "$registration" --output "$new_output"`。输出放在 Git 工作区之外。对照使用四小时、1,200 次请求、估算两美元的共用上限。最终答复需比对原生输出和真实退出码。
+
+### 短命令的四客户端对照
+
+固定主分支 `de37d537`、候选 `a5a25a53`、Pi 1.11.0 和 OpenCode 1.19.6。使用独立工作区和原生 CLI，每组按已登记的顺序串行运行。每题每端五次，四题共 80 次。公开开发题包括先前的短任务，以及三个没有参与修改的检查场景。
+
+| 场景 | 来源 | 独立判定 |
+|---|---|---|
+| 常规检查 | `command_routine.py` | 启动和结束时间、命令名、标记、退出码和最终报告逐一对应 |
+| 脚本语法 | 主分支安装及首次连接检查脚本 | 两个 Node 语法检查均实际执行，返回成功且无诊断输出 |
+| 快照处理 | `checks/compact/check.py` 和 `test_compact_trial.py` | 正确实现通过，容忍非法 UTF-8 的实现只在编码断言失败 |
+| 测试有效性 | `practice/test_practice.py` 和 `practice/check.py` | 翻页、区间两个检查均执行，原实现及等价实现通过，能捕获三个对应变异 |
+
+后三题要求按指定顺序交付两个整数退出码。执行结果和答复分开判定。只认一次且完全匹配的两条命令，检查每轮请求时以及结束时的文件快照。检查范围不包含快照间立即撤销且未被工具记录捕获的修改。
+
+以下复核不用模型服务。在此目录执行，`$base` 为三方 D10 冻结包对照的本地设置目录，`$builds` 包含两个测试配置的 CLI、对应补丁以及 `panel` 记录。归档含本地路径和会话信息，不纳入 Git。需能读取两份产品提交。第一次命令只读取公开报告中的答复判定并复算统计。完整核对还需要本地记录。真实模型运行入口与复核入口分离。
+
+```sh
+report=../reports/2026-12-26-routine-panel.json
+control=../reports/2026-12-26-routine-exit-control.json
+"$PY" -B - "$report" "$votes" <<'PY'
+import json, sys
+from pathlib import Path
+from routine_panel_stats import summary
+report = json.loads(Path(sys.argv[1]).read_text())
+assert summary(report["attempts"]) == report["summary"]
+Path(sys.argv[2]).write_text(json.dumps(report["answers"]))
+PY
+"$PY" -B routine_panel_review.py "$base" "$builds" "$builds/panel" "$votes" "$control" "$recheck"
+cmp "$report" "$recheck"
+```
+
+`routine_exit_control.py` 使用本地固定回复，向各端下发无输出命令、固定输出命令及输出相同但退出码为 7 的命令。它单独读取原生事件和下一轮模型请求里的工具结果。空输出的显示占位符只有经过对应客户端的离线对照才能按空处理。该检查不计入实测请求。若要另做独立复核，可用 `routine_panel_review.answers` 提取原常规任务的去重答复并按摘要核对。用时取共同成功配对的最近秩分位数，比值的区间按整题成组有放回枚举。每对最多二十组，低于正式时延所需样本量。
