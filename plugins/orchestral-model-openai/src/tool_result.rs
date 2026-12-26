@@ -2,12 +2,14 @@ use orchestral_core::model_protocol::ModelError;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+mod source;
 mod text_parts;
+pub(crate) use source::PendingReads;
 
-// Bump this identity if YAML rendering changes. It is included in both the
+// Bump this identity if rendering changes. It is included in both the
 // model descriptor and token-meter configuration bound by Run recovery.
 pub(crate) const YAML_ENCODING_IDENTITY: &str = "serde-yaml-0.9/tool-envelope/v1";
-pub(crate) const TEXT_ENCODING_IDENTITY: &str = "openai-compatible/text-tool-envelope/v1";
+pub(crate) const TEXT_ENCODING_IDENTITY: &str = "openai-compatible/text-tool-envelope/v2";
 pub(crate) const TEXT_PARTS_ENCODING_IDENTITY: &str =
     "openai-compatible/text-parts-tool-envelope/v3";
 
@@ -16,9 +18,8 @@ pub(crate) const TEXT_PARTS_ENCODING_IDENTITY: &str =
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum OpenAiToolResultFormat {
-    /// Typed JSON metadata followed by verbatim fenced multiline fields in a
-    /// single string. Source indentation is unchanged and text-part array
-    /// support is not required from the provider's chat template.
+    /// Typed JSON metadata followed by fenced multiline fields in one string.
+    /// Complete source lines from file_read can carry absolute line labels.
     #[default]
     Text,
     /// Explicitly retain the original JSON text encoding and recovery identity.
@@ -35,9 +36,18 @@ pub enum OpenAiToolResultFormat {
 }
 
 impl OpenAiToolResultFormat {
-    pub(crate) fn encode(self, result: &Value, is_error: bool) -> Result<Value, ModelError> {
+    pub(crate) fn encode(
+        self,
+        result: &Value,
+        is_error: bool,
+        file_read: bool,
+    ) -> Result<Value, ModelError> {
         match self {
-            Self::Text => Ok(Value::String(text_parts::encode_text(result, is_error))),
+            Self::Text => Ok(Value::String(text_parts::encode_text(
+                result,
+                is_error,
+                file_read && !is_error,
+            ))),
             Self::Json => Ok(Value::String(
                 json!({"result": result, "is_error": is_error}).to_string(),
             )),
@@ -164,7 +174,9 @@ mod tests {
             "start_line": 1, "end_line": 3, "next_offset": null, "eof": true,
             "truncated": false, "truncation_reasons": [], "file_size_bytes": source.len(),
         });
-        let encoded = OpenAiToolResultFormat::Yaml.encode(&result, false).unwrap();
+        let encoded = OpenAiToolResultFormat::Yaml
+            .encode(&result, false, false)
+            .unwrap();
         let encoded = encoded.as_str().unwrap();
         let decoded: Value = serde_yaml::from_str(encoded).unwrap();
         assert_eq!(decoded, json!({"result": result, "is_error": false}));
@@ -193,7 +205,7 @@ mod tests {
         for result in values {
             for is_error in [false, true] {
                 let encoded = OpenAiToolResultFormat::Yaml
-                    .encode(&result, is_error)
+                    .encode(&result, is_error, false)
                     .unwrap();
                 let encoded = encoded.as_str().unwrap();
                 let decoded: Value = serde_yaml::from_str(encoded).unwrap();

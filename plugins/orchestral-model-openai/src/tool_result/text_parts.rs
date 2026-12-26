@@ -45,18 +45,18 @@ impl<'a> ToolTextView<'a> {
 
 pub(super) fn encode(result: &Value, is_error: bool) -> Value {
     Value::Array(
-        render_parts(result, is_error)
+        render_parts(result, is_error, false)
             .into_iter()
             .map(|text| json!({"type": "text", "text": text}))
             .collect(),
     )
 }
 
-pub(super) fn encode_text(result: &Value, is_error: bool) -> String {
-    render_parts(result, is_error).concat()
+pub(super) fn encode_text(result: &Value, is_error: bool, file_read: bool) -> String {
+    render_parts(result, is_error, file_read).concat()
 }
 
-fn render_parts(result: &Value, is_error: bool) -> Vec<String> {
+fn render_parts(result: &Value, is_error: bool, file_read: bool) -> Vec<String> {
     let view = ToolTextView::new(result, is_error);
     let mut parts = Vec::with_capacity(view.fields.len() + 1);
     parts.push(format!("{}\n", view.metadata));
@@ -65,12 +65,17 @@ fn render_parts(result: &Value, is_error: bool) -> Vec<String> {
             Some(key) => json!(key).to_string(),
             None => "Result text".to_owned(),
         };
-        parts.push(fenced_text(&label, text));
+        let first = if file_read {
+            key.and_then(|field| super::source::first_line(result, field, text))
+        } else {
+            None
+        };
+        parts.push(fenced_text(&label, text, first));
     }
     parts
 }
 
-fn fenced_text(label: &str, text: &str) -> String {
+fn fenced_text(label: &str, text: &str, first: Option<u64>) -> String {
     let mut longest = 0;
     let mut run = 0;
     for byte in text.bytes() {
@@ -83,11 +88,23 @@ fn fenced_text(label: &str, text: &str) -> String {
     }
     let fence = "`".repeat(3.max(longest + 1));
     let has_final_newline = text.ends_with('\n');
+    let note = if first.is_some() {
+        "line labels before | are not file content; "
+    } else {
+        ""
+    };
     let mut rendered = format!(
-        "{label} (final newline: {})\n{fence}text\n",
+        "{label} ({note}final newline: {})\n{fence}text\n",
         if has_final_newline { "yes" } else { "no" }
     );
-    rendered.push_str(text);
+    if let Some(first) = first {
+        use std::fmt::Write;
+        for (index, line) in text.split_inclusive('\n').enumerate() {
+            write!(rendered, "{}|{line}", first + index as u64).unwrap();
+        }
+    } else {
+        rendered.push_str(text);
+    }
     // This separator is framing, not source. Keep the explicit boundary label
     // and the entire fenced field in one part: servers may join parts with LF
     // and templates may trim the outside of the complete tool message.

@@ -4,6 +4,11 @@
 
 ### Generic Agent
 
+- Show absolute source line numbers for eligible `file_read` pages in the
+  OpenAI-compatible default text format. Journals and edit inputs retain
+  the original bytes. The text encoding and its recovery identity changed.
+  Complete interrupted Runs on the original binary before upgrading.
+
 - Preserve the latest summary from the preceding Run when recent tool
   output competes for space on follow-up. The request, answer, history
   count and token limits still take priority. The context projection

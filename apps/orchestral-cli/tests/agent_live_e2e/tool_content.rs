@@ -67,16 +67,34 @@ pub(super) fn decode_tool_envelope(content: &str) -> Value {
         assert!(fence.len() >= 3 && fence.bytes().all(|byte| byte == b'`'));
         let closing = format!("\n{fence}\n");
         let (source, following) = body.split_once(&closing).expect("closing fence");
-        let (label, source) = if let Some(label) = header.strip_suffix(" (final newline: yes)") {
-            (label, format!("{source}\n"))
-        } else {
-            (
-                header
-                    .strip_suffix(" (final newline: no)")
-                    .expect("newline boundary"),
-                source.to_owned(),
-            )
+        let (label, boundary) = header.rsplit_once(" (").expect("field boundary");
+        let numbered = boundary.strip_prefix("line labels before | are not file content; ");
+        let mut source = match numbered.unwrap_or(boundary) {
+            "final newline: yes)" => format!("{source}\n"),
+            "final newline: no)" => source.to_owned(),
+            _ => panic!("invalid newline boundary: {boundary}"),
         };
+        if numbered.is_some() {
+            let result = &envelope["result"];
+            let first = match label {
+                "\"content\"" => &result["start_line"],
+                "\"remaining_content\"" => &result["remaining_from_line"],
+                _ => panic!("unexpected numbered field: {label}"),
+            }
+            .as_u64()
+            .expect("first visible line");
+            let mut next = first;
+            let mut original = String::new();
+            for line in source.split_inclusive('\n') {
+                let text = line
+                    .strip_prefix(&format!("{next}|"))
+                    .expect("consecutive absolute line numbers");
+                original.push_str(text);
+                next += 1;
+            }
+            assert_eq!(result["next_offset"], next);
+            source = original;
+        }
         if label == "Result text" {
             assert!(envelope
                 .as_object_mut()
@@ -134,20 +152,65 @@ fn assert_source_observation(request: &CapturedHttpRequest) {
     assert!(envelope["result"].get("content_digest").is_none());
     // Inspect the actual model-facing text, not only a parsed round trip:
     // normal source lines must retain their original backslashes and quotes.
-    for line in SOURCE.lines() {
-        assert!(
-            text.lines()
-                .any(|shown| shown.trim_start() == line.trim_start()),
-            "{text}"
-        );
-    }
     assert!(!text.contains("ends_with('\\\\n')"), "{text}");
     if text.starts_with('{') {
+        let numbered: String = SOURCE
+            .split_inclusive('\n')
+            .enumerate()
+            .map(|(index, line)| format!("{}|{line}", index + 1))
+            .collect();
         assert!(
-            text.contains(SOURCE),
-            "default text must preserve indentation: {text}"
+            text.contains(&numbered),
+            "expected exact labeled source: {text}"
         );
+    } else {
+        for line in SOURCE.lines() {
+            assert!(
+                text.lines()
+                    .any(|shown| shown.trim_start() == line.trim_start()),
+                "{text}"
+            );
+        }
     }
+}
+
+#[test]
+fn file_read_labels_a_page_without_changing_literal_prefixes_or_journal_bytes() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("source-page-labels");
+    workspace.disable_exec();
+    const PAGE: &str = "2|already part of the source\r\n\n\tlast line without a newline";
+    fs::write(
+        workspace.path("sample.txt"),
+        format!("skip this line\n{PAGE}"),
+    )
+    .unwrap();
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            openai_tool_response(
+                "inspect-page",
+                "file_read",
+                json!({"path":"sample.txt", "offset":2}),
+            )
+        }),
+        Box::new(|_| openai_text_response("Inspected the page.")),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "page", "Inspect the page", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    let requests = server.join().unwrap();
+    let messages = rendered_tool_messages(&requests[1]);
+    let (wire, envelope) = &messages[0];
+    assert!(
+        wire.contains("\n2|2|already part of the source\r\n3|\n4|\tlast line without a newline\n")
+    );
+    assert_eq!(envelope["result"]["content"], PAGE);
+    let records = session_records(&workspace);
+    let exchanges = tool_exchanges(&records);
+    assert_eq!(tool_result_value(exchanges[0])["content"], PAGE);
 }
 
 #[test]
