@@ -21,8 +21,12 @@
   with zero tests. Resume interrupted runs on their original binary before
   upgrading because command previews and verification have changed.
 - Surface an empty test report in the delivery issues, stderr and terminal
-  history even without `--verify`. The default warning preserves stdout and
-  exit status. Explicit verification continues to gate delivery.
+  history even without `--verify`. For recognized direct test commands,
+  use at most one additional tool-free model request within the existing
+  budget to check the draft against the results. Withhold an unconfirmed
+  draft. Explicit verification remains independent of this review.
+  The new draft review checkpoint events require an updated runtime.
+  Complete interrupted work on the original version before upgrading.
 
 - Ask the model to overlap independent slow checks when safe, collect each
   exit and keep dependent commands sequential. The default instructions have
