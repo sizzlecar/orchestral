@@ -289,6 +289,35 @@ mod tests {
     const NODE_TAP: &str = "TAP version 13\n# Subtest: offline\nok 1 - offline # SKIP missing\n  ---\n  duration_ms: 1.2\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 0\n# cancelled 0\n# skipped 1\n# todo 0\n# duration_ms 120.2\n";
 
     #[test]
+    fn node_sequences_require_every_report_to_be_complete_and_negative() {
+        let passed = NODE_TAP
+            .replace(" # SKIP missing", "")
+            .replace("pass 0", "pass 1")
+            .replace("skipped 1", "skipped 0");
+        for a in [NODE_SPEC, NODE_TAP] {
+            for b in [NODE_SPEC, NODE_TAP] {
+                let mut capture = VerificationCapture::default();
+                capture.observe(&output(a, ""));
+                capture.observe(&output(b, ""));
+                assert!(capture.empty_tests());
+                for mixed in [
+                    format!("{passed}{a}"),
+                    format!("{a}{passed}"),
+                    format!("{a}{passed}{b}"),
+                    format!("{a}unrelated\n{b}"),
+                    format!("{a}{}", b.replace("tests ", "tests 9")),
+                    format!("{a}{}", b.split("duration_ms").next().unwrap()),
+                ] {
+                    assert_eq!(
+                        VerificationCapture::runner_evidence(None, &mixed, ""),
+                        Some(false)
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn node_reports_require_matching_progress_counts_and_a_complete_capture() {
         for report in [NODE_SPEC, NODE_TAP] {
             for (split, _) in report.char_indices() {

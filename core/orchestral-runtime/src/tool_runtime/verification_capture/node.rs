@@ -65,18 +65,15 @@ impl Progress {
     }
 }
 
-pub(super) fn no_pass(stream: &str) -> bool {
-    let mut lines = stream.lines().peekable();
+fn report(lines: &mut Peekable<Lines<'_>>) -> Option<()> {
     let mut counts = Progress::default();
-    let (prefix, parsed) = if lines.next_if_eq(&"TAP version 13").is_some() {
-        ("# ", counts.tap(&mut lines))
+    let prefix = if lines.next_if_eq(&"TAP version 13").is_some() {
+        counts.tap(lines)?;
+        "# "
     } else {
-        ("ℹ ", counts.spec(&mut lines))
+        counts.spec(lines)?;
+        "ℹ "
     };
-    if parsed.is_none() {
-        return false;
-    }
-    let mut summary = lines.map(|line| line.strip_prefix(prefix));
     for (name, count) in [
         ("tests", counts.total()),
         ("suites", 0),
@@ -86,14 +83,27 @@ pub(super) fn no_pass(stream: &str) -> bool {
         ("skipped", counts.skipped),
         ("todo", counts.todo),
     ] {
-        if summary.next().flatten() != Some(format!("{name} {count}").as_str()) {
-            return false;
+        if lines.next()?.strip_prefix(prefix)? != format!("{name} {count}") {
+            return None;
         }
     }
-    summary
-        .next()
-        .flatten()
-        .and_then(|s| s.strip_prefix("duration_ms "))
-        .is_some_and(duration)
-        && summary.next().is_none()
+    duration(
+        lines
+            .next()?
+            .strip_prefix(prefix)?
+            .strip_prefix("duration_ms ")?,
+    )
+    .then_some(())
+}
+
+pub(super) fn no_pass(stream: &str) -> bool {
+    let mut lines = stream.lines().peekable();
+    // Multiple runners may share a stream. Every byte must belong to a
+    // complete report, with its own test numbering and matching totals.
+    while report(&mut lines).is_some() {
+        if lines.peek().is_none() {
+            return true;
+        }
+    }
+    false
 }
