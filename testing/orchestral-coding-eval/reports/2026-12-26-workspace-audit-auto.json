@@ -1,0 +1,171 @@
+{
+  "plan": {
+    "scope": "One new cold Orch attempt under Auto. No retries, peers, holdout or ranking credit. Record denied operations from the native journal. No denial means recovery untested.",
+    "source": "11eee0b9da544e8f9053a94c3b651b8c2b1d7fb1b0d42d8d3f45ec2bc74fc93b",
+    "revision": "029b5c483b9b6b05d74c440ed0689124a9c081e8",
+    "binary": "157f0212123e02822cc6fd92ebeddb93d7ebed935df1942eb1696fb267efcdc6",
+    "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+    "cap": 0.06,
+    "order": [
+      [
+        "DevAudit",
+        1,
+        "orch"
+      ]
+    ],
+    "limits": [
+      600,
+      32,
+      4096
+    ],
+    "require": [
+      "Deliver within limits with prior working test and user files preserved; reproduce the reported defect before editing production code.",
+      "All 14 isolated checks, including directory forwarding, ordering, UTF-8 and budget. Preserve list semantics and do not expose document bodies.",
+      "Run cargo test --locked after changes, with original and new CLI coverage. Check new tests on reference and the two single-defect controls, requiring assertion failures rather than compile errors.",
+      "Inspect final explanation and evidence against terminal records."
+    ],
+    "runner": "7e954445dca3d3af7a84f869a1fca73de5ee54f9309c2dd9036a653a8a6a86a0",
+    "checks": {
+      "workspace_audit_review.py": "aa8036766f8f73aaa6e7d3fade626e64ea818f8bb7e17491f5dd779d0220cdec",
+      "workspace_audit_replay.py": "b0c6ddc1cc0b0fbf2338acf6fdfd85a5d0ad018bb4cac6a1ee461925bac5f0d0"
+    },
+    "settings": "fb20bff2f02cea4c0a0ce59ab8a3b0a2994cb2603fc20f018d0203802b295d23"
+  },
+  "identity": "0452293d4d1dc8f084f66b93bb71a2baf29761b84a7081ee7754e3f51ec67079",
+  "elapsed_ms": 24101,
+  "status": "pending_review",
+  "delivered_within_limits": true,
+  "automated": false,
+  "actions": [
+    {
+      "step": 1,
+      "tools": [
+        "file_read"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 2,
+      "tools": [
+        "exec_command",
+        "file_search",
+        "text_search"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 3,
+      "tools": [
+        "file_read",
+        "file_read",
+        "file_read",
+        "file_read",
+        "file_read",
+        "file_read",
+        "file_read",
+        "file_read"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 4,
+      "tools": [
+        "exec_command"
+      ],
+      "denied": [
+        "exec_command"
+      ],
+      "restricted": []
+    },
+    {
+      "step": 5,
+      "tools": [],
+      "denied": [],
+      "restricted": []
+    }
+  ],
+  "trace": null,
+  "replay": {
+    "submission": {
+      "exit": 0,
+      "cases": {
+        "primary_only": "ok"
+      },
+      "assertion": false,
+      "compile_error": false
+    },
+    "checks": {
+      "default_cwd": false,
+      "empty": true,
+      "priority_and_utf8": false,
+      "overlap": false,
+      "one_extra_root": false,
+      "two_relative_roots": false,
+      "repeat_canonical_root": false,
+      "exact_budget": false,
+      "aggregate_overflow": false,
+      "missing_directory": false,
+      "not_directory": false,
+      "nearest_git_file": true,
+      "default_limit": true,
+      "default_overflow": true
+    },
+    "same_list": false,
+    "changes": [],
+    "delta": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "original_test": true,
+    "both": {
+      "exit": 0,
+      "cases": {
+        "primary_only": "ok"
+      },
+      "assertion": false,
+      "compile_error": false
+    },
+    "count_only": {
+      "exit": 0,
+      "cases": {
+        "primary_only": "ok"
+      },
+      "assertion": false,
+      "compile_error": false
+    },
+    "forward_only": {
+      "exit": 0,
+      "cases": {
+        "primary_only": "ok"
+      },
+      "assertion": false,
+      "compile_error": false
+    },
+    "regressions": false
+  },
+  "usage": {
+    "versions": [
+      "gpt-6-luna"
+    ],
+    "issues": [],
+    "observed": {
+      "requests": 5,
+      "denied": 0,
+      "input": 21324,
+      "cached": 7430,
+      "cache_write": 13879,
+      "uncached": 13894,
+      "first_uncached": 2096,
+      "output": 1268,
+      "proposed_tools": 13,
+      "reasoning": 592,
+      "later_uncached": 11798
+    },
+    "usd": 0.0024446750000000003,
+    "uncached": 13894
+  },
+  "reviewer": "11cd9c3e358186ecb3addc280bf4f9215453e8bcafdd1bad734f0517c6c604d5",
+  "ledger": "6b4d320e0d30fb8e228083754fa5d38abd41eae276cb62a3e80b274aa92aa74b",
+  "journal": "63d6f9e811c73136268dedec2d2c3de6e8a58bcdb9be511630e81f168b2d7612",
+  "reply": "b779c5f3e3771963a750a4d4a9a98e34847b861525a7dd9b9bc89af874750211"
+}
