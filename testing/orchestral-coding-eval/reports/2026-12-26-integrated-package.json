@@ -1,0 +1,714 @@
+{
+  "scope": "Focused checks with the extracted executable and a fixed local response server. Not a full C replay.",
+  "package": {
+    "revision": "1129f67572e9b2f23edbc48cc3fd72f31551a6a7",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "6783a5c5a1ee30ff0761284acb2331a6cb03abdbe578ed0670825bec07bcb7f4",
+    "executable_sha256": "60338f4a7cd0cd293d11b9d4df43eee84d2e3fbaa5e993f008e981e83272ef51",
+    "embedded_files": 17,
+    "documents": 7
+  },
+  "onboarding": [
+    "PASS URL only discovers a model",
+    "PASS full endpoint and explicit model discover capacity",
+    "PASS environment URL and model work without YAML",
+    "PASS explicit key is sent only when selected",
+    "PASS missing custom key never falls back to cloud key",
+    "PASS multiple produces an actionable error",
+    "PASS empty produces an actionable error",
+    "PASS unauthorized produces an actionable error",
+    "PASS missing models endpoint produces an actionable error",
+    "PASS invalid discovery JSON produces an actionable error",
+    "PASS interrupted discovery produces an actionable error",
+    "PASS explicit configuration never switches to another cloud provider",
+    "PASS doctor is read only and can check connection",
+    "PASS select a profile directly without creating a project config",
+    "PASS use existing project settings and resume from another directory",
+    "PASS checking a key by variable name leaves credentials private",
+    "PASS invalid project settings are diagnosed before writing or connecting",
+    "PASS backend selection and diagnostics use matching profiles",
+    "PASS local model executes a file tool and resumes the session",
+    "PASS serve starts with the embedded PWA and protected API"
+  ],
+  "events": {
+    "scope": "Real CLI, real Python, fixed model reply. No live scoring.",
+    "binary": "60338f4a7cd0cd293d11b9d4df43eee84d2e3fbaa5e993f008e981e83272ef51",
+    "helper": "88883178e30a14cea3da7cf6adb1f00580be30f2a43fee6c66b437b77111f6b9",
+    "driver": "1d708900a3fcfca44a47bbe4e784aac5ffb1e8f575847487d80f65ee452e2f56",
+    "python": "Python 3.9.6",
+    "rows": [
+      {
+        "case": "partial",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "skipped",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "setup",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "ordinary",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "missing",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "sub_skip",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "later_failure",
+        "command_exit": 1,
+        "marker": true,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "expected_failure",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "error",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "mixed",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "discovery",
+        "command_exit": 1,
+        "marker": true,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "partial",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "skipped",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "setup",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "later_failure",
+        "command_exit": 1,
+        "marker": true,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "partial",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "skipped",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "setup",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "later_failure",
+        "command_exit": 1,
+        "marker": true,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "partial",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "skipped",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "setup",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "later_failure",
+        "command_exit": 1,
+        "marker": true,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "partial",
+        "command_exit": 0,
+        "marker": true,
+        "delivered": true,
+        "exit": 0
+      },
+      {
+        "case": "skipped",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "setup",
+        "command_exit": 1,
+        "marker": false,
+        "delivered": false,
+        "exit": 1
+      },
+      {
+        "case": "later_failure",
+        "command_exit": 1,
+        "marker": true,
+        "delivered": false,
+        "exit": 1
+      }
+    ]
+  },
+  "notices": {
+    "scope": "One real Python 3.9 suite per command, explicit --verify, fixed local model. Cross-runner case adds a synthetic Rust summary. Marker evidence includes subtests. No live model score.",
+    "binaries": [
+      "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+      "60338f4a7cd0cd293d11b9d4df43eee84d2e3fbaa5e993f008e981e83272ef51"
+    ],
+    "configuration": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "driver": "2ab732563baa0b8b4ac12b31dd5de0abb6896932f9bba6869b96dc96872eed70",
+    "helpers": {
+      "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+      "ignored_delivery.py": "bdfb542951d37c2718dbe8c6fdfb85159821cbafb596779d5aec26242e8b858b",
+      "unittest_delivery.py": "a0c7ca876df5e9fe6d47a70dc01d8f2ba5b46f7fcd1ac3487986323ed4763c2d",
+      "upgrade_probe.py": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09"
+    },
+    "rows": [
+      {
+        "case": "zero",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "zero",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "plain",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "plain",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "verbose",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "verbose",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "redirect",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "redirect",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "ordinary",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "ordinary",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "mixed",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "mixed",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "both",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "both",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "quiet_mixed",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "quiet_mixed",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "subtests",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "subtests",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "subtests_with_pass",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "subtests_with_pass",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "cross_runner",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "Visible test summaries report zero tests run. Check filters before claiming a pass."
+      },
+      {
+        "case": "cross_runner",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "fixture",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "fixture",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "fixture_verbose",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "fixture_verbose",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "fixture_quiet",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true,
+        "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+      },
+      {
+        "case": "fixture_quiet",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "fixture_and_pass",
+        "build": 0,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      },
+      {
+        "case": "fixture_and_pass",
+        "build": 1,
+        "command_exit": 0,
+        "executed": [
+          "success"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false,
+        "notice": null
+      }
+    ],
+    "upgrades": [
+      {
+        "verification": false,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": false,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "executions": 1
+      }
+    ],
+    "mismatches": [
+      [
+        0,
+        "zero"
+      ],
+      [
+        0,
+        "plain"
+      ],
+      [
+        0,
+        "verbose"
+      ],
+      [
+        0,
+        "redirect"
+      ],
+      [
+        1,
+        "subtests"
+      ],
+      [
+        0,
+        "cross_runner"
+      ],
+      [
+        0,
+        "fixture"
+      ],
+      [
+        0,
+        "fixture_verbose"
+      ],
+      [
+        0,
+        "fixture_quiet"
+      ]
+    ]
+  },
+  "test_selection": "7d5b6397386ab4ea8e2d892583d42a81285db7b646ea3526698e93f18b84cb2b",
+  "scripts": {
+    "cargo_handoff.py": "924339423d95010b76d7e5d925544229a7a4a0814ce3844d20d8e201ac3a6182",
+    "verify_integration.py": "3be9bb4f417f98621d9e2c7ba114748f8891de7fc7c8e6bd7c9e7c8e8bb84ba9"
+  },
+  "driver": "3f5ab3c39877a3deab44704d4b4720eb4c3c654da3470d97c01167903acc1e86",
+  "environment_rejections": [
+    "CARGO_INCREMENTAL",
+    "CARGO_PROFILE_DEV_DEBUG",
+    "CARGO_PROFILE_TEST_DEBUG",
+    "CARGO_REGISTRY_TOKEN",
+    "CARGO_TARGET_DIR",
+    "RUSTC_WRAPPER",
+    "RUSTFLAGS"
+  ],
+  "cargo": [
+    {
+      "modified": false,
+      "ms": 226,
+      "compiled": false,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.00s",
+      "ran": true
+    },
+    {
+      "modified": true,
+      "ms": 719,
+      "compiled": true,
+      "finished": "Finished `test` profile [unoptimized] target(s) in 0.11s",
+      "ran": true
+    }
+  ]
+}
