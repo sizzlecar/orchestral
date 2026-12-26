@@ -54,19 +54,28 @@ impl VerificationCapture {
         if self.incomplete {
             return false;
         }
-        // unittest normally writes to stderr, where Cargo diagnostics would
-        // otherwise be ignored. Never discard a second runner's result.
-        let stdout_unittest = unittest::has_summary(&self.stdout);
-        // Only tolerate unstructured Cargo stderr beside libtest output.
-        // With unittest, both streams must be accounted for.
-        let streams = [
-            (&self.stdout, stdout_unittest, false),
-            (
-                &self.stderr,
-                unittest::has_summary(&self.stderr),
-                !stdout_unittest,
-            ),
-        ];
+        Self::unittest_evidence(&self.stdout, &self.stderr).unwrap_or_else(|| {
+            Self::no_pass([(&self.stdout, false, false), (&self.stderr, false, true)])
+        })
+    }
+
+    /// None means there is no Python summary. Once a summary is present,
+    /// only a complete negative report from both streams supports a warning.
+    /// Some(false) never establishes success.
+    pub(crate) fn unittest_evidence(stdout: &str, stderr: &str) -> Option<bool> {
+        let out = unittest::has_summary(stdout);
+        let err = unittest::has_summary(stderr);
+        if !out && !err {
+            return None;
+        }
+        Some(
+            stdout.len().saturating_add(stderr.len()) <= LIMIT
+                && Self::no_pass([(stdout, out, false), (stderr, err, false)]),
+        )
+    }
+
+    // Unstructured Cargo progress is tolerated only for Rust-only stderr.
+    fn no_pass(streams: [(&str, bool, bool); 2]) -> bool {
         let mut empty = false;
         for (stream, is_python, progress) in streams {
             if is_python {

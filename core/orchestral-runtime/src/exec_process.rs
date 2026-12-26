@@ -59,6 +59,12 @@ pub struct ExecSpawnSpec {
     pub operation: ToolOperationPlan,
 }
 
+/// Streams whose beginning may already have been consumed by another poll.
+pub(crate) struct PriorOutput {
+    pub(crate) stdout: bool,
+    pub(crate) stderr: bool,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExecPollResult {
     pub stdout: String,
@@ -700,7 +706,7 @@ impl ProcessSupervisor {
     }
 
     /// Return the same chunk plus whether earlier polls may already have
-    /// consumed stdout. No stream contents are retained for this purpose.
+    /// consumed stdout or stderr. No stream contents are retained for this purpose.
     pub(crate) async fn poll_with_stream_position(
         &self,
         run_id: &RunId,
@@ -708,7 +714,7 @@ impl ProcessSupervisor {
         input: Option<&str>,
         options: ExecWaitOptions,
         cancellation: &CancellationToken,
-    ) -> Result<(ExecPollResult, bool), ExecProcessError> {
+    ) -> Result<(ExecPollResult, PriorOutput), ExecProcessError> {
         if options.duration.is_zero() {
             return Err(ExecProcessError::Invalid(
                 "exec poll duration must be positive".to_owned(),
@@ -809,12 +815,25 @@ impl ProcessSupervisor {
                 }
             }
         };
-        // A capture gap is reported jointly for both streams. Conservatively
-        // count it even if the remaining stdout in this poll was empty.
-        let continued = session.lifecycle.stdout_started.fetch_or(
-            !result.stdout.is_empty() || result.dropped_bytes != 0,
-            Ordering::Relaxed,
-        );
+        // A gap may have affected either stream. Advance both positions in
+        // one operation so concurrent polls cannot each see a fresh stream.
+        const OUT: u8 = 1;
+        const ERR: u8 = 2;
+        let mut streams = 0;
+        if !result.stdout.is_empty() || result.dropped_bytes != 0 {
+            streams |= OUT;
+        }
+        if !result.stderr.is_empty() || result.dropped_bytes != 0 {
+            streams |= ERR;
+        }
+        let prior = session
+            .lifecycle
+            .streams_started
+            .fetch_or(streams, Ordering::Relaxed);
+        let continued = PriorOutput {
+            stdout: prior & OUT != 0,
+            stderr: prior & ERR != 0,
+        };
         if !result.alive {
             if let Some(exit_code) = result.exit_code {
                 transition_session(

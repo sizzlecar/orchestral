@@ -1079,8 +1079,11 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
                     "existing_session",
                     output_wait.map(|start| start.elapsed()),
                 );
-                if continued {
+                if continued.stdout {
                     output["stdout_continued"] = Value::Bool(true);
+                }
+                if continued.stderr {
+                    output["stderr_continued"] = Value::Bool(true);
                 }
                 ToolOutcome::Completed {
                     output: output.into(),
@@ -1673,6 +1676,10 @@ fn exec_output_schema() -> Value {
             "stdout_continued": {
                 "type": "boolean",
                 "description": "An earlier poll returned stdout or reported a capture gap."
+            },
+            "stderr_continued": {
+                "type": "boolean",
+                "description": "An earlier poll returned stderr or reported a capture gap."
             },
             "alive": { "type": "boolean" },
             "exit_code": { "type": "integer" },
@@ -2792,7 +2799,10 @@ mod tests {
             )
             .await
             .unwrap();
-        assert!(continued, "an empty poll must not reset stream history");
+        assert!(
+            continued.stdout && continued.stderr,
+            "an empty poll must not reset stream history"
+        );
         let final_output = render_result(final_output, session, capacity, "test", None);
         assert_eq!(final_output["stdout"], "done");
         assert_eq!(final_output["stderr"], "fatal");

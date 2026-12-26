@@ -1189,3 +1189,51 @@ fn sandboxed_foreground_read_does_not_block_a_sibling_file_read() {
     assert!(output.status.success(), "{}", output.stderr_text());
     assert_eq!(server.join().unwrap().len(), 2);
 }
+
+#[test]
+fn earlier_stderr_pass_prevents_a_zero_test_warning_on_the_exit_poll() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("two-stream-test-reports");
+    let (endpoint, server) = spawn_fixture_http_server(vec![
+        Box::new(|_| {
+            openai_tool_response(
+                "start",
+                "exec_command",
+                json!({
+                    "cmd": "printf '.\\n----------------------------------------------------------------------\\nRan 1 test in 0.001s\\n\\nOK\\n' >&2; read item && printf 'running 0 tests\\n\\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s\\n'",
+                    "session":{"kind":"pipe"}
+                }),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let first = &results.last().unwrap()["result"];
+            assert_eq!(first["alive"], true, "{first}");
+            assert_eq!(first["stdout"], "");
+            assert!(first["stderr"].as_str().unwrap().contains("Ran 1 test"));
+            openai_tool_response(
+                "finish",
+                "write_stdin",
+                json!({"session_id":first["session_id"],"chars":"continue\n","wait_mode":"completion"}),
+            )
+        }),
+        Box::new(|request| {
+            let results = model_tool_result_envelopes(&request.body);
+            let last = &results.last().unwrap()["result"];
+            assert_eq!(last["exit_code"], 0, "{last}");
+            assert!(last["stdout"].as_str().unwrap().contains("running 0 tests"));
+            assert_eq!(last["stderr"], "");
+            assert_eq!(last["stderr_continued"], true);
+            assert!(last.get("stdout_continued").is_none());
+            assert!(last.get("test_notice").is_none());
+            openai_text_response("Done")
+        }),
+    ]);
+    workspace.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&workspace, "test-streams", "Run the checks", true, true),
+        Duration::from_secs(20),
+    );
+    assert!(output.status.success(), "{}", output.stderr_text());
+    assert_eq!(server.join().unwrap().len(), 3);
+}

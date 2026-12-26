@@ -194,7 +194,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v14"
+        "orchestral.builtin-exec-model-output/v15"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -1216,4 +1216,52 @@ fn live_snapshot_distinguishes_omitted_history_from_future_process_output() {
     output["dropped_bytes"] = json!(0);
     output["stderr"] = json!("ready");
     assert!(!exec_summary(&output, 512).unwrap().contains("omitted here"));
+}
+
+#[test]
+fn unittest_notices_consider_both_streams_without_changing_exit_status() {
+    let sep = "-".repeat(70);
+    let passed = format!(".\n{sep}\nRan 1 test in 0.001s\n\nOK\n");
+    let skipped = format!("s\n{sep}\nRan 1 test in 0.001s\n\nOK (skipped=1)\n");
+    let zero = format!("{sep}\nRan 0 tests in 0.000s\n\nOK\n");
+    let rust = empty_suite("4");
+    for (stdout, stderr, warn) in [
+        ("", zero.as_str(), true),
+        ("", &skipped, true),
+        (&skipped, "", true),
+        (&rust, &skipped, true),
+        (&skipped, &passed, false),
+        (&passed, &rust, false),
+        (&rust, &passed, false),
+        ("unknown", &skipped, false),
+        (&rust, &format!("{passed}{skipped}"), false),
+    ] {
+        let mut raw = completed_command(stdout);
+        raw["stderr"] = json!(stderr);
+        let view = exec(&raw);
+        assert_eq!(view["exit_code"], 0);
+        assert_eq!(view["stdout"], stdout);
+        assert_eq!(view["stderr"], stderr);
+        assert_eq!(view.get("test_notice").is_some(), warn, "{raw}");
+        let summary = exec_summary(&raw, 512).unwrap();
+        assert_eq!(
+            summary.contains("confirmed passing test"),
+            warn,
+            "{summary}"
+        );
+        assert!(!summary.contains("zero tests"), "{summary}");
+        assert!(raw.get("test_notice").is_none());
+    }
+}
+
+#[test]
+fn prior_stderr_suppresses_verdicts_based_only_on_the_last_poll() {
+    let mut raw = completed_command(&empty_suite("4"));
+    raw["stderr_continued"] = json!(true);
+    let view = exec(&raw);
+    assert_eq!(view["stderr_continued"], true);
+    assert!(view.get("test_notice").is_none());
+    let summary = exec_summary(&raw, 512).unwrap();
+    assert!(summary.contains("Continued stderr."));
+    assert!(!summary.contains("zero tests"));
 }

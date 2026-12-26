@@ -9,7 +9,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 14,
+        "exec" => 15,
         "text-search" => 10,
         "file-read" => 6,
         "file-search" | "mutation" | "patch-with-parents" => 2,
@@ -199,6 +199,7 @@ fn valid_exec(output: &Value) -> bool {
             ("output_wait_ms", unsigned),
             ("exit_code", integer),
             ("stdout_continued", Value::is_boolean),
+            ("stderr_continued", Value::is_boolean),
         ],
     ) {
         return false;
@@ -225,12 +226,13 @@ fn wait_hint(output: &Value) -> String {
     )
 }
 
-// A diagnostic about visible libtest output only. A command can run multiple
+// A diagnostic about visible test output only. A command can run multiple
 // suites (including empty doc tests). Never turn stream text into a verdict.
 fn test_notice(output: &Value) -> Option<&'static str> {
     if output["exit_code"] != 0
         || output["truncated"] != false
         || output["stdout_continued"] == true
+        || output["stderr_continued"] == true
     {
         return None;
     }
@@ -239,6 +241,13 @@ fn test_notice(output: &Value) -> Option<&'static str> {
     // A conflicting summary on either stream rules out the warning.
     let stdout = output["stdout"].as_str()?;
     let stderr = output["stderr"].as_str()?;
+    if let Some(no_pass) =
+        crate::tool_runtime::VerificationCapture::unittest_evidence(stdout, stderr)
+    {
+        return no_pass.then_some(
+            "No confirmed passing test in the visible reports. Check filters, skips and subtests.",
+        );
+    }
     for line in stdout.lines().chain(stderr.lines()) {
         if let Some(result) = line.trim().strip_prefix("test result: ") {
             if !result.starts_with("ok. 0 passed; 0 failed;") {
@@ -438,6 +447,9 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
     if output["stdout_continued"] == true {
         summary.push_str(" Continued stdout.");
     }
+    if output["stderr_continued"] == true {
+        summary.push_str(" Continued stderr.");
+    }
     if let Some(notice) = test_notice(output) {
         summary.push(' ');
         summary.push_str(notice);
@@ -554,7 +566,13 @@ pub(super) fn exec(output: &Value) -> Value {
     let alive = output["alive"] == true;
     let mut view = select(
         output,
-        &["stdout", "stderr", "exit_code", "stdout_continued"],
+        &[
+            "stdout",
+            "stderr",
+            "exit_code",
+            "stdout_continued",
+            "stderr_continued",
+        ],
     );
     if output["exit_code"] == 0
         && output["truncated"] == false
