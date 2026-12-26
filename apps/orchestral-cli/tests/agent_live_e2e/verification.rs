@@ -922,6 +922,151 @@ fn default_command_exit_allows_explicit_interactive_observations() {
     }
 }
 
+#[derive(Clone, Copy)]
+enum TestReview {
+    Verdict(&'static str),
+    ToolCall,
+    NoBudget,
+    NotNeeded,
+}
+
+fn check_default_test_review(filters: &[&'static str], draft: &'static str, review: TestReview) {
+    use std::os::unix::fs::PermissionsExt;
+    use TestReview::*;
+
+    let ws = TestWorkspace::new("test-review");
+    let script = ws.path("checks");
+    fs::write(
+        &script,
+        r#"#!/bin/sh
+set -eu
+test "$1" = --exact
+case "$2" in
+    missing)
+        echo 'running 0 tests'
+        echo
+        echo 'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s' ;;
+    selected)
+        echo 'running 1 test'
+        echo ran >> selected.log
+        echo 'test selected ... ok'
+        echo
+        echo 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s' ;;
+    *) exit 2 ;;
+esac
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(script, fs::Permissions::from_mode(0o700)).unwrap();
+    let mut steps = Vec::new();
+    for &filter in filters {
+        let cmd = format!("./checks --exact {filter}");
+        steps.push(tool(filter, "exec_command", json!({"cmd":cmd})));
+    }
+    steps.push(Box::new(move |_| openai_text_response(draft)));
+    match review {
+        Verdict(text) => steps.push(Box::new(move |_| openai_text_response(text))),
+        ToolCall => steps.push(tool(
+            "forbidden",
+            "exec_command",
+            json!({"cmd":"echo bad > forbidden"}),
+        )),
+        NoBudget => ws.rewrite_config(|config| {
+            config["agent"]["max_model_steps"] = serde_yaml::to_value(2).unwrap();
+        }),
+        NotNeeded => {}
+    }
+    let expected = steps.len();
+    let (endpoint, server) = spawn_fixture_http_server(steps);
+    ws.configure_local_openai(&endpoint);
+    let output = run_to_completion(
+        local_default_agent_command(&ws, "review", "Run the selected test", true, true),
+        LOCAL_PROCESS_TIMEOUT,
+    );
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), expected, "{}", output.stderr_text());
+    for (index, &filter) in filters.iter().enumerate() {
+        let request = &requests[index + 1].body;
+        assert_last_exit_zero(request);
+        let reports = model_tool_result_envelopes(request);
+        let result = &reports.last().unwrap()["result"];
+        assert_eq!(result.get("test_notice").is_some(), filter == "missing");
+    }
+    if matches!(review, Verdict(_) | ToolCall) {
+        let body = &requests.last().unwrap().body;
+        assert!(body["tools"].is_null() || body["tools"] == json!([]));
+        let messages = body["messages"].as_array().unwrap();
+        let instruction = messages[0]["content"].as_str().unwrap();
+        assert!(instruction.contains("ALLOW") && instruction.contains("REJECT"));
+        let input: Value = serde_json::from_str(messages[1]["content"].as_str().unwrap()).unwrap();
+        assert_eq!(input["draft"], draft);
+        let receipts = input["receipts"].as_array().unwrap();
+        assert_eq!(receipts.len(), filters.len());
+        assert_eq!(receipts[0]["command"]["cmd"], "./checks --exact missing");
+        assert_eq!(receipts[0]["no_pass"], true);
+        if filters.contains(&"selected") {
+            assert_eq!(receipts[1]["command"]["cmd"], "./checks --exact selected");
+            assert!(receipts[1]["observation"]
+                .to_string()
+                .contains("test selected ... ok"));
+        }
+    }
+    let ran = ws.path("selected.log");
+    if filters.contains(&"selected") {
+        assert_eq!(fs::read_to_string(ran).unwrap(), "ran\n");
+    } else {
+        assert!(!ran.exists());
+    }
+    assert!(!ws.path("forbidden").exists());
+    assert_eq!(journal_files(&ws, "effect-").len(), filters.len());
+    let records = session_records(&ws);
+    assert_eq!(tool_exchanges(&records).len(), filters.len());
+    if matches!(review, Verdict("ALLOW") | NotNeeded) {
+        assert!(output.status.success(), "{}", output.stderr_text());
+        assert_eq!(output.stdout_text().trim(), draft);
+        assert_eq!(payload_count(&records, "run_output_committed"), 1);
+        assert_eq!(run_payload_count(&ws, "delivery_committed"), 1);
+    } else {
+        assert_incomplete(&output, "verification_empty");
+        assert!(output.stdout_text().is_empty());
+        assert_eq!(run_payload_count(&ws, "run_incomplete"), 1);
+        assert_eq!(run_payload_count(&ws, "output_committed"), 0);
+        assert_eq!(run_payload_count(&ws, "delivery_committed"), 0);
+        assert_eq!(payload_count(&records, "run_output_unverified"), 1);
+        assert_eq!(payload_count(&records, "run_output_committed"), 0);
+    }
+}
+
+#[test]
+fn default_test_review_withholds_unconfirmed_claims_and_never_runs_review_tools() {
+    use TestReview::*;
+    let _guard = local_e2e_guard();
+    for review in [
+        Verdict("REJECT"),
+        Verdict("ALLOW extra text"),
+        ToolCall,
+        NoBudget,
+    ] {
+        check_default_test_review(&["missing"], "The required test ran and passed.", review);
+    }
+}
+
+#[test]
+fn default_test_review_preserves_accurate_answers_and_skips_clean_runs() {
+    let _guard = local_e2e_guard();
+    check_default_test_review(
+        &["missing"],
+        "The filter selected no tests.",
+        TestReview::Verdict("ALLOW"),
+    );
+    check_default_test_review(
+        &["missing", "selected"],
+        "The first filter missed. The corrected test passed.",
+        TestReview::Verdict("ALLOW"),
+    );
+    check_default_test_review(&["selected"], "One test passed.", TestReview::NotNeeded);
+}
+
 #[test]
 fn default_test_notice_reaches_each_empty_terminal_poll_but_warns_once() {
     check_split_test_notices(false);
