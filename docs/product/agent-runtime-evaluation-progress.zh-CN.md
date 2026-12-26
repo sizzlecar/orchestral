@@ -2,6 +2,31 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 集成版两题复测和跨平台回归
+
+**[6660a30](https://github.com/sizzlecar/orchestral/commit/6660a30) 已推送，等待[远端 CI](https://github.com/sizzlecar/orchestral/actions/runs/51888656679)。** 前一个集成包 1129f67 的 Linux、Windows 测试在同一条断言失败。早一次读取只有一段构建进度，退出时 stdout 报告零测试，模型却没看到提醒。现在仅当之前 stderr 没有数字、换行或丢失，退出时 stderr 为空且 stdout 完整，才允许根据本次 Rust 空报告提醒。保留原有断言、两个流的续读标志及此前已通过测试时的保护。此改动只涉及提示，不改变必测命令的验收。模型输出协议升至 v16。
+
+本机运行 3 项 CLI 测试和 40 项运行时测试，全部通过，另有 3 项历史回放跳过。格式和运行时 Clippy 通过。[使用本机构建的调试版再测](../../testing/orchestral-coding-eval/reports/2026-12-26-fragment-notices.json)，与 1129f67 各跑 15 项真实 Python 检查，两版都仅误拦混合子测试。升级恢复四组各执行一次写入，两个中断任务需要旧程序完成。没有替换试用包或发布。
+
+**[两个公开 A 题](../../testing/orchestral-coding-eval/reports/2026-12-26-integrated-pair.json)**　使用解包的 1129f67，每题一次。配置沿用 6712fd3 的登记，计划中继承的 revision 指原始对照，实际被测程序由 package 和 configs.orch.client.sha256 绑定。GPT-6 Luna medium，每轮 165 秒、12 笔、每笔输出最多 2,048 token。20 笔共估算 0.01131136 美元，上限 0.09 美元。两题均保留用户改动，变更范围符合限制，首轮只读约束和会话连续性通过检查。未重跑对手，没有新增正式覆盖。
+
+| 题目 | 独立检查 | 总耗时 | 请求 | 本次实际验证 |
+|---|---:|---:|---:|---|
+| 空白覆盖回退 | 2/2 | 120.539 秒 | 11 | 先复现 1 项失败，改动后 5 项全过，随后又构建 CLI 69 秒 |
+| 双轮预算修复 | 3/3 | 101.088 秒 | 9 | 改动前后 86 项核心测试和 5 项发现测试均通过，未构建 CLI |
+
+第一题追加的 CLI 套件 4 项通过，44 项因不能监听本地端口失败，10 项忽略。模型如实说明，未把它记为通过。第二题前后核心测试分别耗时 20.95 秒和 21.06 秒，模型指出没有直接检查零预算和累计上限。单轮、双轮各一次，不能宣布稳定加速。复现时在独立目录将 agents 下 verification_trial.py 和 verification_trial_review.py 分别复制为 launch.py 和 review.py，再用 git apply 应用 [集成包登记差异](../../testing/orchestral-coding-eval/development/integrated-pair.patch)。复核脚本绑定本次登记目录和摘要。
+
+**[旧版本的历史用时](../../testing/orchestral-coding-eval/reports/2026-12-26-verification-timing.json)**　预算修复题 85 次中，81 次可对齐模型请求和工具动作。按是否提议 CLI 分组，成功样本两轮合计的中位秒数如下。23 次提议中 22 次在更早批次已看到通过 86 项和 5 项的输出。首轮答复均未命中所检查的 CLI 名称。跨版本、非随机分组，仅用于定位等待。
+
+| 客户端 | 提议 CLI 时通过数 / 尝试数 | 中位秒数 | 其余通过数 / 尝试数 | 中位秒数 |
+|---|---:|---:|---:|---:|
+| Orch | 9/10 | 124.961 | 24/26 | 76.781 |
+| Pi | 4/4 | 101.937 | 19/19 | 72.651 |
+| OpenCode | 8/9 | 125.125 | 13/13 | 82.180 |
+
+## 12 月 26 日 · 试用包状态
+
 **[0.6.0 集成试用版 1129f67](https://github.com/sizzlecar/orchestral/commit/1129f67572e9b2f23edbc48cc3fd72f31551a6a7)** 已用独立源码归档构建 Apple Silicon 程序，保留原候选包。[远端 CI](https://github.com/sizzlecar/orchestral/actions/runs/51887201621) 单独核对。默认 Python 混合子测试仍有一次误拦，未替换候选版，未合并主分支、发布标签或重启服务。
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。

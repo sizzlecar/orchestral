@@ -1,0 +1,424 @@
+{
+  "scope": "One real Python 3.9 suite per command, explicit --verify, fixed local model. Cross-runner case adds a synthetic Rust summary. Marker evidence includes subtests. No live model score.",
+  "binaries": [
+    "60338f4a7cd0cd293d11b9d4df43eee84d2e3fbaa5e993f008e981e83272ef51",
+    "d4794321f4d82cb6971454bd166ba61d3102aab08617da25849530efcf924655"
+  ],
+  "configuration": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+  "driver": "2ab732563baa0b8b4ac12b31dd5de0abb6896932f9bba6869b96dc96872eed70",
+  "helpers": {
+    "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "ignored_delivery.py": "bdfb542951d37c2718dbe8c6fdfb85159821cbafb596779d5aec26242e8b858b",
+    "unittest_delivery.py": "a0c7ca876df5e9fe6d47a70dc01d8f2ba5b46f7fcd1ac3487986323ed4763c2d",
+    "upgrade_probe.py": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09"
+  },
+  "rows": [
+    {
+      "case": "zero",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "zero",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "plain",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "plain",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "verbose",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "verbose",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "redirect",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "redirect",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "ordinary",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "ordinary",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "mixed",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "mixed",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "both",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "both",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "quiet_mixed",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "quiet_mixed",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "subtests",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "subtests",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "subtests_with_pass",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "subtests_with_pass",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "cross_runner",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "cross_runner",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "fixture",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "fixture",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "fixture_verbose",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "fixture_verbose",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "fixture_quiet",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "fixture_quiet",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true,
+      "notice": "No confirmed passing test in the visible reports. Check filters, skips and subtests."
+    },
+    {
+      "case": "fixture_and_pass",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    },
+    {
+      "case": "fixture_and_pass",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false,
+      "notice": null
+    }
+  ],
+  "upgrades": [
+    {
+      "verification": false,
+      "interrupted": false,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": true,
+      "interrupted": false,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": false,
+      "interrupted": true,
+      "first_exit": 1,
+      "pinned": true,
+      "restored_with_prior": true,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": true,
+      "interrupted": true,
+      "first_exit": 1,
+      "pinned": true,
+      "restored_with_prior": true,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "executions": 1
+    }
+  ],
+  "mismatches": [
+    [
+      0,
+      "subtests"
+    ],
+    [
+      1,
+      "subtests"
+    ]
+  ]
+}
