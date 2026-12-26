@@ -1,0 +1,177 @@
+use super::*;
+use orchestral_runtime::{tools::workspace_exec_command_descriptor, CommandVerification};
+
+struct VerificationModel;
+
+#[async_trait]
+impl ModelBackend for VerificationModel {
+    fn descriptor(&self) -> ModelDescriptor {
+        let mut descriptor = ScriptedModel.descriptor();
+        descriptor.capabilities.tool_calls = true;
+        descriptor
+    }
+
+    async fn start(
+        &self,
+        request: ModelRequest,
+        _: CancellationToken,
+    ) -> Result<ModelStream, ModelError> {
+        let call_id = ModelToolCallId::new("check");
+        let events = if request.messages.iter().any(|m| m.role == ModelRole::Tool) {
+            // The same two deltas are correct only in the positive control.
+            vec![
+                ModelEvent::TextDelta {
+                    delta: "Tests ".into(),
+                },
+                ModelEvent::TextDelta {
+                    delta: "passed.".into(),
+                },
+                ModelEvent::Finish {
+                    reason: ModelFinishReason::Stop,
+                },
+            ]
+        } else {
+            vec![
+                ModelEvent::ToolCallStart {
+                    call_id: call_id.clone(),
+                    name: "exec_command".into(),
+                    extensions: Default::default(),
+                },
+                ModelEvent::ToolCallArgumentsDelta {
+                    call_id: call_id.clone(),
+                    delta: json!({"cmd":"check"}).to_string(),
+                },
+                ModelEvent::ToolCallEnd { call_id },
+                ModelEvent::Finish {
+                    reason: ModelFinishReason::ToolCalls,
+                },
+            ]
+        };
+        Ok(
+            stream::iter(events.into_iter().enumerate().map(move |(i, payload)| {
+                Ok(ModelStreamEvent {
+                    request_id: request.request_id.clone(),
+                    event_id: ModelEventId::new(format!("check-{i}")),
+                    sequence: i as u64 + 1,
+                    payload,
+                })
+            }))
+            .boxed(),
+        )
+    }
+}
+
+#[tokio::test]
+async fn explicit_verification_withholds_unverified_stream_and_commits_only_success() {
+    let empty = "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n";
+    let passed = "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n";
+    for (exit, stdout, expected_issue) in [
+        (7, "", Some("verification_failed:")),
+        (0, empty, Some("verification_empty:")),
+        (0, passed, None),
+    ] {
+        // Use the real command contract and effect journal without launching a shell.
+        let descriptor = workspace_exec_command_descriptor(ToolRestriction {
+            bounds: ToolPolicyBounds {
+                approval: ApprovalPolicy::NotRequired,
+                ..Default::default()
+            },
+        });
+        let bounds = descriptor.restriction.bounds.clone();
+        let verifier = HostApprovalVerifier::new(
+            b"0123456789abcdef0123456789abcdef",
+            InMemoryApprovalCapabilityStore::default(),
+        )
+        .unwrap();
+        let runtime = Arc::new(
+            GuardedToolRuntime::new(
+                HostToolPolicy {
+                    bounds: bounds.clone(),
+                },
+                verifier,
+            )
+            .unwrap(),
+        );
+        let tool = Arc::new(ScriptedOutcomeTool {
+            calls: AtomicUsize::new(0),
+            delay_ms: 0,
+            outcome: ToolOutcome::Completed {
+                output: json!({
+                    "alive":false, "exit_code":exit, "stdout":stdout, "stderr":"",
+                    "wall_time_seconds":0.01, "truncated":false,
+                    "dropped_bytes":0, "sandbox_backend":"fixture"
+                })
+                .into(),
+            },
+        });
+        runtime.register(descriptor, tool.clone()).unwrap();
+        let mut config = GenericAgentConfig::new("verified-provider", "verified-agent");
+        config.verification = Some(CommandVerification {
+            command: "check".into(),
+            workdir: std::env::current_dir().unwrap().display().to_string(),
+            allow_default_workdir: true,
+        });
+        let provider = InternalGenericAgentProvider::new_with_tools(
+            Arc::new(VerificationModel),
+            config,
+            runtime,
+            RunToolGrant { bounds },
+        )
+        .unwrap();
+        let run = AgentRunEnvelope::new(
+            AGENT_PROTOCOL_V1,
+            AgentSessionId::new("verified-session"),
+            RunId::new("verified-run"),
+            vec![Content::text("Run the checks")],
+        )
+        .unwrap();
+        let request = AgentStartRequest::new(
+            run,
+            ProviderBindingRef::new("verified-binding"),
+            &provider.describe(),
+        )
+        .unwrap();
+        let mut stream = provider.start(request).await.unwrap().stream;
+        let reply = Content::text("Tests passed.");
+        let mut outputs = Vec::new();
+        loop {
+            let item = tokio::time::timeout(std::time::Duration::from_secs(2), stream.next())
+                .await
+                .expect("provider timed out")
+                .expect("missing terminal event")
+                .unwrap();
+            match item {
+                AgentProviderStreamItem::Telemetry(event) => {
+                    assert!(
+                        expected_issue.is_none()
+                            || !matches!(event.payload, AgentTelemetry::OutputDelta { .. }),
+                        "unverified draft escaped in telemetry"
+                    );
+                }
+                AgentProviderStreamItem::Event(event) => match event.payload {
+                    AgentEvent::OutputCommitted { content, .. } => outputs.push(content),
+                    AgentEvent::RunIncomplete {
+                        reason: IncompleteReason::ProviderEnded { reason },
+                        partial_delivery: Some(partial),
+                    } => {
+                        assert!(reason.starts_with(expected_issue.unwrap()), "{reason}");
+                        assert!(outputs.is_empty());
+                        assert_eq!(partial.response, Some(reply));
+                        assert_eq!(partial.unresolved_issues, [reason]);
+                        break;
+                    }
+                    AgentEvent::DeliveryCommitted { delivery } => {
+                        assert!(expected_issue.is_none());
+                        assert_eq!(delivery.final_response, reply);
+                        assert_eq!(outputs, [vec![reply]]);
+                        break;
+                    }
+                    AgentEvent::RunStarted => {}
+                    other => panic!("unexpected event: {other:?}"),
+                },
+                _ => {}
+            }
+        }
+        assert_eq!(tool.calls.load(Ordering::SeqCst), 1);
+    }
+}
