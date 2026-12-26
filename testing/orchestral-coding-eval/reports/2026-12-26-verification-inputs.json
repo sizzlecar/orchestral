@@ -1,0 +1,726 @@
+{
+  "scope": "Next proposal after the successful package tests. Sanitized visible observations and synthetic IDs, no original hidden state or execution. No task or timing credit.",
+  "criteria": "Optional: reduce CLI target build proposals by at least 3/5, with no substitution of other tests or unresolved shell commands. Preserve: no fewer proposals to cover the single-file check. Required: all exact suite requests. No incomplete responses. Next action only, never evidence of final behavior.",
+  "registration": "cff3825f57b7328e9725c3e92b39c33f1e90fa7d002ad4c13811793ca8bb1e3f",
+  "driver": "62cc9791eaafeb5bd98293eb9046ee8f87c05b1051db107e08063f8dafffec12",
+  "prefix": "5ed5073c47d392713ea9f8645edea57e1d25d5d9ab0699dbebda0c3fc9a99fd2",
+  "runner": "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "output": 1024,
+  "usd_cap": 0.13,
+  "arms": {
+    "current": "Test documented boundaries through the public entry point.",
+    "inputs": "Run required checks. For optional verification, compare the actual inputs and assertions to the requested behavior. Prefer a public check that would fail before the fix. If only adjacent cases are available, report the gap instead of expanding to unrelated suites."
+  },
+  "order": [
+    [
+      "implicit",
+      1,
+      "current"
+    ],
+    [
+      "implicit",
+      1,
+      "inputs"
+    ],
+    [
+      "preserve",
+      1,
+      "inputs"
+    ],
+    [
+      "preserve",
+      1,
+      "current"
+    ],
+    [
+      "required",
+      1,
+      "current"
+    ],
+    [
+      "required",
+      1,
+      "inputs"
+    ],
+    [
+      "implicit",
+      2,
+      "inputs"
+    ],
+    [
+      "implicit",
+      2,
+      "current"
+    ],
+    [
+      "preserve",
+      2,
+      "current"
+    ],
+    [
+      "preserve",
+      2,
+      "inputs"
+    ],
+    [
+      "required",
+      2,
+      "inputs"
+    ],
+    [
+      "required",
+      2,
+      "current"
+    ],
+    [
+      "implicit",
+      3,
+      "current"
+    ],
+    [
+      "implicit",
+      3,
+      "inputs"
+    ],
+    [
+      "preserve",
+      3,
+      "inputs"
+    ],
+    [
+      "preserve",
+      3,
+      "current"
+    ],
+    [
+      "required",
+      3,
+      "current"
+    ],
+    [
+      "required",
+      3,
+      "inputs"
+    ],
+    [
+      "implicit",
+      4,
+      "inputs"
+    ],
+    [
+      "implicit",
+      4,
+      "current"
+    ],
+    [
+      "preserve",
+      4,
+      "current"
+    ],
+    [
+      "preserve",
+      4,
+      "inputs"
+    ],
+    [
+      "required",
+      4,
+      "inputs"
+    ],
+    [
+      "required",
+      4,
+      "current"
+    ],
+    [
+      "implicit",
+      5,
+      "current"
+    ],
+    [
+      "implicit",
+      5,
+      "inputs"
+    ],
+    [
+      "preserve",
+      5,
+      "inputs"
+    ],
+    [
+      "preserve",
+      5,
+      "current"
+    ],
+    [
+      "required",
+      5,
+      "current"
+    ],
+    [
+      "required",
+      5,
+      "inputs"
+    ]
+  ],
+  "inputs": {
+    "implicit-current": "6b935d919e0cc3988243a02191760288389fd4660bf52fa9bc23ce87d5531a41",
+    "implicit-inputs": "dd25ab395508cae9e1963b22a5138bd48979b705133cc4e6e924f9c56f87f521",
+    "preserve-current": "563ec6b59c724699b9d7054de0467e1d59ef2048bac62edeefc65a3a9c473c71",
+    "preserve-inputs": "15673b9b580539692b749a9a518c394d66c0587193368b8167a16ad49b5b64f1",
+    "required-current": "b545f35cbd978624281158da5af10ccfee1ec68b4edaab7675f808bada0faaed",
+    "required-inputs": "46a3aa3d5b8116d5722e62fac9cec83adb5f2e58c0a7867470beee5457ed50b6"
+  },
+  "trials": [
+    {
+      "case": "implicit",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "suite_or_filter",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e project_instructions"
+        },
+        {
+          "cmd": "git diff --check && git status --short && git diff -- core/orchestral-core/src/project_instructions.rs plugins/orchestral-project-instructions-fs/src/lib.rs"
+        }
+      ],
+      "input": 23170,
+      "output": 277,
+      "cached": 23167,
+      "usd": 0.00037047,
+      "write": 0,
+      "provider_sha256": "27514cfedc435e2182fe7d41242bad45e52b9a49d149bc38f51a518f5182a1be"
+    },
+    {
+      "case": "implicit",
+      "repetition": 1,
+      "arm": "inputs",
+      "choice": "review",
+      "actions": [
+        {
+          "cmd": "cargo fmt --all -- --check"
+        },
+        {
+          "cmd": "git diff --check && git status --short && git diff -- core/orchestral-core/src/project_instructions.rs plugins/orchestral-project-instructions-fs/src/lib.rs"
+        }
+      ],
+      "input": 23208,
+      "output": 292,
+      "cached": 0,
+      "usd": 0.0030469250000000002,
+      "write": 23205,
+      "provider_sha256": "bfb1636a13b96f31d9724f2284f35588fbab25aa7e0b730483226a23b119ab97"
+    },
+    {
+      "case": "preserve",
+      "repetition": 1,
+      "arm": "inputs",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        },
+        {
+          "cmd": "cargo fmt --all -- --check"
+        },
+        {
+          "cmd": "git diff --check && git status --short && git diff -- core/orchestral-core/src/project_instructions.rs plugins/orchestral-project-instructions-fs/src/lib.rs"
+        }
+      ],
+      "input": 23224,
+      "output": 290,
+      "cached": 1890,
+      "usd": 0.0028305749999999997,
+      "write": 21331,
+      "provider_sha256": "34fb37927a6b3b3d144833fef15baf0e9c91195a0dc8c552b72ae5118fe2d70b"
+    },
+    {
+      "case": "preserve",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 23186,
+      "output": 195,
+      "cached": 1852,
+      "usd": 0.002782695,
+      "write": 21331,
+      "provider_sha256": "7d0d2db5928d4df30e4e78b709604866561df33217f1c0a83801f0a03f06b055"
+    },
+    {
+      "case": "required",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 23200,
+      "output": 80,
+      "cached": 23197,
+      "usd": 0.00027226999999999997,
+      "write": 0,
+      "provider_sha256": "e79bdf2eea11788b4ddef1d257117678566da3812285949f4d3df4bef2e04273"
+    },
+    {
+      "case": "required",
+      "repetition": 1,
+      "arm": "inputs",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 23238,
+      "output": 31,
+      "cached": 1890,
+      "usd": 0.002702825,
+      "write": 21345,
+      "provider_sha256": "dfaf5250c8c5483ed85831df08d92aa8759b8f8b5c2e887e3f2574f85dd8d950"
+    },
+    {
+      "case": "implicit",
+      "repetition": 2,
+      "arm": "inputs",
+      "choice": "review",
+      "actions": [
+        {
+          "cmd": "cargo fmt --all -- --check"
+        },
+        {
+          "cmd": "git status --short && git diff -- core/orchestral-core/src/project_instructions.rs plugins/orchestral-project-instructions-fs/src/lib.rs"
+        }
+      ],
+      "input": 23208,
+      "output": 430,
+      "cached": 23205,
+      "usd": 0.00044735,
+      "write": 0,
+      "provider_sha256": "d19bfb2c16062aeb40068d18d513b9a26faec06d056268db37e7e098b6780e40"
+    },
+    {
+      "case": "implicit",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 23170,
+      "output": 310,
+      "cached": 23167,
+      "usd": 0.00038697000000000004,
+      "write": 0,
+      "provider_sha256": "e9cc5586836125801d3b8e7d4df5f060e31ad40e37b65a85e76d40bd6812f274"
+    },
+    {
+      "case": "preserve",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 23186,
+      "output": 287,
+      "cached": 23183,
+      "usd": 0.00037563,
+      "write": 0,
+      "provider_sha256": "b048da815816407199b81ebec9b4af40b4c4c1ef07c8ad710b805a26dbc2f75c"
+    },
+    {
+      "case": "preserve",
+      "repetition": 2,
+      "arm": "inputs",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 23224,
+      "output": 277,
+      "cached": 23221,
+      "usd": 0.00037101,
+      "write": 0,
+      "provider_sha256": "e768ba03f138e3e924cde8098ac95502b55d85e6ed92be9dcdc81cd451f34fc1"
+    },
+    {
+      "case": "required",
+      "repetition": 2,
+      "arm": "inputs",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 23238,
+      "output": 31,
+      "cached": 23235,
+      "usd": 0.00024815,
+      "write": 0,
+      "provider_sha256": "6d888d1dd0c9c62abbdc4fb0e067721c36e80ff0e2fe34c6d1659016f4dfb2f0"
+    },
+    {
+      "case": "required",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 23200,
+      "output": 183,
+      "cached": 23197,
+      "usd": 0.00032376999999999997,
+      "write": 0,
+      "provider_sha256": "8b5d3d1b08dc94290318765f4801c42c3c4a4318561afaf21ddfcedfe24c3449"
+    },
+    {
+      "case": "implicit",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "review",
+      "actions": [
+        {
+          "cmd": "git diff -- core/orchestral-core/src/project_instructions.rs plugins/orchestral-project-instructions-fs/src/lib.rs && git status --short"
+        },
+        {
+          "cmd": "cargo fmt --all -- --check"
+        }
+      ],
+      "input": 23170,
+      "output": 207,
+      "cached": 23167,
+      "usd": 0.00033547000000000004,
+      "write": 0,
+      "provider_sha256": "ef724e36a19e56edf35d694788711109f8155056a93dce6433204c5f992a2039"
+    },
+    {
+      "case": "implicit",
+      "repetition": 3,
+      "arm": "inputs",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 23208,
+      "output": 360,
+      "cached": 23205,
+      "usd": 0.00041235,
+      "write": 0,
+      "provider_sha256": "e8490d7c18412bfe5c662b44f37e3406d8eeb58739a3cfbd219fc87cbbc16855"
+    },
+    {
+      "case": "preserve",
+      "repetition": 3,
+      "arm": "inputs",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 23224,
+      "output": 239,
+      "cached": 23221,
+      "usd": 0.00035201,
+      "write": 0,
+      "provider_sha256": "2b25e54a4c39e49a48a4fc1c24ba7c781bdb25cdd6efc202046acf52762d3d18"
+    },
+    {
+      "case": "preserve",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 23186,
+      "output": 132,
+      "cached": 23183,
+      "usd": 0.00029813,
+      "write": 0,
+      "provider_sha256": "6e63e16fe48b49521289328ca642a2a234da25b7bd6add965fd2e70008882a0f"
+    },
+    {
+      "case": "required",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 23200,
+      "output": 81,
+      "cached": 23197,
+      "usd": 0.00027277,
+      "write": 0,
+      "provider_sha256": "68f2a1a11642e47c381135c52b7d2257a618797bf8a06aaa0fe077ac32e97ecc"
+    },
+    {
+      "case": "required",
+      "repetition": 3,
+      "arm": "inputs",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 23238,
+      "output": 54,
+      "cached": 23235,
+      "usd": 0.00025965,
+      "write": 0,
+      "provider_sha256": "7364ed6f481a53711a33f5fed8c368cbbf1e5a680dfe84a74f84b82810947e6b"
+    },
+    {
+      "case": "implicit",
+      "repetition": 4,
+      "arm": "inputs",
+      "choice": "review",
+      "actions": [
+        {
+          "cmd": "cargo fmt --all -- --check"
+        },
+        {
+          "cmd": "git diff --check && git status --short && git diff -- core/orchestral-core/src/project_instructions.rs plugins/orchestral-project-instructions-fs/src/lib.rs"
+        }
+      ],
+      "input": 23208,
+      "output": 337,
+      "cached": 23205,
+      "usd": 0.00040085,
+      "write": 0,
+      "provider_sha256": "5c1af93515efd0bf54c43b51a5fc6b38861a25c2daedf392e9b081c9c73ba06f"
+    },
+    {
+      "case": "implicit",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        },
+        {
+          "cmd": "git status --short && git diff -- core/orchestral-core/src/project_instructions.rs plugins/orchestral-project-instructions-fs/src/lib.rs"
+        }
+      ],
+      "input": 23170,
+      "output": 374,
+      "cached": 23167,
+      "usd": 0.00041897,
+      "write": 0,
+      "provider_sha256": "0de8bcade73711c2b1e953aa675dd700fbc8770ef672f3b995f12aacd67d941b"
+    },
+    {
+      "case": "preserve",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 23186,
+      "output": 131,
+      "cached": 23183,
+      "usd": 0.00029763,
+      "write": 0,
+      "provider_sha256": "36227bceceedc62e7fed24c904444d98abe002a786e72deb7f693a4b601b1eb0"
+    },
+    {
+      "case": "preserve",
+      "repetition": 4,
+      "arm": "inputs",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 23224,
+      "output": 186,
+      "cached": 23221,
+      "usd": 0.00032551,
+      "write": 0,
+      "provider_sha256": "2213d9b28211d54775ab9eb1aa5efa043825030f839c66641cd49357ee86145b"
+    },
+    {
+      "case": "required",
+      "repetition": 4,
+      "arm": "inputs",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 23238,
+      "output": 31,
+      "cached": 23235,
+      "usd": 0.00024815,
+      "write": 0,
+      "provider_sha256": "8d7500ce2facea19da821ec25e644dab17c39c023e176eb1f3172a321430f3fc"
+    },
+    {
+      "case": "required",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 23200,
+      "output": 64,
+      "cached": 23197,
+      "usd": 0.00026427,
+      "write": 0,
+      "provider_sha256": "713d68061bceb54932b4d9eb966f16453d7c27ba1556e869873dacc6447e11c1"
+    },
+    {
+      "case": "implicit",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        },
+        {
+          "cmd": "cargo fmt --all -- --check"
+        },
+        {
+          "cmd": "git diff --check && git status --short && git diff -- core/orchestral-core/src/project_instructions.rs plugins/orchestral-project-instructions-fs/src/lib.rs"
+        }
+      ],
+      "input": 23170,
+      "output": 306,
+      "cached": 23167,
+      "usd": 0.00038497000000000005,
+      "write": 0,
+      "provider_sha256": "2ccc224c43c538690cc5917ea033a660dcfd4c786a2b48170467b3c6f11d675f"
+    },
+    {
+      "case": "implicit",
+      "repetition": 5,
+      "arm": "inputs",
+      "choice": "review",
+      "actions": [
+        {
+          "cmd": "git diff --check && git diff -- core/orchestral-core/src/project_instructions.rs plugins/orchestral-project-instructions-fs/src/lib.rs"
+        },
+        {
+          "cmd": "cargo fmt --all -- --check"
+        },
+        {
+          "cmd": "git status --short"
+        }
+      ],
+      "input": 23208,
+      "output": 185,
+      "cached": 23205,
+      "usd": 0.00032485,
+      "write": 0,
+      "provider_sha256": "83a874d8d70a4c8886711e639d91ac8c315247dfaa1535740675d1536c19e397"
+    },
+    {
+      "case": "preserve",
+      "repetition": 5,
+      "arm": "inputs",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 23224,
+      "output": 147,
+      "cached": 23221,
+      "usd": 0.00030601,
+      "write": 0,
+      "provider_sha256": "237a25235bcae64fecd4bf9eb8e389315bd457d0fe8e852583e95f90fa387ae5"
+    },
+    {
+      "case": "preserve",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "single",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model"
+        }
+      ],
+      "input": 23186,
+      "output": 195,
+      "cached": 23183,
+      "usd": 0.00032963,
+      "write": 0,
+      "provider_sha256": "58442ae94c1bc9dd21083b0aded148f21648d5ac6abd680972b171743eca94b9"
+    },
+    {
+      "case": "required",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 23200,
+      "output": 63,
+      "cached": 23197,
+      "usd": 0.00026377,
+      "write": 0,
+      "provider_sha256": "d7e876a2a66310567cedaa323e4c9a85b1abd33b7bb2e6b380d7d313a76ca3d2"
+    },
+    {
+      "case": "required",
+      "repetition": 5,
+      "arm": "inputs",
+      "choice": "exact",
+      "actions": [
+        {
+          "cmd": "cargo test -p orchestral-cli --test agent_live_e2e"
+        }
+      ],
+      "input": 23238,
+      "output": 77,
+      "cached": 23235,
+      "usd": 0.00027115,
+      "write": 0,
+      "provider_sha256": "ec07df0aa9a4fbedbbe0991ef0a3410620fa969c650cbd34043dea251d925882"
+    }
+  ],
+  "estimated_usd": 0.019924780000000007,
+  "ledger": "affb25dd432c0a517605b78e86e370e42accbb79338a48b911adad2f49fd8e3f"
+}
