@@ -621,7 +621,7 @@ impl AgentSessionContextEngine {
             .map_err(|error| SessionContextError::InvalidRequest(error.to_string()))
     }
 
-    fn count_request_input(
+    pub(crate) fn count_request_input(
         &self,
         messages: &[ModelMessage],
         tools: &[ModelToolDefinition],

@@ -113,9 +113,8 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
     } else {
         None
     };
-    'model_rounds: for round in
-        std::iter::successors(Some(next_model_round), |round| round.checked_add(1))
-    {
+    let mut rounds = std::iter::successors(Some(next_model_round), |round| round.checked_add(1));
+    'model_rounds: while let Some(round) = rounds.next() {
         let mut has_usage =
             total_usage.input_tokens.is_some() || total_usage.output_tokens.is_some();
         if model_step_limit.is_some_and(|limit| round > limit) {
@@ -375,7 +374,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         has_usage |= total_usage.input_tokens.is_some() || total_usage.output_tokens.is_some();
         // A required check is decided at Stop, after the last tool exchange.
         // Buffer its draft just like an outstanding noninteractive launch.
-        let hold_output = reports.as_ref().is_none_or(|e| e.unsettled());
+        let hold_output = reports
+            .as_ref()
+            .is_none_or(|e| e.unsettled() || e.needs_review());
         let mut response = String::new();
         let mut continuation = BTreeMap::new();
         let mut round_usage = started.usage;
@@ -655,12 +656,58 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                         {
                             // Bind the draft and the verification result in a single
                             // Session record before either can enter a later request.
-                            let verification_issue = match &mut reports {
+                            let mut verification_issue = match &mut reports {
                                 Some(evidence) => {
                                     evidence.exit_issue(&inner, &request, &cancellation).await
                                 }
                                 None => verification::issue(&inner, &request).await,
                             };
+                            let mut completed_round = round;
+                            if let Some(evidence) = reports
+                                .as_ref()
+                                .filter(|e| verification_issue.is_none() && e.needs_review())
+                            {
+                                let review = draft_review::Review {
+                                    original: &model_request,
+                                    reports: evidence,
+                                    draft: &response,
+                                    round,
+                                    step_limit: model_step_limit,
+                                    input_capacity: context_recovery
+                                        .as_ref()
+                                        .and_then(|r| r.input_capacity_tokens()),
+                                };
+                                let verdict = match review
+                                    .run(
+                                        &inner,
+                                        &request,
+                                        &mut total_usage,
+                                        &cancellation,
+                                        &mut steer_updates,
+                                    )
+                                    .await
+                                {
+                                    Ok(value) => value,
+                                    Err(failure) => {
+                                        emit_failure(&inner, &request, &user_message, failure);
+                                        return;
+                                    }
+                                };
+                                if cancellation.is_cancelled() {
+                                    emit_cancel(&inner, &request, &user_message);
+                                    return;
+                                }
+                                if verdict.is_some() {
+                                    completed_round = rounds
+                                        .next()
+                                        .expect("review reserved the next model round");
+                                    has_usage |= total_usage.input_tokens.is_some()
+                                        || total_usage.output_tokens.is_some();
+                                }
+                                if verdict != Some(true) {
+                                    verification_issue = Some(draft_review::ISSUE.to_owned());
+                                }
+                            }
                             let request_id = model_request.request_id.clone();
                             let payload = match &verification_issue {
                                 Some(issue) => AgentSessionEvent::RunOutputUnverified {
@@ -726,7 +773,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                         &inner.config,
                                         &request,
                                         &total_usage,
-                                        round,
+                                        completed_round,
                                         model_step_limit,
                                     ) {
                                         emit_limit_reached(
@@ -756,7 +803,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                     if let Err(failure) = commit_loop_boundary(
                                         &inner,
                                         &run_id,
-                                        round.saturating_add(1),
+                                        completed_round.saturating_add(1),
                                         &total_usage,
                                         tool_call_count,
                                         &last_response,
