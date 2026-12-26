@@ -285,7 +285,7 @@ pub(super) fn generic_config_digest(
         "answer_recovery_contract": "single-recovery+silent-decision+final-step+tool-budget+step-notice/v11",
         "approval_denial_contract": "observation-only-until-next-run/v1",
         "context_projection_contract": "source-positioned-summary+denial+history-retention/v16",
-        "context_pressure_contract": "capacity-aware-preserved-tail+bounded-steps/v5",
+        "context_pressure_contract": "capacity-aware-preserved-tail+bounded-steps/v6",
         "observed_prefix_planning_contract": "completed-input-prefix/v2",
         "model_retry": config.model_retry,
         "context_recovery": config.context_recovery,

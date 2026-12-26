@@ -130,6 +130,22 @@ impl AgentSessionCompactor {
             retain /= 2;
         }
         if !preserve_recent {
+            // The preferred range can be a prior summary plus the only new
+            // exchange. Try tightening the summary alone before the model
+            // loses the unread result. Keep the full range as a fallback.
+            if let Some(first) = sources.first() {
+                let range = (first.first_session_seq - 1) as usize..first.last_session_seq as usize;
+                if let [AgentSessionRecord {
+                    payload: AgentSessionEvent::ActiveRunCompactionCommitted { .. },
+                    ..
+                }, AgentSessionRecord {
+                    payload: AgentSessionEvent::ToolExchangeCommitted { .. },
+                    ..
+                }] = &records[range]
+                {
+                    sources.insert(0, single_range(first.first_session_seq));
+                }
+            }
             // Keeping recent exchanges is a quality preference. If the preferred
             // source cannot fit, consider each entire live segment, including its
             // newest exchange or a summary whose budget has since become smaller.
@@ -271,8 +287,19 @@ impl AgentSessionCompactor {
                 if preserve_recent || max_chars == 256 {
                     break;
                 }
+                // A summarizer may cap the output well below our hint. Shrink
+                // from what it returned so a repeated cap doesn't prematurely
+                // send the newest exchange into the next compaction range.
+                let rendered_chars = summary
+                    .content
+                    .iter()
+                    .map(|item| match item {
+                        ModelContent::Text { text } => text.chars().count(),
+                        _ => 0,
+                    })
+                    .sum();
+                max_chars = (max_chars.min(rendered_chars) / 2).max(256);
                 previous_summary = Some(summary.clone());
-                max_chars = (max_chars / 2).max(256);
             }
         }
         let Some((source, summary)) = best else {

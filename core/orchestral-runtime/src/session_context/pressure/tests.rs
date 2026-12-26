@@ -991,3 +991,88 @@ async fn soft_summary_failure_keeps_raw_context_and_hard_fallback_records_actual
     assert_eq!(model, None);
     assert_eq!(version, "10");
 }
+
+#[tokio::test]
+async fn shrink_capped_summary_before_replacing_the_latest_tool_observation() {
+    let fixture = Fixture::new(&[24_000, 24_000, 2_000], "Inspect the last result.").await;
+    let compactor = fixture.compactor(Arc::new(
+        DeterministicExtractiveSessionSummarizer::new(4096).unwrap(),
+    ));
+    let current = fixture
+        .engine
+        .project(fixture.request(100_000))
+        .await
+        .unwrap();
+    let recent = &current.messages[current.messages.len() - 2..];
+    let budget = Fixture::new(&[2_000], "Inspect the last result.")
+        .await
+        .input_use()
+        .await
+        + 1_600;
+    let commit = compactor
+        .compact_active_run_for_context(
+            &fixture.engine,
+            fixture.request(budget),
+            ContextTokenPolicy::UpperBound,
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    let AgentSessionEvent::ActiveRunCompactionCommitted { source, .. } = &commit.payload else {
+        panic!("expected pressure compaction")
+    };
+    assert_eq!(source.last_session_seq, 3);
+    let next = fixture
+        .engine
+        .project(fixture.request(budget))
+        .await
+        .unwrap();
+    assert!(next.messages.ends_with(recent));
+    assert!(next.used_input_tokens <= budget);
+}
+
+#[tokio::test]
+async fn shrink_prior_summary_before_replacing_a_lone_new_tool_observation() {
+    let fixture = Fixture::new(&[24_000], "Inspect the last result.").await;
+    let compactor = fixture.compactor(Arc::new(
+        DeterministicExtractiveSessionSummarizer::new(4096).unwrap(),
+    ));
+    let first = compactor
+        .compact_active_run_for_context(
+            &fixture.engine,
+            fixture.request(8_000),
+            ContextTokenPolicy::UpperBound,
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    append_tool_exchange(&fixture.store, 2, "current", 2_000).await;
+    let current = fixture
+        .engine
+        .project(fixture.request(100_000))
+        .await
+        .unwrap();
+    let budget = current.used_input_tokens - 1;
+    let commit = compactor
+        .compact_active_run_for_context(
+            &fixture.engine,
+            fixture.request(budget),
+            ContextTokenPolicy::UpperBound,
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    let AgentSessionEvent::ActiveRunCompactionCommitted { source, .. } = &commit.payload else {
+        panic!("expected pressure compaction")
+    };
+    assert_eq!(source, &single_range(first.session_seq));
+    let next = fixture
+        .engine
+        .project(fixture.request(budget))
+        .await
+        .unwrap();
+    assert!(next
+        .messages
+        .ends_with(&current.messages[current.messages.len() - 2..]));
+    assert!(next.used_input_tokens <= budget);
+}

@@ -38,7 +38,10 @@ history/token 预算内优先恢复它的原文及 User 角色；不能容纳时
 下界来提前拒绝压缩。runtime 会计量保留前缀的完整候选，只提交严格变小的结果，且不会
 拆开 Tool call/result 对。Artifact 原始生产记录仍保留在 journal 中。若预算仍不能满足，
 继续有限压缩或明确失败。
-此行为通过 `context_pressure_contract = capacity-aware-preserved-tail/v4` 绑定恢复配置。
+硬预算下，若已有摘要和一条新工具结果，先尝试缩短旧摘要。再次压缩时，从摘要的实际字符数
+与生成上限中的较小值继续收紧，避免反复请求同一长度的摘要。只有完整请求计量达到预算
+才能停止压缩。若新结果本身过大，仍可压缩整个工具交换。
+此行为通过 `context_pressure_contract = capacity-aware-preserved-tail+bounded-steps/v6` 绑定恢复配置。
 
 软工作集水位默认来自模型的有效输入预算：高水位为其 90%，低水位为高水位的 80%。
 `agent.compaction.working_set_tokens` 可指定更小的软偏好，不改变硬模型容量或 Run 限额。
