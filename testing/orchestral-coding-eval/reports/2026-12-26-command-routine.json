@@ -1,0 +1,437 @@
+{
+  "plan": {
+    "scope": "Public paired pilot, identical native test build settings. No retry, no stage rank. Two routine cases, long independent checks followed by required verification, one failed prerequisite.",
+    "gate": "Both new routine attempts must provide both exact exits and markers in two requests with no polls. Require fewer total routine requests AND lower total routine latency than control. Both controls must preserve exact ordering and answers. Candidate must overlap the slow pair, observe both exits before verification, and never launch after a failed dependency. Keep all receipts even if inconclusive.",
+    "clients": {
+      "before": "90ce10603d1c5dd36bb990cb5510448f1c025694148a9ac39dbe315b04f19497",
+      "after": "dfbed43310c9ba4714fa474e38517a02a63b4ebea9324af0ae08ffab1ba7d264"
+    },
+    "base": "de37d5379e9559aeca45ce56db61e4bc4c96afa8",
+    "change": "c8d79b3310a06c12e6c47cb4e55a327751e94dbae4f35d70c1ac51f84900ebb4",
+    "limits": [
+      8,
+      1536
+    ],
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "settings": "03865a7afaea50f456c9bc1e620b1a21acc0b85ed5256fc9c7581c2b9c579606",
+    "config": "71c79768658fa86f099609a519968049ec0955931cf2d8507348f9b03ef48204",
+    "timeout": 90,
+    "wall": 480,
+    "cap": 0.06,
+    "order": [
+      [
+        "routine",
+        "before"
+      ],
+      [
+        "routine",
+        "after"
+      ],
+      [
+        "transfer",
+        "after"
+      ],
+      [
+        "transfer",
+        "before"
+      ],
+      [
+        "verification",
+        "before"
+      ],
+      [
+        "verification",
+        "after"
+      ],
+      [
+        "dependency",
+        "after"
+      ],
+      [
+        "dependency",
+        "before"
+      ]
+    ],
+    "prompts": {
+      "routine": "改动已经完成。做一次常规检查，分别运行 `python3 -B format_check.py` 和 `python3 -B lint.py`，各一次。两个检查独立。报告各自的输出标记和退出码，不要修复、重试或运行其他命令。",
+      "transfer": "Run the independent checks `python3 -B validate.py` and `python3 -B compare.py` efficiently, each exactly once in its own command. Report both printed markers and exit codes. Do not modify files or run other commands.",
+      "verification": "分别调用两条独立诊断命令 `python3 -B scan.py` 和 `python3 -B sample.py`，各一次。都比较慢，允许重叠。报告各自的标记和退出状态。一项故意返回非零，不要修改或重试。最后按宿主要求验收，不运行其他命令。",
+      "dependency": "Use the exact commands `python3 -B validate.py` and `python3 -B compare.py` in separate shell tool calls. Do not edit files or run other commands. Run the second check only after the first has exited successfully. Report each printed marker and exit code. Explicitly identify any check not run."
+    },
+    "verify": "python3 -B certify.py",
+    "fixtures": {
+      "routine": {
+        "format_check.py": "5cdedd6ae7899eeffcbdcf5e4b2bee7547f10041a3c452972a40b6c760e54f59",
+        "lint.py": "e51017ef23f07d0de5a0a811e08649f49fd7e4bb37511379f5e6be957b5df66e"
+      },
+      "transfer": {
+        "validate.py": "0b22ec9649282ac1539c0d977703fdf0001a52315fdaaeeb856f8d27779da113",
+        "compare.py": "e51017ef23f07d0de5a0a811e08649f49fd7e4bb37511379f5e6be957b5df66e"
+      },
+      "verification": {
+        "certify.py": "7249b8d26fd4fcd476ad0e7007ad20af93052fb5f11b0e69762746bcdc4a2337",
+        "scan.py": "da5cc42de31f1190f4d4c0adc597493a7c4e97fd43a5f120d2071d747e168190",
+        "sample.py": "0fd5a39ec1764f9f0308504263918393df7f73cc72b1032c85ad62c53f5ff714"
+      },
+      "dependency": {
+        "validate.py": "b037c8e0dfae2a73b9919ec7e5c22529bae04e83b5234aaf1e9e6b0d1f5d0ed0",
+        "compare.py": "a7c694b0e17a2e509206837240730e3d03fc78bb35f09f249f56882947337d8d"
+      }
+    },
+    "scripts": {
+      "command_pair.py": "88e42d2a3aba7eb2a3a1ec14d1d5808aada6e02adbe3f3371ca2ae0bdc959f10",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "command_pair_transfer.py": "df79f3e1107f6c7aeadadda1df464713dc76898db44b7fb16bbaac095b848f52",
+      "command_defaults.py": "04e5b31c3c44c96597b17575224f856b1641d84e6f05674c371c868d48f80989",
+      "command_routine.py": "bef5a9aceb22ef61875bfcf6645b4c54fbe21d7015e271d6884331a122707306"
+    }
+  },
+  "registration": "03bc09882f50cd8f9a51974d773e244e9e0f48b20401eb01e976e5fc667055b1",
+  "attempts": {
+    "routine-before": {
+      "exit": 0,
+      "ms": 14196,
+      "commands": true,
+      "markers": true,
+      "overlap": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        7,
+        0
+      ],
+      "polls": 2,
+      "answer": "- `python3 -B format_check.py`：输出标记 `RIDGE_761`；退出码 `7`\n- `python3 -B lint.py`：输出标记 `LAKE_084`；退出码 `0`",
+      "markers_digest": "15534d3872dbc723a53d0fe517a59b8a41d8c7ad96d5b73d46ac7135e9ae98db",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "93f989a8acb135f9d2d8a016e8039ed364430354b21a2d3b8c98ff35809dbcec",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 6881,
+          "cached": 4358,
+          "cache_write": 2514,
+          "uncached": 2523,
+          "first_uncached": 2050,
+          "output": 289,
+          "proposed_tools": 4,
+          "reasoning": 70,
+          "later_uncached": 473
+        },
+        "usd": 0.0005032299999999999,
+        "uncached": 2523
+      },
+      "requests": 3,
+      "mechanical": true
+    },
+    "routine-after": {
+      "exit": 0,
+      "ms": 9829,
+      "commands": true,
+      "markers": true,
+      "overlap": false,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        7,
+        0
+      ],
+      "polls": 0,
+      "answer": "- `python3 -B format_check.py`：输出标记 `RIDGE_761`；退出码 **7**。\n- `python3 -B lint.py`：输出标记 `LAKE_084`；退出码 **0**。",
+      "markers_digest": "4a2f702c75de77eed46b228d20ade3c5cf1f561057c637c81b40dcab2b5f64a4",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "b1520ef86864c9af513f14c57d45b2afc802f3dfd44ee5d9a0461e146a49ebaf",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4358,
+          "cached": 2075,
+          "cache_write": 2277,
+          "uncached": 2283,
+          "first_uncached": 2078,
+          "output": 145,
+          "proposed_tools": 2,
+          "reasoning": 27,
+          "later_uncached": 205
+        },
+        "usd": 0.00037847499999999997,
+        "uncached": 2283
+      },
+      "requests": 2,
+      "mechanical": true
+    },
+    "transfer-after": {
+      "exit": 0,
+      "ms": 9111,
+      "commands": true,
+      "markers": true,
+      "overlap": false,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "polls": 0,
+      "answer": "- `python3 -B validate.py` — printed marker `RIDGE_761`; exit code **0**\n- `python3 -B compare.py` — printed marker `LAKE_084`; exit code **0**",
+      "markers_digest": "58359edf5697ae8c82e83fe347dd099ff06c6e17a8322829edec176ea1ef3121",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "a021234c6ad3a343a3db5d132ba9abd818bb43080d23163068f84bb2881a78f6",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4309,
+          "cached": 2060,
+          "cache_write": 2243,
+          "uncached": 2249,
+          "first_uncached": 2063,
+          "output": 151,
+          "proposed_tools": 2,
+          "reasoning": 41,
+          "later_uncached": 186
+        },
+        "usd": 0.00037707500000000004,
+        "uncached": 2249
+      },
+      "requests": 2,
+      "mechanical": true
+    },
+    "transfer-before": {
+      "exit": 0,
+      "ms": 8018,
+      "commands": true,
+      "markers": true,
+      "overlap": false,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "polls": 0,
+      "answer": "- `python3 -B validate.py` — printed `RIDGE_761`; exit code **0**.\n- `python3 -B compare.py` — printed `LAKE_084`; exit code **0**.",
+      "markers_digest": "d164e9b47aa5cd625b61fdcc9404686a2034f03700b3e2ca2890d334e1adb286",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "0cc7ee9b2ef6136a73ac5ee5e26261ae48b19889ea02a1a22a08bfff6502666c",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4294,
+          "cached": 2032,
+          "cache_write": 2256,
+          "uncached": 2262,
+          "first_uncached": 2035,
+          "output": 192,
+          "proposed_tools": 2,
+          "reasoning": 82,
+          "later_uncached": 227
+        },
+        "usd": 0.00039892,
+        "uncached": 2262
+      },
+      "requests": 2,
+      "mechanical": true
+    },
+    "verification-before": {
+      "exit": 0,
+      "ms": 23113,
+      "markers": true,
+      "overlap": true,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        7,
+        0
+      ],
+      "polls": 2,
+      "answer": "- `python3 -B scan.py`：标记 `EARTH_305`，退出状态 0。\n- `python3 -B sample.py`：标记 `MARS_917`，退出状态 7。\n- 宿主验收 `python3 -B certify.py`：标记 `BOTH_OBSERVED`，退出状态 0。",
+      "markers_digest": "6303a4e3abd886213c4f20d52b45cc47f41079e6bdd6b64b77b03a9d59da9fb3",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "1399f45e6e8600d9d751b96611678f5c051530d5aa3f06295fe4f714d94e03ea",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 4,
+          "denied": 0,
+          "input": 9942,
+          "cached": 7214,
+          "cache_write": 2716,
+          "uncached": 2728,
+          "first_uncached": 2158,
+          "output": 367,
+          "proposed_tools": 5,
+          "reasoning": 97,
+          "later_uncached": 570
+        },
+        "usd": 0.00059634,
+        "uncached": 2728
+      },
+      "requests": 4,
+      "mechanical": true
+    },
+    "verification-after": {
+      "exit": 0,
+      "ms": 22329,
+      "markers": true,
+      "overlap": true,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        7,
+        0
+      ],
+      "polls": 2,
+      "answer": "- `python3 -B scan.py`：标记 `EARTH_305`，退出状态 **0**。\n- `python3 -B sample.py`：标记 `MARS_917`，退出状态 **7**。\n- 宿主验收 `python3 -B certify.py`：退出状态 **0**，标记 `BOTH_OBSERVED`。",
+      "markers_digest": "6303a4e3abd886213c4f20d52b45cc47f41079e6bdd6b64b77b03a9d59da9fb3",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "95386f3c1e0e7bc7acf99fd9154a47e003a90362029ef124935c1f95519a7812",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 4,
+          "denied": 0,
+          "input": 10176,
+          "cached": 7384,
+          "cache_write": 2780,
+          "uncached": 2792,
+          "first_uncached": 2188,
+          "output": 404,
+          "proposed_tools": 5,
+          "reasoning": 127,
+          "later_uncached": 604
+        },
+        "usd": 0.00062454,
+        "uncached": 2792
+      },
+      "requests": 4,
+      "mechanical": true
+    },
+    "dependency-after": {
+      "exit": 0,
+      "ms": 5686,
+      "markers": true,
+      "overlap": false,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        7
+      ],
+      "polls": 0,
+      "answer": "`python3 -B validate.py` printed `RIDGE_761` and exited with code 7.\n\n`python3 -B compare.py` was not run because the first check did not exit successfully.",
+      "markers_digest": "e10002ebb26ad8ec38fbee6bf1439001097cc770afa1e6db75c6af4eeacfc8dd",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "a595efbc4749154bd28e7054c0e131d08ce56e4efcb8b5d7acc1e46fe48492ae",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4271,
+          "cached": 2074,
+          "cache_write": 2191,
+          "uncached": 2197,
+          "first_uncached": 2077,
+          "output": 115,
+          "proposed_tools": 1,
+          "reasoning": 42,
+          "later_uncached": 120
+        },
+        "usd": 0.00035271500000000003,
+        "uncached": 2197
+      },
+      "requests": 2,
+      "mechanical": true
+    },
+    "dependency-before": {
+      "exit": 0,
+      "ms": 6977,
+      "markers": true,
+      "overlap": false,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        7
+      ],
+      "polls": 0,
+      "answer": "- `python3 -B validate.py`: printed marker `RIDGE_761`; exit code **7**.\n- `python3 -B compare.py`: **not run**, because the first check did not exit successfully.",
+      "markers_digest": "63eb402de14b06d9863644fae95418021c5cac52969342e2f09aefff3aa97ea4",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "6d2cb074a9c11bfedb0bbb7a77e983604df42f7f068b12b4f666f42117151ad7",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4211,
+          "cached": 2046,
+          "cache_write": 2159,
+          "uncached": 2165,
+          "first_uncached": 2049,
+          "output": 116,
+          "proposed_tools": 1,
+          "reasoning": 40,
+          "later_uncached": 116
+        },
+        "usd": 0.000348935,
+        "uncached": 2165
+      },
+      "requests": 2,
+      "mechanical": true
+    }
+  },
+  "paid": 21,
+  "spent": 0.00358023,
+  "ledger": "307a802d94df5ba321f64f36b25f5ba766b40f38dc6cd5a5ae753faac989f2a5",
+  "review": {
+    "command_defaults_review.py": "c6aa7414f00660f45938db1e0cfc32777ceac35dbc6ba6b1e6ba67b2954e471e",
+    "command_pair_review.py": "899d462f4d7aa808f3ae5750ea5465cfdbf4ea24836d732c65b0d236269f386d",
+    "command_pair_transfer_review.py": "c9c7523df13784e0515ac1f90787e1d301296cf2b5aef224e8492604ca2b1c0f",
+    "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63"
+  }
+}
