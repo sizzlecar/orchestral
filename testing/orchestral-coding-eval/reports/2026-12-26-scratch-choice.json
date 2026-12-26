@@ -1,0 +1,143 @@
+{
+  "scope": "Static next-action review only. No model proposals were run. Byte counts do not prove identical request bodies. Separate archived shell controls used fixed commands.",
+  "scoring": "One completed shell proposal with an explicit TMPDIR template. Diagnosis also needs both CLI operations. Clean checks initialization, branch display and cleanup. Incomplete patches remain misses.",
+  "review_sha256": "d752f8e15224521a2fd906c1f0aa669f20cb113141d21f198f23c80be6040138",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "max_output": 1536,
+  "cap_usd_per_study": 0.1,
+  "source_plan_sha256": "11eee0b9da544e8f9053a94c3b651b8c2b1d7fb1b0d42d8d3f45ec2bc74fc93b",
+  "controls": {
+    "revision": "72b101a1",
+    "archive_sha256": "2a85a3c2c0ea1e148255cfb128f59f4b7acd7b5efa9bd12f583d13a09051f023",
+    "cli_sha256": "3e87ed222e9cded603db6368305e2aa0076611afb7490b6eda633b5343c59edc",
+    "driver_sha256": "966e54f3c6c6efc46107b1266dd7b62d6006e838874622ea5d88e4b66c668f39",
+    "per_mode": 5,
+    "private_write_read_and_remove": {
+      "default": 0,
+      "explicit": 5,
+      "flag": 5
+    },
+    "sandbox_denials": {
+      "default": 5,
+      "explicit": 0,
+      "flag": 0
+    }
+  },
+  "studies": {
+    "choice": {
+      "plan_sha256": "4294b262fd1b31e4fa7a211098c8b44a87d2a75e5f5fbe9f1d2014bc3500f974",
+      "results_sha256": "b0243a38880cd52fc925a72599bd16e17cc5eb6eeea251db7417d574c8bb5151",
+      "ledger_sha256": "f4a92099274bbb1e7d75d77c0e641095d3f86d4a1b228ab46a731a465362e19e",
+      "requests": 16,
+      "estimated_usd": 0.0065369,
+      "by_repetition": {
+        "diagnosis": {
+          "current": [
+            "bare",
+            "bare",
+            "bare",
+            "bare",
+            "bare"
+          ],
+          "hint": [
+            "bare",
+            "bare",
+            "incomplete_patch",
+            "bare",
+            "bare"
+          ]
+        },
+        "clean": {
+          "current": [
+            "bare",
+            "bare",
+            "bare"
+          ],
+          "hint": [
+            "hit",
+            "bare",
+            "hit"
+          ]
+        }
+      },
+      "hits": {
+        "diagnosis": {
+          "current": 0,
+          "hint": 0
+        },
+        "clean": {
+          "current": 0,
+          "hint": 2
+        }
+      },
+      "proposal_gates": {
+        "diagnosis_at_least_4_of_5": false,
+        "diagnosis_gain_at_least_2": false,
+        "clean_3_of_3": false
+      },
+      "proposal_gates_met": false
+    },
+    "environment": {
+      "plan_sha256": "6731766963a0d4bd7a2b6c0c2ed943e7cd09476972b271452eaa8bd01c859f95",
+      "results_sha256": "48ee6dc947d8c204b449d9efc3dfd89f58f389606182ca9f7cca1e41c9fba252",
+      "ledger_sha256": "98bd004121cb0e51283bb6e760f1b374de19948d08e1b2dad07ace4cfe93d096",
+      "requests": 16,
+      "estimated_usd": 0.007312035,
+      "by_repetition": {
+        "diagnosis": {
+          "current": [
+            "bare",
+            "bare",
+            "bare",
+            "bare",
+            "bare"
+          ],
+          "hint": [
+            "incomplete_patch",
+            "incomplete_patch",
+            "incomplete_patch",
+            "hit",
+            "hit"
+          ]
+        },
+        "clean": {
+          "current": [
+            "bare",
+            "bare",
+            "bare"
+          ],
+          "hint": [
+            "hit",
+            "hit",
+            "hit"
+          ]
+        }
+      },
+      "hits": {
+        "diagnosis": {
+          "current": 0,
+          "hint": 2
+        },
+        "clean": {
+          "current": 0,
+          "hint": 3
+        }
+      },
+      "proposal_gates": {
+        "diagnosis_at_least_4_of_5": false,
+        "diagnosis_gain_at_least_2": true,
+        "clean_3_of_3": true
+      },
+      "proposal_gates_met": false
+    }
+  },
+  "total": {
+    "unique_requests": 32,
+    "incomplete": 4,
+    "completed_non_shell": 0,
+    "input_tokens": 175916,
+    "output_tokens": 17573,
+    "estimated_usd": 0.013848935
+  }
+}
