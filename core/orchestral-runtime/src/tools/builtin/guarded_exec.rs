@@ -350,7 +350,7 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
 
     fn planning_contract(&self) -> Value {
         let mut contract = json!({
-            "contract": "orchestral.exec-command-operation-planner/v15",
+            "contract": "orchestral.exec-command-operation-planner/v16",
             "sandboxed_execution_enabled": self.sandboxed_execution_enabled,
             "shell": self.shell,
             "pipeline_exit_status": self.pipeline_exit_status,
@@ -1426,25 +1426,25 @@ struct CommandClassification {
 /// are treated as workspace-mutating, while destructive commands always need
 /// explicit review under the interactive workspace policy.
 fn classify_command(command: &str) -> CommandClassification {
-    let tokens = shell_words::split(command).unwrap_or_else(|_| {
-        command
-            .split_whitespace()
-            .map(str::to_owned)
-            .collect::<Vec<_>>()
-    });
-    let segments = command_segments(&tokens);
-    let destructive = segments
-        .iter()
-        .any(|segment| segment_is_destructive(segment));
-    let network = segments.iter().any(|segment| segment_uses_network(segment));
-    let normalized = tokens
-        .iter()
-        .map(|token| normalize_command_token(token))
-        .collect::<Vec<_>>();
-    let read_only = !destructive
-        && !network
-        && command_is_simple(command)
-        && known_read_only_command(&normalized);
+    let mut destructive = false;
+    let mut network = false;
+    let mut read_only = false;
+    for segment in command_segments(command) {
+        let words = shell_words::split(segment)
+            .unwrap_or_else(|_| segment.split_whitespace().map(str::to_owned).collect());
+        destructive |= segment_is_destructive(&words);
+        network |= segment_uses_network(&words);
+        // A separator outside quotes always makes this a compound script,
+        // even if only one side contains a non-empty command.
+        if segment.len() == command.len() && command_is_simple(command) && !destructive && !network
+        {
+            let normalized = words
+                .iter()
+                .map(|s| normalize_command_token(s))
+                .collect::<Vec<_>>();
+            read_only = known_read_only_command(&normalized);
+        }
+    }
     CommandClassification {
         read_only,
         destructive,
@@ -1460,22 +1460,47 @@ fn normalize_command_token(token: &str) -> String {
         .to_ascii_lowercase()
 }
 
-fn command_segments(tokens: &[String]) -> Vec<Vec<String>> {
-    let mut segments = Vec::new();
-    let mut current = Vec::new();
-    for token in tokens {
-        if matches!(token.as_str(), ";" | "&&" | "||" | "|" | "&" | "\n") {
-            if !current.is_empty() {
-                segments.push(std::mem::take(&mut current));
+/// Inspect command boundaries before word splitting removes newlines, quotes
+/// and escapes. Never modify the script supplied to the shell or reviewer.
+fn command_segments(command: &str) -> impl Iterator<Item = &str> {
+    let mut quote = None;
+    let mut escaped = false;
+    let mut comment = false;
+    let mut word_start = true;
+    command
+        .split(move |c: char| {
+            if comment {
+                if c != '\n' {
+                    return false;
+                }
+                comment = false;
+            } else if escaped {
+                escaped = false;
+                if c != '\n' {
+                    word_start = false;
+                }
+                return false;
+            } else if c == '\\' && quote != Some('\'') {
+                escaped = true;
+                return false;
+            } else if let Some(open) = quote {
+                if c == open {
+                    quote = None;
+                }
+                return false;
+            } else if matches!(c, '\'' | '"') {
+                quote = Some(c);
+                word_start = false;
+                return false;
+            } else if c == '#' && word_start {
+                comment = true;
+                return false;
             }
-        } else {
-            current.push(token.clone());
-        }
-    }
-    if !current.is_empty() {
-        segments.push(current);
-    }
-    segments
+            let separator = matches!(c, '\n' | ';' | '|' | '&' | '(' | ')');
+            word_start = separator || matches!(c, ' ' | '\t');
+            separator
+        })
+        .filter(|segment| !segment.trim().is_empty())
 }
 
 fn strip_command_wrappers(segment: &[String]) -> &[String] {
@@ -2878,6 +2903,44 @@ mod tests {
             assert!(!classified.network, "{non_destructive}: {classified:?}");
         }
         assert!(classify_command("rg ssh src/").read_only);
+    }
+
+    #[test]
+    fn command_review_preserves_shell_boundaries_before_splitting_words() {
+        for script in [
+            "set -eu\nfolder=cache\nrm -rf \"$folder\"",
+            "printf done;rm old",
+            "printf done&&rmdir empty",
+            "true||git reset --hard",
+            "echo x|rm old",
+            "true & rm old",
+            "echo ready # don't omit the next line\nrm old",
+            "sh -c 'echo ready\nrm old'",
+            "true && (rm old)",
+        ] {
+            let operation = classify_command(script);
+            assert!(operation.destructive && !operation.read_only, "{script}");
+        }
+        for script in ["pwd\ncurl https://example.com", "true&&ssh host"] {
+            let operation = classify_command(script);
+            assert!(operation.network && !operation.read_only, "{script}");
+        }
+        for script in [
+            "printf 'example\nrm old'",
+            "echo \"a;rm old\"",
+            "echo \\; rm old",
+            "printf '%s' ';' rm old",
+            "echo ready # nothing; rm old",
+            "echo \\\nrm old",
+        ] {
+            assert!(!classify_command(script).destructive, "{script}");
+        }
+        for script in ["pwd&printf x", "pwd&", "(pwd)"] {
+            assert!(!classify_command(script).read_only, "{script}");
+        }
+        for script in ["rg -F 'foo()' src", r"rg -F foo\(\) src", "rg -F 'a&b' src"] {
+            assert!(classify_command(script).read_only, "{script}");
+        }
     }
 
     #[test]

@@ -346,6 +346,32 @@ async fn permission_presets_control_read_only_auto_and_full_access_execution() {
         GuardedToolResult::ApprovalRequired { .. }
     ));
 
+    // Auto must review the entire script before even its first command runs.
+    let auto = compose(PermissionPreset::Auto);
+    let script = auto
+        .runtime
+        .invoke(
+            ToolInvocation {
+                run_id: RunId::new("preset-auto"),
+                call_id: ToolCallId::new("auto-script"),
+                tool_id: auto
+                    .runtime
+                    .resolve_tool_id("exec_command")
+                    .unwrap()
+                    .unwrap(),
+                arguments: json!({"cmd": "printf started > started.txt\nrmdir missing-directory"}),
+            },
+            auto.run_grant.clone(),
+            None,
+            CancellationToken::new(),
+        )
+        .await;
+    assert!(
+        matches!(script, GuardedToolResult::ApprovalRequired { .. }),
+        "{script:?}"
+    );
+    assert!(!primary.join("started.txt").exists());
+
     // 2. FullAccess: external workdir, destructive commands, and patch deletions run without approval.
     let full = compose(PermissionPreset::FullAccess);
     let exec_outside = full
