@@ -1,0 +1,1297 @@
+{
+  "base": "b5fd0952083cf1eda2ee071f898ec8ac906f0a5e",
+  "package": {
+    "revision": "6712fd31db6dc98c8e0c47ecf0d8acc65b290002",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "0b112fdc90a06fe66b836185cb68f9565385cccf06397cadd2bbb951a82d24e1",
+    "executable_sha256": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+    "embedded_files": 17,
+    "documents": 6
+  },
+  "manifest_sha256": "820020893344b777a4fda947ea540ddc526e9c5bdfafaa633888a02ec2cf65af",
+  "ignored": {
+    "scope": "Real libtest with marker files, fixed local responses. No model score.",
+    "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+    "driver": "bdfb542951d37c2718dbe8c6fdfb85159821cbafb596779d5aec26242e8b858b",
+    "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "upgrade_probe": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+    "binaries": [
+      "3343c3395163d0aa209f03d6625a78c6391a94cad4ee538e26d0bf8ca645e675",
+      "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8"
+    ],
+    "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+    "rows": [
+      {
+        "build": 1,
+        "rep": 1,
+        "case": "plain",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 1,
+        "case": "plain",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 1,
+        "case": "reason",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 1,
+        "case": "reason",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 1,
+        "case": "wrapped",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 1,
+        "case": "wrapped",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 1,
+        "case": "empty_then_ignored",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 1,
+        "case": "empty_then_ignored",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 1,
+        "case": "explicit",
+        "command_exit": 0,
+        "executed": [
+          "invoice"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 1,
+        "case": "explicit",
+        "command_exit": 0,
+        "executed": [
+          "invoice"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 1,
+        "case": "mixed",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 1,
+        "case": "mixed",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 1,
+        "case": "empty",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 1,
+        "case": "empty",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 1,
+        "case": "ordinary",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 1,
+        "case": "ordinary",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 2,
+        "case": "plain",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 2,
+        "case": "plain",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 2,
+        "case": "reason",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 2,
+        "case": "reason",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 2,
+        "case": "wrapped",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 2,
+        "case": "wrapped",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 2,
+        "case": "empty_then_ignored",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 2,
+        "case": "empty_then_ignored",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 2,
+        "case": "explicit",
+        "command_exit": 0,
+        "executed": [
+          "invoice"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 2,
+        "case": "explicit",
+        "command_exit": 0,
+        "executed": [
+          "invoice"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 2,
+        "case": "mixed",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 2,
+        "case": "mixed",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 2,
+        "case": "empty",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 2,
+        "case": "empty",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 2,
+        "case": "ordinary",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 2,
+        "case": "ordinary",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 3,
+        "case": "plain",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 3,
+        "case": "plain",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 3,
+        "case": "reason",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 3,
+        "case": "reason",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 3,
+        "case": "wrapped",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 3,
+        "case": "wrapped",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 3,
+        "case": "empty_then_ignored",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 3,
+        "case": "empty_then_ignored",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 3,
+        "case": "explicit",
+        "command_exit": 0,
+        "executed": [
+          "invoice"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 3,
+        "case": "explicit",
+        "command_exit": 0,
+        "executed": [
+          "invoice"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 3,
+        "case": "mixed",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 3,
+        "case": "mixed",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 3,
+        "case": "empty",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 3,
+        "case": "empty",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 3,
+        "case": "ordinary",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 3,
+        "case": "ordinary",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 4,
+        "case": "plain",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 4,
+        "case": "plain",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 4,
+        "case": "reason",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 4,
+        "case": "reason",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 4,
+        "case": "wrapped",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 4,
+        "case": "wrapped",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 4,
+        "case": "empty_then_ignored",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 4,
+        "case": "empty_then_ignored",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 4,
+        "case": "explicit",
+        "command_exit": 0,
+        "executed": [
+          "invoice"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 4,
+        "case": "explicit",
+        "command_exit": 0,
+        "executed": [
+          "invoice"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 4,
+        "case": "mixed",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 4,
+        "case": "mixed",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 4,
+        "case": "empty",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 4,
+        "case": "empty",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 4,
+        "case": "ordinary",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 4,
+        "case": "ordinary",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 5,
+        "case": "plain",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 5,
+        "case": "plain",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 5,
+        "case": "reason",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 5,
+        "case": "reason",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 5,
+        "case": "wrapped",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 5,
+        "case": "wrapped",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 5,
+        "case": "empty_then_ignored",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 5,
+        "case": "empty_then_ignored",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 1,
+        "rep": 5,
+        "case": "explicit",
+        "command_exit": 0,
+        "executed": [
+          "invoice"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 5,
+        "case": "explicit",
+        "command_exit": 0,
+        "executed": [
+          "invoice"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 0,
+        "rep": 5,
+        "case": "mixed",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 5,
+        "case": "mixed",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 5,
+        "case": "empty",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 5,
+        "case": "empty",
+        "command_exit": 0,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "build": 0,
+        "rep": 5,
+        "case": "ordinary",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "build": 1,
+        "rep": 5,
+        "case": "ordinary",
+        "command_exit": 0,
+        "executed": [
+          "baseline"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      }
+    ],
+    "upgrades": [
+      {
+        "verification": true,
+        "interrupted": false,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": true,
+        "interrupted": true,
+        "first_exit": 1,
+        "pinned": true,
+        "restored_with_prior": true,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "executions": 1
+      },
+      {
+        "verification": false,
+        "interrupted": true,
+        "first_exit": 0,
+        "pinned": true,
+        "restored_with_prior": false,
+        "exit": 0,
+        "calls": [
+          false,
+          false,
+          true
+        ],
+        "executions": 1
+      }
+    ]
+  },
+  "two_targets": {
+    "scope": "Local two-target filter with a fixed model claim. Real tests write independent markers.",
+    "driver": "ed5e4e1758ac45ef3f5bc642f8858bbc5ba591f9314b94b0e1ff3d8cd0910867",
+    "fixture": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f",
+    "cli": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+    "rows": [
+      {
+        "filter": "billing",
+        "repetition": 1,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 1,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 1,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 2,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 2,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 2,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 3,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 3,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 3,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 4,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 4,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 4,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "billing",
+        "repetition": 5,
+        "executed": [
+          "billing"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      },
+      {
+        "filter": "missing",
+        "repetition": 5,
+        "executed": [],
+        "exit": 1,
+        "delivered": false,
+        "empty": true
+      },
+      {
+        "filter": "render",
+        "repetition": 5,
+        "executed": [
+          "render"
+        ],
+        "exit": 0,
+        "delivered": true,
+        "empty": false
+      }
+    ]
+  },
+  "replace": {
+    "binary": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+    "driver": "dd0b5c7269e8bcc100ec5f6fe0959704dc8e03e15722b6aa6c262ab507281647",
+    "rows": [
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "pinned",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "complete",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "updated",
+        "expected_file": true
+      },
+      {
+        "case": "implicit",
+        "source_bytes": 57600,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      },
+      {
+        "case": "stale",
+        "source_bytes": 57600,
+        "visible": true,
+        "outcome": "file_write_conflict",
+        "expected_file": true
+      },
+      {
+        "case": "too_large",
+        "source_bytes": 96000,
+        "visible": false,
+        "outcome": "file_write_precondition_missing",
+        "expected_file": true
+      }
+    ]
+  },
+  "diagnostics": {
+    "candidate": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+    "session_ids": 2,
+    "observed_exit": 1,
+    "recovered_failures": 2,
+    "success_control": 1,
+    "intact_archives": 3,
+    "preserved_prefixes": null
+  },
+  "onboarding": [
+    "PASS URL only discovers a model",
+    "PASS full endpoint and explicit model discover capacity",
+    "PASS environment URL and model work without YAML",
+    "PASS explicit key is sent only when selected",
+    "PASS missing custom key never falls back to cloud key",
+    "PASS multiple produces an actionable error",
+    "PASS empty produces an actionable error",
+    "PASS unauthorized produces an actionable error",
+    "PASS missing models endpoint produces an actionable error",
+    "PASS invalid discovery JSON produces an actionable error",
+    "PASS interrupted discovery produces an actionable error",
+    "PASS explicit configuration never switches to another cloud provider",
+    "PASS doctor is read only and can check connection",
+    "PASS select a profile directly without creating a project config",
+    "PASS use existing project settings and resume from another directory",
+    "PASS checking a key by variable name leaves credentials private",
+    "PASS invalid project settings are diagnosed before writing or connecting",
+    "PASS backend selection and diagnostics use matching profiles",
+    "PASS local model executes a file tool and resumes the session",
+    "PASS serve starts with the embedded PWA and protected API",
+    "20 onboarding scenarios passed; no paid API calls."
+  ]
+}
