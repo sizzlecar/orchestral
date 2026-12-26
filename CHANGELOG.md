@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Preserve command exits separately from tool dispatch in compacted sessions.
+  Model-assisted handoffs retain recent process observations with source
+  ranges even when the generated text omits them, within the available budget.
+  This changes both summary contracts. Complete interrupted Runs using the
+  original binary and configuration before upgrading.
+
 - Resolve defaults and model overrides in memory. Concurrent clients can use
   different endpoints with one read-only configuration file. Existing generated
   configuration files are left untouched.

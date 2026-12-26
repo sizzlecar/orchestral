@@ -85,7 +85,7 @@ impl ModelAssistedSessionSummarizer {
             descriptor: SessionSummarizerDescriptor {
                 strategy: "model-assisted".to_owned(),
                 model,
-                version: "2".to_owned(),
+                version: "3".to_owned(),
                 config_digest: Digest::sha256([]),
             },
         };
@@ -126,7 +126,7 @@ impl ModelAssistedSessionSummarizer {
     fn refresh_descriptor(&mut self) -> Result<(), SessionContextError> {
         let capabilities = self.backend.descriptor().capabilities;
         let config = serde_json::json!({
-            "contract": "model-assisted-session-summary/v2",
+            "contract": "model-assisted-session-summary/v3",
             "max_summary_chars": self.max_summary_chars,
             "model": self.descriptor.model,
             "request_timeout_secs": self.request_timeout.as_secs(),
@@ -179,7 +179,15 @@ impl ModelAssistedSessionSummarizer {
             prefix.push_str("\n\n");
             prefix.push_str(&ledger_block);
         }
-        prefix.push_str("\n\n[working state handoff]\n");
+        const HANDOFF: &str = "\n\n[working state handoff]\n";
+        // Keep the existing inspection and minimum narrative budgets intact.
+        let room =
+            budget.saturating_sub(prefix.chars().count() + HANDOFF.len() + MIN_NARRATIVE_CHARS);
+        prefix.push_str(&super::process_summary::recent_receipts(
+            &input.groups,
+            room.min(budget / 8),
+        ));
+        prefix.push_str(HANDOFF);
         let narrative_budget = budget.saturating_sub(prefix.chars().count());
         if narrative_budget < MIN_NARRATIVE_CHARS {
             return Self::fallback_generation(input, budget, "insufficient_output_budget").await;

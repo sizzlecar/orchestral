@@ -7,6 +7,7 @@ pub(crate) use model_assisted::collect_summary_usage;
 pub mod observed_prefix;
 mod placement;
 mod pressure;
+mod process_summary;
 mod repeated_reads;
 pub(crate) use repeated_reads::ends_with_exchange;
 mod soft_attempts;
@@ -1516,7 +1517,7 @@ impl DeterministicExtractiveSessionSummarizer {
             ));
         }
         let config = serde_json::json!({
-            "contract": "deterministic-extractive-session-summary/v8",
+            "contract": "deterministic-extractive-session-summary/v9",
             "max_summary_chars": max_summary_chars,
         });
         let bytes = serde_jcs::to_vec(&config).map_err(|error| {
@@ -1529,7 +1530,7 @@ impl DeterministicExtractiveSessionSummarizer {
             descriptor: SessionSummarizerDescriptor {
                 strategy: "deterministic-extractive".to_owned(),
                 model: None,
-                version: "8".to_owned(),
+                version: "9".to_owned(),
                 config_digest: Digest::sha256(bytes),
             },
         })
@@ -1626,14 +1627,15 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
             .iter()
             .enumerate()
             .map(|(index, group)| {
-                let rendered = render_compaction_group(group)?;
+                let processes = process_summary::Processes::collect(group);
+                let rendered = render_group_with_processes(group, &processes)?;
                 Ok(ExtractiveCandidate {
                     index,
                     terms: extract_summary_terms(&rendered),
                     rendered: excerpt_summary_chars(&rendered, excerpt_limit),
                     score: 0,
                     latest_tool_exchange: Some(index) == latest_tool_exchange,
-                    tool_observation: compact_tool_observation(group)?,
+                    tool_observation: compact_tool_observation(group, &processes)?,
                     continuation_observation: summary_continuation::artifact_page_observation(
                         group,
                     ),
@@ -1646,13 +1648,14 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
                                 )
                             })
                     }),
-                    failed: group
-                        .messages
-                        .iter()
-                        .flat_map(|message| &message.content)
-                        .any(|content| {
-                            matches!(content, ModelContent::ToolResult { is_error: true, .. })
-                        }),
+                    failed: processes.failed()
+                        || group
+                            .messages
+                            .iter()
+                            .flat_map(|message| &message.content)
+                            .any(|content| {
+                                matches!(content, ModelContent::ToolResult { is_error: true, .. })
+                            }),
                 })
             })
             .collect::<Result<Vec<_>, SessionContextError>>()?;
@@ -1870,6 +1873,7 @@ impl AgentSessionSummarizer for DeterministicExtractiveSessionSummarizer {
 
 fn compact_tool_observation(
     group: &SessionCompactionGroup,
+    processes: &process_summary::Processes,
 ) -> Result<Option<(String, String)>, SessionContextError> {
     let mut calls = Vec::new();
     let mut results = Vec::new();
@@ -1880,8 +1884,10 @@ fn compact_tool_observation(
                     name, arguments, ..
                 } => calls.push((name, canonical_summary_json(arguments)?)),
                 ModelContent::ToolResult {
-                    result, is_error, ..
-                } => results.push((result, is_error)),
+                    call_id,
+                    result,
+                    is_error,
+                } => results.push((call_id, result, is_error)),
                 _ => {}
             }
         }
@@ -1898,16 +1904,17 @@ fn compact_tool_observation(
         "[recent tool observation session_seq={}..{}; latest identical call]",
         group.source.first_session_seq, group.source.last_session_seq
     );
+    processes.append_to(&mut observation);
     for (name, arguments) in calls {
         observation.push_str(&format!(
             "\n{name} {}",
             excerpt_summary_chars(&arguments, 128)
         ));
     }
-    for (result, is_error) in results {
+    for (call_id, result, is_error) in results {
         observation.push_str(&format!(
             "\nrecorded_tool_outcome status={}",
-            if *is_error { "failed" } else { "succeeded" }
+            processes.status(call_id.as_str(), *is_error)
         ));
         if let Some(fields) = result.as_object() {
             let scalars = fields
@@ -1941,10 +1948,18 @@ fn compact_tool_observation(
 }
 
 fn render_compaction_group(group: &SessionCompactionGroup) -> Result<String, SessionContextError> {
+    render_group_with_processes(group, &process_summary::Processes::collect(group))
+}
+
+fn render_group_with_processes(
+    group: &SessionCompactionGroup,
+    processes: &process_summary::Processes,
+) -> Result<String, SessionContextError> {
     let mut rendered = format!(
         "[historical group session_seq={}..{}]",
         group.source.first_session_seq, group.source.last_session_seq
     );
+    processes.append_to(&mut rendered);
     // Put typed outcomes ahead of potentially huge arguments and results so
     // a bounded excerpt cannot make a failed call look like completed work.
     for message in &group.messages {
@@ -1956,9 +1971,9 @@ fn render_compaction_group(group: &SessionCompactionGroup) -> Result<String, Ses
             } = content
             {
                 rendered.push_str(&format!(
-                    "\nrecorded_tool_outcome call_id={} status={}",
-                    call_id,
-                    if *is_error { "failed" } else { "succeeded" }
+                    "\nrecorded_tool_outcome status={} call_id={}",
+                    processes.status(call_id.as_str(), *is_error),
+                    call_id
                 ));
                 // Keep typed scalar result fields (including numeric exit
                 // status) ahead of large payloads. String fields are rendered

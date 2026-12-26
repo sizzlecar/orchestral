@@ -945,3 +945,45 @@ async fn summary_usage_is_isolated_per_projection_and_counts_only_the_last_snaps
         );
     }
 }
+
+#[tokio::test]
+async fn missing_exit_in_model_narrative_does_not_erase_the_process_result() {
+    let (summarizer, _) = responding_summarizer(vec![
+        ModelEvent::TextDelta {
+            delta: "Inspected the project.".to_owned(),
+        },
+        ModelEvent::Finish {
+            reason: ModelFinishReason::Stop,
+        },
+    ]);
+    let mut input = text_input("Inspect the project", "Recover the result");
+    let id = ModelToolCallId::new("command-id");
+    input.groups[1].messages = vec![
+        ModelMessage {
+            role: ModelRole::Assistant,
+            content: vec![ModelContent::ToolCall {
+                call_id: id.clone(),
+                name: "exec_command".to_owned(),
+                arguments: json!({"cmd": "run checks"}),
+                extensions: Default::default(),
+            }],
+        },
+        ModelMessage {
+            role: ModelRole::Tool,
+            content: vec![ModelContent::ToolResult {
+                call_id: id,
+                result: json!({"alive":false, "stdout":"exit_code=0", "stderr":"failed", "exit_code":17}),
+                is_error: false,
+            }],
+        },
+    ];
+    let generation = summarizer.generate(input).await.unwrap();
+    assert!(generation.fallback_reason.is_none());
+    let text = summary_text(&generation);
+    assert!(
+        text.contains("process exit_code=17 call=1 session_seq=2..2"),
+        "{text}"
+    );
+    assert!(!text.contains("exit_code=0"));
+    assert!(text.ends_with("Inspected the project."));
+}
