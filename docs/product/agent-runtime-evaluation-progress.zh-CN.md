@@ -2,6 +2,66 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 已打包的 969e90d3 双轮实测
+
+**结论。** [候选版独立记录](../../testing/orchestral-coding-eval/reports/2026-12-26-idle-candidate.json)使用与原三方任务相同的公开题、模型和每轮上限，单独对解包的 969e90d3 做一次验证，没有重复对手样本。GPT-6 Luna medium，首轮 27.917 秒，次轮 99.852 秒，合计 15 个请求，估算 0.008711240 美元，上限 0.08 美元。首轮无文件变更，重启后沿用原会话。首轮说明中的“单调递增”更准确地说允许相等。第二轮实际运行 7 项测试，补回归后 8 项成功，git diff --check 退出 0。README 用法与默认行为已核对。答复明确指出没有单独验证 CLI 成功路径，独立回放实际覆盖这条路径，全部 19 项通过。
+
+**剩余耗时。** [五次修改分别回放](../../testing/orchestral-coding-eval/reports/2026-12-26-idle-candidate-steps.json)时，首次修改便通过 API 和命令行检查。第二次将重复解析命令行的逻辑合并。第三次具备通过的回归测试，第四次含使用说明。至此共 5 笔上游请求，耗时 54.553 秒。后续 6 笔共 43.192 秒，其中两次请求发起单测共 11.392 秒，两次提议检查工作区及文件共 9.248 秒，增加拒发请求不参与统计的测试用 11.964 秒，生成最后答复用 10.588 秒。这些时间包含模型和上游等待，不包含实际执行命令的时间。末批读取了 README 和实现文件，前次 Git 差异不能覆盖未跟踪的新文件。修改测试后确实需要重测，不能把这 43 秒都算成可节省的时间。
+
+本版次轮上游累计 97.745 秒，包含启动、执行工具等其余活动共 2.107 秒。与原三方样本的 101.987 秒端到端时长相比，本次 99.852 秒不足以证明稳定收益。下节的工具与提示实验没有进入该包。只跑代表题，阶段验收结论不变。[CI](https://github.com/sizzlecar/orchestral/actions/runs/51915443041) 完成五项，首次 macOS 任务未分配机器即取消，已单独重提该项。未发标签或替换现有安装。
+
+从 agents 目录复核本地原始文件时，candidate 为本轮根目录，registration 为报告中的 identity。复核只使用本地响应与隔离验证器。
+
+```sh
+"$sandbox_python" -B idle_candidate.py review "$candidate" "$registration" "$new_directory"
+python3 -B idle_candidate_steps.py "$candidate" "$cli" "$origin/live/config-32.yaml" "$sandbox_python" candidate-steps.json
+python3 -B -m unittest test_idle_candidate
+```
+
+## 12 月 26 日 · 哪一步开始做对，强制编辑工具和合批提示的结果
+
+**决策。** 保留现有工具选择和系统提示。强制精确替换只让模型更快提交了局部代码。加上合并实现和回归测试的提示后，首批功能正确率没有达到预定条件。两项实验都不能解释所有跨轮慢请求。没有修改产品提示或重跑完整矩阵。
+
+### 用原始三家产物检查每次修改
+
+[17 个中间版本的独立回放](../../testing/orchestral-coding-eval/reports/2026-12-26-idle-milestones.json)取自下节 DevIdle。Orch 使用 8d5723c5 的实际程序和原补丁。Pi 按回执的统一差异重建，OpenCode 要求原补丁唯一定位并与回执一致，其中一处恢复了回执省略的四列公共缩进。三家最终九个文件的摘要均与原交付匹配。每个中间版本均在新目录运行固定检查。下表秒数为第二轮至该批编辑的累计上游请求时间，排除了请求之间的空隙。回放结果不能当作当时已执行的验证。
+
+| 客户端 | 首次通过 API 与 CLI | 首次通过 19 项检查 | 再含使用说明标记 | 最终上游时间 |
+|---|---:|---:|---:|---:|
+| Orch | 第 3 笔，37.997 秒 | 第 4 笔，51.568 秒 | 第 5 笔，59.097 秒 | 99.972 秒 |
+| Pi | 第 2 笔，22.555 秒 | 第 4 笔，35.690 秒 | 第 5 笔，39.089 秒 | 63.928 秒 |
+| OpenCode | 第 2 笔，42.937 秒 | 第 5 笔，64.696 秒 | 第 6 笔，70.918 秒 | 145.284 秒 |
+
+Orch 的第一次修改在首个符合阈值的空档引用尚未赋值的变量。第二次修改自行改正。Pi 的首改已满足检查，下一次编辑放宽了命令行整数的写法。到三家都已有实现、回归及说明时，Orch 比 Pi 多用 20.008 秒，后续仍多 16.036 秒。后续工作中 Orch 增加了有效参数的 CLI 成功路径测试和原报告不变的断言，Pi 也补了校验，不能把全部后续时间当成浪费。
+
+### 只改工具选择
+
+[登记](../../testing/orchestral-coding-eval/reports/2026-12-26-idle-choice-plan.json)与[逐次结果](../../testing/orchestral-coding-eval/reports/2026-12-26-idle-choice.json)对应同一份首改前的历史。原始五个输入的重建长度均和账本匹配，没有原请求正文摘要可用于证明逐字节一致。统一替换工作区和本地账户名，保留同一提供方的续聊信息。仅改变工具选择参数。三组各三次，轮换顺序，GPT-6 Luna medium，每次最多 4,096 输出 token。以 969e90d3 解包程序离线回放允许的编辑，使用独立沙箱判分。金额估算 0.011209095 美元，上限 0.08 美元。
+
+| 选择 | 上游中位秒 | 推理 token 中位数 | 首次修改能应用 | 首次通过 API 和 CLI |
+|---|---:|---:|---:|---:|
+| 自由选择，均选补丁 | 22.506 | 1,992 | 2 次，缺 1 次 | 2 次，缺 1 次 |
+| 指定 file_edit | 10.065 | 787 | 3/3 | 0/3 |
+| 指定 apply_patch | 17.309 | 1,093 | 3/3 | 1/3 |
+
+[采集修正](../../testing/orchestral-coding-eval/reports/2026-12-26-idle-choice-amendment.json)保留首笔的时间和费用。第一次采集错误地要求中间调用具有最终交付状态，提案正文未保存。继续原计划剩余八笔，未重试。即便只比较实际已确认的结果，两组指定工具的首次功能覆盖也都低于自由选择。缺测阻止入选。
+
+### 只改一条系统指令
+
+[单独登记](../../testing/orchestral-coding-eval/reports/2026-12-26-idle-guidance-plan.json)和[配对结果](../../testing/orchestral-coding-eval/reports/2026-12-26-idle-guidance.json)对比原提示与可行时合并相关代码和回归测试的提示。均自由选择工具，三组配对共六笔，估算 0.010870780 美元，上限 0.08 美元。原提示首批 API 和 CLI 通过 3/3，中位 26.733 秒。实验提示首批通过 1/3，中位 23.996 秒。另一份同时新建 USAGE.md，超出已登记的回放范围。只在独立副本额外允许这个文件时，19 项检查和文档标记全部通过。即使计入补查也只有 2/3 功能通过，带通过测试的首批只增加一次，低于至少两次的门槛。
+
+### 离线复核
+
+在 agents 目录下传入原始采集目录、解包程序、配置文件及沙箱可加载的 Python 解释器。命令不访问付费模型。原生记录和续聊数据仅留在本机，仓库提供登记、脱敏结果和不依赖这些输入的单元测试。
+
+```sh
+python3 -B idle_milestones.py "$origin" "$previous_cli" "$config" "$sandbox_python" stages.json
+python3 -B idle_effect.py "$origin" "$choice" "$cli" "$config" "$sandbox_python" choices.json
+python3 -B idle_guidance_review.py "$origin" "$guidance" "$cli" "$config" "$sandbox_python" guidance.json
+ORCH_IDLE_CLI="$cli" ORCH_IDLE_CFG="$config" python3 -B -m unittest test_idle_choice test_idle_apply test_idle_effect test_idle_milestones
+"$sandbox_python" -B -m unittest test_idle_coverage test_idle_check test_idle_review test_prefix_selection
+```
+
 ## 12 月 26 日 · 双轮功能开发的耗时与 0.6.0 候选 969e90d3
 
 **主要发现。** 这道题的交付均符合要求，差距集中于第二轮生成修改时的等待。此前 B 组共同成功的 37 对中，第二轮 Orch 与 Pi 的中位耗时为 110.947 和 81.903 秒。以下新样本补充分段计时，不能将其原因外推到旧题，也不计入 B 或 D 的分数。
