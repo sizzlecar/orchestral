@@ -931,20 +931,34 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                             );
                             return;
                         }
-                        if repeated_errors.would_repeat(&assistant_message) {
-                            emit_failure(&inner, &request, &user_message, agent_failure("tool_no_progress",
-                            "Repeated identical non-retryable Tool errors. Inspect the last result and change the approach before continuing.", false));
-                            return;
-                        }
-                        let batch = match preflight_calls(
+                        let preflight = preflight_calls(
                             &inner,
                             &unresolved,
                             &run_id,
                             &parsed_calls,
                             run_skills.is_some(),
                         )
-                        .await
-                        {
+                        .await;
+                        let skipped = if preflight.is_ok() {
+                            repeated_errors
+                                .repeated_reads(&inner, &run_id, &parsed_calls)
+                                .await
+                        } else {
+                            None
+                        };
+                        let stop = match &skipped {
+                            Some(ids) => ids.len() == parsed_calls.len(),
+                            None => repeated_errors.would_repeat(&assistant_message),
+                        };
+                        if stop {
+                            emit_failure(&inner, &request, &user_message, agent_failure(
+                                "tool_no_progress",
+                                "Repeated identical non-retryable Tool errors. Inspect the last result and change the approach before continuing.",
+                                false,
+                            ));
+                            return;
+                        }
+                        let batch = match preflight {
                             Err(failure) if failure.code == "run_restricted" => {
                                 batch_policy::rejected_batch(
                                     &parsed_calls,
@@ -969,6 +983,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                             Ok(needs_observations) => {
                                 let yield_requested = CancellationToken::new();
                                 let batch = execute_tool_batch(ToolBatchRequest {
+                                    skipped: skipped.unwrap_or_default(),
                                     reports: reports.as_mut(),
                                     inner: inner.clone(),
                                     request: request.clone(),

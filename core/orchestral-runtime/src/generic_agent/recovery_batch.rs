@@ -271,10 +271,7 @@ pub(super) async fn collect(
         ) {
             denied_outcome()
         } else if effect.is_none_or(|effect| matches!(effect.phase, ToolEffectPhase::Prepared)) {
-            ToolOutcome::Rejected {
-                code: "batch_interrupted".into(),
-                message: "Host interrupted before a durable Tool invocation was recorded".into(),
-            }
+            undispatched_outcome()
         } else {
             recover_committed_tool_outcome(inner, run_id, call, &arguments).await?
         };

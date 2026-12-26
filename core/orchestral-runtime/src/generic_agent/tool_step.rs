@@ -1,6 +1,7 @@
 use super::*;
 
 pub(super) struct ToolBatchRequest<'a> {
+    pub(super) skipped: BTreeSet<ToolCallId>,
     pub(super) reports: Option<&'a mut test_reports::TestReports>,
     pub(super) inner: Arc<GenericInner>,
     pub(super) request: AgentStartRequest,
@@ -114,7 +115,7 @@ async fn dispatch_independent_reads(
 }
 
 pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBatchExecution {
-    let mut completed_reads = if request.observations.is_none() {
+    let mut completed_reads = if request.observations.is_none() && request.skipped.is_empty() {
         dispatch_independent_reads(&request)
             .await
             .map(Vec::into_iter)
@@ -122,6 +123,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
         None
     };
     let ToolBatchRequest {
+        skipped,
         mut reports,
         inner,
         request,
@@ -189,6 +191,10 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
             && (yield_requested.is_cancelled() || immediate_steer_pending(&inner, &run_id))
         {
             break;
+        }
+        if skipped.contains(&ToolCallId::new(call.call_id.as_str())) {
+            tool_results.push(undispatched_call(call.call_id));
+            continue;
         }
         if call.name == REQUEST_INPUT_TOOL_NAME {
             if !inner.config.input_requests_enabled {
@@ -734,14 +740,7 @@ pub(super) async fn execute_tool_batch(request: ToolBatchRequest<'_>) -> ToolBat
     }
     // Preserve atomic call/result pairs, including the unexecuted suffix.
     for pending in pending_calls.iter().skip(tool_results.len()) {
-        tool_results.push(ModelContent::ToolResult {
-            call_id: ModelToolCallId::new(pending.as_str()),
-            result: serde_json::json!({
-                "status": "rejected", "code": "batch_interrupted",
-                "message": "Skipped before dispatch because the Tool batch was interrupted"
-            }),
-            is_error: true,
-        });
+        tool_results.push(undispatched_call(ModelToolCallId::new(pending.as_str())));
     }
     ToolBatchExecution::Completed {
         failure,
