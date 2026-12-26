@@ -38,7 +38,9 @@
 
 ### 测试、版本及升级
 
-运行时 363 项通过、6 项忽略，终端界面 109 项通过、1 项忽略，CLI 验证组 20 项、Rust 报告计量 3 项、Harbor 适配器本地 15 项均通过。解包程序通过 24 项上手检查和 25 项短预览检查，4 项升级对照均只执行一次写入。可在解压目录执行 `python3 -B verification_bundle.py` 复算本地结果。[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51941843373)另计。
+运行时 363 项通过、6 项忽略，终端界面 109 项通过、1 项忽略，CLI 验证组 20 项、Rust 报告计量 3 项、Harbor 适配器本地 15 项均通过。解包程序通过 24 项上手检查和 25 项短预览检查，4 项升级对照均只执行一次写入。可在解压目录执行 `python3 -B verification_bundle.py` 复算本地结果。
+
+[跨平台 CI](https://github.com/sizzlecar/orchestral/actions/runs/51941843373) 六项作业全部通过。[逐项核对测试日志](../../testing/orchestral-coding-eval/reports/2026-12-26-verification-ci.json)后确认，本次八项回归在 Linux 和 macOS 各通过 8 项，Windows 通过 7 项，跨进程 CLI 验证测试仅在 Unix 编译。对照 C 组的 21 个底层测试，Linux 和 macOS 各通过 19 项、忽略 2 项，Windows 通过 12 项、未观察到 9 项。单次 CI 不计入 C 组的重复回放。
 
 试用包为 `Orchestral-0.6.0-c85de3d0-macOS-arm64.tar.gz`，本机临时签名，未经 Apple 公证。对照时从压缩包重新解出并核对 32 个文件、8 份随包文件、17 个嵌入资源和源码树。升级前备份会话，中断任务请先用原版本和原配置完成。旧版无法读取新增的 `run_output_unverified` 记录，回退需恢复配套备份。本机在运行的服务未替换。
 
