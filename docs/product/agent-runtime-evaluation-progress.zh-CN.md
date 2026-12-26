@@ -4,6 +4,28 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · 候选包安装和会话回退
+
+**[升级与回退说明](agent-runtime-0.6.0-upgrade.zh-CN.md)记录了 0.5.0 正式版不能回读新版会话的限制。** [安装与逐次会话回执](../../testing/orchestral-coding-eval/reports/2026-12-26-release-rollback.json)来自原版 `scripts/install.sh`、GitHub v0.5.0 Apple Silicon 正式包和候选 6712fd3。只在临时目录内通过回环镜像安装。先安装 0.5.0，模拟校验和错误，确认旧二进制保持原样。更正校验和后安装 0.6.0，再装回 0.5.0。三次成功均核对可执行文件摘要、版本和启动文件。未修改实际安装或服务。
+
+| 按会话 ID 执行的操作 | 旧程序为 0.5.0 正式版 | 旧程序为本机 0.5.0 副本 |
+|---|---:|---:|
+| 0.6.0 接续旧版已结束的会话 | 5/5 | 5/5 |
+| 旧版回读两版都写过的会话 | 0/5 | 5/5 |
+| 旧版回读 0.6.0 新建的会话 | 0/5 | 5/5 |
+| 旧版打开仅旧版用过的会话，另开新会话 | 各 5/5 | 各 5/5 |
+| 再次使用 0.6.0 打开混合和新版会话 | 各 5/5 | 各 5/5 |
+| 旧版写入后中断，直接用 0.6.0 恢复 | 0/10 | 0/10 |
+| 回到原版收尾再用 0.6.0 接续 | 10/10 | 10/10 |
+
+每轮使用独立随机标记检查历史和相邻会话隔离。每个旧程序各做五次多会话往返、五次默认输出预算中断和五次固定预算中断，30 个临时工作区都只写入一次。正式版回读失败的 10 次均未向模型发起对话请求。中断升级因恢复契约不同而被拒，与读取来源字段失败单独统计。未修改会话协议或重写用户日志，未在用户真实会话上试验。以上不计入 A/B/C/D 阶段成绩。
+
+离线复核从评测分支 agents 目录执行。`published` 目录需含 v0.5.0 的原始 Apple Silicon 发布压缩包和同名 `.sha256`，`package` 指向本次候选交付目录，`candidate` 是 6712fd3 工作树。另有与记录摘要相同的本机旧程序副本时可加 `--control "$copy"`。
+
+```sh
+python3 -B release_rollback.py "$published" "$package" "$candidate/scripts/install.sh" rollback.json
+```
+
 ## 12 月 26 日 · 6712fd3 编写黑盒回归测试
 
 **[六份提交和判分记录](../../testing/orchestral-coding-eval/reports/2026-12-26-release-writing.json)全部通过独立行为检查。** [历史首轮](../../testing/orchestral-coding-eval/reports/2026-12-24-writing-evidence.json)中，Orch 在 D15 第三次遇到错误实现时出现异常，D16 第三次漏检了包含关系导致的重复计时。此次两题均沿用公开提示、工作区、正确版、等价版和三个错误版。每份测试先在两个正确版上全部通过，换为每个错误版时均至少出现一次断言失败。导入失败、异常、跳过和空跑不计。没有复用保留题或改动门槛。

@@ -1,0 +1,1127 @@
+{
+  "scope": "Apple Silicon temporary installations and offline session fixtures only. No stage credit.",
+  "prior_archive": "d6d1825d7cb6400d4ef95bfe787db4591829a3f1b1f24484524d8a2b5c91c0fe",
+  "candidate": {
+    "revision": "6712fd31db6dc98c8e0c47ecf0d8acc65b290002",
+    "archive": "orchestral-v0.6.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "0b112fdc90a06fe66b836185cb68f9565385cccf06397cadd2bbb951a82d24e1",
+    "executable_sha256": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+    "embedded_files": 17,
+    "documents": 6
+  },
+  "installer": "bf6a43c5e7ebcc0366e418a35b4a08365f2c47206b0857e1c7222eb9b798a78c",
+  "config": "14180142af594c95784e82f25eab8a816895ed0a56ef1a22208905d65ad95387",
+  "drivers": {
+    "release_rollback.py": "a63fb67b22351298d25c6f85ca6282f8f39c70a56335f27184b6be77cc5a492a",
+    "upgrade_probe.py": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+    "archive_continuity.py": "be295a2688e19a3aadfd1181757d915189d2f3ad0a4e8370c410e27142d87f8f"
+  },
+  "install": [
+    {
+      "requested": "0.5.0",
+      "wrong_checksum": false,
+      "exit": 0,
+      "active": "0.5.0"
+    },
+    {
+      "requested": "0.6.0",
+      "wrong_checksum": true,
+      "exit": 1,
+      "active": "0.5.0"
+    },
+    {
+      "requested": "0.6.0",
+      "wrong_checksum": false,
+      "exit": 0,
+      "active": "0.6.0"
+    },
+    {
+      "requested": "0.5.0",
+      "wrong_checksum": false,
+      "exit": 0,
+      "active": "0.5.0"
+    }
+  ],
+  "sessions": {
+    "published": {
+      "sha256": "bb4a863e0e558ac586c04d5aebdb1b0b939cd73882330d9f102832c2a94f41ee",
+      "trials": [
+        {
+          "roundtrip": {
+            "steps": [
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 2,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 1,
+                "calls": 0,
+                "unknown_backend": true
+              },
+              {
+                "session": "modern",
+                "prior": true,
+                "exit": 1,
+                "calls": 0,
+                "unknown_backend": true
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "fresh",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              }
+            ],
+            "writes": 1
+          },
+          "interrupted": [
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": false,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            },
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": true,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            }
+          ]
+        },
+        {
+          "roundtrip": {
+            "steps": [
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 2,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 1,
+                "calls": 0,
+                "unknown_backend": true
+              },
+              {
+                "session": "modern",
+                "prior": true,
+                "exit": 1,
+                "calls": 0,
+                "unknown_backend": true
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "fresh",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              }
+            ],
+            "writes": 1
+          },
+          "interrupted": [
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": false,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            },
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": true,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            }
+          ]
+        },
+        {
+          "roundtrip": {
+            "steps": [
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 2,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 1,
+                "calls": 0,
+                "unknown_backend": true
+              },
+              {
+                "session": "modern",
+                "prior": true,
+                "exit": 1,
+                "calls": 0,
+                "unknown_backend": true
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "fresh",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              }
+            ],
+            "writes": 1
+          },
+          "interrupted": [
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": false,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            },
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": true,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            }
+          ]
+        },
+        {
+          "roundtrip": {
+            "steps": [
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 2,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 1,
+                "calls": 0,
+                "unknown_backend": true
+              },
+              {
+                "session": "modern",
+                "prior": true,
+                "exit": 1,
+                "calls": 0,
+                "unknown_backend": true
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "fresh",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              }
+            ],
+            "writes": 1
+          },
+          "interrupted": [
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": false,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            },
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": true,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            }
+          ]
+        },
+        {
+          "roundtrip": {
+            "steps": [
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 2,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 1,
+                "calls": 0,
+                "unknown_backend": true
+              },
+              {
+                "session": "modern",
+                "prior": true,
+                "exit": 1,
+                "calls": 0,
+                "unknown_backend": true
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "fresh",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              }
+            ],
+            "writes": 1
+          },
+          "interrupted": [
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": false,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            },
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": true,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            }
+          ]
+        }
+      ]
+    },
+    "local_copy": {
+      "sha256": "8d69cd515d5451641282cf32fb11d0cfc3822cd2158da73c1d403cec5cfdc404",
+      "trials": [
+        {
+          "roundtrip": {
+            "steps": [
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 2,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "fresh",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              }
+            ],
+            "writes": 1
+          },
+          "interrupted": [
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": false,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            },
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": true,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            }
+          ]
+        },
+        {
+          "roundtrip": {
+            "steps": [
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 2,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "fresh",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              }
+            ],
+            "writes": 1
+          },
+          "interrupted": [
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": false,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            },
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": true,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            }
+          ]
+        },
+        {
+          "roundtrip": {
+            "steps": [
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 2,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "fresh",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              }
+            ],
+            "writes": 1
+          },
+          "interrupted": [
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": false,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            },
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": true,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            }
+          ]
+        },
+        {
+          "roundtrip": {
+            "steps": [
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 2,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "fresh",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              }
+            ],
+            "writes": 1
+          },
+          "interrupted": [
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": false,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            },
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": true,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            }
+          ]
+        },
+        {
+          "roundtrip": {
+            "steps": [
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 2,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "legacy",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "fresh",
+                "prior": true,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "mixed",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              },
+              {
+                "session": "modern",
+                "prior": false,
+                "exit": 0,
+                "calls": 1,
+                "unknown_backend": false
+              }
+            ],
+            "writes": 1
+          },
+          "interrupted": [
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": false,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            },
+            {
+              "interrupted": true,
+              "first_exit": 1,
+              "pinned": true,
+              "restored_with_prior": true,
+              "exit": 0,
+              "calls": [
+                false,
+                false,
+                true,
+                true
+              ],
+              "executions": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
