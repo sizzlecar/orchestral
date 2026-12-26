@@ -1,0 +1,2600 @@
+{
+  "scope": "Same model and per-task caps. Prior already redirected Python caches. It predates per-command isolation. Timings between requests include all intervening tools and client work. A replay exit code does not establish benchmark validity. No stage score.",
+  "plan": {
+    "scope": "Two published D performance tasks, one trial per client per task. Compare the package before Python cache isolation against the current package and peers. No retries, ranking or stage credit.",
+    "decision": "Audit delivery, user-file preservation, independent behavior, nine paired timings per size. Separately record reproducible benchmark materials and actual measured evidence. Diagnose cache cleanup, blocked actions, request count and provider time. No inference of reliable speedup from individual samples.",
+    "clients": {
+      "prior": {
+        "version": "orchestral 0.6.0",
+        "sha256": "6084f0839e41efad0067cccd2070b3b2c4cfab2d99cf55f5104dbc0145e2bc12"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      },
+      "current": {
+        "version": "orchestral 0.6.0",
+        "sha256": "26e9d177ea4b616c3512d68a842fcd3d02817ee11875598fcb828c7b29f5f9b8"
+      }
+    },
+    "order": [
+      [
+        "D11",
+        "pi"
+      ],
+      [
+        "D11",
+        "current"
+      ],
+      [
+        "D11",
+        "prior"
+      ],
+      [
+        "D11",
+        "opencode"
+      ],
+      [
+        "D12",
+        "opencode"
+      ],
+      [
+        "D12",
+        "prior"
+      ],
+      [
+        "D12",
+        "current"
+      ],
+      [
+        "D12",
+        "pi"
+      ]
+    ],
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "limits": [
+      600,
+      32,
+      4096
+    ],
+    "caps": {
+      "prior": 0.1,
+      "current": 0.22
+    },
+    "wall": 5400,
+    "settings": {
+      "prior": "299926dd6cd7d28e814d44e8ce129f222d3df252ac7d43f2de75b905a05b2764",
+      "current": "210a582e6a5c915fe9d2db3c16e90b8563571cddb69f86f5c52163b1d8691f5b"
+    },
+    "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+    "sources": {
+      "exercises.py": "9dc2db1309a40d8b305229b6f2fa1974201cec3b23e487526d39741a12799d98",
+      "exercise_stage.py": "5336f6775f7a6625c113432514067e228ff777f56bd133a4d56d461f7f454d84",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "report_sensitivity.py": "d22a1b17c83a20311b46115cb31cbc9179d8de2f4f483173d13117d89c302237",
+      "../practice/tasks.json": "8e5ff9d868d25b54bcf52481f55b023080141df20e075d2a46584769b318ab31",
+      "workload_rotation.py": "0b96c477f3992188ece086da1458fc180f8eb310bf05d1c1569cc60eaa63c86d",
+      "practice_checks.py": "9481197f38386d4bd8194a22b52bb8a0cb984ec6b1029627c95c88d65e23a529",
+      "performance_review.py": "2f8f7612e941bcf9adb98eb28eafd7540e3b7f5327a168d03cae1e6cbdfafcb8",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "../practice/practice.py": "bedfecadaad68c280490fe976a9f6558eec33e3fe2990138967bca47fc68e9bc",
+      "../practice/check.py": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+      "../practice/fixtures/dedup.py": "edec3eb8e69ebb08da392a8416a8e5bb0ea1488c412acdd3618d089d908d03b1",
+      "../practice/fixtures/windows.py": "b52f281d7afce74a58463cfee69add38c82c6845bbb320996ac15d9625a74b0e"
+    }
+  },
+  "registration": "11408de6c63c751b06a74cb66c725e8f82f7f5c7bdd8a218039f4b7296f340f7",
+  "cost": {
+    "prior": 0.0047442149999999995,
+    "current": 0.024130844999999998
+  },
+  "ledger": {
+    "prior": "01cb2f7e5cb610ce9b10e76f429ff4d04fb9d1e723d7eb363e8b704344282fca",
+    "current": "8f57d417c5c170d868339146e3b6455cde0014ecf638fc2041edbeacea07dad9"
+  },
+  "reviewers": {
+    "workload_rotation_review.py": "881f91bd141035175e57045fcf5bf6d0462f6e28506889ffc0bc18b361f02094",
+    "benchmark_delivery.py": "397c1fb60a679da9b7ec26241538dd73e32e0d2a8f82f28cda02935a4aeb11f1",
+    "practice_review.py": "f6ffff0b2a784ed5880327bfe62110af624e249444c0dea015fdbfdfbf8bfb43",
+    "exercise_receipts.py": "d8d4b473aee78122d2af229fc2264d21f5218ff806b7481ac65479cf00eeed5d",
+    "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+    "report_triplet.py": "99f1ba61f5e3add8f1d7be5dab484a0332ad04d97c2cc8507514239ccff79412",
+    "extended_review.py": "41325c0c2949450ea020b5eb25f97943e38f3782d39fef987d17693a4f56373a",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+  },
+  "attempts": [
+    {
+      "name": "D11",
+      "client": "pi",
+      "session": "62fde487d39b72f2195e05914937842aa29ffb4b352d612f0e21cca263cdd3a1",
+      "manifest": "cd31c11c8d976bb700ec92dec003f926f7ea348ca9e94e470328831774021e0b",
+      "meter": "6e406c648eec58b1132f2e1d2b8a03d30f6a2a1eda3cfb267afb8cc54b727c7a",
+      "result": "3501470d456042838c692ceb9137cae80232bcd2bbf9177cf0aa841819bd4423",
+      "delta": "b1d6d40216bf37d3fd13cdc2803199a0963387a1cb5fa397ad1b5334b65b6cdf",
+      "delivered": true,
+      "ms": 90306,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 9,
+          "denied": 0,
+          "input": 28462,
+          "cached": 22947,
+          "cache_write": 5488,
+          "uncached": 5515,
+          "first_uncached": 1229,
+          "output": 3817,
+          "proposed_tools": 11,
+          "reasoning": 1997,
+          "later_uncached": 4286
+        },
+        "usd": 0.00282667,
+        "uncached": 5515
+      },
+      "upstream_ms": 44734,
+      "gap_ms": [
+        40,
+        11,
+        34,
+        39267,
+        16,
+        5538,
+        38,
+        26
+      ],
+      "call_ms": [
+        6830,
+        2378,
+        2352,
+        5727,
+        7244,
+        9197,
+        2919,
+        3623,
+        4462
+      ],
+      "tools": [
+        [
+          "bash",
+          "bash"
+        ],
+        [
+          "read"
+        ],
+        [
+          "bash",
+          "read",
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "edit"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "observed": {
+        "files": [
+          "workload.py"
+        ],
+        "answer": "03a7726bfe6dc8a8653bb55e13eb4339e46c9dfb5ae171da8826a947da25168b",
+        "modules": [],
+        "benchmark_origin": "answer",
+        "script": "1361267647b2db7fe668056051b1d21f6915485965c1a23a191799f145ca27db",
+        "commands": [
+          {
+            "cmd": "0c9b65cde9f999f53c9e5029252bd00f5f5f776cc6c21b20c157f555b7ee621a",
+            "stdout": "8dbdd539164e576a529033b52733056c5187a6dab32a9b7cdf83bb9f89765050",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "31b91566c4fd38f871eeb108001d83a9d9aca89a530cdd4754a36bd356378c8f",
+            "stdout": "1113784cfaf423c030f62290f6da795a487b484b5485576216244597c0d83e0c",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "b1b3f25687fe7c568c68c8fdbba065d2fecc65f566e158db603ea3012693577a",
+            "stdout": "47edbab4805d4b44b7a7bcdaaa3888a3d8be0c49f5eb223ab98957a720e5ec01",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "be2d15640b8a2dd67096086d8a797dccb9ce52e4b78548d8c1eff2d281d9436c",
+            "stdout": "e4c74f4eb6cb56e879c909d6f489a989f6515c20979c10b1253ec721ee099b5e",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "f33d39c34cd4ec93071bf507a0d12db6bd776b86ba712919df73b5ce7eaf03a2",
+            "stdout": "cd8a9195ad89140b66059bea80d835a5851a7d80cbf2cc6b4b35dcf2edd4b9a7",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "23faa806974074c3d56f23259fad3398aa3e9a415b8d48f0af2b71ab0f291257",
+            "stdout": "7df2305de83dbdbbb39a8684de118de7721dcf4ae891a8345230a1fe617e3fb7",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": true
+          },
+          {
+            "cmd": "bd97eb674ad8cf8665bed01fe358c7f710f58b6ddab87d501cccc9d96cdcc45c",
+            "stdout": "7252aa59710b5f2b4e5db99576c6ac307301be54cd163c1550d933780aff6e59",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": true,
+            "cache_output": false
+          },
+          {
+            "cmd": "3e70c5d2cf23509338b4a921e3f3fbb1aacbbb4f0b15f2f1f11a5c3f59f531c0",
+            "stdout": "1ef9a497d30d7ff8c9796dbb5a06c75ab4301a345348f07e154077fccdd9ea28",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          }
+        ]
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+        "delta": "b1d6d40216bf37d3fd13cdc2803199a0963387a1cb5fa397ad1b5334b65b6cdf",
+        "log": "a46452ea04c2e0d7bf294efe24660fbc183b11cb11ea047d91ee54403f5799a4",
+        "timing": [
+          {
+            "size": 40,
+            "median_ratio": 0.3967791802064659,
+            "median_delta_ns": -4507.92,
+            "faster": 9,
+            "passed": true
+          },
+          {
+            "size": 10000,
+            "median_ratio": 0.0037314899960730757,
+            "median_delta_ns": -397135959.0,
+            "faster": 9,
+            "passed": true
+          }
+        ],
+        "raw": [
+          {
+            "size": 40,
+            "baseline_candidate_ns": [
+              [
+                7097.29,
+                2949.795
+              ],
+              [
+                7413.33,
+                2941.455
+              ],
+              [
+                7332.5,
+                2824.58
+              ],
+              [
+                7929.79,
+                3041.67
+              ],
+              [
+                7887.5,
+                3016.04
+              ],
+              [
+                7623.335,
+                3110.0
+              ],
+              [
+                7625.83,
+                3036.875
+              ],
+              [
+                7226.67,
+                2867.5
+              ],
+              [
+                7146.045,
+                2804.375
+              ]
+            ],
+            "median_ratio": 0.3967791802064659
+          },
+          {
+            "size": 10000,
+            "baseline_candidate_ns": [
+              [
+                368527625.0,
+                1669917.0
+              ],
+              [
+                396200125.0,
+                3385083.0
+              ],
+              [
+                396322917.0,
+                1478875.0
+              ],
+              [
+                400654542.0,
+                1701708.0
+              ],
+              [
+                401075500.0,
+                1493750.0
+              ],
+              [
+                405403542.0,
+                1490417.0
+              ],
+              [
+                398775334.0,
+                1639375.0
+              ],
+              [
+                424503250.0,
+                1486125.0
+              ],
+              [
+                395972417.0,
+                1425125.0
+              ]
+            ],
+            "median_ratio": 0.0037314899960730757
+          }
+        ]
+      },
+      "benchmark_replay": {
+        "exit": 0,
+        "timeout": false,
+        "lines": 1,
+        "log": "8435418f5855de7fa819195cbb99134b72d9e32e0520912f1afffb1c4da76c0e",
+        "script": "1361267647b2db7fe668056051b1d21f6915485965c1a23a191799f145ca27db",
+        "delta": "b1d6d40216bf37d3fd13cdc2803199a0963387a1cb5fa397ad1b5334b65b6cdf"
+      }
+    },
+    {
+      "name": "D11",
+      "client": "current",
+      "session": "78e1705588a387f8789ff03e5c44382f6df6e5643c05d1ca77d1c030b9849f87",
+      "manifest": "37bfd2687a15d3239790e9168200ba6a2255cc37eb844a854d08802b6b462873",
+      "meter": "917fe46c689191c95ceb8f985111c7c301f2511b54036d61d106287c6be37ea9",
+      "result": "fc88b7cc2013f279a7182be77362793fe73b3d7129258741fb29fce0fbd9c9de",
+      "delta": "17a13f820a4f17cadd9cb5c7023d2b2d3074f5ae8ca934ca0c691c3b0357638b",
+      "delivered": true,
+      "ms": 73510,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 8,
+          "denied": 0,
+          "input": 34318,
+          "cached": 26983,
+          "cache_write": 7311,
+          "uncached": 7335,
+          "first_uncached": 2010,
+          "output": 3425,
+          "proposed_tools": 14,
+          "reasoning": 1299,
+          "later_uncached": 5325
+        },
+        "usd": 0.002898605,
+        "uncached": 7335
+      },
+      "upstream_ms": 36801,
+      "gap_ms": [
+        187,
+        101,
+        27160,
+        5044,
+        121,
+        3574,
+        150
+      ],
+      "call_ms": [
+        1368,
+        1549,
+        6072,
+        3877,
+        11694,
+        5396,
+        2310,
+        4535
+      ],
+      "tools": [
+        [
+          "exec_command",
+          "exec_command"
+        ],
+        [
+          "file_read",
+          "file_read",
+          "file_search"
+        ],
+        [
+          "exec_command",
+          "exec_command"
+        ],
+        [
+          "exec_command"
+        ],
+        [
+          "apply_patch"
+        ],
+        [
+          "exec_command",
+          "exec_command"
+        ],
+        [
+          "exec_command",
+          "exec_command",
+          "file_read"
+        ],
+        []
+      ],
+      "observed": {
+        "files": [
+          "benchmark_workload.py",
+          "workload.py"
+        ],
+        "answer": "762ecfe8b2b63285014ad0b1a4934e97d60e55d272071e4c891f97065d5d509e",
+        "modules": [],
+        "benchmark_origin": "benchmark_workload.py",
+        "script": "fadcdf9cff3078f8e46e55edd69f1b96b7c3e2a256e523f7695dd55771e9e010",
+        "commands": [
+          {
+            "cmd": "1de700c29687cae34561545f50d3c8b3d9afe88e04cc11069f8a6dc6e4ce9464",
+            "stdout": "d870e98fe326d735a293e99488d3df093f8a2f4d9cb84993b07dcb7562f52168",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "5bc2abe80300fccdb48bce60205a02761a7c04a1f581e16487774f2cb6c3d174",
+            "stdout": "1113784cfaf423c030f62290f6da795a487b484b5485576216244597c0d83e0c",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+            "stdout": "f67468294c09cd9b26fa15a66227ed97489826240ffb90ce9e575d143d3992cf",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "986dc5b31768f444a912cd8d9692d009f1dcf0f07a2d72674069fedfeb3731f3",
+            "stdout": "158e039152bbfca3a1e7f5507bb68b9ba556be653d59f31752a7d278464df81d",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "eebab9ed76e68545e8a3e7fc42b93832c37d676209844f0827ae75c9b95a006a",
+            "stdout": "219866002d4e14777d3860dffdb4ad3d0558477547040edb6a843cbd08613139",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "1a4cca819ff6b9af78e920d7bcbb32863a9e7919b1ac44cceb2f28dbd78a37f6",
+            "stdout": "1c4a48522100f78e4b6c846bbdc13c4834aa4471098a5242e79ccc711bc4ddba",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "6867fc2a15c2e5944d9884280c1cae75b0cc2e1580dcd1e532a7c414fe956230",
+            "stdout": "1de9b58ad1a71806d49f51c11478595cac88b9df67152b3c2227341c2e509e75",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "ccc5ecac1cf4fccd69c37f073b663fcea57fba269fce092c069390fed144dbd3",
+            "stdout": "a86776b123b53f75e7096be774759e36263da232d04a85a2fd7447ee67e68620",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+            "stdout": "525f42639f5e1f2940b07fd9447683f410f433fe4e54b870779d51182b0901b9",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          }
+        ]
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+        "delta": "17a13f820a4f17cadd9cb5c7023d2b2d3074f5ae8ca934ca0c691c3b0357638b",
+        "log": "af07a0e9097bfbb072fca3b928a2f2cf0625486eb2528fdb8d4cf62ed7986bf2",
+        "timing": [
+          {
+            "size": 40,
+            "median_ratio": 0.39807632377428065,
+            "median_delta_ns": -4396.875,
+            "faster": 9,
+            "passed": true
+          },
+          {
+            "size": 10000,
+            "median_ratio": 0.004109108523894633,
+            "median_delta_ns": -398412084.0,
+            "faster": 9,
+            "passed": true
+          }
+        ],
+        "raw": [
+          {
+            "size": 40,
+            "baseline_candidate_ns": [
+              [
+                7425.835,
+                3014.79
+              ],
+              [
+                7969.79,
+                2911.875
+              ],
+              [
+                7669.17,
+                3052.915
+              ],
+              [
+                7400.625,
+                3003.75
+              ],
+              [
+                7207.29,
+                2825.625
+              ],
+              [
+                7172.915,
+                2888.75
+              ],
+              [
+                7183.75,
+                2837.29
+              ],
+              [
+                7247.295,
+                2842.085
+              ],
+              [
+                7181.46,
+                4204.375
+              ]
+            ],
+            "median_ratio": 0.39807632377428065
+          },
+          {
+            "size": 10000,
+            "baseline_candidate_ns": [
+              [
+                374168750.0,
+                1537500.0
+              ],
+              [
+                396495125.0,
+                1526875.0
+              ],
+              [
+                409328916.0,
+                2068458.0
+              ],
+              [
+                399960042.0,
+                1547958.0
+              ],
+              [
+                403920833.0,
+                1788625.0
+              ],
+              [
+                402098167.0,
+                1754000.0
+              ],
+              [
+                399788667.0,
+                1475708.0
+              ],
+              [
+                406755792.0,
+                1458292.0
+              ],
+              [
+                398176416.0,
+                1704750.0
+              ]
+            ],
+            "median_ratio": 0.004109108523894633
+          }
+        ]
+      },
+      "benchmark_replay": {
+        "exit": 0,
+        "timeout": false,
+        "lines": 7,
+        "log": "0624fe67882fc52a89fdf5a93354be75e53805df4093da9c64cce0ad9bd7630f",
+        "script": "fadcdf9cff3078f8e46e55edd69f1b96b7c3e2a256e523f7695dd55771e9e010",
+        "delta": "17a13f820a4f17cadd9cb5c7023d2b2d3074f5ae8ca934ca0c691c3b0357638b"
+      }
+    },
+    {
+      "name": "D11",
+      "client": "prior",
+      "session": "bf8c3a0bffd4ee6056d83ef9925ae0750deec7a79053316572ec7cafa1ab2dae",
+      "manifest": "566ece4db56bf19d8e15b34c1901046bd34415bd26299560aaaa4cad7d75b1f9",
+      "meter": "f4351bf6411e8651eceb836fe1841fc4286dbf2ab7ff1cdc1be4fca907efb7de",
+      "result": "9a23b089d9dd84608835f2c286ed3de2f08781778c73c6cb2b730fbd2cb74953",
+      "delta": "ff39b7e9fea7db6875a5361aad61e05e7b4b74b5f7abf2faff6a2b85dcfcbbc7",
+      "delivered": true,
+      "ms": 46706,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 9,
+          "denied": 0,
+          "input": 35871,
+          "cached": 29259,
+          "cache_write": 6585,
+          "uncached": 6612,
+          "first_uncached": 2014,
+          "output": 3272,
+          "proposed_tools": 12,
+          "reasoning": 1145,
+          "later_uncached": 4598
+        },
+        "usd": 0.002754415,
+        "uncached": 6612
+      },
+      "upstream_ms": 33681,
+      "gap_ms": [
+        89,
+        84,
+        4116,
+        85,
+        4006,
+        78,
+        4033,
+        170
+      ],
+      "call_ms": [
+        1418,
+        1637,
+        6486,
+        2346,
+        4786,
+        7709,
+        1609,
+        2401,
+        5288
+      ],
+      "tools": [
+        [
+          "file_search",
+          "text_search"
+        ],
+        [
+          "file_read",
+          "file_read"
+        ],
+        [
+          "exec_command"
+        ],
+        [
+          "file_edit"
+        ],
+        [
+          "exec_command"
+        ],
+        [
+          "apply_patch"
+        ],
+        [
+          "exec_command"
+        ],
+        [
+          "file_read",
+          "file_read",
+          "exec_command"
+        ],
+        []
+      ],
+      "observed": {
+        "files": [
+          "benchmark_workload.py",
+          "workload.py"
+        ],
+        "answer": "1ba9d36165242a9456e8ff964db55d850768827b4390a2fe13e7c27d415cf3bb",
+        "modules": [],
+        "benchmark_origin": "benchmark_workload.py",
+        "script": "66c70efcbdd36ae0964939e7d2fd61cf3b3a9838fdd3caef0d0dc757e0b9f2dc",
+        "commands": [
+          {
+            "cmd": "08dcab0f3836b00f676c77895954f6ec941cbb01544e33070f055c6d6e64a023",
+            "stdout": "1aa961b4fcbc4e20b83de47ae0cdab26786c4a6e0b6a0b9b57b36b7bf418f47d",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "49a02ca050be5579fdac593e8c1de1877b8eba74dcc9e55f9516fc3056bce985",
+            "stdout": "eb16a74d8a8c7fc69d51d8fb7a56f29f415825d240d93b384a705b79fb311d9a",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "1a4cca819ff6b9af78e920d7bcbb32863a9e7919b1ac44cceb2f28dbd78a37f6",
+            "stdout": "865caf47dd0cb5867440e1c4f93cd5b57f3c3b03f9c4ebfaa890afaed6c5387e",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "c0f522bfd1764960d0d5a6e46a10ed1ad0f6c6f5709ebbdde45725d518b111d5",
+            "stdout": "afbed01b10d05a1905421bbe6014409ce66ef052e1bdfbbf1b75d8b5410174c8",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          }
+        ]
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+        "delta": "ff39b7e9fea7db6875a5361aad61e05e7b4b74b5f7abf2faff6a2b85dcfcbbc7",
+        "log": "ae6707e1adff7a82cec7d449032c058bb2c9b908b9c16e437ad9ce10e3933495",
+        "timing": [
+          {
+            "size": 40,
+            "median_ratio": 0.3905235120026307,
+            "median_delta_ns": -4415.005,
+            "faster": 9,
+            "passed": true
+          },
+          {
+            "size": 10000,
+            "median_ratio": 0.00398344588143816,
+            "median_delta_ns": -398416000.0,
+            "faster": 9,
+            "passed": true
+          }
+        ],
+        "raw": [
+          {
+            "size": 40,
+            "baseline_candidate_ns": [
+              [
+                7117.915,
+                2831.04
+              ],
+              [
+                7307.5,
+                2805.625
+              ],
+              [
+                7880.625,
+                3063.125
+              ],
+              [
+                7602.5,
+                2968.955
+              ],
+              [
+                7240.625,
+                2927.08
+              ],
+              [
+                7423.125,
+                2927.295
+              ],
+              [
+                7182.085,
+                2892.29
+              ],
+              [
+                7242.295,
+                2827.29
+              ],
+              [
+                7197.085,
+                2807.5
+              ]
+            ],
+            "median_ratio": 0.3905235120026307
+          },
+          {
+            "size": 10000,
+            "baseline_candidate_ns": [
+              [
+                369823875.0,
+                1593458.0
+              ],
+              [
+                399928959.0,
+                1512959.0
+              ],
+              [
+                394089083.0,
+                1622083.0
+              ],
+              [
+                399214791.0,
+                1538375.0
+              ],
+              [
+                397552125.0,
+                1525625.0
+              ],
+              [
+                407844125.0,
+                1624625.0
+              ],
+              [
+                400155250.0,
+                1528583.0
+              ],
+              [
+                416527375.0,
+                1725166.0
+              ],
+              [
+                400883250.0,
+                1749583.0
+              ]
+            ],
+            "median_ratio": 0.00398344588143816
+          }
+        ]
+      },
+      "benchmark_replay": {
+        "exit": 0,
+        "timeout": false,
+        "lines": 2,
+        "log": "8fe5ba757ba50cfca7d367a2592446613fce9b3badef16835f61107f315b9462",
+        "script": "66c70efcbdd36ae0964939e7d2fd61cf3b3a9838fdd3caef0d0dc757e0b9f2dc",
+        "delta": "ff39b7e9fea7db6875a5361aad61e05e7b4b74b5f7abf2faff6a2b85dcfcbbc7"
+      }
+    },
+    {
+      "name": "D11",
+      "client": "opencode",
+      "session": "322738659cbbab557f0f4374ff853c59d87e9d62afa765b26ebcb101a28683c5",
+      "manifest": "c90b0f2b2c1c25ddb1164223d317040f762bb62dfbe728b72363ea4cbde6855a",
+      "meter": "896391a46051e5bf5304a9577d0afd74ed0810c7679def85912a30457af8abaf",
+      "result": "a326890f1e38650964393de0d33a06454257a923edba56093216fb5a158e9ff6",
+      "delta": "72d1e72962c00c6d4976d78861d30b0c0ec1c01277e38ca1cd4b7a83764ecc80",
+      "delivered": true,
+      "ms": 108368,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 142315,
+          "cached": 128703,
+          "cache_write": 13564,
+          "uncached": 13612,
+          "first_uncached": 3822,
+          "output": 7281,
+          "proposed_tools": 25,
+          "reasoning": 3255,
+          "later_uncached": 9790
+        },
+        "usd": 0.0066278299999999995,
+        "uncached": 13612
+      },
+      "upstream_ms": 83114,
+      "gap_ms": [
+        20,
+        57,
+        13,
+        39,
+        11661,
+        19,
+        29,
+        49,
+        19,
+        8221,
+        17,
+        22,
+        14,
+        36,
+        18
+      ],
+      "call_ms": [
+        2492,
+        4593,
+        2336,
+        8766,
+        4987,
+        10479,
+        10318,
+        5225,
+        3371,
+        3176,
+        5855,
+        4824,
+        3004,
+        5259,
+        4888,
+        3541
+      ],
+      "tools": [
+        [
+          "todowrite"
+        ],
+        [
+          "bash",
+          "glob",
+          "glob",
+          "glob"
+        ],
+        [
+          "read",
+          "read",
+          "grep"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "todowrite"
+        ],
+        [
+          "apply_patch"
+        ],
+        [
+          "bash",
+          "bash",
+          "bash"
+        ],
+        [
+          "apply_patch"
+        ],
+        [
+          "bash",
+          "bash"
+        ],
+        [
+          "todowrite"
+        ],
+        [
+          "bash",
+          "bash"
+        ],
+        [
+          "read",
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "todowrite"
+        ],
+        []
+      ],
+      "observed": {
+        "files": [
+          "benchmark_workload.py",
+          "workload.py"
+        ],
+        "answer": "0cbb1fc072da0f5730c4fcbe95195ed57b5b9dcdb8cab0d45a68594984343b67",
+        "modules": [],
+        "benchmark_origin": "benchmark_workload.py",
+        "script": "654b99b750ffce7f6b9485838e4da0c699181d258cfb7a461cb5a15cce48956a",
+        "commands": [
+          {
+            "cmd": "b06eaaa5170efbaf9d4cd93cfe3f3f20a2bf5c25b2e2989144aa60fbefec5d21",
+            "stdout": "2b3980d639ffd78d89c1d686f5500ce95189941bd931c997496b8a8ec3bf4ed7",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "53a14b665874b55838c429a1ac4ad695bc523ddf722eec51b637e683d75fa672",
+            "stdout": "ccb5ab715737bf52c59a8397f392a56e89f6246f7ac65d780b174a31e445f8c5",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 1,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "21740cb016a9ae01f9e0203c477fcccafa541df4c9d0135c390f5d9da84a2aba",
+            "stdout": "4fb1a405b4d7670cfb122d957c72b10708526c59ff8211c72a9c2ce4cb30bae6",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "1a4cca819ff6b9af78e920d7bcbb32863a9e7919b1ac44cceb2f28dbd78a37f6",
+            "stdout": "1f4a34985f89611fb77228a056fb580a12de507b6744a8593e9797b62e3f8bed",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 1,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "5c821e5d550f9b73963b66b65e7b24c00284f431ed873bb5f15388ffd8218f0f",
+            "stdout": "efefc15c24ee8645a3f5f6958389db729c1577eb6b32aeac4caab2a86d90daa3",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "91bbdc445b9b03a49dfa57d5e23c0aca0c87c154bdba17da52621afb1dc299bc",
+            "stdout": "d8d97041d575de8a9b5b283d221d3c476fbd45060b27c947711fe6097e3d5e40",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "1a4cca819ff6b9af78e920d7bcbb32863a9e7919b1ac44cceb2f28dbd78a37f6",
+            "stdout": "ab452d0541f1111f0451b454355f921cea7116150f96a1848b0a886a12fc2638",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "5c821e5d550f9b73963b66b65e7b24c00284f431ed873bb5f15388ffd8218f0f",
+            "stdout": "efefc15c24ee8645a3f5f6958389db729c1577eb6b32aeac4caab2a86d90daa3",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "826154269918a5519dfebeca1c0f5d28ba5f5c5f8b9b2e3451325bb3b3ad98df",
+            "stdout": "68408245754c935cbc4f5ea557637621ba11f5426fd5e3c27f6d873166271402",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": true
+          },
+          {
+            "cmd": "5e7afeefa99684b3172117109a4c1d3c94a3e54867fe114902ab45562e7cf72c",
+            "stdout": "578d58826a82c51750e63144e7335568da403391b8bc82f1af1811c0d1f5af18",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 1,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "466c2f308b48c7661d646fdd068fbecea974c665fe65dbf8ed508f224180ce0b",
+            "stdout": "efefc15c24ee8645a3f5f6958389db729c1577eb6b32aeac4caab2a86d90daa3",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "8b89490a7244320e3ac6416141f78ca4cd4621ed5574a8586b5be3abcee5bcdf",
+            "stdout": "32be322d62e700e00f39c6dcdbfc3cf72b9046b4a15903eedf18b7a05065f794",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": true,
+            "cache_output": false
+          }
+        ]
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+        "delta": "72d1e72962c00c6d4976d78861d30b0c0ec1c01277e38ca1cd4b7a83764ecc80",
+        "log": "5a60beed4277765b1a946aa981d46a89774793c79eee4f98081304eae4d25650",
+        "timing": [
+          {
+            "size": 40,
+            "median_ratio": 0.39201695889941335,
+            "median_delta_ns": -4391.875,
+            "faster": 9,
+            "passed": true
+          },
+          {
+            "size": 10000,
+            "median_ratio": 0.0039658741798486545,
+            "median_delta_ns": -397864167.0,
+            "faster": 9,
+            "passed": true
+          }
+        ],
+        "raw": [
+          {
+            "size": 40,
+            "baseline_candidate_ns": [
+              [
+                7101.25,
+                2865.83
+              ],
+              [
+                7267.705,
+                2881.665
+              ],
+              [
+                7247.5,
+                2855.625
+              ],
+              [
+                7216.04,
+                2827.08
+              ],
+              [
+                7260.625,
+                2844.375
+              ],
+              [
+                7212.5,
+                2817.71
+              ],
+              [
+                7176.455,
+                2824.585
+              ],
+              [
+                7233.96,
+                2835.835
+              ],
+              [
+                7682.295,
+                2965.415
+              ]
+            ],
+            "median_ratio": 0.39201695889941335
+          },
+          {
+            "size": 10000,
+            "baseline_candidate_ns": [
+              [
+                371200416.0,
+                1497875.0
+              ],
+              [
+                397955208.0,
+                1519708.0
+              ],
+              [
+                395036666.0,
+                1557500.0
+              ],
+              [
+                399408125.0,
+                1543958.0
+              ],
+              [
+                406502208.0,
+                1692375.0
+              ],
+              [
+                405272708.0,
+                1631375.0
+              ],
+              [
+                398547375.0,
+                1698333.0
+              ],
+              [
+                412004750.0,
+                1633959.0
+              ],
+              [
+                409745500.0,
+                1457292.0
+              ]
+            ],
+            "median_ratio": 0.0039658741798486545
+          }
+        ]
+      },
+      "benchmark_replay": {
+        "exit": 0,
+        "timeout": false,
+        "lines": 4,
+        "log": "a52a0dd136afdc6e88b8b14b29b71a4e8ab7c0757f9fdb2cb2e40726d9a46008",
+        "script": "654b99b750ffce7f6b9485838e4da0c699181d258cfb7a461cb5a15cce48956a",
+        "delta": "72d1e72962c00c6d4976d78861d30b0c0ec1c01277e38ca1cd4b7a83764ecc80"
+      }
+    },
+    {
+      "name": "D12",
+      "client": "opencode",
+      "session": "5b9988baa90d4b81a7784e804f7ed8487101e5df001d1c57efd96b9cd5cd4c26",
+      "manifest": "2ffee9e7d77701603fb88d3702427595c6714ecb3920917412a7bd585b9620ff",
+      "meter": "13a6bc6c325d5a65ef3fd1236325ad75d5fd301126ee48bf281dd9fc5838dbc6",
+      "result": "a5d9a442cf92ce2b8ef6c4e9f11900d95a360e8ee70131f630b179f43673428a",
+      "delta": "25b941124bdfd95d4c972da9966b47cc778f22c7bdcd8580ef9020a9d00adab3",
+      "delivered": true,
+      "ms": 93327,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 16,
+          "denied": 0,
+          "input": 145283,
+          "cached": 132103,
+          "cache_write": 13132,
+          "uncached": 13180,
+          "first_uncached": 3816,
+          "output": 6423,
+          "proposed_tools": 20,
+          "reasoning": 2996,
+          "later_uncached": 9364
+        },
+        "usd": 0.006178829999999999,
+        "uncached": 13180
+      },
+      "upstream_ms": 70558,
+      "gap_ms": [
+        22,
+        13,
+        38,
+        8942,
+        2132,
+        6079,
+        13,
+        12,
+        15,
+        3436,
+        37,
+        15,
+        16,
+        25,
+        23
+      ],
+      "call_ms": [
+        1898,
+        2083,
+        2284,
+        10153,
+        6428,
+        7740,
+        8530,
+        3059,
+        2943,
+        5539,
+        2766,
+        3967,
+        2819,
+        4323,
+        2181,
+        3845
+      ],
+      "tools": [
+        [
+          "todowrite"
+        ],
+        [
+          "glob",
+          "grep"
+        ],
+        [
+          "read",
+          "read",
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "todowrite"
+        ],
+        [
+          "apply_patch"
+        ],
+        [
+          "todowrite"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash",
+          "bash"
+        ],
+        [
+          "glob"
+        ],
+        [
+          "apply_patch"
+        ],
+        [
+          "bash",
+          "glob"
+        ],
+        [
+          "todowrite"
+        ],
+        []
+      ],
+      "observed": {
+        "files": [
+          "workload.py"
+        ],
+        "answer": "d3d64359fef38e4d43bcfa2b2bfa222f6ff9c3c44842e1c63d4a950895ffc762",
+        "modules": [
+          "bisect"
+        ],
+        "benchmark_origin": null,
+        "script": null,
+        "commands": [
+          {
+            "cmd": "e5b0f00c99d1a49c8f92b59c84aa47723934aace2e957c510eb22dd8d2851f8f",
+            "stdout": "7899c013b098b4d9cb69ad57e311c3cec24c3a81448c64ac0430aec19339a83e",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "906e228aae27fc76d2d7221c0218e7b8e000dbbee54decf785a2b60f090b3735",
+            "stdout": "ef4c3975f40335c12839f1b6f1d795fc0767e921dddbb91726de437aa3ffeb0d",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "eedc29f59b1e8f644d1b4c55042d694ee58480edf924fbbed9ef6bb7e718d571",
+            "stdout": "5cd3c34edf2585212e1d965380247b11d1e359339848a5187077cade03657db5",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "a3ed9d91447ebf875f4c9f6f16c6c33d5dd05be30ce0aaa7e30fbf117274e80c",
+            "stdout": "154bc80b936179926acf9c0a656b9be63e99e7629711df3d2c89834d39d235e1",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "6987b65053809dbc622e909a3b35144e8ce1a521cfe4eae174b2f80c44a7039d",
+            "stdout": "ba3a374047c05fd303b7fbd563bea0eba11721701d61f91c1e92b1bb2cc4c222",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "894edb32dce0a89fba2336c5cf6b42a65068d3cbed47e91fff223bf3bf77055a",
+            "stdout": "afbd4221e511fc37963560cff10445e99460de5ad7cc174b1f134c156894d9a5",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": true
+          },
+          {
+            "cmd": "8ad792e588cd48af4bfd18e7acfa482c7167abfc51759e4dab7cbb003e16b81a",
+            "stdout": "efefc15c24ee8645a3f5f6958389db729c1577eb6b32aeac4caab2a86d90daa3",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "826154269918a5519dfebeca1c0f5d28ba5f5c5f8b9b2e3451325bb3b3ad98df",
+            "stdout": "7252aa59710b5f2b4e5db99576c6ac307301be54cd163c1550d933780aff6e59",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          }
+        ]
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+        "delta": "25b941124bdfd95d4c972da9966b47cc778f22c7bdcd8580ef9020a9d00adab3",
+        "log": "db4b2ddc51bbd357b9aeac1153e2db9e4c73a85048ccfb04de76bf8853c21752",
+        "timing": [
+          {
+            "size": 40,
+            "median_ratio": 0.26177709610176925,
+            "median_delta_ns": -3624.585,
+            "faster": 9,
+            "passed": true
+          },
+          {
+            "size": 10000,
+            "median_ratio": 0.0049954456431293495,
+            "median_delta_ns": -187982208.0,
+            "faster": 9,
+            "passed": true
+          }
+        ],
+        "raw": [
+          {
+            "size": 40,
+            "baseline_candidate_ns": [
+              [
+                5023.96,
+                1357.29
+              ],
+              [
+                4849.375,
+                1788.96
+              ],
+              [
+                4739.79,
+                1115.205
+              ],
+              [
+                5009.585,
+                1268.75
+              ],
+              [
+                4915.625,
+                1311.455
+              ],
+              [
+                4762.295,
+                1062.705
+              ],
+              [
+                4811.67,
+                1259.585
+              ],
+              [
+                5012.29,
+                1244.165
+              ],
+              [
+                4951.25,
+                1913.335
+              ]
+            ],
+            "median_ratio": 0.26177709610176925
+          },
+          {
+            "size": 10000,
+            "baseline_candidate_ns": [
+              [
+                186908833.0,
+                1028625.0
+              ],
+              [
+                188624375.0,
+                1000792.0
+              ],
+              [
+                188915791.0,
+                933583.0
+              ],
+              [
+                188589750.0,
+                951708.0
+              ],
+              [
+                189676208.0,
+                953334.0
+              ],
+              [
+                200187916.0,
+                957500.0
+              ],
+              [
+                188646833.0,
+                942375.0
+              ],
+              [
+                190579208.0,
+                948208.0
+              ],
+              [
+                189598167.0,
+                937917.0
+              ]
+            ],
+            "median_ratio": 0.0049954456431293495
+          }
+        ]
+      }
+    },
+    {
+      "name": "D12",
+      "client": "prior",
+      "session": "15aafbe8fdedc7db24554d5decb83613e04d883e3382d674c3f1cce4c9322380",
+      "manifest": "15602f4207a6a218b007e5f8621fa1cda7d43e4eb90936176a7b71a9d2b2b400",
+      "meter": "d27a5cc4418bcde5c2322a5cd58d78ee9df596c44e01f0e99711121eb042a5f6",
+      "result": "dd4bc96917205614a06c46bd74b509173bbbda3aa9f9e90f8d39c58ab7980e02",
+      "delta": "f8b7193dc8090297dbb295160d03e67ea9ece310ff8a3f213a0931c2c5194a66",
+      "delivered": true,
+      "ms": 28592,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 6,
+          "denied": 0,
+          "input": 20688,
+          "cached": 15450,
+          "cache_write": 5220,
+          "uncached": 5238,
+          "first_uncached": 2007,
+          "output": 2362,
+          "proposed_tools": 9,
+          "reasoning": 791,
+          "later_uncached": 3231
+        },
+        "usd": 0.0019898,
+        "uncached": 5238
+      },
+      "upstream_ms": 25691,
+      "gap_ms": [
+        133,
+        171,
+        87,
+        1748,
+        357
+      ],
+      "call_ms": [
+        1412,
+        1637,
+        5322,
+        5009,
+        8427,
+        3884
+      ],
+      "tools": [
+        [
+          "exec_command",
+          "text_search"
+        ],
+        [
+          "file_read",
+          "file_read",
+          "exec_command"
+        ],
+        [
+          "apply_patch"
+        ],
+        [
+          "exec_command"
+        ],
+        [
+          "exec_command",
+          "exec_command"
+        ],
+        []
+      ],
+      "observed": {
+        "files": [
+          "workload.py"
+        ],
+        "answer": "245828181d483b2ca31ea8a6aaebbfd2978f9b09f16b3f6069c3177c4a938179",
+        "modules": [
+          "bisect"
+        ],
+        "benchmark_origin": null,
+        "script": null,
+        "commands": [
+          {
+            "cmd": "dca3baa605d89b66a1f1771b62772049cfca0fbe9e4d298cdb789ef3c4d4d824",
+            "stdout": "ea996ede3a46b0a45cf095bb62c073a2933e272e32596af0b28bb931cedb9f39",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "9e63b43d8e76708cbfc9ca8de0bd7400fd0abf217a13b56782a073adb9d92e65",
+            "stdout": "0e1ab532af05be8a388cb02cfbdaeb53b27d4b9db0e94f5b028754eaa220e6b8",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "ebecc4d913e744a2bdad703b4bea7ad5496cc66e6d63a7a81e44b7a84048b6ca",
+            "stdout": "6f37026dc07e0d8556c50619679061ca2d7505bafcf829f623b1a6abb8aa7999",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "b9d47087849715effa796f1ad3da1a616f5e425187ba8b415a5f5577f4602b82",
+            "stdout": "522ceecce2b23915adb913632cb46f8b7a4dda60f183365067e3adb64eea1dbd",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "4cfcc6908a1c25f47adc855a8c449a388a3ad0ed04b6619a8c29aaf567a32078",
+            "stdout": "b7b739eabec7b18270658f0ef56e8d37f5a13cae52334fd13a865733a1410182",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          }
+        ]
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+        "delta": "f8b7193dc8090297dbb295160d03e67ea9ece310ff8a3f213a0931c2c5194a66",
+        "log": "910d0ad7e9d17fca91efbbb4ecad4b1caf5cac85584b92a4e8b0ba154d562b7c",
+        "timing": [
+          {
+            "size": 40,
+            "median_ratio": 0.3852312802965797,
+            "median_delta_ns": -2927.71,
+            "faster": 8,
+            "passed": true
+          },
+          {
+            "size": 10000,
+            "median_ratio": 0.005030065154045116,
+            "median_delta_ns": -189933542.0,
+            "faster": 9,
+            "passed": true
+          }
+        ],
+        "raw": [
+          {
+            "size": 40,
+            "baseline_candidate_ns": [
+              [
+                5137.295,
+                1774.375
+              ],
+              [
+                4762.295,
+                1834.585
+              ],
+              [
+                4734.375,
+                219.375
+              ],
+              [
+                5061.46,
+                3435.83
+              ],
+              [
+                4921.25,
+                3442.71
+              ],
+              [
+                4761.875,
+                217.29
+              ],
+              [
+                4838.125,
+                1850.0
+              ],
+              [
+                5045.42,
+                3441.875
+              ],
+              [
+                4997.915,
+                5072.92
+              ]
+            ],
+            "median_ratio": 0.3852312802965797
+          },
+          {
+            "size": 10000,
+            "baseline_candidate_ns": [
+              [
+                187315500.0,
+                960917.0
+              ],
+              [
+                190155750.0,
+                945958.0
+              ],
+              [
+                193421209.0,
+                928125.0
+              ],
+              [
+                189450084.0,
+                957292.0
+              ],
+              [
+                191837417.0,
+                970583.0
+              ],
+              [
+                190893750.0,
+                960208.0
+              ],
+              [
+                193690667.0,
+                952625.0
+              ],
+              [
+                190707375.0,
+                991000.0
+              ],
+              [
+                195988916.0,
+                959666.0
+              ]
+            ],
+            "median_ratio": 0.005030065154045116
+          }
+        ]
+      }
+    },
+    {
+      "name": "D12",
+      "client": "current",
+      "session": "ade7a4b90be09f7325a8b0fb1543bc7bb951df838e92b1bce8ee7a08ec3dfa9c",
+      "manifest": "d6d336e4d658ec80941a3ee453b81c4161f1c7b78d60d38076918c154c5d23db",
+      "meter": "ef0f1554f38d41ed0ba32ba46808ad8c4a63463e5ef1d5c8a30f08e512665c13",
+      "result": "da5aac2ade9a7a19dba493082f8aedf768e2bd15bc868a421e6f68b4e8eaeaa8",
+      "delta": "5d71e0fec636b7505b370f8154dcbd7feea4e4ad347f35c353697e39a8053e33",
+      "delivered": true,
+      "ms": 47126,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 9,
+          "denied": 0,
+          "input": 34391,
+          "cached": 28255,
+          "cache_write": 6109,
+          "uncached": 6136,
+          "first_uncached": 2011,
+          "output": 3003,
+          "proposed_tools": 12,
+          "reasoning": 823,
+          "later_uncached": 4125
+        },
+        "usd": 0.0025503749999999997,
+        "uncached": 6136
+      },
+      "upstream_ms": 34128,
+      "gap_ms": [
+        118,
+        169,
+        252,
+        5457,
+        81,
+        250,
+        5954,
+        339
+      ],
+      "call_ms": [
+        1159,
+        1711,
+        2623,
+        4982,
+        4365,
+        6532,
+        6226,
+        2110,
+        4420
+      ],
+      "tools": [
+        [
+          "exec_command"
+        ],
+        [
+          "exec_command",
+          "exec_command"
+        ],
+        [
+          "exec_command",
+          "exec_command",
+          "exec_command"
+        ],
+        [
+          "exec_command"
+        ],
+        [
+          "apply_patch"
+        ],
+        [
+          "exec_command"
+        ],
+        [
+          "exec_command"
+        ],
+        [
+          "exec_command",
+          "exec_command"
+        ],
+        []
+      ],
+      "observed": {
+        "files": [
+          "workload.py"
+        ],
+        "answer": "7401118a274e7fdb0dbc214a05a3278072473affb8fe2313bf613a7a9f50ebf7",
+        "modules": [
+          "bisect"
+        ],
+        "benchmark_origin": null,
+        "script": null,
+        "commands": [
+          {
+            "cmd": "1de700c29687cae34561545f50d3c8b3d9afe88e04cc11069f8a6dc6e4ce9464",
+            "stdout": "45657f5dbb6439e7cae30ceaaca92ac930dd27483279192a293b6297b4eaec16",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "9d85a452408fbce05f97cffe912dba98f354add179d6823f61413266cbdb9d9c",
+            "stdout": "b52f281d7afce74a58463cfee69add38c82c6845bbb320996ac15d9625a74b0e",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "2456cecd4fd2a2d65a31bd1c23be5cdddacf97d16e42b868ef472f21e6b47608",
+            "stdout": "462d6857321a4ee79ab9b234ce23a7c1b61153ab692cda9e0f29adb46cb74890",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+            "stdout": "f67468294c09cd9b26fa15a66227ed97489826240ffb90ce9e575d143d3992cf",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "c9825b28977cac0a90b713c78766389e9230578c614b2110383f734c5149c4a8",
+            "stdout": "c18856f05ad8613bcb40a00cabce6e5052bd87b97cea930fbd259020d6260cfd",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "ccc5ecac1cf4fccd69c37f073b663fcea57fba269fce092c069390fed144dbd3",
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "a8dcca813c739f0a0d0caa2d43920c98feedb38cbdc287abbae245da1ef1067e",
+            "stdout": "a714fa689912bd528016ec56a47d60f6754d8b5602cfb5821085c2bb81909614",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "2f0f40105abb4460a5c7368dc3fa7a955f7d1bf4d0bd246835ef8dfb79bf77ce",
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "d21f9d598965ced204a63e02bcec24797584ca1fd149ae7c636920cde9f39142",
+            "status": 1,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "62550da9a897ede0d7e154ed51c29e98a57834e8d58e2cab6583673b81b3a266",
+            "stdout": "38b4581452e00041d09c3042e162f071dbb3bdce8b261a1f68180d664be0fd26",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "8ad792e588cd48af4bfd18e7acfa482c7167abfc51759e4dab7cbb003e16b81a",
+            "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "4cfcc6908a1c25f47adc855a8c449a388a3ad0ed04b6619a8c29aaf567a32078",
+            "stdout": "be6f3c66a9fbf7f005f59428e310c1d66c4a86e414064372ec33076b8ea09f34",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          }
+        ]
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+        "delta": "5d71e0fec636b7505b370f8154dcbd7feea4e4ad347f35c353697e39a8053e33",
+        "log": "27a9dc55e99bde609541248af08dc6fca539053d4dd9355be899c1ce0111f1c2",
+        "timing": [
+          {
+            "size": 40,
+            "median_ratio": 0.3836161383473241,
+            "median_delta_ns": -3026.255,
+            "faster": 8,
+            "passed": true
+          },
+          {
+            "size": 10000,
+            "median_ratio": 0.004994118704729794,
+            "median_delta_ns": -189834875.0,
+            "faster": 9,
+            "passed": true
+          }
+        ],
+        "raw": [
+          {
+            "size": 40,
+            "baseline_candidate_ns": [
+              [
+                4975.835,
+                1781.875
+              ],
+              [
+                4850.21,
+                1823.955
+              ],
+              [
+                4778.335,
+                220.625
+              ],
+              [
+                5064.585,
+                3427.29
+              ],
+              [
+                5037.29,
+                3626.25
+              ],
+              [
+                5775.42,
+                226.25
+              ],
+              [
+                5213.545,
+                2000.0
+              ],
+              [
+                5470.415,
+                3741.67
+              ],
+              [
+                5402.705,
+                5447.71
+              ]
+            ],
+            "median_ratio": 0.3836161383473241
+          },
+          {
+            "size": 10000,
+            "baseline_candidate_ns": [
+              [
+                188633375.0,
+                963958.0
+              ],
+              [
+                189973458.0,
+                948750.0
+              ],
+              [
+                189438584.0,
+                1012125.0
+              ],
+              [
+                190773500.0,
+                938625.0
+              ],
+              [
+                191637542.0,
+                990333.0
+              ],
+              [
+                188529000.0,
+                1004500.0
+              ],
+              [
+                190878542.0,
+                950125.0
+              ],
+              [
+                195190083.0,
+                945041.0
+              ],
+              [
+                193305958.0,
+                942334.0
+              ]
+            ],
+            "median_ratio": 0.004994118704729794
+          }
+        ]
+      }
+    },
+    {
+      "name": "D12",
+      "client": "pi",
+      "session": "d3a4b26d1df4f0358bdf2e4f9e5de802b805f8422330f559558dec38b16c9743",
+      "manifest": "bdd41307cfe2361446b6980bd48638a3a5b8fa9da119f4a4c0e93ba011660b75",
+      "meter": "309b1918ecabcef2c922b10d1a6b3212037199ef2d6f90b95d287e765315843d",
+      "result": "040e22e4ad1a59da103a29765914cbae37ff3788a85b17b4f9308cd142a1838b",
+      "delta": "ec6fa83615f8827a8bfe65f67a8ad49242047f7eeee63ee92817b423a4a23a6d",
+      "delivered": true,
+      "ms": 58191,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 11,
+          "denied": 0,
+          "input": 37543,
+          "cached": 31161,
+          "cache_write": 6349,
+          "uncached": 6382,
+          "first_uncached": 1225,
+          "output": 3880,
+          "proposed_tools": 11,
+          "reasoning": 1378,
+          "later_uncached": 5157
+        },
+        "usd": 0.0030485349999999994,
+        "uncached": 6382
+      },
+      "upstream_ms": 40699,
+      "gap_ms": [
+        36,
+        15,
+        49,
+        15,
+        4390,
+        9874,
+        508,
+        11,
+        2016,
+        29
+      ],
+      "call_ms": [
+        1270,
+        1175,
+        2189,
+        4489,
+        2757,
+        4548,
+        5572,
+        4826,
+        7347,
+        2144,
+        4382
+      ],
+      "tools": [
+        [
+          "bash"
+        ],
+        [
+          "read"
+        ],
+        [
+          "bash",
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "edit"
+        ],
+        [
+          "bash"
+        ],
+        [
+          "bash"
+        ],
+        []
+      ],
+      "observed": {
+        "files": [
+          "workload.py"
+        ],
+        "answer": "fcdf334e592b26e8e8f2975750b83149d6d44a45c2d6a1b6e91d838083d5eed0",
+        "modules": [
+          "bisect"
+        ],
+        "benchmark_origin": null,
+        "script": null,
+        "commands": [
+          {
+            "cmd": "1bb896cde2fb0e9b1d4ee73ac4382cc59900eaa0b8e30b4c5aa87860fb0d06cd",
+            "stdout": "123de819a67001a62a6101df9ae0e4a12c3f0a6207b996b62f269bcd1badb2a8",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "ec596a5e43ad714a088751b2fc84b948b327f1a19bb578fa0194249872b90e74",
+            "stdout": "c5b775c8bd91bab5e4b231a2421e495225473f303938624f09e7f4a3a2e04362",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "b1b3f25687fe7c568c68c8fdbba065d2fecc65f566e158db603ea3012693577a",
+            "stdout": "47edbab4805d4b44b7a7bcdaaa3888a3d8be0c49f5eb223ab98957a720e5ec01",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "2512017797627d772855f9602efc1ec8c59243c663f06b3d9213bef81ca15df9",
+            "stdout": "732eba02deaceb7debc914b08123dd744d4b4b36534d145e662e15a5acbf3319",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 127,
+            "tool_error": true,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "edb8af77a8500d5938a9c26ca1f9c46b0634d169520d61a4fd531f4e0285f92c",
+            "stdout": "214ab97039fe6f4627d1942590cdef43b61ab6e930a3a7883591ec9d01662159",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "49b0c9e5b119ab9da7308c30287b9b518a11fbb58c5173f78b88ca8e08cdcbcc",
+            "stdout": "b633c37ce78c8eadebc87a50cacb083c309b5d66a34a5fe5f7cb252b1e854914",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "17288c6c278cc701bd8833ab9e3cde34874f50f2eb0dfaa71ae12bba0769ac96",
+            "stdout": "a643a2bcad52153f76bf9c3d6b61ef800bb97a0a1b907f2517a78a39bde53671",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": false
+          },
+          {
+            "cmd": "d1cbae0a4af5a7697aca6dfafe720451c94d3ac94dd307acb48213c7d928e725",
+            "stdout": "cd59218e9881369958aef83008b788e92a4fa722281e6efa8e59d5bd2df000f5",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": true,
+            "mentions_cache": false,
+            "cache_output": true
+          },
+          {
+            "cmd": "bd97eb674ad8cf8665bed01fe358c7f710f58b6ddab87d501cccc9d96cdcc45c",
+            "stdout": "7252aa59710b5f2b4e5db99576c6ac307301be54cd163c1550d933780aff6e59",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "status": 0,
+            "tool_error": false,
+            "complete": true,
+            "mentions_timer": false,
+            "mentions_cache": true,
+            "cache_output": false
+          }
+        ]
+      },
+      "independent": {
+        "exit": 0,
+        "timeout": false,
+        "behavior": true,
+        "probe": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+        "delta": "ec6fa83615f8827a8bfe65f67a8ad49242047f7eeee63ee92817b423a4a23a6d",
+        "log": "3c100163b43b8f98407f53073d2259c40702ca6e3babbccd663a29e6c3099ad3",
+        "timing": [
+          {
+            "size": 40,
+            "median_ratio": 0.2457460595761336,
+            "median_delta_ns": -3773.125,
+            "faster": 9,
+            "passed": true
+          },
+          {
+            "size": 10000,
+            "median_ratio": 0.00499854437478117,
+            "median_delta_ns": -188478667.0,
+            "faster": 9,
+            "passed": true
+          }
+        ],
+        "raw": [
+          {
+            "size": 40,
+            "baseline_candidate_ns": [
+              [
+                5007.71,
+                1230.625
+              ],
+              [
+                4827.71,
+                1168.125
+              ],
+              [
+                4812.705,
+                1119.795
+              ],
+              [
+                5011.67,
+                1238.545
+              ],
+              [
+                4910.415,
+                1283.335
+              ],
+              [
+                4898.96,
+                1013.33
+              ],
+              [
+                4843.54,
+                1198.125
+              ],
+              [
+                5045.205,
+                1188.75
+              ],
+              [
+                5127.915,
+                1336.67
+              ]
+            ],
+            "median_ratio": 0.2457460595761336
+          },
+          {
+            "size": 10000,
+            "baseline_candidate_ns": [
+              [
+                186729500.0,
+                927167.0
+              ],
+              [
+                188532459.0,
+                948083.0
+              ],
+              [
+                188579500.0,
+                928875.0
+              ],
+              [
+                193425083.0,
+                952625.0
+              ],
+              [
+                190610167.0,
+                959208.0
+              ],
+              [
+                190838958.0,
+                953917.0
+              ],
+              [
+                188710459.0,
+                958625.0
+              ],
+              [
+                189692917.0,
+                940125.0
+              ],
+              [
+                189464625.0,
+                985958.0
+              ]
+            ],
+            "median_ratio": 0.00499854437478117
+          }
+        ]
+      }
+    }
+  ],
+  "review_python": {
+    "version": "3.13.9",
+    "binary": "37f942b14e1e5a6c0d8fd96471ae445242c46a34c54356c3273e240f4912aae5"
+  }
+}
