@@ -3,6 +3,7 @@
 import hashlib
 import itertools
 import re
+import subprocess
 import sys
 from collections import Counter
 from dataclasses import replace
@@ -210,10 +211,24 @@ def history(root):
     return {"plan": previous["registration"], "prefix": sha(PREFIX), "arms": arms}
 
 
-def release(root):
+def release(root, *, registration=REG):
+    # A caller adding a new rotation supplies its own frozen registration.
+    # The default remains the exact plan for the original single-turn probe.
     spec = read(root / "plan.json")
-    assert sha(root / "plan.json") == REG
-    assert sha(HERE / "override_trial.py") == spec["driver"]
+    assert sha(root / "plan.json") == registration
+    driver = sha(HERE / "override_trial.py")
+    if registration == REG and driver != spec["driver"]:
+        # Verify the original single-turn launcher from the pre-resume revision.
+        raw = subprocess.check_output(
+            [
+                "git",
+                "show",
+                "a6464f425e7df4f0a86f58a7b208bc4c3be52dd1:testing/orchestral-coding-eval/agents/override_trial.py",
+            ],
+            cwd=HERE,
+        )
+        driver = hashlib.sha256(raw).hexdigest()
+    assert driver == spec["driver"]
     assert spec["catalog"] == STAGE_CATALOG == sha(CATALOG) and spec["suite"] == SUITE
     assert all(sha(HERE / n) == h for n, h in spec["sources"].items())
     package = read(REPORTS / "2026-12-26-ignored-delivery.json")["package"]
@@ -269,7 +284,7 @@ def release(root):
     )
     return {
         "plan": spec,
-        "registration": REG,
+        "registration": registration,
         "rows": rows,
         "requests": len(paid),
         "estimated_usd": cost,
