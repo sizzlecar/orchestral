@@ -616,6 +616,10 @@ fn verification_checks_unittest_stderr_without_discarding_a_real_pass() {
     let skipped = format!("ss\n{divider}\nRan 2 tests in 0.001s\n\nOK (skipped=2)\n");
     let mixed = format!("s.\n{divider}\nRan 2 tests in 0.001s\n\nOK (skipped=1)\n");
     for (stderr, expected) in [
+        (
+            format!("\n{divider}\nRan 0 tests in 0.000s\n\nNO TESTS RAN\n"),
+            false,
+        ),
         (skipped.clone(), false),
         (skipped.repeat(32), false),
         (mixed, true),
