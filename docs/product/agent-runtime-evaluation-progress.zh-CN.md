@@ -4,6 +4,20 @@
 
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
 
+## 12 月 26 日 · Python 验收命令的误放行和误拦截
+
+[运行时修复 7a61b95](https://github.com/sizzlecar/orchestral/commit/7a61b95) 在独立分支，未进入 6712fd3。只影响显式指定的 `--verify`。对完整的 Python unittest 零测试报告、逐项跳过且与总数相符的报告，退出码 0 也会暂缓交付。Rust 输出在 stdout 时也会检查 stderr 中是否有 Python 的通过记录。安静模式只有跳过总数、格式不明或两路输出合计超过 64 KiB 时仍按退出码处理。
+
+[新旧程序各 11 次](../../testing/orchestral-coding-eval/reports/2026-12-26-unittest-delivery.json)使用同一份配置、固定声称成功的本地响应和 Python 3.9.6 实际运行的测试。所有命令退出码均为 0，以用例独立写出的文件判断是否有执行。交叉场景在实际 Python 成功后向另一路输出追加了模拟的空 Rust 报告。候选版误放行 4 项，误拦交叉场景 1 项。修复版误放行 0 项，误拦 1 项。
+
+**仍有 1 项失败。** Python 3.9.6 详细模式下，同一方法中一个子测试通过、另一个跳过，报告格式与整个方法跳过相同。修复版无法确认通过，仍会拦下。把通过的检查单列为一个方法后可以交付。回归测试单列这项预期失败。四种恢复组合均只执行一次写操作，只有已中断且使用必测命令的旧任务需要原版恢复。运行时 10 项、CLI 16 项、格式和定向 Clippy 通过。复核可运行 `python3 testing/orchestral-coding-eval/agents/unittest_delivery.py <旧程序> <新程序> <输出文件>`，两程序旁均需相同的 `configs/orchestral.cli.yaml`。本次未调用付费模型。
+
+## 12 月 26 日 · 为什么还会选择构建 CLI
+
+[85 份历史轨迹](../../testing/orchestral-coding-eval/reports/2026-12-26-verification-paths.json)来自同一道公开预算题和同一模型。包含 13 个 Orch 程序版本及各一个 Pi 和 OpenCode 版本。两次基础设施错误和两次超时无法完整对齐。可对齐的 81 次中，77 次通过、3 次 Agent 错误、1 次超时。Orch 有 10/36、Pi 有 4/23、OpenCode 有 9/22 提议运行 CLI 包的测试。
+
+23 次提议里，19 次指定了单文件超限用例，20 次在此前轮次已经收到用例名、输入和相关断言。只有一次在首批测试中就提议运行 CLI，恰好是最近的提示词实验。统计排除了同轮工具返回和未展开的归档，只能说明哪些内容在此前已返回，无法证明模型如何使用它们。暂不删除相邻用例提示。重点检查额外构建能否检出尚未覆盖的故障。历史数据不计作候选版新成绩。
+
 ## 12 月 26 日 · 验证命令能否发现原故障
 
 [实验分支 c3c0015](https://github.com/sizzlecar/orchestral/commit/c3c0015) 在有项目文档时，要求模型先满足明确指定的检查。可选验证要对照用例输入和断言，优先选择在修复前会失败的公共接口用例。若现有测试只覆盖相邻情形，说明缺口。没有屏蔽命令或改变权限。[两份实际 CLI 的本地请求](../../testing/orchestral-coding-eval/reports/2026-12-26-verification-surface.json)覆盖有无项目文档、有无目录指令的四种组合。工具定义相同，去掉上述措辞差异后系统文本一致。
