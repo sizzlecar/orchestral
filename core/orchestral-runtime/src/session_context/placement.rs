@@ -155,13 +155,24 @@ const SUMMARY_CONTEXT_MEDIA_TYPE: &str = "application/vnd.orchestral.session-sum
 
 /// A Host-projected historical observation may extend an observed input prefix
 /// without being mistaken for new user instructions. Text content never serves
-/// as this marker. This classification affects soft estimates only.
+/// as this marker. Use it for both input estimates and draft review.
 pub(super) fn is_summary_context(message: &ModelMessage) -> bool {
     message.role == ModelRole::User
         && matches!(message.content.as_slice(),
         [ModelContent::Data { media_type, value }, ModelContent::Text { .. }]
             if media_type == SUMMARY_CONTEXT_MEDIA_TYPE
                 && *value == serde_json::json!({"kind":"historical_context_summary"}))
+}
+
+/// The input and its visible evidence share one boundary. A summary can
+/// follow the last user input or Steer even though both use the User role.
+pub(crate) fn latest_user_turn(
+    messages: &[ModelMessage],
+) -> Option<(&ModelMessage, &[ModelMessage])> {
+    let index = messages
+        .iter()
+        .rposition(|m| m.role == ModelRole::User && !is_summary_context(m))?;
+    messages[index..].split_first()
 }
 
 #[cfg(test)]

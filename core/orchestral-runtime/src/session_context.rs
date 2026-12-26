@@ -6,6 +6,7 @@ mod model_assisted;
 pub(crate) use model_assisted::collect_summary_usage;
 pub mod observed_prefix;
 mod placement;
+pub(crate) use placement::latest_user_turn;
 mod pressure;
 mod process_summary;
 mod repeated_reads;

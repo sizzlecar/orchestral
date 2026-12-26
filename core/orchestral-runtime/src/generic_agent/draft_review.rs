@@ -21,11 +21,8 @@ fn messages(
     if draft.trim().is_empty() || draft.len() > INPUT_BYTES {
         return None;
     }
-    let last_user = request
-        .messages
-        .iter()
-        .rposition(|m| m.role == ModelRole::User)?;
-    let task: Vec<_> = request.messages[last_user]
+    let (input, following) = crate::session_context::latest_user_turn(&request.messages)?;
+    let task: Vec<_> = input
         .content
         .iter()
         .filter_map(|c| match c {
@@ -36,7 +33,7 @@ fn messages(
     // Model call IDs can recur in other Runs. Only reuse the last visible
     // result since this input. The Host owns the negative evidence even
     // if an older exchange was compacted out of the original request.
-    let visible: BTreeMap<_, _> = request.messages[last_user + 1..]
+    let visible: BTreeMap<_, _> = following
         .iter()
         .flat_map(|m| &m.content)
         .filter_map(|part| match part {
