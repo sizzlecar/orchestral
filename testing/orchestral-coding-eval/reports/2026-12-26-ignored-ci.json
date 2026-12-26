@@ -1,0 +1,87 @@
+{
+  "revision": "6712fd31db6dc98c8e0c47ecf0d8acc65b290002",
+  "run": 51868654532,
+  "local": [
+    "tool_runtime::verification_capture::tests::ignored_tests_must_account_for_the_whole_suite",
+    "tool_runtime::verification_capture::tests::ignored_tests_only_are_not_evidence_of_execution",
+    "tool_runtime::verification_capture::tests::never_infer_empty_tests_from_a_fragment_or_preview",
+    "tool_runtime::verification_capture::tests::redirected_cargo_progress_is_not_a_test_result",
+    "tool_runtime::verification_capture::tests::repeated_empty_reports_survive_all_poll_boundaries_and_redirection",
+    "tool_runtime::verification_capture::tests::terse_progress_must_match_the_number_of_ignored_tests",
+    "tool_runtime::verification_capture::tests::valid_suites_or_uncertain_evidence_rule_out_an_empty_report"
+  ],
+  "jobs": [
+    {
+      "name": "web-checks",
+      "id": 160360235933,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Rust (windows-2022)",
+      "id": 160360236236,
+      "status": "completed",
+      "conclusion": "success",
+      "log": "c435d90b062409c45ed8f53959b6b82e7047339b5705fbf824f115836391ecd0",
+      "test_step": "success",
+      "passed": [
+        "tool_runtime::verification_capture::tests::ignored_tests_must_account_for_the_whole_suite",
+        "tool_runtime::verification_capture::tests::ignored_tests_only_are_not_evidence_of_execution",
+        "tool_runtime::verification_capture::tests::never_infer_empty_tests_from_a_fragment_or_preview",
+        "tool_runtime::verification_capture::tests::redirected_cargo_progress_is_not_a_test_result",
+        "tool_runtime::verification_capture::tests::repeated_empty_reports_survive_all_poll_boundaries_and_redirection",
+        "tool_runtime::verification_capture::tests::terse_progress_must_match_the_number_of_ignored_tests",
+        "tool_runtime::verification_capture::tests::valid_suites_or_uncertain_evidence_rule_out_an_empty_report"
+      ],
+      "unconfirmed": []
+    },
+    {
+      "name": "harbor-adapter-checks",
+      "id": 160360236261,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Rust (macos-15)",
+      "id": 160360236308,
+      "status": "completed",
+      "conclusion": "success",
+      "log": "bc1848fa6b07302c921fc17a064130cb5d6fa1deff22989a07a49e7c86319720",
+      "test_step": "success",
+      "passed": [
+        "tool_runtime::verification_capture::tests::ignored_tests_must_account_for_the_whole_suite",
+        "tool_runtime::verification_capture::tests::ignored_tests_only_are_not_evidence_of_execution",
+        "tool_runtime::verification_capture::tests::never_infer_empty_tests_from_a_fragment_or_preview",
+        "tool_runtime::verification_capture::tests::redirected_cargo_progress_is_not_a_test_result",
+        "tool_runtime::verification_capture::tests::repeated_empty_reports_survive_all_poll_boundaries_and_redirection",
+        "tool_runtime::verification_capture::tests::terse_progress_must_match_the_number_of_ignored_tests",
+        "tool_runtime::verification_capture::tests::valid_suites_or_uncertain_evidence_rule_out_an_empty_report"
+      ],
+      "unconfirmed": []
+    },
+    {
+      "name": "Rust (ubuntu-22.04)",
+      "id": 160360236315,
+      "status": "completed",
+      "conclusion": "success",
+      "log": "fcbaad1493f72b3f1f2ca55384211572e8dba1ecb969eae323eac4b1dbe5694c",
+      "test_step": "success",
+      "passed": [
+        "tool_runtime::verification_capture::tests::ignored_tests_must_account_for_the_whole_suite",
+        "tool_runtime::verification_capture::tests::ignored_tests_only_are_not_evidence_of_execution",
+        "tool_runtime::verification_capture::tests::never_infer_empty_tests_from_a_fragment_or_preview",
+        "tool_runtime::verification_capture::tests::redirected_cargo_progress_is_not_a_test_result",
+        "tool_runtime::verification_capture::tests::repeated_empty_reports_survive_all_poll_boundaries_and_redirection",
+        "tool_runtime::verification_capture::tests::terse_progress_must_match_the_number_of_ignored_tests",
+        "tool_runtime::verification_capture::tests::valid_suites_or_uncertain_evidence_rule_out_an_empty_report"
+      ],
+      "unconfirmed": []
+    },
+    {
+      "name": "Verify crates.io packages",
+      "id": 160362178496,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}
