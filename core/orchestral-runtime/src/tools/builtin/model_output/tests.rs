@@ -194,7 +194,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v22"
+        "orchestral.builtin-exec-model-output/v23"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -290,11 +290,11 @@ fn completed_command(stdout: &str) -> Value {
 fn abbreviated_pytest_notice_needs_the_command_and_complete_output() {
     let command = Some("pytest -qq");
     let mut output = completed_command("sx   [100%]\n");
-    let view = exec_for_command(&output, command);
+    let view = exec_for_command(&output, command, None);
     assert!(view["test_notice"].is_string());
     assert_eq!(view["stdout"], output["stdout"]);
     assert!(exec(&output).get("test_notice").is_none());
-    assert!(exec_for_command(&output, Some("echo pytest -qq"))
+    assert!(exec_for_command(&output, Some("echo pytest -qq"), None)
         .get("test_notice")
         .is_none());
     for (key, value) in [
@@ -307,7 +307,7 @@ fn abbreviated_pytest_notice_needs_the_command_and_complete_output() {
         let old = output[key].take();
         output[key] = value;
         assert!(
-            exec_for_command(&output, command)
+            exec_for_command(&output, command, None)
                 .get("test_notice")
                 .is_none(),
             "{key}"
@@ -1422,4 +1422,35 @@ fn sandbox_temp_notice_requires_an_unambiguous_failure() {
     output["alive"] = json!(true);
     output["session_id"] = json!(42);
     assert!(exec(&output).get("temp_notice").is_none());
+}
+
+#[test]
+fn tiny_preview_keeps_diagnostics_without_leaking_a_compacted_suffix() {
+    let reports = ["3", "0", "9", "4"].map(empty_suite).concat();
+    let output = completed_command(&reports);
+    let view = exec_for_command(&output, None, Some(4));
+    assert_eq!(view["exit_code"], 0);
+    assert_eq!(view["stdout"], &reports[reports.len() - 4..]);
+    assert_eq!(view["dropped_bytes"], reports.len() - 4);
+    assert_eq!(view["truncated"], true);
+    assert!(view["test_notice"].is_string());
+    assert!(view.get("stdout_suffix").is_none());
+    assert_eq!(output, completed_command(&reports));
+}
+
+#[test]
+fn tiny_preview_counts_host_and_model_omissions_across_both_streams() {
+    let mut output = completed_command("abc读");
+    output["stderr"] = json!("xyz写");
+    output["truncated"] = json!(true);
+    output["dropped_bytes"] = json!(15);
+    output["exit_code"] = json!(9);
+    let view = exec_for_command(&output, None, Some(8));
+    assert_eq!(view["exit_code"], 9);
+    assert_eq!(view["stdout"], "c读");
+    assert_eq!(view["stderr"], "z写");
+    assert_eq!(view["dropped_bytes"], 19);
+    assert_eq!(exec_for_command(&output, None, Some(12)), output);
+    output["unknown"] = json!(true);
+    assert_eq!(exec_for_command(&output, None, Some(1)), output);
 }

@@ -138,23 +138,35 @@ impl ProcessOutputBudget {
         Self { archive_capacity }
     }
 
-    fn inline_limit(self, invocation: &ToolInvocation) -> Option<std::num::NonZeroU64> {
+    fn requested_bytes(self, invocation: &ToolInvocation) -> Option<u64> {
         let bytes = invocation.arguments["max_output_tokens"]
             .as_u64()?
             .saturating_mul(4);
-        // Tiny budgets cannot reliably fit a reference plus process status.
-        if bytes < 1024 || bytes >= self.archive_capacity {
-            return None;
-        }
-        std::num::NonZeroU64::new(bytes)
+        (bytes < self.archive_capacity).then_some(bytes)
+    }
+
+    // Smaller previews cannot reliably fit an artifact reference plus process status.
+    const MIN_PAGE_BYTES: u64 = 1024;
+
+    fn inline_limit(self, invocation: &ToolInvocation) -> Option<std::num::NonZeroU64> {
+        self.requested_bytes(invocation)
+            .filter(|bytes| *bytes >= Self::MIN_PAGE_BYTES)
+            .and_then(std::num::NonZeroU64::new)
     }
 
     fn capture(self, invocation: &ToolInvocation, maximum: Option<u64>) -> usize {
-        let Some(limit) = self.inline_limit(invocation) else {
+        let Some(request) = self.requested_bytes(invocation) else {
             return output_byte_limit(&invocation.arguments, maximum);
         };
-        let host_limit = maximum.unwrap_or_else(|| limit.get().max(64 * 1024));
+        // Verification reads the Host record even when the model asked for a tiny preview.
+        let host_limit = maximum.unwrap_or_else(|| request.max(64 * 1024));
         usize::try_from(host_limit.min(self.archive_capacity).max(1)).unwrap_or(usize::MAX)
+    }
+
+    fn preview_limit(self, invocation: &ToolInvocation) -> Option<usize> {
+        self.requested_bytes(invocation)
+            .filter(|bytes| *bytes < Self::MIN_PAGE_BYTES)
+            .map(|bytes| bytes as usize)
     }
 
     fn contract(self) -> Value {
@@ -341,7 +353,11 @@ impl GuardedToolExecutor for GuardedExecCommandExecutor {
     }
 
     fn project_model_output(&self, invocation: &ToolInvocation, output: &Value) -> Value {
-        super::model_output::exec_for_command(output, invocation.arguments["cmd"].as_str())
+        super::model_output::exec_for_command(
+            output,
+            invocation.arguments["cmd"].as_str(),
+            self.output_budget.preview_limit(invocation),
+        )
     }
 
     fn artifact_summary(&self, output: &Value, max_chars: usize) -> Option<String> {
@@ -933,8 +949,12 @@ impl GuardedToolExecutor for GuardedWriteStdinExecutor {
         self.output_budget.inline_limit(invocation)
     }
 
-    fn project_model_output(&self, _invocation: &ToolInvocation, output: &Value) -> Value {
-        super::model_output::exec(output)
+    fn project_model_output(&self, invocation: &ToolInvocation, output: &Value) -> Value {
+        super::model_output::exec_for_command(
+            output,
+            None,
+            self.output_budget.preview_limit(invocation),
+        )
     }
 
     fn artifact_summary(&self, output: &Value, max_chars: usize) -> Option<String> {
@@ -2063,6 +2083,25 @@ fn output_byte_limit(arguments: &Value, maximum_bytes: Option<u64>) -> usize {
     usize::try_from(bytes.max(1)).unwrap_or(usize::MAX)
 }
 
+pub(super) fn bounded_streams(
+    stdout: &str,
+    stderr: &str,
+    max_output_bytes: usize,
+) -> (String, String, u64) {
+    // Reserve space for both streams. A short or absent stream gives its unused
+    // share to the other; verbose stdout must not hide stderr diagnostics.
+    let stdout_budget = stdout.len().min(max_output_bytes / 2);
+    let stderr_budget = stderr.len().min(max_output_bytes - stdout_budget);
+    let stdout_budget = stdout.len().min(max_output_bytes - stderr_budget);
+    let (stdout, stdout_omitted) = shorten_exec_output(stdout, stdout_budget);
+    let (stderr, stderr_omitted) = shorten_exec_output(stderr, stderr_budget);
+    (
+        stdout,
+        stderr,
+        stdout_omitted.saturating_add(stderr_omitted),
+    )
+}
+
 fn render_result(
     result: ExecPollResult,
     session_id: ExecSessionId,
@@ -2070,17 +2109,9 @@ fn render_result(
     sandbox_backend: &str,
     output_wait: Option<Duration>,
 ) -> Value {
-    // Reserve space for both streams. A short or absent stream gives its unused
-    // share to the other; verbose stdout must not hide stderr diagnostics.
-    let stdout_budget = result.stdout.len().min(max_output_bytes / 2);
-    let stderr_budget = result.stderr.len().min(max_output_bytes - stdout_budget);
-    let stdout_budget = result.stdout.len().min(max_output_bytes - stderr_budget);
-    let (stdout, stdout_omitted) = shorten_exec_output(&result.stdout, stdout_budget);
-    let (stderr, stderr_omitted) = shorten_exec_output(&result.stderr, stderr_budget);
-    let dropped_bytes = result
-        .dropped_bytes
-        .saturating_add(stdout_omitted)
-        .saturating_add(stderr_omitted);
+    let (stdout, stderr, omitted) =
+        bounded_streams(&result.stdout, &result.stderr, max_output_bytes);
+    let dropped_bytes = result.dropped_bytes.saturating_add(omitted);
     let mut value = Map::from_iter([
         ("stdout".to_owned(), json!(stdout)),
         ("stderr".to_owned(), json!(stderr)),
@@ -2190,7 +2221,16 @@ mod tests {
             arguments: json!({}),
         };
         assert_eq!(paged.capture(&call, None), 65536);
-        for tokens in [1, 255, 2048, u64::MAX] {
+        for tokens in [1, 255] {
+            call.arguments["max_output_tokens"] = json!(tokens);
+            assert!(paged.inline_limit(&call).is_none());
+            assert_eq!(paged.preview_limit(&call), Some(tokens * 4));
+            assert_eq!(paged.capture(&call, Some(16384)), 8192);
+            assert_eq!(paged.capture(&call, Some(512)), 512);
+            assert_eq!(legacy.capture(&call, None), tokens * 4);
+            assert!(legacy.preview_limit(&call).is_none());
+        }
+        for tokens in [2048, u64::MAX] {
             call.arguments["max_output_tokens"] = json!(tokens);
             assert!(paged.inline_limit(&call).is_none());
             assert_eq!(
@@ -2200,6 +2240,7 @@ mod tests {
         }
         call.arguments["max_output_tokens"] = json!(256);
         assert_eq!(paged.inline_limit(&call).unwrap().get(), 1024);
+        assert!(paged.preview_limit(&call).is_none());
         assert_eq!(paged.capture(&call, Some(512)), 512);
         assert_eq!(paged.capture(&call, Some(16384)), 8192);
         assert_eq!(paged.capture(&call, None), 8192);

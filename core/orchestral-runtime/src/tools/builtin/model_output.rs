@@ -10,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 22,
+        "exec" => 23,
         "text-search" => 10,
         "file-read" => 6,
         "file-search" | "mutation" | "patch-with-parents" => 2,
@@ -593,14 +593,42 @@ fn empty_suite_suffix(stdout: &str) -> Option<(&str, Vec<u32>)> {
     Some((visible, counts))
 }
 
-pub(super) fn exec(output: &Value) -> Value {
-    exec_for_command(output, None)
+#[cfg(test)]
+fn exec(output: &Value) -> Value {
+    exec_for_command(output, None, None)
 }
 
-pub(super) fn exec_for_command(output: &Value, command: Option<&str>) -> Value {
+pub(super) fn exec_for_command(
+    output: &Value,
+    command: Option<&str>,
+    preview_limit: Option<usize>,
+) -> Value {
     if !valid_exec(output) {
         return output.clone();
     }
+    let mut view = exec_view(output, command);
+    // Diagnostics use the captured report. Limit only the text shown to the model,
+    // including failed launches and live polls, without changing verification evidence.
+    if let Some(limit) = preview_limit {
+        let stdout = output["stdout"].as_str().unwrap();
+        let stderr = output["stderr"].as_str().unwrap();
+        if stdout.len().saturating_add(stderr.len()) > limit {
+            let (stdout, stderr, omitted) =
+                super::guarded_exec::bounded_streams(stdout, stderr, limit);
+            view.as_object_mut().unwrap().remove("stdout_suffix");
+            view["stdout"] = json!(stdout);
+            view["stderr"] = json!(stderr);
+            view["truncated"] = json!(true);
+            view["dropped_bytes"] = json!(output["dropped_bytes"]
+                .as_u64()
+                .unwrap()
+                .saturating_add(omitted));
+        }
+    }
+    view
+}
+
+fn exec_view(output: &Value, command: Option<&str>) -> Value {
     if output.get("exit_code").is_some_and(|code| code != 0) {
         let mut view = output.clone();
         if let Some(notice) = temp_notice(output) {

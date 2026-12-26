@@ -605,3 +605,78 @@ fn verification_uses_only_the_latest_test_run_in_either_order() {
         }
     }
 }
+
+#[test]
+fn tiny_model_previews_do_not_hide_empty_verification_reports() {
+    let _guard = local_e2e_guard();
+    for (executed, report) in [
+        (false, "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s\n"),
+        (true, "running 1 test\ntest selected ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n"),
+    ] {
+        let ws = TestWorkspace::new("tiny-verify");
+        fs::write(ws.path("report"), report).unwrap();
+        let result = verify_and_inspect(
+            &ws,
+            "cat report",
+            vec![tool(
+                "check",
+                "exec_command",
+                json!({"cmd":"cat report","max_output_tokens":1}),
+            )],
+            |request| {
+                let outputs = model_tool_result_envelopes(request);
+                let result = &outputs[0]["result"];
+                assert_eq!(result["exit_code"], 0);
+                assert_eq!(result["truncated"], true);
+                assert!(result["dropped_bytes"].as_u64().unwrap() >= report.len() as u64 - 4);
+                assert!(!request.to_string().contains("filtered out"));
+            },
+        );
+        if executed {
+            assert!(result.status.success(), "{}", result.stderr_text());
+        } else {
+            assert_incomplete(&result, "verification_empty");
+        }
+    }
+}
+
+#[test]
+fn tiny_poll_preview_preserves_the_test_report_for_verification() {
+    let _guard = local_e2e_guard();
+    let ws = TestWorkspace::new("tiny-verify-poll");
+    fs::write(ws.path("report"), "\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s\n").unwrap();
+    let release = ws.path("release");
+    let check = "echo 'running 0 tests'; while [ ! -f release ]; do sleep 0.05; done; cat report";
+    let output = verify_and_inspect(
+        &ws,
+        check,
+        vec![
+            tool(
+                "check",
+                "exec_command",
+                json!({"cmd":check,"wait_mode":"output","yield_time_ms":5000,"max_output_tokens":1}),
+            ),
+            Box::new(move |request| {
+                fs::write(&release, "").unwrap();
+                let results = model_tool_result_envelopes(&request.body);
+                let result = &results[0]["result"];
+                assert_eq!(result["alive"], true);
+                assert_eq!(result["truncated"], true);
+                let session = result["session_id"].as_u64().unwrap();
+                openai_tool_response(
+                    "poll",
+                    "write_stdin",
+                    json!({"session_id":session,"yield_time_ms":3000,"max_output_tokens":1}),
+                )
+            }),
+        ],
+        |request| {
+            let results = model_tool_result_envelopes(request);
+            let last = &results.last().unwrap()["result"];
+            assert_eq!(last["exit_code"], 0);
+            assert_eq!(last["truncated"], true);
+            assert!(!request.to_string().contains("filtered out"));
+        },
+    );
+    assert_incomplete(&output, "verification_empty");
+}
