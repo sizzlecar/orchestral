@@ -194,7 +194,7 @@ fn builtin_versions_read_exec_and_search_projections() {
     );
     assert_eq!(
         contract("exec")["contract"],
-        "orchestral.builtin-exec-model-output/v21"
+        "orchestral.builtin-exec-model-output/v22"
     );
     assert_eq!(
         contract("text-search")["contract"],
@@ -1363,4 +1363,63 @@ fn pytest_warning_requires_one_complete_successful_command() {
         partial[key] = value;
         assert!(exec(&partial).get("test_notice").is_none());
     }
+}
+
+#[test]
+fn sandbox_temp_notice_preserves_the_failure_in_both_model_views() {
+    for (syscall, example) in [
+        ("mkdtemp", r#"mktemp -d "$TMPDIR/XXXXXX""#),
+        ("mkstemp", r#"mktemp "$TMPDIR/XXXXXX""#),
+    ] {
+        let mut output = completed_command("earlier work");
+        output["sandbox_backend"] = json!("macos_seatbelt");
+        output["exit_code"] = json!(1);
+        output["stderr"] = json!(format!(
+            "warning\nmktemp: {syscall} failed on /var/folders/a/tmp.XYz: Operation not permitted\n"
+        ));
+        let mut view = exec(&output);
+        let notice = view.as_object_mut().unwrap().remove("temp_notice").unwrap();
+        let notice = notice.as_str().unwrap();
+        assert!(notice.contains(example));
+        assert!(!notice.contains("/var/"));
+        assert_eq!(view, output);
+        let summary = exec_summary(&output, 512).unwrap();
+        assert!(summary.contains(notice) && summary.contains("exit_code=1"));
+        assert!(summary.contains("Operation not permitted"));
+        assert!(!exec_summary(&output, 90).unwrap().contains("TMPDIR"));
+    }
+}
+
+#[test]
+fn sandbox_temp_notice_requires_an_unambiguous_failure() {
+    let mut output = completed_command("");
+    output["sandbox_backend"] = json!("macos_seatbelt");
+    output["exit_code"] = json!(1);
+    output["stderr"] = json!("mktemp: mkdtemp failed on /tmp/test: Permission denied\n");
+    assert!(exec(&output)["temp_notice"].is_string());
+    for replacement in [
+        json!({"exit_code":0}),
+        json!({"truncated":true,"dropped_bytes":1}),
+        json!({"stderr_continued":true}),
+        json!({"sandbox_backend":"host-approved"}),
+        json!({"sandbox_backend":"existing_session"}),
+        json!({"sandbox_backend":"linux_bwrap"}),
+        json!({"stderr":"mkdir: /tmp/example: Operation not permitted"}),
+        json!({"stderr":"mktemp: mkdtemp failed on /tmp/x: No space left on device"}),
+        json!({"stderr":"mktemp: mkdtemp failed on /tmp/x\nother: Permission denied"}),
+        json!({"stderr":"xcrun: error: couldn't create cache file: Operation not permitted"}),
+        json!({"future_field":true}),
+    ] {
+        let mut changed = output.clone();
+        changed
+            .as_object_mut()
+            .unwrap()
+            .extend(replacement.as_object().unwrap().clone());
+        assert!(exec(&changed).get("temp_notice").is_none());
+        assert!(exec_summary(&changed, 512).is_none_or(|s| !s.contains("TMPDIR")));
+    }
+    output.as_object_mut().unwrap().remove("exit_code");
+    output["alive"] = json!(true);
+    output["session_id"] = json!(42);
+    assert!(exec(&output).get("temp_notice").is_none());
 }

@@ -10,7 +10,7 @@ type Field = (&'static str, fn(&Value) -> bool);
 
 pub(super) fn contract(kind: &str) -> Value {
     let version = match kind {
-        "exec" => 21,
+        "exec" => 22,
         "text-search" => 10,
         "file-read" => 6,
         "file-search" | "mutation" | "patch-with-parents" => 2,
@@ -411,6 +411,31 @@ fn earlier_suite(text: &str, start: usize, budget: usize) -> Option<(String, usi
     (quote.len() + tail.escape_debug().count() <= budget).then_some((quote, next))
 }
 
+// macOS mktemp may choose the system's per-user directory before TMPDIR.
+// Never copy a path from stderr into advice or replay a possibly partial script.
+fn temp_notice(output: &Value) -> Option<&'static str> {
+    if output["sandbox_backend"] != "macos_seatbelt"
+        || output["exit_code"] != 1
+        || output["truncated"] != false
+        || output["stderr_continued"] == true
+    {
+        return None;
+    }
+    output["stderr"].as_str()?.lines().find_map(|line| {
+        let (operation, reason) = line.rsplit_once(": ")?;
+        if !matches!(reason, "Operation not permitted" | "Permission denied") {
+            return None;
+        }
+        if operation.starts_with("mktemp: mkdtemp failed on /") {
+            Some(r#"For scratch space use mktemp -d "$TMPDIR/XXXXXX". The Host handles cleanup. Check prior effects before retrying."#)
+        } else if operation.starts_with("mktemp: mkstemp failed on /") {
+            Some(r#"For a temporary file use mktemp "$TMPDIR/XXXXXX". The Host handles cleanup. Check prior effects before retrying."#)
+        } else {
+            None
+        }
+    })
+}
+
 /// Put process metadata first so even a short preview can distinguish a live
 /// session from a finished command. The stored bytes remain the original JSON.
 pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
@@ -468,7 +493,10 @@ pub(super) fn exec_summary(output: &Value, max_chars: usize) -> Option<String> {
     if failed {
         // Reserve at least two thirds for status and both tails. The complete
         // artifact remains addressable by its original digest.
-        if let Some(line) = repeated_line(&streams, max_chars / 3) {
+        if let Some(notice) = temp_notice(output).filter(|s| s.len() < max_chars / 3) {
+            summary.push(' ');
+            summary.push_str(notice);
+        } else if let Some(line) = repeated_line(&streams, max_chars / 3) {
             summary.push_str(&line);
         }
     }
@@ -570,8 +598,15 @@ pub(super) fn exec(output: &Value) -> Value {
 }
 
 pub(super) fn exec_for_command(output: &Value, command: Option<&str>) -> Value {
-    if !valid_exec(output) || output.get("exit_code").is_some_and(|code| code != 0) {
+    if !valid_exec(output) {
         return output.clone();
+    }
+    if output.get("exit_code").is_some_and(|code| code != 0) {
+        let mut view = output.clone();
+        if let Some(notice) = temp_notice(output) {
+            view["temp_notice"] = json!(notice);
+        }
+        return view;
     }
     let alive = output["alive"] == true;
     let mut view = select(
