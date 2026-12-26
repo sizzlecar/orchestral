@@ -2,7 +2,26 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+**[0.6.0 集成试用版 1129f67](https://github.com/sizzlecar/orchestral/commit/1129f67572e9b2f23edbc48cc3fd72f31551a6a7)** 已用独立源码归档构建 Apple Silicon 程序，保留原候选包。[远端 CI](https://github.com/sizzlecar/orchestral/actions/runs/51887201621) 单独核对。默认 Python 混合子测试仍有一次误拦，未替换候选版，未合并主分支、发布标签或重启服务。
+
 **[0.6.0 候选版 6712fd3](https://github.com/sizzlecar/orchestral/commit/6712fd31db6dc98c8e0c47ecf0d8acc65b290002) 已推送并在 Apple Silicon 上打包。** 交付目录 24 个文件通过校验。[本次 CI](https://github.com/sizzlecar/orchestral/actions/runs/51868654532) 6/6 通过。[按测试名称复核](../../testing/orchestral-coding-eval/reports/2026-12-26-ignored-ci.json)，Linux、macOS 和 Windows 均通过 7 项回归。未合并主分支、发布标签、替换安装或重启服务。
+
+## 12 月 26 日 · 集成程序如何选择是否追加验证
+
+[原生请求、动作和答复](../../testing/orchestral-coding-eval/reports/2026-12-26-check-selection.json)使用解包后的新旧程序、Pi 1.11.0、OpenCode 1.19.6，同一 GPT-6 Luna medium。两道开发题使用同一句指令。首次检查中没有测试通过才允许再跑一次备用命令。逐组核对了实际顺序、完整输出、退出码、工作区和最终答复。两次固定输入分别为 Python 初始化跳过和 Python 成功后真实 Rust 测试程序筛选到零项。
+
+| 任务 | Orch 1129f67 秒 / 请求 | Orch 6712fd3 秒 / 请求 | Pi 秒 / 请求 | OpenCode 秒 / 请求 |
+|---|---:|---:|---:|---:|
+| 全部跳过，需要追加 | 5.312 / 3 | 7.503 / 3 | 5.062 / 3 | 7.356 / 3 |
+| 已有通过项，无需追加 | 4.932 / 2 | 6.832 / 2 | 4.896 / 2 | 7.157 / 2 |
+
+四组都按要求执行，均明确说明了零测试、跳过或过滤及通过情况，没有观察到工作区改动。第一题旧程序未提醒，集成程序提示未确认有通过项。第二题旧程序错误提示零测试，集成程序没有误报。旧程序在模型层也选对了，两题各一次不能证明正确率或效率提升。未涉及耗时 74 秒的额外目标构建。
+
+**预检和费用**　初始离线预检在 OpenCode 使用系统临时目录时被拒，未发起真实请求。统一在工作区创建和删除临时测试程序后重新登记 `d4075a72220cc33578ca4a819e84ca8f94c0811d80afe959f6a3871f1e33e8c4`。固定响应预检 8/8 后才启动实测。每组每题一次，单次 90 秒、12 笔请求、每笔输出 2,048 token。全组 900 秒、0.12 美元。共 20 笔，估算 0.003809885 美元。逐笔对账，无替换。
+
+**[同一解包程序的离线验证](../../testing/orchestral-coding-eval/reports/2026-12-26-integrated-package.json)**　20 项首次使用检查通过。核对压缩包、解包副本、7 个随附文件和 17 个嵌入资源。Cargo 未改源码时命中缓存，改动后重编，两次执行标记正确。新旧版各 15 项显式验收，旧版误放行 7 项、误拦 1 项，新版误放行 0 项、误拦 1 项。新版仍误拦 Python 3.9 混合子测试。可选脚本单独验证 27 项均符合预期，未算入默认成绩。恢复四组均只执行一次写操作，两组中断任务均需原二进制完成。按旧版成绩推算的完整 C 组通过率不适用于此包。Windows 打包脚本已同步，本机没有 PowerShell，未执行该打包流程。
+
+从评测分支 agents 目录运行 `python3 -B -m unittest test_check_selection test_cargo_handoff test_notice_probe`，11 项通过。保留登记目录下运行 `python3 -B "$agents/check_selection_receipts.py" checked.json` 可复核原始结果。经同一来源重新打包会改变归档时间及摘要。交付目录提供 `SHA256SUMS` 和 `verify_integration.py` 离线核对实际解包内容。
 
 ## 12 月 26 日 · 从终端接手 Rust 构建时重复编译
 
