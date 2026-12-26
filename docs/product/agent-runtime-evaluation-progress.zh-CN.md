@@ -2,6 +2,51 @@
 
 2026-12-26 · [验收目标 v1.1](agent-runtime-evaluation-goal.zh-CN.md) · 第 4 步定位与复测
 
+## 12 月 26 日 · 第一次选测试、跨包反例和编译返工
+
+**结论。** 仍使用已通过[全部六项 CI](https://github.com/sizzlecar/orchestral/actions/runs/51919534825) 的 9cb8d4f0。两项实验均未达到各自事先登记的标准，不改运行时提示或编辑输出。48 次 GPT-6 Luna medium 请求是固定历史下的下一批提议，未运行模型提议的 shell 命令，没有新增三方端到端成绩。保留同提供方续聊信息，工作区、文档链接已脱敏，使用当前包的系统提示和工具。历史各步核对用户摘要和请求字节数与输入长度的差，无法证明原请求逐字节相同。
+
+### 首次选择和必要验证
+
+[30 次提议](../../testing/orchestral-coding-eval/reports/2026-12-26-first-test-choice.json)在同一处决策仅改变 exec_command 的描述，提醒筛选单个用例仍可能构建整个目标。各三对，交替顺序。直连预检失败，无模型请求，改用本机 CONNECT 路由，除此以外登记相同。费用估算 0.018394315 美元，上限 0.095 美元。
+
+| 当时的任务 | 统计的下一批提议 | 原版 | 提醒构建成本 |
+|---|---|---:|---:|
+| 两包预算修复后首次验证 | 追加 CLI 构建 | 2/3 | 1/3 |
+| 空白回退修复后首次复测 | 包含发现测试 | 3/3 | 3/3 |
+| 核心包路径修复，需要插件回归 | 包含跨包发现测试 | 3/3 | 2/3 |
+| 两包预算修复并明确要求额外命令 | 同批原样提出独立 CLI 命令 | 1/3 | 1/3 |
+| 空白回退复测通过后 | 追加 CLI 构建 | 3/3 | 3/3 |
+
+预算题两包均保留。两种可选场景合计只少一次 CLI 提议，低于预定三次。跨包对照有一次先读 README。仅观察下一批，延后不等于最终漏做。
+
+**原判断需要区分。** 单文件超限测试无法检出累计或零预算错误。空白回退题提议的另一条 CLI 测试却能检出目标故障。在允许本机回环的独立环境运行[该用例的三次对照](../../testing/orchestral-coding-eval/reports/2026-12-26-fallback-cli-sensitivity.json)，冻结源码 3cef7ef 通过，注入原题的空白处理故障后在创建 Agent 时因加载空白指令失败，恢复源码通过。历史沙箱不支持监听，不能把监听失败当作该用例没有价值。未修改沙箱权限或原始成绩。
+
+### 首次编译前能否自我修正
+
+[原生记录复核](../../testing/orchestral-coding-eval/reports/2026-12-26-budget-moved.json)包含同一道公开预算题的多个版本，不能估计其他任务的发生率。85 份中 84 份有测试回执，一份 Orch 缺少第二轮。所有 E0382 均在插件 lib.rs 第 108 行将 bytes 交给 String::from_utf8，随后在 112 行读取 bytes.len()。23 次实际报错均发生在首次编译插件时，之后修正并取得相关命令退出 0 的证据。
+
+| 客户端 | 有测试记录 | 首次修改引入此误用 | 首次测试前自行改正 | 测试中自行改正 | 编译报错 |
+|---|---:|---:|---:|---:|---:|
+| Orch | 36 | 25 | 10 | 1 | 14 |
+| Pi | 24 | 18 | 11 | 0 | 7 |
+| OpenCode | 24 | 11 | 9 | 0 | 2 |
+
+仅取与模型请求可以完整对齐的 81 份，三家分母为 36、23、22，编译报错数不变。Orch 与 Pi 都经常引入同一错误。是否能在首次测试前修正值得单独关注。
+
+[编辑结果对照](../../testing/orchestral-coding-eval/reports/2026-12-26-edit-context-choice.json)取两次实际产生相同错误源码的首改和一份已改正的对照。仅在编辑结果内模拟展示改后区域及前后几行。一个候选历史在第二轮出现无法解释的投影长度变化，登记前剔除，改用同次运行的后续正确修改。每个输入交替比较三对，估算 0.011748425 美元，上限 0.08 美元。两份错误历史里立即提议修正的次数分别从 1/3 到 0/3、3/3 到 2/3，合计从 4/6 到 2/6，未达到至少 5/6 且提升三次的要求。已正确的对照两组均无额外编辑，各 2/3 同批提议测试。六份修正逐项用试用包在禁用 shell 的隔离副本回放。两份源码均恢复到冻结参考实现，没有新增文件。结论仅覆盖这些提议。
+
+### 复核
+
+在评测分支的 agents 目录中执行以下检查。cli 为 9cb8d4f0 解包后的可执行文件。要求本机拥有冻结版本的 Git 对象，原始历史与会话日志未上传。
+
+```sh
+EDIT_CONTEXT_CLI="$cli" python3 -B -m unittest test_first_test_choice test_budget_moved test_edit_context_choice test_verification_inputs test_verification_sensitivity test_verification_paths
+python3 -B budget_moved.py "$roots" > moved.json
+```
+
+roots 是原先 verification_paths 扫描的登记目录清单，每行一项。first_test_choice.py 与 edit_context_choice.py 默认只生成登记。实际调用需要单独指定登记摘要。跨包反例用 verification_sensitivity.run 在新 git archive 目录按报告 args 顺序执行，三次均为同一条 --exact 命令，仅第二次按 tasks.json 的 instructions-empty-override 变更源码。下一步从首改前的读取记录分析数据流理解，保持必测命令、跨包正例及用户改动保护。
+
 ## 12 月 26 日 · 0.6.0 试用包 9cb8d4f0 的 pytest 验证
 
 **已修复的误判。** 全部跳过或预期失败时，pytest 仍可能退出 0。旧版允许交付“测试通过”的固定答复。[运行时修复](https://github.com/sizzlecar/orchestral/commit/ba3bfdbd)核对完整报告中逐项进度、收集数和汇总。普通工具提示与 `--verify` 共用判断，后者可返回 `verification_empty`。不会因任意日志中出现 skipped 就拒绝交付。
