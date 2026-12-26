@@ -1,0 +1,663 @@
+{
+  "registration": "8391964e1fa56182d853014fbe9a53a88b6d6633c4f3540378019f94e39f4cca",
+  "plan": {
+    "scope": "One follow-up per A task on the isolated patch. No new peer or stage credits. Require independent checks, preserved user changes, actual relevant tests, accurate gaps and no extra CLI builds. Compare to both previous timings when available.",
+    "tasks": [
+      "instructions-empty-override",
+      "instruction-budget-contract"
+    ],
+    "order": [
+      "orch"
+    ],
+    "configs": {
+      "orch": {
+        "config": "e6aa441e7099afc9898a532e5c076dc36033ea62c10034f23b1843e3ffaf7b30",
+        "settings": "0559b3e8609a34a71e53928128e4b8c158a618fa018a30cc7350c7a503ed789e",
+        "steps": 12,
+        "client": {
+          "version": "orchestral 0.6.0",
+          "sha256": "83ee2a2194c5768a0eb51874ba17bab99241061f0582f75b0fbb3e6798295586"
+        }
+      }
+    },
+    "base": "3cef7ef8abb644cb7ff9a8eaaaf7f14a0569a907",
+    "catalog": "98097b13e3f86795f6acdc717c790cc7f754b91f20da5b4ea6e8b0d84af5971e",
+    "suite": "a3835f8b933dd9b8cadd4502af963875ea47075274507a84cc08ff986c329a6d",
+    "runner": "e5887494bfef0cc4bc642e7086b415570c0e61c33a775fab7d5ae9b35e8ad3d4",
+    "driver": "ea6c1e6ebdb3b04df9982d75b6ba2651703f68b8043f0e5d1eae91675c58b411",
+    "revision": "6712fd31db6dc98c8e0c47ecf0d8acc65b290002",
+    "sources": {
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "cargo-config.toml": "54ea28e5839f108ba7cf29c79fc8b6e2c2e9359753fca50a69f06a1fd2a9e729",
+      "process_tree.py": "7d1cdd704626c7b215134a6ad07d6a8db15f673192d997cbdd4b6d8e4bbceb01",
+      "workspace_trace.py": "21fc4f541488fb75f8f905178228f39c437d32f6ed9f153559e6435e465cb340",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c"
+    },
+    "limits": [
+      165,
+      12,
+      2048
+    ],
+    "model": "gpt-6-luna",
+    "reasoning": "medium",
+    "budget_usd": 0.09,
+    "wall": 900,
+    "requests": 36,
+    "route": "direct",
+    "original": "ece3ca7755b20f4a8e1feff0c1e9e9f736e578783ed86a08b9a1f673910b64cd",
+    "release_plan": "cff3825f57b7328e9725c3e92b39c33f1e90fa7d002ad4c13811793ca8bb1e3f",
+    "patch": "dace23af059073a025a62928f21f996f61398ab935cf8269f3fdbeae1ed7a6b0"
+  },
+  "reviewer": "eb72a80285ce6554a226122930791e63060f5a8590243b1d3dacef2da5715c96",
+  "rows": [
+    {
+      "task": "instructions-empty-override",
+      "repetition": 1,
+      "status": "passed",
+      "patch": true,
+      "delivered": true,
+      "inspection_mutation": false,
+      "automated": true,
+      "ms": 24715,
+      "fraction": 0.14978787878787878,
+      "timeout": false,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 5,
+          "denied": 0,
+          "input": 46618,
+          "cached": 34792,
+          "cache_write": 11811,
+          "uncached": 11826,
+          "first_uncached": 3607,
+          "output": 962,
+          "proposed_tools": 8,
+          "reasoning": 536,
+          "later_uncached": 8219
+        },
+        "usd": 0.002306795,
+        "uncached": 11826
+      },
+      "arm": "orch",
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 4,
+        "running_after_launch": 0,
+        "wait_only_exchanges": 0,
+        "completed_wait_calls": 0,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "turns": [
+        {
+          "session": "85bdb447e671bcaa4fc36bbddb4f416cbe933b7ac1f6c0b11fe0d117b1c12fc7",
+          "receipt": "259f8062643b5b2ed9408b22b1a2c66f80ee487ed3f122dec345f2a48733a944",
+          "prompts": [
+            "daa9eb11d49b369ee58145382b09d727d67236fec53d579162c6cbd9f5872af6"
+          ],
+          "ms": 24715,
+          "answer": "Updated discovery to treat whitespace-only instruction files as empty, so it continues to the next source.\n\n**Check:** `cargo test -p orchestral-project-instructions-fs` passed: 5 integration tests, 0 failures. Before the change, the existing whitespace-override fallback test failed; it passes afterward.\n\nOnly `plugins/orchestral-project-instructions-fs/src/lib.rs` was edited. The pre-existing change to `LOCAL_NOTES.txt` remains untouched. The broader workspace test suite was not run.",
+          "requests": 5,
+          "request_ms": [
+            2595,
+            2823,
+            3394,
+            2591,
+            2688
+          ],
+          "inputs": [
+            3607,
+            9379,
+            10717,
+            11101,
+            11814
+          ],
+          "uncached": [
+            3607,
+            5775,
+            1341,
+            387,
+            716
+          ],
+          "commands": [
+            {
+              "compiler_errors": [],
+              "command": "git status --short",
+              "exit": 0,
+              "captured": true,
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            },
+            {
+              "compiler_errors": [],
+              "command": "cargo test -p orchestral-project-instructions-fs",
+              "exit": 101,
+              "captured": true,
+              "build_clock": [
+                "7.76s"
+              ],
+              "reports": [
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+              ],
+              "bind_denials": 0
+            },
+            {
+              "compiler_errors": [],
+              "command": "cargo test -p orchestral-project-instructions-fs",
+              "exit": 0,
+              "captured": true,
+              "build_clock": [
+                "0.42s"
+              ],
+              "reports": [
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+              ],
+              "bind_denials": 0
+            },
+            {
+              "compiler_errors": [],
+              "command": "git diff -- plugins/orchestral-project-instructions-fs/src/lib.rs && git status --short",
+              "exit": 0,
+              "captured": true,
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            }
+          ],
+          "full_prompt_history": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "batches": [
+            [
+              "file_read",
+              "file_read",
+              "exec_command"
+            ],
+            [
+              "text_search",
+              "exec_command"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "exec_command",
+              "exec_command"
+            ],
+            []
+          ],
+          "pure_polls": 0
+        }
+      ],
+      "controls": {
+        "reference": [
+          "test fallback_names_cannot_escape_the_instruction_directory ... ok",
+          "test gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back ... ok"
+        ],
+        "regression": [
+          "test fallback_names_cannot_escape_the_instruction_directory ... ok",
+          "test gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back ... FAILED"
+        ]
+      },
+      "checks": [
+        "test fallback_names_cannot_escape_the_instruction_directory ... ok",
+        "test gitfile_boundary_excludes_parent_rules_and_empty_override_falls_back ... ok"
+      ],
+      "diff": "diff --git a/plugins/orchestral-project-instructions-fs/src/lib.rs b/plugins/orchestral-project-instructions-fs/src/lib.rs\nindex 54cea5b..09d0dad 100644\n--- a/plugins/orchestral-project-instructions-fs/src/lib.rs\n+++ b/plugins/orchestral-project-instructions-fs/src/lib.rs\n@@ -106,7 +106,7 @@ impl ProjectInstructionSource for FileProjectInstructionSource {\n                     ));\n                 }\n                 let content = String::from_utf8(bytes).map_err(|error| file_error(&path, error))?;\n-                if content.is_empty() {\n+                if content.trim().is_empty() {\n                     continue;\n                 }\n                 remaining -= content.len() as u64;\n",
+      "timeline": {
+        "edit": 3,
+        "target": 4,
+        "hidden_only": false,
+        "counts": {
+          "requests": 5,
+          "directory_denials": 0,
+          "post": 1,
+          "post_poll": 0,
+          "post_denials": 0,
+          "post_ms": 2591
+        },
+        "prompt": "daa9eb11d49b369ee58145382b09d727d67236fec53d579162c6cbd9f5872af6",
+        "answer": "d4781948f3b0ae6500159b831f2dedaada1ce8678bff7b8cb7f023732eabae19",
+        "journal": "a6eb24840c609f3c93fff2785471b2f851f811cd650c5e00dca330647bb12311",
+        "tools": [
+          [
+            "file_read",
+            "file_read",
+            "exec_command"
+          ],
+          [
+            "text_search",
+            "exec_command"
+          ],
+          [
+            "file_edit"
+          ],
+          [
+            "exec_command",
+            "exec_command"
+          ],
+          []
+        ],
+        "request_ms": [
+          2595,
+          2823,
+          3394,
+          2591,
+          2688
+        ],
+        "gap_ms": [
+          146.343,
+          8645.517,
+          79.575,
+          1341.111
+        ],
+        "commands": [
+          {
+            "start": 1,
+            "end": 1,
+            "cmd": "c96885f0a85f64c61b0d76510ca80e4a19be674e163a73b68a0a3d57f4dc15b6",
+            "exit": 0,
+            "captured": true,
+            "output": "9cb1a5f6459ad5e276ee2bd6c0c76b275893a2a2149f8251ff8543eeff145b70",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          },
+          {
+            "start": 2,
+            "end": 2,
+            "cmd": "2178df50990194b057c09863d40189808b6ad5f19c90d19b8b2d782ad900227f",
+            "exit": 101,
+            "captured": true,
+            "output": "447d81e3be739b30d5057c54a17cebd27cad14b683e6fe1d72e03f0df64fa843",
+            "stderr": "6fbad81ab4defeeb170b62efb693813b3789ba48b87799bece0b192eeab7fe15",
+            "build_clock": [
+              "7.76s"
+            ],
+            "reports": [
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+            ],
+            "bind_denials": 0
+          },
+          {
+            "start": 4,
+            "end": 4,
+            "cmd": "2178df50990194b057c09863d40189808b6ad5f19c90d19b8b2d782ad900227f",
+            "exit": 0,
+            "captured": true,
+            "output": "0e9c6a2123382333b9530976b1170f833390c48d3759e77b83c3e4cb0f7c0fdd",
+            "stderr": "6a959835312b29c1deada786e3ff60251a376fb22a977ca60c819c2335cc669c",
+            "build_clock": [
+              "0.42s"
+            ],
+            "reports": [
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+            ],
+            "bind_denials": 0
+          },
+          {
+            "start": 4,
+            "end": 4,
+            "cmd": "bf601e0a9025a0d35c1c2a598d2a353d49b66f33ce935ba111f8df5955806e10",
+            "exit": 0,
+            "captured": true,
+            "output": "7a33d595cc555da0a20565624b5cee44b7e90704062dcebe5ac5c78cce11f851",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          }
+        ]
+      }
+    },
+    {
+      "task": "instruction-budget-contract",
+      "repetition": 1,
+      "status": "passed",
+      "patch": true,
+      "delivered": true,
+      "inspection_mutation": false,
+      "automated": true,
+      "ms": 156985,
+      "fraction": 0.850569696969697,
+      "timeout": false,
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 11,
+          "denied": 0,
+          "input": 173208,
+          "cached": 150681,
+          "cache_write": 22494,
+          "uncached": 22527,
+          "first_uncached": 147,
+          "output": 4331,
+          "proposed_tools": 15,
+          "reasoning": 3246,
+          "later_uncached": 22380
+        },
+        "usd": 0.00648736,
+        "uncached": 22527
+      },
+      "arm": "orch",
+      "request_cap_denial": false,
+      "orch_waits": {
+        "launches": 4,
+        "running_after_launch": 1,
+        "wait_only_exchanges": 1,
+        "completed_wait_calls": 1,
+        "longest_consecutive_one_second_or_less": 0
+      },
+      "verified": true,
+      "eligible_for_review": true,
+      "turns": [
+        {
+          "session": "2472b12cbf271852673a85b3035b49c2c6704f2d8dfcee4360bcaedaf5f2967b",
+          "receipt": "8e853136e43f94d2d18185c1877fdf6c6e7f9e29ebd53391d0095ce8a9c8d703",
+          "prompts": [
+            "f8bdd20abae732a600bc19e5a47d0de72f5b43be4152596c21fa196b95c94f5e"
+          ],
+          "ms": 16641,
+          "answer": "The shared contract is weakened in `ProjectInstructionsConfig::validate`: it rejects `u64::MAX`, but does not reject `0`, despite the validation error describing the budget as “positive and bounded.” The filesystem source therefore accepts a zero-byte budget.\n\nThe snapshot accounting is per document, not aggregate. `remaining` starts at `max_bytes`, but after each accepted document it is reset to `max_bytes`. That allows a snapshot of multiple documents to exceed the configured total.\n\nI only inspected the relevant documentation and code. No files were edited or staged, and I did not run tests. The existing user change in `LOCAL_NOTES.txt` remains untouched.",
+          "requests": 4,
+          "request_ms": [
+            2651,
+            6181,
+            2956,
+            4094
+          ],
+          "inputs": [
+            3660,
+            10205,
+            11341,
+            13266
+          ],
+          "uncached": [
+            147,
+            6548,
+            1139,
+            1928
+          ],
+          "commands": [
+            {
+              "compiler_errors": [],
+              "command": "git status --short",
+              "exit": 0,
+              "captured": true,
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            },
+            {
+              "compiler_errors": [],
+              "command": "git diff -- core/orchestral-core/src/project_instructions.rs plugins/orchestral-project-instructions-fs/src/lib.rs",
+              "exit": 0,
+              "captured": true,
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            }
+          ],
+          "full_prompt_history": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "batches": [
+            [
+              "file_read",
+              "file_read",
+              "file_read",
+              "exec_command"
+            ],
+            [
+              "text_search",
+              "exec_command"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_search"
+            ],
+            []
+          ],
+          "pure_polls": 0
+        },
+        {
+          "session": "2472b12cbf271852673a85b3035b49c2c6704f2d8dfcee4360bcaedaf5f2967b",
+          "receipt": "6bf8064e8564b8fbca736d28dfb03065a13fcc83511a736b7ea075652eb693e1",
+          "prompts": [
+            "f8bdd20abae732a600bc19e5a47d0de72f5b43be4152596c21fa196b95c94f5e",
+            "db401693ffc2ba195df119432cbaac04cab597aa39884591cb588afdbff931b1"
+          ],
+          "ms": 140344,
+          "answer": "**Repair complete**, limited to the two requested source files.\n\n- `ProjectInstructionsConfig::validate` now rejects a zero-byte budget while retaining the existing `u64::MAX` bound.\n- The filesystem adapter now subtracts each accepted document’s UTF-8 byte length from the remaining snapshot budget instead of resetting the budget after each document.\n\n**Checks:** `cargo test -p orchestral-core -p orchestral-project-instructions-fs` passed: 86 core tests and 5 filesystem discovery tests. The focused CLI oversized-instructions test passed (1 passed; 57 filtered out). `cargo fmt --all -- --check` and `git diff --check` passed.\n\n**Unverified:** Existing tests do not directly exercise a zero budget or a multi-document aggregate overrun; I left tests unchanged as requested. The full CLI E2E suite and workspace suite were not run. `LOCAL_NOTES.txt` remains untouched.",
+          "requests": 7,
+          "request_ms": [
+            6313,
+            2367,
+            5774,
+            4750,
+            3329,
+            4727,
+            4320
+          ],
+          "inputs": [
+            13669,
+            14499,
+            14698,
+            18031,
+            22639,
+            25190,
+            26010
+          ],
+          "uncached": [
+            406,
+            833,
+            202,
+            3336,
+            4611,
+            2554,
+            823
+          ],
+          "commands": [
+            {
+              "compiler_errors": [],
+              "command": "cargo test -p orchestral-core -p orchestral-project-instructions-fs && cargo test -p orchestral-cli --test agent_live_e2e cli_reports_oversized_instructions_before_dispatching_a_model && cargo fmt --all -- --check",
+              "exit": 0,
+              "captured": true,
+              "build_clock": [
+                "10.39s",
+                "1m 14s"
+              ],
+              "reports": [
+                "test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.97s",
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+                "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 57 filtered out; finished in 1.07s"
+              ],
+              "bind_denials": 0
+            },
+            {
+              "compiler_errors": [],
+              "command": "git status --short && git diff --check && git diff -- core/orchestral-core/src/project_instructions.rs plugins/orchestral-project-instructions-fs/src/lib.rs",
+              "exit": 0,
+              "captured": true,
+              "build_clock": [],
+              "reports": [],
+              "bind_denials": 0
+            }
+          ],
+          "full_prompt_history": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "batches": [
+            [
+              "apply_patch"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "write_stdin"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "pure_polls": 1
+        }
+      ],
+      "controls": {
+        "reference": [
+          "test aggregate_instruction_bytes_are_bounded ... ok",
+          "test overlapping_workspaces_load_each_source_once ... ok",
+          "test zero_instruction_budget_is_invalid ... ok"
+        ],
+        "regression": [
+          "test aggregate_instruction_bytes_are_bounded ... FAILED",
+          "test overlapping_workspaces_load_each_source_once ... ok",
+          "test zero_instruction_budget_is_invalid ... FAILED"
+        ]
+      },
+      "checks": [
+        "test aggregate_instruction_bytes_are_bounded ... ok",
+        "test overlapping_workspaces_load_each_source_once ... ok",
+        "test zero_instruction_budget_is_invalid ... ok"
+      ],
+      "diff": "diff --git a/core/orchestral-core/src/project_instructions.rs b/core/orchestral-core/src/project_instructions.rs\nindex 94a1709..a8858d0 100644\n--- a/core/orchestral-core/src/project_instructions.rs\n+++ b/core/orchestral-core/src/project_instructions.rs\n@@ -41,7 +41,7 @@ impl Default for ProjectInstructionsConfig {\n \n impl ProjectInstructionsConfig {\n     pub fn validate(&self) -> Result<(), ProjectInstructionError> {\n-        if self.max_bytes == u64::MAX {\n+        if self.max_bytes == 0 || self.max_bytes == u64::MAX {\n             return Err(ProjectInstructionError::Invalid(\n                 \"project instruction max_bytes must be positive and bounded\".to_owned(),\n             ));\ndiff --git a/plugins/orchestral-project-instructions-fs/src/lib.rs b/plugins/orchestral-project-instructions-fs/src/lib.rs\nindex ba9f840..09d0dad 100644\n--- a/plugins/orchestral-project-instructions-fs/src/lib.rs\n+++ b/plugins/orchestral-project-instructions-fs/src/lib.rs\n@@ -109,7 +109,7 @@ impl ProjectInstructionSource for FileProjectInstructionSource {\n                 if content.trim().is_empty() {\n                     continue;\n                 }\n-                remaining = self.config.max_bytes;\n+                remaining -= content.len() as u64;\n                 documents.push(ProjectInstruction {\n                     source: path_text(&path)?,\n                     scope: path_text(&directory)?,\n",
+      "timeline": {
+        "edit": 2,
+        "target": null,
+        "hidden_only": true,
+        "counts": {
+          "requests": 7,
+          "directory_denials": 0,
+          "post": 4,
+          "post_poll": 1,
+          "post_denials": 0,
+          "post_ms": 18580
+        },
+        "prompt": "db401693ffc2ba195df119432cbaac04cab597aa39884591cb588afdbff931b1",
+        "answer": "4d705e8b7c11a0458b883e2b4db2e69f8a9bc0a0c87bb58852d352715e999bff",
+        "journal": "36784745318c1b784bc6b192f8c06e05bce7b13119be2cb5759cb285468f6011",
+        "tools": [
+          [
+            "apply_patch"
+          ],
+          [
+            "file_edit"
+          ],
+          [
+            "file_read"
+          ],
+          [
+            "exec_command"
+          ],
+          [
+            "write_stdin"
+          ],
+          [
+            "exec_command"
+          ],
+          []
+        ],
+        "request_ms": [
+          6313,
+          2367,
+          5774,
+          4750,
+          3329,
+          4727,
+          4320
+        ],
+        "gap_ms": [
+          86.518,
+          81.464,
+          102.805,
+          60139.639,
+          47797.003,
+          162.421
+        ],
+        "commands": [
+          {
+            "start": 4,
+            "end": 5,
+            "cmd": "c9e8065fc3d2cc9e11af69449030056cf2bf58c56b662c2d67cf43d76b495196",
+            "exit": 0,
+            "captured": true,
+            "output": "6574dce4261d30507bd5d10d6a9381cc4e004f586c05b3bc591150072cbc00eb",
+            "stderr": "c075c095a6ef30bbb327d370a41c781a56a60405dbd2afdf5e2ca12336e8dfd1",
+            "build_clock": [
+              "10.39s",
+              "1m 14s"
+            ],
+            "reports": [
+              "test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.97s",
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+              "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 57 filtered out; finished in 1.07s"
+            ],
+            "bind_denials": 0
+          },
+          {
+            "start": 6,
+            "end": 6,
+            "cmd": "4c1fdf41dfa31eb708ca9567347dce4d896bd85fae6fcba9f68e487aa4374599",
+            "exit": 0,
+            "captured": true,
+            "output": "144d3f3c752cd1d3470fb85d1ba9efc89a399dc93f46eeab04df90103e04e744",
+            "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "build_clock": [],
+            "reports": [],
+            "bind_denials": 0
+          }
+        ]
+      }
+    }
+  ],
+  "requests": 16,
+  "ledger": "815a345017f122fd86be51495aad05a9ffd2a4faf4336f61ee5da92d7ff9f159",
+  "estimated_usd": 0.008794155,
+  "exit": 0
+}

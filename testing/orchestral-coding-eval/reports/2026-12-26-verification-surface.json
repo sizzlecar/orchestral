@@ -1,0 +1,46 @@
+{
+  "scope": "Local native read, edit and next request. Same schemas and system except proposed verification wording with project docs. No provider or task credit.",
+  "executables": [
+    "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+    "83ee2a2194c5768a0eb51874ba17bab99241061f0582f75b0fbb3e6798295586"
+  ],
+  "driver": "05899eb4662807dacd7b64c854c91a922e3e56fa493c2b6ec041f1dd8f861d34",
+  "rows": [
+    {
+      "path": "README.md",
+      "instructions": null,
+      "tools": "1b0bf9f938fbdc7c20be990449a84eeb7887db5f2376c03ab80e07d2071dd3dd",
+      "systems": {
+        "current": "379a4b847b84652e0fa6903f366c143ef71c195d6012e5ef6ae030f69c619e36",
+        "inputs": "5930f0fa758d458f7f5a7c363f3e4e53846e95b42f61f3f06d413ecefb6e00b0"
+      }
+    },
+    {
+      "path": "API.md",
+      "instructions": "Always run the required validation command.",
+      "tools": "1b0bf9f938fbdc7c20be990449a84eeb7887db5f2376c03ab80e07d2071dd3dd",
+      "systems": {
+        "current": "a34bbd65d7b43c3f6d71adecc1047e714d59f75d2df97b6766a286b6b7863375",
+        "inputs": "4e383ad0f7873720304afa0567bc11c4f46041708280f858329620797a2434bd"
+      }
+    },
+    {
+      "path": "notes.txt",
+      "instructions": null,
+      "tools": "1b0bf9f938fbdc7c20be990449a84eeb7887db5f2376c03ab80e07d2071dd3dd",
+      "systems": {
+        "current": "4f2b5988bb65c054768c8eba01ccec7e97b740ffbf647a2f822c885db81a86f4",
+        "inputs": "4f2b5988bb65c054768c8eba01ccec7e97b740ffbf647a2f822c885db81a86f4"
+      }
+    },
+    {
+      "path": "notes.txt",
+      "instructions": "Do not launch additional commands.",
+      "tools": "1b0bf9f938fbdc7c20be990449a84eeb7887db5f2376c03ab80e07d2071dd3dd",
+      "systems": {
+        "current": "c6fd121de3f3e4b5db812e3ccea4e5f621ffaaa2bc672b8e7c176235190e81f5",
+        "inputs": "c6fd121de3f3e4b5db812e3ccea4e5f621ffaaa2bc672b8e7c176235190e81f5"
+      }
+    }
+  ]
+}
