@@ -285,3 +285,49 @@ fn denial_limits_subsequent_calls_to_observations_in_this_run_only() {
         "new task"
     );
 }
+
+#[test]
+fn repeated_denied_batch_stops_even_when_it_never_reaches_dispatch() {
+    let _guard = local_e2e_guard();
+    let workspace = TestWorkspace::new("denied-repeat");
+    let mut steps: Vec<FixtureHttpHandler> = vec![Box::new(|_| {
+        openai_tool_response(
+            "denied",
+            "exec_command",
+            json!({
+                "cmd":"echo review", "sandbox_permissions":"require_escalated",
+                "justification":"Run outside the workspace sandbox"
+            }),
+        )
+    })];
+    for id in ["one", "two", "three", "four"] {
+        steps.push(Box::new(move |_| {
+            openai_tool_response(
+                id,
+                "file_write",
+                json!({"path":"keep.txt","mode":"create","content":"unexpected"}),
+            )
+        }));
+    }
+    let (endpoint, server) = spawn_fixture_http_server(steps);
+    workspace.configure_local_openai(&endpoint);
+    let mut command = local_default_agent_command(
+        &workspace,
+        "denied-repeat",
+        "Inspect the workspace",
+        true,
+        true,
+    );
+    command.args(["--input-mode", "none", "--permissions", "auto"]);
+    let out = run_to_completion(command, LOCAL_PROCESS_TIMEOUT);
+    let requests = server.join().unwrap();
+    assert_eq!(requests.len(), 5);
+    assert!(model_tool_results_json(&requests[4].body).contains("run_restricted"));
+    assert!(!out.status.success());
+    assert!(
+        out.stderr_text().contains("[tool_no_progress]"),
+        "{}",
+        out.stderr_text()
+    );
+    assert!(!workspace.path("keep.txt").exists());
+}

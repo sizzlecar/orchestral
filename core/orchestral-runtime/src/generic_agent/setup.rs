@@ -269,6 +269,7 @@ pub(super) fn generic_config_digest(
     let tool_contract = tools.map(|tools| {
         serde_json::json!({
             "runtime_contract_digest": &tools.runtime_contract_digest,
+            "repeat_guard": "authorized-read-recheck+undispatched-receipt/v1",
             "run_grant": &tools.run_grant,
             "model_definitions": &tools.model_definitions,
             "workflow": tools

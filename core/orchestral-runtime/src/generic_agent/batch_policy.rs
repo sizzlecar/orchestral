@@ -300,6 +300,61 @@ impl RepeatedErrors {
             && Self::calls(message).eq(self.calls.iter().map(|(name, args)| (name.as_str(), args)))
     }
 
+    // Only split a batch of Host-attested observations. A writer in either
+    // batch could itself change a later call's precondition. For those
+    // batches keep the original whole-batch stop, even for a changed read.
+    pub(super) async fn repeated_reads(
+        &self,
+        inner: &GenericInner,
+        run_id: &RunId,
+        calls: &[(PendingModelToolCall, serde_json::Value)],
+    ) -> Option<BTreeSet<ToolCallId>> {
+        let mut skipped = BTreeSet::new();
+        if self.count < 3 {
+            return None;
+        }
+        let tools = inner.tools.as_ref().filter(|tools| {
+            self.calls
+                .iter()
+                .all(|(name, _)| tools.runtime.observation_only(name))
+                && calls
+                    .iter()
+                    .all(|(call, _)| tools.runtime.observation_only(&call.name))
+        })?;
+
+        for (call, arguments) in calls {
+            let Some((_, error)) = self
+                .calls
+                .iter()
+                .zip(&self.errors)
+                .find(|((name, args), _)| name == &call.name && args == arguments)
+            else {
+                continue;
+            };
+            let call_id = ToolCallId::new(call.call_id.as_str());
+            if let (Ok(Some(tool_id)), Some(code)) = (
+                tools.runtime.resolve_tool_id(&call.name),
+                error["code"].as_str(),
+            ) {
+                let invocation = ToolInvocation {
+                    run_id: run_id.clone(),
+                    call_id: call_id.clone(),
+                    tool_id,
+                    arguments: arguments.clone(),
+                };
+                if tools
+                    .runtime
+                    .failed_read_changed(invocation, &tools.run_grant, code)
+                    .await
+                {
+                    continue;
+                }
+            }
+            skipped.insert(call_id);
+        }
+        Some(skipped)
+    }
+
     pub(super) fn observe(&mut self, message: &ModelMessage, results: &[ModelContent]) {
         let mut errors = Vec::new();
         for item in results {
