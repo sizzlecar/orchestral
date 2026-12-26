@@ -4,6 +4,12 @@
 
 ### Generic Agent
 
+- Preserve the latest summary from the preceding Run when recent tool
+  output competes for space on follow-up. The request, answer, history
+  count and token limits still take priority. The context projection
+  changed to v17. Finish interrupted Runs on the original version
+  before upgrading.
+
 - Wait for a recorded exit for every noninteractive command before delivering
   a default reply. A missing exit leaves the Run incomplete. Check existing
   effects before retrying.
