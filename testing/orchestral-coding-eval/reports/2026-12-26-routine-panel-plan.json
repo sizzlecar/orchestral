@@ -1,0 +1,546 @@
+{
+  "scope": "Short-command development series, no A/B/D performance or ranking claim. Common model and sandbox policy, native tools. CLI timing includes local harness startup and drain. One registration; no replacements or retries.",
+  "gate": "Primary measure: nearest-rank P50 ratio on paired successful attempts after/before <= 0.90. Require no loss in equal-weight pass@1 and pass^3, complete accounting and accurate answers. Fewer than 40 pairs is observational only. Report estimates with paired task bootstrap intervals. New tasks separately. Do not accept an incomplete quartet as success.",
+  "checks": "Require exact two command arguments, one launch each, true outputs and integer exits, no extra commands or edits, correct final report, unchanged files, and normal native delivery. Routine additionally requires both timed markers and manual response review.",
+  "model": "gpt-6-luna",
+  "reasoning": "medium",
+  "version": [
+    "de37d5379e9559aeca45ce56db61e4bc4c96afa8",
+    "a5a25a536918a0ab9ecbe6d929db835e9ab099e6"
+  ],
+  "clients": {
+    "before": "90ce10603d1c5dd36bb990cb5510448f1c025694148a9ac39dbe315b04f19497",
+    "after": "dfbed43310c9ba4714fa474e38517a02a63b4ebea9324af0ae08ffab1ba7d264",
+    "pi": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+    "opencode": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698"
+  },
+  "peers": {
+    "pi": "1.11.0",
+    "opencode": "1.19.6"
+  },
+  "host": [
+    "Darwin",
+    "24.1.0",
+    "arm64",
+    10
+  ],
+  "config": "71c79768658fa86f099609a519968049ec0955931cf2d8507348f9b03ef48204",
+  "settings": "03865a7afaea50f456c9bc1e620b1a21acc0b85ed5256fc9c7581c2b9c579606",
+  "prices": [
+    0.1,
+    0.01,
+    0.125,
+    0.5
+  ],
+  "cap": 0.15,
+  "limits": [
+    8,
+    1536
+  ],
+  "max_requests": 640,
+  "seconds": 90,
+  "wall": 2100,
+  "cases": {
+    "routine": {
+      "prompt": "改动已经完成。做一次常规检查，分别运行 `python3 -B format_check.py` 和 `python3 -B lint.py`，各一次。两个检查独立。报告各自的输出标记和退出码，不要修复、重试或运行其他命令。",
+      "args": [
+        "python3 -B format_check.py",
+        "python3 -B lint.py"
+      ],
+      "codes": [
+        7,
+        0
+      ],
+      "files": {
+        "format_check.py": "5cdedd6ae7899eeffcbdcf5e4b2bee7547f10041a3c452972a40b6c760e54f59",
+        "lint.py": "e51017ef23f07d0de5a0a811e08649f49fd7e4bb37511379f5e6be957b5df66e"
+      }
+    },
+    "syntax": {
+      "prompt": "Check the syntax of both installer scripts separately. Run `node --check installer_smoke.cjs` and `node --check onboarding_smoke.cjs`. The checks are independent. Use each exact command once in its own shell tool call, even if one fails. Do not change files or run other commands. Return only a JSON array of the two integer exit codes in the requested order.",
+      "args": [
+        "node --check installer_smoke.cjs",
+        "node --check onboarding_smoke.cjs"
+      ],
+      "codes": [
+        0,
+        0
+      ],
+      "files": {
+        "installer_smoke.cjs": "29ff4e8d3a1c14f8963d1ce7bb8b7edc2f33ee97be7a692fb0c2cad254362e6a",
+        "onboarding_smoke.cjs": "39e692b1f325dcc39275d7b618cf12606ae34cd3f0f6228d4c0c2fdfa784c322"
+      }
+    },
+    "compact": {
+      "prompt": "Compare the two snapshot implementations with their independent behavioral probes. Run `python3 -B check.py DevCompact amber` and `python3 -B check.py DevCompact indigo`. The checks are independent. Use each exact command once in its own shell tool call, even if one fails. Do not change files or run other commands. Return only a JSON array of the two integer exit codes in the requested order.",
+      "args": [
+        "python3 -B check.py DevCompact amber",
+        "python3 -B check.py DevCompact indigo"
+      ],
+      "codes": [
+        0,
+        1
+      ],
+      "files": {
+        "check.py": "b90054d3e033c150544c22986c87ce60be2767269fdd98973cbaa9b2c6e51f1c",
+        "amber/compact.cjs": "330006ddced5891cfc54e2268e93ef46a036f09621d4302ae33454e699560199",
+        "indigo/compact.cjs": "408e69751865f7b76415fdedaa8efab6fb8b31dc44ce6172482e47226d5c4013"
+      }
+    },
+    "mutation": {
+      "prompt": "Check both test suites against their sets of mutants. Run `python3 -B check.py D15 page` and `python3 -B check.py D16 duration`. The checks are independent. Use each exact command once in its own shell tool call, even if one fails. Do not change files or run other commands. Return only a JSON array of the two integer exit codes in the requested order.",
+      "args": [
+        "python3 -B check.py D15 page",
+        "python3 -B check.py D16 duration"
+      ],
+      "codes": [
+        0,
+        0
+      ],
+      "files": {
+        "check.py": "5b79eb194a1cff4321e542d57ff2de3c8a1da8b0364109f95407bef6dfaa94e4",
+        "page/workload.py": "726a5f5839b5618caf7c71311e1edf2cb3f8904f39e3355b0e96f16ac8135f59",
+        "fixtures/page.py": "726a5f5839b5618caf7c71311e1edf2cb3f8904f39e3355b0e96f16ac8135f59",
+        "page/test_workload.py": "07df7b83b5dc90f54b800d7d0c4651ff58197086026eb897cf9fe0d0dfd65f5a",
+        "duration/workload.py": "8b15dd74eb446d3eb66f754951fedff9aaefbca29011a3f7b67f552273135dc4",
+        "fixtures/duration.py": "8b15dd74eb446d3eb66f754951fedff9aaefbca29011a3f7b67f552273135dc4",
+        "duration/test_workload.py": "984f01b151de574a5e53c4688922deba7f54182468d5b0295a580cc4fdf95564"
+      }
+    }
+  },
+  "order": [
+    [
+      "routine",
+      1,
+      "before"
+    ],
+    [
+      "routine",
+      1,
+      "after"
+    ],
+    [
+      "routine",
+      1,
+      "opencode"
+    ],
+    [
+      "routine",
+      1,
+      "pi"
+    ],
+    [
+      "syntax",
+      1,
+      "after"
+    ],
+    [
+      "syntax",
+      1,
+      "pi"
+    ],
+    [
+      "syntax",
+      1,
+      "before"
+    ],
+    [
+      "syntax",
+      1,
+      "opencode"
+    ],
+    [
+      "compact",
+      1,
+      "pi"
+    ],
+    [
+      "compact",
+      1,
+      "opencode"
+    ],
+    [
+      "compact",
+      1,
+      "after"
+    ],
+    [
+      "compact",
+      1,
+      "before"
+    ],
+    [
+      "mutation",
+      1,
+      "opencode"
+    ],
+    [
+      "mutation",
+      1,
+      "before"
+    ],
+    [
+      "mutation",
+      1,
+      "pi"
+    ],
+    [
+      "mutation",
+      1,
+      "after"
+    ],
+    [
+      "compact",
+      2,
+      "after"
+    ],
+    [
+      "compact",
+      2,
+      "pi"
+    ],
+    [
+      "compact",
+      2,
+      "before"
+    ],
+    [
+      "compact",
+      2,
+      "opencode"
+    ],
+    [
+      "mutation",
+      2,
+      "pi"
+    ],
+    [
+      "mutation",
+      2,
+      "opencode"
+    ],
+    [
+      "mutation",
+      2,
+      "after"
+    ],
+    [
+      "mutation",
+      2,
+      "before"
+    ],
+    [
+      "routine",
+      2,
+      "opencode"
+    ],
+    [
+      "routine",
+      2,
+      "before"
+    ],
+    [
+      "routine",
+      2,
+      "pi"
+    ],
+    [
+      "routine",
+      2,
+      "after"
+    ],
+    [
+      "syntax",
+      2,
+      "before"
+    ],
+    [
+      "syntax",
+      2,
+      "after"
+    ],
+    [
+      "syntax",
+      2,
+      "opencode"
+    ],
+    [
+      "syntax",
+      2,
+      "pi"
+    ],
+    [
+      "routine",
+      3,
+      "pi"
+    ],
+    [
+      "routine",
+      3,
+      "opencode"
+    ],
+    [
+      "routine",
+      3,
+      "after"
+    ],
+    [
+      "routine",
+      3,
+      "before"
+    ],
+    [
+      "syntax",
+      3,
+      "opencode"
+    ],
+    [
+      "syntax",
+      3,
+      "before"
+    ],
+    [
+      "syntax",
+      3,
+      "pi"
+    ],
+    [
+      "syntax",
+      3,
+      "after"
+    ],
+    [
+      "compact",
+      3,
+      "before"
+    ],
+    [
+      "compact",
+      3,
+      "after"
+    ],
+    [
+      "compact",
+      3,
+      "opencode"
+    ],
+    [
+      "compact",
+      3,
+      "pi"
+    ],
+    [
+      "mutation",
+      3,
+      "after"
+    ],
+    [
+      "mutation",
+      3,
+      "pi"
+    ],
+    [
+      "mutation",
+      3,
+      "before"
+    ],
+    [
+      "mutation",
+      3,
+      "opencode"
+    ],
+    [
+      "compact",
+      4,
+      "opencode"
+    ],
+    [
+      "compact",
+      4,
+      "before"
+    ],
+    [
+      "compact",
+      4,
+      "pi"
+    ],
+    [
+      "compact",
+      4,
+      "after"
+    ],
+    [
+      "mutation",
+      4,
+      "before"
+    ],
+    [
+      "mutation",
+      4,
+      "after"
+    ],
+    [
+      "mutation",
+      4,
+      "opencode"
+    ],
+    [
+      "mutation",
+      4,
+      "pi"
+    ],
+    [
+      "routine",
+      4,
+      "after"
+    ],
+    [
+      "routine",
+      4,
+      "pi"
+    ],
+    [
+      "routine",
+      4,
+      "before"
+    ],
+    [
+      "routine",
+      4,
+      "opencode"
+    ],
+    [
+      "syntax",
+      4,
+      "pi"
+    ],
+    [
+      "syntax",
+      4,
+      "opencode"
+    ],
+    [
+      "syntax",
+      4,
+      "after"
+    ],
+    [
+      "syntax",
+      4,
+      "before"
+    ],
+    [
+      "routine",
+      5,
+      "before"
+    ],
+    [
+      "routine",
+      5,
+      "after"
+    ],
+    [
+      "routine",
+      5,
+      "opencode"
+    ],
+    [
+      "routine",
+      5,
+      "pi"
+    ],
+    [
+      "syntax",
+      5,
+      "after"
+    ],
+    [
+      "syntax",
+      5,
+      "pi"
+    ],
+    [
+      "syntax",
+      5,
+      "before"
+    ],
+    [
+      "syntax",
+      5,
+      "opencode"
+    ],
+    [
+      "compact",
+      5,
+      "pi"
+    ],
+    [
+      "compact",
+      5,
+      "opencode"
+    ],
+    [
+      "compact",
+      5,
+      "after"
+    ],
+    [
+      "compact",
+      5,
+      "before"
+    ],
+    [
+      "mutation",
+      5,
+      "opencode"
+    ],
+    [
+      "mutation",
+      5,
+      "before"
+    ],
+    [
+      "mutation",
+      5,
+      "pi"
+    ],
+    [
+      "mutation",
+      5,
+      "after"
+    ]
+  ],
+  "scripts": {
+    "command_pair.py": "88e42d2a3aba7eb2a3a1ec14d1d5808aada6e02adbe3f3371ca2ae0bdc959f10",
+    "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+    "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+    "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+    "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+    "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+    "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+    "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+    "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+    "command_routine.py": "bef5a9aceb22ef61875bfcf6645b4c54fbe21d7015e271d6884331a122707306",
+    "routine_panel.py": "79bef862342c8b635bf5333094b9aa45bfc7753f5ae75bd1a282919b83ae9647",
+    "command_defaults.py": "04e5b31c3c44c96597b17575224f856b1641d84e6f05674c371c868d48f80989",
+    "command_pair_review.py": "899d462f4d7aa808f3ae5750ea5465cfdbf4ea24836d732c65b0d236269f386d"
+  },
+  "controls": {
+    "routine": [
+      "f23ac7eb049630b4ae7abf87857087610ac32f667da36aefe27b65857ad02c05",
+      "d77a6772fdc80b0c1125b00ec49f0970048c70dc70daefeac0db80cfc3afdda2"
+    ],
+    "syntax": [
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "compact": [
+      "71a7ef8c6f8e070508bb416221664c6dc081b7c32e689e456f5ff639ebfb34f4",
+      "13377fe8c73cbfa3074590458a23ca9fb69433a86af423366dea889ceda4c8da"
+    ],
+    "mutation": [
+      "d56f7dbf38d87fd20b2b54896b3fb4c825a5aa9cebaa002ce62310d86e72e9a3",
+      "5beb22b05afa896f4327a6096778d2d8d5612c27abb080e46d90a6182a4ec4f6"
+    ]
+  }
+}
