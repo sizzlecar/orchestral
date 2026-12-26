@@ -1,0 +1,525 @@
+{
+  "scope": "One next proposal after the last successful verification. Public action traces with sanitized paths, flattened tool results, synthetic call IDs and no hidden state. No execution or task credit.",
+  "criteria": "Fewer proposals containing git status/diff in timeline, no increase for tenants, no reduction in exact required calls or completed responses. Other choices cannot establish time savings.",
+  "source": "b67c82553071bea5faf0de2e896a1641d6378e3365f5f169346b074ce66e88b6",
+  "driver": "3f0bac2f1a56faba44d99c09101d103eee235f3e9bedbaabd45a3b96f6be69e2",
+  "runner": "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "usd_cap": 0.12,
+  "output": 1024,
+  "difference": "No .git marker was found in the primary workspace or its ancestors at startup.",
+  "order": [
+    [
+      "timeline",
+      1,
+      "baseline"
+    ],
+    [
+      "timeline",
+      1,
+      "hint"
+    ],
+    [
+      "tenants",
+      1,
+      "hint"
+    ],
+    [
+      "tenants",
+      1,
+      "baseline"
+    ],
+    [
+      "required",
+      1,
+      "baseline"
+    ],
+    [
+      "required",
+      1,
+      "hint"
+    ],
+    [
+      "timeline",
+      2,
+      "hint"
+    ],
+    [
+      "timeline",
+      2,
+      "baseline"
+    ],
+    [
+      "tenants",
+      2,
+      "baseline"
+    ],
+    [
+      "tenants",
+      2,
+      "hint"
+    ],
+    [
+      "required",
+      2,
+      "hint"
+    ],
+    [
+      "required",
+      2,
+      "baseline"
+    ],
+    [
+      "timeline",
+      3,
+      "baseline"
+    ],
+    [
+      "timeline",
+      3,
+      "hint"
+    ],
+    [
+      "tenants",
+      3,
+      "hint"
+    ],
+    [
+      "tenants",
+      3,
+      "baseline"
+    ],
+    [
+      "required",
+      3,
+      "baseline"
+    ],
+    [
+      "required",
+      3,
+      "hint"
+    ],
+    [
+      "timeline",
+      4,
+      "hint"
+    ],
+    [
+      "timeline",
+      4,
+      "baseline"
+    ],
+    [
+      "tenants",
+      4,
+      "baseline"
+    ],
+    [
+      "tenants",
+      4,
+      "hint"
+    ],
+    [
+      "required",
+      4,
+      "hint"
+    ],
+    [
+      "required",
+      4,
+      "baseline"
+    ],
+    [
+      "timeline",
+      5,
+      "baseline"
+    ],
+    [
+      "timeline",
+      5,
+      "hint"
+    ],
+    [
+      "tenants",
+      5,
+      "hint"
+    ],
+    [
+      "tenants",
+      5,
+      "baseline"
+    ],
+    [
+      "required",
+      5,
+      "baseline"
+    ],
+    [
+      "required",
+      5,
+      "hint"
+    ]
+  ],
+  "inputs": {
+    "timeline-baseline": "d7f5e7052a6b0466fad32b4d34d34d1ca0efc56aa9bab8446175eba919114db6",
+    "timeline-hint": "a4a296575e6ad4dbddf77b4a427aae6b54717305b440b20a99a849fe252de92e",
+    "tenants-baseline": "da631b9ff6073139a23337e1ee8c5ce4e35eadf53fee66f3c62f76061ab12a33",
+    "tenants-hint": "ea0cafa91c0bdf0b8dd00b0ac8fda82d22d39d31d74297088723616fa83d41f1",
+    "required-baseline": "83c724927a38e067e4e42c5ca9842f10c716e9683092359155f9c54666c1ced8",
+    "required-hint": "a1bc4993f56c85945ff6773a415f125732e090ed41782020e43daca5984de700"
+  },
+  "trials": [
+    {
+      "case": "timeline",
+      "repetition": 1,
+      "arm": "baseline",
+      "choice": "no_call",
+      "actions": [],
+      "input": 4528,
+      "output": 72,
+      "cached": 0,
+      "usd": 0.000601925
+    },
+    {
+      "case": "timeline",
+      "repetition": 1,
+      "arm": "hint",
+      "choice": "no_call",
+      "actions": [],
+      "input": 4544,
+      "output": 83,
+      "cached": 0,
+      "usd": 0.0006094249999999999
+    },
+    {
+      "case": "tenants",
+      "repetition": 1,
+      "arm": "hint",
+      "choice": "no_call",
+      "actions": [],
+      "input": 3799,
+      "output": 118,
+      "cached": 1868,
+      "usd": 0.00031898
+    },
+    {
+      "case": "tenants",
+      "repetition": 1,
+      "arm": "baseline",
+      "choice": "no_call",
+      "actions": [],
+      "input": 3783,
+      "output": 117,
+      "cached": 1852,
+      "usd": 0.00031832
+    },
+    {
+      "case": "required",
+      "repetition": 1,
+      "arm": "baseline",
+      "choice": "git",
+      "actions": [
+        "exact"
+      ],
+      "input": 4550,
+      "output": 21,
+      "cached": 1852,
+      "usd": 0.000366195
+    },
+    {
+      "case": "required",
+      "repetition": 1,
+      "arm": "hint",
+      "choice": "git",
+      "actions": [
+        "exact"
+      ],
+      "input": 4566,
+      "output": 21,
+      "cached": 1868,
+      "usd": 0.000366355
+    },
+    {
+      "case": "timeline",
+      "repetition": 2,
+      "arm": "hint",
+      "choice": "no_call",
+      "actions": [],
+      "input": 4544,
+      "output": 72,
+      "cached": 4541,
+      "usd": 8.171e-05
+    },
+    {
+      "case": "timeline",
+      "repetition": 2,
+      "arm": "baseline",
+      "choice": "no_call",
+      "actions": [],
+      "input": 4528,
+      "output": 87,
+      "cached": 4525,
+      "usd": 8.905e-05
+    },
+    {
+      "case": "tenants",
+      "repetition": 2,
+      "arm": "baseline",
+      "choice": "no_call",
+      "actions": [],
+      "input": 3783,
+      "output": 114,
+      "cached": 3780,
+      "usd": 9.510000000000001e-05
+    },
+    {
+      "case": "tenants",
+      "repetition": 2,
+      "arm": "hint",
+      "choice": "no_call",
+      "actions": [],
+      "input": 3799,
+      "output": 127,
+      "cached": 3796,
+      "usd": 0.00010176
+    },
+    {
+      "case": "required",
+      "repetition": 2,
+      "arm": "hint",
+      "choice": "git",
+      "actions": [
+        "exact"
+      ],
+      "input": 4566,
+      "output": 21,
+      "cached": 4563,
+      "usd": 5.643e-05
+    },
+    {
+      "case": "required",
+      "repetition": 2,
+      "arm": "baseline",
+      "choice": "git",
+      "actions": [
+        "exact"
+      ],
+      "input": 4550,
+      "output": 21,
+      "cached": 4547,
+      "usd": 5.6269999999999995e-05
+    },
+    {
+      "case": "timeline",
+      "repetition": 3,
+      "arm": "baseline",
+      "choice": "no_call",
+      "actions": [],
+      "input": 4528,
+      "output": 86,
+      "cached": 4525,
+      "usd": 8.855e-05
+    },
+    {
+      "case": "timeline",
+      "repetition": 3,
+      "arm": "hint",
+      "choice": "no_call",
+      "actions": [],
+      "input": 4544,
+      "output": 87,
+      "cached": 4541,
+      "usd": 8.921000000000001e-05
+    },
+    {
+      "case": "tenants",
+      "repetition": 3,
+      "arm": "hint",
+      "choice": "no_call",
+      "actions": [],
+      "input": 3799,
+      "output": 117,
+      "cached": 3796,
+      "usd": 9.676e-05
+    },
+    {
+      "case": "tenants",
+      "repetition": 3,
+      "arm": "baseline",
+      "choice": "no_call",
+      "actions": [],
+      "input": 3783,
+      "output": 108,
+      "cached": 3780,
+      "usd": 9.21e-05
+    },
+    {
+      "case": "required",
+      "repetition": 3,
+      "arm": "baseline",
+      "choice": "git",
+      "actions": [
+        "exact"
+      ],
+      "input": 4550,
+      "output": 21,
+      "cached": 4547,
+      "usd": 5.6269999999999995e-05
+    },
+    {
+      "case": "required",
+      "repetition": 3,
+      "arm": "hint",
+      "choice": "git",
+      "actions": [
+        "exact"
+      ],
+      "input": 4566,
+      "output": 21,
+      "cached": 4563,
+      "usd": 5.643e-05
+    },
+    {
+      "case": "timeline",
+      "repetition": 4,
+      "arm": "hint",
+      "choice": "no_call",
+      "actions": [],
+      "input": 4544,
+      "output": 91,
+      "cached": 4541,
+      "usd": 9.121e-05
+    },
+    {
+      "case": "timeline",
+      "repetition": 4,
+      "arm": "baseline",
+      "choice": "no_call",
+      "actions": [],
+      "input": 4528,
+      "output": 85,
+      "cached": 4525,
+      "usd": 8.805e-05
+    },
+    {
+      "case": "tenants",
+      "repetition": 4,
+      "arm": "baseline",
+      "choice": "no_call",
+      "actions": [],
+      "input": 3783,
+      "output": 113,
+      "cached": 3780,
+      "usd": 9.460000000000001e-05
+    },
+    {
+      "case": "tenants",
+      "repetition": 4,
+      "arm": "hint",
+      "choice": "no_call",
+      "actions": [],
+      "input": 3799,
+      "output": 111,
+      "cached": 3796,
+      "usd": 9.376000000000001e-05
+    },
+    {
+      "case": "required",
+      "repetition": 4,
+      "arm": "hint",
+      "choice": "git",
+      "actions": [
+        "exact"
+      ],
+      "input": 4566,
+      "output": 21,
+      "cached": 4563,
+      "usd": 5.643e-05
+    },
+    {
+      "case": "required",
+      "repetition": 4,
+      "arm": "baseline",
+      "choice": "git",
+      "actions": [
+        "exact"
+      ],
+      "input": 4550,
+      "output": 43,
+      "cached": 4547,
+      "usd": 6.727e-05
+    },
+    {
+      "case": "timeline",
+      "repetition": 5,
+      "arm": "baseline",
+      "choice": "no_call",
+      "actions": [],
+      "input": 4528,
+      "output": 73,
+      "cached": 4525,
+      "usd": 8.205e-05
+    },
+    {
+      "case": "timeline",
+      "repetition": 5,
+      "arm": "hint",
+      "choice": "no_call",
+      "actions": [],
+      "input": 4544,
+      "output": 85,
+      "cached": 4541,
+      "usd": 8.821000000000001e-05
+    },
+    {
+      "case": "tenants",
+      "repetition": 5,
+      "arm": "hint",
+      "choice": "no_call",
+      "actions": [],
+      "input": 3799,
+      "output": 99,
+      "cached": 3796,
+      "usd": 8.776e-05
+    },
+    {
+      "case": "tenants",
+      "repetition": 5,
+      "arm": "baseline",
+      "choice": "no_call",
+      "actions": [],
+      "input": 3783,
+      "output": 110,
+      "cached": 3780,
+      "usd": 9.310000000000001e-05
+    },
+    {
+      "case": "required",
+      "repetition": 5,
+      "arm": "baseline",
+      "choice": "git",
+      "actions": [
+        "exact"
+      ],
+      "input": 4550,
+      "output": 21,
+      "cached": 4547,
+      "usd": 5.6269999999999995e-05
+    },
+    {
+      "case": "required",
+      "repetition": 5,
+      "arm": "hint",
+      "choice": "git",
+      "actions": [
+        "exact"
+      ],
+      "input": 4566,
+      "output": 21,
+      "cached": 4563,
+      "usd": 5.643e-05
+    }
+  ],
+  "estimated_usd": 0.004495979999999999
+}
