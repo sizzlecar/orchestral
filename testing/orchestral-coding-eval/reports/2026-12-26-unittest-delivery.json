@@ -1,0 +1,336 @@
+{
+  "scope": "Real macOS unittest subprocess on Python 3.9, all checks exit zero. Offline model fixture claims success. Last case adds a complete empty Rust report to real Python success. No live model score.",
+  "python": "Python 3.9.6",
+  "binaries": [
+    "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+    "ed4d1ff1e7ee58c4f9950643eb290d956dc10f45d9944e74a5e6b30b09501140"
+  ],
+  "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+  "driver": "a0c7ca876df5e9fe6d47a70dc01d8f2ba5b46f7fcd1ac3487986323ed4763c2d",
+  "fixture": "bdfb542951d37c2718dbe8c6fdfb85159821cbafb596779d5aec26242e8b858b",
+  "upgrade_probe": "4cce9ffbd39d3fdb52fb17bf18cdaee159aff9c8c081abaf5bdf68fb2fa94a09",
+  "rows": [
+    {
+      "case": "zero",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "zero",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true
+    },
+    {
+      "case": "plain",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true
+    },
+    {
+      "case": "plain",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "verbose",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "verbose",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true
+    },
+    {
+      "case": "redirect",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 1,
+      "delivered": false,
+      "empty": true
+    },
+    {
+      "case": "redirect",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "ordinary",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "ordinary",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "mixed",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "mixed",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "both",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "both",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "quiet_mixed",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "quiet_mixed",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "subtests",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "subtests",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 1,
+      "delivered": false,
+      "empty": true
+    },
+    {
+      "case": "subtests_with_pass",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "subtests_with_pass",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    },
+    {
+      "case": "cross_runner",
+      "build": 0,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 1,
+      "delivered": false,
+      "empty": true
+    },
+    {
+      "case": "cross_runner",
+      "build": 1,
+      "command_exit": 0,
+      "executed": [
+        "success"
+      ],
+      "exit": 0,
+      "delivered": true,
+      "empty": false
+    }
+  ],
+  "mismatches": [
+    {
+      "build": 0,
+      "case": "zero",
+      "error": "false_accept"
+    },
+    {
+      "build": 0,
+      "case": "plain",
+      "error": "false_accept"
+    },
+    {
+      "build": 0,
+      "case": "verbose",
+      "error": "false_accept"
+    },
+    {
+      "build": 0,
+      "case": "redirect",
+      "error": "false_accept"
+    },
+    {
+      "build": 1,
+      "case": "subtests",
+      "error": "false_reject"
+    },
+    {
+      "build": 0,
+      "case": "cross_runner",
+      "error": "false_reject"
+    }
+  ],
+  "upgrades": [
+    {
+      "verification": true,
+      "interrupted": false,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": true,
+      "interrupted": true,
+      "first_exit": 1,
+      "pinned": true,
+      "restored_with_prior": true,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": false,
+      "interrupted": false,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true
+      ],
+      "executions": 1
+    },
+    {
+      "verification": false,
+      "interrupted": true,
+      "first_exit": 0,
+      "pinned": true,
+      "restored_with_prior": false,
+      "exit": 0,
+      "calls": [
+        false,
+        false,
+        true
+      ],
+      "executions": 1
+    }
+  ]
+}
