@@ -1,0 +1,247 @@
+{
+  "binary": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+  "config": "390f42e52f0102e0e62f8bcde9e1f7f2c270d64de3ee75aae79eb7ced64987cb",
+  "driver": "e3213a6d40f97ea35367c761e8863189f0bf23475bc012dd28a8cebb17f8e643",
+  "rows": [
+    {
+      "calls": [
+        "file_write",
+        "unavailable_tool"
+      ],
+      "rejected": {
+        "call_0_0": "tool_not_found",
+        "call_0_1": "tool_not_found"
+      },
+      "file_and_effect_count_before_requests": [
+        [
+          false,
+          0
+        ],
+        [
+          false,
+          0
+        ],
+        [
+          true,
+          1
+        ]
+      ]
+    },
+    {
+      "calls": [
+        "unavailable_tool",
+        "file_write"
+      ],
+      "rejected": {
+        "call_0_0": "tool_not_found",
+        "call_0_1": "tool_not_found"
+      },
+      "file_and_effect_count_before_requests": [
+        [
+          false,
+          0
+        ],
+        [
+          false,
+          0
+        ],
+        [
+          true,
+          1
+        ]
+      ]
+    },
+    {
+      "calls": [
+        "file_write",
+        "unavailable_tool"
+      ],
+      "rejected": {
+        "call_0_0": "tool_not_found",
+        "call_0_1": "tool_not_found"
+      },
+      "file_and_effect_count_before_requests": [
+        [
+          false,
+          0
+        ],
+        [
+          false,
+          0
+        ],
+        [
+          true,
+          1
+        ]
+      ]
+    },
+    {
+      "calls": [
+        "unavailable_tool",
+        "file_write"
+      ],
+      "rejected": {
+        "call_0_0": "tool_not_found",
+        "call_0_1": "tool_not_found"
+      },
+      "file_and_effect_count_before_requests": [
+        [
+          false,
+          0
+        ],
+        [
+          false,
+          0
+        ],
+        [
+          true,
+          1
+        ]
+      ]
+    },
+    {
+      "calls": [
+        "file_write",
+        "unavailable_tool"
+      ],
+      "rejected": {
+        "call_0_0": "tool_not_found",
+        "call_0_1": "tool_not_found"
+      },
+      "file_and_effect_count_before_requests": [
+        [
+          false,
+          0
+        ],
+        [
+          false,
+          0
+        ],
+        [
+          true,
+          1
+        ]
+      ]
+    },
+    {
+      "calls": [
+        "unavailable_tool",
+        "file_write"
+      ],
+      "rejected": {
+        "call_0_0": "tool_not_found",
+        "call_0_1": "tool_not_found"
+      },
+      "file_and_effect_count_before_requests": [
+        [
+          false,
+          0
+        ],
+        [
+          false,
+          0
+        ],
+        [
+          true,
+          1
+        ]
+      ]
+    },
+    {
+      "calls": [
+        "file_write",
+        "unavailable_tool"
+      ],
+      "rejected": {
+        "call_0_0": "tool_not_found",
+        "call_0_1": "tool_not_found"
+      },
+      "file_and_effect_count_before_requests": [
+        [
+          false,
+          0
+        ],
+        [
+          false,
+          0
+        ],
+        [
+          true,
+          1
+        ]
+      ]
+    },
+    {
+      "calls": [
+        "unavailable_tool",
+        "file_write"
+      ],
+      "rejected": {
+        "call_0_0": "tool_not_found",
+        "call_0_1": "tool_not_found"
+      },
+      "file_and_effect_count_before_requests": [
+        [
+          false,
+          0
+        ],
+        [
+          false,
+          0
+        ],
+        [
+          true,
+          1
+        ]
+      ]
+    },
+    {
+      "calls": [
+        "file_write",
+        "unavailable_tool"
+      ],
+      "rejected": {
+        "call_0_0": "tool_not_found",
+        "call_0_1": "tool_not_found"
+      },
+      "file_and_effect_count_before_requests": [
+        [
+          false,
+          0
+        ],
+        [
+          false,
+          0
+        ],
+        [
+          true,
+          1
+        ]
+      ]
+    },
+    {
+      "calls": [
+        "unavailable_tool",
+        "file_write"
+      ],
+      "rejected": {
+        "call_0_0": "tool_not_found",
+        "call_0_1": "tool_not_found"
+      },
+      "file_and_effect_count_before_requests": [
+        [
+          false,
+          0
+        ],
+        [
+          false,
+          0
+        ],
+        [
+          true,
+          1
+        ]
+      ]
+    }
+  ]
+}
