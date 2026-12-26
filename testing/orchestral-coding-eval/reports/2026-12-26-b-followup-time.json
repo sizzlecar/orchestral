@@ -1,0 +1,284 @@
+{
+  "scope": "Historical 155c29a local B feature pairs only. Automated successes in both clients. No holdout text, argument, patch or response review. No current release credit.",
+  "method": "Orch then Pi. Paired means are additive, medians are not. Whole tasks resampled for descriptive 95% intervals. Top two tasks ranked by signed aggregate gap per metric. Relay covers request handling including upstream and transport. No request intervals. Wall minus summed relay is a signed remainder affected by overlap, not tool duration. Output includes reasoning. Categories describe proposed tools only.",
+  "meter_revisions": {
+    "412a7cab01e08f90a5b915df808e0f255afa508e7664a88e99d4ab77564e24ba": "65c9d885",
+    "eb9fbc0ee0b373e66a1569a1e17bce998586f110eb58199d6bee948938aed63b": "ed268d59"
+  },
+  "meter_pairs": {
+    "ed268d59/ed268d59": 33,
+    "65c9d885/65c9d885": 3,
+    "ed268d59/65c9d885": 1
+  },
+  "driver": "d3bf9f2171888ad35cecda91973a5edda979ad1f3ad9a0339be9761b62af1533",
+  "deadlines": "0bbb811df9e8b057e7a5c66a5ba2bfe3561e27dcb21b84f116cff4099cb87414",
+  "ordered_meter_digests": "385b37583f8c7ed79cf9f75ee1c81c7b5eae95df5f38dad328e5f8f0857979ca",
+  "distinct_requests_both_turns": 1522,
+  "second_turn": {
+    "pairs": 37,
+    "tasks": 8,
+    "seed": 20261223,
+    "draws": 10000,
+    "exclusive_upstream_ms": null,
+    "exclusive_non_upstream_ms": null,
+    "timing": {
+      "wall_ms": {
+        "totals": [
+          4494171,
+          3562190
+        ],
+        "p50": [
+          110947,
+          81903
+        ],
+        "orch_higher": 28,
+        "paired_mean_delta": 25188.675675675677,
+        "mean_cluster_interval": [
+          10157.947368421053,
+          43590.805555555555
+        ],
+        "top_two_task_delta_ms": 503168
+      },
+      "relay_ms": {
+        "totals": [
+          3116979,
+          2686563
+        ],
+        "p50": [
+          82684,
+          77305
+        ],
+        "orch_higher": 25,
+        "paired_mean_delta": 11632.864864864865,
+        "mean_cluster_interval": [
+          3878.7948717948716,
+          19985.272727272728
+        ],
+        "top_two_task_delta_ms": 234144
+      },
+      "signed_remainder_ms": {
+        "totals": [
+          1377192,
+          875627
+        ],
+        "p50": [
+          14746,
+          6880
+        ],
+        "orch_higher": 31,
+        "paired_mean_delta": 13555.81081081081,
+        "mean_cluster_interval": [
+          3441.8684210526317,
+          26902.63888888889
+        ],
+        "top_two_task_delta_ms": 362583
+      }
+    },
+    "same_meter_sensitivity": {
+      "pairs": 36,
+      "timing": {
+        "wall_ms": {
+          "totals": [
+            4417579,
+            3509378
+          ],
+          "p50": [
+            110947,
+            81903
+          ],
+          "orch_higher": 27,
+          "paired_mean_delta": 25227.805555555555,
+          "mean_cluster_interval": [
+            9282.028571428571,
+            43798.08571428571
+          ],
+          "top_two_task_delta_ms": 503168
+        },
+        "relay_ms": {
+          "totals": [
+            3047435,
+            2637305
+          ],
+          "p50": [
+            82684,
+            77305
+          ],
+          "orch_higher": 24,
+          "paired_mean_delta": 11392.5,
+          "mean_cluster_interval": [
+            2656.0285714285715,
+            19985.272727272728
+          ],
+          "top_two_task_delta_ms": 234144
+        },
+        "signed_remainder_ms": {
+          "totals": [
+            1370144,
+            872073
+          ],
+          "p50": [
+            14746,
+            6880
+          ],
+          "orch_higher": 30,
+          "paired_mean_delta": 13835.305555555555,
+          "mean_cluster_interval": [
+            3440.4594594594596,
+            27182.742857142857
+          ],
+          "top_two_task_delta_ms": 362583
+        }
+      }
+    },
+    "requests": {
+      "orch": {
+        "all": {
+          "requests": 612,
+          "relay_ms": 3116979,
+          "proposals": 947,
+          "input": 17650159,
+          "uncached": 1250413,
+          "output": 324916,
+          "reasoning": 160155
+        },
+        "read_search": {
+          "requests": 95,
+          "relay_ms": 328074,
+          "proposals": 175,
+          "input": 2736501,
+          "uncached": 257920,
+          "output": 23401,
+          "reasoning": 18018
+        },
+        "edit_write": {
+          "requests": 188,
+          "relay_ms": 1205527,
+          "proposals": 199,
+          "input": 4980437,
+          "uncached": 230407,
+          "output": 150250,
+          "reasoning": 61758
+        },
+        "command": {
+          "requests": 186,
+          "relay_ms": 964230,
+          "proposals": 346,
+          "input": 5828924,
+          "uncached": 295809,
+          "output": 100417,
+          "reasoning": 52430
+        },
+        "stdin": {
+          "requests": 66,
+          "relay_ms": 182080,
+          "proposals": 80,
+          "input": 1998730,
+          "uncached": 61198,
+          "output": 5329,
+          "reasoning": 2052
+        },
+        "final": {
+          "requests": 37,
+          "relay_ms": 210128,
+          "proposals": 0,
+          "input": 1173727,
+          "uncached": 54221,
+          "output": 21956,
+          "reasoning": 14486
+        },
+        "mixed": {
+          "requests": 33,
+          "relay_ms": 150745,
+          "proposals": 147,
+          "input": 712598,
+          "uncached": 131616,
+          "output": 14446,
+          "reasoning": 7538
+        },
+        "intermediate_no_tools": {
+          "requests": 7,
+          "relay_ms": 76195,
+          "proposals": 0,
+          "input": 219242,
+          "uncached": 219242,
+          "output": 9117,
+          "reasoning": 3873
+        }
+      },
+      "pi": {
+        "all": {
+          "requests": 572,
+          "relay_ms": 2686563,
+          "proposals": 840,
+          "input": 16806609,
+          "uncached": 453310,
+          "output": 252547,
+          "reasoning": 141604
+        },
+        "mixed": {
+          "requests": 33,
+          "relay_ms": 164922,
+          "proposals": 128,
+          "input": 896882,
+          "uncached": 24377,
+          "output": 16631,
+          "reasoning": 11792
+        },
+        "edit_write": {
+          "requests": 233,
+          "relay_ms": 1225355,
+          "proposals": 242,
+          "input": 6391165,
+          "uncached": 194146,
+          "output": 127005,
+          "reasoning": 64951
+        },
+        "read_search": {
+          "requests": 50,
+          "relay_ms": 188072,
+          "proposals": 72,
+          "input": 1467418,
+          "uncached": 42711,
+          "output": 14002,
+          "reasoning": 11778
+        },
+        "command": {
+          "requests": 219,
+          "relay_ms": 910906,
+          "proposals": 398,
+          "input": 6834066,
+          "uncached": 158740,
+          "output": 76087,
+          "reasoning": 42516
+        },
+        "final": {
+          "requests": 37,
+          "relay_ms": 197308,
+          "proposals": 0,
+          "input": 1217078,
+          "uncached": 33336,
+          "output": 18822,
+          "reasoning": 10567
+        },
+        "stdin": {
+          "requests": 0,
+          "relay_ms": 0,
+          "proposals": 0,
+          "input": 0,
+          "uncached": 0,
+          "output": 0,
+          "reasoning": 0
+        },
+        "intermediate_no_tools": {
+          "requests": 0,
+          "relay_ms": 0,
+          "proposals": 0,
+          "input": 0,
+          "uncached": 0,
+          "output": 0,
+          "reasoning": 0
+        }
+      }
+    }
+  }
+}
