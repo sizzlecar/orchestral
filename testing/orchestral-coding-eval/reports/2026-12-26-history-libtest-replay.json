@@ -1,0 +1,113 @@
+{
+  "scope": "One historical public budget repair. Offline reconstruction of the complete foreground libtest subset only. A constant envelope size is fitted on request 1, leaving eight subsequent length checks against the retained meters. Equal length does not prove identical request content. Item sizes include JSON escaping. No model call, token, latency or release claim.",
+  "revision": "1129f67572e9b2f23edbc48cc3fd72f31551a6a7",
+  "task": "instruction-budget-contract",
+  "script": "bb4a820c1c095731a7d9f29d85416fd88a4593328a85ef0f6bf76b82dfb5a746",
+  "input_helper": "75b696f30aff5f50ca854f8ae368fad14a30e99a4862223bd5b2839bdfa3b32f",
+  "historical_pair": "e9963907db2a420a06efb958c6355d863a582a4d29e480d4dd1b77a5df74218d",
+  "package": "ede560e2bc0d0a4dc1edad93435f3f952f0a7d8bbbc99c43fba5db157bc04079",
+  "journal": "9c461476d66cb9c26b8a23dfde5d6df69c28b8050101870b1688574cffcddde1",
+  "meter_sha256": [
+    "c31558b4c09f973942f4f57b12fbb916adf2856275009d5f8d3e2648054f0122",
+    "64aa3b03b764c3aedcff0070991318d5ac9e363e23b627ea9c6f21fc7d716b6b"
+  ],
+  "fitted_overhead_bytes": 18124,
+  "journal_view_items": 49,
+  "projections": [
+    {
+      "turn": 2,
+      "after_request": 1,
+      "item_zero_based": 33,
+      "names_restored": 86,
+      "raw_item_bytes": 9945,
+      "projected_item_bytes": 9074,
+      "saved_item_bytes": 871
+    },
+    {
+      "turn": 2,
+      "after_request": 3,
+      "item_zero_based": 40,
+      "names_restored": 86,
+      "raw_item_bytes": 9816,
+      "projected_item_bytes": 8574,
+      "saved_item_bytes": 1242
+    }
+  ],
+  "requests": [
+    {
+      "turn": 1,
+      "request": 1,
+      "meter_bytes": 18896,
+      "raw_estimate_bytes": 18896,
+      "projected_estimate_bytes": 18896,
+      "raw_excess_bytes": 0
+    },
+    {
+      "turn": 1,
+      "request": 2,
+      "meter_bytes": 34366,
+      "raw_estimate_bytes": 34366,
+      "projected_estimate_bytes": 34366,
+      "raw_excess_bytes": 0
+    },
+    {
+      "turn": 1,
+      "request": 3,
+      "meter_bytes": 50780,
+      "raw_estimate_bytes": 50780,
+      "projected_estimate_bytes": 50780,
+      "raw_excess_bytes": 0
+    },
+    {
+      "turn": 1,
+      "request": 4,
+      "meter_bytes": 75874,
+      "raw_estimate_bytes": 75874,
+      "projected_estimate_bytes": 75874,
+      "raw_excess_bytes": 0
+    },
+    {
+      "turn": 2,
+      "request": 1,
+      "meter_bytes": 86005,
+      "raw_estimate_bytes": 86005,
+      "projected_estimate_bytes": 86005,
+      "raw_excess_bytes": 0
+    },
+    {
+      "turn": 2,
+      "request": 2,
+      "meter_bytes": 104677,
+      "raw_estimate_bytes": 105548,
+      "projected_estimate_bytes": 104677,
+      "raw_excess_bytes": 871
+    },
+    {
+      "turn": 2,
+      "request": 3,
+      "meter_bytes": 112093,
+      "raw_estimate_bytes": 112964,
+      "projected_estimate_bytes": 112093,
+      "raw_excess_bytes": 871
+    },
+    {
+      "turn": 2,
+      "request": 4,
+      "meter_bytes": 129390,
+      "raw_estimate_bytes": 131503,
+      "projected_estimate_bytes": 129390,
+      "raw_excess_bytes": 2113
+    },
+    {
+      "turn": 2,
+      "request": 5,
+      "meter_bytes": 136981,
+      "raw_estimate_bytes": 139094,
+      "projected_estimate_bytes": 136981,
+      "raw_excess_bytes": 2113
+    }
+  ],
+  "raw_mismatches": 4,
+  "projected_mismatches": 0,
+  "cumulative_raw_excess_bytes": 5968
+}
