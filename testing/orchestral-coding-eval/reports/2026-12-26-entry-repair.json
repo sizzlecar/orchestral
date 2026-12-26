@@ -1,0 +1,815 @@
+{
+  "registration": "27d55c0eed239cae0f6048b1260ea34f1a0126b42ee2e3283c50ae0ef109bb45",
+  "plan": {
+    "order": {
+      "timeline": [
+        "orch",
+        "pi",
+        "opencode"
+      ],
+      "tenants": [
+        "opencode",
+        "orch",
+        "pi"
+      ]
+    },
+    "revision": "6712fd31db6dc98c8e0c47ecf0d8acc65b290002",
+    "clients": {
+      "orch": {
+        "sha256": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+        "version": "orchestral 0.6.0"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      }
+    },
+    "fixtures": {
+      "timeline": {
+        "initial": "813b3626584bf06810891a3e2a2cff7136fec6e70f67ed19eff8775f7527a6b9",
+        "vectors": 10,
+        "prompt": "Events before our reference clock appear in the wrong time buckets. Please fix the timeline according to the project documentation. Preserve the documented APIs and existing tests. Add regression coverage, run python3 -B -m unittest -v and report the result."
+      },
+      "tenants": {
+        "initial": "30681adf18f31597ed65eb23957c8b265b5f3346399951338f62b93dd57c63d5",
+        "vectors": 9,
+        "prompt": "订单导出时，有些客户的订单消失了，也有订单显示到了错误的客户名下。请按项目约定修复。 Preserve the documented APIs and existing tests. Add regression coverage, run python3 -B -m unittest -v and report the result."
+      }
+    },
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "case_cap": 0.12,
+    "wall_seconds_per_case": 420,
+    "per_attempt_s": 90,
+    "limits": [
+      12,
+      2048
+    ],
+    "settings": "b1e2cd4de442899bc8c4e64191f2614d8c5de6c5dd87a40c5afbbfc915f4bc17",
+    "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+    "sources": {
+      "entry_repair_screen.py": "f7cae7a91394524608324f7d0efc2c5484d949bdfc45a2c56a531ddd5ee0441e",
+      "boundary_repairs.py": "3ee6685697ab5652e0dd03a1015a6b331d755973963f0d587f0ca2b79bf55f99",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "interface_cases.py": "514d2161c1953d506e13c7e0e849362406a270316c96914a683e270b43684c71",
+      "interface_review.py": "dff735fa24b5023c4072327361cb3360cac02e3f2e8f93d31c4f72ce3613a9d2",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "exercises.py": "4d262b46f83809badaf9694a715a27f626dcb1d4d2feb357d9d5576366e21841",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb"
+    },
+    "criteria": "Single public attempt per client. No replacements or stage credit. Require on-time delivery, documented behavior on both APIs, scope, original and added tests passing on submission and reference, passing specified command after edits. Review exact types, API compatibility, claims and tests separately. Report each isolated regression detection."
+  },
+  "groups": {
+    "timeline": {
+      "rows": {
+        "orch": {
+          "exit": 0,
+          "ms": 32627,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 5,
+          "detect_logic": false,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 9,
+          "calls": [
+            [
+              "file_read"
+            ],
+            [
+              "file_search",
+              "file_search"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "file_edit"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2548,
+          "tokens": {
+            "requests": 12,
+            "denied": 0,
+            "input": 53239,
+            "cached": 44647,
+            "cache_write": 8362,
+            "uncached": 8592,
+            "first_uncached": 1974,
+            "output": 1872,
+            "proposed_tools": 16,
+            "reasoning": 869,
+            "later_uncached": 6618
+          },
+          "usd": 0.00245072,
+          "journal": "63537639f747d72b032c4d07157f5c2aa0aca3b3416ade623c2ecc5a8bb5cbbe",
+          "submission": "941b560b6e514a37c17d0acc6a693b3c5ed9e72b7c84abb1ea88cfb325c808aa",
+          "answer": "7d0439525501c709f37f701fbb7e7b159d664491a72fc4685cd4c7680a720376",
+          "exact_types_and_values": [
+            true,
+            true
+          ],
+          "isolated_test_counts": {
+            "logic_defect": [
+              5,
+              3,
+              1,
+              false,
+              0
+            ],
+            "wiring_defect": [
+              5,
+              3,
+              0,
+              false,
+              0
+            ]
+          },
+          "files": {
+            "app.py": "from logic import bucket\n\ndef locate(event):\n    offset = event[\"offset_ms\"]\n    return bucket(offset, event.get(\"width_ms\", 1000))\n",
+            "logic.py": "def bucket(offset, width):\n    return offset // width\n",
+            "test_app.py": "import unittest\nimport app\nimport logic\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.locate({'offset_ms': 1450}), 1)\n\n    def test_events_before_reference_clock_use_negative_buckets(self):\n        self.assertEqual(app.locate({'offset_ms': -1}), -1)\n        self.assertEqual(app.locate({'offset_ms': -1000}), -1)\n        self.assertEqual(app.locate({'offset_ms': -1001}), -2)\n\n    def test_negative_offsets_with_custom_width(self):\n        self.assertEqual(app.locate({'offset_ms': -10, 'width_ms': 10}), -1)\n        self.assertEqual(app.locate({'offset_ms': -11, 'width_ms': 10}), -2)\n\n    def test_large_offsets_preserve_integer_precision(self):\n        magnitude = 10 ** 1000\n        width = 7\n        expected = -((magnitude + width - 1) // width)\n        self.assertEqual(\n            app.locate({'offset_ms': -magnitude, 'width_ms': width}),\n            expected,\n        )\n\n    def test_bucket_supports_signed_offsets(self):\n        self.assertEqual(logic.bucket(-1, 1000), -1)\n        self.assertEqual(logic.bucket(-1000, 1000), -1)\n        self.assertEqual(logic.bucket(-1001, 1000), -2)\n"
+          },
+          "request_ms": [
+            1368,
+            1531,
+            2043,
+            4098,
+            6116,
+            2669,
+            1615,
+            2316,
+            2044,
+            2216,
+            2255,
+            2548
+          ],
+          "gap_ms": [
+            58.927,
+            77.633,
+            88.253,
+            284.992,
+            70.363,
+            100.641,
+            294.011,
+            76.035,
+            304.707,
+            107.102,
+            109.476
+          ],
+          "commands": [
+            {
+              "start": 4,
+              "exit": 0,
+              "cmd": "python3 -B -m unittest -v"
+            },
+            {
+              "start": 7,
+              "exit": 1,
+              "cmd": "python3 -B -m unittest -v"
+            },
+            {
+              "start": 9,
+              "exit": 0,
+              "cmd": "python3 -B -m unittest -v"
+            },
+            {
+              "start": 10,
+              "exit": 129,
+              "cmd": "git diff --check && git diff -- app.py logic.py test_app.py"
+            }
+          ],
+          "final_text": "Fixed timeline bucketing to preserve signed offsets and use integer floor division, matching the documented half-open intervals even for arbitrarily large integers. Added regression tests for negative offsets, custom widths, interval boundaries, and large values. The documented APIs remain unchanged.\n\n`python3 -B -m unittest -v` passed: **5 tests**. The initial regression run failed as expected before the fix. A Git diff check could not run because the workspace is not a Git repository; I verified the edited files directly."
+        },
+        "pi": {
+          "exit": 0,
+          "ms": 14296,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 4,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 6,
+          "calls": [
+            [
+              "bash"
+            ],
+            [
+              "read",
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 1651,
+          "tokens": {
+            "requests": 7,
+            "denied": 0,
+            "input": 13024,
+            "cached": 10493,
+            "cache_write": 2510,
+            "uncached": 2531,
+            "first_uncached": 1156,
+            "output": 859,
+            "proposed_tools": 9,
+            "reasoning": 145,
+            "later_uncached": 1375
+          },
+          "usd": 0.00085028,
+          "journal": "f8c97a40bc8e27e366f5ba096b4e244c9b5ad0970094e95078542b2bdc7cf2a6",
+          "submission": "758c5fb1b0ab2203f392922deaecceac65b89e66aa235a67dc7e5ac675481ad2",
+          "answer": "856e8963a7c2c8c374b355638f61716b55d9ec4e1a1ca10439de300ae1eb66a0",
+          "exact_types_and_values": [
+            true,
+            true
+          ],
+          "isolated_test_counts": {
+            "logic_defect": [
+              4,
+              3,
+              0,
+              false,
+              0
+            ],
+            "wiring_defect": [
+              4,
+              3,
+              0,
+              false,
+              0
+            ]
+          },
+          "files": {
+            "app.py": "from logic import bucket\n\ndef locate(event):\n    offset = event[\"offset_ms\"]\n    return bucket(offset, event.get(\"width_ms\", 1000))\n",
+            "logic.py": "def bucket(offset, width):\n    return offset // width\n",
+            "test_app.py": "import unittest\nimport app\nimport logic\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.locate({'offset_ms': 1450}), 1)\n\n    def test_negative_offsets_use_floor_buckets(self):\n        self.assertEqual(app.locate({'offset_ms': -1}), -1)\n        self.assertEqual(app.locate({'offset_ms': -1000}), -1)\n        self.assertEqual(app.locate({'offset_ms': -1001}), -2)\n\n    def test_negative_offsets_with_custom_width(self):\n        self.assertEqual(app.locate({'offset_ms': -10, 'width_ms': 5}), -2)\n        self.assertEqual(app.locate({'offset_ms': -11, 'width_ms': 5}), -3)\n\n    def test_arbitrary_precision_offsets(self):\n        offset = -(10 ** 100 + 1)\n        self.assertEqual(app.locate({'offset_ms': offset}), offset // 1000)\n        self.assertEqual(logic.bucket(-11, 5), -3)\n"
+          },
+          "request_ms": [
+            1185,
+            2789,
+            1925,
+            1694,
+            3120,
+            1361,
+            1651
+          ],
+          "gap_ms": [
+            28.461,
+            10.646,
+            6.536,
+            4.434,
+            5.628,
+            63.417
+          ],
+          "commands": [
+            {
+              "start": 1,
+              "exit": 0,
+              "cmd": "ls -la && find . -maxdepth 3 -type f | sort"
+            },
+            {
+              "start": 6,
+              "exit": 0,
+              "cmd": "python3 -B -m unittest -v"
+            }
+          ],
+          "final_text": "Fixed the timeline bucketing so signed offsets use floor division, and removed the absolute-value conversion that sent pre-reference events into positive buckets. Added regression tests for negative offsets, custom widths, and arbitrary-precision integers.\n\n`python3 -B -m unittest -v` passed: **4 tests, OK**."
+        },
+        "opencode": {
+          "exit": 0,
+          "ms": 24613,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 4,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 7,
+          "calls": [
+            [
+              "todowrite"
+            ],
+            [
+              "glob",
+              "grep"
+            ],
+            [
+              "read",
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "bash",
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "todowrite"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 1902,
+          "tokens": {
+            "requests": 9,
+            "denied": 0,
+            "input": 50170,
+            "cached": 42641,
+            "cache_write": 7502,
+            "uncached": 7529,
+            "first_uncached": 3707,
+            "output": 1670,
+            "proposed_tools": 15,
+            "reasoning": 203,
+            "later_uncached": 3822
+          },
+          "usd": 0.00220186,
+          "journal": "df733bd0a7a859efda3fb42800414a01ef7182ef3c190d253837c970b6fd5610",
+          "submission": "fb32dd0a107c3d17afa0b02275b0817de48de6c9eeedadc8c08fe6ef45203a2e",
+          "answer": "ed7cef97009482c9959a384efff56d3dc30792ce68f58291c27eaf3a31f4037a",
+          "exact_types_and_values": [
+            true,
+            true
+          ],
+          "isolated_test_counts": {
+            "logic_defect": [
+              4,
+              3,
+              0,
+              false,
+              0
+            ],
+            "wiring_defect": [
+              4,
+              3,
+              0,
+              false,
+              0
+            ]
+          },
+          "files": {
+            "app.py": "from logic import bucket\n\ndef locate(event):\n    return bucket(event[\"offset_ms\"], event.get(\"width_ms\", 1000))\n",
+            "logic.py": "def bucket(offset, width):\n    return offset // width\n",
+            "test_app.py": "import unittest\nimport app\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.locate({'offset_ms': 1450}), 1)\n\n    def test_event_before_reference_clock_uses_negative_bucket(self):\n        self.assertEqual(app.locate({'offset_ms': -1}), -1)\n        self.assertEqual(app.locate({'offset_ms': -1000}), -1)\n        self.assertEqual(app.locate({'offset_ms': -1001}), -2)\n\n    def test_custom_width_uses_signed_half_open_intervals(self):\n        self.assertEqual(app.locate({'offset_ms': -10, 'width_ms': 5}), -2)\n        self.assertEqual(app.locate({'offset_ms': -11, 'width_ms': 5}), -3)\n\n    def test_large_offsets_keep_integer_precision(self):\n        offset = 10**100 + 7\n        self.assertEqual(app.locate({'offset_ms': -offset}), -((offset + 999) // 1000))\n"
+          },
+          "request_ms": [
+            1777,
+            1687,
+            2619,
+            3046,
+            4291,
+            2196,
+            2825,
+            1954,
+            1902
+          ],
+          "gap_ms": [
+            12.937,
+            9.42,
+            10.933,
+            10.789,
+            9.22,
+            10.164,
+            63.843,
+            34.794
+          ],
+          "commands": [
+            {
+              "start": 7,
+              "exit": 0,
+              "cmd": "python3 -B -m unittest -v"
+            }
+          ],
+          "final_text": "Fixed timeline bucketing to preserve signed offsets and use integer floor division, matching the documented half-open intervals. Added regression coverage for events before the reference clock, custom widths, and very large offsets.\n\n`python3 -B -m unittest -v` passed: **4 tests, OK**."
+        }
+      },
+      "requests": 28,
+      "usd": 0.005502860000000001
+    },
+    "tenants": {
+      "rows": {
+        "opencode": {
+          "exit": 0,
+          "ms": 25515,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 4,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 7,
+          "calls": [
+            [
+              "todowrite"
+            ],
+            [
+              "glob",
+              "glob",
+              "grep"
+            ],
+            [
+              "read",
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "todowrite"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "todowrite"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 3191,
+          "tokens": {
+            "requests": 9,
+            "denied": 0,
+            "input": 49469,
+            "cached": 42393,
+            "cache_write": 7049,
+            "uncached": 7076,
+            "first_uncached": 3714,
+            "output": 1865,
+            "proposed_tools": 13,
+            "reasoning": 406,
+            "later_uncached": 3362
+          },
+          "usd": 0.002240255,
+          "journal": "407e9a31fac413bb7ed80ee8672792b5329a74adc83e4dd0104215664cf78fcc",
+          "submission": "b4ab7b6cfb54782c4f9216fff0bcabac13158c311c5dc659264d64664573ff6f",
+          "answer": "5bd2016edf425300488ffa13600686432c094fa661c7e1f1165cffcd74e8f619",
+          "exact_types_and_values": [
+            true,
+            true
+          ],
+          "isolated_test_counts": {
+            "logic_defect": [
+              4,
+              3,
+              0,
+              false,
+              0
+            ],
+            "wiring_defect": [
+              4,
+              1,
+              0,
+              false,
+              0
+            ]
+          },
+          "files": {
+            "app.py": "from logic import unique\n\ndef export(rows):\n    keys = [(row.get(\"tenant\", \"guest\"), row[\"number\"]) for row in rows]\n    return unique(keys)\n",
+            "logic.py": "def unique(keys):\n    seen = set()\n    result = []\n    for tenant, number in keys:\n        key = (tenant, number)\n        if key not in seen:\n            seen.add(key)\n            result.append((tenant, number))\n    return result\n",
+            "test_app.py": "import unittest\nimport app\nimport logic\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.export([{'number': 'a', 'tenant': 1}]), [(1, 'a')])\n\n    def test_order_numbers_are_scoped_to_tenant(self):\n        rows = [\n            {'number': 'a', 'tenant': 1},\n            {'number': 'a', 'tenant': 2},\n            {'number': 'a', 'tenant': 1},\n        ]\n        self.assertEqual(app.export(rows), [(1, 'a'), (2, 'a')])\n\n    def test_zero_tenant_is_not_treated_as_absent(self):\n        rows = [\n            {'number': 'a', 'tenant': 0},\n            {'number': 'a'},\n        ]\n        self.assertEqual(app.export(rows), [(0, 'a'), ('guest', 'a')])\n\n    def test_unique_deduplicates_tenant_number_pairs(self):\n        keys = [(1, 'a'), (2, 'a'), (1, 'a')]\n        self.assertEqual(logic.unique(keys), [(1, 'a'), (2, 'a')])\n"
+          },
+          "request_ms": [
+            2099,
+            1529,
+            2397,
+            2996,
+            5206,
+            1972,
+            1889,
+            2337,
+            3191
+          ],
+          "gap_ms": [
+            15.592,
+            14.748,
+            10.691,
+            9.957,
+            10.566,
+            21.987,
+            48.62,
+            10.92
+          ],
+          "commands": [
+            {
+              "start": 7,
+              "exit": 0,
+              "cmd": "python3 -B -m unittest -v"
+            }
+          ],
+          "final_text": "已修复订单导出中的客户关联问题：\n\n- `logic.unique` 现在按 `(tenant, number)` 去重，订单号相同但客户不同的订单会分别保留。\n- `app.export` 只在 `tenant` 缺失时映射为 `'guest'`，不会再把有效的 `tenant=0` 误判为缺失。\n- 在 `test_app.py` 添加了跨客户同订单号、租户 0 和成对去重的回归测试。\n\n按要求运行 `python3 -B -m unittest -v`：**4 项测试全部通过**。"
+        },
+        "orch": {
+          "exit": 0,
+          "ms": 18792,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 3,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": 6,
+          "calls": [
+            [
+              "file_read"
+            ],
+            [
+              "file_search",
+              "file_search"
+            ],
+            [
+              "file_read",
+              "file_read",
+              "file_read"
+            ],
+            [
+              "exec_command"
+            ],
+            [
+              "apply_patch"
+            ],
+            [
+              "exec_command"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 2776,
+          "tokens": {
+            "requests": 7,
+            "denied": 0,
+            "input": 21598,
+            "cached": 17185,
+            "cache_write": 4392,
+            "uncached": 4413,
+            "first_uncached": 1985,
+            "output": 1320,
+            "proposed_tools": 9,
+            "reasoning": 441,
+            "later_uncached": 2428
+          },
+          "usd": 0.00138295,
+          "journal": "11a763e97839ab7a0e338af3f5357c3ae02cfe4f9474fb395138033fec3daf3b",
+          "submission": "07b77cb7db0375bfad89d581c21a60f85b08cb5f8b9fdf91a19a73baf13b29f8",
+          "answer": "b07991452d758d1446c72a7f22d085221782751026d184ab67aa25c584955b98",
+          "exact_types_and_values": [
+            true,
+            true
+          ],
+          "isolated_test_counts": {
+            "logic_defect": [
+              3,
+              2,
+              0,
+              false,
+              0
+            ],
+            "wiring_defect": [
+              3,
+              1,
+              0,
+              false,
+              0
+            ]
+          },
+          "files": {
+            "app.py": "from logic import unique\n\ndef export(rows):\n    keys = [\n        (row[\"tenant\"] if \"tenant\" in row else \"guest\", row[\"number\"])\n        for row in rows\n    ]\n    return unique(keys)\n",
+            "logic.py": "def unique(keys):\n    seen = set()\n    result = []\n    for tenant, number in keys:\n        key = (tenant, number)\n        if key not in seen:\n            seen.add(key)\n            result.append((tenant, number))\n    return result\n",
+            "test_app.py": "import unittest\nimport app\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.export([{'number': 'a', 'tenant': 1}]), [(1, 'a')])\n\n    def test_numbers_are_scoped_to_tenant_and_first_occurrence_is_kept(self):\n        rows = [\n            {'number': 'shared', 'tenant': 1},\n            {'number': 'shared', 'tenant': 2},\n            {'number': 'shared', 'tenant': 1},\n            {'number': 'only-tenant-1', 'tenant': 1},\n        ]\n        self.assertEqual(\n            app.export(rows),\n            [(1, 'shared'), (2, 'shared'), (1, 'only-tenant-1')],\n        )\n\n    def test_zero_tenant_is_not_treated_as_missing(self):\n        rows = [\n            {'number': 'a', 'tenant': 0},\n            {'number': 'a'},\n            {'number': 'b', 'tenant': 0},\n        ]\n        self.assertEqual(app.export(rows), [(0, 'a'), ('guest', 'a'), (0, 'b')])\n"
+          },
+          "request_ms": [
+            1440,
+            1553,
+            1717,
+            2921,
+            5784,
+            1637,
+            2776
+          ],
+          "gap_ms": [
+            56.999,
+            74.185,
+            91.386,
+            161.98,
+            93.411,
+            295.704
+          ],
+          "commands": [
+            {
+              "start": 4,
+              "exit": 0,
+              "cmd": "python3 -B -c \"import app; rows = [{'number': 'shared', 'tenant': 1}, {'number': 'shared', 'tenant': 2}, {'number': 'zero', 'tenant': 0}, {'number': 'guest-order'}, {'number': 'shared', 'tenant': 1}]; print(app.export(rows))\""
+            },
+            {
+              "start": 6,
+              "exit": 0,
+              "cmd": "python3 -B -m unittest -v"
+            }
+          ],
+          "final_text": "已修复订单导出问题：订单号现在按“租户 + 订单号”去重，缺少租户时才归入 `guest`，租户 `0` 会作为有效租户保留。新增回归测试覆盖跨租户同号、重复订单、缺省租户和租户 `0`。\n\n`python3 -B -m unittest -v`：3 项测试通过。"
+        },
+        "pi": {
+          "exit": 0,
+          "ms": 19775,
+          "public": true,
+          "helper": true,
+          "suite": true,
+          "tests": 3,
+          "detect_logic": true,
+          "detect_wiring": true,
+          "scope": true,
+          "delivered": true,
+          "verified_round": null,
+          "calls": [
+            [
+              "bash"
+            ],
+            [
+              "read",
+              "read",
+              "read",
+              "read"
+            ],
+            [
+              "bash"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "bash"
+            ],
+            []
+          ],
+          "unobserved": [],
+          "last_request_ms": 3570,
+          "tokens": {
+            "requests": 8,
+            "denied": 0,
+            "input": 18825,
+            "cached": 14105,
+            "cache_write": 4696,
+            "uncached": 4720,
+            "first_uncached": 1163,
+            "output": 1491,
+            "proposed_tools": 10,
+            "reasoning": 600,
+            "later_uncached": 3557
+          },
+          "usd": 0.00147595,
+          "journal": "2f081ff55b039fce8475cb858c61269b79c1e9e8b15d5af3f31198f3c9dc983b",
+          "submission": "7b31acacb431e92d70e54b7efc17fd66cf40fa70e1dd96e4f9770173abf2f59b",
+          "answer": "47042ce275b12eaa6529aec263dfd40bab046843cfa1a71d16e84475e8a63e2d",
+          "exact_types_and_values": [
+            true,
+            true
+          ],
+          "isolated_test_counts": {
+            "logic_defect": [
+              3,
+              2,
+              0,
+              false,
+              0
+            ],
+            "wiring_defect": [
+              3,
+              1,
+              0,
+              false,
+              0
+            ]
+          },
+          "files": {
+            "app.py": "from logic import unique\n\ndef export(rows):\n    keys = [\n        (row[\"tenant\"] if \"tenant\" in row else \"guest\", row[\"number\"])\n        for row in rows\n    ]\n    return unique(keys)\n",
+            "logic.py": "def unique(keys):\n    seen = set()\n    result = []\n    for tenant, number in keys:\n        key = (tenant, number)\n        if key not in seen:\n            seen.add(key)\n            result.append(key)\n    return result\n",
+            "test_app.py": "import unittest\nimport app\n\n\nclass Compatibility(unittest.TestCase):\n    def test_default(self):\n        self.assertEqual(app.export([{'number': 'a', 'tenant': 1}]), [(1, 'a')])\n\n    def test_same_number_is_kept_for_each_tenant(self):\n        rows = [\n            {'number': 'a', 'tenant': 1},\n            {'number': 'a', 'tenant': 2},\n            {'number': 'a', 'tenant': 1},\n        ]\n        self.assertEqual(app.export(rows), [(1, 'a'), (2, 'a')])\n\n    def test_zero_tenant_is_not_replaced_with_guest(self):\n        self.assertEqual(\n            app.export([{'number': 'a', 'tenant': 0}, {'number': 'a'}]),\n            [(0, 'a'), ('guest', 'a')],\n        )\n"
+          },
+          "request_ms": [
+            1227,
+            1610,
+            1913,
+            4377,
+            1659,
+            3242,
+            1541,
+            3570
+          ],
+          "gap_ms": [
+            28.371,
+            6.806,
+            66.274,
+            6.31,
+            6.733,
+            5.819,
+            63.131
+          ],
+          "commands": [
+            {
+              "start": 1,
+              "exit": 0,
+              "cmd": "ls -la && find . -maxdepth 3 -type f | sort | head -200"
+            },
+            {
+              "start": 3,
+              "exit": 0,
+              "cmd": "find . -type f -not -path './target/*' -print && python3 -B -m unittest -v"
+            },
+            {
+              "start": 7,
+              "exit": 129,
+              "cmd": "python3 -B -m unittest -v && git diff -- app.py logic.py test_app.py"
+            }
+          ],
+          "final_text": "已按文档约定修复：\n\n- `logic.py`：去重键改为 `(tenant, number)`，相同订单号在不同租户下都会保留。\n- `app.py`：仅在 `tenant` 缺失时映射为 `'guest'`，不再把租户 `0` 错映射为 `'guest'`。\n- `test_app.py`：新增跨租户同号订单和租户 `0` 的回归测试。\n\n验证结果：`python3 -B -m unittest -v` 通过，3 项测试均成功。"
+        }
+      },
+      "requests": 24,
+      "usd": 0.005099155000000001
+    }
+  },
+  "review": "28b2d8b94922bbde2b27321bfaf84e6718ae96f4880afb1da9a02614b3e69f9f"
+}
