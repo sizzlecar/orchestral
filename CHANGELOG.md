@@ -4,6 +4,13 @@
 
 ### Generic Agent
 
+- Wait for a recorded exit for every noninteractive command before delivering
+  a default reply. A missing exit leaves the Run incomplete. Check existing
+  effects before retrying.
+- Buffer reply text when using `--verify`. Rejected drafts remain available
+  in the journal and partial delivery without being published as ordinary
+  output events. Successful replies arrive once the Host has checked them.
+
 - Report empty suites to the model even when the report spans multiple
   command results or is stored as an artifact. The optional checkpoint field
   `GenericModelContextTrace.empty_test_reports` preserves the request during

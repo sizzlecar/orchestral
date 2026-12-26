@@ -373,6 +373,9 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
         let model_timing = started.timing;
         let mut expected_sequence = started.expected_sequence;
         has_usage |= total_usage.input_tokens.is_some() || total_usage.output_tokens.is_some();
+        // A required check is decided at Stop, after the last tool exchange.
+        // Buffer its draft just like an outstanding noninteractive launch.
+        let hold_output = reports.as_ref().is_none_or(|e| e.unsettled());
         let mut response = String::new();
         let mut continuation = BTreeMap::new();
         let mut round_usage = started.usage;
@@ -484,9 +487,7 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                 }
                 ModelEvent::TextDelta { delta } => {
                     response.push_str(&delta);
-                    // A pending launch can still end in RunIncomplete. Avoid
-                    // streaming unverified text as an ordinary answer.
-                    if reports.as_ref().is_some_and(|e| e.unsettled()) {
+                    if hold_output {
                         continue;
                     }
                     publish_telemetry(
@@ -714,6 +715,13 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                     // The text-only replacement has finished. The next
                                     // request now belongs to the queued user instruction.
                                     output_recovery = None;
+                                    // Never promote a rejected draft to the previous
+                                    // response when a queued Steer runs out of budget.
+                                    last_response = if verification_issue.is_some() {
+                                        String::new()
+                                    } else {
+                                        response
+                                    };
                                     if let Some(limit) = continuation_limit(
                                         &inner.config,
                                         &request,
@@ -724,18 +732,13 @@ pub(super) async fn execute_model_run(execution: ModelRunExecution) {
                                         emit_limit_reached(
                                             &inner,
                                             &request,
-                                            response,
+                                            last_response,
                                             has_usage.then_some(total_usage),
                                             tool_call_count,
                                             started_event_id,
                                             limit,
                                         );
                                         return;
-                                    }
-                                    if reports.is_some() && verification_issue.is_some() {
-                                        last_response.clear();
-                                    } else {
-                                        last_response = response.clone();
                                     }
                                     model_messages.push(match &verification_issue {
                                         Some(issue) => {
