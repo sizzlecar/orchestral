@@ -3,7 +3,9 @@
 import json
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
+import workspace_audit_review
 from action_trace import load
 from exercise_receipts import delivered, read
 from exercise_stage import reconcile
@@ -14,6 +16,24 @@ from response_rounds import matched
 from score import calls_in_order
 from workspace_audit_candidate import BASE, OUT, TASK, validate
 from workspace_audit_review import trace
+
+
+def issued_edits(batch):
+    # Rejected patch paths are only proposals. Keep them in the denial ledger
+    # and leave the frozen parser strict for all dispatched edits.
+    return original_paths(
+        [
+            a
+            for a in batch
+            if not (
+                a.error
+                and a.result.get("code") in {"approval_denied", "run_restricted"}
+            )
+        ]
+    )
+
+
+original_paths = workspace_audit_review.paths
 
 
 def audit(root, name, identity):
@@ -73,10 +93,15 @@ def audit(root, name, identity):
     )
     ran = delivered(folder, TASK, result)
     edits = any(k.startswith("src/") for k in replay["changes"])
-    timeline = trace(folder, "orch", replay) if edits else None
+    with patch.object(workspace_audit_review, "paths", issued_edits):
+        timeline = trace(folder, "orch", replay) if edits else None
+    if "followup" in plan:
+        assert plan["followup"]["prior"] == sha(root / "candidate/plan.json")
     automated = all(
         [
             ran,
+            "followup" not in plan
+            or not any(a["denied"] or a["restricted"] for a in details),
             replay["regressions"],
             replay["same_list"],
             all(replay["checks"].values()),

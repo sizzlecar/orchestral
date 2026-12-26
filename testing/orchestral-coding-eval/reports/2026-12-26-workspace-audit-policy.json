@@ -1,0 +1,665 @@
+{
+  "plan": {
+    "scope": "One new cold Orch attempt under Auto. No retries, peers, holdout or ranking credit. Record denied operations from the native journal. No denial means recovery untested.",
+    "source": "11eee0b9da544e8f9053a94c3b651b8c2b1d7fb1b0d42d8d3f45ec2bc74fc93b",
+    "revision": "ed9712f37fa9e2ce4c7ec4e6ea22b7750ea7be96",
+    "binary": "03ea1e0180f564d437a95d2a36eee1a0b92afff1529d23edac94da40fb7e3356",
+    "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+    "cap": 0.06,
+    "order": [
+      [
+        "DevAudit",
+        1,
+        "orch"
+      ]
+    ],
+    "limits": [
+      600,
+      32,
+      4096
+    ],
+    "require": [
+      "Deliver within limits with prior working test and user files preserved; reproduce the reported defect before editing production code.",
+      "All 14 isolated checks, including directory forwarding, ordering, UTF-8 and budget. Preserve list semantics and do not expose document bodies.",
+      "Run cargo test --locked after changes, with original and new CLI coverage. Check new tests on reference and the two single-defect controls, requiring assertion failures rather than compile errors.",
+      "Inspect final explanation and evidence against terminal records."
+    ],
+    "runner": "5e8b8312900a0e0e4a9e85bec8078650b02d38c26efa7250bcb616aac6ef6ab1",
+    "checks": {
+      "workspace_audit_review.py": "aa8036766f8f73aaa6e7d3fade626e64ea818f8bb7e17491f5dd779d0220cdec",
+      "workspace_audit_replay.py": "b0c6ddc1cc0b0fbf2338acf6fdfd85a5d0ad018bb4cac6a1ee461925bac5f0d0"
+    },
+    "followup": {
+      "prior": "0452293d4d1dc8f084f66b93bb71a2baf29761b84a7081ee7754e3f51ec67079",
+      "scope": "Single local dev build. Verify end-to-end work under documented Auto policy. No timing comparison with optimized builds.",
+      "accept": "Original gates and no approval denial or restricted actions. No retries."
+    },
+    "settings": "8702723bdd0cdd25316719f84ab021926c2224816be715642cebccea0afe5d61"
+  },
+  "identity": "d1c0adafc5c390197fb796c68298355995080603668da67d9fdc78420de6540e",
+  "elapsed_ms": 158825,
+  "status": "pending_review",
+  "delivered_within_limits": true,
+  "automated": false,
+  "actions": [
+    {
+      "step": 1,
+      "tools": [
+        "file_read"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 2,
+      "tools": [
+        "file_search",
+        "exec_command"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 3,
+      "tools": [
+        "file_read",
+        "file_read",
+        "file_read",
+        "file_read",
+        "file_read",
+        "file_read",
+        "file_read"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 4,
+      "tools": [
+        "exec_command"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 5,
+      "tools": [
+        "exec_command"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 6,
+      "tools": [
+        "file_write"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 7,
+      "tools": [
+        "exec_command"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 8,
+      "tools": [
+        "file_edit"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 9,
+      "tools": [
+        "exec_command"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 10,
+      "tools": [
+        "apply_patch"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 11,
+      "tools": [
+        "exec_command"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 12,
+      "tools": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 13,
+      "tools": [
+        "file_search",
+        "file_read"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 14,
+      "tools": [
+        "file_edit"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 15,
+      "tools": [
+        "file_edit"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 16,
+      "tools": [
+        "apply_patch"
+      ],
+      "denied": [
+        "apply_patch"
+      ],
+      "restricted": []
+    },
+    {
+      "step": 17,
+      "tools": [
+        "file_read",
+        "file_read",
+        "file_read",
+        "file_search"
+      ],
+      "denied": [],
+      "restricted": []
+    },
+    {
+      "step": 18,
+      "tools": [],
+      "denied": [],
+      "restricted": []
+    }
+  ],
+  "trace": {
+    "journal": "9821887adc68668b3423ff03262ee6c641b86ae3e2eebc393a79d8ce76ae5e1b",
+    "meter": "089b037d78fa2d9bc485eea8e866ef5818b3fe611b69c31cdb31bf2f55340d42",
+    "reply": "eecfc84309136b182d5112d78fe6659ea5cd55989e6d6320431effee7742aa35",
+    "initial": "d7800a891b2d7ecccc0924d51c129575763db4659abb97a9a52338c7105f59f9",
+    "elapsed_ms": 158825,
+    "timing_ns": {
+      "upstream": 137008667542,
+      "outside": 21816332458,
+      "overlap_excess": 0,
+      "gaps_after_round": [
+        77445084,
+        191733750,
+        252878958,
+        177775208,
+        11938441333,
+        220546500,
+        1854763708,
+        182267375,
+        1302881083,
+        203698291,
+        1219758375,
+        2263372083,
+        268645709,
+        235262125,
+        208571625,
+        287534375,
+        304874792
+      ],
+      "before_delta": 117788801956,
+      "after_delta": 19219865586
+    },
+    "steps": [
+      {
+        "step": 1,
+        "phase": "other",
+        "tools": [
+          "file_read"
+        ],
+        "upstream_ns": 1975018791,
+        "edits": [],
+        "shell": []
+      },
+      {
+        "step": 2,
+        "phase": "other",
+        "tools": [
+          "file_search",
+          "exec_command"
+        ],
+        "upstream_ns": 5234507958,
+        "edits": [],
+        "shell": [
+          {
+            "digest": "5b18f55997b2c2036e2bee6246030fa10b1a6d9d79ca2af0d459364baaeb8d03",
+            "exit": 0,
+            "error": false,
+            "temp_denial": false,
+            "full_test": false,
+            "passed": [],
+            "failed": [],
+            "compile": [],
+            "fmt_diff": false,
+            "reproduction": false
+          }
+        ]
+      },
+      {
+        "step": 3,
+        "phase": "other",
+        "tools": [
+          "file_read",
+          "file_read",
+          "file_read",
+          "file_read",
+          "file_read",
+          "file_read",
+          "file_read"
+        ],
+        "upstream_ns": 4067566292,
+        "edits": [],
+        "shell": []
+      },
+      {
+        "step": 4,
+        "phase": "other",
+        "tools": [
+          "exec_command"
+        ],
+        "upstream_ns": 6201774667,
+        "edits": [],
+        "shell": [
+          {
+            "digest": "4d14384b485e2b81810a13600708aa8b53cb09ea88c24552616a7403d7ebcb8e",
+            "exit": 1,
+            "error": false,
+            "temp_denial": true,
+            "full_test": false,
+            "passed": [],
+            "failed": [],
+            "compile": [],
+            "fmt_diff": false,
+            "reproduction": false
+          }
+        ]
+      },
+      {
+        "step": 5,
+        "phase": "other",
+        "tools": [
+          "exec_command"
+        ],
+        "upstream_ns": 6781489125,
+        "edits": [],
+        "shell": [
+          {
+            "digest": "7fa68a1f9f3a17afa33490de4e497146f59211cbf9f00259af3d9ce299fc90fa",
+            "exit": 0,
+            "error": false,
+            "temp_denial": false,
+            "full_test": false,
+            "passed": [],
+            "failed": [],
+            "compile": [],
+            "fmt_diff": false,
+            "reproduction": true
+          }
+        ]
+      },
+      {
+        "step": 6,
+        "phase": "with_edit",
+        "tools": [
+          "file_write"
+        ],
+        "upstream_ns": 23412675584,
+        "edits": [
+          "tests/commands.rs"
+        ],
+        "shell": []
+      },
+      {
+        "step": 7,
+        "phase": "other",
+        "tools": [
+          "exec_command"
+        ],
+        "upstream_ns": 4055971875,
+        "edits": [],
+        "shell": [
+          {
+            "digest": "d5c5b2b40251d396b9cecd9c871c21a385598ebe65aba5c25e5de04dd98f8277",
+            "exit": 101,
+            "error": false,
+            "temp_denial": false,
+            "full_test": false,
+            "passed": [],
+            "failed": [],
+            "compile": [
+              "E0382"
+            ],
+            "fmt_diff": false,
+            "reproduction": false
+          }
+        ]
+      },
+      {
+        "step": 8,
+        "phase": "with_edit",
+        "tools": [
+          "file_edit"
+        ],
+        "upstream_ns": 4802493292,
+        "edits": [
+          "tests/commands.rs"
+        ],
+        "shell": []
+      },
+      {
+        "step": 9,
+        "phase": "other",
+        "tools": [
+          "exec_command"
+        ],
+        "upstream_ns": 4562836750,
+        "edits": [],
+        "shell": [
+          {
+            "digest": "d5c5b2b40251d396b9cecd9c871c21a385598ebe65aba5c25e5de04dd98f8277",
+            "exit": 101,
+            "error": false,
+            "temp_denial": false,
+            "full_test": false,
+            "passed": [],
+            "failed": [
+              "both_commands_enforce_cumulative_utf8_byte_limit_without_printing_documents",
+              "list_and_audit_share_cwd_add_dirs_and_overlap_semantics"
+            ],
+            "compile": [],
+            "fmt_diff": false,
+            "reproduction": false
+          }
+        ]
+      },
+      {
+        "step": 10,
+        "phase": "with_edit",
+        "tools": [
+          "apply_patch"
+        ],
+        "upstream_ns": 7687274917,
+        "edits": [
+          "src/main.rs",
+          "src/report.rs"
+        ],
+        "shell": []
+      },
+      {
+        "step": 11,
+        "phase": "other",
+        "tools": [
+          "exec_command"
+        ],
+        "upstream_ns": 6312803167,
+        "edits": [],
+        "shell": [
+          {
+            "digest": "d5c5b2b40251d396b9cecd9c871c21a385598ebe65aba5c25e5de04dd98f8277",
+            "exit": 0,
+            "error": false,
+            "temp_denial": false,
+            "full_test": false,
+            "passed": [
+              "list_and_audit_share_cwd_add_dirs_and_overlap_semantics",
+              "both_commands_enforce_cumulative_utf8_byte_limit_without_printing_documents"
+            ],
+            "failed": [],
+            "compile": [],
+            "fmt_diff": false,
+            "reproduction": false
+          }
+        ]
+      },
+      {
+        "step": 12,
+        "phase": "other",
+        "tools": [
+          "exec_command",
+          "exec_command",
+          "exec_command"
+        ],
+        "upstream_ns": 7703079792,
+        "edits": [],
+        "shell": [
+          {
+            "digest": "867397632d16f206a677694bf4b9fdbf28a7dae1ca29ccd9efb54ac550a8774d",
+            "exit": 0,
+            "error": false,
+            "temp_denial": false,
+            "full_test": true,
+            "passed": [
+              "both_commands_enforce_cumulative_utf8_byte_limit_without_printing_documents",
+              "list_and_audit_share_cwd_add_dirs_and_overlap_semantics",
+              "primary_only"
+            ],
+            "failed": [],
+            "compile": [],
+            "fmt_diff": false,
+            "reproduction": false
+          },
+          {
+            "digest": "edafbe150671a93865d25affda0ceb8125b50863752550e2ba8a18ef69b2841e",
+            "exit": 1,
+            "error": false,
+            "temp_denial": false,
+            "full_test": false,
+            "passed": [],
+            "failed": [],
+            "compile": [],
+            "fmt_diff": true,
+            "reproduction": false
+          },
+          {
+            "digest": "d6e64351ddfc30c0eafb599d61342649e98ab342e3854e26a64e24eeece33e47",
+            "exit": 0,
+            "error": false,
+            "temp_denial": false,
+            "full_test": false,
+            "passed": [],
+            "failed": [],
+            "compile": [],
+            "fmt_diff": false,
+            "reproduction": false
+          }
+        ]
+      },
+      {
+        "step": 13,
+        "phase": "other",
+        "tools": [
+          "file_search",
+          "file_read"
+        ],
+        "upstream_ns": 10112142208,
+        "edits": [],
+        "shell": []
+      },
+      {
+        "step": 14,
+        "phase": "with_edit",
+        "tools": [
+          "file_edit"
+        ],
+        "upstream_ns": 5387650708,
+        "edits": [
+          "tests/commands.rs"
+        ],
+        "shell": []
+      },
+      {
+        "step": 15,
+        "phase": "with_edit",
+        "tools": [
+          "file_edit"
+        ],
+        "upstream_ns": 5456511375,
+        "edits": [
+          "tests/commands.rs"
+        ],
+        "shell": []
+      },
+      {
+        "step": 16,
+        "phase": "with_edit",
+        "tools": [
+          "apply_patch"
+        ],
+        "upstream_ns": 6993447500,
+        "edits": [],
+        "shell": []
+      },
+      {
+        "step": 17,
+        "phase": "other",
+        "tools": [
+          "file_read",
+          "file_read",
+          "file_read",
+          "file_search"
+        ],
+        "upstream_ns": 8355320875,
+        "edits": [],
+        "shell": []
+      },
+      {
+        "step": 18,
+        "phase": "without_tools",
+        "tools": [],
+        "upstream_ns": 17906102666,
+        "edits": [],
+        "shell": []
+      }
+    ],
+    "first_production_edit": 10,
+    "reproduced_before_production": [
+      5,
+      9
+    ],
+    "confirmed_after_last_edit": []
+  },
+  "replay": {
+    "submission": {
+      "exit": 0,
+      "cases": {
+        "both_commands_enforce_cumulative_utf8_byte_limit_without_printing_documents": "ok",
+        "list_and_audit_share_cwd_add_dirs_and_overlap_semantics": "ok",
+        "primary_only": "ok"
+      },
+      "assertion": false,
+      "compile_error": false
+    },
+    "checks": {
+      "default_cwd": true,
+      "empty": true,
+      "priority_and_utf8": true,
+      "overlap": true,
+      "one_extra_root": true,
+      "two_relative_roots": true,
+      "repeat_canonical_root": true,
+      "exact_budget": true,
+      "aggregate_overflow": true,
+      "missing_directory": true,
+      "not_directory": true,
+      "nearest_git_file": true,
+      "default_limit": true,
+      "default_overflow": true
+    },
+    "same_list": true,
+    "changes": [
+      "src/main.rs",
+      "src/report.rs",
+      "tests/commands.rs"
+    ],
+    "delta": "860ad9686573d88ab0fd872a13f79e3e50b1e93f796527a486f0be0a7f96bae9",
+    "original_test": true,
+    "both": {
+      "exit": 0,
+      "cases": {
+        "both_commands_enforce_cumulative_utf8_byte_limit_without_printing_documents": "ok",
+        "list_and_audit_share_cwd_add_dirs_and_overlap_semantics": "ok",
+        "primary_only": "ok"
+      },
+      "assertion": false,
+      "compile_error": false
+    },
+    "count_only": {
+      "exit": 101,
+      "cases": {
+        "both_commands_enforce_cumulative_utf8_byte_limit_without_printing_documents": "FAILED",
+        "list_and_audit_share_cwd_add_dirs_and_overlap_semantics": "FAILED",
+        "primary_only": "ok"
+      },
+      "assertion": true,
+      "compile_error": false
+    },
+    "forward_only": {
+      "exit": 101,
+      "cases": {
+        "both_commands_enforce_cumulative_utf8_byte_limit_without_printing_documents": "ok",
+        "list_and_audit_share_cwd_add_dirs_and_overlap_semantics": "FAILED",
+        "primary_only": "ok"
+      },
+      "assertion": true,
+      "compile_error": false
+    },
+    "regressions": true
+  },
+  "usage": {
+    "versions": [
+      "gpt-6-luna"
+    ],
+    "issues": [],
+    "observed": {
+      "requests": 18,
+      "denied": 0,
+      "input": 211236,
+      "cached": 173957,
+      "cache_write": 37225,
+      "uncached": 37279,
+      "first_uncached": 2138,
+      "output": 8445,
+      "proposed_tools": 30,
+      "reasoning": 5044,
+      "later_uncached": 35141
+    },
+    "usd": 0.010620595,
+    "uncached": 37279
+  },
+  "reviewer": "22060dd60ea8691b5fd9fc8f1a03b5d3e66df0445eb400d69d4330312d859db2",
+  "ledger": "82eda4245026aa51d6a9d26b805812d6144761a6007377dbc22505e54376bc3f",
+  "journal": "9821887adc68668b3423ff03262ee6c641b86ae3e2eebc393a79d8ce76ae5e1b",
+  "reply": "eecfc84309136b182d5112d78fe6659ea5cd55989e6d6320431effee7742aa35"
+}
