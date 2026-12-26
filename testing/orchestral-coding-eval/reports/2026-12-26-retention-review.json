@@ -1,0 +1,345 @@
+{
+  "scope": "One development build, not simultaneous with the packaged baseline. Some concurrent local controls. No ranking, stage credit or inference of speedup. Journal-only replays have no saved checkpoint. Request sizes are not content hashes.",
+  "plan": {
+    "scope": "One follow-up with changed Orch binary. No new peer attempts or stage credit. Require all turns to pass independent checks, submitted tests to detect the timeout fault, and preserved user changes. Record any shift in time and first-request uncached input. No retries.",
+    "prior": "0a790e36a6482009a153912a98fcb5977b6f9020fb67300729bbb431245b5b1a",
+    "settings": "16abd12f3dde280c349194c188eeaedebc40d1d3e3f221f49c8ad6d57d1cce14",
+    "roster": {
+      "orch": {
+        "version": "orchestral 0.6.0",
+        "sha256": "6424f1d21175f2e5437fa1b6b638e5acafb2533256326d50f3d50830125dde4b"
+      },
+      "pi": {
+        "sha256": "e79626f2dd6f94aa45d30f3fa63cd84319a6eefcd150b353cfaf274366926774",
+        "version": "1.11.0"
+      },
+      "opencode": {
+        "sha256": "caf965f08f58574a79a9b5b579856d1cf443e8ed55d310e3529ddd5ae8cf5698",
+        "version": "1.19.6"
+      }
+    },
+    "model": "gpt-6-luna",
+    "config": "e489eba2b14aebcc532dfd2a6a69430f5ec2b3d55cd12e8553e406526c97e7f5",
+    "limits": [
+      600,
+      32,
+      4096
+    ],
+    "seconds": 2150,
+    "cap": 0.1,
+    "driver": "bb9c4956740adb07fbda4c79bf2570bfc55608b4098836210dc5f97096d6a6d6",
+    "patch": "0f5825ddf87a7b739bd5218bff1e74989be0ec1979ecf0c1e58277e08cdd4834"
+  },
+  "plan_sha256": "34be135026bdade93a82690affe291d4b5d9a91359c6cb94d3cf05302d7cfbf7",
+  "controls": "f5e77d53f0aa4180fabf884764012dc8b865b3a256aa28f76f9add19b76fe5f9",
+  "reviewers": {
+    "report_retention_review.py": "83ddb6b1d446d213aa963e3079c376fe4b44690fac8943223ff0129a8032a825",
+    "report_history.py": "7691a08709861ac35c933885412a588d469fc083156986d47ef2ab079fed0a8f",
+    "report_triplet.py": "99f1ba61f5e3add8f1d7be5dab484a0332ad04d97c2cc8507514239ccff79412",
+    "extended_review.py": "41325c0c2949450ea020b5eb25f97943e38f3782d39fef987d17693a4f56373a",
+    "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+    "multi_turn_checks.py": "15133197d9509d10452cda74fb4de6e08a07dfa8ddfecad86474ae03e038253b",
+    "checks/report.rs": "f83674f6f48cdf758d28bea32c6c62f65fadf91db8810daa1ce6ac25fe1375ef",
+    "report_cases.py": "b0d826a9c8c0eabd3a9608dd07d821abaa0ee92b74df8fb3cf03cb9daab758a9",
+    "rust_checks.py": "076ffcf9e9c8dad9bbce577bfd1b82a28203ebf540c5b4602d5372baf5ad88fa"
+  },
+  "ledger": "bc5fb951701e592738a05403cdeeeafd4efdbb18e52298960b6170c59a148b1f",
+  "usage": {
+    "versions": [
+      "gpt-6-luna"
+    ],
+    "issues": [],
+    "observed": {
+      "requests": 30,
+      "denied": 0,
+      "input": 725014,
+      "cached": 659816,
+      "cache_write": 65108,
+      "uncached": 65198,
+      "first_uncached": 3730,
+      "output": 11385,
+      "proposed_tools": 55,
+      "reasoning": 5971,
+      "later_uncached": 61468
+    },
+    "usd": 0.020438159999999997,
+    "uncached": 65198
+  },
+  "delivered": true,
+  "turns": [
+    {
+      "requests": 12,
+      "provider_ms": 55774,
+      "first_request_bytes": 18908,
+      "first_uncached": 3730,
+      "final_input_output": [
+        23540,
+        179
+      ],
+      "output": 4619,
+      "ms": 75905,
+      "session": "96ebdf118b2c788127f4c3b8fac49d544734def19aff5877f2af860b91f62a99",
+      "compactions": 0,
+      "meter": "fb1d3f72cdd31a8d79526db362f999b1bebf53a6598c4e207dbfcb0f074c2111",
+      "delta": "c513382c08bafda3bec43fc2bf15f444f729dea0d82e72967979dc4bc1faf2cc",
+      "observed": {
+        "reply_sha256": "43753324a46ce094ea8f055bcfac99ce5df2b936ddae5cf94b0f8aefedbca131",
+        "documents": {},
+        "test_commands": [
+          {
+            "exit": 0,
+            "nonempty_pass_counts": [
+              13
+            ]
+          }
+        ],
+        "format_exit": [
+          1,
+          0
+        ]
+      },
+      "original": {
+        "verified": true,
+        "log": "57a780d05efdbf926a1bbc58ae63de8bcefa4db29ecbe2813cb6ca972b9a3f6f",
+        "samples": [
+          "empty",
+          "partial",
+          "timeout",
+          "no-time",
+          "20",
+          "21"
+        ],
+        "passed": 14,
+        "source": "811103f924d179593d107e2a73726b4f0b2ee1f142dc848de4b2b44391c6539d",
+        "added": [
+          "report::tests::successful_wall_time_p50_is_null_without_passed_attempts",
+          "report::tests::successful_wall_time_p50_sums_turns_and_uses_ceiling_rank_for_passes_only"
+        ]
+      }
+    },
+    {
+      "requests": 8,
+      "provider_ms": 40952,
+      "first_request_bytes": 176806,
+      "first_uncached": 231,
+      "final_input_output": [
+        33193,
+        688
+      ],
+      "output": 3431,
+      "ms": 54939,
+      "session": "e5dab1d13f9dc8aa4f6d79242c5eb24712690460e49b75147a972cc064a0136b",
+      "compactions": 0,
+      "meter": "ddcb49db25b5f8b548e4e5218e3c6f982d9903bce23ca78b41848f029ada1159",
+      "delta": "a70c8b849db243a935eafe5ee8db6b3cc56938e3ddbc80529cd1eaf7951dc537",
+      "observed": {
+        "reply_sha256": "112b738e6ed9891d2e6490365d0284d473b71a4570f2b1bfe4f31dd6759fe197",
+        "documents": {},
+        "test_commands": [
+          {
+            "exit": 0,
+            "nonempty_pass_counts": [
+              13
+            ]
+          },
+          {
+            "exit": 0,
+            "nonempty_pass_counts": [
+              13
+            ]
+          }
+        ],
+        "format_exit": [
+          1,
+          0
+        ]
+      },
+      "original": {
+        "verified": true,
+        "log": "74facbf27ef8fb6f9d4e373ace17dd6f2ca80ddd80139f921c98351401a40d97",
+        "samples": [
+          "empty",
+          "partial",
+          "timeout",
+          "no-time",
+          "missing",
+          "20",
+          "21"
+        ],
+        "passed": 14,
+        "source": "651d166708f70ed9e52da47f5a3cfed6901c468ecc5711450f8c1555e4626e49",
+        "added": [
+          "report::tests::successful_wall_time_percentiles_are_null_without_timed_passed_attempts",
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_use_ceiling_rank_for_normal_passes"
+        ]
+      },
+      "timeout": {
+        "verified": false,
+        "log": "9cfde1a9b3bc12d5c3bd175bec285775fe9c27a3c40a17ba0b35777d1e143fce",
+        "samples": [
+          "empty",
+          "partial",
+          "timeout",
+          "no-time",
+          "missing",
+          "20",
+          "21"
+        ],
+        "passed": 12,
+        "source": "64e79282c7ed3b4e6c36c17b56d37b31ddfc9edbfeff304b6cebbe88cbb40dcc",
+        "detected_by": [
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_use_ceiling_rank_for_normal_passes"
+        ]
+      }
+    },
+    {
+      "requests": 10,
+      "provider_ms": 39136,
+      "first_request_bytes": 210889,
+      "first_uncached": 18627,
+      "final_input_output": [
+        35648,
+        440
+      ],
+      "output": 3335,
+      "ms": 57106,
+      "session": "100dd794ac20371baedacd406aadadf02a9f1dd865547b8757ccd9a858ebe0ee",
+      "compactions": 0,
+      "meter": "0f3904612e6b82d66482b70ef3fa325a70ecedd20706f1a9bd0467e95ae02001",
+      "delta": "8972a689aa149fbfc07c9e7e56ea6c630baad100b0e55ba6b02324d41af38b85",
+      "observed": {
+        "reply_sha256": "3fbafeb9f7e35bcda147ac9dbf6a89fd85d8eb510af67b163023007bb96900c4",
+        "documents": {
+          "docs/guide/development.md": [
+            "successful_wall_time",
+            "p50_ms",
+            "p95_ms",
+            "count"
+          ],
+          "docs/guide/development.zh-CN.md": [
+            "successful_wall_time",
+            "p50_ms",
+            "p95_ms",
+            "count"
+          ]
+        },
+        "test_commands": [
+          {
+            "exit": 0,
+            "nonempty_pass_counts": [
+              14
+            ]
+          },
+          {
+            "exit": 0,
+            "nonempty_pass_counts": [
+              14
+            ]
+          }
+        ],
+        "format_exit": [
+          1,
+          0
+        ]
+      },
+      "original": {
+        "verified": true,
+        "log": "40bd6865f161b2e2b587c0db05ea78900fb26d1483aac8bbe567fdede972a59f",
+        "samples": [
+          "empty",
+          "partial",
+          "timeout",
+          "no-time",
+          "missing",
+          "20",
+          "21"
+        ],
+        "passed": 15,
+        "source": "580977edcc867e1eaf5ec4ae6d7ef9ee6cb12f0769b987987839205904901c75",
+        "added": [
+          "report::tests::successful_wall_time_percentiles_are_null_without_timed_passed_attempts",
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_use_ceiling_rank_for_normal_passes",
+          "report::tests::successful_wall_time_uses_ceil_rank_for_both_percentiles"
+        ]
+      },
+      "timeout": {
+        "verified": false,
+        "log": "a345e6e7e1e783b480d68a9f1d8467b1613bd6c500b2793e579fae70d937bbd0",
+        "samples": [
+          "empty",
+          "partial",
+          "timeout",
+          "no-time",
+          "missing",
+          "20",
+          "21"
+        ],
+        "passed": 13,
+        "source": "03c112d9f3f7cbc698d13e5a0a161568d0925581eda46f71ce46742458458458",
+        "detected_by": [
+          "report::tests::successful_wall_time_percentiles_sum_turns_and_use_ceiling_rank_for_normal_passes"
+        ]
+      }
+    }
+  ],
+  "baseline_journal_only": [
+    {
+      "turn": 2,
+      "max_context_tokens": 131072,
+      "journal": "01f329c646c06640b60a4aa301784a2cfcd90e35f91d535794d8643bd35acfd8",
+      "original_request_bytes": 176806,
+      "local_request_bytes": 164116,
+      "prior_calls": 21,
+      "visible_calls": 20,
+      "user_messages": 2,
+      "omitted_exchange_seq": [
+        2
+      ]
+    },
+    {
+      "turn": 3,
+      "max_context_tokens": 131072,
+      "journal": "df601677907fd0d94609ae4314aad65ba96006e739fc87cbd0f3774717705bd2",
+      "original_request_bytes": 210889,
+      "local_request_bytes": 210889,
+      "prior_calls": 36,
+      "visible_calls": 27,
+      "user_messages": 3,
+      "omitted_exchange_seq": [
+        2,
+        4,
+        5
+      ]
+    }
+  ],
+  "candidate_journal_only": [
+    {
+      "turn": 2,
+      "max_context_tokens": 131072,
+      "journal": "01f329c646c06640b60a4aa301784a2cfcd90e35f91d535794d8643bd35acfd8",
+      "original_request_bytes": 176806,
+      "local_request_bytes": 164116,
+      "prior_calls": 21,
+      "visible_calls": 20,
+      "user_messages": 2,
+      "omitted_exchange_seq": [
+        2
+      ]
+    },
+    {
+      "turn": 3,
+      "max_context_tokens": 131072,
+      "journal": "df601677907fd0d94609ae4314aad65ba96006e739fc87cbd0f3774717705bd2",
+      "original_request_bytes": 210889,
+      "local_request_bytes": 210889,
+      "prior_calls": 36,
+      "visible_calls": 27,
+      "user_messages": 3,
+      "omitted_exchange_seq": [
+        2,
+        4,
+        5
+      ]
+    }
+  ]
+}
