@@ -1,0 +1,175 @@
+{
+  "headSha": "6660a30e595e4c92e78eea8ac6e3a9f6987950c3",
+  "jobs": [
+    [
+      "harbor-adapter-checks",
+      160424772572,
+      "success"
+    ],
+    [
+      "Rust (windows-2022)",
+      160424772878,
+      "success"
+    ],
+    [
+      "Rust (macos-15)",
+      160424772915,
+      "success"
+    ],
+    [
+      "Rust (ubuntu-22.04)",
+      160424772928,
+      "success"
+    ],
+    [
+      "web-checks",
+      160424773082,
+      "success"
+    ],
+    [
+      "Verify crates.io packages",
+      160426811206,
+      "success"
+    ]
+  ],
+  "run": 51888656679,
+  "scope": "Named Rust regressions. Two Unix-only checks are absent on Windows. No C group score.",
+  "extractor": "c9c0b46a72a94113ee8832b2527be1b0c03452c9079a5fb29b661ddf2bbcc055",
+  "coverage": {
+    "Rust (windows-2022)": {
+      "log": "eb646f6eafbf557ffca88abebb678497b7d20179f88676019c9749bc7eeb8015",
+      "counts": {
+        "ok": 4,
+        "not_observed": 2
+      },
+      "all_checks_observed_ok": [
+        "fragment",
+        "partial stderr",
+        "progress",
+        "redirected"
+      ],
+      "rows": {
+        "responses_api::zero_test_notice_checks_redirected_suites_before_advising_the_model": {
+          "case": "redirected",
+          "line": 2490,
+          "status": "ok"
+        },
+        "responses_api::zero_test_notice_distinguishes_prior_stdout_from_build_progress": {
+          "case": "progress",
+          "line": 2491,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::prior_stderr_fragment_only_allows_an_independent_rust_summary": {
+          "case": "fragment",
+          "line": 3133,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::prior_stderr_suppresses_verdicts_based_only_on_the_last_poll": {
+          "case": "partial stderr",
+          "line": 3134,
+          "status": "ok"
+        },
+        "context_output::earlier_stderr_pass_prevents_a_zero_test_warning_on_the_exit_poll": {
+          "case": "prior pass",
+          "status": "not_observed"
+        },
+        "tools::builtin::guarded_exec::tests::bounded_exec_output_reports_capture_and_render_loss_once_across_polls": {
+          "case": "capture gap",
+          "status": "not_observed"
+        }
+      }
+    },
+    "Rust (macos-15)": {
+      "log": "40f4b851ba18288939407af82d1f556c6b5cd952dc31e1a9d6b629367e40bd31",
+      "counts": {
+        "ok": 6
+      },
+      "all_checks_observed_ok": [
+        "capture gap",
+        "fragment",
+        "partial stderr",
+        "prior pass",
+        "progress",
+        "redirected"
+      ],
+      "rows": {
+        "context_output::earlier_stderr_pass_prevents_a_zero_test_warning_on_the_exit_poll": {
+          "case": "prior pass",
+          "line": 2301,
+          "status": "ok"
+        },
+        "responses_api::zero_test_notice_checks_redirected_suites_before_advising_the_model": {
+          "case": "redirected",
+          "line": 2394,
+          "status": "ok"
+        },
+        "responses_api::zero_test_notice_distinguishes_prior_stdout_from_build_progress": {
+          "case": "progress",
+          "line": 2395,
+          "status": "ok"
+        },
+        "tools::builtin::guarded_exec::tests::bounded_exec_output_reports_capture_and_render_loss_once_across_polls": {
+          "case": "capture gap",
+          "line": 3013,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::prior_stderr_fragment_only_allows_an_independent_rust_summary": {
+          "case": "fragment",
+          "line": 3088,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::prior_stderr_suppresses_verdicts_based_only_on_the_last_poll": {
+          "case": "partial stderr",
+          "line": 3089,
+          "status": "ok"
+        }
+      }
+    },
+    "Rust (ubuntu-22.04)": {
+      "log": "15ca2dec16ec78e43cf66527c8b29fcefd7fd7e91e28c8b6a0539f318625d7cc",
+      "counts": {
+        "ok": 6
+      },
+      "all_checks_observed_ok": [
+        "capture gap",
+        "fragment",
+        "partial stderr",
+        "prior pass",
+        "progress",
+        "redirected"
+      ],
+      "rows": {
+        "context_output::earlier_stderr_pass_prevents_a_zero_test_warning_on_the_exit_poll": {
+          "case": "prior pass",
+          "line": 1015,
+          "status": "ok"
+        },
+        "responses_api::zero_test_notice_checks_redirected_suites_before_advising_the_model": {
+          "case": "redirected",
+          "line": 1107,
+          "status": "ok"
+        },
+        "responses_api::zero_test_notice_distinguishes_prior_stdout_from_build_progress": {
+          "case": "progress",
+          "line": 1108,
+          "status": "ok"
+        },
+        "tools::builtin::guarded_exec::tests::bounded_exec_output_reports_capture_and_render_loss_once_across_polls": {
+          "case": "capture gap",
+          "line": 1724,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::prior_stderr_fragment_only_allows_an_independent_rust_summary": {
+          "case": "fragment",
+          "line": 1799,
+          "status": "ok"
+        },
+        "tools::builtin::model_output::tests::prior_stderr_suppresses_verdicts_based_only_on_the_last_poll": {
+          "case": "partial stderr",
+          "line": 1800,
+          "status": "ok"
+        }
+      }
+    }
+  }
+}
