@@ -4,7 +4,7 @@
 
 **交付和合并。** 北京时间 20 点 39 分交付 Apple Silicon 试用包。20 点 57 分，[PR #94](https://github.com/sizzlecar/orchestral/pull/94) 通过合并提交 [de37d537](https://github.com/sizzlecar/orchestral/commit/de37d5379e9559aeca45ce56db61e4bc4c96afa8) 进入 `main`。候选和合并提交的 Git 目录树均为 `0debb46f905547af49966e4745b9d0f9ebaead27`。未替换在用服务。
 
-[产品检查](https://github.com/sizzlecar/orchestral/actions/runs/51948681230)和[预合并检查](https://github.com/sizzlecar/orchestral/actions/runs/51949459347)各六项通过。[合并后的主分支检查](https://github.com/sizzlecar/orchestral/actions/runs/51950970152)五项通过，macOS 两次均未分配到托管机器，执行零步后取消。同一目录树已有两次 macOS 通过记录，主分支本次仍缺一项。
+[产品检查](https://github.com/sizzlecar/orchestral/actions/runs/51948681230)、[预合并检查](https://github.com/sizzlecar/orchestral/actions/runs/51949459347)和[合并后的主分支检查](https://github.com/sizzlecar/orchestral/actions/runs/51950970152)均为六项通过。主分支 macOS 两次未分配到托管机器，执行零步后取消。仅重试缺失的 [macOS 任务](https://github.com/sizzlecar/orchestral/actions/runs/51950970152/job/160642389600)后，22 点 07 分通过。此处只计工程检查，不补记任何 Agent 题组成绩。
 
 **发布时间。** 本机试用包已经可用。截至 21 点 40 分，公开版仍为 v0.5.0。创建 v0.6.0 标签后还要重新检查和打包，上一版从触发到生成草稿用时约 28 分钟。机器正常分配时为该步骤预留 30 至 60 分钟，排队和重试另计。公开稳定版后会触发 crates.io 和 Homebrew 分发。
 
@@ -85,6 +85,32 @@
 ```sh
 python3 -B frozen_diagnosis.py "$archive_dir" "$work/rechecked-d10.json"
 cmp "$work/rechecked-d10.json" ../reports/2026-12-26-frozen-d10.json
+```
+
+### 合并之后的独立候选
+
+[a5a25a53](https://github.com/sizzlecar/orchestral/commit/a5a25a536918a0ab9ecbe6d929db835e9ab099e6) 基于 `de37d537`。这项改动在单独分支，未包含在上述试用包中。D10 的三次状态收取都发生在主动指定 1 毫秒返回的启动之后。新指令建议将相互独立的常规检查放在同一轮的多个前台调用里，逐个执行并一次返回。已知耗时较长且值得并行时仍可重叠执行。未改变显式后台、权限、审批或退出判定。
+
+[同机成对实测](../../testing/orchestral-coding-eval/reports/2026-12-26-command-routine.json)使用 GPT-6 Luna medium。两个 CLI 均用测试配置构建，模型不知道前两项的命令耗时。四个场景各运行一次，交替先后顺序。每格为秒数和模型请求数。
+
+| 公开场景 | 主分支 | 候选 | 执行记录 |
+|---|---:|---:|---|
+| 常规检查，分别退出 7 和 0 | 14.196 / 3 | 9.829 / 2 | 候选在同一批次收齐两个退出码 |
+| 另一对独立检查，均成功 | 8.018 / 2 | 9.111 / 2 | 两版均未轮询，候选慢 1.093 秒 |
+| 慢检查，含一次失败和最终 Host 验收 | 23.113 / 4 | 22.329 / 4 | 两版均重叠，核对两次退出后才验收 |
+| 前置命令失败 | 6.977 / 2 | 5.686 / 2 | 两版均停止，未运行依赖命令 |
+
+8 次均核对命令、时间标记、退出状态、文件及最终答复。短任务合计从 22.214 秒降至 18.940 秒，减少 14.7%。21 次模型请求已对账，估算 0.00358023 美元。小样本无法估计一般任务的收益，特别是事前不知道耗时的长任务可能串行。
+
+[原排障题单次复测](../../testing/orchestral-coding-eval/reports/2026-12-26-routine-diagnosis.json)使用新会话和单独账本。第 6 轮复现原测试失败，第 7 轮补丁原文漏写一个右括号，运行时拒绝后第 8 轮修改成功。第 16 轮通过包内 13 项和格式检查，第 17 轮交付。独立断言通过，新增的真实 Cargo 测试在参考版成功、故障版失败。答复中的用例数、退出状态和警告与输出一致。没有单纯查询进程的请求。总用时 134.544 秒，其中上游请求 104.599 秒，估算 0.008537075 美元。原试用包的 23 次请求中有 3 轮仅查询进程，候选 17 次中有 0 轮。两次构建类型、执行路径和验证范围不同，不能把总时间差归因于指令改动。两次结果均保留。
+
+本地覆盖五个 CLI 测试，包括两个前台退出、显式后台和真实 60 秒等待。评测侧 41 个用例通过。持有本地归档时，可以在评测分支的 `testing/orchestral-coding-eval/agents` 目录离线复核。`$archive_dir` 是上文三方 D10 的归档，`$builds` 是成对试验目录，内有两份程序、变更和运行记录。以下命令不会发出模型请求。
+
+```sh
+python3 -B command_routine.py "$archive_dir" "$builds" "$builds/live" 03bc09882f50cd8f9a51974d773e244e9e0f48b20401eb01e976e5fc667055b1 "$work/paired.json"
+cmp "$work/paired.json" ../reports/2026-12-26-command-routine.json
+python3 -B routine_diagnosis_review.py "$archive_dir" "$builds" "$builds/forward" "$work/d10.json"
+cmp "$work/d10.json" ../reports/2026-12-26-routine-diagnosis.json
 ```
 
 ### 历史数据的限制
