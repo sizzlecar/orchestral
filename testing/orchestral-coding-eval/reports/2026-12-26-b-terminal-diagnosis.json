@@ -1,0 +1,576 @@
+{
+  "scope": "Historical terminal panel only. Entire unresolved rotation withheld. Request categories reflect proposals, not execution, stdin contents or command duration. Relay times can overlap and cannot be subtracted from wall time as exclusive intervals. Reasoning included in output.",
+  "paired": "7b4e156dab1d35f3a4d3c755f31da16225778a08f824aa1eb4bd3b046bca4c07",
+  "driver": "57cc7f6ad9104e2d67f770cd0bf3e95b808e97d1fb75b733804027198121c7b4",
+  "meter": "412a7cab01e08f90a5b915df808e0f255afa508e7664a88e99d4ab77564e24ba",
+  "ordered_meter_digests": "4dc92e3ae5340052247562f53bbd6992bc3a995ba6a55205b79bb2394fabe667",
+  "comparisons": {
+    "pi": {
+      "peer_only": {
+        "orch": {
+          "all": {
+            "attempts": 4,
+            "elapsed_ms": 343124,
+            "requests": 27,
+            "relay_ms": 106374,
+            "output": 9008,
+            "reasoning": 5174,
+            "proposals": 25
+          },
+          "other_or_mixed": {
+            "requests": 10,
+            "relay_ms": 50619,
+            "output": 4694,
+            "reasoning": 3534,
+            "proposals": 10
+          },
+          "command_only": {
+            "requests": 11,
+            "relay_ms": 41019,
+            "output": 3830,
+            "reasoning": 1478,
+            "proposals": 13
+          },
+          "no_tool": {
+            "requests": 4,
+            "relay_ms": 10118,
+            "output": 382,
+            "reasoning": 142,
+            "proposals": 0
+          },
+          "stdin_only": {
+            "requests": 2,
+            "relay_ms": 4618,
+            "output": 102,
+            "reasoning": 20,
+            "proposals": 2
+          }
+        },
+        "pi": {
+          "all": {
+            "attempts": 4,
+            "elapsed_ms": 327392,
+            "requests": 20,
+            "relay_ms": 76253,
+            "output": 6603,
+            "reasoning": 3747,
+            "proposals": 17
+          },
+          "command_only": {
+            "requests": 11,
+            "relay_ms": 43655,
+            "output": 3684,
+            "reasoning": 2122,
+            "proposals": 11
+          },
+          "other_or_mixed": {
+            "requests": 5,
+            "relay_ms": 24244,
+            "output": 2747,
+            "reasoning": 1625,
+            "proposals": 6
+          },
+          "no_tool": {
+            "requests": 4,
+            "relay_ms": 8354,
+            "output": 172,
+            "reasoning": 0,
+            "proposals": 0
+          }
+        }
+      },
+      "both": {
+        "orch": {
+          "all": {
+            "attempts": 27,
+            "elapsed_ms": 2762863,
+            "requests": 203,
+            "relay_ms": 964952,
+            "output": 86583,
+            "reasoning": 43973,
+            "proposals": 192
+          },
+          "other_or_mixed": {
+            "requests": 38,
+            "relay_ms": 197701,
+            "output": 18398,
+            "reasoning": 14214,
+            "proposals": 44
+          },
+          "command_only": {
+            "requests": 112,
+            "relay_ms": 592436,
+            "output": 60128,
+            "reasoning": 25273,
+            "proposals": 122
+          },
+          "no_tool": {
+            "requests": 27,
+            "relay_ms": 112166,
+            "output": 6646,
+            "reasoning": 4139,
+            "proposals": 0
+          },
+          "stdin_only": {
+            "requests": 26,
+            "relay_ms": 62649,
+            "output": 1411,
+            "reasoning": 347,
+            "proposals": 26
+          }
+        },
+        "pi": {
+          "all": {
+            "attempts": 27,
+            "elapsed_ms": 2433498,
+            "requests": 178,
+            "relay_ms": 655392,
+            "output": 54653,
+            "reasoning": 25375,
+            "proposals": 191
+          },
+          "command_only": {
+            "requests": 115,
+            "relay_ms": 420057,
+            "output": 36830,
+            "reasoning": 14329,
+            "proposals": 137
+          },
+          "other_or_mixed": {
+            "requests": 36,
+            "relay_ms": 155525,
+            "output": 15114,
+            "reasoning": 10337,
+            "proposals": 54
+          },
+          "no_tool": {
+            "requests": 27,
+            "relay_ms": 79810,
+            "output": 2709,
+            "reasoning": 709,
+            "proposals": 0
+          }
+        }
+      },
+      "orch_only": {
+        "orch": {
+          "all": {
+            "attempts": 1,
+            "elapsed_ms": 50460,
+            "requests": 6,
+            "relay_ms": 19445,
+            "output": 1411,
+            "reasoning": 593,
+            "proposals": 6
+          },
+          "other_or_mixed": {
+            "requests": 5,
+            "relay_ms": 16593,
+            "output": 1203,
+            "reasoning": 471,
+            "proposals": 6
+          },
+          "no_tool": {
+            "requests": 1,
+            "relay_ms": 2852,
+            "output": 208,
+            "reasoning": 122,
+            "proposals": 0
+          }
+        },
+        "pi": {
+          "all": {
+            "attempts": 1,
+            "elapsed_ms": 24116,
+            "requests": 3,
+            "relay_ms": 11890,
+            "output": 1185,
+            "reasoning": 688,
+            "proposals": 2
+          },
+          "other_or_mixed": {
+            "requests": 1,
+            "relay_ms": 7934,
+            "output": 913,
+            "reasoning": 649,
+            "proposals": 1
+          },
+          "command_only": {
+            "requests": 1,
+            "relay_ms": 2325,
+            "output": 215,
+            "reasoning": 39,
+            "proposals": 1
+          },
+          "no_tool": {
+            "requests": 1,
+            "relay_ms": 1631,
+            "output": 57,
+            "reasoning": 0,
+            "proposals": 0
+          }
+        }
+      },
+      "neither": {
+        "orch": {
+          "all": {
+            "attempts": 7,
+            "elapsed_ms": 2615752,
+            "requests": 105,
+            "relay_ms": 403627,
+            "output": 29297,
+            "reasoning": 15708,
+            "proposals": 116
+          },
+          "other_or_mixed": {
+            "requests": 24,
+            "relay_ms": 137304,
+            "output": 13476,
+            "reasoning": 7350,
+            "proposals": 39
+          },
+          "command_only": {
+            "requests": 34,
+            "relay_ms": 144359,
+            "output": 11646,
+            "reasoning": 6439,
+            "proposals": 36
+          },
+          "stdin_only": {
+            "requests": 41,
+            "relay_ms": 95103,
+            "output": 2189,
+            "reasoning": 531,
+            "proposals": 41
+          },
+          "no_tool": {
+            "requests": 6,
+            "relay_ms": 26861,
+            "output": 1986,
+            "reasoning": 1388,
+            "proposals": 0
+          }
+        },
+        "pi": {
+          "all": {
+            "attempts": 7,
+            "elapsed_ms": 3435908,
+            "requests": 71,
+            "relay_ms": 222743,
+            "output": 18398,
+            "reasoning": 8333,
+            "proposals": 82
+          },
+          "command_only": {
+            "requests": 54,
+            "relay_ms": 153092,
+            "output": 10370,
+            "reasoning": 4348,
+            "proposals": 68
+          },
+          "other_or_mixed": {
+            "requests": 13,
+            "relay_ms": 53553,
+            "output": 6545,
+            "reasoning": 2733,
+            "proposals": 14
+          },
+          "no_tool": {
+            "requests": 4,
+            "relay_ms": 16098,
+            "output": 1483,
+            "reasoning": 1252,
+            "proposals": 0
+          }
+        }
+      }
+    },
+    "opencode": {
+      "peer_only": {
+        "orch": {
+          "all": {
+            "attempts": 2,
+            "elapsed_ms": 69340,
+            "requests": 9,
+            "relay_ms": 31278,
+            "output": 2458,
+            "reasoning": 925,
+            "proposals": 7
+          },
+          "other_or_mixed": {
+            "requests": 4,
+            "relay_ms": 13678,
+            "output": 941,
+            "reasoning": 634,
+            "proposals": 4
+          },
+          "command_only": {
+            "requests": 3,
+            "relay_ms": 12697,
+            "output": 1364,
+            "reasoning": 257,
+            "proposals": 3
+          },
+          "no_tool": {
+            "requests": 2,
+            "relay_ms": 4903,
+            "output": 153,
+            "reasoning": 34,
+            "proposals": 0
+          }
+        },
+        "opencode": {
+          "all": {
+            "attempts": 2,
+            "elapsed_ms": 100177,
+            "requests": 11,
+            "relay_ms": 51784,
+            "output": 2436,
+            "reasoning": 1128,
+            "proposals": 10
+          },
+          "command_only": {
+            "requests": 3,
+            "relay_ms": 16636,
+            "output": 1342,
+            "reasoning": 713,
+            "proposals": 3
+          },
+          "other_or_mixed": {
+            "requests": 6,
+            "relay_ms": 20075,
+            "output": 968,
+            "reasoning": 377,
+            "proposals": 7
+          },
+          "no_tool": {
+            "requests": 2,
+            "relay_ms": 15073,
+            "output": 126,
+            "reasoning": 38,
+            "proposals": 0
+          }
+        }
+      },
+      "orch_only": {
+        "orch": {
+          "all": {
+            "attempts": 7,
+            "elapsed_ms": 1526170,
+            "requests": 84,
+            "relay_ms": 329810,
+            "output": 26996,
+            "reasoning": 12058,
+            "proposals": 81
+          },
+          "other_or_mixed": {
+            "requests": 5,
+            "relay_ms": 25416,
+            "output": 2763,
+            "reasoning": 1799,
+            "proposals": 5
+          },
+          "command_only": {
+            "requests": 48,
+            "relay_ms": 216071,
+            "output": 20160,
+            "reasoning": 8342,
+            "proposals": 52
+          },
+          "no_tool": {
+            "requests": 7,
+            "relay_ms": 30905,
+            "output": 2756,
+            "reasoning": 1582,
+            "proposals": 0
+          },
+          "stdin_only": {
+            "requests": 24,
+            "relay_ms": 57418,
+            "output": 1317,
+            "reasoning": 335,
+            "proposals": 24
+          }
+        },
+        "opencode": {
+          "all": {
+            "attempts": 7,
+            "elapsed_ms": 1407846,
+            "requests": 86,
+            "relay_ms": 387824,
+            "output": 30516,
+            "reasoning": 19111,
+            "proposals": 109
+          },
+          "other_or_mixed": {
+            "requests": 30,
+            "relay_ms": 147485,
+            "output": 12313,
+            "reasoning": 7602,
+            "proposals": 41
+          },
+          "command_only": {
+            "requests": 49,
+            "relay_ms": 207806,
+            "output": 16702,
+            "reasoning": 10780,
+            "proposals": 68
+          },
+          "no_tool": {
+            "requests": 7,
+            "relay_ms": 32533,
+            "output": 1501,
+            "reasoning": 729,
+            "proposals": 0
+          }
+        }
+      },
+      "neither": {
+        "orch": {
+          "all": {
+            "attempts": 9,
+            "elapsed_ms": 2889536,
+            "requests": 123,
+            "relay_ms": 478723,
+            "output": 35847,
+            "reasoning": 19957,
+            "proposals": 134
+          },
+          "other_or_mixed": {
+            "requests": 30,
+            "relay_ms": 174245,
+            "output": 17229,
+            "reasoning": 10250,
+            "proposals": 45
+          },
+          "command_only": {
+            "requests": 42,
+            "relay_ms": 172681,
+            "output": 14112,
+            "reasoning": 7660,
+            "proposals": 46
+          },
+          "no_tool": {
+            "requests": 8,
+            "relay_ms": 32076,
+            "output": 2215,
+            "reasoning": 1496,
+            "proposals": 0
+          },
+          "stdin_only": {
+            "requests": 43,
+            "relay_ms": 99721,
+            "output": 2291,
+            "reasoning": 551,
+            "proposals": 43
+          }
+        },
+        "opencode": {
+          "all": {
+            "attempts": 9,
+            "elapsed_ms": 5013761,
+            "requests": 111,
+            "relay_ms": 463403,
+            "output": 36784,
+            "reasoning": 21589,
+            "proposals": 146
+          },
+          "other_or_mixed": {
+            "requests": 44,
+            "relay_ms": 194260,
+            "output": 16880,
+            "reasoning": 9351,
+            "proposals": 62
+          },
+          "command_only": {
+            "requests": 62,
+            "relay_ms": 251691,
+            "output": 19474,
+            "reasoning": 12066,
+            "proposals": 84
+          },
+          "no_tool": {
+            "requests": 5,
+            "relay_ms": 17452,
+            "output": 430,
+            "reasoning": 172,
+            "proposals": 0
+          }
+        }
+      },
+      "both": {
+        "orch": {
+          "all": {
+            "attempts": 21,
+            "elapsed_ms": 1287153,
+            "requests": 125,
+            "relay_ms": 654587,
+            "output": 60998,
+            "reasoning": 32508,
+            "proposals": 117
+          },
+          "other_or_mixed": {
+            "requests": 38,
+            "relay_ms": 188878,
+            "output": 16838,
+            "reasoning": 12886,
+            "proposals": 45
+          },
+          "no_tool": {
+            "requests": 21,
+            "relay_ms": 84113,
+            "output": 4098,
+            "reasoning": 2679,
+            "proposals": 0
+          },
+          "command_only": {
+            "requests": 64,
+            "relay_ms": 376365,
+            "output": 39968,
+            "reasoning": 16931,
+            "proposals": 70
+          },
+          "stdin_only": {
+            "requests": 2,
+            "relay_ms": 5231,
+            "output": 94,
+            "reasoning": 12,
+            "proposals": 2
+          }
+        },
+        "opencode": {
+          "all": {
+            "attempts": 21,
+            "elapsed_ms": 2085974,
+            "requests": 227,
+            "relay_ms": 986297,
+            "output": 72167,
+            "reasoning": 40006,
+            "proposals": 266
+          },
+          "other_or_mixed": {
+            "requests": 136,
+            "relay_ms": 543644,
+            "output": 37651,
+            "reasoning": 22545,
+            "proposals": 185
+          },
+          "command_only": {
+            "requests": 70,
+            "relay_ms": 364076,
+            "output": 33290,
+            "reasoning": 17351,
+            "proposals": 81
+          },
+          "no_tool": {
+            "requests": 21,
+            "relay_ms": 78577,
+            "output": 1226,
+            "reasoning": 110,
+            "proposals": 0
+          }
+        }
+      }
+    }
+  }
+}

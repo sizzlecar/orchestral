@@ -50,6 +50,24 @@ export PYTHONPATH="$PWD:$PWD/../../orchestral-harbor"
 python3 -B -m unittest test_b_paired test_b_progress
 ```
 
+### 终端任务的请求数和耗时差来自不同环节
+
+[分组计量](../../testing/orchestral-coding-eval/reports/2026-12-26-b-terminal-diagnosis.json)复核了首轮和补跑的逐笔预留、结算、请求顺序及执行窗口。沿用原判分器的选择，排除三方待定轮。以下是 27 对 Orch 和 Pi 都通过的终端执行，按模型一次回复提议的工具分类。输出 token 已包含推理。每个请求只计一次。
+
+| 回复类型 | 请求 Orch / Pi | 代理计时秒 Orch / Pi | 输出 token Orch / Pi | 其中推理 Orch / Pi |
+|---|---:|---:|---:|---:|
+| 只有命令工具 | 112 / 115 | 592.436 / 420.057 | 60,128 / 36,830 | 25,273 / 14,329 |
+| 只有 write_stdin | 26 / 0 | 62.649 / 0 | 1,411 / 0 | 347 / 0 |
+| 其他工具或混合 | 38 / 36 | 197.701 / 155.525 | 18,398 / 15,114 | 14,214 / 10,337 |
+| 无工具 | 27 / 27 | 112.166 / 79.810 | 6,646 / 2,709 | 4,139 / 709 |
+| 合计 | 203 / 178 | 964.952 / 655.392 | 86,583 / 54,653 | 43,973 / 25,375 |
+
+**请求数量。** 只含 write_stdin 的请求相差 26 次，其他各类合计 Orch 少 1 次。计量器不记录输入内容，不能将每次续接都判作无效轮询。仅 Pi 成功的 4 对终端任务，Orch 27 次请求中只有 2 次属于这类。不能把这些行为失败归因于等待策略。
+
+**耗时。** [当时计量器](https://github.com/sizzlecar/orchestral/blob/65c9d885/testing/orchestral-coding-eval/agents/meter.py#L175-L188)记录的是请求处理时长。累计差 309.560 秒中，只有命令工具的回复多 172.379 秒，约占 56%。这类回复多 23,298 个输出 token，其中 10,944 个是推理。两端命令提议数量与内容可能不同。请求计时可能重叠，不能把总和从墙钟相减当成工具耗时，也不能据此要求模型减少必要验证。
+
+**下一项。** 在公开任务中区分重复生成长命令和有效的修复、验证工作。先对照新包，原始等待机制已经修改，不应直接按旧版本 token 差异改动通用提示。沿用上节环境，运行 `../../orchestral-harbor/.venv/bin/python -B b_terminal_diagnosis.py "$private_root" "$new_output"`。公开汇总复核可用 `python3 -B -m unittest test_b_terminal_diagnosis test_b_paired test_b_progress`，共 11 项通过。
+
 ## 12 月 26 日 · 34 秒命令的退出状态和等待次数
 
 [安装包对照记录](../../testing/orchestral-coding-eval/reports/2026-12-26-package-long-wait.json)补测 CI 默认忽略的 C03 行为。0.5.0 正式包与 915d8e8 各用 5 个独立工作区并行运行同一条命令。两者均只启动一次，记录开始、等待 34 秒、记录结束并以 7 退出。每次写入计数文件均只有一个字符，两段输出拼接完整，退出码均正确。
