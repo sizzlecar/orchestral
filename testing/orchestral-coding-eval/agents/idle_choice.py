@@ -134,7 +134,7 @@ def issue(dest, ledger, port, body):
             meter.shutdown()
             thread.join()
     (row,) = read_lines(dest / "meter.jsonl")
-    assert row["continuity"] and row["current_prompt"] and row["delivered"]
+    check_response(row)
     assert (
         row["model"] == MODEL
         and row["response_id"] == identity
@@ -146,6 +146,53 @@ def issue(dest, ledger, port, body):
     return row
 
 
+def check_response(row):
+    # A function call is an intermediate step. The meter reserves delivery
+    # for a completed final answer containing no function calls.
+    if (
+        not row["continuity"]
+        or not row["current_prompt"]
+        or row.get("rejected")
+        or row.get("disconnected")
+        or row["http_status"] != 200
+    ):
+        raise ValueError("lost response or task history")
+
+
+def resume(out, frozen):
+    old = read(out / "plan.json")
+    assert (
+        sha(out / "plan.json")
+        == "b47359b8f9ed2d2524db00976167bc7307e094c4b69bb8365abbfeb746ec6e9d"
+    )
+    assert old == dict(
+        frozen,
+        files=dict(
+            frozen["files"], **{"idle_choice.py": old["files"]["idle_choice.py"]}
+        ),
+    )
+    first = out / "1-auto"
+    log = first / "meter.jsonl"
+    assert (
+        sha(log) == "3149d70c6a419e7fde308679d458bcae8b59bddad44e6dae5e6d6b4bc9838c71"
+    )
+    (row,) = read_lines(log)
+    assert read_lines(first / "meter.starts") == [{"id": row["id"], "index": 1}]
+    assert not (first / "proposals.json").exists()
+    check_response(row)
+    ledger_check(read_lines(out / "ledger.jsonl"), [row], CAP)
+    assert not (out / "amendment.json").exists()
+    save(
+        out / "amendment.json",
+        {
+            "plan": frozen,
+            "first": sha(log),
+            "reason": "First proposal discarded by an incorrect final-answer assertion. Meter and charge retained, application unknown. Continue with remaining positions only. No selection with incomplete coverage.",
+        },
+    )
+    return [row]
+
+
 def main():
     if not __debug__:
         raise RuntimeError("assertions required")
@@ -153,18 +200,23 @@ def main():
     for name in ("source", "cli", "config", "out"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--live", type=Path)
+    parser.add_argument("--resume-after-first", action="store_true")
     args = parser.parse_args()
     os.umask(0o077)
     frozen, trials, port = plan(args.source, args.cli, args.config)
-    args.out.mkdir()
-    save(args.out / "plan.json", frozen)
-    if args.live is None:
-        return
-    assert frozen == read(args.live)
+    if args.resume_after_first:
+        assert args.live and frozen == read(args.live)
+        rows = resume(args.out, frozen)
+    else:
+        args.out.mkdir()
+        save(args.out / "plan.json", frozen)
+        if args.live is None:
+            return
+        assert frozen == read(args.live)
+        rows = []
     check_upstream(port)
     ledger = args.out / "ledger.jsonl"
-    rows = []
-    for rep, arm in ORDER:
+    for rep, arm in ORDER[len(rows) :]:
         folder = args.out / f"{rep}-{arm}"
         row = issue(folder, ledger, port, trials[arm])
         rows.append(row)
