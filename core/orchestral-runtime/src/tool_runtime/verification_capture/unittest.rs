@@ -40,24 +40,28 @@ pub(super) fn no_confirmed_pass(stream: &str) -> bool {
                 marks.len()
             }
             Some(line) if setup_skip(line) || verbose_skip(line) => {
-                let fixture = setup_skip(line);
-                let mut count = 1;
-                while lines
-                    .next_if(|line| {
-                        if fixture {
-                            setup_skip(line)
-                        } else {
-                            verbose_skip(line) && !setup_skip(line)
-                        }
-                    })
-                    .is_some()
-                {
+                let mut count = 0;
+                let mut fixtures = 0;
+                let mut named = true;
+                let skips = std::iter::once(line).chain(std::iter::from_fn(|| {
+                    lines.next_if(|s| setup_skip(s) || verbose_skip(s))
+                }));
+                for record in skips {
                     count += 1;
+                    if setup_skip(record) {
+                        fixtures += 1;
+                        named &= !record.starts_with("skipped ");
+                    } else {
+                        named &= qualified_method(record);
+                    }
                 }
-                if lines.next() != Some(SEPARATOR) {
+                // A fixture skip increases the skip total but never starts a
+                // test method. Older runners can print a skipped subtest in
+                // exactly the same form as a method or unnamed setup skip.
+                if (fixtures > 0 && fixtures < count && !named) || lines.next() != Some(SEPARATOR) {
                     return false;
                 }
-                methods = Some(if fixture { 0 } else { count });
+                methods = Some(count - fixtures);
                 count
             }
             _ => return false,
@@ -112,6 +116,20 @@ fn digits(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit())
 }
 
+fn qualified_method(record: &str) -> bool {
+    let Some((id, _)) = record.split_once(" ... skipped ") else {
+        return false;
+    };
+    let Some((method, path)) = id.split_once(" (") else {
+        return false;
+    };
+    !method.is_empty()
+        && path
+            .strip_suffix(')')
+            .and_then(|name| name.rsplit_once('.'))
+            .is_some_and(|(class, name)| !class.is_empty() && name == method)
+}
+
 // Older verbose runners omit the test name for a skipped fixture.
 fn setup_skip(line: &str) -> bool {
     if line.starts_with("setUpClass (") || line.starts_with("setUpModule (") {
@@ -137,6 +155,39 @@ fn verbose_skip(line: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn verbose_fixture_skips_do_not_increment_the_method_count() {
+        let method = "test_read (suite.Case.test_read) ... skipped 'offline'";
+        for fixture in [
+            "setUpClass (suite.Other) ... skipped 'unavailable'",
+            "setUpModule (other) ... skipped 'offline'",
+        ] {
+            for progress in [
+                format!("{fixture}\n{method}"),
+                format!("{method}\n{fixture}"),
+            ] {
+                let report =
+                    format!("{progress}\n{SEPARATOR}\nRan 1 test in 0.012s\n\nOK (skipped=2)\n");
+                assert!(no_confirmed_pass(&report), "{report}");
+                for ambiguous in [
+                    report.replace("skipped=2", "skipped=1"),
+                    report.replace("Ran 1 test", "Ran 0 tests"),
+                    report.replace("Ran 1 test", "Ran 2 tests"),
+                    report.replace(fixture, "skipped 'unknown'"),
+                    report.replace(method, "test_read (suite.Case.test_read) ... ok"),
+                    report.replace(
+                        method,
+                        "  test_read (suite.Case) (n=1) ... skipped 'offline'",
+                    ),
+                    report.replace(method, "test_read (suite.Case) ... skipped 'offline'"),
+                    report.replace(&progress, "ss"),
+                ] {
+                    assert!(!no_confirmed_pass(&ambiguous), "{ambiguous}");
+                }
+            }
+        }
+    }
 
     #[test]
     fn skipped_setup_can_leave_zero_methods_even_with_a_skip_count() {
