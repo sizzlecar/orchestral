@@ -412,7 +412,13 @@ impl AgentSessionContextEngine {
                     request
                         .history_limit
                         .saturating_sub(usize::from(retained_anchor.is_some())),
-                );
+                )
+                .collect::<Vec<_>>();
+            if let Some(anchor) = retained_anchor {
+                let previous = &records[(anchor - 1) as usize].run_id;
+                placement::prefer_active_summary(&mut ordinary, records, previous);
+            }
+            let mut ordinary = ordinary.into_iter();
             while let Some((group, retry)) = ordinary
                 .next()
                 .map(|g| (g, false))
@@ -2966,6 +2972,15 @@ mod tests {
         run_id: &str,
         width: usize,
     ) {
+        append_tool_text(store, sequence, run_id, "x".repeat(width)).await;
+    }
+
+    async fn append_tool_text(
+        store: &Arc<InMemoryAgentSessionJournalStore>,
+        sequence: u64,
+        run_id: &str,
+        text: String,
+    ) {
         let call_id = ModelToolCallId::new(format!("active-call-{sequence}"));
         store
             .append(AgentSessionEventDraft {
@@ -2987,7 +3002,7 @@ mod tests {
                         role: ModelRole::Tool,
                         content: vec![ModelContent::ToolResult {
                             call_id,
-                            result: json!({"text": "x".repeat(width)}),
+                            result: json!({"text": text}),
                             is_error: false,
                         }],
                     },
@@ -3829,6 +3844,121 @@ mod tests {
                 2.0 * retained as f64 / (REFERENCED_PER_QUERY + retained) as f64
             };
             assert!(negative_f1 < 0.98);
+        }
+    }
+
+    #[tokio::test]
+    async fn followup_retains_prior_active_summary_before_recent_tool_noise() {
+        let store = Arc::new(InMemoryAgentSessionJournalStore::default());
+        let session_id = AgentSessionId::new("session-1");
+        let prior = RunId::new("prior");
+        let task = "Record the original queue size without changing it.";
+        let followup = "What was the original value?";
+        let fact = "queue_size=739";
+        append_input(&store, 1, "prior", task.into()).await;
+        append_tool_text(&store, 1, "prior", fact.into()).await;
+        let compactor = AgentSessionCompactor::new(
+            store.clone(),
+            Arc::new(DeterministicExtractiveSessionSummarizer::new(1024).unwrap()),
+            SessionCompactionPolicy::default(),
+        )
+        .unwrap();
+        let committed = compactor
+            .compact_active_run_for_pressure(&session_id, &prior)
+            .await
+            .unwrap()
+            .unwrap();
+        let AgentSessionEvent::ActiveRunCompactionCommitted { summary, .. } = committed.payload
+        else {
+            panic!("missing active summary");
+        };
+        assert!(serde_json::to_string(&summary).unwrap().contains(fact));
+        let summary = placement::project_summary(&summary);
+        for sequence in 2..=4 {
+            append_tool_exchange(&store, sequence, "prior", 700).await;
+        }
+        append_session_payload(
+            &store,
+            &session_id,
+            &prior,
+            "done".into(),
+            AgentSessionEvent::RunOutputCommitted {
+                request_id: ModelRequestId::new("done"),
+                message: ModelMessage::text(ModelRole::Assistant, "Recorded."),
+                usage: None,
+            },
+        )
+        .await;
+        append_input(&store, 2, "current", followup.into()).await;
+
+        // A fresh engine sees only the journal. Size the first request so the
+        // full exchanges fit exactly if the summary is discarded.
+        let meter = Arc::new(JsonSizeTokenMeter::default());
+        let engine = AgentSessionContextEngine::new(store, meter.clone());
+        let request = |limit| SessionContextRequest {
+            session_id: session_id.clone(),
+            current_run_id: RunId::new("current"),
+            through_session_seq: None,
+            system_message: None,
+            tools: Vec::new(),
+            history_limit: 32,
+            max_context_tokens: limit,
+            reserved_output_tokens: 64,
+            config_digest: Digest::sha256("followup"),
+            allowed_skill_digests: BTreeMap::new(),
+        };
+        let mut full = engine.project(request(64_000)).await.unwrap().messages;
+        full.retain(|message| !placement::is_summary_context(message));
+        let budget = meter.count_request_input(&full, &[]).unwrap();
+        let projected = engine.project(request(budget + 64)).await.unwrap();
+        let messages = &projected.messages;
+        assert_eq!(
+            meter.count_request_input(messages, &[]).unwrap(),
+            projected.used_input_tokens
+        );
+        assert!(projected.used_input_tokens <= budget);
+        assert!(messages.contains(&ModelMessage::text(ModelRole::User, task)));
+        assert!(messages.contains(&ModelMessage::text(ModelRole::User, followup)));
+        assert!(
+            messages.contains(&summary),
+            "lost the only copy of the original value"
+        );
+        let answer = ModelMessage::text(ModelRole::Assistant, "Recorded.");
+        assert!(messages.contains(&answer));
+        // Do not expand the history window to find an older summary.
+        let mut narrow = request(64_000);
+        narrow.history_limit = 3;
+        let limited = engine.project(narrow).await.unwrap().messages;
+        assert!(!limited.contains(&summary));
+        assert!(limited.contains(&answer));
+        assert!(limited.iter().any(|m| m.role == ModelRole::Tool));
+        // A small budget can still admit the answer without the summary.
+        let bare = full
+            .iter()
+            .filter(|m| {
+                m.role != ModelRole::Tool && (m.role != ModelRole::Assistant || **m == answer)
+            })
+            .cloned()
+            .collect::<Vec<_>>();
+        let answer_budget = meter.count_request_input(&bare, &[]).unwrap();
+        let minimal = engine.project(request(answer_budget + 64)).await.unwrap();
+        assert_eq!(minimal.messages, bare);
+        let exchanges = messages
+            .iter()
+            .flat_map(|m| &m.content)
+            .filter(|part| {
+                matches!(
+                    part,
+                    ModelContent::ToolCall { .. } | ModelContent::ToolResult { .. }
+                )
+            })
+            .collect::<Vec<_>>();
+        assert!(!exchanges.is_empty());
+        for pair in exchanges.chunks(2) {
+            assert!(matches!(pair, [
+                ModelContent::ToolCall { call_id: call, .. },
+                ModelContent::ToolResult { call_id: result, .. }
+            ] if call == result));
         }
     }
 

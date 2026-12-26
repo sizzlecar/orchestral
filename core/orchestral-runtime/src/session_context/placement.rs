@@ -1,5 +1,35 @@
 use super::*;
 
+/// In the already bounded newest-first history window, try the prior
+/// Run's latest live summary before its trailing tool results. Keep the
+/// answer ahead of it, and never cross a different Run or input barrier.
+/// Only the order of budget checks changes. Assembly uses source order.
+pub(super) fn prefer_active_summary(
+    window: &mut [&MessageGroup],
+    records: &[AgentSessionRecord],
+    prior: &RunId,
+) {
+    let mut first_tool = 0;
+    for (index, group) in window.iter().enumerate() {
+        let Some(record) = group.producer(records) else {
+            return;
+        };
+        if &record.run_id != prior {
+            return;
+        }
+        match record.payload {
+            AgentSessionEvent::RunOutputCommitted { .. }
+            | AgentSessionEvent::RunOutputUnverified { .. } => first_tool = index + 1,
+            AgentSessionEvent::ToolExchangeCommitted { .. } => {}
+            AgentSessionEvent::ActiveRunCompactionCommitted { .. } => {
+                window[first_tool..=index].rotate_right(1);
+                return;
+            }
+            _ => return,
+        }
+    }
+}
+
 /// The original logical extent is independent of the record that publishes a
 /// summary. Keep it derived from the journal rather than accepting a second
 /// persisted source identity.
