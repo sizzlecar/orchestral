@@ -4,6 +4,13 @@
 
 ### Generic Agent
 
+- Recognize Python unittest's `NO TESTS RAN` result for a complete report
+  with zero tests. Resume interrupted runs on their original binary before
+  upgrading because command previews and verification have changed.
+- Surface an empty test report in the delivery issues, stderr and terminal
+  history even without `--verify`. The default warning preserves stdout and
+  exit status. Explicit verification continues to gate delivery.
+
 - Ask the model to overlap independent slow checks when safe, collect each
   exit and keep dependent commands sequential. The default instructions have
   changed. Resume interrupted runs with their original configuration.

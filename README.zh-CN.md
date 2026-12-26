@@ -192,6 +192,8 @@ Host 拒绝审批后，Generic Agent 会跳过同批未执行的工具。本轮�
 
 从同一终端启动 Orchestral 时，本地 Agent 命令会继承 `CARGO_INCREMENTAL`、`CARGO_PROFILE_DEV_DEBUG` 和 `CARGO_PROFILE_TEST_DEBUG` 的受支持值，方便 Cargo 复用兼容的构建产物。
 
+命令以 0 退出，但完整报告里没有可确认的通过用例时，内置 Agent 默认会在标准错误、终端记录和 `AgentDelivery.unresolved_issues` 中提示 `test_report_empty`。提示只针对那份报告。后续命令成功时仍会保留这条记录。标准输出保留模型原文，任务退出状态不变。交付必须以某项检查通过为前提时，请指定 `--verify`。
+
 本地内置 Agent 可以指定本轮交付前必须成功执行的验收命令。
 
 ```sh

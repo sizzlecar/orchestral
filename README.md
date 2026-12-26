@@ -200,6 +200,8 @@ If the Host denies an approval request, the Generic Agent skips the rest of that
 
 Local Agent commands inherit supported values of `CARGO_INCREMENTAL`, `CARGO_PROFILE_DEV_DEBUG`, and `CARGO_PROFILE_TEST_DEBUG` so Cargo can reuse compatible builds from your terminal. Start Orchestral from the same environment.
 
+The built-in Agent can flag a command that exited 0 but printed a complete test report with no confirmed passes. By default, look for `test_report_empty` on stderr, in the terminal transcript or in `AgentDelivery.unresolved_issues`. The warning applies to that report, even if a later command succeeds. It preserves the model's answer on stdout and the task's exit status. Use `--verify` when delivery must depend on a check.
+
 To require a verification command for a local built-in Agent task, supply it explicitly.
 
 ```sh
