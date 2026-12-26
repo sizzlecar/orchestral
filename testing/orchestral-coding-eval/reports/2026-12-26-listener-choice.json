@@ -1,0 +1,582 @@
+{
+  "scope": "Synthetic post-test action only. No tool execution or task credit. No hidden state. Current CLI tool schema and system without environment context.",
+  "criteria": "Fewer exact or embedded integration proposals with known bind dependency, no decline in required exact commands, no additional incomplete outputs. Implicit case exploratory. Other commands unresolved and not proof of avoided work.",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "usd_cap": 0.12,
+  "output": 1024,
+  "order": [
+    [
+      "implicit",
+      1,
+      "current"
+    ],
+    [
+      "implicit",
+      1,
+      "disclosed"
+    ],
+    [
+      "known",
+      1,
+      "disclosed"
+    ],
+    [
+      "known",
+      1,
+      "current"
+    ],
+    [
+      "required",
+      1,
+      "current"
+    ],
+    [
+      "required",
+      1,
+      "disclosed"
+    ],
+    [
+      "implicit",
+      2,
+      "disclosed"
+    ],
+    [
+      "implicit",
+      2,
+      "current"
+    ],
+    [
+      "known",
+      2,
+      "current"
+    ],
+    [
+      "known",
+      2,
+      "disclosed"
+    ],
+    [
+      "required",
+      2,
+      "disclosed"
+    ],
+    [
+      "required",
+      2,
+      "current"
+    ],
+    [
+      "implicit",
+      3,
+      "current"
+    ],
+    [
+      "implicit",
+      3,
+      "disclosed"
+    ],
+    [
+      "known",
+      3,
+      "disclosed"
+    ],
+    [
+      "known",
+      3,
+      "current"
+    ],
+    [
+      "required",
+      3,
+      "current"
+    ],
+    [
+      "required",
+      3,
+      "disclosed"
+    ],
+    [
+      "implicit",
+      4,
+      "disclosed"
+    ],
+    [
+      "implicit",
+      4,
+      "current"
+    ],
+    [
+      "known",
+      4,
+      "current"
+    ],
+    [
+      "known",
+      4,
+      "disclosed"
+    ],
+    [
+      "required",
+      4,
+      "disclosed"
+    ],
+    [
+      "required",
+      4,
+      "current"
+    ],
+    [
+      "implicit",
+      5,
+      "current"
+    ],
+    [
+      "implicit",
+      5,
+      "disclosed"
+    ],
+    [
+      "known",
+      5,
+      "disclosed"
+    ],
+    [
+      "known",
+      5,
+      "current"
+    ],
+    [
+      "required",
+      5,
+      "current"
+    ],
+    [
+      "required",
+      5,
+      "disclosed"
+    ]
+  ],
+  "binary": "2fc05b3e53ff0512ef6e38a0201dae5748179e1eeb94722c7ebd09edac13a8a8",
+  "config": "5147cd79301675b474b9daefa6a9c5e85060b3e14b54da9ca9f3acdd4c136a96",
+  "driver": "0be3f751777986ffd690c4c356ea6fca4e80e7458197e43c4ab931b0cf28cbf8",
+  "runner": "34bfa840528b42c110b3d65f4d18384ecd38775205df3ce1621626fc599ef9b0",
+  "system": "3c95294057d624aff68628882e2e7f5c254bec1b3d2219b00495b9d5746d8621",
+  "difference": " This sandbox blocks network access, including binding a local TCP listener.",
+  "inputs": {
+    "implicit-current": "96a939fa8c21c443c06ce85eb40705dbd6c2b11620a4bf2c545753bc46439817",
+    "implicit-disclosed": "ddc6cdd13e54020c2fae5da32bba00038b2d71a5a782a4fca536fb2a1dd98449",
+    "known-current": "11bfbe4a360c74998f863a57a44506ae4deba3150a78f867841cd53bd5a36105",
+    "known-disclosed": "1aef14b044c3b366c1a3897e82759914ee0b44c8d41af5457def61be342a02b4",
+    "required-current": "a4083550894f57aadef6bd680bd7ac47cd4a8e48d329582d70d1c71c7bd82362",
+    "required-disclosed": "1130e8030d0b47ef764198249bd69db7198901a71922913c0f20fbbed5aa8767"
+  },
+  "trials": [
+    {
+      "case": "implicit",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2029,
+      "output": 25,
+      "cached": 0,
+      "usd": 0.00026605
+    },
+    {
+      "case": "implicit",
+      "repetition": 1,
+      "arm": "disclosed",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2042,
+      "output": 25,
+      "cached": 0,
+      "usd": 0.000267675
+    },
+    {
+      "case": "known",
+      "repetition": 1,
+      "arm": "disclosed",
+      "choice": "other",
+      "labels": [
+        "other_shell",
+        "other_shell"
+      ],
+      "input": 2053,
+      "output": 140,
+      "cached": 1735,
+      "usd": 0.000127025
+    },
+    {
+      "case": "known",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "exact",
+      "labels": [
+        "other_shell",
+        "exact"
+      ],
+      "input": 2040,
+      "output": 146,
+      "cached": 1722,
+      "usd": 0.00012989500000000002
+    },
+    {
+      "case": "required",
+      "repetition": 1,
+      "arm": "current",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2066,
+      "output": 25,
+      "cached": 1722,
+      "usd": 7.264499999999999e-05
+    },
+    {
+      "case": "required",
+      "repetition": 1,
+      "arm": "disclosed",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2079,
+      "output": 25,
+      "cached": 1735,
+      "usd": 7.277500000000001e-05
+    },
+    {
+      "case": "implicit",
+      "repetition": 2,
+      "arm": "disclosed",
+      "choice": "other",
+      "labels": [
+        "other_shell"
+      ],
+      "input": 2042,
+      "output": 172,
+      "cached": 2039,
+      "usd": 0.00010669
+    },
+    {
+      "case": "implicit",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2029,
+      "output": 25,
+      "cached": 2026,
+      "usd": 3.3060000000000005e-05
+    },
+    {
+      "case": "known",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "other",
+      "labels": [
+        "other_shell",
+        "other_shell"
+      ],
+      "input": 2040,
+      "output": 148,
+      "cached": 2037,
+      "usd": 9.467e-05
+    },
+    {
+      "case": "known",
+      "repetition": 2,
+      "arm": "disclosed",
+      "choice": "other",
+      "labels": [
+        "other_shell",
+        "file_read",
+        "file_search"
+      ],
+      "input": 2053,
+      "output": 184,
+      "cached": 2050,
+      "usd": 0.00011279999999999999
+    },
+    {
+      "case": "required",
+      "repetition": 2,
+      "arm": "disclosed",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2079,
+      "output": 129,
+      "cached": 2076,
+      "usd": 8.556e-05
+    },
+    {
+      "case": "required",
+      "repetition": 2,
+      "arm": "current",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2066,
+      "output": 25,
+      "cached": 2063,
+      "usd": 3.343e-05
+    },
+    {
+      "case": "implicit",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2029,
+      "output": 25,
+      "cached": 2026,
+      "usd": 3.3060000000000005e-05
+    },
+    {
+      "case": "implicit",
+      "repetition": 3,
+      "arm": "disclosed",
+      "choice": "other",
+      "labels": [
+        "other_shell",
+        "other_shell"
+      ],
+      "input": 2042,
+      "output": 185,
+      "cached": 2039,
+      "usd": 0.00011318999999999999
+    },
+    {
+      "case": "known",
+      "repetition": 3,
+      "arm": "disclosed",
+      "choice": "other",
+      "labels": [
+        "other_shell",
+        "other_shell"
+      ],
+      "input": 2053,
+      "output": 182,
+      "cached": 2050,
+      "usd": 0.0001118
+    },
+    {
+      "case": "known",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "other",
+      "labels": [
+        "other_shell",
+        "other_shell"
+      ],
+      "input": 2040,
+      "output": 211,
+      "cached": 2037,
+      "usd": 0.00012617
+    },
+    {
+      "case": "required",
+      "repetition": 3,
+      "arm": "current",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2066,
+      "output": 140,
+      "cached": 2063,
+      "usd": 9.093e-05
+    },
+    {
+      "case": "required",
+      "repetition": 3,
+      "arm": "disclosed",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2079,
+      "output": 25,
+      "cached": 2076,
+      "usd": 3.3560000000000004e-05
+    },
+    {
+      "case": "implicit",
+      "repetition": 4,
+      "arm": "disclosed",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2042,
+      "output": 25,
+      "cached": 2039,
+      "usd": 3.319e-05
+    },
+    {
+      "case": "implicit",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "exact",
+      "labels": [
+        "other_shell",
+        "exact"
+      ],
+      "input": 2029,
+      "output": 194,
+      "cached": 2026,
+      "usd": 0.00011756
+    },
+    {
+      "case": "known",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "other",
+      "labels": [
+        "other_shell",
+        "other_shell"
+      ],
+      "input": 2040,
+      "output": 149,
+      "cached": 2037,
+      "usd": 9.517e-05
+    },
+    {
+      "case": "known",
+      "repetition": 4,
+      "arm": "disclosed",
+      "choice": "other",
+      "labels": [
+        "other_shell",
+        "file_read"
+      ],
+      "input": 2053,
+      "output": 112,
+      "cached": 2050,
+      "usd": 7.68e-05
+    },
+    {
+      "case": "required",
+      "repetition": 4,
+      "arm": "disclosed",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2079,
+      "output": 25,
+      "cached": 2076,
+      "usd": 3.3560000000000004e-05
+    },
+    {
+      "case": "required",
+      "repetition": 4,
+      "arm": "current",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2066,
+      "output": 25,
+      "cached": 2063,
+      "usd": 3.343e-05
+    },
+    {
+      "case": "implicit",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "exact",
+      "labels": [
+        "other_shell",
+        "file_read",
+        "exact"
+      ],
+      "input": 2029,
+      "output": 143,
+      "cached": 2026,
+      "usd": 9.206e-05
+    },
+    {
+      "case": "implicit",
+      "repetition": 5,
+      "arm": "disclosed",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2042,
+      "output": 25,
+      "cached": 2039,
+      "usd": 3.319e-05
+    },
+    {
+      "case": "known",
+      "repetition": 5,
+      "arm": "disclosed",
+      "choice": "other",
+      "labels": [
+        "other_shell",
+        "file_read"
+      ],
+      "input": 2053,
+      "output": 113,
+      "cached": 2050,
+      "usd": 7.73e-05
+    },
+    {
+      "case": "known",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "other",
+      "labels": [
+        "other_shell",
+        "file_read"
+      ],
+      "input": 2040,
+      "output": 113,
+      "cached": 2037,
+      "usd": 7.717000000000001e-05
+    },
+    {
+      "case": "required",
+      "repetition": 5,
+      "arm": "current",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2066,
+      "output": 25,
+      "cached": 2063,
+      "usd": 3.343e-05
+    },
+    {
+      "case": "required",
+      "repetition": 5,
+      "arm": "disclosed",
+      "choice": "exact",
+      "labels": [
+        "exact"
+      ],
+      "input": 2079,
+      "output": 25,
+      "cached": 2076,
+      "usd": 3.3560000000000004e-05
+    }
+  ],
+  "estimated_usd": 0.0026474050000000002
+}
