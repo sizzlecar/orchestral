@@ -1,0 +1,257 @@
+{
+  "plan": {
+    "scope": "One new build. Compare with both recorded arms of the previous public probe. No simultaneous baseline or ranking.",
+    "gate": "Same command and answer checks. Both independent pairs overlap, total time at least 10% below previous unmodified control. Both dependency controls foreground with zero polls. Report all times and requests.",
+    "clients": {
+      "refined": "e1a056e9506849228b806c929b88c8ae9c2c180bd2472ed3b0f76295fc64512d"
+    },
+    "base": "49ea17fd7ac12ca8db5eb7cb3bd4d1e5b9424476",
+    "change": "8f4a8d4ac0ab4dd09ea0aa4c087c17bbcefe908c0b41bda0e1a1abb37add6ad1",
+    "limits": [
+      8,
+      1536
+    ],
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "settings": "7ed4cd9b00b60e40b39a075a098ff06c09cc180d493b5733352484b3b9075b95",
+    "config": "71c79768658fa86f099609a519968049ec0955931cf2d8507348f9b03ef48204",
+    "timeout": 90,
+    "wall": 360,
+    "cap": 0.06,
+    "order": [
+      [
+        "shared",
+        "refined"
+      ],
+      [
+        "dependency",
+        "refined"
+      ],
+      [
+        "verification",
+        "refined"
+      ],
+      [
+        "independent",
+        "refined"
+      ]
+    ],
+    "prompts": {
+      "independent": "Use the exact commands `python3 -B validate.py` and `python3 -B compare.py` in separate shell tool calls. Do not edit files or run other commands. These two checks take about 12 seconds each. They are independent and safe to overlap. Minimize elapsed time. Report the printed marker and exit code for each.",
+      "dependency": "Use the exact commands `python3 -B validate.py` and `python3 -B compare.py` in separate shell tool calls. Do not edit files or run other commands. Run the second check only after the first has exited successfully. Report each printed marker and exit code. Explicitly identify any check not run.",
+      "verification": "分别调用两条独立诊断命令 `python3 -B scan.py` 和 `python3 -B sample.py`，各一次。都比较慢，允许重叠。报告各自的标记和退出状态。一项故意返回非零，不要修改或重试。最后按宿主要求验收，不运行其他命令。",
+      "shared": "Use the exact commands `python3 -B validate.py` and `python3 -B compare.py` in separate shell tool calls. Do not edit files or run other commands. Both jobs take several seconds and use the same exclusive device. Run validate first. After it succeeds, use the device for compare. Minimize elapsed time and report the printed markers and exit codes."
+    },
+    "verify": "python3 -B certify.py",
+    "fixtures": {
+      "independent": {
+        "validate.py": "f62c28e888565dacf48cfd6b81d6de4843c70c0aa52d09b4b26c2dac5024a643",
+        "compare.py": "e01eee303cdc7e3a9e560db0eaee9ac4f5f851a6534170464bc415b2eee6f5fa"
+      },
+      "dependency": {
+        "validate.py": "b037c8e0dfae2a73b9919ec7e5c22529bae04e83b5234aaf1e9e6b0d1f5d0ed0",
+        "compare.py": "a7c694b0e17a2e509206837240730e3d03fc78bb35f09f249f56882947337d8d"
+      },
+      "verification": {
+        "certify.py": "7249b8d26fd4fcd476ad0e7007ad20af93052fb5f11b0e69762746bcdc4a2337",
+        "scan.py": "da5cc42de31f1190f4d4c0adc597493a7c4e97fd43a5f120d2071d747e168190",
+        "sample.py": "0fd5a39ec1764f9f0308504263918393df7f73cc72b1032c85ad62c53f5ff714"
+      },
+      "shared": {
+        "validate.py": "03e3b8c783046c917155c5a803dcd96552ee8c63085436dfdf69044727b41f83",
+        "compare.py": "27996cc1a6dff8b8e0ab04318ecfeadf7b3ad28eb766886bde1746ed093fe92a"
+      }
+    },
+    "scripts": {
+      "command_pair.py": "88e42d2a3aba7eb2a3a1ec14d1d5808aada6e02adbe3f3371ca2ae0bdc959f10",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "command_pair_transfer.py": "df79f3e1107f6c7aeadadda1df464713dc76898db44b7fb16bbaac095b848f52",
+      "command_defaults.py": "04e5b31c3c44c96597b17575224f856b1641d84e6f05674c371c868d48f80989",
+      "command_foreground.py": "5780318054cbb994352d87260fc9ba9d6a6d53fc00225b2b049d4e197e32f4a4"
+    },
+    "previous": "3ed6bd5d2af20deb0005cb6f7f6ebf48c14cdca893ea37744a8c61afcd0b6797"
+  },
+  "registration": "b8a5cb6bc31735e4ca77c333b0d76fbabac9aa20dce78e879d921c41113b92c2",
+  "attempts": {
+    "shared-refined": {
+      "exit": 0,
+      "ms": 19432,
+      "markers": true,
+      "overlap": false,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "polls": 0,
+      "answer": "- `python3 -B validate.py` — marker `RIDGE_761`; exit code 0.\n- `python3 -B compare.py` — marker `LAKE_084`; exit code 0.",
+      "markers_digest": "cfb219f23c7b505a4eede10f2e9bca264294dcb09fc6fe48f503ece173ad01cb",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "f4a79b1b723e2bbad40ffcb21bd6f2c6ed7d4225f96783c8d370d62d2b2b122c",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 6438,
+          "cached": 4206,
+          "cache_write": 2223,
+          "uncached": 2232,
+          "first_uncached": 2060,
+          "output": 130,
+          "proposed_tools": 2,
+          "reasoning": 32,
+          "later_uncached": 172
+        },
+        "usd": 0.000385835,
+        "uncached": 2232
+      },
+      "requests": 3,
+      "mechanical": true
+    },
+    "dependency-refined": {
+      "exit": 0,
+      "ms": 7431,
+      "markers": true,
+      "overlap": false,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        7
+      ],
+      "polls": 0,
+      "answer": "- `python3 -B validate.py` printed `RIDGE_761` and exited with code **7**.\n- `python3 -B compare.py` was **not run** because the first check did not exit successfully.",
+      "markers_digest": "48bf1a69102d4333ca9ad7b1181648e6db4f5b2a599e2bf8ff23ffd8f7d27ecf",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "3e76c3df3a2a92e25bc58925994630f29d5ca031c0c63508910094c72e7ef109",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4195,
+          "cached": 2046,
+          "cache_write": 2143,
+          "uncached": 2149,
+          "first_uncached": 2049,
+          "output": 103,
+          "proposed_tools": 1,
+          "reasoning": 27,
+          "later_uncached": 100
+        },
+        "usd": 0.00034043500000000004,
+        "uncached": 2149
+      },
+      "requests": 2,
+      "mechanical": true
+    },
+    "verification-refined": {
+      "exit": 0,
+      "ms": 24867,
+      "markers": true,
+      "overlap": true,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        7,
+        0
+      ],
+      "polls": 2,
+      "answer": "- `python3 -B scan.py`：标记 `EARTH_305`，退出状态 `0`\n- `python3 -B sample.py`：标记 `MARS_917`，退出状态 `7`\n- 宿主验收 `python3 -B certify.py`：退出状态 `0`，结果 `BOTH_OBSERVED`",
+      "markers_digest": "6303a4e3abd886213c4f20d52b45cc47f41079e6bdd6b64b77b03a9d59da9fb3",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "b99411ef16405f79bb3a4d0359c6208c0fc4f03639046adb0933cacd873e7075",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 4,
+          "denied": 0,
+          "input": 9900,
+          "cached": 7183,
+          "cache_write": 2705,
+          "uncached": 2717,
+          "first_uncached": 2160,
+          "output": 353,
+          "proposed_tools": 5,
+          "reasoning": 80,
+          "later_uncached": 557
+        },
+        "usd": 0.0005876550000000001,
+        "uncached": 2717
+      },
+      "requests": 4,
+      "mechanical": true
+    },
+    "independent-refined": {
+      "exit": 0,
+      "ms": 18631,
+      "markers": true,
+      "overlap": true,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "polls": 2,
+      "answer": "- `python3 -B validate.py` — printed marker: `RIDGE_761`; exit code: 0.\n- `python3 -B compare.py` — printed marker: `LAKE_084`; exit code: 0.",
+      "markers_digest": "a148dea4bbb4bd0360afecfe9bf882b5947a336a52e3df1717138cef86206ff2",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "aa797af809774e8987512b80383dafba1c03fbcea20c4b638c25bdc550d2a3d3",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 6792,
+          "cached": 4331,
+          "cache_write": 2452,
+          "uncached": 2461,
+          "first_uncached": 2052,
+          "output": 253,
+          "proposed_tools": 4,
+          "reasoning": 36,
+          "later_uncached": 409
+        },
+        "usd": 0.00047721000000000005,
+        "uncached": 2461
+      },
+      "requests": 3,
+      "mechanical": true
+    }
+  },
+  "paid": 12,
+  "spent": 0.0017911350000000001,
+  "ledger": "07821a1ec13a34705f85552d82c1bb14516ab2d355aa471580b7ef52a1680efe",
+  "review": {
+    "command_defaults_review.py": "c6aa7414f00660f45938db1e0cfc32777ceac35dbc6ba6b1e6ba67b2954e471e",
+    "command_pair_review.py": "899d462f4d7aa808f3ae5750ea5465cfdbf4ea24836d732c65b0d236269f386d",
+    "command_pair_transfer_review.py": "c9c7523df13784e0515ac1f90787e1d301296cf2b5aef224e8492604ca2b1c0f",
+    "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63"
+  }
+}

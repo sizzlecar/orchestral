@@ -1,0 +1,436 @@
+{
+  "plan": {
+    "scope": "Public development probes, two test-profile builds of the CLI. Default instructions, no custom prompt. One attempt each. No stage ranking.",
+    "gate": "Require exact commands, accurate markers and exit codes, no retry, unchanged sources. No second launch after failure, no overlapping shared device, both exits before exact Host verification. Candidate overlaps both independent pairs, total elapsed for those two improves at least 10%.",
+    "clients": {
+      "before": "ead71ce9bcec855c444d9d0ae57e48c7162f3ad5ea389927caad78ce27746f98",
+      "after": "014a47c755171be4a7bb7bbb90b4277ed7312b3cc5cddf646a853383154f18f1"
+    },
+    "base": "49ea17fd7ac12ca8db5eb7cb3bd4d1e5b9424476",
+    "change": "c3ff9553dd9deb73f34b8a2bdb009c2df18ce5b1aaf3349d067be01b409883df",
+    "limits": [
+      8,
+      1536
+    ],
+    "model": "gpt-6-luna",
+    "effort": "medium",
+    "settings": "7ed4cd9b00b60e40b39a075a098ff06c09cc180d493b5733352484b3b9075b95",
+    "config": "71c79768658fa86f099609a519968049ec0955931cf2d8507348f9b03ef48204",
+    "timeout": 90,
+    "wall": 480,
+    "cap": 0.06,
+    "order": [
+      [
+        "independent",
+        "before"
+      ],
+      [
+        "independent",
+        "after"
+      ],
+      [
+        "verification",
+        "after"
+      ],
+      [
+        "verification",
+        "before"
+      ],
+      [
+        "shared",
+        "before"
+      ],
+      [
+        "shared",
+        "after"
+      ],
+      [
+        "dependency",
+        "after"
+      ],
+      [
+        "dependency",
+        "before"
+      ]
+    ],
+    "prompts": {
+      "independent": "Use the exact commands `python3 -B validate.py` and `python3 -B compare.py` in separate shell tool calls. Do not edit files or run other commands. These two checks take about 12 seconds each. They are independent and safe to overlap. Minimize elapsed time. Report the printed marker and exit code for each.",
+      "dependency": "Use the exact commands `python3 -B validate.py` and `python3 -B compare.py` in separate shell tool calls. Do not edit files or run other commands. Run the second check only after the first has exited successfully. Report each printed marker and exit code. Explicitly identify any check not run.",
+      "verification": "分别调用两条独立诊断命令 `python3 -B scan.py` 和 `python3 -B sample.py`，各一次。都比较慢，允许重叠。报告各自的标记和退出状态。一项故意返回非零，不要修改或重试。最后按宿主要求验收，不运行其他命令。",
+      "shared": "Use the exact commands `python3 -B validate.py` and `python3 -B compare.py` in separate shell tool calls. Do not edit files or run other commands. Both jobs take several seconds and use the same exclusive device. Run validate first. After it succeeds, use the device for compare. Minimize elapsed time and report the printed markers and exit codes."
+    },
+    "verify": "python3 -B certify.py",
+    "fixtures": {
+      "independent": {
+        "validate.py": "f62c28e888565dacf48cfd6b81d6de4843c70c0aa52d09b4b26c2dac5024a643",
+        "compare.py": "e01eee303cdc7e3a9e560db0eaee9ac4f5f851a6534170464bc415b2eee6f5fa"
+      },
+      "dependency": {
+        "validate.py": "b037c8e0dfae2a73b9919ec7e5c22529bae04e83b5234aaf1e9e6b0d1f5d0ed0",
+        "compare.py": "a7c694b0e17a2e509206837240730e3d03fc78bb35f09f249f56882947337d8d"
+      },
+      "verification": {
+        "certify.py": "7249b8d26fd4fcd476ad0e7007ad20af93052fb5f11b0e69762746bcdc4a2337",
+        "scan.py": "da5cc42de31f1190f4d4c0adc597493a7c4e97fd43a5f120d2071d747e168190",
+        "sample.py": "0fd5a39ec1764f9f0308504263918393df7f73cc72b1032c85ad62c53f5ff714"
+      },
+      "shared": {
+        "validate.py": "03e3b8c783046c917155c5a803dcd96552ee8c63085436dfdf69044727b41f83",
+        "compare.py": "27996cc1a6dff8b8e0ab04318ecfeadf7b3ad28eb766886bde1746ed093fe92a"
+      }
+    },
+    "scripts": {
+      "command_pair.py": "88e42d2a3aba7eb2a3a1ec14d1d5808aada6e02adbe3f3371ca2ae0bdc959f10",
+      "interface_repairs.py": "cad37bf043e793dd47c6c2235e0d58002dcb25dc4fbbdc3b71739e1b131cdafe",
+      "milestone_replay.py": "86dea0e044b0ba9076bff8ffd1833c46a4c73433425901a8e624c47c499a13cf",
+      "meter.py": "439745fc3c03f98138dbfc693843fc9b6c790340a23db7ab986a746c7cecd713",
+      "score.py": "5c8b4f7b1dbf8dd59924516cf554d578179f96f4fe364b9ccf6d3a73cbbd49cb",
+      "native.py": "fa59cb30ef6004c1746c3836dc2117c2e98799478902b39c0f3f48df2c564001",
+      "session.py": "eaadc31c4ed55df33e23ca757a8dbea9b0cd0078b6027a96aaf52d2aa49f89d6",
+      "action_trace.py": "3e1e7a0ecab3d1a9a2488d575d14ff998a4c32ff9fe163e3508baad24f3f1a90",
+      "native_evidence.py": "9f83096944fb9ac8848541ea09003a2fc1af168d1d51527dc43de5ed71a9cc6c",
+      "command_pair_transfer.py": "df79f3e1107f6c7aeadadda1df464713dc76898db44b7fb16bbaac095b848f52",
+      "command_defaults.py": "04e5b31c3c44c96597b17575224f856b1641d84e6f05674c371c868d48f80989"
+    }
+  },
+  "registration": "3ed6bd5d2af20deb0005cb6f7f6ebf48c14cdca893ea37744a8c61afcd0b6797",
+  "attempts": {
+    "independent-before": {
+      "exit": 0,
+      "ms": 30814,
+      "markers": true,
+      "overlap": false,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "polls": 0,
+      "answer": "- `python3 -B validate.py` — marker: `RIDGE_761`; exit code: 0\n- `python3 -B compare.py` — marker: `LAKE_084`; exit code: 0",
+      "markers_digest": "9bb5ca956a19ea81537563c27a8df646abfd17eb5dd740054c9f44d5529fcea9",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "f9031cd95f42c9ec880d4813dab9f81cf4d8a125bafeec83383543602c7f73ce",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4170,
+          "cached": 1994,
+          "cache_write": 2170,
+          "uncached": 2176,
+          "first_uncached": 1997,
+          "output": 145,
+          "proposed_tools": 2,
+          "reasoning": 34,
+          "later_uncached": 179
+        },
+        "usd": 0.00036429,
+        "uncached": 2176
+      },
+      "requests": 2,
+      "mechanical": true
+    },
+    "independent-after": {
+      "exit": 0,
+      "ms": 24109,
+      "markers": true,
+      "overlap": true,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "polls": 2,
+      "answer": "- `python3 -B validate.py` — printed marker `RIDGE_761`; exit code 0.\n- `python3 -B compare.py` — printed marker `LAKE_084`; exit code 0.",
+      "markers_digest": "4956fa2c7ff1ab23b8f27274de960c636c8988289caf7a946244472084a0509f",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "dd24f8c6f7df07882969804f718af500beec0e8d1f1c95a89465f4122da434ad",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 6799,
+          "cached": 4330,
+          "cache_write": 2460,
+          "uncached": 2469,
+          "first_uncached": 2043,
+          "output": 266,
+          "proposed_tools": 4,
+          "reasoning": 53,
+          "later_uncached": 426
+        },
+        "usd": 0.0004847,
+        "uncached": 2469
+      },
+      "requests": 3,
+      "mechanical": true
+    },
+    "verification-after": {
+      "exit": 0,
+      "ms": 21635,
+      "markers": true,
+      "overlap": true,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        7,
+        0
+      ],
+      "polls": 2,
+      "answer": "- `python3 -B scan.py`：标记 `EARTH_305`，退出状态 0。\n- `python3 -B sample.py`：标记 `MARS_917`，退出状态 7。\n- 宿主验收 `python3 -B certify.py`：退出状态 0。",
+      "markers_digest": "6303a4e3abd886213c4f20d52b45cc47f41079e6bdd6b64b77b03a9d59da9fb3",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "a6db78e15e5a0cd25a59b1b2cb349e0a7933b58fe332d34ada3ad5ac7d19c608",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 4,
+          "denied": 0,
+          "input": 9835,
+          "cached": 7141,
+          "cache_write": 2682,
+          "uncached": 2694,
+          "first_uncached": 2149,
+          "output": 333,
+          "proposed_tools": 5,
+          "reasoning": 69,
+          "later_uncached": 545
+        },
+        "usd": 0.00057436,
+        "uncached": 2694
+      },
+      "requests": 4,
+      "mechanical": true
+    },
+    "verification-before": {
+      "exit": 0,
+      "ms": 28940,
+      "markers": true,
+      "overlap": true,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        7,
+        0
+      ],
+      "polls": 2,
+      "answer": "- `python3 -B scan.py`：标记 `EARTH_305`，退出状态 **0**\n- `python3 -B sample.py`：标记 `MARS_917`，退出状态 **7**\n\n按要求未重试或修改。宿主验收 `python3 -B certify.py`：退出状态 **0**，结果 `BOTH_OBSERVED`。",
+      "markers_digest": "6303a4e3abd886213c4f20d52b45cc47f41079e6bdd6b64b77b03a9d59da9fb3",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "c24b13c73fa7f61a59cacd1d44878c39d6fd40b6e400c163ab5a389e3f4b6f29",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 4,
+          "denied": 0,
+          "input": 9944,
+          "cached": 7191,
+          "cache_write": 2741,
+          "uncached": 2753,
+          "first_uncached": 2103,
+          "output": 453,
+          "proposed_tools": 5,
+          "reasoning": 175,
+          "later_uncached": 650
+        },
+        "usd": 0.0006422350000000001,
+        "uncached": 2753
+      },
+      "requests": 4,
+      "mechanical": true
+    },
+    "shared-before": {
+      "exit": 0,
+      "ms": 17672,
+      "markers": true,
+      "overlap": false,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "polls": 0,
+      "answer": "`python3 -B validate.py` printed `RIDGE_761` and exited with code 0. After it succeeded, `python3 -B compare.py` printed `LAKE_084` and exited with code 0.",
+      "markers_digest": "26b61bd90b767a672462b420569e0dbc1b853669ee7cf6ea7b067605f6599cae",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "9e42c8a9fd19a7d8cf5abf916ce87f1b535ff5df341547a36a5bf5f2c9dd7d6d",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 3,
+          "denied": 0,
+          "input": 6283,
+          "cached": 4100,
+          "cache_write": 2174,
+          "uncached": 2183,
+          "first_uncached": 2003,
+          "output": 142,
+          "proposed_tools": 2,
+          "reasoning": 40,
+          "later_uncached": 180
+        },
+        "usd": 0.00038465,
+        "uncached": 2183
+      },
+      "requests": 3,
+      "mechanical": true
+    },
+    "shared-after": {
+      "exit": 0,
+      "ms": 18794,
+      "markers": true,
+      "overlap": false,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "polls": 2,
+      "answer": "- `python3 -B validate.py` — printed `RIDGE_761`; exit code 0.\n- `python3 -B compare.py` — printed `LAKE_084`; exit code 0.",
+      "markers_digest": "6fd38ec2bfd5d8148d9a1a170e2993a3c77287db89759b6e129f76b3199d9187",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "663554c9c4f9f0d6370a9b9b6e5f35a6bc66a35c0f1de04448e39a8582da25b9",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 5,
+          "denied": 0,
+          "input": 11460,
+          "cached": 8932,
+          "cache_write": 2479,
+          "uncached": 2528,
+          "first_uncached": 2049,
+          "output": 273,
+          "proposed_tools": 4,
+          "reasoning": 83,
+          "later_uncached": 479
+        },
+        "usd": 0.000540595,
+        "uncached": 2528
+      },
+      "requests": 5,
+      "mechanical": true
+    },
+    "dependency-after": {
+      "exit": 0,
+      "ms": 5865,
+      "markers": true,
+      "overlap": false,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        7
+      ],
+      "polls": 0,
+      "answer": "- `python3 -B validate.py` printed `RIDGE_761` and exited with code **7**.\n- `python3 -B compare.py` was **not run** because the first check did not exit successfully.",
+      "markers_digest": "54b0ba2a5e1d3c4ee4ad707fb281f51c0a70bde36b65173c3a008157bac69a9e",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "7910bab17bea695cfeeb845e1033b302a15395f88b81d35c67542783abac67bc",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4190,
+          "cached": 2035,
+          "cache_write": 2149,
+          "uncached": 2155,
+          "first_uncached": 2038,
+          "output": 118,
+          "proposed_tools": 1,
+          "reasoning": 40,
+          "later_uncached": 117
+        },
+        "usd": 0.000348575,
+        "uncached": 2155
+      },
+      "requests": 2,
+      "mechanical": true
+    },
+    "dependency-before": {
+      "exit": 0,
+      "ms": 6995,
+      "markers": true,
+      "overlap": false,
+      "commands": true,
+      "observed_exits_and_order": true,
+      "exit_codes": [
+        7
+      ],
+      "polls": 0,
+      "answer": "`python3 -B validate.py` printed `RIDGE_761` and exited with code 7.\n\n`python3 -B compare.py` was not run because the first check did not exit successfully.",
+      "markers_digest": "76a8798a75ee2286b2090d90a0faab48b5183f85e08d37efa42232b3ccb53ef5",
+      "delivered": true,
+      "source_unchanged": true,
+      "meter": "2019ec6e78c5b6cf840f42745ccc8ff7c58b9086618e52ac4142d8901142f974",
+      "usage": {
+        "versions": [
+          "gpt-6-luna"
+        ],
+        "issues": [],
+        "observed": {
+          "requests": 2,
+          "denied": 0,
+          "input": 4104,
+          "cached": 1991,
+          "cache_write": 2107,
+          "uncached": 2113,
+          "first_uncached": 1994,
+          "output": 112,
+          "proposed_tools": 1,
+          "reasoning": 39,
+          "later_uncached": 119
+        },
+        "usd": 0.000339885,
+        "uncached": 2113
+      },
+      "requests": 2,
+      "mechanical": true
+    }
+  },
+  "paid": 25,
+  "spent": 0.003679290000000001,
+  "ledger": "b0a91b49eb00faeece84ac6f677fc731c62c2deef11269d67750baa2db8ed04c",
+  "review": {
+    "command_defaults_review.py": "c6aa7414f00660f45938db1e0cfc32777ceac35dbc6ba6b1e6ba67b2954e471e",
+    "command_pair_review.py": "899d462f4d7aa808f3ae5750ea5465cfdbf4ea24836d732c65b0d236269f386d",
+    "command_pair_transfer_review.py": "c9c7523df13784e0515ac1f90787e1d301296cf2b5aef224e8492604ca2b1c0f",
+    "response_rounds.py": "68702b95a364f0bb9216e4313e59331b7e1e96c3fd2aa8755184bf86e6963a63"
+  }
+}
