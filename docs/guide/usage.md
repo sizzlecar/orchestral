@@ -16,15 +16,18 @@ Use `--profile` for a single launch. Your project configuration stays unchanged.
 | Choose a provider and model ID | `orchestral --backend google -m gemini-2.5-flash` |
 | Continue the latest session | `orchestral resume --last "Continue testing"` |
 | Start with read-only permissions | `orchestral --permissions read-only` |
-| Require a verification command | `orchestral --verify 'cargo test' "Fix the failing test"` |
 
 Place model and task flags after the subcommand. A profile selects both service and model, so `--profile` conflicts with `--backend`, `--base-url` and `-m`. With only `--backend`, the CLI prefers that service's active or default profile, then a unique profile. If several match, the error lists choices.
 
 `-C` selects the workspace for project configuration and local history. Relative `--config` paths resolve from the invoking directory. For MCP registration, `--server-cwd` selects the server process directory.
 
+### Default test checks
+
+Describe the goal directly, for example `orchestral "Fix the failure, run the relevant tests and report the results."` The built-in Agent chooses checks based on the task and project. Look at which commands actually ran and what they reported. A successfully delivered reply can still report failing tests.
+
 The built-in Agent must observe an exit code for every noninteractive command it starts, including background checks. A known nonzero exit can be reported as a failure. If a command returned a session and its exit is still unknown when the Agent answers, the Host withholds the draft. The CLI returns a nonzero status with `verification_pending` or `verification_unavailable`. A partial response stays in the journal. Check the workspace before retrying because some changes may already have happened. The Host never reruns a command or polls it on its own. Explicit TTY and open-stdin sessions can end the turn after an observation. All sessions close with the Run.
 
-The built-in Agent records `test_report_empty` when a command exits 0 but a complete test report shows no confirmed passes. A later success leaves the original warning intact. Use `--verify` with the exact required check when delivery must depend on it.
+The built-in Agent records `test_report_empty` when a command exits 0 but a complete test report shows no confirmed passes. A later success leaves the original warning intact.
 
 In default mode, an empty report from a direct test command can trigger one extra request to the same model to check the buffered reply for unsupported pass claims. This uses the Run's existing step, token and cost limits. The reviewer has no tools and cannot rerun commands. A successful review releases the original reply. Rejection, insufficient budget or an unavailable review leaves an unverified draft and a nonzero CLI exit. A model review can make mistakes and cannot prove that a particular test passed.
 
@@ -39,6 +42,14 @@ Recognized noninteractive commands include `cargo test`, a local test binary wit
 When the Host reconstructs an empty report across multiple reads or from stored output, it can attach a `test_notice` to the final command result in the current model context. Each command is assessed separately. The user receives at most one warning per Run. This adds no model requests or command executions.
 
 The default warning is best effort. The Host checks complete captures up to 1 MiB across both streams and polls. It tracks at most eight concurrent reports and limits advisory artifact reads to a shared 250 ms per Run. It can miss unavailable, partial or interactive output. A command that prints a saved report can also produce the warning. Silence does not establish that a test ran.
+
+### Optional checks for scripts
+
+Use Orchestral's `--verify` option when a script needs the exit status to depend on a specific command. The model sees that command and the logs record it.
+
+```sh
+orchestral --verify 'cargo test' "Fix the failing test"
+```
 
 With a required check, the built-in Agent buffers answer text until it has the verdict. A successful reply arrives in `OutputCommitted`. A rejected draft stays in the session journal and in the partial delivery on `RunIncomplete`. It never enters the ordinary output stream. Tool progress is still visible.
 
@@ -55,6 +66,8 @@ To require a passing test body regardless of display format, copy [verify_pytest
 ```sh
 orchestral --verify 'python3 -B -m verify_pytest -qq' "Fix the failing test"
 ```
+
+### Python bytecode cache
 
 Sandboxed commands default to `PYTHONDONTWRITEBYTECODE=1` and a fresh `PYTHONPYCACHEPREFIX` per launch. Ordinary Python imports in separate processes can then see equal-size edits with unchanged timestamps, even inside one build script. Explicit compilation still writes to the temporary cache. If a script compiles a module and then changes it, run verification in a separate command. The Host removes these directories with the Run’s temporary storage. An explicit prefix in the Host environment passed to the command overrides both defaults. Explicit bytecode write settings are respected. Interpreters that ignore the environment and approved host execution are outside this protection. Finish pending Runs with the previous version before upgrading.
 

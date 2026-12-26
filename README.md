@@ -188,6 +188,8 @@ orchestral "Find the bug, fix it, and run the relevant tests."
 orchestral resume --last
 ```
 
+For everyday tasks, describe the change and the tests you want. If no tests ran or the code changed after a test started, the built-in Agent may ask the same model to check its reply once for unsupported claims. This uses the current budget and never runs tests. If the review fails, the CLI saves a draft and exits with a nonzero status. See [default test checks](docs/guide/usage.md#default-test-checks).
+
 Sandboxed commands use a separate Python bytecode cache per launch and suppress automatic writes by default. On Unix, a direct Python command may reuse the installed cache for top-level standard library modules through a temporary link. Only runtime directories already readable outside the workspace qualify. Commands that explicitly compile a module and then regenerate it should recheck it in a separate launch. Finish interrupted runs with the original binary before upgrading.
 
 The local CLI creates per-directory Git ignore rules for generated files in `.orchestral/agent-journal` and `.orchestral/artifacts`. Existing ignore files are left alone. Review your own rules and any already tracked history before committing. Ignore rules do not protect files that Git already tracks.
@@ -200,11 +202,10 @@ If the Host denies an approval request, the Generic Agent skips the rest of that
 
 Local Agent commands inherit supported values of `CARGO_INCREMENTAL`, `CARGO_PROFILE_DEV_DEBUG`, and `CARGO_PROFILE_TEST_DEBUG` so Cargo can reuse compatible builds from your terminal. Start Orchestral from the same environment.
 
-The built-in Agent records `test_report_empty` when a command exits 0 but a complete test report shows no confirmed passes. A later success leaves the original warning intact. Use `--verify` with the exact required check when delivery must depend on it.
+<details>
+<summary>Optional · Require a specific check in a script</summary>
 
-In default mode, an empty report from a direct test command can trigger one extra request to the same model to check the buffered reply for unsupported pass claims. This uses the Run's existing step, token and cost limits. The reviewer has no tools and cannot rerun commands. A successful review releases the original reply. Rejection, insufficient budget or an unavailable review leaves an unverified draft and a nonzero CLI exit. A model review can make mistakes and cannot prove that a particular test passed.
-
-To require a verification command for a local built-in Agent task, supply it explicitly.
+When a script must stop unless a particular check passes, use the local built-in Agent's `--verify` option. This example requires the tests for one Rust package.
 
 ```sh
 orchestral --verify 'cargo test -p my_crate' "Fix the failing test"
@@ -233,6 +234,8 @@ orchestral --verify 'python3 -B -m verify_unittest discover' "Fix the failing te
 ```
 
 This optional standard-library runner requires a successful suite and at least one passing test or subtest. A later failure still fails verification. It cannot establish that a particular test ran. Review project code before running tests.
+
+</details>
 
 If the TUI shows `unknown`, Run continuity needs reconciliation. Your draft is
 preserved; use `/resume` to reattach, or Ctrl+C / `/quit` to exit. A lost connection
